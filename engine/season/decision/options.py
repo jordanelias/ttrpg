@@ -399,8 +399,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
                 if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
                     # v19 OFFICIALS: nor on anything the question classes as something else (a petition's matter is often a town)
-                    people = frozenset((*known_persons(p.ledger, p.id), *(i for i, k in q.classes if k != row.referent_class)))
-                    said = tuple(t for t in said if t != p.id and t not in people)
+                    spoken_for = frozenset((*known_persons(p.ledger, p.id), *(i for i, k in q.classes if k != row.referent_class)))      # its own name: `people` is the walk's ordered known persons
+                    said = tuple(t for t in said if t != p.id and t not in spoken_for)
                 refs = tuple(refs) + said
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
         # `commit` of his own, which no question is about (the `need` question names the seat's holder). His own live Tenures, no
@@ -749,7 +749,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)
-                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, band, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
+                bar = band
+                if binds and (head := fx.get("betrayal_band_head")) is not None and any(subject in holders_named(p.ledger, HEAD_SEAT[f]) for f in binds if f in HEAD_SEAT):
+                    bar = max(band, head)
+                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, bar, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
                     if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
                         duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
                     else:
@@ -1086,6 +1089,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))
+    # v19 RISING: REFUSING THE LORD IS OFFERED ON A PETITION OF THEIR OWN THAT WAS REFUSED OR LEFT UNANSWERED (`world_q.petitions_unmet`), to a crowd as to a person of name
+    out.extend(Candidate("evade / defy", rid, {"subject": rid, "rise": rid}) for rid, name in q.occasions
+               if name == "petition_refused" and "evade / defy" not in withheld and person_side_eligible(p, VERB_TABLE["evade / defy"]))
     return out
 
 

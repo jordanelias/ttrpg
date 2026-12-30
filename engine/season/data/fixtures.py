@@ -2299,6 +2299,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: betrayal_band None, duty_weight 0.0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the floor of the band, 2.0, is the design's ("more than his build-time state can carry"); injected and swept None / 2.0 / 3.0 / +inf]
     betrayal_band=2.0,                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
+    # v19 small offices (ED-IN-0335 (2), "still its head"): THE HIGHER BAR FOR ONE'S OWN HEAD. A grievance that lifts the duty toward a fellow officer does not yet lift it toward whoever the holder's ledger names on
+    # the faction's head seat. [ASSUMPTION; medium; Jordan to correct; revert: `None`, one bar for every officer.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- a point of that row's sweep of the band]
+    betrayal_band_head=3.0,
     # [JUSTIFIED: v19 DUELS, ED-SC-0106 (a duel to blood needs a serious wrong); the line is the coordinator's from a reading in play, Jordan to correct]. Not `betrayal_band`: that is what
     # breaks a duty to one's own side, more than a grudge and a rival creed can carry; this is what a person may be bled for. Read against the single worst unanswered wrong, unfaded (`person_q.serious_wrong`): only a death or a wound to oneself or kin is serious, whatever else weighs as much.
     serious_wrong=1.5,                # [JUSTIFIED: ED-SC-0106 -- the line above, Jordan to correct]
@@ -2368,9 +2372,9 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct] for the second; `queries/world_q.py::_peace_cuts` reads both.
     era_war_seasons=2,                # [JUSTIFIED: Jordan's R29, "a war lasting two seasons ends an era of peace"; hole_register.yaml H-2281]
     era_quiet_seasons=2,              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
-    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT, in obstacle: the term `garrison` is `garrison_step x world_q.fortification_of` of the
-    # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
-    # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
+    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE LORD'S SOLDIERS IN A TOWN WEIGH AGAINST A RIOT IN IT (v19 RISING; walls count for nothing), in obstacle: the term `garrison` is `garrison_step x world_q.soldiers_in` of the
+    # subject rung (0 or 1; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a town with
+    # soldiers in it adds one unit of obstacle, one without none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
     garrison_step=1.0,                # [JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]
 )
 

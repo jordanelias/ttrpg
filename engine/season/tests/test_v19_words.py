@@ -675,6 +675,7 @@ def test_a_blessing_is_asked_over_a_seat_still_empty_and_by_a_claimant_of_the_cr
     a, b = [x for x in sorted(Q.members(w, "fac_varfell")) if x not in (duke, skald) and w.seat_holds(x) and not w.persons[x].is_cohort][:2]
     _play(w, d, Act("r1", duke, "release", payload={"subject": seat}))
     assert _play(w, d, Act("s1", a, "succeed", payload={"subject": seat}), "Failure") == ["succession.contested"]
+    w.tick += 1      # the claim that takes it comes a season on: hand-folded acts all fall on one day, and the road from one can bring older news in after it
     assert "succession.claimed" in _play(w, d, Act("s2", b, "succeed", payload={"subject": seat}))
     assert _card(w, skald) != "your_blessing", "the seat has been taken"
 

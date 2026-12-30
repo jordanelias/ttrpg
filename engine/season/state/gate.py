@@ -897,6 +897,15 @@ def last_dead_holder(w: "World", seat: str, besides: Optional[Tenure] = None) ->
     return last[1]
 
 
+def post_army(w: "World", off: Office, besides: Optional[Tenure] = None) -> tuple:
+    """THE ARMY PAPERS THAT WAIT ON THE POST `off`: those its last holder died holding, where `off` is a muster seat not yet taken since (`last_dead_holder`), each
+    still in nobody's hand. `()` for every other seat."""
+    if MUSTER_ACT not in (SEAT_ROW_BY_ID.get(off.id) or {}).get("remit_acts", ()) or not w.estates or (dead := last_dead_holder(w, off.id, besides)) is None:
+        return ()
+    return tuple(o for o in w.estates[dead]["objects"] if o in w.records and w.records[o].kind == "army"
+                 and not any(t.kind == "hold" and t.object == o and t.live and (besides is None or t.subject != besides.subject) for t in w.tenures))
+
+
 def regency_ends(w: "World", actor: str) -> Optional[int]:
     """THE TICK `actor`'s CLAIM RUNS TO WHEN IT IS A REGENCY: `actor` holds a title whose row names it regent for another (`offices.yaml: regent_for`) and a living
     holder of that other title is under the age of majority; the tick that child comes of age. `None` for no regency."""
@@ -1134,6 +1143,15 @@ CHURCH_REACH = frozenset(faction_prop_id(f) for f in roster("church_reach"))
 # WHICH FACTION HOLDS A RUNG, HANDED IN: `queries/world_q.py::holder_faction_of` is the one owner and `state/` may not import a Query, so that module
 # provides it at import. Asked before it is provided, the bench refuses loudly and never answers on a guess.
 _land_holder: Optional[Callable] = None
+
+
+# WHETHER A RISEN TOWN'S DOORS ARE SHUT TO A FACTION, HANDED IN (v19 RISING): `queries/world_q.py::shut_to`, which this module may not import. Unprovided, no door is shut.
+_shut_reader: Optional[Callable] = None
+
+
+def provide_shut_reader(reader: Callable) -> None:
+    global _shut_reader
+    _shut_reader = reader
 
 
 def provide_land_holder(reader: Callable) -> None:
@@ -1490,7 +1508,7 @@ def commands_a_seated(w: "World", actor: Optional[str], via: Optional[str], pers
     return any(may_dismiss(w, actor, via, w.offices[t.object]) for t in w.seat_holds(person) if t.object != via)
 
 
-def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str]) -> bool:
+def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str], raising: bool = True) -> bool:
     """MAY `actor`, EXERCISING `via`, PUT `cohort`'s PEOPLE UNDER ARMS FOR `faction`'S ARMY? (B21.59, `06_FA_levy_through_the_seat_B`
     edit 1; A-22.) `faction` is the Proposition id. `may_muster`'s shape: `_seat_grants` (he sits in `via`, the grant carries
     `MUSTER_ACT`, he is not in custody); `seat_faction(via) == faction`; `purview_reaches(via's seat, the rung the cohort LIVES
@@ -1505,6 +1523,8 @@ def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optio
         return False
     p = w.persons.get(cohort) if cohort else None
     if p is None or not purview_reaches(w, w.offices[via], lives_in(p)):
+        return False
+    if raising and _shut_reader is not None and _shut_reader(w, lives_in(p), faction):        # v19 RISING: a risen town raises no soldiers for its lord
         return False
     return not w.seat_holds(cohort) or commands_a_seated(w, actor, via, cohort)
 
@@ -1988,6 +2008,14 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # `if seat is None`: a `ban` is not a seat-`hold`, so `seat` is `None` here.
     if opened and t.kind == BAN_KIND and via is not None and t.object == via and owner in revoked:
         return T_O
+    # v19 small offices: A DEAD COMMANDER'S ARMY GOES WITH THE POST. The paper opened on the man just seated on a muster seat whose holder died holding it
+    # (`post_army`), by the seat that filled it. [ASSUMPTION; medium; Jordan to correct; revert: drop this arm and `_eff_confer`'s.]
+    if opened and t.kind == "hold" and seat is None:
+        for h in w.tenures:
+            off = w.offices.get(h.object)
+            if off is not None and h.kind == "hold" and h.live and h.subject == t.subject and h.since == w.tick \
+                    and t.object in post_army(w, off, besides=h) and may_fill(w, actor, via, off):
+                return CONFERRAL
     if seat is None:
         return None
     if closed and may_revoke(w, actor, via, seat):
