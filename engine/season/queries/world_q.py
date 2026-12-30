@@ -10752,7 +10752,7 @@ def _made_amends(w: World, pid: str, rec) -> bool:
     return any((t.until is None or t.until > since) and t.since < by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
-def _broken(w: "World", s: Site) -> bool:
+def is_broken(w: "World", s: Site) -> bool:
     """A Site at condition 0 that no live works plans: a building begun and not yet raised is not a hole in the fabric."""
     return s.condition <= 0 and not works_for(w, s.rung, s.kind)
 
@@ -10774,7 +10774,7 @@ def broken_near(w: "World") -> tuple:
         if t is None:
             continue
         broken = [n for u in (t, *sorted(borders.get(t, ()))) for n in by_terr.get(u, ())
-                  if n != sid and _broken(w, w.sites[n])]
+                  if n != sid and is_broken(w, w.sites[n])]
         if broken:
             near[sid] = broken
     return near, where, by_terr
