@@ -18,7 +18,7 @@ from ..state import gate as G
 from ..state.carriers import Act
 from .test_in61_heir_hears_vacancy import _holder
 
-THRONE, TITLE, DUCHY, SPYMASTER = "off_king", "off_heir", "off_duke_valorsmark", "off_spymaster"
+THRONE, TITLE, DUCHY, LORD = "off_king", "off_heir", "off_duke_valorsmark", "off_lord_terr_T6"
 
 
 def strippable(w) -> set:
@@ -45,16 +45,16 @@ def _resolve(w, d, act):
 def test_heir_holds_both_titles_after_one_succeed():
     """G2. The King dies holding the throne and the duchy; the heir's ONE `succeed` on the throne (drawn, as shipped) opens both, and the
     claim's Failure band opens neither. `strippable` after the claim equals its value at build (the duchy's strips are back). The new
-    King's `revoke` of the Spymaster through the duchy is drawn: never refused at any seed, and it closes the hold at some. FALSIFIER: the
+    King's `revoke` of the Lord of T6 through the duchy is drawn: never refused at any seed, and it closes the hold at some. FALSIFIER: the
     duchy left vacant (`strippable` loses them, `revoke.refused`). CONTROL: the throne's own claim is `off_king`'s row, unchanged."""
     claimed = revoked = resisted = 0
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, heir, spy = _holder(w, THRONE), _holder(w, TITLE), _holder(w, SPYMASTER)
-        assert king and heir and spy and _holder(w, DUCHY) == king, "fixture: the King no longer holds both seats"
+        king, heir, lord = _holder(w, THRONE), _holder(w, TITLE), _holder(w, LORD)
+        assert king and heir and lord and _holder(w, DUCHY) == king, "fixture: the King no longer holds both seats"
         at_build = strippable(w)
-        assert {(DUCHY, SPYMASTER)} <= at_build
+        assert {(DUCHY, LORD)} <= at_build
         w.persons[heir].born = w.tick - 16 * len(SEASONS_OF_YEAR)      # v19: this arm tests the claim, so the heir is of age (a child waits on the widow regent)
         w.step = Step.MATTER
         w._emitted_by_write = []
@@ -69,13 +69,13 @@ def test_heir_holds_both_titles_after_one_succeed():
         assert strippable(w) == at_build
         for attempt in range(6):                        # a Failed revoke writes nothing, so the same strip may be tried again
             kinds = _resolve(w, d, Act(id=f"fa_diss_revoke_{seed}_{attempt}", actor=heir, verb="revoke", via=DUCHY,
-                                       payload={"subject": SPYMASTER}))
+                                       payload={"subject": LORD}))
             assert "revoke.refused" not in kinds, kinds
             if kinds == ["tenure.closed", "tenure.revoked"]:
                 revoked += 1
-                assert _holder(w, SPYMASTER) is None
+                assert _holder(w, LORD) is None
                 break
-            assert kinds == ["revocation.resisted"] and _holder(w, SPYMASTER) == spy, kinds
+            assert kinds == ["revocation.resisted"] and _holder(w, LORD) == lord, kinds
             resisted += 1
     assert claimed >= 3, claimed
     assert revoked >= 1 and resisted >= 1, (claimed, revoked, resisted)
@@ -116,43 +116,43 @@ def _banned(w, who) -> bool:
     return any(t.kind == "ban" and t.subject == who and t.object == DUCHY and t.live for t in w.tenures)
 
 
-def _dismissed(w, d, king, spy, tag) -> bool:
-    """The King's `revoke` of the Spymaster through the duchy, tried until it lands (a Failure writes nothing); True where it left the ban
+def _dismissed(w, d, king, lord, tag) -> bool:
+    """The King's `revoke` of the Lord of T6 through the duchy, tried until it lands (a Failure writes nothing); True where it left the ban
     (a Partial revocation unseats him without the disposal)."""
     for attempt in range(6):
         if "tenure.closed" in _resolve(w, d, Act(id=f"{tag}_rv_{attempt}", actor=king, verb="revoke", via=DUCHY,
-                                                payload={"subject": SPYMASTER})):
+                                                payload={"subject": LORD})):
             break
-    return _banned(w, spy)
+    return _banned(w, lord)
 
 
 def test_a_dismissal_tells_no_hearer_the_dismissers_seat_is_empty():
     """ORDERS/1 (W5). The ban a dismissal opens is on the dismisser's own seat; a hearer must read the DISMISSED man's seat as empty and
-    learn nothing of the dismisser's. FALSIFIER: any ledger naming the duchy vacant. CONTROL: somebody names the Spymaster's seat vacant."""
+    learn nothing of the dismisser's. FALSIFIER: any ledger naming the duchy vacant. CONTROL: somebody names the Lord of T6's seat vacant."""
     checked = 0
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, spy = _holder(w, THRONE), _holder(w, SPYMASTER)
+        king, lord = _holder(w, THRONE), _holder(w, LORD)
         for attempt in range(6):
             w.step, w.frozen = Step.RESOLVE, False
             out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"fa_hear_{seed}_{attempt}", actor=king, verb="revoke", via=DUCHY,
-                            payload={"subject": SPYMASTER})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+                            payload={"subject": LORD})], contest_max_depth=w.fixtures.get("contest_max_depth"))
             if "tenure.closed" in [e.kind for e in out]:
                 break
-        if not _banned(w, spy):                  # a Partial or a resisted strip opens no ban
+        if not _banned(w, lord):                  # a Partial or a resisted strip opens no ban
             continue
         checked += 1
         w.log.extend(out)
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
-        heard = [p for p in w.persons.values() if vacant_named(p.ledger, SPYMASTER)]
-        assert heard, "nobody heard the Spymaster's seat fell empty"
+        heard = [p for p in w.persons.values() if vacant_named(p.ledger, LORD)]
+        assert heard, "nobody heard the Lord of T6's seat fell empty"
         assert not [p.id for p in w.persons.values() if vacant_named(p.ledger, DUCHY)], "the dismisser's seat read as empty"
     assert checked >= 3, checked
 
 
 def test_dismiss_then_pardon_through_the_ducal_seat():
-    """G3 (B21.53). The King dismisses the Spymaster through `off_duke_valorsmark`, which opens the permanent ban on that seat, and the
+    """G3 (B21.53). The King dismisses the Lord of T6 through `off_duke_valorsmark`, which opens the permanent ban on that seat, and the
     reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (undrawn, v17 L6 (ED-FA-0080): one try): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
     without `determine` on its grant (the bench asks the grant and the object, not more): `pardon.refused` at every seed, the ban stands.
     Read as a count over seeds."""
@@ -160,27 +160,27 @@ def test_dismiss_then_pardon_through_the_ducal_seat():
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, spy = _holder(w, THRONE), _holder(w, SPYMASTER)
-        if not _dismissed(w, d, king, spy, f"fa_pardon_{seed}"):    # a Partial revocation (no ban) or no landing: nothing to pardon
+        king, lord = _holder(w, THRONE), _holder(w, LORD)
+        if not _dismissed(w, d, king, lord, f"fa_pardon_{seed}"):    # a Partial revocation (no ban) or no landing: nothing to pardon
             continue
         checked += 1
-        assert _holder(w, SPYMASTER) is None
+        assert _holder(w, LORD) is None
         for attempt in range(6):                        # the ban is read in the effect, after the draw: a Failure is "resisted", not "refused"
             refused = _resolve(w, d, Act(id=f"fa_pardon_cf0_{seed}_{attempt}", actor=king, verb="confer", via=DUCHY,
-                                         payload={"subject": SPYMASTER, "office": SPYMASTER, "to": spy}))
+                                         payload={"subject": LORD, "office": LORD, "to": lord}))
             if refused != ["appointment.resisted"]:
                 break
-        assert refused == ["confer.banned"] and _holder(w, SPYMASTER) is None, refused    # the ban bars the reappointment
-        kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}", actor=king, verb="pardon", via=DUCHY, payload={"subject": spy}))
+        assert refused == ["confer.banned"] and _holder(w, LORD) is None, refused    # the ban bars the reappointment
+        kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}", actor=king, verb="pardon", via=DUCHY, payload={"subject": lord}))
         assert kinds == ["ban.ended"], kinds
         pardoned += 1
-        assert not _banned(w, spy)
+        assert not _banned(w, lord)
         for attempt in range(6):
             kinds = _resolve(w, d, Act(id=f"fa_pardon_cf_{seed}_{attempt}", actor=king, verb="confer", via=DUCHY,
-                                       payload={"subject": SPYMASTER, "office": SPYMASTER, "to": spy}))
+                                       payload={"subject": LORD, "office": LORD, "to": lord}))
             assert "confer.refused" not in kinds, kinds
             if "tenure.opened" in kinds:
-                assert _holder(w, SPYMASTER) == spy
+                assert _holder(w, LORD) == lord
                 reappointed += 1
                 break
     assert checked >= 3 and pardoned == checked and reappointed >= 1, (checked, pardoned, reappointed)
@@ -193,13 +193,13 @@ def test_pardon_through_off_king_still_refused():
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, spy = _holder(w, THRONE), _holder(w, SPYMASTER)
-        if not _dismissed(w, d, king, spy, f"fa_pk_{seed}"):
+        king, lord = _holder(w, THRONE), _holder(w, LORD)
+        if not _dismissed(w, d, king, lord, f"fa_pk_{seed}"):
             continue
         checked += 1
-        assert _resolve(w, d, Act(id=f"fa_pk_{seed}", actor=king, verb="pardon", via=THRONE, payload={"subject": spy})) \
+        assert _resolve(w, d, Act(id=f"fa_pk_{seed}", actor=king, verb="pardon", via=THRONE, payload={"subject": lord})) \
             == ["pardon.refused"]       # v17 L6 (ED-FA-0080): undrawn -- refused, the seat not being the ban's object
-        assert _banned(w, spy)
+        assert _banned(w, lord)
     assert checked >= 3, checked
 
 

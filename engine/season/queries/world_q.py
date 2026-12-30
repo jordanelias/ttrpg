@@ -4238,11 +4238,17 @@ def next_sitting(now: tuple) -> tuple:
     return season, day
 
 
+def vote_holder(w: World, town: str) -> Optional[str]:
+    """WHOSE TOWN IT IS, AS PARLIAMENT COUNTS IT: the one place that is asked, by `town_votes` (who casts its vote) and `names_town` (whose paper may name them). Today whoever holds it (`governing_hold`).
+    [ASSUMPTION; Jordan to correct: `ED-SE-0114` is read as a vote following title and not possession; this line reads title once the world records it]"""
+    return held.subject if (held := governing_hold(w, town)) is not None else None
+
+
 def names_town(w: World, who: Optional[str], payload) -> bool:
-    """IS A WRIT OF `who`'s WITH `payload` THEIR NAMING WHO VOTES FOR A TOWN: it is about a settlement they hold (`governing_hold`) and takes no form."""
+    """IS A WRIT OF `who`'s WITH `payload` THEIR NAMING WHO VOTES FOR A TOWN: it is about a settlement that is theirs (`vote_holder`) and takes no form."""
     town = payload.get("subject") if isinstance(payload, dict) else None
     return (isinstance(town, str) and town in w.rungs and w.rungs[town].kind == SETTLEMENT_KIND and payload.get(FORM_KEY) is None
-            and (held := governing_hold(w, town)) is not None and held.subject == who)
+            and who is not None and vote_holder(w, town) == who)
 
 
 def names_voter(w: World, rid: str) -> Optional[tuple]:
@@ -4270,8 +4276,7 @@ def town_votes(w: World) -> dict:
         over = ancestry(w, town)
         if not any(w.rungs[r].kind == DUCHY_KIND for r in over):
             continue
-        held, seat = governing_hold(w, town), next((lords[r] for r in over if r in lords), None)
-        head = held.subject if held is not None else None      # a holder dead and not yet followed: their lords vote on
+        head, seat = vote_holder(w, town), next((lords[r] for r in over if r in lords), None)      # a holder dead and not yet followed: their lords vote on
         lord = hold_force(w, seat) if seat is not None and (head is None or seat_faction(w, seat) == faction_holding(w, head)) else None
         named = lord is None or lord.subject == head
         voter = papers.get((head, town)) if named else lord.subject

@@ -121,7 +121,7 @@ def test_a_head_names_who_votes_by_one_paper_the_newest_counts_and_nothing_is_ro
 
 
 # -- how a voter decides ------------------------------------------------------------------------------------------------------------------------------------------------
-def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weighs():
+def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weighs(monkeypatch):
     w = build_realm(0)
     _wronged(w, HOLDAR, KING)
     d, did = _moves(w, HOLDAR, KING)
@@ -146,11 +146,11 @@ def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weig
     assert side(sworn) == "against"
     _wronged(w, sworn, KING)
     assert side(sworn) == "for", "sworn to the King and wronged by him: redress first, whatever they feel for him"
-    _wronged(w, sworn, HOLDAR)
-    assert side(sworn) == "for", "and whatever the mover has done"
     other = "p_npc_082"
     _likes(w, other, HOLDAR, 9.0), _wronged(w, other, HOLDAR)
     assert side(other) == "against", "one only the mover has wronged votes against what they ask"
+    monkeypatch.setattr(Q, "wronged_or_unheard", lambda *_a: True)
+    assert side(sworn) == side(other) == "for", "wronged by both, the holder's wrong comes first"
 
 
 def test_only_one_with_a_voice_in_parliament_brings_a_motion():

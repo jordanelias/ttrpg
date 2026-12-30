@@ -7,8 +7,15 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3838
+    base: 3824
     warrants:
+      - batch: v19 PARLIAMENT (2026-12-30)
+        added: 11
+        behaviour: >-
+          One vote a town of the duchies and nobody else sits; the vote goes with the town, granted, vacated or taken; a head names who votes by one paper, the newest counts and nothing is drawn, and one
+          who names nobody loses the votes and is told; only one with a voice brings a motion; a voter answers by party, then a wrong, then regard, an oath only weighing; the day counts a question without its
+          mover, and only those who heard and are free; a carried count empties a post of the realm, a tie does not; leave to levy another's land is that count and never the asker's paper. The base falls by
+          the fourteen tests of the petition-and-docket road for leave and of the old roll, which went with them.
       - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
         added: 2
         behaviour: >-
