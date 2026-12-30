@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 WANTS, an offer is not made twice (2026-12-30)
+        added: 1
+        behaviour: >-
+          a covenant already drawn up for a person, on the same terms in the same form, is not offered them again
       - batch: v19 WANTS (2026-12-28)
         added: 5
         behaviour: >-
