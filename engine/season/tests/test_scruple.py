@@ -137,7 +137,7 @@ def test_a_season_keeps_what_a_line_cost_and_tells_what_crossed_it(monkeypatch):
         score = {id(c): x for c, x in scored}
         assert len(leads) == len(scenes)
         for sc, lead in zip(scenes, leads):
-            did = {(a.verb, subject_of(a) or "") for a in sc.acts if a.verb in lines}
+            did = {(a.verb, subject_of(a) or "") for a in sc.acts if data_verbs.leans_as(a.verb, a.payload) in lines}      # a no to one who could not have ordered it is no defiance
             assert all(stands(p, v, s) for v, s in did), (p.id, did)
             if id(lead) in score:           # not the road to a promised court, which is packed before anything is weighed
                 forgone = {(v, s) for v, s, _ in sc.forgone}
