@@ -9508,12 +9508,13 @@ def matters_awaiting(w: World, p: Person) -> tuple:
 
 def wars_heard(w: World, p: Person) -> tuple:
     """ED-WR-0124: THE LIVE WARS `p` HAS HEARD OF -- a WAR Proposition whose id is among `ledger_names` of their own ledger or on a live edge of theirs (they uttered it or
-    committed), and that is still waged (`_war_waged`: that war, not a later one between the two). What `p` believes and is offered reads this; only what resolves reads every live war."""
+    committed), or that was declared through a seat they now hold (`_war_inherited`'s heir knows what the seat is at), and that is still waged (`_war_waged`: that war, not a later one between the two). What `p` believes and is offered reads this; only what resolves reads every live war."""
     wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD and x.subject != x.value]
     if not wars:
         return ()
     known = ledger_names(p.ledger) | {t.object for t in p.tenures if t.live}
-    return tuple(x for x in wars if x.id in known and _war_waged(w, x))
+    held = {t.object for t in p.tenures if t.live and t.kind == "hold"}
+    return tuple(x for x in wars if (x.id in known or getattr(_creating_act(w, x.id), "via", None) in held - {None}) and _war_waged(w, x))
 
 
 def _wars_known(w: World, p: Person) -> frozenset:
@@ -10752,16 +10753,17 @@ def _made_amends(w: World, pid: str, rec) -> bool:
     return any((t.until is None or t.until > since) and t.since < by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
-def sieges_known(w: World, p: Person) -> Iterator[tuple]:
-    """ED-WR-0124: `(besieger, the towns shut)` for each siege `p` has heard of or stands inside -- word of the town or of the besieger, no older than the siege. What is offered about a
-    siege reads this."""
-    said = [(c.subject, c.when) for c in p.ledger if c.predicate in BESIEGED_KINDS]
+def sieges_known(w: World, p: Person):
+    """ED-WR-0124: `(besieger, the towns shut)` for each siege `p` has heard of or stands inside -- word of the town or of the besieger. Word that carries the march behind it
+    (`_act_behind`) is word of that siege alone, however late it lands; a telling carries none, so it counts where it landed no earlier than the siege began. What is offered about a siege reads this."""
+    said = [(c.subject, c.when, _act_behind(w, c)) for c in p.ledger if c.predicate in BESIEGED_KINDS]
     at = place_of(w, p.id)
     here = set(ancestry(w, at)) if at else set()
     for b in besiegers(w):
         target = subject_of(b.under_way.act)
         shut = towns_shut_by(w, target)
-        if any(x in (target, b.id) and when >= b.under_way.begun[0] for x, when in said) or here.intersection(shut):
+        if here.intersection(shut) or any(x in (target, b.id) and (a.id == b.under_way.act.id if a is not None and a.verb == "march" else when >= b.under_way.begun[0])
+                                          for x, when, a in said):
             yield b, shut
 
 

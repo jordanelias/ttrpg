@@ -182,10 +182,10 @@ def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
             assert world_q.open_era(world_q.flows_in(w)).conditions[-1] == cond, cond
             assert _sitting(w) == (war if on else peace), (cond, on)
             p = w.persons["p_bench"] if "p_bench" in w.persons else next(q for i, q in sorted(w.persons.items()) if i != "p_king")
-            assert world_q.strife_heard(w, p) is None, "ED-WR-0124: the odds they believe read no war they have heard nothing of"
-            p.ledger.append(Claim("c_war", p.id, "war_x", "war.declared", True, w.tick, "told_by", 100, "own"))
             with pytest.MonkeyPatch.context() as m:
                 m.setattr(world_q, "_war_waged", lambda _w, _p: True)          # this planted war has nobody seated to wage it
+                assert world_q.strife_heard(w, p) is None, "ED-WR-0124: the odds they believe read no war they have heard nothing of"
+                p.ledger.append(Claim("c_war", p.id, "war_x", "war.declared", True, w.tick, "told_by", 100, "own"))
                 assert world_q.strife_heard(w, p) == "war"
             checked += 1
     monkeypatch.setattr(world_q, "_trouble_rows", lambda w, only=None: _standing("dearth"))          # the reader is handed the condition, so no hunger need be staged
