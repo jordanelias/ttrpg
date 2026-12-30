@@ -20,6 +20,7 @@ from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED
 from ..harness import interactions as I
 from ..queries import person_q, world_q
 from ..state.carriers import Claim, Person, Question
+from .test_courts import DUKE, ELSEWHERE, PARTY, _act, _date, _play, _stands, _town
 
 
 #: The seed the finding is read on, one season of two stretches (`Fixtures season_laps`, shipped 5). It has been re-picked at some batches as the season moved; READ in the ninety-day season: seed 0 audits
@@ -117,9 +118,14 @@ def _arm(mp) -> None:
     mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
 
 
-#: WOUNDS: seeds read beside `FINDING_SEED` for the road to a court, which any one season may not offer: it is read over them together, not on one picked seed.
-ROAD_SEEDS = (7, 9)   # v19 RE-PICK (only a wrong is charged; a plea its lord grants waits for no court): over seeds 0-11, two seasons, people ride to a court at 6, 7 and 9
-ROAD_SEASONS = 2      # v19 COURT: a court is called only where something waits, so rides are few: season one of these seeds has none
+def _called_to_court(mp):
+    """A HAND-BUILT ROAD TO A COURT, on `test_courts.py`'s world: a case is open against `PARTY`, who stands in a second town three legs from the judge, and on day 5 the judge calls a court there
+    for day 40 of the next season. The call, the word of it (the game's own letters and WITNESS) and the ride are the game's; the chooser that returns the road is `I.run`'s own."""
+    w = _town(mp)
+    _stands(w, PARTY, ELSEWHERE)
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=ELSEWHERE, when=1, day=40))])
+    assert w.tick == 1 and _date(w)["venue"] == ELSEWHERE and DUKE in _date(w)["called"]
+    return w
 
 
 def test_the_re_read_table_is_the_choosers(season_one):
@@ -132,10 +138,12 @@ def test_the_re_read_table_is_the_choosers(season_one):
     mp = pytest.MonkeyPatch()
     _arm(mp)
     try:
-        for seed in ROAD_SEEDS:
-            more = [r["table_check"] for r in I.run(seed, ROAD_SEASONS)[2] if r["kind"] == "deliberation" and r["table_check"]]
-            assert sum(t["unmatched"] for t in more) == 0, seed
-            roads += [t["to_court"] for t in more]
+        world = _called_to_court(mp)
+        mp.setattr(I, "build_realm", lambda seed, acquaintances=True: world)
+        seed = "hand-built"          # `build_realm` is the hand-built world above, so `I.run`'s seed picks nothing
+        more = [r["table_check"] for r in I.run(seed, 1)[2] if r["kind"] == "deliberation" and r["table_check"]]
+        assert sum(t["unmatched"] for t in more) == 0, seed
+        roads += [t["to_court"] for t in more]
     finally:
         mp.undo()
     assert sum(roads) >= 1 and max(roads) == 1
