@@ -4238,27 +4238,28 @@ def next_sitting(now: tuple) -> tuple:
     return season, day
 
 
-def names_town(w: World, payload) -> bool:
-    """IS AN ACT WITH `payload`, OF A VERB THAT DRAWS A WRIT, A HEAD NAMING WHO VOTES FOR A TOWN: its subject is a settlement and it takes no form."""
+def names_town(w: World, who: Optional[str], payload) -> bool:
+    """IS A WRIT OF `who`'s WITH `payload` THEIR NAMING WHO VOTES FOR A TOWN: it is about a settlement they hold (`governing_hold`) and takes no form."""
     town = payload.get("subject") if isinstance(payload, dict) else None
-    return isinstance(town, str) and town in w.rungs and w.rungs[town].kind == SETTLEMENT_KIND and payload.get(FORM_KEY) is None
+    return (isinstance(town, str) and town in w.rungs and w.rungs[town].kind == SETTLEMENT_KIND and payload.get(FORM_KEY) is None
+            and (held := governing_hold(w, town)) is not None and held.subject == who)
 
 
 def names_voter(w: World, rid: str) -> Optional[tuple]:
-    """`(who drew it, the town, the person named)` WHERE THE RECORD `rid` IS THAT PAPER (`names_town`'s: a `dispensation` whose `terms` are a settlement, of no form) and names one person; else `None`.
+    """`(who drew it, the town, the person named)` WHERE THE RECORD `rid` IS THAT PAPER (`names_town`: a `dispensation` whose `terms` are a town its drawer holds) and names one person; else `None`.
     Who drew it is its maker, or, for a paper of the world's start, whoever held it then."""
     rec = w.records[rid]
     said = rec.subject_matter if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) else {}
     town, named = said.get(ABOUT_KEYS["dispensation"]), addressees_of(said)
-    if len(named) != 1 or is_warrant(rec.kind, said) or not names_town(w, {"subject": town, FORM_KEY: said.get(FORM_KEY)}):
+    if len(named) != 1 or is_warrant(rec.kind, said):
         return None
     drawer = maker_of(w, rid) or next((t.subject for t in edges_to(w, "hold", rid) if t.since <= 0), None)
-    return (drawer, town, next(iter(named))) if drawer is not None else None
+    return (drawer, town, next(iter(named))) if names_town(w, drawer, {"subject": town, FORM_KEY: said.get(FORM_KEY)}) else None
 
 
 @kept_while_reading
 def town_votes(w: World) -> dict:
-    """WHO VOTES FOR EACH TOWN OF THE DUCHIES, `{town: (its holder, the voter or None, are they named by the holder)}`: one vote a town, cast by whoever sits as its lord (`gate.lord_seat`, the nearest above it) for the side that holds
+    """WHO VOTES FOR EACH TOWN OF THE DUCHIES, `{town: (its holder or None, the voter or None, are they the holder's to name)}`: one vote a town, cast by whoever sits as its lord (`gate.lord_seat`, the nearest above it) for the side that holds
     it. A town its holder keeps themselves, one with no lord seated, and one taken from its lord's side are the holder's, who does not vote in person: whoever their newest paper names does
     (`names_voter`). A paper is read only while its drawer holds the town; one whose person is dead, or holds the land themselves, names nobody. [ASSUMPTION; Jordan to correct: a lord votes for
     every town on his land until each town has land of its own]"""
@@ -4267,10 +4268,11 @@ def town_votes(w: World) -> dict:
     out = {}
     for town in sorted(r for r, g in w.rungs.items() if g.kind == SETTLEMENT_KIND):
         over = ancestry(w, town)
-        if not any(w.rungs[r].kind == DUCHY_KIND for r in over) or (held := governing_hold(w, town)) is None:
+        if not any(w.rungs[r].kind == DUCHY_KIND for r in over):
             continue
-        head, seat = held.subject, next((lords[r] for r in over if r in lords), None)
-        lord = hold_force(w, seat) if seat is not None and seat_faction(w, seat) == faction_holding(w, head) else None
+        held, seat = governing_hold(w, town), next((lords[r] for r in over if r in lords), None)
+        head = held.subject if held is not None else None      # a holder dead and not yet followed: their lords vote on
+        lord = hold_force(w, seat) if seat is not None and (head is None or seat_faction(w, seat) == faction_holding(w, head)) else None
         named = lord is None or lord.subject == head
         voter = papers.get((head, town)) if named else lord.subject
         out[town] = head, voter if voter in w.persons and voter != head and not w.persons[voter].is_cohort else None, named
@@ -4286,6 +4288,11 @@ def members_of(w: World) -> tuple:
     """WHO SITS IN PARLIAMENT, sorted by id: whoever votes for a town (`town_votes`), and nobody else."""
     TRACE.query("members_of", "resolver")
     return tuple(sorted(votes_held(w)))
+
+
+def has_voice(w: World, pid: str) -> bool:
+    """MAY `pid` BRING A MOTION AT ALL: they vote for a town, or hold one and have named who votes for it. Anybody else has no voice in Parliament and moves nothing."""
+    return any(pid == voter or (named and pid == head and voter is not None) for head, voter, named in town_votes(w).values())
 
 
 def towns_unvoiced(w: World, head: str) -> list:
@@ -7843,8 +7850,8 @@ def leave_stands(w: World, rid: str, verb: Optional[str]) -> bool:
 
 
 def refusals(events, w: World) -> dict:
-    """v18 COUNCIL/2: `{(who, what): verb}`, THE ACT EACH MAN WAS LAST REFUSED FOR WANT OF A COUNCIL'S COUNT among `events` (`UNLICENSED_KINDS`). The one owner of *what is his request for*: MATTER dockets a
-    request by it (`dock_petitions`) and `leave_stands` reads the leave's purpose by it."""
+    """v18 COUNCIL/2: `{(who, what): verb}`, THE ACT EACH MAN WAS LAST REFUSED FOR WANT OF A COUNCIL'S COUNT among `events` (`UNLICENSED_KINDS`). The one owner of *what is his request for*:
+    `leave_open` offers the question to Parliament by it, `question_stands` counts it as that act's, and `leave_stands` reads the leave's purpose by it."""
     return {(a.actor, subject_of(a)): a.verb for e in events if e.kind in UNLICENSED_KINDS and (a := causing_act(w, e)) is not None}
 
 
@@ -10068,8 +10075,8 @@ def wronged_or_unheard(w: World, p: Person, holder: str) -> bool:
 
 
 def may_call_to_account(w: World, p: Person, holder: str) -> bool:
-    """v19 MOTION 3: A MEMBER OF THE PARLIAMENT, NOT THE HOLDER, WHOM `holder` HAS WRONGED OR NOT HEARD."""
-    return p.id != holder and p.id in members_of(w) and wronged_or_unheard(w, p, holder)
+    """v19 MOTION 3: ONE WITH A VOICE IN PARLIAMENT (`has_voice`), NOT THE HOLDER, WHOM `holder` HAS WRONGED OR NOT HEARD."""
+    return p.id != holder and has_voice(w, p.id) and wronged_or_unheard(w, p, holder)
 
 
 def motion_stands(w: World, holder: str, now: tuple) -> bool:
@@ -10084,9 +10091,9 @@ def _lately_failed(w: World, p: Person) -> bool:
 
 def motion_open(w: World, p: Person, holder: str, now: tuple) -> Optional[tuple]:
     """v19 MOTION: `(the seat, the plot or None)` OF THE MOTION `p` MAY BRING AGAINST `holder` ON `now`, else `None`. Parliament's, on a seat it counts on (`account_seat`), where
-    `may_call_to_account`; else the motion of a live plot `p` is in against him, on a post that is not Parliament's. None is brought while one against him is named or one carried still stands, nor by a mover whose motion failed
-    this season or last."""
-    if p.is_cohort or motion_stands(w, holder, now) or any(motion_record(w, t.object, holder) in w.records for t in w.seat_holds(holder)) or _lately_failed(w, p):
+    `may_call_to_account`; else the motion of a live plot `p` is in against him, on a post that is not Parliament's. None is brought by anybody with no voice
+    in Parliament (`has_voice`), nor while one against him is named or one carried still stands, nor by a mover whose motion failed this season or last."""
+    if p.is_cohort or not has_voice(w, p.id) or motion_stands(w, holder, now) or any(motion_record(w, t.object, holder) in w.records for t in w.seat_holds(holder)) or _lately_failed(w, p):
         return None
     seat = account_seat(w, holder)
     if seat is not None and may_call_to_account(w, p, holder):
@@ -10100,8 +10107,8 @@ def motion_open(w: World, p: Person, holder: str, now: tuple) -> Optional[tuple]
 
 def leave_open(w: World, p: Person, land: str, now: tuple) -> Optional[str]:
     """v19 PARLIAMENT: THE ACT ON `land` FOR WHICH `p` MAY ASK PARLIAMENT'S LEAVE ON `now`: the one they were last refused there for want of it (`refusals`) and still lack it for (`rungs_lacking`); else `None`.
-    Not while their question about that land waits, nor within a season of a motion of theirs that failed."""
-    if p.is_cohort or land not in rungs_lacking(w, p) or _lately_failed(w, p) or any(
+    Not for one with no voice there (`has_voice`), while their question about that land waits, nor within a season of a motion of theirs that failed."""
+    if p.is_cohort or not has_voice(w, p.id) or land not in rungs_lacking(w, p) or _lately_failed(w, p) or any(
             d.get("leave") and d["caller"] == p.id and d["against"] == land and (d["due_at"], due_day(d)) >= now for d in w.dates.values()):
         return None
     return refusals((e for _, e in w.log.of_kinds(UNLICENSED_KINDS)), w).get((p.id, land))
@@ -10109,7 +10116,7 @@ def leave_open(w: World, p: Person, land: str, now: tuple) -> Optional[str]:
 
 def motions_open(w: World, p: Person, now: tuple) -> tuple:
     """WHAT `p` IS OFFERED A MOTION ON: the holder of a seat Parliament counts on, the target of a ripe plot of his, and the land he may ask leave for (`leave_open`)."""
-    if p.is_cohort:
+    if p.is_cohort or not has_voice(w, p.id):
         return ()
     held = sorted({t.subject for o in w.offices.values() if o.revocation in PARLIAMENT_BASES for t in edges_to(w, "hold", o.id) if t.live and t.subject in w.persons})
     out = [h for h in held if (m := motion_open(w, p, h, now)) is not None and m[1] is None]      # a plot's motion waits on `plot_ripe`, below
@@ -10171,7 +10178,7 @@ def motion_side(w: World, pid: str, did: str) -> Optional[str]:
     """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did`: "for", "against", or `None` (no vote). The one owner of a voter's side. On a post that is not Parliament's, the plot is for and the holder's sworn
     against, by coming. PARLIAMENT'S (`ED-IN-0612`) is answered by its members alone, by the first of these that applies: whoever asks is for, and whoever has their land or post at stake against; one the
     holder of the post has wronged or left unheard is for their removal, and one the asker has is against (one both have goes on); otherwise whichever of the two people the voter regards more, and nobody if
-    neither. An oath to the post weighs with its holder there (`duty_weight`) and decides nothing: one sworn to a holder who wronged them weighs the two. Nothing is drawn."""
+    neither. An oath to the post weighs with its holder there (`duty_weight`) and decides nothing, and frees nobody's holder of a wrong: one sworn to a holder who wronged them is for. Nothing is drawn."""
     d = w.dates[did]
     holder, seat = d["against"], d["seat"]
     if not for_parliament(w, d):
@@ -10186,7 +10193,7 @@ def motion_side(w: World, pid: str, did: str) -> Optional[str]:
     p, removal = w.persons[pid], d["leave"] is None
     sworn = removal and pid in sworn_men(w, seat)
     wronged, by_asker = removal and wronged_or_unheard(w, p, holder), asker in w.persons and wronged_or_unheard(w, p, asker)
-    if wronged != by_asker and not (wronged and sworn):
+    if wronged != by_asker:
         return "for" if wronged else "against"
     margin = regard(p, asker, w.fixtures) - (regard(p, stake[0], w.fixtures) if stake else 0.0) - (w.fixtures.get("duty_weight") if sworn else 0.0)
     return "for" if margin > 0 else "against" if margin < 0 else None

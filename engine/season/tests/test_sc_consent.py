@@ -65,14 +65,6 @@ def _count(w, obj="S", holder=DUKE, via=COUNCIL_SEAT, n=""):
     return rid
 
 
-def _convenes(w, pid=DUKE):
-    """The venues `pid` is offered a `convene` on, through the real `opening_set`."""
-    p = w.persons[pid]
-    q = world_q.questions_for(w, p)[0]
-    view = View(p.id, [], w.fixtures.get("view_k"), q)
-    return {c.subject for c in opening_set(p, view, q, w.fixtures) if c.verb == "convene"}
-
-
 @pytest.fixture
 def anothers_land(monkeypatch):
     """v19 LEVY: a lord levies his own land without leave, and `_estate` has the Duke hold `S` (so that he can cede it). A test of the COUNT on a levy asks for this: `S` is read as not his to levy

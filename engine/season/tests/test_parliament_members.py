@@ -88,6 +88,10 @@ def test_a_vote_goes_with_the_town():
     _end(w, DUKE, "terr_T4")
     w.add_tenure(Tenure("t_taken", DUCHESS, "terr_T4", "hold", since=0))
     assert Q.town_votes(w)[HOLDARS_TOWN] == (DUCHESS, None, True) and HOLDAR not in Q.members_of(w)
+    w = build_realm(0)
+    _kill(w, DUKE)
+    w.discard_caches()
+    assert Q.town_votes(w)[HOLDARS_TOWN] == (None, HOLDAR, False) and Q.town_votes(w)["set_s_031"][1] is None, "a dead holder's lords vote on, and the paper dies with its drawer"
 
 
 def test_a_head_names_who_votes_by_one_paper_the_newest_counts_and_nothing_is_rolled(monkeypatch):
@@ -138,6 +142,25 @@ def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weig
     assert side(sworn) == "against", "the oath weighs"
     _likes(w, sworn, HOLDAR, 9.0)
     assert side(sworn) == "for", "and decides nothing"
+    _likes(w, sworn, HOLDAR, 0.0), _likes(w, sworn, KING, 5.0)
+    assert side(sworn) == "against"
+    _wronged(w, sworn, KING)
+    assert side(sworn) == "for", "sworn to the King and wronged by him: redress first, whatever they feel for him"
+
+
+def test_only_one_with_a_voice_in_parliament_brings_a_motion():
+    """A voting member may, and a head who has named a voter. CONTROLS: the same wrong done to one who neither votes nor names, and to a head who has named nobody, is offered nothing and refused."""
+    clerk = "p_npc_008"
+    for who, voiced in ((HOLDAR, True), (DUCHESS, True), (clerk, False), (DUCHESS, False)):
+        w = build_realm(0)
+        if who == DUCHESS and not voiced:
+            for rid in [r for r in w.records if (Q.names_voter(w, r) or (None,))[0] == DUCHESS]:
+                del w.records[rid]
+        _wronged(w, who, KING)
+        assert Q.has_voice(w, who) == voiced, who
+        assert (KING in Q.motions_open(w, w.persons[who], (0, 1))) == voiced, who
+        _, out = _fold(w, Act("m1", who, "motion", payload={"subject": KING}, day=1, form="wrote", sent_to=KING))
+        assert [e.kind for e in out] == (["date.scheduled"] if voiced else ["motion.refused"]), who
 
 
 # -- the sitting --------------------------------------------------------------------------------------------------------------------------------------------------------

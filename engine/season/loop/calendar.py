@@ -285,7 +285,7 @@ def _motions(self, day: int) -> tuple:
             tell(MOTION_LAPSED, did, d, (d["caller"], *(world_q.plot_members(w, d["motion"]) if d["motion"] in w.propositions else ())))
             continue
         if parliament:
-            tell(VOTE_UNCAST, did, d, sorted({head for head, voter, _named in world_q.town_votes(w).values() if voter is None}))
+            tell(VOTE_UNCAST, did, d, sorted({head for head, voter, _named in world_q.town_votes(w).values() if voter is None and head is not None}))
         sid = H(w.world_seed, w.tick, counter, f"scene:motion:{did}")
         out.append(Scene(sid, counter, [replace(count, scene=sid)], day=day))
     return events, out
