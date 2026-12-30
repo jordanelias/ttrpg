@@ -184,11 +184,10 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
   Today the war cuts one. Control: the old cut on the same worlds.
 - **Owns.** Deleted: `queries/world_q.py::_peace_cuts`, `ERA_WAR`, `ERA_PEACE`, `ERA_CHANGE`, `::regimes`; the three
   names in `telling.yaml: era_names`; `era_war_seasons` in `data/fixtures.py`; the regime column of
-  `harness/spans.py`; their tests. Edited: `::_eras`; `::within_stamped` and
-  `::presented`, which read the open era and get the unfinished matters directly; `harness/chronicle.py`. Kept:
+  `harness/spans.py`; their tests. Edited: `::_eras`; `::presented`, which reads the open era and gets the unfinished matters directly; `harness/chronicle.py`. Kept:
   `era_quiet_seasons`, which GATHERINGS uses, and the replay of who rules.
-- **Waits for.** DIVIDED TOWNS, LAWS, SWITCHES (or a changed creed leaves no event), RETELLING (it may delete the
-  stamp). **Changes.** Part 8 section 4; TROUBLES, whose list of an era's conditions stays.
+- **Waits for.** DIVIDED TOWNS, LAWS, SWITCHES (or a changed creed leaves no event), RETELLING.
+  **Changes.** Part 8 section 4; TROUBLES, whose list of an era's conditions stays.
 - **Wrong if.** An era turns on a war or a death alone, or turns and turns back within a year.
 - **Rests on.** `ED-WR-0117` (1). **Moves:** yes.
 

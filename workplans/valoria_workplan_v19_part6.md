@@ -605,7 +605,7 @@ them.
 | **BND-039** | With strife_reach on, sabotage is no longer covert (the settlement-wide claim names the doer), riots form and none succeeds, and no … | STRAWS keeps sabotage covert. Which acts a Church or guild forbids is LAWS' (part 9); until it lands that half is open. |
 | **WAR-035** | Nobody can take revenge on a lord by sabotage, though the act exists. | Sabotage is offered to the resentful: the reader takes the holder a person believes in, not only seat announcements. |
 | **WLD-024** | The game has no running pay or recurring due, so soldiers' grievances (arrears, length of service, bad coin) cannot begin in play; … | Named on the card: pay is not built here; TRADE brings the money it needs. |
-| **WLD-041** | The "within your strife" stamp comes almost wholly from realm-wide strands and lands on nearly everyone (about 4,100 of 4,170 stamps … | The stamp for "within your strife" is narrowed to the person's own lord and town. |
+| **WLD-041** | The "within your strife" stamp comes almost wholly from realm-wide strands and lands on nearly everyone (about 4,100 of 4,170 stamps … | Removed: the stamp is deleted (`ED-WR-0124`). |
 
 ### ORDERS (10)
 
