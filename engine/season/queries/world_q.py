@@ -10465,11 +10465,10 @@ def places_strained(w: World, p: Person) -> tuple:
     `lattice_coupling` above 0); a place is a settlement holding one, and where he has stood is his own `contain` edges, live and closed. `()` for one who has stood in fewer."""
     if not w.fixtures.get("lattice_coupling"):
         return ()
-    near = w.cache_at_barrier("strained_sites", lambda: broken_near(w)[0])
     stood = {settlement_at(w, t.object) for t in edges_of(w, "contain", p.id)} - {None}
-    if len(stood) < 2 or not near:
+    if len(stood) < 2:
         return ()
-    here = {sid: town for sid in near if (town := settlement_at(w, w.sites[sid].rung)) in stood}
+    here = {sid: town for sid in broken_near(w)[0] if (town := settlement_at(w, w.sites[sid].rung)) in stood}      # few have stood in two places, so this is read for few
     if len(set(here.values())) < 2:
         return ()
     return tuple(sorted({c.subject for c in p.ledger if c.subject in here}))
@@ -10487,19 +10486,12 @@ def instructions_held(w: World, p: Person) -> tuple:
 
 
 def failed_towns(w: World, p: Person) -> tuple:
-    """v19 TORN GROUND: THE TOWNS OF HIS WHOSE HARVEST FAILED THIS SEASON (`failed_harvest_at`), sorted: the one he lives in and each whose seat he holds. The season of the harvest
+    """v19 TORN GROUND: THE TOWNS OF HIS WHOSE HARVEST FAILED THIS SEASON (`failed_harvest_at`), sorted: the one he lives in (`lives_in`, not where he stands) and each whose seat he holds. The season of the harvest
     alone, before anyone is hungry of it."""
     if harvest_tick(w) != w.tick:
         return ()
-    towns = {settlement_at(w, place_of(w, p.id)), *(settlement_at(w, t.seat_rung) for t in p.tenures if t.live and t.seat_rung is not None)} - {None}
-    return tuple(sorted(r for r in towns if w.cache_at_barrier(f"failed_harvest:{r}", lambda r=r: failed_harvest_at(w, r))))
-
-
-def ways_out(w: World, p: Person, failed: tuple) -> tuple:
-    """v19 TORN GROUND: where grain may be bought, or a life moved to, from a failed town of his: the stocked places and the settlements he has heard of, less those towns. `()` with none failed."""
-    if not failed:
-        return ()
-    return tuple(sorted({*markets_known(w, p), *settlements_named(w, p)} - set(failed)))
+    towns = {settlement_at(w, lives_in(p)), *(settlement_at(w, t.seat_rung) for t in p.tenures if t.live and t.seat_rung is not None)} - {None}
+    return tuple(sorted(r for r in towns if failed_harvest_at(w, r)))
 
 
 def towns_to_yield(w: World, p: Person) -> tuple:
@@ -10648,7 +10640,7 @@ OCCASION_TERMS = (
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
-    "failing_together", "instructed", "dearth", "dearth_away")     # v19 TORN GROUND: `places_strained`, `instructions_held`, `failed_towns`, `ways_out`
+    "failing_together", "instructed", "dearth", "dearth_away", "dearth_leave")     # v19 TORN GROUND: `places_strained`, `instructions_held`, `failed_towns` and the ways out
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -11277,6 +11269,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # form where he holds none (the authored works; `works_question`). No source is added; `attention_key` sorts it (a held works is among his own live-tenure objects: tier 1).
     works = works_unmade(w, p)
     out.extend(works_question(w, p, rid) for rid, _plan in works)
+    # v19 TORN GROUND: ONE WHO HOLDS A SEALED INSTRUCTION IS ASKED ABOUT IT, the paper the one plain referent (`tell` and `conceal` form on no classed id); the works question's shape, `about` their claim of what it says.
+    # IN THE SEASON IT ARRIVES IT COMES FIRST (`mandatory`): the first question is the one they answer. After that it waits its turn. [ASSUMPTION; Jordan to correct]
+    for rid in instructions_held(w, p):
+        if own := [c for c in p.ledger if c.subject == rid and content_said(c) is not None]:
+            out.append(Question(f"q:paper:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id, mandatory=max(c.when for c in own) == w.tick))
 
     # v9 IN-57: the order is `attention_key`'s tiered read of the person's own state; the
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
@@ -11387,6 +11384,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
     writs = writs_addressed(w, p)        # read once: the `writ` term and `Question.issuers`
     errand_rows = _errand_rows(w, p)
+    failed = failed_towns(w, p)
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -11452,7 +11450,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("siege", towns_to_yield(w, p)),
              # v19 TORN GROUND, APPENDED LAST: the failing sites of one who has stood in two failing places; the sealed instructions he holds unanswered; the towns of his whose harvest failed, and the ways out of them.
              ("failing_together", places_strained(w, p)), ("instructed", instructions_held(w, p)),
-             ("dearth", (failed := failed_towns(w, p))), ("dearth_away", ways_out(w, p, failed)))
+             ("dearth_away", tuple(r for r in markets_known(w, p) if r not in failed) if failed else ()),
+             ("dearth_leave", tuple(r for r in settlements_named(w, p) if r not in failed) if failed and not p.is_cohort else ()))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -11550,7 +11549,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS)))))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) else ()))
+    giving = _giving_rungs(w, p) if failed else ()      # v19 TORN GROUND: a failed town is a complaint to carry, and, where he would not be giving from it, a place to send grain
+    held_terms.append(("dearth", tuple((t, c) for t in failed for c in ((COMPLAINT_CLASS,) if t in giving else (COMPLAINT_CLASS, NEEDY_CLASS)))))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or failed or towns_lost(w, p) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row

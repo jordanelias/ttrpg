@@ -163,7 +163,7 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
     army = [p for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
     begun, target = army[0].under_way.begun, subject_of(a)
     origin = next((p for p in army if p.id == a.actor), army[0]).under_way.origin
-    road_from = self._muster.pop(a.id, None) or march_origin(w, a.actor)      # v19 ROADS: the road it took starts where it mustered, not at the seat its commander stood at
+    road_from = self._muster.pop(a.id, None) or origin      # v19 ROADS: the road it took starts where it mustered, not at the seat its commander stood at
     _days, x, y = min(army_roads(w, road_from, target, tick=begun[0]), default=(0, road_from, target))
     late = tuple(o for p in army for o in late_by(w, p.id, x, y, begun[0]))       # v19 ROADS: what made the road long, told to each of them with the news of this day
     for p in army:

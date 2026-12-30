@@ -9940,19 +9940,13 @@
           },
           "failing_together": {
             "answered_by": [
-              "examine",
-              "research",
-              "open_case",
-              "utter"
+              "examine"
             ]
           },
           "instructed": {
             "answered_by": [
               "tell",
-              "issue",
-              "conceal",
-              "convene",
-              "covenant"
+              "conceal"
             ]
           },
           "dearth": {
@@ -9963,9 +9957,14 @@
           },
           "dearth_away": {
             "answered_by": [
-              "exchange",
-              "migrate"
+              "exchange"
             ]
+          },
+          "dearth_leave": {
+            "answered_by": [
+              "migrate"
+            ],
+            "cohorts_only": true
           },
           "uncounted": {
             "answered_by": [
