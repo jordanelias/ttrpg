@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -915,8 +915,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED}
     # v19 AGREEMENTS: THE MAKING OF A PAPER OF TERMS, `(Event id, Record id)` -- where it passed into another's hand that same day (a covenant drawn up with the other side in the
     # room), its maker, the Event's actor, reads it below first hand as if he held it, so he knows what he wrote and can notice it broken. No later hand-over, no bystander.
+    # THE SAME FOR A FORGER (a row whose `how` is `drafting`): the copy is slipped on the day it is made, and without this he never learns which lie he has told.
+    drafting = {eid for eid in newly_held if getattr(VERB_TABLE.get(getattr(self.act_of.get(eid), "verb", None)), "how", None) == "drafting"}
     drafted = {(eid, rid) for eid, held_by in newly_held.items() for rid, (_h, rec) in held_by.items()
-               if made_by.get(rid) in TERMS_DRAFTED and w.first_event_naming(rid).id == eid}
+               if (made_by.get(rid) in TERMS_DRAFTED or eid in drafting) and w.first_event_naming(rid).id == eid}
     # v9 IN-22 (#457 `CARRY-SHORTFALL`, `H-160` limit 2): AN ACTORLESS EVENT'S READS REACH THE SEATS
     # WHOSE PURVIEW CONTAINS WHAT WAS READ. MATTER's larder pass is the one actorless writer of
     # `observed` (`loop/matter.py`, `19d`): a drained larder's `(rung, "shortfall:<kind>", units)`.
@@ -1069,7 +1071,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written

@@ -16,6 +16,8 @@ one input, alongside what `self.act_of` already maps it to); the act is already 
 (RESOLVE appended it before folding). No new carrier, no field, no Tenure kind, no clock -- the
 seven ratified Tenure kinds are closed and none of them needed touching to build this.
 
+⚠ AND IT LENDS THE FOLD THIS STEP'S EVENTS (`World._in_hand`, emptied as it leaves), which are not yet logged, so a read asked here sees what was done today (CONVENTION; `04` §A.2 names no such field).
+
 ⚠ SELECTS BY THE DECLARATION EVENT, NEVER BY RE-RUNNING `_admits`. A contest refused at RESOLVE
 (ineligible, or its `requires` unmet) has no declaration Event, so it is invisible here BY
 CONSTRUCTION -- `_contest`'s own docstring: ENCOUNTER's admission is the ONE RESOLVE already
@@ -92,6 +94,7 @@ def encounter(self, token: Token, events: list,
         TRACE.step("ENCOUNTER", "leave")
         return []
     out: list = []
+    w._in_hand = (events, out)
     for a in _canonical_order(w, [*come_up.values(), *declared.values()]):
         if a.id in come_up:
             out.extend(_fight_for_it(self, w, token, a, contest_max_depth, host))
@@ -116,6 +119,7 @@ def encounter(self, token: Token, events: list,
         for e in produced:
             self.act_of[e.id] = a
         out.extend(produced)
+    w._in_hand = ()
     TRACE.step("ENCOUNTER", "leave")
     return out
 
