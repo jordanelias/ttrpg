@@ -425,7 +425,7 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
     of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
     What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
     v19 WORDS (WLD-021): TWO OCCASIONS ARE OPENED BY SOMETHING OTHER THAN THE MAN THEY ARE ON, so the occasion's NAME (`name`, else the one on `thing` this verb answers) decides:
-    a `warrant` by the writing of the warrant that names him, an `errand` by the need of the place that prompted it. Neither falls back to the man's own last change."""
+    a `warrant` by the writing of the warrant that names him, an `errand` by the last change to the stores of the place it is for. Neither falls back to the man's own last change."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
     # HEAR/2: A RULING ON A MAN HIS QUESTION WAS NOT ABOUT IS PROMPTED BY WHAT PUT THE CHOSEN PAPER BEFORE HIS ROOM: the docketing names the paper and not the man, so no roster row on `Party` could find it.

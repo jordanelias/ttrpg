@@ -182,10 +182,10 @@ def _asked_again(p: Person, records: list) -> frozenset:
 
 
 def _errand_order(p: Person, ops: dict, place: "str | None", worn: frozenset, duties: Mapping = {}) -> dict:
-    """An errand's operands: the place, and the order's deed: to mend where he knows its harbour was damaged, else none (he is sent there). No order sends food to feed a town (ED-SE-0097)."""
+    """An errand's operands: the place, and the order's deed: what a `duty_at` stamp names there (none for a commander sent to a besieged town), else to mend where he knows its harbour was damaged."""
     if place is None:
         return ops
-    deed = duties.get((ops.get("subject"), place)) or (_MEND_ORDER if place in worn else None)
+    deed = duties.get((ops.get("subject"), place), _MEND_ORDER if place in worn else None)
     return {**ops, "dest": place, "deed": deed} if deed else {**ops, "dest": place}
 
 
@@ -323,7 +323,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     duties: dict = {}                   # ORDERS: (man, place) -> the order's deed there, the first stamped (`muster` before `attend`)
     for man, place, deed in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "duty_at"):
         duties.setdefault((man, place), deed)
-    for stamp, name in sorted(q.occasions, key=lambda o: (o[1] == "errand_at" and tuple(o[0].split(ERRAND_SEP)[:2]) not in duties, o)):      # a siege or a sitting before any other need
+    for stamp, name in sorted(q.occasions, key=lambda o: (o[1] == "errand_at" and tuple(o[0].split(ERRAND_SEP)[:2]) not in duties, o)):      # a siege or a sitting before a damaged harbour
         if name == "errand_at":
             man, place, seat = stamp.split(ERRAND_SEP)
             errand_at.setdefault((man, seat), place)
@@ -825,7 +825,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
-            if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
+            if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn, duties)) for st, ops in bagged
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at or (ops.get("subject"), st) in musters or (ops.get("subject"), st) in holds]

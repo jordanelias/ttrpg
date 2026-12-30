@@ -140,54 +140,55 @@ def test_the_muster_basis_admits_a_sworn_man_who_is_no_member_of_the_seats_facti
     assert may_muster(w, DUKE, SEAT, MAN), "sworn to the seat: mustered, though no member of its faction"
 
 
-def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
-    """v16 S-R04.c2.01: `dispatch`'s occasion. The Duke has seen the clerk swear (`duty.taken`, the claim `commanded_read` reads) and has
-    heard of a shortfall at the hearth `Hh`, inside his seat's purview: his question carries the clerk under the occasion `errand`, a
-    `dispatch` forms on him, and `occasion_of` matches it to the errand (so `occasion_term` prices it). CONTROL: the same Duke before he
-    hears of the shortfall carries no errand, and a shortfall at `R`, above his purview, opens none."""
+def _offered(w, pid, verb="dispatch"):
     from ..decision import opening_set
-    from ..decision.choose import occasion_of
-    from ..state.carriers import Claim, View
-    w, _ = _world()
-    duke = w.persons[DUKE]
-    duke.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    from ..state.carriers import View
+    p = w.persons[pid]
+    return [c for q in world_q.questions_for(w, p) for c in opening_set(p, View(pid, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == verb]
 
-    def errand_on(qs):
-        return [(i, n) for q in qs for i, n in q.occasions if n == "errand"]
-    assert world_q.errands(w, duke) == () and errand_on(world_q.questions_for(w, duke)) == [], "CONTROL: no need heard, no errand"
-    duke.ledger.append(Claim("c_short_R", DUKE, "R", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
-    assert world_q.errands(w, duke) == (), "CONTROL: a need above his purview is no errand of his seat"
-    duke.ledger.append(Claim("c_short_Hh", DUKE, "Hh", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
-    assert world_q.errands(w, duke) == ((MAN, "Hh"),)
-    q = world_q.questions_for(w, duke)[0]
-    assert (MAN, "errand") in q.occasions and (MAN, "Person") in q.classes
-    sent = [c for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures)
-            if c.verb == "dispatch" and c.subject == MAN]
-    assert sent, "the errand's man is offered the order"
-    assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
-    assert all(c.operands.get("dest") == "Hh" for c in sent), "v17 OFFER/4: the order names the place in need"
-    assert all("deed" not in c.operands for c in sent), "a lack of grain sends him there, never a load of food (ED-SE-0097)"
-    # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
-    salted = _world()[0]
-    lord = salted.persons[DUKE]
-    lord.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
-    lord.ledger.append(Claim("c_salt", DUKE, "Hh", "shortfall:salt", 3, 0, "firsthand", 100, "own"))
-    sq = world_q.questions_for(salted, lord)[0]
-    salt = [c for c in opening_set(lord, View(DUKE, [], salted.fixtures.get("view_k"), sq), sq, salted.fixtures) if c.verb == "dispatch" and c.subject == MAN]
-    assert salt and all(c.operands.get("dest") == "Hh" and "deed" not in c.operands for c in salt), "a lack of salt orders no grain"
-    d = SeasonDriver(w)
-    _dispatch(w, d, dest=sent[0].operands["dest"])          # the offered order, as offered
-    assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"
-    def offered():
-        return [c for q in world_q.questions_for(w, duke) for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "dispatch" and c.subject == MAN]
-    assert offered() == [], "and no bare order to him either"
-    for t in w.persons[DUKE].tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
-        if t.kind == "hold" and t.object == "rec:d1":
+
+def test_an_errand_is_a_commander_to_a_besieged_town_and_never_a_shortfall():
+    """ED-SE-0097: no order sends a man to a town for hunger or any shortfall, he has nothing to do there (a shortfall of grain and of salt at `Hh`, in the Duke's purview,
+    heard by him, is no errand). The one `go` for a town is a commander's, to a town of the giver's house he has heard is besieged. Muster comes first (a man with that
+    duty gets it instead); while the muster order stands he is offered the journey: the place, no deed, and the paper says `go`. While it stands the pair is not ordered
+    again, a paper handed over still stands, and a man already at the town is not sent."""
+    short, _ = _world()
+    duke = short.persons[DUKE]
+    duke.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    duke.ledger.append(Claim("c_short", DUKE, "Hh", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
+    duke.ledger.append(Claim("c_salt", DUKE, "Hh", "shortfall:salt", 3, 0, "firsthand", 100, "own"))
+    assert world_q.places_in_need(short, duke) == ("Hh",), "CONTROL: he has heard of the need"
+    assert world_q.errands(short, duke) == ()
+    assert not [n for q in world_q.questions_for(short, duke) for _, n in q.occasions if n == "errand"]
+    assert not [c for c in _offered(short, DUKE) if c.subject == MAN and c.operands.get("dest")]
+
+    from .test_besieging import CROWN_TOWN, DUCHESS, DUCHESS_SEAT, KING, KING_SEAT, _besiege, _world as war
+    MARSHAL = "p_npc_070"      # holds the Lowenritter's army; the King commands him
+    w, d = war()
+    w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed
+    assert world_q.relief_due(w, w.persons[KING]) == (), "CONTROL: no siege"
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    king = w.persons[KING]
+    assert (MARSHAL, CROWN_TOWN, "") in world_q.relief_due(w, king)
+    orders = lambda: [c.operands for c in _offered(w, KING) if c.subject == MARSHAL]
+    assert orders() and all(o.get("deed") == "muster" for o in orders()), orders()
+    _witnessed(w, d, _resolve(w, d, Act(id="mu1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "deed": "muster"})))
+    got = orders()
+    assert got and all(o.get("dest") == CROWN_TOWN and "deed" not in o for o in got), got
+    _witnessed(w, d, _resolve(w, d, Act(id="go1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "dest": CROWN_TOWN})))
+    assert w.records["rec:go1"].subject_matter["order"] == "go"
+    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "the same pair is not ordered twice while the first stands"
+    assert not orders(), "and no bare order to him either"
+    for t in king.tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
+        if t.kind == "hold" and t.object == "rec:go1":
             t.until = w.tick
-    assert world_q.errands(w, duke) == (), "an order handed to the man still stands"
-    _answer(w, d, "comply", "rec:d1")
-    assert _place(w, MAN) == "Hh", "whoever complies is found there"
-    assert world_q.errands(w, duke) == (), "and a man already there is not sent again"
+    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "an order handed to the man still stands"
+    for t in w.persons[MARSHAL].tenures:
+        if t.live and t.kind in ("contain", "reside"):
+            t.object = CROWN_TOWN
+    w.discard_caches()
+    _answer(w, d, "comply", "rec:go1", who=MARSHAL)
+    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "and a man already there is not sent again"
 
 
 def test_a_sworn_man_who_obeys_has_answered():

@@ -9613,21 +9613,6 @@ def fabric_resented(w: World, p: Person) -> tuple:
     return ()
 
 
-def places_wanting(w: World, p: Person) -> frozenset:
-    """`places_in_need`'s clause (a) alone: the rungs `p` has heard are going without -- short of a kind, or holding none of it -- newest claim per (rung, kind)."""
-    newest: dict = {}
-    for i, c in enumerate(p.ledger):
-        stem, sep, kind = str(c.predicate).partition(":")
-        if stem == STOCK_PREDICATE and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
-            continue
-        if sep and kind and stem in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
-            key = (c.when, c.lap, i)
-            if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
-                newest[(c.subject, c.predicate)] = (key, stem, c.value)
-    return frozenset(rung for (rung, _pred), (_key, stem, value) in newest.items()
-                     if isinstance(value, int) and not isinstance(value, bool) and (value > 0 if stem == SHORTFALL_PREDICATE else value == 0))
-
-
 def places_in_need(w: World, p: Person) -> tuple:
     """THE RUNGS `p` HAS A REASON TO SEND STORES TO (B12c.12, `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
     `transfer`'s `referent_class` to `Rung`]), sorted, each once, from his OWN ledger and OWN edges, never a rung he would give from (where he stands, `place_of`; or a held seat's
@@ -9643,7 +9628,17 @@ def places_in_need(w: World, p: Person) -> tuple:
     (`data/verbs.py::NEEDY_CLASS`, no collection): `transfer` alone declares it. Resolver-side and read-only. `()` for a man who has heard of no place short, holds no unmade
     works and no seat with a known obligee, which is nearly everyone."""
     held = [t for t in p.tenures if t.kind == "hold" and t.live]
-    out: set = set(places_wanting(w, p))
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if stem == STOCK_PREDICATE and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
+            continue
+        if sep and kind and stem in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
+            key = (c.when, c.lap, i)
+            if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
+                newest[(c.subject, c.predicate)] = (key, stem, c.value)
+    out: set = {rung for (rung, _pred), (_key, stem, value) in newest.items()
+                if isinstance(value, int) and not isinstance(value, bool) and (value > 0 if stem == SHORTFALL_PREDICATE else value == 0)}
     out.update(w.records[rid].rung for rid, plan in works_unmade(w, p) if plan in (w.fixtures.get("works_cost") or {}))
     seats = {t.object for t in held if t.object in w.offices}
     if seats:
@@ -11218,7 +11213,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
              ("estate", estates_named(w, p)),
              # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
-             # GRANTING `dispatch` MAY ORDER, WHERE HIS OWN LEDGER HOLDS A PLACE IN ITS PURVIEW IN NEED (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
+             # GRANTING `dispatch` MAY ORDER, WHERE HE HAS AN ERRAND FOR THEM (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
              ("errand", tuple(dict.fromkeys((*(m for m, r, _ in errand_rows if r), *(m for m, _ in mustering), *(m for m, _, _ in holding))))),
              # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
              # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
@@ -11401,7 +11396,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ())
-                           + tuple((ERRAND_SEP.join(row), "duty_at") for row in (duties_due(w, p) if errand_rows else ()))
+                           + tuple((ERRAND_SEP.join(row), "duty_at") for row in ((*duties_due(w, p), *relief_due(w, p)) if errand_rows else ()))
                            + tuple((ERRAND_SEP.join(row), "muster_at") for row in mustering) + tuple((ERRAND_SEP.join(row), "hold_at") for row in holding), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
@@ -13851,30 +13846,55 @@ def keep_strife(w: World) -> None:
 
 
 def errands(w: World, p: Person) -> tuple:
-    """v17 OFFER/4: `((man, place), ...)`, sorted -- the men `p` has an errand for and the place in need that prompted each (`_errand_rows`, less the seat)."""
+    """v17 OFFER/4: `((man, place), ...)`, sorted -- the men `p` has an errand for and the place each is for (`_errand_rows`, less the seat)."""
     return tuple(dict.fromkeys(row[:2] for row in _errand_rows(w, p) if row[1]))
+
+
+def _armies_held(w: World) -> list:
+    """`(commander, the army's house)` for each army a man holds, in Record-id order."""
+    return [(h.subject, r.subject_matter.get("faction")) for r in sorted(w.records.values(), key=lambda r: r.id)
+            if r.kind == "army" and isinstance(r.subject_matter, dict) and (h := hold_force(w, r.id)) is not None]
+
+
+def _relief_rows(w: World, p: Person, seats: list) -> list:
+    """`(commander, town, seat)`: each man holding an army whom a seat commands (and `p` reads as commanded), and each town of the seat's house or the army's, in the seat's purview, that `p` has heard is under
+    siege. Resolver-side and read-only."""
+    heard = {c.subject for c in p.ledger}
+    sieged = [t for b in besiegers(w) for t in towns_shut_by(w, subject_of(b.under_way.act)) if t in heard or b.id in heard]
+    if not sieged:
+        return []
+    armies = _armies_held(w)
+    out = []
+    for s in seats:
+        mine = commanded_read(p, s)
+        for man, faction in armies:
+            if man != p.id and man in mine and commands(w, p.id, s, man):
+                out += [(man, t, s) for t in sieged if holder_faction_of(w, t) in (faction, seat_faction(w, s)) and purview_reaches(w, w.offices[s], t)]
+    return out
+
+
+def relief_due(w: World, p: Person) -> tuple:
+    """`(commander, town, "")` for the errands that send a commander to a besieged town (`_relief_rows`): the order's deed there, which is none, so he is told to go."""
+    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
+    return tuple((m, t, "") for m, t, _ in _relief_rows(w, p, seats))
 
 
 def _muster_rows(w: World, p: Person, seats: list) -> list:
     """ORDERS: `(commander, seat)` -- the men who hold an army whom a seat commands (and `p` reads as commanded), where the seat's house is in a live war (`war_fields`) or `p` has heard a town of the house or of the
-    army is under siege. A man `p` has already ordered to muster and not had answered drops out. Muster is calling men together, no march: a `go` moves a commander's army with him. Resolver-side and read-only."""
-    heard = {c.subject for c in p.ledger}
-    sieged = [(b, t) for b in besiegers(w) for t in towns_shut_by(w, subject_of(b.under_way.act))]
+    army is under siege (`_relief_rows`). A man `p` has already ordered to muster and not had answered drops out. Muster is calling men together, no march: a `go` moves a commander's army with him. Resolver-side and read-only."""
+    relief = {(man, s) for man, _, s in _relief_rows(w, p, seats)}
     war = bool(war_fields(w, p))
-    if not war and not sieged:
+    if not war and not relief:
         return []
-    armies = [(h.subject, r.subject_matter.get("faction")) for r in sorted(w.records.values(), key=lambda r: r.id)
-              if r.kind == "army" and isinstance(r.subject_matter, dict) and (h := hold_force(w, r.id)) is not None]
+    armies = _armies_held(w)
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS}
     standing = {man for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "muster" and rid not in answered and issuer_of(w, rid) == p.id
                 for man in addressees_of(rec.subject_matter)}
     out = []
     for s in seats:
         mine = commanded_read(p, s)
-        for man, faction in armies:
-            if man == p.id or man not in mine or man in standing or not commands(w, p.id, s, man):
-                continue
-            if war or any((t in heard or b.id in heard) and holder_faction_of(w, t) in (faction, seat_faction(w, s)) and purview_reaches(w, w.offices[s], t) for b, t in sieged):
+        for man, _ in armies:
+            if man != p.id and man in mine and man not in standing and commands(w, p.id, s, man) and (war or (man, s) in relief):
                 out.append((man, s))
     return out
 
@@ -13924,13 +13944,11 @@ def musters_due(w: World, p: Person) -> tuple:
 
 
 def _errand_rows(w: World, p: Person) -> tuple:
-    """v17 OFFER/4: `((man, place, seat), ...)`, sorted, one seat a pair -- the man, the place in need that prompted the errand and the seat to order him by; a pair `p` has already ordered and, by his own ledger, not had answered drops out (`_orders_standing`).
-    THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of
-    his own live `hold`s whose grant carries `dispatch` (`Tenure.granted_acts`, the one owner of the grant's shape) and whose purview reaches a place his OWN
-    ledger holds in need (`places_in_need`, the one reader of a known shortfall), the men that seat may order -- those he reads as commanded through it
-    (`person_q.commanded_read(p, seat)`: his sworn men and the holders he names of other seats, his own ledger) and that the fold's own basis admits
-    (`commands`, the rule `_req_dispatch` asks, so no man is named whom the order would be refused for). The ids come from his own ledger; the store is
-    asked only to gate them (`purview_reaches`, `commands`), D-6. `()` for a man granted no `dispatch`, or who has heard of no need in its purview.
+    """v17 OFFER/4: `((man, place, seat), ...)`, sorted, one seat a pair -- the man, the place the errand is for and the seat to order him by; a pair `p` has already ordered and, by his own ledger, not had answered drops out (`_orders_standing`).
+    THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once. An errand is one where the man being there changes something the game reads
+    (ED-SE-0097: no shortfall of anything is one, he has nothing to do there): a damaged harbour he knows of (`worn_known`), for the men a seat of his live `hold`s whose grant carries `dispatch`
+    (`Tenure.granted_acts`) reaches and commands -- those he reads as commanded through it (`person_q.commanded_read(p, seat)`) and that the fold's own basis admits (`commands`, the rule
+    `_req_dispatch` asks); a besieged town, for a commander of an army (`_relief_rows`); and a sitting (`_attend_rows`). The ids come from his own ledger; the store is asked only to gate them, D-6.
 
     IT OPENS THE QUESTION AND DECIDES NOTHING (A-47): `questions_for` stamps the men as `Person` (`dispatch`'s class) under the occasion `errand`
     (`rosters.yaml: rosters.occasion_answers`: `dispatch` answers it), and whether he sends one is his draw. ⚠ TWO LIMITS, STATED: (1) the order's deed rides
@@ -13941,20 +13959,18 @@ def _errand_rows(w: World, p: Person) -> tuple:
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
     if not seats:
         return ()
-    hungry, worn = places_wanting(w, p), worn_known(w, p)
-    needy = tuple(sorted({*places_in_need(w, p), *worn}))
+    worn = sorted(worn_known(w, p))
     called = _attend_rows(w, p, seats)      # ORDERS: a sitting of his calls for his men
-    if not needy and not called:
+    relief = [(x, r, s) for x, r, s in _relief_rows(w, p, seats) if place_of(w, x) != r and not arrival_only(w, r)]
+    if not worn and not called and not relief:
         return ()
-    out: set = set()
+    out: set = {*called, *relief}
     for s in seats:
         # a place only an arriving army is placed at is none a complying man could be found in (`arrival_only`)
-        reached = [r for r in needy if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]
-        places = [r for r in reached if r in hungry] or [r for r in reached if r in worn] or reached      # a town going without comes first, then a damaged harbour
+        places = [r for r in worn if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]
         if places:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
             out.update((x, r, s) for x in men for r in places if place_of(w, x) != r)      # a man already there has nowhere to be sent
-    out.update(called)
     standing = _orders_standing(w, p) if out else set()
     first: dict = {}          # ONE SEAT A PAIR: a holder of two seats that both reach and command would otherwise order the same man there twice
     for row in sorted(out):
