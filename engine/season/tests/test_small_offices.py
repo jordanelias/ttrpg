@@ -61,7 +61,7 @@ def test_a_dead_dukes_own_seat_goes_with_the_duchy_claim_and_no_seat_confers_it_
     duke, seat = "p_npc_050", "off_lord_terr_T8"
     _kill(w, duke)
     assert gate.waits_on_claim(w, w.offices[seat])
-    heir = next(p for p in sorted(world_q.members_of(w, world_q.PARLIAMENT)) if any(t.object in gate.claim_titles(w, "off_duchess_hafenmark") for t in w.seat_holds(p)))
+    heir = next(p for p in sorted(w.persons) if any(t.object in gate.claim_titles(w, "off_duchess_hafenmark") for t in w.seat_holds(p)))
     d = SeasonDriver(w)
     for x in range(8):
         if world_q.hold_force(w, "off_duchess_hafenmark") is not None:

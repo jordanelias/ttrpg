@@ -2243,7 +2243,7 @@ def _derive_kind_verb() -> tuple:
 
 KIND_VERB, EMITTED_KINDS = _derive_kind_verb()
 SEAT_CONTESTS = frozenset(v for v, row in VERB_TABLE.items() if row.contests == VERB_TABLE["confer"].contests)      # the acts contested for a seat (`pack_scenes`: one a seat a stretch)
-(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
+(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND, _) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
 VOTE_KINDS = frozenset({VOTE_FOR_KIND, VOTE_AGAINST_KIND})      # v19 MOTION: a vote is owed to the one it is against (`epistemic.py::told_of`)
 check_clock_kinds(EMITTED_KINDS)     # B21d.02: a clock feeder of a kind no verb row emits is refused here, where the kinds are known (`rosters` may not import this module)
 
@@ -3375,19 +3375,19 @@ if HELD_CLASS not in REFERENT_CLASSES:
                     needs="the held-rung class in the closed roster", law="B23.17 -- a class stamped by name must be one the roster declares")
 
 
-# B23.17: `{verb: referent class}` -- the UNCLASSED verbs that also form on each referent the question stamps with that class (`rosters.yaml: class_sourced`,
-# read in `opening_set`; `give` on `Held`). `held_edge_sourced`' shape. REFUSED AT IMPORT for a verb the table lacks, a classed row (it would read the class
-# through its own column or not at all) or a class `referent_classes` does not carry: each would form for nobody.
+# B23.17: `{verb: referent class}` -- the verbs that also form on each referent the question stamps with that class (`rosters.yaml: class_sourced`,
+# read in `opening_set`; `give` on `Held`). `held_edge_sourced`' shape. REFUSED AT IMPORT for a verb the table lacks, a row that declares that very
+# class (it reads it through its own column) or a class `referent_classes` does not carry: each would form for nobody.
 def _load_class_sourced(values: dict) -> dict:
     """`rosters.yaml: class_sourced`' `values`, checked and frozen -- refused per line (above)."""
     out = {v: str(k or "") for v, k in (values or {}).items()}
     for v, k in out.items():
-        if v not in VERB_TABLE or VERB_TABLE[v].referent_class or k not in REFERENT_CLASSES:
+        if v not in VERB_TABLE or VERB_TABLE[v].referent_class == k or k not in REFERENT_CLASSES:
             raise Forbidden(
-                f"`rosters.yaml: class_sourced` names {v!r}: {k!r}, and the verb table carries no such unclassed verb, "
+                f"`rosters.yaml: class_sourced` names {v!r}: {k!r}, and the verb table carries no such verb without that class, "
                 f"or {k!r} is no `referent_classes` value", "rosters.yaml",
-                needs="an unclassed `verb_table.yaml` row, and a class the closed roster declares",
-                law="B23.17 -- the occasion widens an unclassed row by a class a question can stamp")
+                needs="a `verb_table.yaml` row of another class or none, and a class the closed roster declares",
+                law="B23.17 -- the occasion widens a row by a class a question can stamp")
     return out
 
 
@@ -3441,6 +3441,7 @@ RIPE_CLASS = "Ripe"
 if RIPE_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{RIPE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the ripe-plot class in the closed roster", law="v19 MOTION -- a class stamped by name must be one the roster declares")
+UNVOICED_CLASS = "Unvoiced"      # v19 PARLIAMENT: a town whose vote its holder has named to nobody they trust (`world_q.towns_unvoiced`); `rosters.yaml: class_sourced` lets `issue` form on it
 
 # v12 B25.05 (S2B §3, v14 D-21 (a), (b) [ASSUMPTION; medium; Jordan to correct; revert: drop both values and stamps, `petition` declares `Person`]): A MATTER THE
 # ASKER HOLDS A CLAIM OF (`Complaint`: a shortfall at his home, the doer of a covert deed he holds), and A SEAT-HOLDER HIS LEDGER NAMES OVER WHERE HE STANDS

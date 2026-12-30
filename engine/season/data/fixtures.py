@@ -1073,11 +1073,6 @@ DEFAULT_FIXTURES = Fixtures(
     # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; tests run -5.0 (SHIPPED) and the None control only; the -2.0 sweep point is declared, not run]
     march_grievance_regard=-5.0,       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
-    # B23.05 (U5d-LAND D7; A-76 (B)): WHAT "THE REALM'S PARLIAMENT IS WORKING" READS. `bench` (SHIPPED): any working realm bench stands in
-    # (`world_q.parliament_sits`). `body`: the Court Parliament's own working state (H-90), which is unbuilt, so the arm reads the same interim bench
-    # [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"]. `PARLIAMENT_READINGS` closes the arm.
-    # [JUSTIFIED: A-76 (B), ruled: built switchable, fixture `parliament_reading: bench | body`, shipped `bench`]
-    parliament_reading="bench",        # A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)
     # IN-08 H3 (`ED-IN-0261`'s scar model). The scar is a COUNT per pursuit, one per observer per
     # violated pursuit (`loop/resolve.py::_scar_witnesses`), so it has no magnitude to sweep. What IS open is WHETHER THE ACTOR COUNTS AS AN OBSERVER OF
     # HIS OWN ACT, and that is this arm. Injection site: this line, read by `_scar_witnesses`.
@@ -2393,14 +2388,12 @@ CONSTITUTION_ARMS = tuple(CONTEXT["constitutions"])
 #: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
 ENTRY_DRAW_ARMS = ("off", "on")
 ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
-#: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
-PARLIAMENT_READINGS = ("bench", "body")
 #: B22.17: `training_mode`'s two arms, the control first (`uniform` plants no training Site; `ground` is `rosters.yaml: training_endowment`'s table).
 TRAINING_ARMS = ("uniform", "ground")
 #: B22.23: `armies_at_build`'s three arms, the control first (`off` holds no army; `empty` mints each faction's army empty; `mustered`, shipped from B22.33, is `army_presets.install`'s whole preset army).
 ARMIES_AT_BUILD_ARMS = ("off", "empty", "mustered")
 CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "utter_content": UTTER_CONTENT_ARMS,
-               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
+               "entry_draw": ENTRY_DRAW_ARMS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

@@ -650,6 +650,7 @@ def seated_on_the_same_rung(w: "World", seat: Office, off: Office) -> bool:
     return (seat.rung is not None and seat.rung == off.rung and seat.faction == off.faction and seat.id != off.id)
 
 
+COUNTED_BASIS = "parliament"
 REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off),
                     "rung_above_in_holdings": seated_on_the_rung_above_in_holdings,
                     "same_rung_same_faction": lambda w, actor, seat, off: seated_on_the_same_rung(w, seat, off),
@@ -658,12 +659,15 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES,
                     # B23.02 (A-58, C3-L7): the actor holds the rung the seat is anchored on -- `seated_on_the_rung_above_in_holdings`'s second
                     # conjunct alone, because a seizer holds no seat above a seized territory.
-                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung)}
+                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung),
+                    # v19 PARLIAMENT: a post of the realm is emptied by a count (`tenure_write_basis`'s `motion` clause) and stripped by no seat.
+                    COUNTED_BASIS: lambda w, actor, seat, off: False}
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
 # (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
 # and never a Record's content (K-52), so the conjunct is the precondition's and the effect's. Keyed by basis, `CONFIRMED_BASES`' shape.
 CONCURRED_BASES = frozenset({"joint_concurrence"})
+PARLIAMENT_BASES = CONCURRED_BASES | {COUNTED_BASIS}      # v19 PARLIAMENT: the seats it counts on: the throne, which the Church must agree to empty, and the posts of the realm
 if not CONCURRED_BASES <= set(REVOCATION_BASES):
     raise Unspecified(
         f"concurred revocation bases {sorted(CONCURRED_BASES)} are not all `revocation_bases` members", "state/gate.py -- CONCURRED_BASES",
@@ -1875,6 +1879,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # v19 MOTION: `motion` -- THE COUNT ENDS EVERY MEMBER'S WORD TO THE PLOT: a pure closure of a `commit` to a plot whose motion the actor brought and that is named for this season.
     if closed and was.kind == "commit" and is_plot(w.propositions.get(was.object)) and any(
             d.get("motion") == was.object and d.get("caller") == actor and d.get("due_at") == w.tick for d in w.dates.values()):
+        return MOTION_SPENT
+    # v19 PARLIAMENT: AND A CARRIED COUNT EMPTIES A POST OF THE REALM: a pure closure of its holder's `hold`, on the day of the motion against them that the count found carried.
+    if closed and seat is not None and seat.revocation == COUNTED_BASIS and any(
+            d.get("carried") == w.tick and d.get("seat") == was.object and d.get("against") == owner for d in w.dates.values()):
         return MOTION_SPENT
     # ⚠ T-M NEVER ADMITS OPENING OR RE-GRANTING A SEAT-HOLD, EVEN THE ACTOR'S OWN. `owner` on an
     # OPENED edge is read from the write itself (`t.subject`), so "the actor IS the owner" is

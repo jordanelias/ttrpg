@@ -182,7 +182,7 @@ def _reign():
     w = build_realm(0)
     holder = lambda seat: next(p for p in sorted(w.persons) if any(t.object == seat for t in w.seat_holds(p)))
     king, confessor = holder(CROWN), holder("off_confessor")
-    members = [p for p in Q.members_of(w, Q.PARLIAMENT) if p not in (king, confessor)]
+    members = [p for p in Q.members_of(w) if p not in (king, confessor)]
     return w, king, confessor, members
 
 
@@ -214,24 +214,25 @@ def test_a_wronged_member_of_parliament_moves_against_the_king_with_no_plot():
     assert Q.plot_joined(w, w.persons[who]) is None and _offered(w, who, king)
     assert [e.kind for e in _move(w, who, king)[1]] == ["date.scheduled"]
     (date,) = _motions(w)
-    assert date["against"] == king and date["seat"] == CROWN and king in date["called"] and set(date["called"]) >= set(Q.members_of(w, Q.PARLIAMENT))
+    assert date["against"] == king and date["seat"] == CROWN and king in date["called"] and set(date["called"]) >= set(Q.members_of(w))
     _wronged(w, members[1], king)
     assert [e.kind for e in _move(w, members[1], king, "m2")[1]] == ["motion.refused"], "a second motion while one is named"
 
 
-def test_one_wronged_member_loses_to_the_kings_sworn_and_ten_carry():
-    """game-state. Against the throne those wronged or unheard are for and the King's sworn against; a member with neither grievance nor oath is counted for nobody."""
-    for wronged, ending in ((1, "motion.failed"), (10, "motion.carried")):
+def test_one_wronged_voter_loses_to_the_kings_side_and_every_free_lord_wronged_carries():
+    """game-state (v19 PARLIAMENT). Against the throne whoever the King wronged and holds no oath to him is for; nobody else is moved but by regard, and the votes are counted by the town."""
+    for everyone, ending in ((False, "motion.failed"), (True, "motion.carried")):
         w, king, _confessor, members = _reign()
-        sworn = Q.sworn_men(w, CROWN)
-        free = [p for p in members if p not in sworn]
-        for who in free[:wronged]:
+        free = [p for p in members if p not in Q.sworn_men(w, CROWN)]
+        for who in free if everyone else free[:1]:
             _wronged(w, who, king)
+        for who in members:
+            w.persons[who].stance = [(king, 2, 1)]
         d, _ = _move(w, free[0], king)
         _to_the_count(d, w)
-        votes = _motions(w)[0]["votes"]
-        assert [e.kind for e in w.log if e.kind.startswith("motion.")] == [ending], (wronged, votes)
-        assert {x for x, side in votes.items() if side == "against"} <= set(sworn) and {x for x, side in votes.items() if side == "for"} <= set(free[:wronged])
+        date = _motions(w)[0]
+        assert [e.kind for e in w.log if e.kind.startswith("motion.")] == [ending], date["votes"]
+        assert {x for x, side in date["votes"].items() if side == "for"} == set(free if everyone else free[:1]) and date["cast"] == {x: n for x, n in Q.votes_held(w).items() if x in date["votes"]}
 
 
 def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_lets_the_confessor_strip_him(monkeypatch):

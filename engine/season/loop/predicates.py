@@ -233,17 +233,24 @@ def _req_confer(w: "World", a: "Act") -> Answer:
 
 @requires_predicate("motion")
 def _req_motion(w: "World", a: "Act") -> bool:
-    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on the day),
-    the Date is his, against that man, and falls today."""
+    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named, or `leave_open` on the land named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on
+    the day), the Date is about that man or land and falls today, and the actor is its mover, or for Parliament's whoever presides."""
     p, subject = w.persons.get(a.actor), subject_of(a)
     if p is None:
         return _refuse("motion", f"{a.actor} is no person")
-    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    did, now = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None, (w.tick, a.day or FIRST_DAY)
     if did is not None:
         d = w.dates.get(did)
-        return bool(d and d.get("caller") == a.actor and d.get("against") == subject and (d["due_at"], due_day(d)) == (w.tick, a.day)
-                    and world_q.motion_record(w, d["seat"], subject) is not None) or _refuse("motion", f"{did} is no motion of {a.actor} today")
-    if subject not in w.persons or world_q.motion_open(w, p, subject, (w.tick, a.day or FIRST_DAY)) is None:
+        if not d or d.get("against") != subject or (d["due_at"], due_day(d)) != (w.tick, a.day):
+            counts = False
+        elif world_q.for_parliament(w, d):
+            counts = world_q.question_stands(w, d) and world_q.presiding(w, did) == (a.actor, a.via)
+        else:
+            counts = d.get("caller") == a.actor and world_q.motion_record(w, d["seat"], subject) is not None
+        return counts or _refuse("motion", f"{did} is no motion for {a.actor} to count today")
+    if world_q.needs_count(w, subject):
+        return world_q.leave_open(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may ask no leave on {subject!r}")
+    if subject not in w.persons or world_q.motion_open(w, p, subject, now) is None:
         return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
     return True
 

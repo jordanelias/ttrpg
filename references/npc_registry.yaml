@@ -413,7 +413,7 @@ characters:
     first_name: Gerik
     last_name: Strand
     faction: Crown
-    role: Crown Minister (Lord Steward)
+    role: Crown Minister      # v19 PARLIAMENT (ED-IN-0612): the Lord Steward is Björn Holdar; Strand keeps his town
     status: canonical
     age: null  # [GAP]
     birthplace: null  # [GAP]
@@ -1014,8 +1014,8 @@ characters:
   - id: NPC-037
     first_name: Annalie
     last_name: Reichard
-    faction: Crown (Inner Circle)
-    role: Lord Treasurer
+    faction: Crown      # v19 PARLIAMENT (ED-IN-0612): the Lord Treasurer is Torvi Heljason, so she has no seat in the Inner Circle; she keeps her town
+    role: Crown Minister
     status: canonical  # verified per faction_canon_v30 (ED-634 naming pending)
     age: null  # [GAP]
     birthplace: null  # [GAP]

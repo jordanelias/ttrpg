@@ -1,59 +1,247 @@
-"""v17 PAR-1 (I01): WHO SITS IN THE ONE PARLIAMENT (`ED-IN-0353`), read off the seats by `world_q.members_of`.
+"""v19 PARLIAMENT (`ED-IN-0612`): who votes, for which towns, how each decides, and what a carried count does.
 
-The rule is `rosters.yaml: office_bodies.members`: the live holder of a seat whose own rung is at or above `seat_rung_at_least`. The
-deed-of-service half of `ED-IN-0353`'s assumption is not built: nothing in the tree records a deed of service.
-"""
+GAME-STATE, lane `faction_politics`. The realm is `build_realm(0)`; no chooser runs, so every day passes with nothing on it but what the calendar brings (`_season`)."""
 from __future__ import annotations
+
+from collections import Counter
 
 import pytest
 
 from ..boot.realm import build_realm
-from ..data.rosters import RUNG_KINDS
-from ..queries import world_q
-from ..gaps import Unspecified
-from ._gov_fixtures import seat, vacate
+from ..data.matrix import WriteClass
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q as Q
+from ..state import gate
+from ..state.carriers import Act, Tenure, View
+from ..decision import opening_set
+from .test_cp_t02_06_continuations import _kill
+from .test_motion import _fold, _wronged
 
-BODY = "Court Parliament"
-HIGH = frozenset(RUNG_KINDS[RUNG_KINDS.index("territory"):])
+KING, DUCHESS, DUKE = "p_npc_020", "p_npc_050", "p_npc_052"
+REICHARD, HOLDAR, HELJASON = "p_npc_037", "p_npc_073", "p_npc_071"
+MARSHAL, MARSHAL_SEAT, TREASURY = "p_npc_036", "off_royal_marshal", "off_lord_treasurer"
+CAPITAL, HOLDARS_TOWN = "set_s_001", "set_s_026"
 
 
-def _seats_held(w, pid):
-    return [w.offices[t.object] for t in w.tenures
-            if t.kind == "hold" and t.live and t.subject == pid and t.object in w.offices]
+def _end(w, who, obj):
+    for t in w.persons[who].tenures:
+        if t.object == obj and t.live:
+            t.until = w.tick
+    w.discard_caches()
 
 
-def test_the_realm_roll_is_the_live_holders_of_the_high_seats():
-    """At world build the roll is not empty, names no person without a seat of territory rank or above, and leaves no holder of one out."""
+def _held(w, *who):
+    for x in who:
+        w.add_tenure(Tenure(f"t_held_{x}", x, "off_king", "detain", since=w.tick))
+    w.discard_caches()
+
+
+def _likes(w, who, whom, much):
+    w.persons[who].stance = [r for r in w.persons[who].stance or [] if r[0] != whom] + [(whom, much, 1)]
+
+
+def _to_the_sitting(w, d, did):
+    for _ in range(6):
+        d.season(lambda me, v, s, b: [], None)
+        if "votes" in w.dates[did] or any(e.kind == "motion.lapsed" for e in w.log):
+            return
+    raise AssertionError("the sitting day never came")
+
+
+def _moves(w, mover, on):
+    d, out = _fold(w, Act("m1", mover, "motion", payload={"subject": on}, day=1, form="wrote", sent_to=on if on in w.persons else None))
+    assert [e.kind for e in out] == ["date.scheduled"], [e.kind for e in out]
+    return d, next(k for k, q in w.dates.items() if q.get("motion"))
+
+
+def _everyone_heard(w, did, but=()):
+    """The letters are the post's (`test_motion.py` sends them): here the called hold the word already."""
+    from ..state.carriers import Claim
+    for x in w.dates[did]["called"]:
+        if x not in but:
+            w.persons[x].ledger.append(Claim(f"c_called_{x}", x, did, "date.scheduled", 1, w.tick, "told_by", 100, "own"))
+
+
+# -- who votes ----------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_each_town_of_the_duchies_has_one_vote_and_nobody_else_sits():
     w = build_realm(0)
-    roll = world_q.members_of(w, BODY)
-    assert roll, "nobody sits"
-    assert list(roll) == sorted(set(roll))
-    for pid in roll:
-        assert any(o.rung is not None and w.rungs[o.rung].kind in HIGH for o in _seats_held(w, pid)), pid
-    low_only = [pid for pid in w.persons if _seats_held(w, pid) and pid not in roll]
-    assert low_only, "every seat-holder sits, so the rank bound is not observed"
-    for pid in low_only:
-        assert all(o.rung is None or w.rungs[o.rung].kind not in HIGH for o in _seats_held(w, pid)), pid
+    votes = Q.town_votes(w)
+    assert Counter(head for head, _v, _n in votes.values()) == {KING: 8, DUCHESS: 5, DUKE: 5}
+    assert all(voter is not None and voter != head for head, voter, _n in votes.values())
+    held = Q.votes_held(w)
+    assert held == {REICHARD: 4, "p_npc_072": 3, "p_npc_074": 3, **{x: 1 for x in ("p_npc_033", MARSHAL, "p_npc_009", "p_npc_083", HELJASON, "p_npc_081", HOLDAR, "p_npc_082")}}
+    assert Q.members_of(w) == tuple(sorted(held)) and max(held.values()) * 3 <= sum(held.values())
+    seated = {t.object: t.subject for x in w.persons for t in w.seat_holds(x)}
+    for post in ("off_king", "off_widow_regent", "off_heir", "off_confessor", "off_cardinal_justice", "off_parliamentary_clerk", "off_guard_captain", "off_guild_leader"):
+        assert seated[post] not in held, post
 
 
-def test_the_roll_follows_the_tenure():
-    """Membership is derived, not stored: a seat taken up joins the roll, a seat vacated leaves it, a settlement seat never joins."""
+def test_a_vote_goes_with_the_town():
+    """A town handed to a deputy votes through them; its lord dead or gone, through whoever its holder has named, here nobody; taken by another house, it is that house's to name."""
     w = build_realm(0)
-    before = world_q.members_of(w, BODY)
-    seated = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
-    outsider = next(p for p in sorted(w.persons) if p not in seated)
-    territory = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "territory")
-    settlement = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement")
-    seat(w, "off_low", "Reeve", settlement, ["issue"], outsider, faction="Valorsmark")
-    seat(w, "off_nowhere", "Envoy", None, ["issue"], outsider, faction="Valorsmark")   # a seat on no rung sits nowhere
-    assert world_q.members_of(w, BODY) == before
-    seat(w, "off_high", "Warden", territory, ["issue"], outsider, faction="Valorsmark")
-    assert outsider in world_q.members_of(w, BODY)
-    vacate(w, "off_high")
-    assert world_q.members_of(w, BODY) == before
+    _end(w, KING, "off_lord_terr_T1")
+    w.add_tenure(Tenure("t_deputy", "p_npc_008", "off_lord_terr_T1", "hold", since=0))
+    assert Q.town_votes(w)[CAPITAL] == (KING, "p_npc_008", False) and Q.votes_held(w)[REICHARD] == 2
+    _end(w, HOLDAR, "off_lord_terr_T4")
+    assert Q.town_votes(w)[HOLDARS_TOWN] == (DUKE, None, True) and HOLDAR not in Q.members_of(w) and Q.towns_unvoiced(w, DUKE) == [HOLDARS_TOWN]
+    w = build_realm(0)
+    _end(w, DUKE, "terr_T4")
+    w.add_tenure(Tenure("t_taken", DUCHESS, "terr_T4", "hold", since=0))
+    assert Q.town_votes(w)[HOLDARS_TOWN] == (DUCHESS, None, True) and HOLDAR not in Q.members_of(w)
 
 
-def test_a_body_with_no_membership_rule_is_refused():
-    """An empty roll for an unnamed body would read as *nobody sits*; it refuses instead."""
-    with pytest.raises(Unspecified):
-        world_q.members_of(build_realm(0), "Ministries")
+def test_a_head_names_who_votes_by_one_paper_the_newest_counts_and_nothing_is_rolled(monkeypatch):
+    """The named dead, or fallen from the head's trust, the head is asked for another and is offered `issue` on the town; the paper is never drawn for, and it counts while its drawer holds the land."""
+    drawn = []
+    real = SeasonDriver._contest
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, *a, **k: drawn.append(a[2].id) or real(self, *a, **k))
+    w = build_realm(0)
+    king = w.persons[KING]
+
+    def offered():
+        return {(c.subject, c.operands.get("to")) for q in Q.questions_for(w, king) for c in opening_set(king, View(KING, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "issue" and c.subject in w.rungs}
+    assert Q.towns_unvoiced(w, KING) == [] and not offered(), "control: named and trusted, nothing is asked"
+    _likes(w, KING, REICHARD, -9.0)
+    assert Q.towns_unvoiced(w, KING) == [CAPITAL, "set_s_003"] and {t for t, _to in offered()} == {CAPITAL, "set_s_003"}
+    assert Q.votes_held(w)[REICHARD] == 4, "until another is named the paper stands"
+    _, out = _fold(w, Act("n1", KING, "issue", payload={"subject": CAPITAL, "to": MARSHAL}, via="off_king", day=1))
+    assert [e.kind for e in out] == ["dispensation.issued"] and drawn == []
+    assert Q.town_votes(w)[CAPITAL] == (KING, MARSHAL, True) and Q.towns_unvoiced(w, KING) == ["set_s_003"]
+    assert not any(r.startswith("rec:n1") for r in Q.writs_addressed(w, w.persons[MARSHAL])), "it orders nothing, so there is nothing to answer"
+    _kill(w, MARSHAL)
+    w.discard_caches()
+    assert Q.town_votes(w)[CAPITAL][1] is None, "the newest paper counts, and it names the dead"
+    _end(w, KING, "terr_T1")
+    w.add_tenure(Tenure("t_taken", DUCHESS, "terr_T1", "hold", since=0))
+    assert Q.town_votes(w)["set_s_003"] == (DUCHESS, None, True), "his paper is read only while he holds the land"
+
+
+# -- how a voter decides ------------------------------------------------------------------------------------------------------------------------------------------------
+def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weighs():
+    w = build_realm(0)
+    _wronged(w, HOLDAR, KING)
+    d, did = _moves(w, HOLDAR, KING)
+    side = lambda x: Q.motion_side(w, x, did)
+    assert side(HOLDAR) == "for" and side(KING) is None and side(DUCHESS) is None      # the mover; no king and no head votes
+    free, sworn = "p_npc_081", REICHARD
+    assert sworn in Q.sworn_men(w, "off_king") and free not in Q.sworn_men(w, "off_king")
+    more = Q.regard(w.persons[free], KING, w.fixtures) - Q.regard(w.persons[free], HOLDAR, w.fixtures)      # caste and creed weigh a little from the start
+    _likes(w, free, HOLDAR, more)
+    assert side(free) is None, "neither is more to them than the other"
+    _likes(w, free, HOLDAR, more + 1.0)
+    assert side(free) == "for"
+    _likes(w, free, HOLDAR, more - 1.0)
+    assert side(free) == "against"
+    _wronged(w, free, KING)
+    assert side(free) == "for", "a wrong comes before regard"
+    _likes(w, sworn, KING, 0.0)
+    assert side(sworn) == "against", "the oath weighs"
+    _likes(w, sworn, HOLDAR, 9.0)
+    assert side(sworn) == "for", "and decides nothing"
+
+
+# -- the sitting --------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_the_day_counts_a_question_without_its_mover_and_only_those_who_heard_and_are_free():
+    w = build_realm(0)
+    for x in (HOLDAR, HELJASON, "p_npc_074", "p_npc_081", "p_npc_082"):
+        _wronged(w, x, KING)
+    d, did = _moves(w, HOLDAR, KING)
+    q = w.dates[did]
+    assert (q["due_at"], q["due_day"]) == Q.next_sitting((0, 1)) and set(Q.members_of(w)) | {KING} == set(q["called"])
+    _held(w, HOLDAR, "p_npc_083")
+    assert Q.courts_of(w, w.persons[HELJASON]) == [], "nobody rides: an envoy answers"
+    w.persons["p_npc_033"].ledger[:] = [c for c in w.persons["p_npc_033"].ledger if c.subject != did]
+    _to_the_sitting(w, d, did)
+    votes = w.dates[did]["votes"]
+    assert votes and HOLDAR not in votes and "p_npc_083" not in votes and KING not in votes
+    assert {HELJASON, "p_npc_074"} <= {x for x, s in votes.items() if s == "for"}
+    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed"))
+    chair = next(a for a in (w.acts.get(c) for c in counted.causes) if a is not None).actor
+    assert chair in Q.members_of(w) and chair not in (KING, HOLDAR), "the King is a party, so a member presides"
+    ayes = sum(w.dates[did]["cast"][x] for x, s in votes.items() if s == "for")
+    assert (counted.kind == "motion.carried") == (ayes * 2 > sum(w.dates[did]["cast"].values()))
+
+
+def test_nobody_is_counted_who_has_not_heard():
+    w = build_realm(0)
+    _wronged(w, HOLDAR, KING)
+    _, did = _moves(w, HOLDAR, KING)
+    w.persons[HELJASON].ledger[:] = [c for c in w.persons[HELJASON].ledger if c.subject != did]
+    assert not Q.motion_present(w, HELJASON, did) and Q.motion_present(w, HOLDAR, did)
+    _everyone_heard(w, did)
+    assert Q.motion_present(w, HELJASON, did)
+    _held(w, HELJASON)
+    assert not Q.motion_present(w, HELJASON, did)
+
+
+def test_a_carried_count_empties_a_post_of_the_realm_and_nobody_else_can():
+    w = build_realm(0)
+    assert not any(gate.may_revoke(w, KING, s, w.offices[post]) for s in ("off_king", "off_duke_valorsmark") for post in (MARSHAL_SEAT, TREASURY, "off_lord_steward", "off_parliamentary_clerk"))
+    for x in Q.members_of(w):
+        if x != MARSHAL:
+            _wronged(w, x, MARSHAL)
+    d, did = _moves(w, HOLDAR, MARSHAL)
+    assert w.dates[did]["seat"] == MARSHAL_SEAT
+    _to_the_sitting(w, d, did)
+    assert w.dates[did].get("carried") is not None, w.dates[did]
+    assert Q.hold_force(w, MARSHAL_SEAT) is None and any(t.object == "off_lord_terr_T5" for t in w.seat_holds(MARSHAL)), "the post is empty and the town is still theirs"
+    counted = next(e for e in w.log if e.kind == "motion.carried")
+    assert next(a for a in (w.acts.get(c) for c in counted.causes) if a is not None).actor == KING, "the King presides where he is no party"
+
+
+def test_a_failed_count_leaves_the_post_and_a_tie_fails():
+    w = build_realm(0)
+    _wronged(w, HOLDAR, MARSHAL)
+    d, did = _moves(w, HOLDAR, MARSHAL)
+    for x in Q.members_of(w):
+        if x not in (HOLDAR, MARSHAL):
+            _likes(w, x, MARSHAL, 0.0), _likes(w, x, HOLDAR, 0.0)
+            _likes(w, x, HOLDAR, Q.regard(w.persons[x], MARSHAL, w.fixtures) - Q.regard(w.persons[x], HOLDAR, w.fixtures))
+    for x in Q.members_of(w):
+        assert Q.motion_side(w, x, did) == {HOLDAR: "for", MARSHAL: "against"}.get(x), x
+    _to_the_sitting(w, d, did)
+    assert w.dates[did]["votes"] == {HOLDAR: "for", MARSHAL: "against"} and w.dates[did].get("failed") is not None
+    assert Q.hold_force(w, MARSHAL_SEAT).subject == MARSHAL
+
+
+@pytest.mark.parametrize("liked", [True, False])
+def test_leave_to_levy_anothers_land_is_parliaments_count_and_the_asker_never_writes_it(liked):
+    """The King levies a town of the Duchess's: refused for want of leave; asked of Parliament; carried, the paper names him and is in the hand of the member who presided, and his levy is licensed, his cession not;
+    failed, he lacks it as before."""
+    w = build_realm(0)
+    town, lacks = "set_s_016", lambda: not Q.consented(w, KING, "set_s_016", "off_king", "requisition")
+    w.rungs[town].stores = {**w.rungs[town].stores, "grain": 10}
+    d, out = _fold(w, Act("rq", KING, "requisition", payload={"subject": town, "kind": "grain", "amount": 1}, via="off_king", day=1))
+    assert [e.kind for e in out] == ["requisition.unlicensed"]
+    assert Q.leave_open(w, w.persons[KING], town, (0, 1)) == "requisition"
+    d, did = _moves(w, KING, town)
+    assert Q.leave_open(w, w.persons[KING], town, (0, 1)) is None, "one question at a time"
+    assert Q.at_stake(w, w.dates[did]) == (DUCHESS, HELJASON) and Q.motion_side(w, HELJASON, did) == "against" and Q.motion_side(w, KING, did) is None
+    for x in Q.members_of(w):
+        _likes(w, x, KING, 9.0 if liked else -9.0)
+    _to_the_sitting(w, d, did)
+    assert ("carried" in w.dates[did]) == liked, w.dates[did]
+    papers = [r for r in w.records.values() if r.kind == "resolution"]
+    if not liked:
+        assert papers == [] and lacks() and Q._lately_failed(w, w.persons[KING])
+        return
+    assert [r.subject_matter for r in papers] == [{"terms": town, "to": [KING]}] and Q.issuer_of(w, papers[0].id) in set(Q.members_of(w)) - {HELJASON}
+    for _ in range(3):
+        if not lacks():
+            break
+        d.season(lambda me, v, s, b: [], None)
+    assert not lacks() and not Q.consented(w, KING, town, None, "give")
+
+
+def test_a_head_who_names_nobody_loses_the_votes_and_is_told():
+    w = build_realm(0)
+    _wronged(w, HOLDAR, KING)
+    d, did = _moves(w, HOLDAR, KING)
+    for rid in [r for r in w.records if Q.names_voter(w, r) is not None and Q.names_voter(w, r)[0] == DUCHESS]:
+        del w.records[rid]
+    w.discard_caches()
+    before = sum(Q.votes_held(w).values())
+    _to_the_sitting(w, d, did)
+    assert before == 16
+    assert any(c.predicate == "vote.uncast" for c in w.persons[DUCHESS].ledger)
+    assert not any(c.predicate == "vote.uncast" for x in (KING, DUKE) for c in w.persons[x].ledger), "those who named somebody are told nothing"

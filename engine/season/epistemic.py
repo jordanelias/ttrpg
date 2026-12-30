@@ -949,7 +949,9 @@ def told_of(w: "World", e) -> frozenset:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
         out = _lords_of(w, place, e.emitted_at, act.actor, side)
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
-        out = {causing_act(w, e).payload.get("subject")}
+        act = causing_act(w, e)
+        about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
+        out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
     else:
         return frozenset()
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
