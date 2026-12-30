@@ -460,7 +460,7 @@ def _not_his(w, who, rung):
 
 def _exchanges_after(w, st):
     """The trade the news below would raise, asked while `st` still holds the hungry town."""
-    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
+    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 20)):
         _stock(st, rung, kind, stock)
         _need(st, rung, kind, need)
     return _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
@@ -510,7 +510,7 @@ def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
     assert _exchanges_after(w, st) == [], "control: a place he holds has no keeper to bargain with"
     _not_his(w, S.STEWARD, S.HUNGRY)
     st.ledger.clear()
-    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
+    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 20)):
         _stock(st, rung, kind, stock)
         _need(st, rung, kind, need)
     got = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
@@ -524,17 +524,18 @@ def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
 
 
 def test_a_trade_forms_only_where_one_side_wants_and_the_other_can_spare():
-    """v19 TRADE: each missing half of the reason forms nothing (nothing wanted at home; nothing spare to give; theirs not past its need); with all three it forms once."""
-    def offered(grain_home, salt_home, grain_there):
+    """v19 TRADE: each missing half of the reason forms nothing (nothing wanted at home; nothing spare to give; theirs not past its need, or not short of what is given); with all it forms once."""
+    def offered(grain_home, salt_home, grain_there, salt_there=0):
         w = S.build(seed=0, fixtures=X1)
         _not_his(w, S.STEWARD, S.HUNGRY)
-        for rung, kind, stock, need in ((S.GRANARY, "grain", grain_home, 30), (S.GRANARY, "salt", salt_home, 10), (S.HUNGRY, "grain", grain_there, 5)):
+        for rung, kind, stock, need in ((S.GRANARY, "grain", grain_home, 30), (S.GRANARY, "salt", salt_home, 10), (S.HUNGRY, "grain", grain_there, 5), (S.HUNGRY, "salt", salt_there, 20)):
             _stock(w.persons[S.STEWARD], rung, kind, stock)
             _need(w.persons[S.STEWARD], rung, kind, need)
         return len(_exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)))
     assert offered(40, 50, 40) == 0, "home is not short: nothing is wanted"
     assert offered(10, 10, 40) == 0, "nothing spare to give for it"
     assert offered(10, 50, 5) == 0, "theirs holds nothing past its need"
+    assert offered(10, 50, 40, salt_there=25) == 0, "theirs is not short of what would be given: only the asker would gain"
     assert offered(10, 50, 40) == 1
 
 
@@ -642,7 +643,7 @@ def test_exchange_between_unlike_settlements():
     w.rungs[S.HUNGRY].stores = {"grain": 9, "salt": 12}    # B12c.16: a town holding none of the grain offered prices it past all its salt (`price_of`), so it holds some
     _not_his(w, S.STEWARD, S.HUNGRY)
     st = w.persons[S.STEWARD]
-    for rung, kind, stock, need in ((S.GRANARY, "grain", 60, 57), (S.GRANARY, "salt", 5, 20), (S.HUNGRY, "salt", 12, 2)):
+    for rung, kind, stock, need in ((S.GRANARY, "grain", 60, 57), (S.GRANARY, "salt", 5, 20), (S.HUNGRY, "salt", 12, 2), (S.HUNGRY, "grain", 9, 30)):
         _stock(st, rung, kind, stock)
         _need(st, rung, kind, need)
     (cand,) = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
@@ -659,7 +660,7 @@ def test_exchange_between_unlike_settlements():
     w2 = S.build(seed=0, fixtures=X1)
     st2 = w2.persons[S.STEWARD]
     assert S.HUNGRY in world_q.towns_kept(w2, st2) and world_q.keeps_store(w2, S.STEWARD, None, S.HUNGRY)
-    for rung, kind, stock, need in ((S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 10), (S.GRANARY, "salt", 30, 2)):
+    for rung, kind, stock, need in ((S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 10), (S.GRANARY, "salt", 30, 2), (S.GRANARY, "grain", 0, 10)):
         _stock(st2, rung, kind, stock)
         _need(st2, rung, kind, need)
     (kept,) = _exchanges(w2, S.STEWARD, ((S.GRANARY, "Market"), (S.HUNGRY, "Kept")))
@@ -677,7 +678,7 @@ def test_a_short_town_asks_for_what_it_lacks():
     about the OTHER town and none about his own store's want, forms none."""
     w = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
     pop = w.persons[S.POPULACE]
-    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20), (S.GRANARY, "grain", 6, 0)):
+    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20), (S.GRANARY, "grain", 6, 0), (S.GRANARY, "salt", 0, 8)):
         _stock(pop, rung, kind, stock, when=5)
         _need(pop, rung, kind, need)
     got = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))

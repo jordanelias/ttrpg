@@ -2026,7 +2026,7 @@ def _spare(p: Person, place, kind: str) -> Optional[int]:
 
 def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
     """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
-    hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
+    hold past its need; he gives only what his own holds past its need and the other is known to be short of (the most of it), so both gain; the amount is the least of what is short, what he can spare and what they can.
     [ASSUMPTION; medium; Jordan to correct]."""
     if frm is None or to is None or any(t.kind == "hold" and t.live and t.object == to for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
         return None
@@ -2036,7 +2036,7 @@ def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
     if not wanted:
         return None
     short, back = max(wanted)
-    given = [(mine[k], k) for k in kinds if k != back and mine[k] is not None and mine[k] > 0]
+    given = [(mine[k], k) for k in kinds if k != back and mine[k] is not None and mine[k] > 0 and theirs[k] is not None and theirs[k] < 0]      # to a keeper who gains by it too
     if not given:
         return None
     spare, kind = max(given)
