@@ -223,9 +223,11 @@ def test_revoke_forms_only_where_the_seats_own_rule_reaches():
         q = world_q.questions_for(w, p)[0]
         formed = {(seat_of(p, c), c.subject) for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)
                   if c.verb == "revoke"}
-        assert {(v, s) for v, s in lawful if v in mine} <= formed, (p.id, {(v, s) for v, s in lawful if v in mine} - formed)
+        held = {t.object for t in p.tenures if t.kind == "hold" and t.live}      # v19 DEPUTIES: a duke's own lord's seat can now be taken back, from a deputy and never from themself
+        due = {(v, s) for v, s in lawful if v in mine and s not in held}
+        assert due <= formed, (p.id, due - formed)
         for via, seat in formed:
-            assert (SEAT_ROW_BY_ID.get(seat) or {}).get("revocation") is not None and seat not in mine, (p.id, via, seat)
+            assert (SEAT_ROW_BY_ID.get(seat) or {}).get("revocation") is not None and seat not in held, (p.id, via, seat)
             assert not (via == THRONE and seat in CROWN_SIX), (p.id, via, seat)
         checked += 1
     assert checked >= 4, checked

@@ -57,15 +57,21 @@ def load() -> dict:
 
 
 def place_names() -> dict:
-    """v19 WORDS: `{rung id: the place's name}` for every settlement and province the file names, and the foreign places `rosters.yaml: foreign_cast` seats (the file
+    """v19 WORDS: `{rung id: the place's name}` for every settlement and province the file names, and the places beyond the border `rosters.yaml: foreign_cast` seats (the file
     names none of them, so they read as their faction's). Display only: nothing resolves on a name."""
     geo = geography()
     out = {settlement_rung_id(s): row["name"] for s, row in (geo.get("settlements") or {}).items() if row.get("name")}
     out.update({territory_rung_id(t): row["name"] for t, row in (geo.get("provinces") or {}).items() if row.get("name")})
     for faction, place in FOREIGN_CAST.items():
-        out[settlement_rung_id(place["settlement"]["code"])] = faction
         out[territory_rung_id(place["territory"]["code"])] = f"the lands of {faction}"
     return out
+
+
+def altonian_passes() -> tuple:
+    """`((pass town rung, its land's rung), ...)` of the file's `altonian_passes:` mountain passes (ED-IN-0609: the two ways an army enters from beyond the
+    border). The file's `naval:` entry names no town and is not one."""
+    rows = geography()["altonian_passes"]
+    return tuple((settlement_rung_id(rows[k]["settlement"]), territory_rung_id(rows[k]["territory"])) for k in ("primary", "secondary"))
 
 
 def capitals() -> dict:
