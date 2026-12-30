@@ -3575,7 +3575,7 @@ def test_w4_root_belongs_only_to_the_seed_and_a_clocks_genuine_first_emission():
     clock; it is a thing a witness deposited, and the deposit has an Event."""
     for seasons in (1, 2, 3, 4):
         w = _w4_run(seasons)
-        rooted = [e for e in w.log if list(e.causes) == [ROOT]]
+        rooted = [e for e in w.log if list(e.causes) == [ROOT] and e.kind not in tensions.CARD_KINDS]      # a card falling on a place for the first time is nobody's clock (AX-5's drawn motion)
         kinds = sorted({e.kind for e in rooted})
         assert kinds == ["condition.worn"], (
             f"{seasons} season(s): {kinds} carry [ROOT]. Only a licensed clock's GENUINE FIRST "
