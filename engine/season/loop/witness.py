@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -1069,7 +1069,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written

@@ -46,7 +46,7 @@ from .data.matrix import MATRIX
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, CAPTIVE_KINDS, DETAIN_KIND, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -914,7 +914,8 @@ def _close_to(w: "World", e, ids: set) -> set:
     titles = {title for seat in gone for title in claim_titles(w, seat)}
     out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
     # and whom the dead was bound to: the lord they were sworn to first, and their ties (the cascade recorded them)
-    for bound in (b for d in ids for b in w.estates.get(d, {}).get("bound", ())):
+    for bound in (b for d in ids for b in (w.estates.get(d, {}).get("bound", ()) if d not in w.persons else
+                                           (t.object for t in w.persons[d].tenures if t.kind in ("oblige", "tie", "knot", "kin") and t.live))):      # one still living (taken, or a duellist) carries their own
         held = world_q.hold_force(w, bound) if bound in w.offices else None
         out.add(held.subject if held is not None else bound)
     return out
@@ -922,12 +923,17 @@ def _close_to(w: "World", e, ids: set) -> set:
 
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
-    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed, entered or besieged, whoever holds it and who judges there (`_lords_of`). Empty
-    for every other Event."""
+    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed, entered or besieged, whoever holds it and who judges there (`_lords_of`); for a
+    person taken, whom a death of theirs would be owed to. Empty for every other Event."""
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
     elif e.kind == PERSON_DIED:
         out = _close_to(w, e, _the_dead(w, e))
+    elif e.kind in CAPTIVE_KINDS:
+        edges = {c.subject for c in e.changes}
+        taken = {t.subject for t in w.tenures if t.kind == DETAIN_KIND and t.id in edges}
+        act = causing_act(w, e)
+        out = _close_to(w, e, taken) - taken - ({act.actor} if act is not None else set())      # v19 PRIVATE CARDS: the captive's own, as a death's; never the taker
     elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:

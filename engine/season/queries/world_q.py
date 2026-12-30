@@ -66,7 +66,7 @@ from ..data.rosters import is_warrant              # v17 NOTICE/2: the one readi
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
-from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
+from ..data.rosters import CARD_TIES, FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
@@ -138,7 +138,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
+from .person_q import _KIND_STRATA, _filed, _named_deeds, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
@@ -9245,12 +9245,16 @@ def _due_class(w: World, kind: str, target: str) -> Optional[str]:
     return w.class_of(target)
 
 
-def dues(w: World, p: Person) -> tuple:
+def dues(w: World, p: Person, owed=None) -> tuple:
     """WHAT `p` OWES AND HAS NOT YET DONE THIS PERIOD (COL_A edit 5; SYN_A §4 row 1), `vacancies`' shape: for each instrument he knows of (`_instruments_known`) that
     is in force (`in_force`), each `due` clause binding him (`clauses_binding`) with no matching deed of his in its current period -- `[made + k*every,
     made + (k+1)*every)`, or `[made, ...)` for `once` -- the place it is owed to, as `(id, class)` (`_due_class`). Whether he performs is his own choice;
     the deed is the performing verb's own draw. `()` for nearly everyone."""
-    out = []
+    return tuple(dict.fromkeys((target, _due_class(w, clause.kind, target)) for _rid, clause, target in (_owed(w, p) if owed is None else owed)))
+
+
+def _owed(w: World, p: Person):
+    """`dues`' walk: `(instrument, clause, place)` for each thing `p` owes this period and has not done."""
     for rid in _instruments_known(w, p):
         rec = w.records[rid]
         binding = clauses_binding(w, rid, p.id)
@@ -9267,8 +9271,7 @@ def dues(w: World, p: Person) -> tuple:
                 lo = made + max(0, w.tick - made) // clause.every * clause.every
                 hi = lo + clause.every
             if not _deed_done(w, p.id, clause.kind, target, lo, hi):
-                out.append((target, _due_class(w, clause.kind, target)))
-    return tuple(dict.fromkeys(out))
+                yield rid, clause, target
 
 
 def breaches(w: World, p: Person) -> tuple:
@@ -10461,6 +10464,235 @@ def estates_named(w: World, p: Person) -> tuple:
                         if o not in w.offices and inherited_from(w, p.id, o) == dead))
 
 
+# --- v19 PRIVATE CARDS (workplan v19 part 13 §3): WHAT ONLY THE PERSON CAN SEE IS THEIR POSITION --------------------------------------------------------------------
+# Each reader is over the person's own memory, ties and papers and answers `[(tie, plain ids, classed ids), ...]`: the ids an answer takes as its subject. `private_card` picks ONE.
+# [ASSUMPTION; Jordan to correct: every reading here; one card at a time, the nearest tie first in `rosters.yaml: card_ties`' order; a cohort is told none.]
+
+
+def _ties(w: World, p: Person) -> dict:
+    """`{person: tie}`, the nearest of `kin`, `friend` (his own `tie` or `knot`), `sworn` (the lord whose seat he is sworn to; for a seat-holder, those he knows swore)."""
+    kin, followers = _filed(p.ledger).kin_and_sworn
+    live = [t for t in p.tenures if t.live]
+    sworn = {h for t in live if t.kind == "oblige" and t.object in w.offices if (h := believed_holder(p, t.object) or next(iter(holders_named(p.ledger, t.object)), None)) is not None}
+    mine = {t.object for t in live if t.kind == "hold" and t.object in w.offices}
+    sworn |= {x for x in followers if x in w.persons and any(t.kind == "oblige" and t.live and t.object in mine for t in w.persons[x].tenures)}      # still sworn to a seat of his
+    out = {x: "sworn" for x in sworn}
+    out.update({t.object: "friend" for t in live if t.kind in ("tie", "knot")})
+    out.update({x: "kin" for x in kin | {t.object for t in live if t.kind == "kin"}})
+    return {x: tie for x, tie in sorted(out.items()) if x != p.id and x in w.persons}      # sorted: the pick never turns on hash order
+
+
+def _act_behind(w: World, c) -> Optional[Act]:
+    """THE ACT THAT CAUSED THE EVENT A CLAIM WAS DEPOSITED FROM, or `None`: what was done, to whom, as its holder saw or was told it."""
+    dep = w.last_emission_of("claim.deposited", c.id)
+    ev = event_by_id(w, dep) if dep is not None else None
+    heard = next((e for e in (event_by_id(w, k) for k in ev.causes) if e is not None), None) if ev is not None else None
+    return causing_act(w, heard) if heard is not None else None
+
+
+def _heard_acts(w: World, p: Person, kinds: tuple):
+    """`(claim, act)` for each claim of one of `kinds` in his ledger that an act caused."""
+    for c in p.ledger:
+        if c.predicate in kinds and (act := _act_behind(w, c)) is not None and isinstance(act.payload, dict):
+            yield c, act
+
+
+#: The kinds word of a taking comes as: an arrest, a capture at swords, a prisoner taken off a lost field.
+_TAKEN_WORDS = (VERB_TABLE["arrest"].emits[0], "person.captured", "person.taken")
+_TAKING_VERBS = {VERB_TABLE["arrest"].emits[0]: "arrest", "person.captured": "capture"}
+
+
+def _heard_taken(w: World, p: Person, who: str, since: tuple = (0, 0)) -> Optional[tuple]:
+    """`(the taker he saw do it, or None,)` where `p` holds word, seen or told, that `who` was taken at `since` or after, and `who` is still held; else `None`. A man let go is held by no edge."""
+    held = w.persons.get(who)
+    if held is None or not any(t.kind == DETAIN_KIND and t.live for t in held.tenures):
+        return None
+    words = [(c, _act_behind(w, c)) for c in p.ledger if c.subject == who and c.predicate in _TAKEN_WORDS and (c.when, c.lap) >= since]
+    words = [(c, a) for c, a in words if a is None or a.actor != who]      # an arrest is claimed about the officer too: that one took, and was not taken
+    if not words:
+        return None
+    c, a = max(words, key=lambda x: (x[0].when, x[0].lap))                 # the newest word of it names the hand, or nobody
+    seen = a is not None and isinstance(a.payload, dict) and a.payload.get("subject") == who and a.verb == _TAKING_VERBS.get(c.predicate)
+    return (a.actor if seen else None,)
+
+
+def _nearest(ties: dict, *people) -> str:
+    """The nearest tie to any of `people`, else `bound`: the paper or word itself."""
+    return min((ties[x] for x in people if x in ties), key=CARD_TIES.index, default="bound")
+
+
+def _at_odds(w: World, p: Person, a: str, b: str, fa: Optional[str], fb: Optional[str]) -> tuple:
+    """ARE THE TWO SIDES `a`, `b` (persons) OF THE FACTIONS `fa`, `fb` QUARRELLING, AS `p` KNOWS IT: `(war id or None, docketed matter or None)`, `()` where neither. A war he has heard of between
+    the factions, or a case on a list he has heard of that one brought against the other."""
+    if fa and fb and fa != fb and (war := war_between(w, fa, fb)) is not None and war.id in (ledger_names(p.ledger) | {t.object for t in p.tenures if t.live}):
+        return war.id, None
+    listed = {m for _c, ms in _docketed_in_ledger(w, p) for m in ms} if a and b and a != b else set()
+    for m, other in ((a, b), (b, a)):
+        if m in listed and bringer_of(w, m) == other:
+            return None, m
+    return ()
+
+
+def _card_two_oaths(w, p, k):
+    sides = []
+    for t in p.tenures:
+        if t.live and t.kind == "oblige" and t.object in w.offices and (held := hold_force(w, t.object)) is not None:
+            sides.append((t.object, held.subject, seat_faction(w, t.object)))
+        elif t.live and t.kind == "commit" and t.object in FACTION_BY_PROP:
+            sides.append((t.object, None, t.object))
+    out = []
+    for i, (x, hx, fx) in enumerate(sides):
+        for y, hy, fy in sides[i + 1:]:
+            if p.id not in (hx, hy) and (odds := _at_odds(w, p, hx, hy, fx, fy)):
+                war, matter = odds
+                out.append(("sworn", tuple(i for i in (x, y, war) if i), ((matter, MATTER_CLASS),) if matter else ()))
+    return out
+
+
+def _card_ordered_against(w, p, k):
+    """A WARRANT in his hands to take one of his own: the one order that shows on its face it acts against somebody. An errand, a bare decree, a levy (`word_due`'s) and an offer are not told."""
+    out = []
+    for rid in k["writs"]:
+        rec = w.records[rid]
+        if not is_warrant(rec.kind, rec.subject_matter):
+            continue
+        aim = rec.subject_matter.get("terms")
+        if aim in k["ties"]:
+            out.append((k["ties"][aim], (rid, aim), ()))
+    return out
+
+
+def _card_secret_of_ours(w, p, k):
+    """A covert deed of one of his own that he heard of this season or last and has not answered."""
+    out = []
+    judges = any(t.kind == "hold" and t.live and t.object in w.offices and not DETAINEE_REMIT_ACTS.isdisjoint(t.granted_acts) for t in p.tenures)
+    recent = [c for c in p.ledger if c.when >= w.tick - 1]
+    answers = frozenset(kind for v in OCCASION_ANSWERS["secret_of_ours"]["answered_by"] for kind in VERB_TABLE[v].emits)
+    heard: dict = {}                # doer -> when he last had word of a deed of theirs
+    for c, doer in _named_deeds(recent, {"kinds": sorted(COVERT_KINDS)}, p.id):
+        heard[doer] = max((c.when, c.lap), heard.get(doer, (c.when, c.lap)))
+    for doer, since in reversed(heard.items()):
+        if doer not in k["ties"]:
+            continue
+        if any(c.doer == p.id and c.subject == doer and c.predicate in answers and (c.when, c.lap) >= since for c in recent):
+            continue
+        classed = tuple((doer, c) for c in ((COMPLAINT_CLASS,) if unfiled_matters(w, p, (doer,)) else ()) + ((ACCUSABLE_CLASS,) if judges else ()))
+        out.append((k["ties"][doer], (doer,), classed))
+    return out
+
+
+def _card_kin_held(w, p, k):
+    """Kin, or one he is tied to, whom he saw or heard taken, still held, by a man he is against. The captor is the one he saw do it; where they are, the word he holds."""
+    out, mine = [], faction_holding(w, p.id)
+    for man, tie in k["ties"].items():
+        if tie == "sworn":      # the coordinator's ruling: one of one's own by blood or a close bond, never a mere lord or follower
+            continue
+        word = _heard_taken(w, p, man)
+        if word is None:
+            continue
+        seat = next(t.object for t in w.persons[man].tenures if t.kind == DETAIN_KIND and t.live)
+        captor = word[0] or believed_holder(p, seat)         # told of it, and not shown the hand: whoever he believes sits where the man is held
+        if captor is None or captor == p.id or captor not in w.persons:
+            continue
+        theirs = faction_holding(w, captor)
+        if not (regard(p, captor, w.fixtures) < 0 or (mine and theirs != mine and theirs in _wars_known(w, p))):
+            continue
+        where = whereabouts_named(w, p, (man,))
+        out.append((tie, (man, *where),
+                    (((captor, COMPLAINT_CLASS),) if unfiled_matters(w, p, (captor,)) else ()) + tuple((r, HAVEN_CLASS) for r in where if w.rungs[r].kind not in ARRIVAL_ONLY_KINDS)))
+    return out
+
+
+def _card_two_offers(w, p, k):
+    offers = [(rid, w.records[rid].subject_matter.get("terms"), maker) for rid in k["asking"]
+              if rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None and maker != p.id and maker in w.persons]     # a forged paper's maker is not its giver
+    out = []
+    for i, (rx, tx, mx) in enumerate(offers):
+        for ry, ty, my in offers[i + 1:]:
+            if mx != my and _at_odds(w, p, mx, my, faction_holding(w, mx), faction_holding(w, my)):
+                out.append((_nearest(k["ties"], mx, my), tuple(i for i in (rx, ry, tx, ty) if i), ()))
+    return out
+
+
+def _plots(w, p, k, asked: bool):
+    """The standing plots he knows of by a claim on the plotter and has not joined: `asked` where the act he was told of was made to him, and then whom it is aimed at is what was put to him. One who only
+    heard holds no word of the target, so his card rests on the plotter alone."""
+    put_to_him = {a.actor: a.payload.get("subject") for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].emits) if a.verb == "conspire" and a.payload.get("to") == p.id}
+    out = []
+    for plotter in dict.fromkeys(c.subject for c in p.ledger if c.predicate in VERB_TABLE["conspire"].emits):
+        plot = plot_held(w, w.persons[plotter]) if plotter in w.persons else None
+        if plot is None or plotter == p.id or (plotter in put_to_him) is not asked:
+            continue
+        if any(t.kind == "commit" and t.live and t.object == plot.id for t in p.tenures):
+            continue
+        target = put_to_him.get(plotter)
+        if asked and (target == p.id or target not in w.persons or plot.subject != target):      # the plot standing now is the one put to him
+            continue
+        ids = (plotter, target) if asked else (plotter,)
+        out.append((_nearest(k["ties"], *ids), ids, ()))
+    return out
+
+
+def _card_plot_asked(w, p, k):
+    return _plots(w, p, k, True)
+
+
+def _card_plot_heard(w, p, k):
+    return _plots(w, p, k, False)
+
+
+def _card_word_due(w, p, k):
+    out, mine = [], faction_holding(w, p.id)
+    hard = bool(k["owed"]) and (short_here(w, p) is not None or bool(_wars_known(w, p)))
+    for rid, _clause, place in k["owed"]:
+        sides = instrument_parties(w.records[rid].subject_matter, issuer_of(w, rid))
+        for other in sides["grantee"] if p.id in sides["grantor"] else sides["grantor"]:
+            if other == p.id or other not in w.persons:
+                continue
+            if hard or _at_odds(w, p, p.id, other, mine, faction_holding(w, other)):
+                out.append((_nearest(k["ties"], other), (other, place), ()))
+    return out
+
+
+def _card_last_order(w, p, k):
+    """A standing ORDER (`issue`, `dispatch`, `warrant`: not an offer, a challenge or a forgery) whose giver he has word of dying, or being taken and not let go, since it was made."""
+    out = []
+    for rid in k["writs"]:
+        if w.records[rid].kind != "dispensation" or minting_verb(w, rid) not in WRIT_MINTING_VERBS | {"warrant"}:
+            continue
+        giver, since = maker_of(w, rid), (made_at(w, rid) or 0, _made_day(w, rid))
+        if giver is None or giver == p.id or not (heard_dead(p.ledger, giver, since) or _heard_taken(w, p, giver, since)):
+            continue
+        out.append((_nearest(k["ties"], giver), (rid, *home_when_away(w, p)), ()))
+    return out
+
+
+#: One reader for each private card, in the order that breaks a tie of ties. A card with no `occasion_answers` row is not asked.
+_PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("ordered_against", _card_ordered_against), ("secret_of_ours", _card_secret_of_ours),
+                  ("kin_held", _card_kin_held), ("two_offers", _card_two_offers), ("plot_asked", _card_plot_asked),
+                  ("plot_heard", _card_plot_heard), ("word_due", _card_word_due), ("last_order", _card_last_order))
+
+
+def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) -> Optional[tuple]:
+    """THE ONE PRIVATE CARD `p` IS TOLD, `(occasion, plain ids, classed ids)`, or `None`: of every card whose moment is on them and whose row (`occasion_answers`' `tie`) may rest on the tie found,
+    the nearest tie, then the list's order. THE ONE PLACE the choice is made."""
+    if p.is_cohort:
+        return None
+    k = {"ties": _ties(w, p), "writs": writs, "asking": asking, "owed": owed}
+    best = None
+    mine = [c for c in p.ledger if c.doer == p.id and c.when >= w.tick - 1]      # what they have done themselves, this season or last
+    for order, (name, read) in enumerate(_PRIVATE_CARDS):
+        row = OCCASION_ANSWERS.get(name, {})
+        allowed = row.get("tie", ())
+        answers = frozenset(kind for v in row.get("answered_by", ()) for kind in VERB_TABLE[v].emits) if allowed else frozenset()
+        for tie, ids, classed in (read(w, p, k) if allowed else ()):
+            if any(c.predicate in answers and c.subject in ids for c in mine):      # answered, or tried: not asked of them again while they remember it
+                continue
+            if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
+                best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed)
+    return None if best is None else best[1]
+
+
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
 # fourteen producers B48.02's step 0 considered (the rostered ones are the rows of `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
@@ -10488,6 +10720,7 @@ OCCASION_TERMS = (
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -10879,10 +11112,7 @@ def asked_questions(w: World, p: Person) -> tuple:
         return out, frozenset()
     beside = set(telling_hearers(p.ledger, p.id, w.fixtures)) - _believed_gone(p.ledger)
     for c in asked:
-        dep = w.last_emission_of("claim.deposited", c.id)
-        dep_ev = event_by_id(w, dep) if dep is not None else None
-        heard = next((e for e in (event_by_id(w, k) for k in dep_ev.causes) if e is not None), None) if dep_ev is not None else None
-        act = causing_act(w, heard) if heard is not None else None
+        act = _act_behind(w, c)
         if act is None or act.actor == p.id:
             continue
         if act.actor not in beside or heard_dead(p.ledger, act.actor, (c.when, c.lap)):     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
@@ -11227,6 +11457,15 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
     writs = writs_addressed(w, p)        # read once: the `writ` term and `Question.issuers`
     errand_rows = _errand_rows(w, p)
+    terms_asking = terms_in_hand(w, p)
+    # v19 PRIVATE CARDS: the one card he is told (`private_card`). Its ids ride the question he answers (`Question.card`), so the unclassed answers (`tell`, `release`, `give`) form on them and the order of
+    # his questions is untouched; a person with no question gets one. Its classes go below with the other classed terms, and its name is put AHEAD of every other prompt at the end.
+    owed_deeds = tuple(_owed(w, p))       # read once: the card and the `due` term
+    card = private_card(w, p, writs, terms_asking, owed_deeds)
+    if card:
+        if not out:
+            out.append(Question(f"q:need:{card[1][0]}", "need", (), card[1][0]))
+        out[0] = replace(out[0], card=card[1])
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -11266,7 +11505,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`pleas_held`), each as its Record -- the occasion
              # `petition_held`, which the acts its asks name and a written no answer (v19 PLEA). `()` for a man who holds no petition.
              ("petition_held", pleas_held(w, p)),     # v19 PLEA: each petition by its paper, the occasion its answers name
-             ("terms_held", terms_asking := terms_in_hand(w, p)),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
+             ("terms_held", terms_asking),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
              ("terms_to_hand", terms_to_hand(w, p)),     # v19 AGREEMENTS: a paper of terms he drew, its addressee now in his town
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
@@ -11387,7 +11626,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS)))))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) else ()))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
@@ -11436,11 +11675,14 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop this line, the `breach` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE PLACES AN
     # INSTRUMENT HE IS BOUND BY HAS HIM OWE A DEED THIS PERIOD (`dues`), each as the class the performing verb forms on (`_due_class`: `Needy` for a payment, which `transfer`
     # forms on). No `occasion_answers` row (`upkeep`'s precedent). Empty while he knows of no formed instrument in force that binds him, and then the output is byte-identical.
-    held_terms.append(("due", dues(w, p)))
+    held_terms.append(("due", dues(w, p, owed_deeds)))
     # v19 COURT: AND THE MATTERS HE BROUGHT, OR THAT ARE ABOUT HIM, AT A COURT OF THIS STRETCH (`suits`) ride the question he answers, as `Matter`, with what he could file on each: a `need` of his sorts
     # above the court's question and only the head reaches him, so without this he stands in the room and is never offered a speech.
     brought = tuple(dict.fromkeys(m for _c, ms in suits.values() for m in ms))
     held_terms.append(("suit", tuple((m, MATTER_CLASS) for m in brought)))
+    if card:
+        own = tuple((i, cls) for i in card[1] if (cls := w.class_of(i)) in DECLARED_CLASSES - OCCASION_ONLY_CLASSES and cls != RECORD_CLASS)     # a man or a cause he may be asked about
+        held_terms.append((card[0], own + card[2]))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held or (errand_rows and out):
         first = added[0] if added else held[0][0]
@@ -11488,6 +11730,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # `found` and `build` form only on those whose plan their `works_verbs` roster holds. `()` for every man who holds no unmade works.
     if out and works:
         out[:1] = [replace(out[0], works=works)]
+    if card:
+        pairs = tuple((i, card[0]) for i in (*card[1], *(i for i, _c in card[2])))
+        out[0] = replace(out[0], occasions=tuple(dict.fromkeys(pairs + out[0].occasions)))
     return out
 
 

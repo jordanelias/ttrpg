@@ -561,3 +561,16 @@ def test_the_judge_over_a_town_is_owed_it_when_it_is_besieged():
     w.add_tenure(Tenure("t_own", "p_king", FAR, "hold", since=0))
     w.add_tenure(Tenure("t_kin_side", "p_king", faction_prop_id("Valorsmark"), "commit", since=0))      # FAR is now held by the marching seat's own side
     assert EP.told_of(w, own) == frozenset()
+
+
+@pytest.mark.parametrize("kind", ["arrest.made", "person.captured", "person.taken"])
+def test_a_taking_is_told_by_name_to_the_captive_s_own(kind):
+    """v19 PRIVATE CARDS: kin, friend and sworn lord of the one taken learn of it by rider, far off; a stranger does not, and no letter goes back to the taker."""
+    from .. import epistemic as EP
+    from ..state.carriers import Receipt
+    w = _world(**{"p_low": FAR, "p_mid": FAR})
+    w.add_tenure(Tenure("t_kin", "p_low", DUKE, "kin", since=0, payload="sibling"))
+    w.add_tenure(Tenure("t_det", DUKE, SEAT, "detain", since=0))
+    w.acts.append(Act("tk", "p_king", "arrest", payload={"subject": DUKE}))
+    e = Event("ev_t", kind, [Receipt("t_det", "set", "Act", "until", None, None, 1)], ["tk"], 0, day=1)
+    assert EP.told_of(w, e) == {"p_low"}

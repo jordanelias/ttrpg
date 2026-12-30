@@ -9931,6 +9931,30 @@ rows:
     unblocks:  "a duel to blood"
     cite:      "`engine/season/tests/test_v19_duels.py` runs the shipped value. Corpus check R5 (`harness/corpus_run.py`) halts a case that reads a setting no `site:` names."
     source:    "workplan v19, DUELS"
+  - id:        H-2381
+    tier:      1
+    hole:      "WHICH TIE COMES FIRST WHEN SOMEBODY'S POSITION CALLS MORE THAN ONE PRIVATE CARD (v19 part 13 §1). `rosters.yaml: card_ties`, nearest first; one card is told."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: card_ties` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "kin, friend, sworn, faith, neighbour, bound -- SHIPPED [ASSUMPTION; Jordan to correct]: the plan's four, then the paper or word itself"
+    site:      "rosters card_ties, read where one private card is picked for a person"
+    sweep:     ["kin, friend, sworn, bound (SHIPPED order)", "sworn, kin, friend, bound", "kin, sworn, friend, bound"]
+    unblocks:  "which of a person's two positions they are told"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped order; the other arms have not been run"
+    source:    "workplan v19 part 13, PRIVATE CARDS"
+  - id:        H-2382
+    tier:      1
+    hole:      "WHICH TAKINGS ARE TOLD TO THE CAPTIVE'S OWN. `rosters.yaml: captive_kinds`: an arrest, a capture at swords, a prisoner off a lost field; a court's sentence is not among them."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: captive_kinds` the one home. READER: `engine/season/epistemic.py::told_of`"
+    grade:     "assumption"
+    default:   "arrest.made, person.captured, person.taken -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters captive_kinds, read where an Event's owed persons are named"
+    sweep:     ["the three takings (SHIPPED)", "the three and matter.determined", "arrest.made alone"]
+    unblocks:  "a family acting for one of its own who is held"
+    cite:      "`engine/season/tests/test_letters.py` runs the three shipped kinds; the other arms have not been run"
+    source:    "workplan v19 part 13, PRIVATE CARDS"
 
 discharges:
   D1:   "row:H-01"

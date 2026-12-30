@@ -1809,6 +1809,7 @@ if set(TOWN_NEWS_KINDS) - set(EVENT_REACH_ROWS):
                     needs="a `witness_channels.event_reach` row for each", law="SITES -- news with no reach reaches nobody")
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 TAKEN_KINDS = frozenset(roster("taken_kinds"))
+CAPTIVE_KINDS = frozenset(roster("captive_kinds"))
 BESIEGED_KINDS = roster("besieged_kinds")
 PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
@@ -3269,8 +3270,12 @@ def check_clock_kinds(kinds) -> None:
     _load_clocks((_TABLES.get("clocks") or {}).get("rows"), kinds, roster("factions"))
 
 
+#: v19 PRIVATE CARDS: the ties a private card may rest on, NEAREST FIRST (the order is the reading).
+CARD_TIES = tuple(_ROSTERS["card_ties"]["values"])
+
+
 def _load_occasion_answers(raw) -> dict:
-    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only, asking}}`, the defaults applied (`slot` `subject`,
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only, asking, tie}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
     `needs`/`steps`/`narrows`/`cohorts_only`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
@@ -3284,11 +3289,12 @@ def _load_occasion_answers(raw) -> dict:
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie"} or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ..., tie: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)
+        tie = row.get("tie", [])
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
         elif not isinstance(slot, str):
@@ -3301,10 +3307,12 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
         elif not isinstance(cohorts_only, bool) or (cohorts_only and slot != "subject"):
             bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
+        elif not isinstance(tie, list) or ("tie" in row and not tie) or any(t not in CARD_TIES for t in tie) or len(set(tie)) != len(tie):
+            bad.append(f"{occasion!r}: `tie:` {tie!r} is not a list of distinct `rosters.yaml: card_ties` members")
         elif not isinstance(asking, bool):
             bad.append(f"{occasion!r}: `asking:` {asking!r} is not a boolean")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking, "tie": tuple(tie)}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",

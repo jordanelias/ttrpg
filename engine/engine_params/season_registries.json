@@ -5616,6 +5616,15 @@
             "field.won"
           ]
         },
+        "captive_kinds": {
+          "source": "v19 PRIVATE CARDS, the coordinator's ruling (2026-12-29): a capture is owed by name as a death is",
+          "note": "A PERSON IS TAKEN (the `detain` edge the Event opens): owed by name, at a rider's pace, to the captive's kin, ties and sworn lord (`epistemic.told_of`).",
+          "values": [
+            "arrest.made",
+            "person.captured",
+            "person.taken"
+          ]
+        },
         "besieged_kinds": {
           "source": "v19 AFTERMATH, the coordinator's play (2026-12-28): a siege is told to the land's holder and the province's lord",
           "note": "A SIEGE IS LAID AT A PLACE (the act's `subject`): owed by name as a taken town is (`epistemic.told_of`), and nothing has fallen, so no `town.taken` claim and no occasion.",
@@ -8174,6 +8183,16 @@
             "beneficiary"
           ]
         },
+        "card_ties": {
+          "source": "workplan v19 part 13 \u00a71: one private card at a time to a person, the nearest tie first: kin, friend, sworn lord, faith [the coordinator's; Jordan to correct]. No card rests on faith yet: nobody holds word of another's creed. `bound` (the paper or word itself) comes last.",
+          "open": false,
+          "values": [
+            "kin",
+            "friend",
+            "sworn",
+            "bound"
+          ]
+        },
         "faith_creeds": {
           "source": "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]",
           "open": false,
@@ -9989,6 +10008,120 @@
               "recruit"
             ],
             "steps": 6
+          },
+          "two_oaths": {
+            "answered_by": [
+              "release",
+              "tell",
+              "speak"
+            ],
+            "tie": [
+              "sworn"
+            ]
+          },
+          "ordered_against": {
+            "answered_by": [
+              "comply",
+              "evade / defy",
+              "construe",
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn"
+            ]
+          },
+          "secret_of_ours": {
+            "answered_by": [
+              "tell",
+              "interview",
+              "petition",
+              "open_case",
+              "lie"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn"
+            ]
+          },
+          "kin_held": {
+            "answered_by": [
+              "petition",
+              "move",
+              "tell",
+              "march"
+            ],
+            "tie": [
+              "kin",
+              "friend"
+            ]
+          },
+          "two_offers": {
+            "answered_by": [
+              "commit",
+              "give",
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "plot_asked": {
+            "answered_by": [
+              "tell",
+              "interview"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "plot_heard": {
+            "answered_by": [
+              "tell",
+              "interview"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "word_due": {
+            "answered_by": [
+              "tell",
+              "transfer",
+              "restore"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "last_order": {
+            "answered_by": [
+              "comply",
+              "evade / defy",
+              "construe",
+              "tell",
+              "move"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
           }
         },
         "forgeable_kinds": {

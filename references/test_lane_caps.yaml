@@ -26,6 +26,10 @@ lanes:
         behaviour: >-
           a refused order is the refuser's wrong and can be charged; a no to a grant that asks nothing defies nobody; a seat a bench gives is no sentence, and an arrest the same day still counts; a seat is offered no case its
           court would not sentence or cannot hear, one of several included
+      - batch: workplan v19 PRIVATE CARDS (2026-12-28)
+        added: 15
+        behaviour: >-
+          Each private card is told to the person whose position it is, not to a bystander and not with the tie cut, and at least two answers form for them; what does not make a card does not call it.
       - batch: workplan v19 SITES
         added: 11
         behaviour: >-
