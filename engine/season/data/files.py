@@ -128,6 +128,7 @@ TENSIONS_YAML = PACKAGE_DIR / "tensions.yaml"
 # X1, X2: the offence list and the order kinds (each its own `ids:` and rows). Read through `data/content.py`, the ONE loader.
 OFFENCES_YAML = PACKAGE_DIR / "offences.yaml"
 ORDER_KINDS_YAML = PACKAGE_DIR / "order_kinds.yaml"
+ASKS_YAML = PACKAGE_DIR / "asks.yaml"
 # FRAGMENT DIRECTORIES (X0, proposals/2026-12-24-coordination/13_content.md): a data family may be several `*.yaml` files, merged by its ONE loader,
 # which refuses an id met twice. A directory may be absent. Read through `data/rosters.py::read_fragments`.
 DECK_DIR = PACKAGE_DIR / "deck"          # beside `tensions.yaml`: `data/tensions.py::deck`
