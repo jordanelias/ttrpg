@@ -190,6 +190,10 @@ def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None,
 SOMEONE = "someone"
 
 
+#: Events of a change of heart: what changed is a person, and never what the act that moved them was about.
+_HEARTS = ("scar.taken", "scar.healed", "conviction.moved", "pursuit.moved")
+
+
 class Words:
     """The one namer and sentence-maker over one finished world. `table` is `telling.yaml`'s loaded tables; `names` is `{person id: name}` for everyone the run saw, the
     dead included (a dead person is no longer in `w.persons`)."""
@@ -256,6 +260,8 @@ class Words:
             return f"the {faction}" if faction in self.t.with_the else faction
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
+        if p.mood == world_q.DEMAND_MOOD:
+            return f"the demand of {self.name(p.subject)} for {self.name(p.value)}"
         for written in (p.predicate, p.value):                      # an aim is written out, in the predicate or the value
             if isinstance(written, str) and " " in written:
                 written = written.replace(" -- ", ": ")
@@ -381,8 +387,12 @@ class Words:
                 return self.name(x)
         return next((self.name(x) for x in hit if x in self.names and sides(x) and not sides(x) & mine), "")
 
-    def act(self, act, kind: str, hurt: str | None = None) -> str:
-        """One act by the Event kind it is told as: who did what to whom. An order, an offer, a telling and a proclamation say what they hold."""
+    def act(self, act, kind: str, hurt: str | None = None, changed: tuple = ()) -> str:
+        """One act by the Event kind it is told as: who did what to whom. An order, an offer, a telling and a proclamation say what they hold; a change of heart says whose hearts (`changed`), and not what the act was about."""
+        moved = [self.name(x) for x in dict.fromkeys(changed) if x in self.names] if kind in _HEARTS else []
+        if moved:
+            few = moved[:3] + ([f"{len(moved) - 3} others"] if len(moved) > 3 else [])
+            return self.fact(kind, self.name(act.actor), " and ".join(filter(None, (", ".join(few[:-1]), few[-1]))), "")
         d = act.payload if isinstance(act.payload, dict) else {}
         who, about = self.name(act.actor), subject_of(act)
         rec = self.w.records.get(about)
@@ -395,9 +405,11 @@ class Words:
         said = d.get("said")
         if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
             p = self.w.propositions.get(about)
-            said_only = p is not None and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
+            said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
+        if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:
+            return f"{who} " + self.t.demands[asked.predicate].format(whom=whom, what=self.name(asked.value))
         if kind in ("news.told", "news.untold") and said is not None:
             head = f"{who} told {self.name(d.get('to'))}{', falsely,' if act.verb == 'lie' else ''} that {self.said(said)}"
             return head if kind == "news.told" else head + ", and was not believed"
@@ -411,8 +423,8 @@ class Words:
             return f"{who} killed {whom}" if kind == "person.died" else self.fact(kind, who, whom, "")
         if kind in ("tenure.opened", "tenure.closed", "tenure.revoked") and d.get("to"):
             to = self.name(d["to"])
-        if kind == "order.given" and d.get("dest"):              # an errand: who is sent, where, and to do what
-            return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + ({"send_grain": " and send grain there", "mend": " to mend it"}.get(d.get("deed"), ""))
+        if kind == "order.given" and d.get("deed") in (orders := {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men"}):      # an order says what it orders
+            return f"{who} ordered {whom} to " + orders[d["deed"]].format(self.name(d.get("dest")))
         if kind in ("travel.moved", "travel.set_out") and about in self.w.records:       # the journey an order sent them on, not a journey to a paper
             return f"{who} set out under {whom}" if kind == "travel.set_out" else f"{who} travelled as {whom} asked"
         if kind == "office.established" and about in self.w.offices:

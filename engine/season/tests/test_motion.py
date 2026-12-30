@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from engine.season.boot.realm import build_realm
 from engine.season.data.matrix import WriteClass
+from engine.season.loop import resolve
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.loop.effects_information import _commit_edge, _mint_utterance
 from engine.season.queries import world_q as Q
@@ -58,19 +59,20 @@ def test_a_man_already_in_the_plot_is_not_asked_again():
 
 
 # -- part 2: the motion ------------------------------------------------------------------------------------------------------------------------------------------------
-BRINGER, BACKER, HOLDER, SEAT, SUPERIOR, VIA = "p_npc_002", "p_npc_005", "p_npc_073", "off_lord_terr_T4", "p_npc_052", "off_duke_varfell"
+BRINGER, BACKER, HOLDER, SEAT, SUPERIOR, VIA = "p_npc_081", "p_npc_082", "p_npc_073", "off_lord_terr_T4", "p_npc_052", "off_duke_varfell"
+THIRD = "p_npc_083"
 SWORN = ("p_npc_004", "p_npc_008", "p_npc_009")
 
 
-def _plot(sworn: int = 0):
-    """A realm with a plot of two against the Lord of T4, both standing with him, `sworn` men of his there too."""
+def _plot(sworn: int = 0, third: bool = False):
+    """A realm with a plot of two against the Lord of T4, or of three (`THIRD`), all standing with him, `sworn` men of his there too."""
     w = build_realm(0)
-    for who in (BRINGER, BACKER, *SWORN[:sworn]):
+    for who in (BRINGER, BACKER, *([THIRD] if third else []), *SWORN[:sworn]):
         _bring(w, who, HOLDER)
     pid = Q.plot_id(BRINGER, SEAT, HOLDER)
     prop, hold = _mint_utterance(w, BRINGER, pid, "OUGHT", HOLDER, f"plot:{SEAT}", None)
     w.propositions[pid] = prop
-    for t in (hold, _commit_edge(w, BRINGER, pid, "a_plot"), _commit_edge(w, BACKER, pid, "a_plot")):
+    for t in (hold, _commit_edge(w, BRINGER, pid, "a_plot"), _commit_edge(w, BACKER, pid, "a_plot"), *([_commit_edge(w, THIRD, pid, "a_plot")] if third else [])):
         w.add_tenure(t)
     for who in SWORN[:sworn]:
         w.add_tenure(Tenure(f"t_sworn_{who}", who, SEAT, "oblige", since=w.tick))
@@ -107,14 +109,15 @@ def _ripe(w):
 
 
 def test_a_ripe_plot_is_offered_and_one_member_names_a_day():
-    w, pid = _plot()
+    assert not _ripe(_plot()[0]), "control: two plotters are too few to carry any count"
+    w, pid = _plot(third=True)
     assert _ripe(w)
     q = Q.questions_for(w, w.persons[BACKER])
     assert any(c.verb == "motion" and c.subject == HOLDER for x in q for c in _formed(w, BACKER, x))
-    assert not _ripe(_plot(sworn=2)[0]), "control: two sworn men are not outnumbered by two"
+    assert not _ripe(_plot(sworn=3, third=True)[0]), "control: three sworn men are not outnumbered by three"
     _, out = _bring_motion(w)
     (date,) = _motions(w)
-    assert [e.kind for e in out] == ["date.scheduled"] and date["motion"] == pid and set(date["called"]) == {BRINGER, BACKER}
+    assert [e.kind for e in out] == ["date.scheduled"] and date["motion"] == pid and set(date["called"]) == {BRINGER, BACKER, THIRD}
     assert (date["due_at"], date["due_day"]) > (w.tick, 1) and date["holder"] is None
     assert not _ripe(w)
     assert [e.kind for e in _bring_motion(w, BACKER, "a_again")[1]] == ["motion.refused"]
@@ -128,7 +131,7 @@ def test_a_motion_carried_on_its_day_lets_the_superior_strip_the_post_with_no_dr
     control, _ = _plot()
     _fold(control, revoke("a_control"))
     assert drawn == ["a_control"], "control failed -- with no motion the revoke is drawn"
-    w, pid = _plot()
+    w, pid = _plot(third=True)
     d, _ = _bring_motion(w)
     _to_the_count(d, w)
     assert [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.carried"]
@@ -142,6 +145,15 @@ def test_a_motion_carried_on_its_day_lets_the_superior_strip_the_post_with_no_dr
     assert any(c.verb == "revoke" and c.subject == SEAT for q in Q.questions_for(w, w.persons[SUPERIOR]) for c in _formed(w, SUPERIOR, q))
     _, out = _fold(w, revoke("a_strip"))
     assert drawn == ["a_control"] and [e.kind for e in out] == ["tenure.closed", "tenure.revoked"] and Q.motion_record(w, SEAT, HOLDER) is None
+
+
+def test_a_motion_too_few_came_to_does_not_carry():
+    """game-state (v19 PARLIAMENT, `rosters.yaml: motion_quorum`). Two for and nobody against carry nothing; the three of the test above do."""
+    w, _ = _plot()
+    d, _ = _bring_motion(w)
+    _to_the_count(d, w)
+    (date,) = _motions(w)
+    assert date["votes"] == {BRINGER: "for", BACKER: "for"} and [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.failed"]
 
 
 def test_a_motion_outnumbered_by_the_sworn_fails_and_the_holder_knows_them():
@@ -182,7 +194,7 @@ def _reign():
     w = build_realm(0)
     holder = lambda seat: next(p for p in sorted(w.persons) if any(t.object == seat for t in w.seat_holds(p)))
     king, confessor = holder(CROWN), holder("off_confessor")
-    members = [p for p in Q.members_of(w, Q.PARLIAMENT) if p not in (king, confessor)]
+    members = [p for p in Q.members_of(w) if p not in (king, confessor)]
     return w, king, confessor, members
 
 
@@ -214,24 +226,25 @@ def test_a_wronged_member_of_parliament_moves_against_the_king_with_no_plot():
     assert Q.plot_joined(w, w.persons[who]) is None and _offered(w, who, king)
     assert [e.kind for e in _move(w, who, king)[1]] == ["date.scheduled"]
     (date,) = _motions(w)
-    assert date["against"] == king and date["seat"] == CROWN and king in date["called"] and set(date["called"]) >= set(Q.members_of(w, Q.PARLIAMENT))
+    assert date["against"] == king and date["seat"] == CROWN and king in date["called"] and set(date["called"]) >= set(Q.members_of(w))
     _wronged(w, members[1], king)
     assert [e.kind for e in _move(w, members[1], king, "m2")[1]] == ["motion.refused"], "a second motion while one is named"
 
 
-def test_one_wronged_member_loses_to_the_kings_sworn_and_ten_carry():
-    """game-state. Against the throne those wronged or unheard are for and the King's sworn against; a member with neither grievance nor oath is counted for nobody."""
-    for wronged, ending in ((1, "motion.failed"), (10, "motion.carried")):
+def test_one_wronged_voter_loses_to_the_kings_side_and_every_free_lord_wronged_carries():
+    """game-state (v19 PARLIAMENT). Against the throne whoever the King wronged and holds no oath to him is for; nobody else is moved but by regard, and the votes are counted by the town."""
+    for everyone, ending in ((False, "motion.failed"), (True, "motion.carried")):
         w, king, _confessor, members = _reign()
-        sworn = Q.sworn_men(w, CROWN)
-        free = [p for p in members if p not in sworn]
-        for who in free[:wronged]:
+        free = [p for p in members if p not in Q.sworn_men(w, CROWN)]
+        for who in free if everyone else free[:1]:
             _wronged(w, who, king)
+        for who in members:
+            w.persons[who].stance = [(king, 2, 1)]
         d, _ = _move(w, free[0], king)
         _to_the_count(d, w)
-        votes = _motions(w)[0]["votes"]
-        assert [e.kind for e in w.log if e.kind.startswith("motion.")] == [ending], (wronged, votes)
-        assert {x for x, side in votes.items() if side == "against"} <= set(sworn) and {x for x, side in votes.items() if side == "for"} <= set(free[:wronged])
+        date = _motions(w)[0]
+        assert [e.kind for e in w.log if e.kind.startswith("motion.")] == [ending], date["votes"]
+        assert {x for x, side in date["votes"].items() if side == "for"} == set(free if everyone else free[:1]) and date["cast"] == {x: n for x, n in Q.votes_held(w).items() if x in date["votes"]}
 
 
 def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_lets_the_confessor_strip_him(monkeypatch):
@@ -278,7 +291,8 @@ def test_a_player_who_lives_where_the_sitting_is_can_stay_away():
     assert BACKER not in _motions(w)[0].get("votes", {}) and BRINGER in _motions(w)[0].get("votes", {})
 
 
-def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_mover():
+def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_mover(monkeypatch):
+    monkeypatch.setattr(resolve, "_debated", lambda self, w, a: None)      # v19 DEBATE: nobody speaks, so it is counted on what the voters brought (`test_parliament_members.py` has the debate)
     w, king, confessor, members = _reign()
     mover, sworn = members[0], members[1:4]
     _wronged(w, mover, king)

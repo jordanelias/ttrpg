@@ -114,12 +114,6 @@ def _load_matter_tables() -> tuple:
             "rosters.yaml", needs="add the kind to `site_kinds`, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     mk = set(roster("matter_kinds"))
-    priced = set(roster_map("price_base", "bases"))
-    if priced != mk:                       # B12c premise check: both directions, as the tables above (an unpriced kind made `price_of` raise out of `_eff_exchange`)
-        raise Forbidden(
-            f"price_base and matter_kinds disagree: unpriced {sorted(mk - priced)}, priced but no kind {sorted(priced - mk)}", "rosters.yaml",
-            needs="a `price_base` row for every matter kind and none for a kind no roster carries",
-            law="S42.2.1 -- a table keyed past or short of its own roster answers for a kind nobody declared, or raises for one")
     for sk, produced in yields.items():
         if set(produced) - mk:
             raise Forbidden(
@@ -733,14 +727,6 @@ DEFAULT_FIXTURES = Fixtures(
     # `stores >= 0` admits every giver: a run at this point shows how much of the transfer
     # behaviour rests on the default rather than on the world.
     default_transfer_amount=1,         # `H-94`, swept 0 / 1 / 3
-    # v9 IN-33 (`H-58`), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]. THE MATTER KIND AN
-    # `exchange` RECEIVES IN RETURN (`return_kind`). The design names an exchange's two sides and supplies no
-    # kind for the second, so it is `default_store_kind`'s shape: declare, default, sweep.
-    # `return_amount` takes `default_transfer_amount` above (one unit back per default unit given),
-    # so no second new fixture. `salt` because it is a STOCKED kind other than `kind`'s default
-    # (`rosters.yaml: site_yield`: harbours yield grain and salt). ARMS: `salt` (shipped) · `coin` (THE CONTROL: registered, produced by no site and held by no
-    # rung, so the second side reads 0 and every exchange refuses). REVERT: delete this fixture with IN-33.
-    default_return_kind="salt",        # `H-58`, swept salt / coin
     # v10 CR-23 / `H-243` (M17 taken (a), [ASSUMPTION; medium; Jordan to correct; revert: `off`]): WHEN A
     # LARDER'S STOCK REACHES THE SEATS OVER IT. MATTER's last actorless `stores` write to a rung in the
     # barrier carries `(rung, "stores:<default_store_kind>", units after)` -- at `crossing` only when
@@ -940,6 +926,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
     # [JUSTIFIED: engine/season/hole_register.yaml H-533 -- `site: Fixtures rupture_band`, graded `assumption`; the source names the row for a kind with no floor and gives its value, no document derives it, so it is injected and swept]
     rupture_band=100,                  # `H-533`, swept 50 / 100 (SHIPPED) / 200
+    # v19: A HOLDER HEARS OF HIS WORN SITES: the steps of a producing Site's ladder stand every this much condition (a kind's `band_floors` cell is `{}` for a field, and a card's fifth passes
+    # no floor of a harbour's). 0 is the control: nobody is told, at the build or after.
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2386 -- `site: Fixtures site_news_step`, graded `assumption`; no document sets it, so it is injected and swept 0 / 100 / 200]
+    site_news_step=200,                # `H-2386`, swept 0 / 100 / 200 (SHIPPED)
     # B12a.64: THE OBSTACLE'S BASE, what holds a strained Site before any sound fabric beside it is counted (each Site of its own territory standing in its top band adds one).
     # The pool and the base were sized on the whole-dice sampler: re-read at the joint calibration of A-5/A-6 before the weight leaves 0.
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
@@ -1084,11 +1075,6 @@ DEFAULT_FIXTURES = Fixtures(
     # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; tests run -5.0 (SHIPPED) and the None control only; the -2.0 sweep point is declared, not run]
     march_grievance_regard=-5.0,       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
-    # B23.05 (U5d-LAND D7; A-76 (B)): WHAT "THE REALM'S PARLIAMENT IS WORKING" READS. `bench` (SHIPPED): any working realm bench stands in
-    # (`world_q.parliament_sits`). `body`: the Court Parliament's own working state (H-90), which is unbuilt, so the arm reads the same interim bench
-    # [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"]. `PARLIAMENT_READINGS` closes the arm.
-    # [JUSTIFIED: A-76 (B), ruled: built switchable, fixture `parliament_reading: bench | body`, shipped `bench`]
-    parliament_reading="bench",        # A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)
     # IN-08 H3 (`ED-IN-0261`'s scar model). The scar is a COUNT per pursuit, one per observer per
     # violated pursuit (`loop/resolve.py::_scar_witnesses`), so it has no magnitude to sweep. What IS open is WHETHER THE ACTOR COUNTS AS AN OBSERVER OF
     # HIS OWN ACT, and that is this arm. Injection site: this line, read by `_scar_witnesses`.
@@ -1121,6 +1107,12 @@ DEFAULT_FIXTURES = Fixtures(
     # the Queries' only reader; no chooser reads it).
     # [JUSTIFIED: engine/season/hole_register.yaml H-224 -- R7 rules the estimate a windowed read over the person's own ledger and gives no window; 20 is derived from the H-09 / H-40 constants, swept 1 / 4 / 20; read by the STORY-BAR instrument only]
     estimate_window_seasons=20,        # `H-224`, swept 1 / 4 / 20 (SHIPPED)
+    # `H-2423` (ED-IN-0606). WHAT A HOUSE'S AMBITION IS WORTH to a deed that serves it or hurts it, in stance steps: to a holder of one of its posts, and to anybody else in it (`person_q.ambition_pull`); and what
+    # a deed for or against a side one's body takes makes of whoever did it, where the side is strong and where it is mild (`person_q._cause`). A person's own want is worth `want_steps`.
+    ambition_steps=1.0,                # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]
+    ambition_steps_member=0.5,         # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: half a post-holder's]
+    side_strong=1.0,                   # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]
+    side_mild=0.5,                     # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: half a strong side]
     # `H-475` (`ED-IN-0606` D). HOW SURELY A PERSON'S OWN LINE HOLDS: `decision/choose.py::strike_scruples` strikes an act that is one of the person's `lines`
     # (`npcs.yaml`) where their own draw falls under this; else they cross it, and the fold says so (`scruple.overridden`). Below 1, so no act is ever impossible.
     # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- Jordan, 2026-12-30: a line holds about nine times in ten]
@@ -1318,12 +1310,6 @@ DEFAULT_FIXTURES = Fixtures(
     # `commit`s include a goal naming the seat or the seat's faction), `elsewhere`. A seat no goal names is not drawn on. No chance is 1.0.
     # [JUSTIFIED: engine/season/hole_register.yaml H-758 -- the three chances are an assumption the source proposes without derivation; 1.0 everywhere is the revert and reproduces the ungated seed]
     holder_known_chance={"same_settlement": 0.95, "same_faction_or_goal": 0.9, "elsewhere": 0.5},   # `H-758`, swept 1.0 everywhere (revert) / shipped / half the shipped
-    # v12 B11.08 (`08_FI_02` edit 5). WHO A TELLER OFFERS A TELLING (or a gift, an argument: a row whose cell carries a `with`
-    # conjunct on `to`) TO: `known` (the control) is every person he has any claim of (`person_q.known_persons`);
-    # `seen_since_move` only those he holds a firsthand sighting of since his own newest movement (`person_q.present_persons`).
-    # The fold's `hearer` conjunct still refuses an absent one (`rosters.yaml: telling_hearer_arms`). Flipped to `seen_since_move` at v14 B49.04.
-    # [JUSTIFIED: v12 B11.08 (08_FI_02 edit 5) -- no document gives who a teller offers a telling to, so both readings are declared and swept known / seen_since_move; shipped at `seen_since_move` since B49.04]
-    telling_hearers="seen_since_move",           # B49.04 [ASSUMPTION; content; Jordan to correct; revert: known]; B11.08, swept known (control) / seen_since_move (SHIPPED)
     # v12 B11.22 (`08_FI_06` edit 6). WHETHER A TELLING CARRIES THE HAND THAT DID A DEED: under `on`, `queries/person_q.py::said_of` offers a person's deed claims
     # about what a subject DID (`attributed_deeds`) beside the claims whose subject he is, and a `PAIRED_KINDS` deed carries the sighting that names its doer
     # (`Said.pairing`); WITNESS deposits it as a told `seen` claim on the deed's chain, and `deed_doer` answers a told deed from it. `off` is the CONTROL (and the revert): a
@@ -2163,11 +2149,6 @@ DEFAULT_FIXTURES = Fixtures(
     # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1264 -- site: Fixtures backlog_step, graded `assumption`; S1-D names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     backlog_step=0.5,                 # `H-1264`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
-    # v17 REFUSE/4 (VD 07, `exchange`). HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN, in obstacle: the term `unfair` is `unfair_step x` the share of what the trader asks that his goods do not pay for at
-    # the other place's own prices (`sigma.py::_unfair_of`, in [0, 1)). `1.0` ships: asking for something in return for nothing is one whole step. `0` is THE CONTROL (never listed).
-    # [ASSUMPTION; content; Jordan to correct; revert: 0.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-2371 -- site: Fixtures unfair_step, graded `assumption`; the card names the price and no weight, so it ships at 1 and is swept 0 / 0.5 / 1 / 2]
-    unfair_step=1.0,                  # `H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2
     # v19 MONEY (`loop/money.py`). The coin a town earns, per mille of the units its people eat, the coin a season that keeps a hundred men, the seasons of its armies' keep a ruling house starts with, the
     # Church's tithe of a town's earnings in proportion to its creed, and the ruling house's share of what is left. Each is the coordinator's trial figure, to be re-run. [ASSUMPTION; Jordan to correct.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2391 -- site: Fixtures coin_per_mille_eaten, graded `assumption`]
@@ -2189,19 +2170,6 @@ DEFAULT_FIXTURES = Fixtures(
     # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1324 -- site: Fixtures challenge_answer_ticks, graded `assumption`; S1-D names the fixture and U-4 leaves it undecided, so it is injected at 1 and swept 1 / 2 / 3]
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
-    # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
-    # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
-    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the other holder's no (`exchange.declined`, REFUSE/4), so it carries no terms. Shipped at the source's
-    # `{Overwhelming 1500, Success 1000, Partial 500}`: a band that wins big gets half again, a poor one half. When CP-T08-05 gives a price, par is that price and this table scales it.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `1000` at all three bands.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- site: Fixtures exchange_terms, graded `assumption`; the source proposes {Overwhelming 1500, Success 1000, Partial 500} and no document derives it, so it is injected at the proposal and swept against par 1000/1000/1000]
-    exchange_terms={"Overwhelming": 1500, "Success": 1000, "Partial": 500},   # `H-556`, swept 1000/1000/1000 (the control) / the proposal / each band off par
-    # B12c.16 (CP-T08-05 item 2, AM-E-16). HOW MANY SEASONS OF A PLACE'S PEOPLE'S WANT COUNT AS ITS NEED in `world_q.price_of` (`price_base x (demanded x price_horizon + 1) // (stock + 1)`): a whole, non-negative
-    # number. `1` is SHIPPED (one season's want; the B12c premise check): a place's prices rise with the mouths under it. `0` is the control: the need term is 1, so a place's prices differ only by its
-    # stocks, and are NOT par (`price_base x 1 // (stock + 1)` still moves with the stock); 2 is a sweep arm.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-558 -- site: Fixtures price_horizon, graded `assumption`; the card names the dial and no value, so it is injected and swept 0 / 1 / 2; shipped 1 on the B12c premise check's reading: at 0 the formula `price_base x 1 // (stock + 1)` still moves with stock, so the card's 'par barter' control is not par, and a price below `price_base` at every stock is no price]
-    price_horizon=1,                  # `H-558`, swept 0 (control: a price that only falls with stock) / 1 (SHIPPED: one season's want) / 2
     # B12c.18 (CP-T08-08 as AM-E-19 repairs it). HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP: a holder whose own ledger holds a `duty.taken` claim for a man sworn to a seat of his, whose
     # claimed season plus `oblige_term` falls within this many seasons of his newest claim and for whom he holds no later `term.renewed` claim, is asked the payment (`world_q.upkeep_due`: a `transfer` through the seat, from its rung, to where the
     # man stands, for obligees x upkeep of the kind `default_store_kind`), and the oath's news reaches the holder of the seat it names (`epistemic._ch_post_remit`). `None` is the CONTROL and is SHIPPED: no question, no widened deposit, and every
@@ -2247,20 +2215,6 @@ DEFAULT_FIXTURES = Fixtures(
     ci_dominant=65,                   # `H-633`
     # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (ci_political_v30.md §2.1, CI 80 Church Ascendant)]
     ci_ascendant=80,                  # `H-633`
-    # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived Turmoil band (peninsular_strain_v30.md §4.3, Strain 3 Tension)]
-    turmoil_tension=3,                # `H-633`
-    # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (peninsular_strain_v30.md §4.3, Strain 7 Crisis)]
-    turmoil_crisis=7,                 # `H-633`
-    # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (peninsular_strain_v30.md §4.3, Strain 9 Collapse)]
-    turmoil_collapse=9,               # `H-633`
-    # v12 B21d.03 (CR-89 commit (2); ED-IN-0341): THE BREAKING POINT'S COUNT -- a person believes the realm's order broken when his believed Turmoil is
-    # at or above `turmoil_crisis` and at least `breakdown_sittings` of the last `breakdown_window` sittings he knows of disposed of nothing
-    # (`queries/person_q.py::believed_breakdown`). Nothing reads it at B21d.03 (B21d.06's trigger, shipped off, is the first), so these move no run.
-    # [ASSUMPTION; medium; Jordan to correct; revert: Turmoil alone]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-634 -- the source's "2 of the last 3" (CR-89), injected and swept]
-    breakdown_sittings=2,             # `H-634`, swept 1 / 2 (the source's, SHIPPED) / 3
-    # [JUSTIFIED: engine/season/hole_register.yaml H-634 -- the source's window, "the last 3" (CR-89)]
-    breakdown_window=3,               # `H-634`
     # v12 B21d.05 (CR-88; ED-IN-0335, ED-IN-0347; `proposals/v12_B21d_duty_of_office.md` §2, §4, §6): THE DUTY OF OFFICE. `betrayal_band`: a holder of
     # a seat of faction F forms no opponent-rule verb on a man his own ledger names on a seat of F unless `person_q.grievance_against(p, him).total`
     # exceeds it (`decision/options.py::betrayal_band`, refused below 2.0, the most a build-time grudge and a rival creed can read). `None` is the
@@ -2364,14 +2318,12 @@ CONSTITUTION_ARMS = tuple(CONTEXT["constitutions"])
 #: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
 ENTRY_DRAW_ARMS = ("off", "on")
 ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
-#: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
-PARLIAMENT_READINGS = ("bench", "body")
 #: B22.17: `training_mode`'s two arms, the control first (`uniform` plants no training Site; `ground` is `rosters.yaml: training_endowment`'s table).
 TRAINING_ARMS = ("uniform", "ground")
 #: B22.23: `armies_at_build`'s three arms, the control first (`off` holds no army; `empty` mints each faction's army empty; `mustered`, shipped from B22.33, is `army_presets.install`'s whole preset army).
 ARMIES_AT_BUILD_ARMS = ("off", "empty", "mustered")
 CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "utter_content": UTTER_CONTENT_ARMS,
-               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
+               "entry_draw": ENTRY_DRAW_ARMS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

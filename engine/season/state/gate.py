@@ -654,6 +654,7 @@ def seated_on_the_same_rung(w: "World", seat: Office, off: Office) -> bool:
     return (seat.rung is not None and seat.rung == off.rung and seat.faction == off.faction and seat.id != off.id)
 
 
+COUNTED_BASIS = "parliament"
 REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off),
                     "rung_above_in_holdings": seated_on_the_rung_above_in_holdings,
                     "same_rung_same_faction": lambda w, actor, seat, off: seated_on_the_same_rung(w, seat, off),
@@ -662,12 +663,15 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES,
                     # B23.02 (A-58, C3-L7): the actor holds the rung the seat is anchored on -- `seated_on_the_rung_above_in_holdings`'s second
                     # conjunct alone, because a seizer holds no seat above a seized territory.
-                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung)}
+                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung),
+                    # v19 PARLIAMENT: a post of the realm is emptied by a count (`tenure_write_basis`'s `motion` clause) and stripped by no seat.
+                    COUNTED_BASIS: lambda w, actor, seat, off: False}
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
 # (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
 # and never a Record's content (K-52), so the conjunct is the precondition's and the effect's. Keyed by basis, `CONFIRMED_BASES`' shape.
 CONCURRED_BASES = frozenset({"joint_concurrence"})
+PARLIAMENT_BASES = CONCURRED_BASES | {COUNTED_BASIS}      # v19 PARLIAMENT: the seats it counts on: the throne, which the Church must agree to empty, and the posts of the realm
 if not CONCURRED_BASES <= set(REVOCATION_BASES):
     raise Unspecified(
         f"concurred revocation bases {sorted(CONCURRED_BASES)} are not all `revocation_bases` members", "state/gate.py -- CONCURRED_BASES",
@@ -1442,7 +1446,7 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
     object's place"* -- one rule, the object's place read the way the precondition's `purview` stem
     reads it, never a second purview walk. Whether the seat's faction OCCUPIES the rung is the
     effect's licence (`_eff_seize`); this predicate asks occupation only for a town's land (`_occupier`)."""
-    if not _seat_grants(w, actor, via, SEIZURE_ACT):
+    if not (_seat_grants(w, actor, via, SEIZURE_ACT) or place in w.rungs and w.rungs[place].kind in MARCH_TARGET_KINDS and _seat_grants(w, actor, via, MUSTER_ACT)):      # v19 SEIZURES: a marching seat takes a place a march arrives at; never a paper
         return False
     if holder is None or holder == actor or holder not in w.persons:
         return False
@@ -1480,16 +1484,17 @@ def may_muster(w: "World", actor: Optional[str], via: Optional[str],
     return is_sworn_to(w, subject, via)
 
 
-def may_wage(w: "World", person: Optional[str], faction: Optional[str]) -> bool:
+def may_wage(w: "World", person: Optional[str], faction: Optional[str], captive_too: bool = False) -> bool:
     """DOES `person` HOLD A SEAT OF `faction` WHOSE GRANT CARRIES `MUSTER_ACT`? (B21.58, `06_FA_war_lives_in_seats_B`
     edit 1; A-20.) `faction` is the Proposition id; `seat_faction` is the one owner of seat -> faction id. A war lives in
     the seats that wage it: `world_q.at_war` asks this of the subject of each live `commit` to a WAR Proposition, so a
     commit by a man who sits in no such seat (an unseated member, a treasurer, a holder detained by `_seat_grants`'s
     custody clause) keeps no war alive. It adds no rule: both conjuncts are `may_muster`'s first two, and the faction
-    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`."""
+    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`.
+    `captive_too` (v19 WAR AND PEACE): asked of a war already declared, which is waged by a post and does not end the day its holder is taken; custody is then not asked."""
     if not person or not faction or person not in w.persons:
         return False
-    return any(_seat_grants(w, person, t.object, MUSTER_ACT) and seat_faction(w, t.object) == faction
+    return any((MUSTER_ACT in t.granted_acts if captive_too else _seat_grants(w, person, t.object, MUSTER_ACT)) and seat_faction(w, t.object) == faction
                for t in w.persons[person].tenures if t.kind == "hold" and t.live)
 
 
@@ -1896,6 +1901,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if closed and was.kind == "commit" and is_plot(w.propositions.get(was.object)) and any(
             d.get("motion") == was.object and d.get("caller") == actor and d.get("due_at") == w.tick for d in w.dates.values()):
         return MOTION_SPENT
+    # v19 PARLIAMENT: AND A CARRIED COUNT EMPTIES A POST OF THE REALM: a pure closure of its holder's `hold`, on the day of the motion against them that the count found carried.
+    if closed and seat is not None and seat.revocation == COUNTED_BASIS and any(
+            d.get("carried") == w.tick and d.get("seat") == was.object and d.get("against") == owner for d in w.dates.values()):
+        return MOTION_SPENT
     # ⚠ T-M NEVER ADMITS OPENING OR RE-GRANTING A SEAT-HOLD, EVEN THE ACTOR'S OWN. `owner` on an
     # OPENED edge is read from the write itself (`t.subject`), so "the actor IS the owner" is
     # self-fulfilling for any actor who names themselves the new holder: a bare gate write would let
@@ -2152,7 +2161,7 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
     # conferral off the mapping grants nothing and does not raise here. A `confer` displacing an
     # appointed incumbent earns one too and never spends it: `_eff_confer` opens no ban (A1's answer).
     revoked = Counter(was.subject for (t, was), basis, closed in zip(changes, bases, closes)
-                      if closed and basis == T_O and was.kind == "hold" and was.object in w.offices
+                      if closed and basis in (T_O, MOTION_SPENT) and was.kind == "hold" and was.object in w.offices
                       and revocation_disposal(w.offices[was.object]) == BAN_KIND)
     refused = []
     for (t, was), basis in zip(changes, bases):

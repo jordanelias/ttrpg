@@ -121,6 +121,9 @@ COHORTS_YAML = PACKAGE_DIR / "cohorts.yaml"
 # Read through `data/goals.py`, the ONE loader. Anchored here for the same reason every sibling
 # registry above is: one path owner, never a local `__file__`.
 GOALS_YAML = PACKAGE_DIR / "goals.yaml"
+
+# The buildings, and the works planned (`data/geography.py::on_ground` reads where each works stands; `boot/realm.py` builds the rest).
+VENUES_YAML = PACKAGE_DIR / "venues.yaml"
 # `tensions.yaml` -- B12b.45 (CL-EVENTS commit (3)): the Tensions deck, one card drawn at world-gen by
 # `boot/realm.py::build_realm(tensions=True)`. Read through `data/tensions.py`, the ONE loader, and carried
 # by `tools/export_season_registries.py` (GO-09). Anchored here for the same reason every sibling is.

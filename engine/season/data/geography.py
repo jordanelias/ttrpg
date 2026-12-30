@@ -16,14 +16,15 @@ into it (the module only reads it). A test that needs the file re-read sets `_CA
 from __future__ import annotations
 
 import copy
+import functools
 import heapq
 import math
 from typing import Optional
 
 from engine.dice_engine.fmath import ltr_sum
-from .files import GEOGRAPHY_YAML
+from .files import GEOGRAPHY_YAML, VENUES_YAML
 from ..gaps import Unspecified
-from .rosters import FOREIGN_CAST, MATERIAL_LEVELS, MATERIALS, load_yaml, province_rung_id, settlement_rung_id, territory_rung_id
+from .rosters import FOREIGN_CAST, MATERIAL_LEVELS, MATERIALS, REALM_RUNG, load_yaml, province_rung_id, settlement_rung_id, territory_rung_id
 
 _CACHE: Optional[dict] = None
 
@@ -152,6 +153,28 @@ def place_rungs(geo: Optional[dict] = None) -> frozenset:
     """The rung ids of the PLACES (`town_of`): the one reading of which rungs stand on a town's land. A quarter or a hearth is none of them."""
     geo = geography() if geo is None else geo
     return frozenset(settlement_rung_id(sid) for sid in geo["settlements"] if town_of(sid, geo) != sid)
+
+
+@functools.cache
+def _ground(place: str) -> tuple:
+    """`(the rung ids of `place`, what the ids of its sites begin with, the ids of the works planned there)`, read off the map: a town, its places and the province it stands in; a province and all its towns; or, for the realm, every town."""
+    geo = geography()
+    province = {settlement_rung_id(s): territory_rung_id(row["territory"]) for s, row in geo["settlements"].items()}
+    town = settlement_by_rung(geo)
+    if place in town:
+        towns = {r for r, t in town.items() if t == town[place]}
+    else:
+        towns = {r for r, t in province.items() if place in (t, REALM_RUNG)}
+    rungs = towns | {place} | (set(province.values()) if place == REALM_RUNG else set()) | ({province[place]} if place in province else set())
+    works = load_yaml(VENUES_YAML.read_text(encoding="utf-8"))["planned_works"]
+    return (frozenset(rungs), tuple(f"s_{r.removeprefix('set_')}_" for r in sorted(towns)),
+            frozenset(w["id"] for w in works if settlement_rung_id(next(iter(w["rung"].values()))) in towns))
+
+
+def on_ground(place: str, x: str) -> bool:
+    """IS `x` (a rung, a site or a planned works) `place`, or on its ground? A deed at the province of a town is done to the town: its stores are the province's. The map's fact and the ids' spelling; no World."""
+    rungs, sites, works = _ground(place)
+    return x in rungs or x in works or x.startswith(sites)
 
 
 def settlement_neighbours(geo: Optional[dict] = None) -> dict:

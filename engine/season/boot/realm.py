@@ -26,11 +26,11 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.world_q import (SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (COHORT_PREFIX, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -895,13 +895,13 @@ def seed_acquaintances(w: World, pairs) -> list:
 
 
 def goal_named_seats(w: World) -> dict:
-    """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` lists, read off the Proposition
+    """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` is AGAINST the holder of (ED-IN-0606: whoever a house is for, its king or its heir, is public; whom one is against, a person may not have heard of), read off the Proposition
     `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`). The goals
     are the world's own (`goals_data.world_rows(w.fixtures)`, B47.08): a drawn Tension's seat is goal-named in the world that drew it."""
     named: dict = {}
     for g in goals_data.world_rows(w.fixtures):
         prop = w.propositions.get(g.id)
-        if g.object["kind"] == "seat_holders" and prop is not None:
+        if g.object["kind"] == "seat_holders" and prop is not None and g.stance == -1:
             for seat in prop.scope or ():
                 named.setdefault(seat, set()).add(g.id)
     return {seat: frozenset(gids) for seat, gids in named.items()}
@@ -1098,6 +1098,17 @@ def seed_held_by(w: World) -> None:
             if t is not None and t.subject in w.persons:
                 cid = f"c_held_{pid}_{rung}"
                 w.persons[pid].ledger.append(Claim(cid, pid, rung, HELD_BY_PREDICATE, t.subject, when, source, conf, "own"))
+
+
+def seed_worn_sites(w: World) -> None:
+    """A HOLDER KNOWS WHICH OF HIS SITES STAND BELOW FULL: what `world_q.worn_news` says of each producing Site below `condition_scale` as the world is made, one a town a holder, as the claim a
+    played wear deposits. `seed_held_by`'s shape (source, confidence, `when` before the first floor). `site_news_step` 0 seeds none, the control."""
+    if not w.fixtures.get("site_news_step"):
+        return
+    full, when = w.fixtures.get("condition_scale"), landing_floor(w)[0] - 1
+    rows = [(s.id, s.condition, None) for s in w.sites.values() if SITE_YIELD.get(s.kind) and s.condition < full]
+    for pid, sid, condition, _ in worn_news(w, rows):
+        w.persons[pid].ledger.append(Claim(f"c_worn_{pid}_{sid}", pid, sid, SITE_WORN_PREDICATE, condition, when, CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
 
 
 def seed_creed_news(w: World) -> list:
@@ -1766,7 +1777,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     w.fixtures = with_tension(w.fixtures, tension)
 
     # -- the canonical layers -------------------------------------------------
-    realm = "r_valoria"
+    realm = REALM_RUNG
     w.rungs[realm] = Rung(realm, "realm")
     # THE ANCHOR INDEX (`resolve_anchor`'s one input), filled at each mint site below -- the only
     # places the key that tells a kind's rungs apart is in hand: the realm is the one (`true`), a
@@ -2540,6 +2551,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # `seed_holders=False` is the control arm.
     if seed_holders:
         seed_held_by(w)
+    seed_worn_sites(w)
     seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)

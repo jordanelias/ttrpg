@@ -22,13 +22,15 @@ from engine.season.tests.test_in12_give_rung import GIVER, OTHER, RECEIVER, RUNG
 from engine.season.decision import assemble
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+from engine.season.tests._gov_fixtures import sees_whom_they_know
 
 SEAT = "off_warden_S"            # a seat anchored on `S` whose holder-of-rung basis a cession could be read as passing
 
 
 def _fx(w):
-    """`test_give.py`'s arm: the fan reads every person the giver knows (B49.04 flipped the shipped arm to who he has seen since he moved)."""
-    return w.fixtures.sweep("telling_hearers", "known")
+    """`test_give.py`'s way: everybody the giver knows is in their company."""
+    sees_whom_they_know(w)
+    return w.fixtures
 
 
 def _formed_on(w, pid, q):

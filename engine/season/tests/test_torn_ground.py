@@ -25,7 +25,7 @@ def _sealed_terms() -> str:
 
 
 def test_the_prompts_are_rostered():
-    assert {"instructed", "dearth", "dearth_away", "dearth_leave"} <= set(OCCASION_ANSWERS)
+    assert {"instructed", "dearth", "dearth_leave"} <= set(OCCASION_ANSWERS)
     assert "migrate" in OCCASION_COHORT_NARROWS and "convene" in OCCASION_NARROWS, "no prompt frees the common people to move, or a court to be called for nothing"
 
 

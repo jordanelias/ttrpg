@@ -15,11 +15,13 @@ from __future__ import annotations
 
 import pytest
 
+from engine.season.data.rosters import is_warrant
 from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED, VERB_TABLE
 
 from ..data import tensions
 from ..harness import interactions as I
 from ..queries import person_q, world_q
+from ..queries.person_q import ABOUT_KEYS
 from ..state.carriers import Claim, Person, Question
 from .test_courts import DUKE, ELSEWHERE, PARTY, _act, _date, _play, _stands, _town
 
@@ -154,7 +156,10 @@ def test_the_re_read_table_is_the_choosers(season_one):
     unchosen = [r for r in rows if r["kind"] == "act" and r["deliberation"] is None]
     # v19 MOTION: and what the calendar puts on the floor on a motion's day (`loop/calendar.py::_motions`): the count, only against the holder a day was named for
     moved_against = {dt["against"] for dt in w.dates.values() if "motion" in dt}
-    assert all(r["target"] in (moved_against if r["verb"] == "motion" else stopped if r["verb"] == GUARD_VERB else ()) for r in unchosen)
+    # v19 ARREST: and an officer who obeys a warrant arrests the person it names on arriving (`driver.serve_warrants`): their arrest was chosen when they chose to obey
+    obeyed = [(a.actor, w.records.get(a.payload.get("subject"))) for e in w.log if e.kind == "compliance.given" and (a := d.act_of.get(e.id)) is not None]
+    served = {(who, rec.subject_matter.get(ABOUT_KEYS[rec.kind])) for who, rec in obeyed if rec is not None and is_warrant(rec.kind, rec.subject_matter)}
+    assert all((r["actor"], r["target"]) in served if r["verb"] == "arrest" else r["target"] in (moved_against if r["verb"] == "motion" else stopped if r["verb"] == GUARD_VERB else ()) for r in unchosen)
     acts = [r for r in rows if r["kind"] == "act" and r["deliberation"] is not None]
     assert acts
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
