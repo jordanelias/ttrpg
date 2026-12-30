@@ -661,7 +661,7 @@ def temperament_rows(text: str | None = None) -> list | None:
 
     Refused here, without a world: a block with no row, a field the file does not declare
     (`TEMPERAMENT_FIELDS`), an `alpha` or `beta` that is not a number in `[0, 1]` (`bool` refused: YAML's
-    `yes` is not 1), a territory that is no row of the geography file's `provinces:`, and the same territory
+    `yes` is not 1), a territory that is no row of the geography file's `areas:`, and the same territory
     twice. What needs the built world (every cohort's territory has a row) is `seat_cohorts`'s."""
     if text is None:
         text = files.COHORTS_YAML.read_text(encoding="utf-8")
@@ -783,7 +783,7 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
       * A CLASH WITH AN EXISTING PERSON ID REFUSES, rather than overwriting a cast member.
 
     `temperaments` is `temperament_rows()`'s output, or `None` for a uniform cohort. When given, EVERY
-    cohort's territory (the rung that CONTAINS its settlement, `territory_id_of`) must have a row, else
+    cohort's territory (the old area of the rung that CONTAINS its settlement, `geography.area_of`) must have a row, else
     `Unspecified` names the territory and the cohort: a block that covered some cohorts would leave the rest
     uniform and read as complete.
 

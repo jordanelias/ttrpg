@@ -12,7 +12,7 @@ not point at its `.designs/` path.]
 proposals/2026-09-25-squad-engagement-synthesis.md (A7): the data lives at
 `systems/settlements/valoria_geography_v30.yaml`, key `terrain:` (typed polygons) — NOT
 `designs/territory/...::terrain_polygons`, stale in both path and key. This module reads the file's
-`provinces:`, `terrain:` and `water:` keys off the PARSED file its caller passes (`geography=`, required)
+`areas:`, `terrain:` and `water:` keys off the PARSED file its caller passes (`geography=`, required)
 and OPENS NO FILE: the season's caller, `massbattle.resolve_field`, passes the input record's
 `geography`, which the host reads once per process (`engine/season/data/geography.py`; the path's one
 owner is `engine/season/data/files.py::GEOGRAPHY_YAML`).

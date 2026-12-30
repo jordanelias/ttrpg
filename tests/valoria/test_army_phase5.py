@@ -37,7 +37,8 @@ pytestmark = pytest.mark.flat_fold
 
 ACTOR, SEAT, ORIGIN = "p_npc_033", "off_spymaster", "set_s_014"
 CROWN, CHURCH, HAFEN = "fac_valorsmark", "fac_church_of_solmund", "fac_hafenmark"
-DEFENDED_TOWN, UNDEFENDED, DEFENDED_TERR = "set_s_036", "set_s_016", "terr_T9"     # ED-SE-0112: a town and its land are one march target, the town
+DEFENDED_TOWN, UNDEFENDED, DEFENDED_TERR = "set_s_036", "set_s_016", "terr_T9"
+RUINS_LAND = "terr_T15"     # a land that is no one town's is still marched on itself     # ED-SE-0112: a town and its land are one march target, the town
 
 
 
@@ -194,12 +195,12 @@ def test_a_move_cannot_seat_a_person_at_a_territory():
 def test_an_army_parked_at_a_territory_can_march_on():
     w = build_realm(0, fixtures=armyless_fixtures())
     give_army(w, ACTOR, SEAT)                      # WAR/4: the marshal commands an army with men in it, so he may set out, and set out again
-    kinds = _fold(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
-    assert "army.arrived" in kinds and world_q.standing_at(w, UNDEFENDED, CROWN)
+    kinds = _fold(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": RUINS_LAND}, via=SEAT))
+    assert "army.arrived" in kinds and world_q.standing_at(w, RUINS_LAND, CROWN)
     nxt = Act(id="m2", actor=ACTOR, verb="march", payload={"subject": DEFENDED_TOWN}, via=SEAT)
     claimants, subject, rung = sides_of(w, nxt, DEFENDED_TOWN, "a field")
     assert claimants and ACTOR in claimants, "the parked army had no origin"
-    assert set(claimants) <= set(world_q.standing_at(w, UNDEFENDED, CROWN)), "a territory mustered its whole subtree"
+    assert set(claimants) <= set(world_q.standing_at(w, RUINS_LAND, CROWN)), "a territory mustered its whole subtree"
 
 
 def test_a_territory_field_is_not_a_walled_assault():

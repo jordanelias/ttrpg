@@ -546,7 +546,7 @@ def seated_on_the_rung_above(w: "World", seat: Office, off: Office) -> bool:
     is. Lives here, not in `loop/predicates.py`, because the gate's T-o clause evaluates it and the
     gate may not import the loop.
 
-    ⚠ THE RULE: GENERAL over every seat and every depth -- no post is read and no rung kind named;
+    ⚠ THE RULE: GENERAL over every seat and every depth -- no post is read; the one rung kind named is `province`, stepped over while nobody sits over it (ED-SE-0112);
     the rung above means the PARENT, not any ancestor, so a King does not reach past an empty duchy
     to a Lord (`test_13d_i_an_empty_parent_refuses_even_a_same_faction_grandparent` pins it); a
     rungless seat has no rung above it, so NOBODY may strip it, nor may a rungless seat strip
@@ -608,8 +608,8 @@ def in_holdings(w: "World", actor: str, rung: Optional[str]) -> bool:
 
 
 def holdings_of(w: "World", actor: Optional[str]) -> tuple:
-    """THE ACTOR'S HOLDINGS, sorted by id: every rung a live `hold` Tenure of his names (`in_holdings`' relation,
-    read whole). Over `w.tenures`, the aggregate, so an edge not yet re-homed onto its subject is still his.
+    """THE ACTOR'S HOLDINGS, sorted by id: every rung a live `hold` Tenure of his names (the holds themselves: `in_holdings`
+    also counts a town under a held land). Over `w.tenures`, the aggregate, so an edge not yet re-homed onto its subject is still his.
     `in_holdings` asks one rung of the same relation and stops at the first match; `queries/world_q.py::kit_of` and
     `holdings_to_found` read the set."""
     return tuple(sorted({t.object for t in edges_of(w, "hold", actor) if t.live and t.object in w.rungs}))
@@ -1415,7 +1415,7 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
     own place (`place_of`'s rung limb), so the Rung half passes the rung. K-52: *"purview over the
     object's place"* -- one rule, the object's place read the way the precondition's `purview` stem
     reads it, never a second purview walk. Whether the seat's faction OCCUPIES the rung is the
-    effect's licence (`_eff_seize`), not this predicate's: the gate reads no query."""
+    effect's licence (`_eff_seize`); this predicate asks occupation only for a town's land (`_occupier`)."""
     if not _seat_grants(w, actor, via, SEIZURE_ACT):
         return False
     if holder is None or holder == actor or holder not in w.persons:
@@ -1524,7 +1524,7 @@ def commands_a_seated(w: "World", actor: Optional[str], via: Optional[str], pers
 
 
 def _same_area(w: "World", seat_rung: Optional[str], home: Optional[str]) -> bool:
-    """ED-SE-0112: levies reach as far as they did. A seat on a territory reaches the people of the other towns of its old area."""
+    """ED-SE-0112: levies reach as far as they did. A seat on a chief town's territory reaches the people of the other towns of its old area."""
     area = area_of(seat_rung)
     return area is not None and seat_rung == territory_rung_id(area) and any(area_of(r) == area for r in ancestry(w, home) if home is not None)
 

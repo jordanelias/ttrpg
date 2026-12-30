@@ -10111,9 +10111,8 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # 2026-07-13): *"settlements comprise territories comprise provinces comprise duchies comprise
     # country."* A TERRITORY is the fixed unit holding multiple settlements, which is what each of
     # geography's 17 rows is; its `provinces:` key is the label the ruling superseded. And §2 makes
-    # a province an EMERGENT AGGREGATION — *"only formed if the same faction holds the constituent
-    # territories"* — so no world builds one and `queries/world_q.provinces_of` computes it.
-    # Asserting a `province` rung here would pin the mislabel the ruling exists to remove.
+    # a province whole only while one faction holds all of it. ED-SE-0112 builds a province rung that
+    # carries no hold, and `queries/world_q.provinces_of` computes who has it whole.
     for kind in ("realm", "duchy", "territory", "settlement", "community", "hearth", "person"):
         assert c["rungs"].get(kind), (
             f"no {kind!r} rung in the populated world. The §10 ladder is "

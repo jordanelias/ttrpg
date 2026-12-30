@@ -78,6 +78,7 @@ def test_a_town_is_marched_on_and_taken_with_its_land_on_one_hold():
     took = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), Act(id="take", actor=ACTOR, verb="seize_place", payload={"subject": TOWN}, via=SEAT), Resolution("Success", {}))
     w.log.extend(took)
     assert _hold(w, land).subject == ACTOR
+    assert world_q.keeps_store(w, ACTOR, None, TOWN), "the taker cannot give out of the town he took"
     assert (TOWN, ACTOR) in [n for e in took for n in epistemic.hold_holder_news(w, e)], "who saw it taken still names the old lord of the town"
     assert not [t for t in w.tenures if t.kind == "hold" and t.live and t.object == TOWN]
 
@@ -98,7 +99,7 @@ def test_a_split_towns_seat_levies_no_further_than_its_own_land():
 
 
 def test_a_host_there_by_leave_keeps_no_field_open(monkeypatch):
-    """game-state. ED-SE-0118 (c): an ENEMY force."""
+    """game-state. ED-SE-0118 (c): an ENEMY host keeps last season's field open. (A guest marched in still shuts the town as an occupation, as before this change.)"""
     w = _occupy(build_realm(0))
     land = world_q.enclosing_territory(w, TOWN)
     assert world_q.enemy_stands(w, land)

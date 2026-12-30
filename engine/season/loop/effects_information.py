@@ -1846,8 +1846,8 @@ def _eff_seize(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     """v9 IN-13 (#453 §10.4 step 8), `seize`'S RUNG HALF: the actor opens a `hold` on an OCCUPIED
-    SETTLEMENT, and whatever `hold` it already carries closes -- one town changing hands without its
-    territory (#453 §9.1: a hold on the settlement itself shadows a territory hold in
+    SETTLEMENT, and whatever `hold` it already carries closes -- the town's one hold, written on its land where the two are one place (`world_q.hold_rung`)
+    (#453 §9.1: a hold on the settlement itself shadows a territory hold in
     `holder_faction_of`'s walk). The ROW is keyed as IN-12 step 6; the halves split HERE, on
     what the subject is (a Record, or not), and share the gate's `seizure` basis for the closure and
     `T-m` for the opening.

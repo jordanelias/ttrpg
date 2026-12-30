@@ -5049,7 +5049,7 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
 def enclosing_province(w: World, rung_id: Optional[str]) -> Optional[str]:
     """v19 PROVINCES: THE PROVINCE `rung_id` LIES IN, its `province` rung (itself included), answering the land's own territory where no province lies over it (Himmelenger) and
     `None` where there is no land. It is ONE for the season's weather and cards, word of hunger between sister towns and the march limit. `enclosing_territory` is THE TOWN'S OWN
-    LAND: what is held, seized, occupied, cut off in war or counted for victory. What an old map area states (wood, iron, borders, temperament, a card's scale) is read by `area_rung`."""
+    LAND: what is held, seized, occupied, cut off in war or counted for victory. What an old map area states is read by its code (`geography.area_of`) or its chief land (`area_rung`)."""
     for r in ancestry(w, rung_id) if rung_id else ():
         rung = w.rungs.get(r)
         if rung is not None and rung.kind == "province":
@@ -7998,7 +7998,7 @@ def keeps_store(w: World, actor: str, via: Optional[str], rung: str) -> bool:
     """REFUSE/3: MAY `actor` GIVE OUT OF THE STORE AT `rung` -- it is his own (`keeper_of`'s first case), he lives in it (`lives_in`, never where he merely stands), holds the rung
     (`hold_force`), or governs it through the seat the act names (`via`: a seat he sits in, `seat_hold`, whose purview reaches it, `purview_reaches`). A seat the act does not name
     lends nothing, and a man in custody spends neither his land's store nor his seat's (`gate._seat_grants`' rule): a lord often holds the ground his treasury stands on."""
-    p, held = w.persons[actor], hold_force(w, rung)
+    p, held = w.persons[actor], hold_force(w, rung) or hold_force(w, hold_rung(w, rung))     # a town's hold is on its land
     if rung == actor or lives_in(p) == rung:
         return True
     return not in_custody(p.tenures) and ((held is not None and held.subject == actor) or (seat_hold(w, actor, via) is not None and purview_reaches(w, w.offices[via], rung)))
@@ -8337,10 +8337,11 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     out.update(town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))
                if holder_faction_of(w, town) in mine - {seat_faction(w, b.under_way.act.via)})
     out.update(town for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, _muster_seats(w, p)[0]) if _muster_seats(w, p) else None))      # v19 RISING: a town they have HEARD will not answer them
+    out = {march_place(w, r) for r in out}
     if p.id in {b.id for b in besiegers(w)}:      # he is not offered the siege he is already pressing
         own = subject_of(p.under_way.act)
         out -= {own, *towns_shut_by(w, own)}
-    return tuple(sorted({march_place(w, r) for r in out}))
+    return tuple(sorted(out))
 
 
 def fronts_known(w: World, p: Person) -> tuple:
