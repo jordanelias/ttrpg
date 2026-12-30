@@ -569,7 +569,7 @@ def seat_on_parent_of(w: "World", seat: Office, rung: Optional[str]) -> bool:
     if rung is None or rung not in w.rungs or seat.rung is None:
         return False
     above = parent_of(w, rung)
-    if above is not None and w.rungs[above].kind == "province" and not any(o.rung == above and any(t.live for t in edges_to(w, "hold", i)) for i, o in w.offices.items()):
+    if above is not None and w.rungs[above].kind == "province" and not any(o.rung == above and held_by_name(w, i) for i, o in w.offices.items()):
         above = parent_of(w, above)          # ED-SE-0112: a province with nobody sitting over it is stepped over, so a duke still dismisses his lords
     return above is not None and seat.rung == above
 
@@ -871,7 +871,7 @@ def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Option
     titles = {title for seat in seats for title in claim_titles(w, seat)}
     fit = []
     for p in w.persons.values():
-        if p.id in (dead, against) or p.is_cohort:
+        if p.id in (dead, against) or p.is_cohort or is_stand_in(p.id):      # ED-FA-0126: a stand-in takes up nobody's quarrel
             continue
         kin = [rank[t.payload] for t in p.tenures if t.kind == "kin" and t.object == dead and t.live and t.payload in rank]
         if kin:
@@ -900,7 +900,7 @@ def last_dead_holder(w: "World", seat: str, besides: Optional[Tenure] = None) ->
     """WHO DIED HOLDING `seat` WITH THE SUCCESSION STILL OPEN, off `World.estates` (a death records the seats it emptied); `None` where nobody did, or somebody has
     since taken the seat outright. A half-won or regent's claim (`term`) settles nothing: the next claimant inherits as the first did. `besides` is the edge being judged."""
     last = max(((e["tick"], d) for d, e in w.estates.items() if seat in e["objects"]), default=None)
-    if last is None or any(t is not besides and t.kind == "hold" and t.object == seat and t.since >= last[0] and t.term is None for t in w.tenures):
+    if last is None or any(t is not besides and t.kind == "hold" and t.object == seat and t.since >= last[0] and t.term is None and not is_stand_in(t.subject) for t in w.tenures):
         return None
     return last[1]
 
@@ -930,7 +930,7 @@ def carried_seats(w: "World", dead: str, heads) -> tuple:
     held = w.estates[dead]["objects"] if dead in w.estates else ()
     houses = {w.offices[o].faction for o in heads if o in HEAD_SEATS and o in held}
     return tuple(o for o in held if o in w.offices and w.offices[o].faction in houses and lord_seat(w, w.offices[o])
-                 and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures))
+                 and not held_by_name(w, o))
 
 
 def waits_on_claim(w: "World", off: Office) -> bool:
@@ -1005,6 +1005,11 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
                    for t in w.tenures)
 
 
+def held_by_name(w: "World", seat: str, besides: Optional[Tenure] = None) -> bool:
+    """ED-FA-0126: DOES ANYBODY OF NAME SIT IN `seat`? To anything that asks whether a post is taken, a stand-in's hold takes nothing."""
+    return any(t is not besides and t.kind == "hold" and t.object == seat and t.live and not is_stand_in(t.subject) for t in w.tenures)
+
+
 def may_sit(w: "World", person_id: Optional[str]) -> bool:
     """MAY `person_id` HOLD A SEAT AT ALL? (B21.60, `16_PESSIMIST_FA_B` edit 1, A-19, A-58.) A seat is held by an individual: the
     person exists and `not Person.is_cohort` (S9, a population is a person at `weight > 1`, and a population is no officeholder).
@@ -1015,7 +1020,7 @@ def may_sit(w: "World", person_id: Optional[str]) -> bool:
     a vacancy names and the fan ranges over those alone (ORDERS/2): no `confer` forms on a cohort. A seat-eligibility rule of a later item composes on this: it is its
     first conjunct, never a second predicate."""
     p = w.persons.get(person_id) if person_id else None
-    return p is not None and not p.is_cohort
+    return not is_stand_in(person_id) and p is not None and not p.is_cohort
 
 
 def across_chains(w: "World", via: Optional[str], seat: Optional[str]) -> bool:
@@ -1135,9 +1140,9 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         return False
     # (C1) NO OUTSIDER HANDS OUT A VACANT HEAD SEAT WHILE AN OFFICER OF THE HOUSE LIVES, and an elected one is not conferred at all then: it is theirs to claim.
     if (off.id in HEAD_SEATS and (off.conferral == "elected" or w.offices[via].faction != off.faction)
-            and not any(t.kind == "hold" and t.live and t.object == off.id for t in w.tenures)):
+            and not held_by_name(w, off.id)):
         officers = set(claim_titles(w, off.id))
-        if any(t.kind == "hold" and t.live and t.object in officers for t in w.tenures):
+        if any(held_by_name(w, o) for o in officers):
             return False
     return purview_reaches(w, w.offices[via], off.rung)
 
@@ -1385,7 +1390,7 @@ def may_elect(w: "World", actor: Optional[str], via: Optional[str], party: Optio
         return False
     if DETERMINATION not in filled_by(seat):
         return False
-    if any(t is not besides and t.kind == "hold" and t.object == seat.id and t.live for t in w.tenures):
+    if held_by_name(w, seat.id, besides):
         return False
     fac = seat_faction(w, seat.id)
     if fac is None or seat_faction(w, via) != fac:
@@ -1633,7 +1638,7 @@ def may_retain(w: "World", actor: Optional[str], via: Optional[str], party: Opti
     it); that `party` has no oath to `via` already or no ban -- `_eff_retain`'s declines, as `_req_oblige`'s clauses 4 and 5 are for `oblige`."""
     if not _seat_grants(w, actor, via, RETAIN_ACT):
         return False
-    if party is None or party == actor or party not in w.persons:
+    if party is None or party == actor or party not in w.persons or is_stand_in(party):
         return False
     return seat_hold(w, party, via) is None
 

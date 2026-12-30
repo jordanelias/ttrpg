@@ -96,6 +96,10 @@ lanes:
         added: 1
         behaviour: >-
           a head counts their own house against an offer though sworn elsewhere, and only the oath against a cause (`tests/test_v19_joining.py`)
+      - batch: v19 STAND-INS, the reader's mends (2026-12-30)
+        added: 1
+        behaviour: >-
+          a post emptied by a death waits a season for its stand-in, who has no vote and no great seat and takes no army from the successor (`tests/test_small_offices.py`)
   engine:
     base: 1017
     warrants: []

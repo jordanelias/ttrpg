@@ -26,6 +26,8 @@ from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
+from ..data.rosters import is_stand_in
+from ..state.gate import held_by_name
 from ..data.rosters import AMENDS_KEY, WARRANT_MARK, factions_compatible, faction_prop_id, seat_rank, CAUSE_FACTIONS, SERVES, LETTER_ANSWER_KEY, WHERE_REFUSED         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
@@ -1093,7 +1095,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     made = None
     if kind == SEAT_DISPOSAL:
         seat = petitioned_seat(w, party)
-        if (seat is None or any(t.kind == kind and t.object == seat and t.live for t in w.tenures)
+        if (seat is None or held_by_name(w, seat)
                 or restrained(w, party, BAN_KIND, at=w.offices[seat].rung)):      # a ban bars the conferee's standing, as `_eff_confer`'s
             return NO_CHANGE
     elif kind == RECORD_DISPOSAL:
@@ -1167,7 +1169,12 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     if order is not None:        # the order rides the same Event as the sentence, earning the same kind
         subjects += tuple(replace(x, earns=subjects[0].earns) for x in order.subjects)
 
+    gone = [t for t in w.tenures if t.kind == "hold" and t.live and t.object == nt.object and is_stand_in(t.subject)] if made is None and kind == SEAT_DISPOSAL else []      # ED-FA-0126: they give way
+    subjects += tuple(Subject.edge(t, earns=subjects[0].earns) for t in gone)
+
     def perform() -> None:
+        for t in gone:
+            t.until = w.tick
         if made is None:
             w.add_tenure(nt)
         else:
@@ -2345,7 +2352,7 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     recruit names the invitee's edge (`plot.joined`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect.]"""
     target, invitee = _operand(a, "subject"), _operand(a, "to")
     plotter, man, mark = w.persons.get(a.actor), w.persons.get(invitee), w.persons.get(target)
-    if (plotter is None or man is None or mark is None or plotter.is_cohort or man.is_cohort or len({a.actor, invitee, target}) < 3):
+    if (any(map(is_stand_in, (a.actor, invitee, target))) or plotter is None or man is None or mark is None or plotter.is_cohort or man.is_cohort or len({a.actor, invitee, target}) < 3):
         return NO_CHANGE
     held = plot_held(w, plotter)
     if held is None:

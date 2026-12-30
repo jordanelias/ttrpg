@@ -33,6 +33,7 @@ from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung, house_left
 from .matter import _need
+from ..data.rosters import is_stand_in
 from ..queries.world_q import faction_props
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
@@ -791,7 +792,7 @@ def _eff_retain(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     seat = a.via
     off = w.offices.get(seat) if seat else None
     p = w.persons.get(to)
-    if off is None or p is None or to == a.actor or off.binds not in BINDS_BASES or p.is_cohort:
+    if off is None or p is None or to == a.actor or off.binds not in BINDS_BASES or p.is_cohort or is_stand_in(to):
         return NO_CHANGE
     if any(t.object == seat and t.live and t.kind in ("hold", "oblige") for t in p.tenures):
         return NO_CHANGE                                # he holds the seat, or is already sworn to it: one edge per pair

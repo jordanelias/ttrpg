@@ -162,6 +162,7 @@ from ..state.containment import kept_while_reading
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, town_of
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
+from ..state.gate import held_by_name
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
@@ -4454,10 +4455,12 @@ def town_votes(w: World) -> dict:
             continue
         head, seat = vote_holder(w, town), next((lords[r] for r in over if r in lords), None)      # a holder dead and not yet followed: their lords vote on
         lord = hold_force(w, seat) if seat is not None and (head is None or seat_faction(w, seat) == faction_holding(w, head)) else None
+        if lord is not None and is_stand_in(lord.subject):      # ED-FA-0126: a stand-in has no vote, so the town has no lord
+            lord = None
         own = lord is None or lord.subject == head
         named = own and (head is None or head in crowned)
         voter = papers.get((head, town)) if named else head if own else lord.subject
-        out[town] = head, voter if voter in w.persons and not (named and voter == head) and not w.persons[voter].is_cohort and not serves_abroad(w, voter) and not (named and any(t.object in NO_NAMED_VOTE_SEATS for t in w.seat_holds(voter))) else None, named
+        out[town] = head, voter if voter in w.persons and not (named and voter == head) and not w.persons[voter].is_cohort and not is_stand_in(voter) and not serves_abroad(w, voter) and not (named and any(t.object in NO_NAMED_VOTE_SEATS for t in w.seat_holds(voter))) else None, named
     return out
 
 
@@ -6152,6 +6155,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, or standing in
                                 or (lord_seat(w, off) and to != p.id and holds_a_town(w, to))):      # one may always take their own town back
             return r._replace(shut=True)
+        if verb in ("covenant", "oblige") and isinstance(payload, dict) and is_stand_in(payload.get("to")):      # ED-FA-0126: nobody courts a stand-in
+            return r._replace(shut=True)
         sworn = w.offices.get(payload.get("subject")) if verb == "oblige" and isinstance(payload, dict) else None
         if sworn is not None and stands_over(w, p.id, sworn):      # no oath is offered to one the swearer's own seat already stands over
             return r._replace(shut=True)
@@ -7666,7 +7671,7 @@ def _persons_named(w: World, ids) -> tuple:
     the seat it was deposited beside, and a World can say what an id is NOT -- an Office, a Rung, a Site, a Record, a Proposition -- without
     saying anything of a person's state. A person the world no longer holds (`class_of` is `None`) stays: that he is gone is a fact
     the asker has not been told, and the fold refuses a referent that no longer exists."""
-    return tuple(x for x in ids if w.class_of(x) in (None, Person.__name__))
+    return tuple(x for x in ids if w.class_of(x) in (None, Person.__name__) and not is_stand_in(x))      # ED-FA-0126: nobody's aim is a stand-in
 
 
 def _is_person_subject(w: World, subject, known: frozenset) -> bool:
@@ -10788,7 +10793,7 @@ def motions_open(w: World, p: Person, now: tuple) -> tuple:
     """WHAT `p` IS OFFERED A MOTION ON: the holder of a seat Parliament counts on, the target of a ripe plot of his, and the land he may ask leave for (`leave_open`)."""
     if p.is_cohort or not has_voice(w, p.id):
         return ()
-    held = sorted({t.subject for o in w.offices.values() if o.revocation in PARLIAMENT_BASES for t in edges_to(w, "hold", o.id) if t.live and t.subject in w.persons})
+    held = sorted({t.subject for o in w.offices.values() if o.revocation in PARLIAMENT_BASES for t in edges_to(w, "hold", o.id) if t.live and t.subject in w.persons and not is_stand_in(t.subject)})
     out = [h for h in held if (m := motion_open(w, p, h, now)) is not None and m[1] is None]      # a plot's motion waits on `plot_ripe`, below
     for t in sorted(p.tenures, key=lambda t: str(t.object)):      # every live plot he is in, not only the first
         plot = w.propositions.get(t.object) if t.kind == "commit" and t.live else None
@@ -10918,7 +10923,7 @@ def may_plot_against(w: World, p: Person, holder: str) -> bool:
     """v19 MOTION: COULD `p` BE OFFERED A PLOT AGAINST `holder` -- their own plot's target, or, holding none, a man they are in no plot against, with a post `p` believes
     theirs that can be taken, and the post `_eff_conspire` would name (`target_seat`) not plotted for before. The one owner, asked wherever `Target` is stamped."""
     man = w.persons.get(holder)
-    if man is None or man.is_cohort or holder == p.id or p.is_cohort:
+    if man is None or man.is_cohort or is_stand_in(holder) or holder == p.id or p.is_cohort:
         return False
     mine = plot_held(w, p)
     if mine is not None:
@@ -15525,7 +15530,7 @@ def _empty_chair(w, rd, now, line):
             elif filled.get(seat) != e.causes[:1]:
                 empty[seat] = e
     for seat, e in empty.items():
-        if hold_force(w, seat) is None:
+        if not held_by_name(w, seat):
             yield _t("empty_chair", w.offices[seat].rung, (seat,), e)
 
 

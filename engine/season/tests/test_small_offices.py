@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from ..boot.realm import build_realm
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
+from ..data.rosters import HEAD_SEAT, is_stand_in
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state import gate
@@ -124,3 +125,25 @@ def test_a_dead_queen_who_was_duchess_leaves_each_house_its_own_town():
         w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
     assert world_q.hold_force(w, "off_lord_terr_T8").subject == heir
     assert world_q.hold_force(w, "off_lord_terr_T1") is None and gate.waits_on_claim(w, w.offices["off_lord_terr_T1"])
+
+
+def test_a_post_emptied_by_a_death_waits_a_season_for_its_stand_in_who_takes_nothing_from_the_successor():
+    """game-state (ED-FA-0126). Nobody sits the season the holder dies; a stand-in sits after a full empty one, in no great seat and with no vote; the successor still gets the army."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    army = world_q.army_of(w, "fac_church_of_solmund")
+    _kill(w, world_q.hold_force(w, army).subject)
+    census = lambda: (setattr(w, "step", Step.CENSUS), d.census(mint_token(w, WriteClass.MATTER)))
+    census()
+    assert world_q.hold_force(w, INQUISITOR_SEAT) is None, "filled the season the holder died"
+    w.tick += 1
+    census()
+    assert is_stand_in(world_q.hold_force(w, INQUISITOR_SEAT).subject)
+    assert not [p for p in world_q.members_of(w) if is_stand_in(p)]
+    assert not [t.object for t in w.tenures if t.kind == "hold" and t.live and is_stand_in(t.subject) and t.object in HEAD_SEAT.values()]
+    for x in range(8):                       # the conferral is drawn
+        w.step, w.frozen = Step.RESOLVE, False
+        _confer(w, x)
+        if world_q.hold_force(w, INQUISITOR_SEAT).subject == HEIR:
+            break
+    assert world_q.hold_force(w, INQUISITOR_SEAT).subject == HEIR == world_q.hold_force(w, army).subject

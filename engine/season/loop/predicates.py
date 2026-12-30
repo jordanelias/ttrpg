@@ -173,10 +173,8 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     if conferee not in w.persons:
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}",
                           "a confer on a conferee who is no living person the world holds")
-    if is_stand_in(conferee):
-        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a stand-in, who stands for nothing else")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
-        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who is a cohort, not an individual")
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who may hold no seat: a cohort, or a stand-in")
     if restrained(w, conferee, BAN_KIND, at=off.rung):
         # S-R04.c2.04: A MAN BARRED FROM THE SEAT IS NOT RE-CONFERRED -- the ban `_eff_confer` declines on, asked here as `_req_succeed` asks
         # it, so the refusal names its clause (`confer.banned`) where the fold's own decline left `confer.refused` with nothing observed.
@@ -223,7 +221,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         # reopens his edge
         return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a seat on its own holder")
     for holder in holders:
-        if not (holder == a.actor and lord_seat(w, off)) and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a town they hold themselves
+        if not (holder == a.actor and lord_seat(w, off)) and not is_stand_in(holder) and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a town they hold themselves
             return _refuse_at("held", f"{a.actor} displacing {holder!r} on {obj!r}",
                               "a confer displacing a holder who carries a live commit")
     # G3: displacing the holder CLOSES HIS EDGE -- T-o, through the seat exercised.

@@ -19,6 +19,7 @@ from typing import Optional
 
 from ..data import cast
 from ..data.matrix import Step
+from ..state.gate import waits_on_claim
 from ..data.rosters import NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
 from ..data.geography import place_names
 from ..state.gate import CLAIM, CONFERRAL, filled_by
@@ -157,8 +158,9 @@ def _keep_posts(w, token: Token) -> None:
         w.write("exists", token, lambda pid=pid: w.remove_person(pid), record_kind="Person", fieldname="exists",
                 driver="Event", emits="tenure.closed", subject=pid, causes=[ROOT])
     taken = {t.object for t in w.tenures if t.kind == "hold" and (t.live or t.until == w.tick)}
+    taken |= {o for e in w.estates.values() if e["tick"] == w.tick for o in e["objects"]}      # one who died this season: their holds have left `w.tenures`
     for oid, off in sorted(w.offices.items()):
-        if oid in taken or not kept_by_a_stand_in(off):
+        if oid in taken or not kept_by_a_stand_in(off) or waits_on_claim(w, off):      # a dead duke's own town waits on the claim
             continue
         at = _seat_home(w, oid, None)
         if at not in w.rungs or not rung_kind_ascends("person", w.rungs[at].kind):
