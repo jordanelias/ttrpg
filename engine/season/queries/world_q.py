@@ -13903,7 +13903,7 @@ def _attend_rows(w: World, p: Person, seats: list) -> list:
     """ORDERS: `(man, venue, seat)` for each court or sitting to come that `p` has heard of, at a venue in a seat's purview, and each man the seat commands and he reads as commanded who is not there and has not been
     called to it. Resolver-side and read-only."""
     now = opening(w)
-    dates = [(did, d) for did, d in sorted(w.dates.items()) if d.get("venue") and not d.get("closed") and (d["due_at"], due_day(d)) >= now and any(tells_of_sitting(w, c, did) for c in p.ledger)]
+    dates = [(did, d) for did, d in sorted(w.dates.items()) if d.get("venue") and not d.get("closed") and d.get("due_at") is not None and (d["due_at"], due_day(d)) >= now and any(tells_of_sitting(w, c, did) for c in p.ledger)]
     if not dates:
         return []
     out = []
