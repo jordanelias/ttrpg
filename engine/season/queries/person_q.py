@@ -216,7 +216,7 @@ def held_against(p: Person, referent: str) -> tuple:
     in order (v9 IN-12 step 13, #453 §9.4 `forgive`). A stance row is `(referent, valence, weight)` and
     carries no kind (K-49), so a field's grudge, a lost field's morale row toward one's own faction and a
     seeded disloyalty are alike here. One owner for two readers: `forgive`'s effect
-    (`loop/effects_combat.py::_eff_forgive`, which removes these rows, or at Partial keeps them at half their weight) and its person-side
+    (`loop/effects_combat.py::_eff_forgive`, which removes these rows) and its person-side
     decline (`decision/options.py::opening_set`, `rosters.yaml: own_stance_declines`, which forms the verb
     where this is non-empty or `holds_dispute` holds)."""
     return tuple(row for row in p.stance
@@ -250,7 +250,7 @@ def _is_mark(row) -> bool:
 def forgiven_since(p: Person, referent: str) -> tuple:
     """THE FORGIVENESS MARKS `p` HOLDS TOWARD `referent` (B28.05, S1-D §2), oldest first, as a tuple of `((when, lap), factor)` (empty where he has forgiven him nothing).
 
-    The mark is the stance row a drawn `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is
+    The mark is the stance row a `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is
     the landing order (`Claim.when`, `Claim.lap`) of the newest deed of the referent he held when he forgave, so a wrong that lands after it, in a later lap of the
     same season, is no wrong forgiven. `stance_toward` and `held_against` read a row's valence and weight, 0 x 0, and move nothing; `care` skips it (`_is_mark`);
     this function alone reads its tail. [ASSUMPTION; convention: a row read by its length; the alternative, a `Person.forgiven` field, would add a field to `04`

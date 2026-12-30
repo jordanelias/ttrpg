@@ -7981,8 +7981,8 @@
           ]
         },
         "writ_answers": {
-          "source": "B28.03 (S1-B \u00a72; v16 R04.c3's card: \"the distant issuer's ledger holds the answer\"): an order is obeyed or refused by a draw, and the man who issued it learns which.",
-          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one neither drawn (`draw` clause) nor contested. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
+          "source": "B28.03 (S1-B \u00a72; v16 R04.c3's card: \"the distant issuer's ledger holds the answer\"): an order is obeyed or refused, and the man who issued it learns which.",
+          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act answers with (`world_q.answers_a_writ`), never a precondition refusal, through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
           "values": [
             "comply",
             "evade / defy",
@@ -13672,7 +13672,7 @@
             ]
           },
           "grade": "ruled",
-          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (\u00a714 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and no admission of him stands (B21.63). B28.08: a lost draw is no refusal (`draw`, above).",
+          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (\u00a714 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and no admission of him stands (B21.63).",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
         },
         {
@@ -16604,7 +16604,8 @@
             "own"
           ],
           "beneficiary": "actor",
-          "regard_sign_note": "ED-FA-0059: no cell, so the loader fills -1 (the row contests its subject): liking who he believes holds the issuing seat now pulls him from construing, as from defiance.",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-FA-0059: liking who he believes holds the issuing seat pulls him from construing, as from defiance.",
           "governing": [
             "attr.mind.acuity"
           ],
@@ -16653,7 +16654,7 @@
           "emits_on_refusal": [
             "construal.impossible"
           ],
-          "naming_note": "`construe` is the ordinary legal-administrative word for reading an instrument (`CLAUDE.md` \u00a74 -- coin nothing a plain word already covers), so the triple is **comply / evade|defy / construe**. Jordan, 2026-09-18, on the earlier name `refract`: *\"refract is the wrong word to use for whatever it is tho\"*, then *\"construe\"*. His 2026-09-02 ruling was already reaching for it (`hole_register.yaml`, the refraction row): *\"people's actions are objectively the case but the meaning of those actions are subject to interpretation - signified vs signifier\"*. `refraction` SURVIVES AS THE PHENOMENON, deliberately: the same ruling holds that what is distorted is *\"the PREMISES AND RATIONALE, minted per receiver as a Claim\"*, receiver-side, and the premise is refracted BY the act of construing. So `terms.distorted` is unchanged, and the refusal follows the sibling convention: `comply` -> `compliance.impossible`, so `construe` -> `construal.impossible`.",
+          "naming_note": "`construe` is the ordinary legal-administrative word for reading an instrument (`CLAUDE.md` \u00a74 -- coin nothing a plain word already covers), so the triple is **comply / evade|defy / construe**. Jordan, 2026-09-18, on the earlier name `refract`: *\"refract is the wrong word to use for whatever it is tho\"*, then *\"construe\"*. His 2026-09-02 ruling was already reaching for it (`hole_register.yaml`, the refraction row): *\"people's actions are objectively the case but the meaning of those actions are subject to interpretation - signified vs signifier\"*. `refraction` SURVIVES AS THE PHENOMENON, deliberately: the same ruling holds that what is distorted is *\"the PREMISES AND RATIONALE, minted per receiver as a Claim\"*, receiver-side, and the premise is refracted BY the act of construing. The refusal follows the sibling convention: `comply` -> `compliance.impossible`, so `construe` -> `construal.impossible`.",
           "grade": "assumption",
           "grade_note": "v10 REM-2B (v9 IN-09): `absent` -> `assumption`. `D18` (emitter- or receiver-side) is answered by a DECLARED reading (receiver-side, the holder's own reading), not by a ruling; see `requires_typed_note:`.",
           "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. `loop/effects_information.py::_eff_construe` mints the construer's own reading; the writ is unchanged.",
@@ -18674,7 +18675,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18745,7 +18746,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18822,7 +18823,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18895,7 +18896,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18965,7 +18966,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -19028,7 +19029,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02). Whether the order is obeyed in the field is the field's own obedience draw on `command` (A-59 (1)).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [

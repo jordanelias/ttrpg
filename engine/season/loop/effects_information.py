@@ -2132,14 +2132,13 @@ def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, p
 
 @effect_for("construe")
 def _eff_construe(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v12 B25.16 (S2B §2): A READING OF AN ORDER, DRAWN. Writes `(Proposition, exists)` at Overwhelming, Success and Partial (the fold calls no effect at Failure,
-    whose `writes_at` is empty). Typed in: the act's `subject`, a writ (`Record.dispensation`). The construer attempts a `HOLDS` reading of the writ's terms' subject
-    and predicate with his own held value; the draw decided that it takes; THE WRIT IS UNCHANGED (H-36: what refracts is the premise, minted per receiver, never the
-    emission). Steps 1-2 are `world_q.construal`'s, the one owner, which the row's `reads_otherwise` conjunct asked before the draw: here it is asked again of the
+    """v12 B25.16 (S2B §2): A READING OF AN ORDER, made once chosen. Writes `(Proposition, exists)`. Typed in: the act's `subject`, a writ (`Record.dispensation`). The construer attempts a `HOLDS` reading of the writ's terms' subject
+    and predicate with his own held value; it takes; THE WRIT IS UNCHANGED (H-36: what refracts is the premise, minted per receiver, never the
+    emission). Steps 1-2 are `world_q.construal`'s, the one owner, which the row's `reads_otherwise` conjunct asked first: here it is asked again of the
     fold's world, and where the terms name no Proposition or his value is now theirs the act is declined (`NO_CHANGE` -> `construal.impossible`). Step 3: the reading
     is minted through `_mint_utterance`, the one mint of a Proposition and its maker's `hold` (`_eff_utter`'s and `_eff_declare`'s; S2B's `_mint_proposition` would
     be a second owner), as `prop:<act id>` in `HOLDS_MOOD`; an id already minted is declined (immutable, §14). Out: `Change` naming the Proposition, whose receipt
-    earns the band's kinds. [ASSUMPTION; medium; Jordan to correct; revert: delete this effect and the row's banded `writes:`.]"""
+    earns the row's kind. [ASSUMPTION; medium; Jordan to correct; revert: delete this effect and the row's `writes:`.]"""
     read = construal(w, a.actor, _operand(a, "subject"))
     pid = f"prop:{a.id}"
     if read is None or pid in w.propositions:

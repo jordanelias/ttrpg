@@ -50,7 +50,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
-    RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
+    RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
@@ -9199,7 +9199,7 @@ def head(w: World, prop: str) -> "str | None":
 
 
 def commit_weight(w: World, t: Tenure) -> float:
-    """HOW STRONG A COMMITMENT IS (B28.08, S1-D §4): `Fixtures.degree_weight` at the band the `commit` edge `t` was given (`Tenure.degree`, written by `_eff_commit` from the draw's band).
+    """HOW STRONG A COMMITMENT IS (B28.08, S1-D §4): `Fixtures.degree_weight` at the band on the `commit` edge `t` (`Tenure.degree`). No act draws one since v19 ROLLS, so only an edge built with a band reads other than 1.0.
     THE ONE READER of a commitment's strength: `faction_q.weight` multiplies a member's weight by it, and `argue`'s `commitment` term (B28.10) and `covenant_in_force` (B28.09) read the same.
     An edge with `degree` `None` (a seeded one, pre-change) weighs 1.0, as does a band the table names no weight for. [ASSUMPTION; medium; Jordan to correct; revert: `1.0`.]"""
     return 1.0 if t.degree is None else float(w.fixtures.get("degree_weight").get(t.degree, 1.0))
@@ -9233,6 +9233,12 @@ def _covenants_on(w: World, terms) -> list:
             and getattr(_creating_act(w, rid), "verb", None) in TERMS_DRAFTED]
 
 
+def answers_a_writ(verb: str, e) -> bool:
+    """WHETHER `e` IS WHAT AN ACT OF `verb` ANSWERED WITH: an Event at a band, or one of the row's own `emits:` (v19 ROLLS: an undrawn answer carries no band). A precondition
+    refusal answers nothing, nor does `scruple.overridden`, which is the actor's own and no word to anybody."""
+    return e.degree is not None or (e.kind != SCRUPLE_OVERRIDDEN and e.kind in VERB_TABLE[verb].emits)
+
+
 def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     """WHO DREW THE PAPERS OF TERMS THAT EVENT `e` OF `act` ANSWERS (v19 DELIVERED): the living makers of the covenants on the terms a `rosters.yaml: pledge_sourced` verb gave or refused its
     word on, among those addressed to the actor that he has read. Empty for every other act, and for a precondition refusal, which answers nothing. Resolver-side and read-only."""
@@ -9241,7 +9247,7 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     rid = act.payload.get("plea") if isinstance(act.payload, dict) else None
     if e.kind in (PLEA_GRANTED, TERMS_DECLINED) and rid in w.records:     # v19 PLEA: a lord's yes and no go back to the town that asked
         return frozenset({issuer_of(w, rid)} - {None, act.actor})
-    if e.degree is None and e.kind not in VERB_TABLE[act.verb].emits:      # a precondition refusal answers nothing
+    if not answers_a_writ(act.verb, e):      # a precondition refusal answers nothing
         return frozenset()
     if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
         rid = (act.payload or {}).get("subject")
@@ -9307,7 +9313,7 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
 
 
 def covenant_in_force(w: World, rid) -> float:
-    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms (and the other party has had it: `_covenant_strength`), else its `force` (the drafting draw's band, 3 / 2 / 1) times the weaker of the two commitments'
+    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms (and the other party has had it: `_covenant_strength`), else its `force` (2 where the paper names none, as every paper does since v19 ROLLS) times the weaker of the two commitments'
     weights (`commit_weight`, the band each gave his word at). THE ONE READER of *in force*; its consumers -- FA's tribute `_renewals`, MB's `mustered`, B32.04's reading -- are named and not wired here. A reading, computed
     on demand and stored nowhere. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §3 names `force x min(degree_weight)` and no unit; an instrument with no band reads as Success. revert: `force` 1.]"""
     return _covenant_strength(w, rid)

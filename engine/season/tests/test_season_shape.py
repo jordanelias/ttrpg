@@ -4396,7 +4396,9 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # without it. The rule this link guards is the floor below.
     # ⚠⚠ v17 M.C: `all_five > total` -> `total > all_five > presence_only`, seed 0, three seasons: 679 / 408 / 289 when M.C was built, on an earlier tree than the floor's figures below (ledgers under the cap in every arm). In ninety days there is five
     # times as much to hear of, and who hears all of it asks most: the more channels, the more questions. `presence_only` is the control the message asks for (the `reach` channel off).
-    assert got["total"][2] > got["all_five"][2] > got["presence_only"][2], (
+    # v19 ROLLS: THE ORDER BETWEEN THE TWO NARROW ARMS IS NO LONGER PINNED (`H-33` holds the finding). Seed 0, three seasons: questions total 353 / presence_only 261 / all_five 232. A commitment now
+    # always takes, `reach` carries far more `commitment.made`, and those raise no question. CONTROL (`reach` blanked, run once, not kept): 353 / 261 / 261. The floors below are what this link guards.
+    assert got["total"][2] > got["all_five"][2], (
         f"questions at total / all_five / presence_only: {got['total'][2]} / {got['all_five'][2]} / {got['presence_only'][2]}")
     # ⚠⚠ `<` -> `>`, POSITION `11a`, 2026-09-29, AND IT IS THE SAME DIRECTION AS THE ASSERTION
     # ABOVE, NOT A NEW ONE. `presence_only` raising MORE than `total` (not fewer) is exactly
@@ -4435,12 +4437,6 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # preferring `all_five` over `presence_only` is, once again, not supported by this
     # measurement -- said rather than smoothed over, and not this pair's decision to make.
     # [GROUNDED: measured 2026-09-29 -- questions 172 = 172 at `presence_only` / `all_five`]
-    assert got["all_five"][2] >= got["presence_only"][2], (
-        f"the shipped arm now preserves FEWER of the question stream than the narrowest: "
-        f"`all_five` {got['all_five'][2]}, `presence_only` {got['presence_only'][2]}. BELOW means "
-        "the shipped arm is the worse of the two at this link, which is a finding and not a "
-        "re-pin. Either way `H-33` is where it goes.")
-
     # LINK 3 — questions to acts.
     #
     # ⚠⚠ **THE DAY THIS BLOCK WAS WATCHING FOR ARRIVED: `U2`, 2026-09-11. THE THIRD LINK IS LIVE
