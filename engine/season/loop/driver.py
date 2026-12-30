@@ -459,7 +459,8 @@ class SeasonDriver:
             if near and held is None and where != world_q.place_of(w, officer):
                 done.append(("move", {"to": where}, None))
             done.append(("arrest", payload, seat))
-        self._once(officer, writ, (w.tick, self.day))          # `pursue_warrants` does not serve it a second time this day
+            if near and held is None:
+                self._once(officer, writ, (w.tick, self.day))      # tried in the person's town today: `pursue_warrants` does not try again this day
         for verb, payload, via in done:
             act = Act(H(w.world_seed, w.tick, officer, f"serve:{verb}:{writ}:{self.day}:{cause}"), officer, verb, payload=payload, via=via, day=self.day)
             self._why[act.id] = [cause] if cause else []          # what it answers: the obedience, or the arrival

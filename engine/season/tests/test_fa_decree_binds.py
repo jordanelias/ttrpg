@@ -193,7 +193,7 @@ def test_a_reading_and_an_answer_to_one_order_never_share_a_scene():
         assert [e.kind for e in _resolve(w, d, Act(id="fa_next_day", actor=OTHER, verb="comply", payload={"subject": rid}))] == ["compliance.impossible"]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     with answers_at():
-        assert [e.kind for e in _resolve(w, d, Act(id="fa_then", actor=OTHER, verb="comply", payload={"subject": rid}))] == ["compliance.impossible"]
+        assert [(e.kind, e.degree) for e in _resolve(w, d, Act(id="fa_then", actor=OTHER, verb="comply", payload={"subject": rid}))] == [("compliance.impossible", None)]
 
 
 def test_an_addressee_is_offered_comply_defy_construe():
