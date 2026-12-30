@@ -61,6 +61,8 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 **New: *The town turns*** (home D, also C and G; a warning card): more than half of a town's people, never the lord's guard, hold a wrong against the same lord at half the weight called aggrieved (D13).
 **Borrowed: *The holder is failing***, an office card already on the list, is deck B's warning card. *The heir comes of age* and *It went to someone else*, also on the list, are played by its states too.
 
+**What each card rests on** (the primitives, a historical case, or a bare state) is in `41_card_grounds.md`. By that check *The hungry province*, *Seats unfilled*, *The fever road* and *The province unheard* no longer ask anybody to call a province together.
+
 The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1, and one new card each for D and I.
 **C and H stay at two each on purpose.** They wanted states more than cards. Both now have their own opening, and MONEY brings the rest.
 

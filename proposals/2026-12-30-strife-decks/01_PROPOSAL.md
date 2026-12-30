@@ -3,7 +3,7 @@
 ## Status: PROPOSED, held for Jordan's word. Design only; no game code. Lane WR. Asked for in `ED-WR-0126`.
 
 **Read this page first.** The detail: `31_framework.md` (the design), `30_deck_states.md` (what each deck watches), `32_` (every card),
-`33_build_order.md` (order and tests), `40_` (the interrogation on threat, risk and urgency that this answers), `20_` to `22_` (the inventory).
+`33_build_order.md` (order and tests), `41_` (what each card rests on), `40_` (the interrogation on threat, risk and urgency that this answers), `20_` to `22_` (the inventory).
 
 ---
 
