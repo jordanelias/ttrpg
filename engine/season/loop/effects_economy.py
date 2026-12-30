@@ -310,7 +310,7 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 def on_the_road(w: "World") -> list:
     """v19 TRANSFER: `[(the `transfer.sent` Event, its Act, the day it is due)]` for goods not yet set down, oldest first; the day is `None` while the road is shut. Nothing is stored
     for goods on a road: they are a `transfer.sent` Event that no later one names as its first cause (a delivery's first cause is the sending, any other act's is the act)."""
-    out, landed = [], {e.causes[0] for _, e in w.log.of_kinds(("transfer.made", "transfer.taken"))}
+    out, landed = [], {e.causes[0] for _, e in w.log.of_kinds(("transfer.made", "transfer.taken", "transfer.returned"))}
     for _, sent in w.log.of_kinds(("transfer.sent",)):
         if sent.id in landed:
             continue
