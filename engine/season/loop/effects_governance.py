@@ -15,7 +15,7 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
+from ..data.rosters import AMOUNT_SHARE_KEY, BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
 from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.requires import Observation
 from ..data.verbs import VERB_TABLE
@@ -743,8 +743,11 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
     # THE STORE'S OWN BOOK (ruled by the coordinator, v19): whoever levies into a store reads it first, and takes no more than it is still short of -- another officer of the same store may have levied since he heard.
-    if isinstance(amount, int) and (asked := _need(w, dst.id, kind)) > 0:
-        amount = min(amount, max(0, asked - (dst.stores or {}).get(kind, 0)))
+    if isinstance(amount, int) and isinstance(a.payload, dict) and AMOUNT_SHARE_KEY in a.payload:      # a levy a person formed for a want carries the share he chose
+        short = _need(w, dst.id, kind) - (dst.stores or {}).get(kind, 0)
+        if short <= 0:
+            return short_of(a, "the store holds all that is asked of it")
+        amount = min(amount, short)
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
     # WHAT THE TREASURY NOW HOLDS rides the taking to the officer who made it (an act's reads are its actor's), so he wants that much less [ASSUMPTION; Jordan to correct].

@@ -29,6 +29,7 @@ from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
+from ..data.verbs import LARDER_REMIT_ACTS
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
@@ -120,9 +121,12 @@ def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: O
         return world_q.demanded(w, rid, draw).get(kind, 0)
     common = world_q.common_stores(w, world_q.home_of(w))
     stock = lambda r: (after or {}).get(r, {}).get(kind, (w.rungs[r].stores or {}).get(kind, 0))
-    # THE NEAREST STORE THAT CAN ANSWER ANSWERS FIRST (ruled by the coordinator, v19): a hunger passes up past a store between only for what that store does not hold and, where someone at its seat may issue, cannot levy
-    # from the towns under it (what they hold past their own need).
-    answering = {w.offices[t.object].rung for t in edges_all(w, "hold") if t.live and t.object in w.offices and "issue" in t.granted_acts and t.subject in w.persons and not world_q.held_in_place(w, t.subject)}
+    # THE NEAREST STORE THAT CAN ANSWER ANSWERS FIRST (ruled by the coordinator, v19): a hunger passes up past a store between only for what that store does not hold and cannot levy. A free holder of a seat there
+    # that may levy takes from a town under it only what he has the right to take (`world_q.consented`) and no siege wall bars; what one rung's answer uses is no longer there for a rung above.
+    seats: dict = {}
+    for t in edges_all(w, "hold"):
+        if t.live and t.object in w.offices and t.subject in w.persons and not world_q.held_in_place(w, t.subject) and not LARDER_REMIT_ACTS.isdisjoint(t.granted_acts):
+            seats.setdefault(w.offices[t.object].rung, []).append((t.subject, t.object))
     left, spare, between = defaultdict(int), defaultdict(int), {}
     for t in descendants(w, rid):
         if t not in w.rungs or w.rungs[t].kind != "settlement":
@@ -131,11 +135,18 @@ def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: O
         chain = chain[1:chain.index(rid) + 1]
         gap = world_q.demanded(w, t, draw).get(kind, 0) - sum(stock(r) for r in (t, *common.get(t, ())))
         left[chain[0]] += max(0, gap)
-        for depth, r in enumerate(reversed(chain[:-1])):
-            between[r] = depth, chain[chain.index(r) + 1]
-            spare[r] += max(0, -gap)
+        for i, r in enumerate(chain[:-1]):
+            between[r] = len(chain) - i, chain[i + 1]
+            if gap < 0 and any(world_q.consented(w, who, t, via, "requisition") and not world_q.walls_between(w, t, r) for who, via in seats.get(r, ())):
+                spare[r] -= gap
     for r, (_depth, parent) in sorted(between.items(), key=lambda kv: (-kv[1][0], kv[0])):
-        left[parent] += max(0, left[r] - (stock(r) if r in w.rungs else 0) - (spare[r] if r in answering else 0))
+        held = stock(r) if r in w.rungs else 0
+        covered = min(left[r], held + spare[r])
+        left[parent] += left[r] - covered
+        above = parent
+        while above in between:
+            spare[above] = max(0, spare[above] - max(0, covered - held))
+            above = between[above][1]
     need = left[rid]
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:

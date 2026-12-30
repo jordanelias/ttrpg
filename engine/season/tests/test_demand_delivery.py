@@ -641,6 +641,7 @@ def test_a_refused_requisition_leaves_a_claim_of_the_refusal():
 def test_the_nearest_store_that_can_levy_answers_a_hunger_first():
     """game-state. Workplan v19 SUPPLY: the realm is asked nothing for a town whose territory's seat can levy the food from another town, and is asked once that seat stands empty."""
     w = S.governed()
+    w.add_tenure(Tenure("t_reeve_march", S.REEVE, S.MARCH, "hold", 0))      # the land under the march is his, so he may levy it
     w.rungs[S.MARCH].stores, w.rungs[S.HUNGRY].stores = {}, {}
     w.rungs[S.GRANARY].stores = {"grain": 10 * _want(S.COHORT_WEIGHT, w.fixtures)["grain"]}
     assert _need(w, "r_realm", "grain") == 0
@@ -662,7 +663,9 @@ def test_a_levy_takes_no_more_than_its_store_is_still_short_of(monkeypatch):
             seat = w.offices[_requisition("k", subject="S", amount=5).via].rung
             w.rungs[seat].stores = {"grain": 7}
             monkeypatch.setattr(effects_governance, "_need", lambda w_, rid, kind: 7 + short)
-            out = _fold(w, d, _requisition(f"rq{n}", subject="S", amount=5))
+            act = _requisition(f"rq{n}", subject="S", amount=5)
+            act.payload["amount_share"] = 250      # formed for a want, as every levy a person forms is
+            out = _fold(w, d, act)
             if _kinds(out) == kinds:
                 break
         assert _kinds(out) == kinds
