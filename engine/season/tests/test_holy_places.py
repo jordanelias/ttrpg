@@ -80,6 +80,14 @@ def test_the_head_raises_only_a_local_to_a_priest_post():
     assert [e.kind for e in out] == ["confer.bad_conferee"]
     _fold(w, d, Act("c1", head, "confer", payload={"subject": post, "to": local}, via=_HEAD))
     assert _holder(w, post) == local
+    # and somebody raised for a post is of its place: they live nowhere of record, and are let in to that post and no other
+    empty, other = [p for p in posts if p != post][:2]
+    raised = f"p_of_{empty}"
+    assert [e.kind for e in _fold(w, d, Act("c2", head, "confer", payload={"subject": empty, "to": raised}, via=_HEAD))].count("person.demanded") == 1
+    d.census(mint_token(w, WriteClass.MATTER))
+    assert raised in w.persons and not q.of_the_parish(w, raised, w.offices[other])
+    _fold(w, d, Act("c3", head, "confer", payload={"subject": empty, "to": raised}, via=_HEAD))
+    assert _holder(w, empty) == raised
 
 
 def _sermons(w, d, priest, crowd, n, key):
