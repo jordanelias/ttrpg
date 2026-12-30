@@ -5987,6 +5987,8 @@ rosters:
     # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     war_spent:   {answered_by: [covenant]}
+    # `homeward` (`world_q.homeward`): their army stands in the land of a power they have heard is at peace with theirs; leading it home answers. At `field`'s worth.
+    homeward:    {answered_by: [march], steps: 6}
     fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken: go back for it, or carry it to their lord
     taker:       {answered_by: [open_case, challenge, conspire], steps: 6}     # v19 AFTERMATH: who took a town of theirs, or killed one who was something to them: accuse, call out, plot against
     # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under

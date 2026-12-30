@@ -10521,6 +10521,12 @@
               "covenant"
             ]
           },
+          "homeward": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
           "fallen": {
             "answered_by": [
               "march",

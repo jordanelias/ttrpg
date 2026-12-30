@@ -15,7 +15,7 @@ from ..state.carriers import Act, Claim, Event, Proposition, Tenure
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_cp_t09_declare import _fold
 from .test_cr91_claim_to_territory import CROWN, DUCHESS, DUCHY_SEAT, HAF, OTHER, TOWN, VAR, _seized
-from .test_in10_record_operands import _formed, _hold_document
+from .test_in10_record_operands import _content_claim, _formed, _hold_document
 
 KING, DUKE = "p_npc_020", "p_npc_052"
 SEATS = {CROWN: HEAD_SEAT["Valorsmark"], HAF: DUCHY_SEAT, VAR: HEAD_SEAT["Varfell"]}
@@ -98,7 +98,9 @@ def _peace(w, war, maker, to, own, form="peace"):
             break
     if offered != ["covenant.offered"]:
         return offered, None
-    w.add_tenure(Tenure(f"t_paper_{w.tick}", to, f"rec:a_peace_{to}_{n}", "hold", since=w.tick))
+    paper = f"rec:a_peace_{to}_{n}"
+    Q.hold_force(w, paper).until = w.tick          # handed over
+    w.add_tenure(Tenure(f"t_paper_{w.tick}", to, paper, "hold", since=w.tick))
     return offered, [e.kind for e in _fold(w, d, Act("a_accept", to, "commit", payload={"subject": war}))]
 
 
@@ -153,6 +155,9 @@ def test_a_war_whose_aim_is_had_marches_nowhere_and_asks_for_its_end():
     assert _declare(w, DUKE, VAR, HAF) == ["war.declared"]
     (war,) = _wars(w)
     assert Q.quarrels(w, duke)[2] == () and Q.war_fields(w, duke) == (demand.value,), "control: the town is still to be had"
+    w.tick += Q.WAR_WEARY
+    assert Q.quarrels(w, duke)[2] == (war.id,), "a war two seasons old gives its heads no cause to seek terms"
+    w.tick -= Q.WAR_WEARY
     w.add_tenure(Tenure("t_won", DUKE, demand.value, "hold", since=w.tick))
     assert Q.holder_faction_of(w, demand.value) == VAR
     assert Q.war_fields(w, duke) == () and Q.quarrels(w, duke)[2] == (war.id,) == Q.quarrels(w, w.persons[DUCHESS])[2]
@@ -169,3 +174,30 @@ def test_taking_the_declarer_does_not_end_the_war():
     assert Q.at_war(w, HAF, CROWN), "the war ended the day she was captured"
     assert Q.quarrels(w, w.persons[KING])[2] == (war.id,)
     assert _peace(w, war.id, KING, DUCHESS, CROWN) == (["covenant.offered"], ["peace.accepted"]) and not Q.at_war(w, HAF, CROWN)
+
+
+@pytest.mark.usefixtures("before_the_walls")
+def test_a_peace_calls_the_army_home_and_staying_a_season_breaks_it():
+    """The Crown's soldiers took a Hafenmark town that has since been given back to it. At the peace their commander has reason to lead them home; a season on, still there, the peace is broken."""
+    w = _seized()
+    marshal = w.persons["p_npc_033"]
+    w.add_tenure(Tenure("t_back", DUCHESS, OTHER, "hold", since=w.tick))
+    for t in w.tenures:
+        if t.kind == "hold" and t.object == OTHER and t.live and t.id != "t_back":
+            t.until = w.tick
+    assert Q.holder_faction_of(w, OTHER) == HAF and Q.occupies(w, OTHER, CROWN), "premise: Crown soldiers stand in her town"
+    _declare(w, DUCHESS, HAF, CROWN)
+    (war,) = _wars(w)
+    assert Q.homeward(w, marshal) == (), "control: at war, nothing calls them home"
+    assert _peace(w, war.id, DUCHESS, KING, HAF)[1] == ["peace.accepted"]
+    paper = Q._peaces(w)[war.id][1]
+    assert Q.homeward(w, marshal) == (), "no word of the peace has reached him"
+    marshal.ledger.append(Claim("c_heard", marshal.id, paper, Q.PEACE_ACCEPTED_KIND, True, w.tick, "told_by", 100, "own"))
+    (home,) = Q.homeward(w, marshal)
+    assert Q.holder_faction_of(w, home) == CROWN
+    assert any(c.verb == "march" and c.subject == home for q in Q.questions_for(w, marshal) for c in _formed(w, marshal.id, q)), "he is offered no road home"
+    said = _content_claim("c_paper", DUCHESS, paper, "dispensation", w.records[paper].subject_matter)
+    w.persons[DUCHESS].ledger.append(said)
+    assert Q.breaches(w, w.persons[DUCHESS]) == (), "the day of the peace is no breach"
+    w.tick += 1
+    assert Q.breaches(w, w.persons[DUCHESS]) == (KING,)

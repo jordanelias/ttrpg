@@ -6968,6 +6968,7 @@ def demands_on(w: World, p: Person) -> dict:
 
 
 WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
+WAR_WEARY = 2          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
 
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
@@ -6992,7 +6993,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
 
 def quarrels(w: World, p: Person) -> tuple:
     """`(what `declare` may be done on, the demands to carry to the King, the wars to be ended)`: the occasions `war_aim`, `war_appeal` and `war_spent`. The last: a war of the power `p` speaks
-    for whose aim is met or can no longer be, or a side of which has its head in custody."""
+    for whose aim is met or can no longer be, or a side of which has its head in custody, or that has stood `WAR_WEARY` seasons."""
     act, appeal = [], []
     for own in declares_for(w, p):
         for target in sorted(FACTION_BY_PROP):
@@ -7003,7 +7004,7 @@ def quarrels(w: World, p: Person) -> tuple:
                 appeal.append(demand_standing(w, own, target).id)
     held = {f for f in FACTION_BY_PROP if (h := head(w, f)) in w.persons and in_custody(w.persons[h].tenures)}
     spent = [x.id for x in w.propositions.values() if x.mood == WAR_MOOD and (speaks_for(w, p.id, x.subject) or speaks_for(w, p.id, x.value)) and _war_waged(w, x)
-             and ({x.subject, x.value} & held or (x.scope is not None and not _aim_stands(w, x.scope, x.value)))]
+             and ({x.subject, x.value} & held or w.tick - x.when >= WAR_WEARY or (x.scope is not None and not _aim_stands(w, x.scope, x.value)))]
     return tuple(act), tuple(appeal), tuple(spent)
 
 
@@ -8495,6 +8496,19 @@ def _muster_seats(w: World, p: Person) -> list:
     return [t.object for t in w.seat_holds(p.id) if MUSTER_ACT in t.granted_acts]
 
 
+def homeward(w: World, p: Person) -> tuple:
+    """WHERE `p` WOULD LEAD HOME AN ARMY THAT STANDS IN THE LAND OF A POWER THEY HAVE HEARD THEIRS HAS MADE PEACE WITH (v19 WAR AND PEACE): the place of a seat they muster through, or a town of
+    their power, as a one-entry tuple; else `()`. A reason to go, and their choice: staying is a breach (`breaches`)."""
+    at = march_origin(w, p.id)
+    theirs = holder_faction_of(w, at) if at is not None else None
+    for seat in _muster_seats(w, p) if theirs is not None else ():
+        own = seat_faction(w, seat)
+        if own not in (None, theirs) and peace_heard(w, p, own, theirs):
+            ground = [w.offices[seat].rung, *sorted(r for r in w.rungs if w.rungs[r].kind == HUNGER_KIND)]
+            return tuple(r for r in ground if r in w.rungs and w.rungs[r].kind in MARCH_TARGET_KINDS and holder_faction_of(w, r) == own)[:1]
+    return ()
+
+
 def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct; revert: `march` declares `Rung` again and drop the term in `questions_for`]), sorted by id: the
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
@@ -9577,6 +9591,12 @@ def _land_of(w: World, who: str) -> frozenset:
     return frozenset(x for r in holdings_of(w, who) for x in (r, *descendants(w, r)))
 
 
+def _lodged(w: World, who: str, whose: str) -> bool:
+    """Do soldiers of the power `who` heads stand in the land that is `whose`'s, by no leave (`occupies`)?"""
+    powers = [f for f in FACTION_BY_PROP if head(w, f) == who]
+    return any(occupies(w, r, f) for f in powers for r in sorted(_land_of(w, whose)))
+
+
 def breaches(w: World, p: Person) -> tuple:
     """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5), sorted: for each instrument in force that he is party to -- its maker, or a person its
     `to` names -- and whose content claim his own ledger holds, where `person_q.kept` over that claim's content is below 0, the parties on the other side.
@@ -9591,7 +9611,8 @@ def breaches(w: World, p: Person) -> tuple:
             continue
         sides = instrument_parties(content, maker)
         others = sides["grantee"] if p.id in sides["grantor"] else sides["grantor"] if p.id in sides["grantee"] else ()
-        if others and kept(p, content, maker, made_at(w, rid), w.tick, lambda who: _land_of(w, who)) < 0:
+        stays = [o for o in others if any(x[1] == ACCEPTED_STAGE and x[0] < w.tick for x in rec.stages) and _lodged(w, o, p.id)]      # v19 WAR AND PEACE: a season after the peace, still in their land
+        if others and (stays or kept(p, content, maker, made_at(w, rid), w.tick, lambda who: _land_of(w, who)) < 0):
             out.update(o for o in others if o != p.id and o in w.persons)
     return tuple(sorted(out))
 
@@ -11322,7 +11343,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
 OCCASION_TERMS = (
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_spent", "demanded", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_spent", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
@@ -12213,6 +12234,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
     held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
+    held_terms.append(("homeward", tuple((r, FIELD_CLASS) for r in homeward(w, p))))      # v19 WAR AND PEACE
     # B22.30 (`14_VERBS_PHYSICAL_B` B2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `raze`'s `referent_class`]): AND THE TOWNS HIS SEAT OCCUPIES OR TOOK (`towns_occupied`), as `Occupied`, which `raze` alone
     # declares. Empty for a man whose seat grants no muster and for every realm in which no army stands in a town, and then the output is byte-identical.
     held_terms.append(("occupied", tuple((r, OCCUPIED_CLASS) for r in towns_occupied(w, p))))
