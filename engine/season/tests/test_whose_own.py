@@ -72,15 +72,19 @@ def test_a_wrong_done_to_ones_own_costs_its_doer_and_twenty_orders_cost_what_one
     assert PQ.regard(_saw(queen, *[order] * 20), king, fx) == PQ.regard(_saw(queen, order), king, fx)
 
 
-def test_a_death_ends_the_tie_and_is_still_mourned(realm):
-    """The dead leave no live edge behind them (`World.remove_person`), so the kinship is read as it stood when the deed was done."""
+def test_a_death_ends_the_tie_and_is_still_mourned_when_the_news_comes_late(realm):
+    """The dead leave no live edge behind them (`World.remove_person`), and word of a killing may come seasons after it."""
     w, by = realm
     queen, king, son = by["Lenneth Almqvist"], by["Almud Almqvist"].id, by["Torben Almqvist"].id
-    q = _saw(queen, (king, "rung.razed", son))          # any graded kind: only the edge is under test
-    q.tenures = [replace(t, until=0) if t.object == son else t for t in queen.tenures]
-    assert not PQ.own_by(q, son)[1] and PQ.regard(q, king, w.fixtures) < -5
-    q.tenures = [replace(t, until=-1) if t.object == son else t for t in queen.tenures]          # a tie given up before it is no longer theirs
-    assert PQ.regard(q, king, w.fixtures) > 0
+
+    def feels(kind, heard, *, since=0, until=None):
+        q = _saw(queen, (king, kind, son))
+        q.ledger[-1] = replace(q.ledger[-1], when=heard)
+        q.tenures = [replace(t, since=since, until=until) if t.object == son else t for t in queen.tenures]
+        return PQ.regard(q, king, w.fixtures)
+    assert feels("rung.razed", 3, until=0) < -5                  # an ending: the tie it closed counts however late it is heard
+    assert feels("tenure.revoked", 3, until=0) > 0               # a post stripped after the tie was given up is no wrong to one's own
+    assert feels("tenure.revoked", 0, since=2) > 0               # nor one stripped before there was a tie
 
 
 def test_only_the_one_a_deed_was_done_to_is_harmed_and_only_its_doer_blamed(realm):

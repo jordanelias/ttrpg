@@ -345,14 +345,15 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     return total
 
 
-def own_by(p: Person, x: str, then: Optional[int] = None) -> tuple:
+def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> tuple:
     """`(what makes `x` `p`'s own, how much)` (ED-IN-0606; `rosters.yaml: own_worth`): the largest of kin, home (their house, quarter, town and its crowd), a place in their charge (one they hold, or that
-    a seat they hold governs) and a friend, or `("", 0.0)`. `then` is a season: a tie that still stood in it counts, so what a death or a razing ended is mourned. `p`'s own edges, and kin their ledger names (AX-2)."""
+    a seat they hold governs) and a friend, or `("", 0.0)`. `then` is a season: the ties that stood in it are read, and none made since; `gone` reads every tie there ever was to it, for one dead or razed is mourned
+    whenever the news comes. `p`'s own edges, and kin their ledger names (AX-2)."""
     if x == p.id:
         return "", 0.0
-    by = {"kin"} if x in _kin(p) else set()
+    by = {"kin"} if x in _filed(p.ledger).kin_and_sworn[0] else set()
     for t in p.tenures:
-        if t.live or then is not None and t.until >= then:
+        if (t.live or gone or then is not None and t.until >= then) and (then is None or t.since <= then):
             if t.kind == "reside" and (x == t.object or x in t.places or any(crowd_of(r, x) for r in (t.object, *t.places))):
                 by.add("home")
             elif t.kind == "hold" and x in t.places:
@@ -364,9 +365,9 @@ def own_by(p: Person, x: str, then: Optional[int] = None) -> tuple:
     return max(((k, OWN_WORTH[k]) for k in sorted(by)), key=lambda kv: kv[1], default=("", 0.0))
 
 
-def own_worth(p: Person, x: str, then: Optional[int] = None) -> float:
+def own_worth(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> float:
     """What being `p`'s own adds to what `p` feels for `x`, in stance steps: a floor under a written liking, not an addition to it. A written dislike is set against it by the sum it joins."""
-    worth = own_by(p, x, then)[1]
+    worth = own_by(p, x, then, gone)[1]
     return worth - max(0.0, min(stance_toward(p, x), worth))
 
 
@@ -388,7 +389,7 @@ def _harms(p: Person, referent: str) -> tuple:
         x = c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None
         if grade is None or x in (None, referent) or not factor or _duel_hurt(c, filed):
             continue
-        dear = OWN_WORTH["self"] if x == p.id else max(0.0, stance_toward(p, x) + own_worth(p, x, c.when))
+        dear = OWN_WORTH["self"] if x == p.id else max(0.0, stance_toward(p, x) + own_worth(p, x, c.when, c.predicate in ENDING_KINDS))
         cost = grade * dear * factor
         if cost > worst.get((c.predicate, x), (0.0, True))[0]:
             worst[c.predicate, x] = (cost, bool(c.firsthand))
@@ -435,6 +436,7 @@ def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond:
 
 #: v19 DUELS: the kinds that hurt a body, the kind a duel accepted leaves beside them (`verb_table.yaml`'s `accept` row), and a march's arrival and the field it came to.
 BODILY_HARM = frozenset(("person.died", "body.changed"))
+ENDING_KINDS = frozenset(("person.died", "rung.razed"))       # the harms that end the one they are done to, and with it every tie to them
 DUEL_FOUGHT = "duel.fought"
 MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.unopposed"))
 MARCHES = MARCH_FIELDS | {MARCH_ARRIVED}

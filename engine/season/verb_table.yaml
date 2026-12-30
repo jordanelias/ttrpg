@@ -3664,6 +3664,8 @@ verbs:
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "utter"
     public:      true
+    regard_sign: 0
+    regard_sign_note: "ED-IN-0606: it neither helps nor harms the one it is about."
     difficulty:  "routine"
     difficulty_note: "B25.06 (S2B §1) [ASSUMPTION; medium; Jordan to correct; revert: delete with `contests:`]: `routine`, `tell`'s level, the sibling `a standing` act that puts a word to others; S2B names no level."
     capability:  "copying"

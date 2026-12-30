@@ -740,10 +740,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # keeps only the seats that exempt the act -- a seat of F that outranks him, down its chain (`_duty_exempt`); none, and the candidate is
             # declined and shown with its reason (B34.02's shape). An act done as himself (`seats` empty) is never exempt. His own Tenures and ledger,
             # no World; it NARROWS and widens nothing. `band` None (the control) reads nothing.
-            # B22.13 close: ONLY AN ACT HIS LIKING PUSHES AWAY FROM (the row's own `regard_sign` -1): a row contested against its subject that
+            # B22.13 close: NOT AN ACT HIS LIKING PULLS TOWARD (the row's own `regard_sign` 1): a row contested against its subject that
             # authors `+1` (`train`: the subject is the one taught) is done FOR the officer, not against him.
             duty_seats, relied = seats, False
-            if band is not None and opposes_subject and row.regard_sign == -1:
+            if band is not None and opposes_subject and row.regard_sign != 1:
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)

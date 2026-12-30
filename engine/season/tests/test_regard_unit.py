@@ -35,19 +35,11 @@ def _takes_the_act_against_him(v: float) -> tuple[int, int]:
     w = P.tiny_world()
     p, fx = w.persons[A], w.fixtures.sweep("stance_scale", v)
     p.stance.append((B, 2, 5))                              # valence 2 x weight 5 = 10
-    # [JUSTIFIED: the pull of his own pursuits toward the act against B -- `speak` is the one opponent row this question forms, and
-    # its alignment is small on every axis, so a negative weight on `stewardship` (humble: speak -0.4 on `grandiose_humble`) is the
-    # only plant that makes it his pursuits' top; one fixed value across the sweep, not tuned per swept value]
-    p.pursuits = {pursuit("stewardship"): -2.0}
-    # v12 B25.03: `speak` forms only on a `Matter`-classed referent (a docketed party), so the question carries B as one; without it no opponent row forms at all.
-    from ..data.verbs import MATTER_CLASS
-    # v17 OFFER/5: `speak` forms only with something to file, so he holds one paper about B (a Record, no deed claim: nothing that moves his regard), stamped `citable` as `questions_for` would.
-    w.records["rec_regard"] = Record("rec_regard", "S", "petition", subject_matter={"terms": B, "to": [A], "from": A})
-    w.add_tenure(Tenure("t_rec_regard", A, "rec_regard", "hold", since=0))
-    p.ledger.append(Claim("c_regard", A, "rec_regard", "content:petition", content_value(w.records["rec_regard"].subject_matter), 0, "firsthand", 100, "own"))
-    # B22.13 (#714): `train`, the kindness this question offers him instead, forms only on a `Person`-classed referent, which `questions_for` stamps on every person; without it he has nothing
-    # friendly to do that costs his creed little, and what is read is the want of a choice and not the pull of the loyalty.
-    q = Question("q:regard-unit", "need", (B,), B, classes=((B, MATTER_CLASS), (B, "Person")), occasions=(("rec_regard", "citable"),))
+    # [JUSTIFIED: the pull of his own pursuits toward the act against B -- `sabotage` is the one opponent row this question forms, and its largest cell is on
+    # `deontological_instrumental`; one fixed value across the sweep, not tuned per swept value]
+    p.pursuits = {pursuit("honour"): -0.5}
+    # `sabotage` forms on a `Resented`-classed referent and `train`, the kindness this question offers him instead, on a `Person`-classed one.
+    q = Question("q:regard-unit", "need", (B,), B, classes=((B, "Resented"), (B, "Person")))
     cands = opening_set(p, View(A, [], fx.get("view_k"), q), q, fx)
     memo = CH.deliberation_memo(p, fx)
     scores = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None)) for c in cands}

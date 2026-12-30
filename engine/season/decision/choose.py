@@ -1232,6 +1232,8 @@ def spoke(terms: tuple) -> list:
 def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """ED-IN-0606: WHAT WAS AT THE BOTTOM OF A FEELING THAT SPOKE FOR `c`: `harmed` where it was what the one concerned had done to `p` or theirs, `own_by`'s name where it was that they are
     `p`'s own, and `""` where it was a plain liking or dislike. The largest addend of `regard_parts` on the side the feeling fell."""
+    if isinstance((c.operands or {}).get(ISSUER_SEAT_KEY), tuple):          # an offer: its terms and the thing offered spoke beside its maker (`_stance_arm`)
+        return ""
     parts = regard_parts(p, who := stance_referent(p, c, fx, memo), fx)
     rest = (parts.stored, parts.judged + parts.told, parts.sentenced, parts.dues, parts.heritage)
     if ltr_sum(parts) < 0:

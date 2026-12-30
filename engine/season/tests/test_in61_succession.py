@@ -568,7 +568,7 @@ def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success)
     fx = w.fixtures
     from ..queries import person_q as PQ
     for pid in rivals:
-        assert PQ.regard(w.persons[pid], heir, fx) < 0, pid
+        assert PQ.regard(w.persons[pid], heir, fx) - PQ.own_worth(w.persons[pid], heir) < 0, pid      # kin or not: the grudge is under whatever kinship holds up
     assert king not in got and heir not in got
 
 
