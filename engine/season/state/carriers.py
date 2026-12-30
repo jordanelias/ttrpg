@@ -782,7 +782,7 @@ class Scene:
     @property
     def wrote(self) -> int:
         """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
-        return sum(1 for a in self.acts if spends_form(a.form, a.verb) == WROTE)     # FORGERY: a drafted paper is one of his five too
+        return sum(1 for a in self.acts if spends_form(a.form, a.verb) == WROTE and not (isinstance(a.payload, dict) and a.payload.get("plea")))     # v19 PLEA: an answer owed to a petition is counted apart, one a petition. FORGERY: a drafted paper is one of his five too
 
     @property
     def spends(self) -> dict:

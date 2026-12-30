@@ -1093,7 +1093,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     answer grants anything (an act he would have done anyway does not). The no is a written `evade / defy` on the paper (v19 DECLINE's shape). A grant is the ask's act (`asks.yaml`): an
     `issue` drawn to the petitioner over the town, a `dispatch` of each man he reads as commanded to mend it, or one of his own `march`, peace, discharge, case or removal on the matter, named
     for the plea. Silence is neither. His own seats, ledger and the question's own stamps; no World."""
-    by_id, out = {a.id: a for a in asks()}, []
+    by_id, out, up = {a.id: a for a in asks()}, [], {}
 
     def may(verb: str) -> bool:
         return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
@@ -1105,6 +1105,8 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
         if ask is None:
             if may("evade / defy"):
                 out.append(Candidate("evade / defy", rid, no))
+            if targets and may("petition") and (here := containing_rung_of(p)) is not None:      # v19 PLEA: whom it may be sent up to; offered below only where they can give nothing themselves
+                up[rid] = Candidate("petition", targets[1], {"subject": targets[1], "to": targets[0], "from": here, "plea": rid, PLEADER_KEY: petitioner})
             continue
         mark = {"plea": rid, "ask": ask.id, PLEADER_KEY: petitioner}
         for verb in ask.acts:
@@ -1129,6 +1131,9 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                     if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets or c.subject not in targets):
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
+    for rid, sent in up.items():      # A LORD WHO CAN GIVE NOTHING SENDS IT UP, AND THAT IS THE ANSWER, NOT A NO
+        if not any((c.operands or {}).get("plea") == rid and c.operands.get("ask") for c in out):
+            out = [c for c in out if not (c.verb in REFUSING_ANSWERS and c.operands.get("plea") == rid)] + [sent]
     return out
 
 

@@ -1375,7 +1375,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
         if (obs_mode != "none" and e.observed
-                and (obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED))):      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+                and (obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED))):      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
             looks = frozenset(lk.read for lk in getattr(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)), "observes", ()))
@@ -1384,7 +1384,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in e.observed:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED) and o.predicate != world_q.PLEA_PREDICATE and obs_mode != "total":
+                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate != world_q.PLEA_PREDICATE and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat

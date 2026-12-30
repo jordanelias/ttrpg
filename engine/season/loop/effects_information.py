@@ -43,7 +43,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
-from ..queries.world_q import (
+from ..queries.world_q import (asker_of, 
     reception,
     covenant_asks,
     _warrant_custody_seat,
@@ -1512,7 +1512,9 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:
             content = {**content, ACCOUNT_SAID_KEY: held[0]._replace(chain=tuple(held[0].chain) + (a.actor,))._asdict()}
-        cause, wanted = petition_asks(w, content.get("terms"), to, filer, carried=held is not None)
+        below = w.records.get((a.payload or {}).get("plea"))      # v19 PLEA: a paper sent up keeps the cause of the one below it
+        asker = filer if below is None else w.persons.get(asker_of(w, below.id), filer)      # and is asked on behalf of whoever first asked
+        cause, wanted = petition_asks(w, content.get("terms"), to, asker, carried=held is not None, sent=None if below is None else (below.subject_matter or {}).get("cause"))
         content = {**content, **({"cause": cause} if cause else {}), **({"asks": list(wanted)} if wanted else {})}
     return _mint_document(w, a, "petition", content, _operand(a, "from"), earns=VERB_TABLE[a.verb].emits[0])
 

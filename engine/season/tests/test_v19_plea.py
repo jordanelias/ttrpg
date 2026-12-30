@@ -14,10 +14,11 @@ from ..decision import choose as C
 from ..decision.choose import TERM_NAMES, Ranked, deliberation_memo, owed_first, score_terms, settle_answers
 from ..decision.options import opening_set
 from ..harness.play_surface import asked_of
+from ..loop import effects_information as E
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
-from ..state.carriers import Act, Candidate, Claim, Event, Question, Tenure, View
+from ..state.carriers import Act, Candidate, Claim, Event, Question, Scene, Tenure, View
 from ..queries.person_q import listed_wrong, pursuit_lean
 from ..state.ids import ROOT
 from ..data.days import WROTE
@@ -335,3 +336,26 @@ def test_an_answer_to_a_plea_is_weighed_by_the_asker(monkeypatch, felt):
     p = w.persons[lord]
     stance = {v: dict(zip(TERM_NAMES, score_terms(p, got[v], w.fixtures, deliberation_memo(p, w.fixtures), None, q)))["stance"] for v in ("issue", "evade / defy")}
     assert stance["issue"] == -stance["evade / defy"] and stance["issue"] * felt > 0, stance
+
+
+def test_a_lord_who_can_give_nothing_sends_the_plea_up_and_the_town_hears(monkeypatch):
+    """game-state. No "no": the plea goes to the lord above, the town is told, the matter waits on that lord now, and their grant reaches the town. The answer takes none of the written five."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    low = W.governors_named(w, w.persons[pid])[0]
+    monkeypatch.setattr(E, "petition_asks", lambda *a, **k: (W.TOO_MANY_MOUTHS, ()))
+    assert _plead(w, d, pid, "pet") == low
+    monkeypatch.undo()
+    high = W.above_who_could(w, low, "pet")
+    assert high and high != low, "nobody above could: the test sees nothing"
+    got = _answers(w, low, "pet")
+    assert set(got) == {"petition"}, got
+    up = Act(id="up", actor=low, verb="petition", payload=dict(got["petition"].operands), form=WROTE)
+    assert Scene("s", low, (up,)).wrote == 0, "an answer owed to a petition is counted apart"
+    assert "petition.filed" in _run(w, d, up)
+    assert W.pleas_answered(w)["pet"] == {W.PASSED_PLEA} and _heard(w, pid, "pet") == [W.PASSED_PLEA]
+    assert "rec:up" in W.pleas_held(w, w.persons[high]) and "pet" not in W.pleas_held(w, w.persons[low])
+    g = _answers(w, high, "rec:up")["issue"]
+    _run(w, d, Act(id="given", actor=high, verb="issue", via=g.operands["via"], payload=dict(g.operands)))
+    assert _heard(w, pid, "rec:up"), "the grant above reaches the town that first asked"
