@@ -24,15 +24,16 @@ from .test_travel import FAR, HOME, NEAR, STAYS, WHO, _drive, _move, _world as _
 DUKE, SEAT = "p_high", "off_duke"
 
 
-def _world(**where):
-    """`{person: where he stands}`; the Duke at `HOME`, the man at `FAR`. Nobody misses what is told in his town (`notice_arm` off): what is asked here is the day."""
+def _world(news=True, **where):
+    """`news`: the Duke's order rests on it (`_order`); a test of a man who has heard nothing asks for none. `{person: where he stands}`; the Duke at `HOME`, the man at `FAR`. Nobody misses what is told in his town (`notice_arm` off): what is asked here is the day."""
     w = flat_fold(_roads())
     w.fixtures = w.fixtures.sweep("notice_arm", "off")
     for pid, at in {DUKE: HOME, WHO: FAR, **where}.items():
         for t in w.tenures:
             if t.subject == pid and t.kind in ("contain", "reside"):
                 t.object = at
-    mend_order(w, DUKE, WHO, HOME)
+    if news:
+        mend_order(w, DUKE, WHO, HOME)
     return w
 
 

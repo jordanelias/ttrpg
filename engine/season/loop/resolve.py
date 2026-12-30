@@ -440,7 +440,8 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
             about, kinds = warrants_for(w, a.actor, thing, a.verb), STANDING_OCCASION_OPENED_BY["Record"]
         else:                                               # an order to mend names the place (`decision/options.py::_errand_order`): its worn Sites opened the errand
             d = a.payload if isinstance(a.payload, dict) else {}
-            about, kinds = tuple(s.id for s in w.sites.values() if d.get("deed") == "mend" and s.rung == d.get("dest") and SITE_YIELD.get(s.kind)), STANDING_OCCASION_OPENED_BY["Worn"]
+            about = tuple(s.id for s in w.sites.values() if s.rung == d.get("dest") and SITE_YIELD.get(s.kind)) if d.get("deed") == "mend" else ()
+            kinds = STANDING_OCCASION_OPENED_BY["Worn"]
         eids = [e for e in (_last_written_about(w, kinds, x) for x in about) if e is not None]
         return [max(eids, key=w.log.positions.get)] if eids else []
     carried = [c for r, c in occ.classes if r == thing]

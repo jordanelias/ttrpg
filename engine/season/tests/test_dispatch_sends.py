@@ -296,14 +296,14 @@ def test_a_sitting_he_has_heard_of_calls_for_his_man():
     lord = w.persons[DUKE]
     lord.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
     w.dates["court1"] = {"venue": TO, "due_at": w.tick + 1, "called": ()}
-    assert world_q.duties_due(w, lord) == (), "CONTROL: a court he has not heard of"
+    assert world_q._attend_rows(w, lord, world_q._dispatch_seats(w, lord)) == [], "CONTROL: a court he has not heard of"
     lord.ledger.append(Claim("c_court", DUKE, "court1", SCHEDULED_KIND, True, 0, "firsthand", 100, "own"))
-    assert (MAN, TO, "attend") in world_q.duties_due(w, lord)
+    assert (MAN, TO) in {r[:2] for r in world_q._attend_rows(w, lord, world_q._dispatch_seats(w, lord))}
     q = world_q.questions_for(w, lord)[0]
     got = [c.operands for c in opening_set(lord, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "dispatch" and c.subject == MAN]
     assert got and all(o.get("deed") == "attend" and o.get("dest") == TO for o in got), got
     w.dates["court1"]["called"] = (MAN,)
-    assert world_q.duties_due(w, lord) == (), "a man already called is not ordered"
+    assert world_q._attend_rows(w, lord, world_q._dispatch_seats(w, lord)) == [], "a man already called is not ordered"
 
 
 
@@ -348,9 +348,9 @@ def test_a_sitting_his_man_cannot_reach_before_it_ends_calls_for_nobody():
     assert arrives[0] == w.tick, "the hand-built road fits one season"
     in_time = arrives[1] - world_q.COURT_DAYS + 1      # the sitting's last day is `due_day + COURT_DAYS - 1`
     w.dates["court1"] = {"venue": TO, "due_at": w.tick, "due_day": in_time - 1, "called": ()}
-    assert world_q.duties_due(w, lord) == (), "he would arrive after it ended"
+    assert world_q._attend_rows(w, lord, world_q._dispatch_seats(w, lord)) == [], "he would arrive after it ended"
     w.dates["court1"]["due_day"] = in_time
-    assert (MAN, TO, "attend") in world_q.duties_due(w, lord), "CONTROL: he arrives on its last day"
+    assert (MAN, TO) in {r[:2] for r in world_q._attend_rows(w, lord, world_q._dispatch_seats(w, lord))}, "CONTROL: he arrives on its last day"
     late = _resolve(w, d, Act(id="at_late", actor=DUKE, verb="dispatch", via=SEAT, day=world_q.next_opening(fx, now)[1] + 1, payload={"subject": MAN, "dest": TO, "deed": "attend"}))
     assert _kinds(late) == ["dispatch.refused"] and "rec:at_late" not in w.records, _kinds(late)
     sent = _resolve(w, d, Act(id="at_ok", actor=DUKE, verb="dispatch", via=SEAT, day=now[1], payload={"subject": MAN, "dest": TO, "deed": "attend"}))

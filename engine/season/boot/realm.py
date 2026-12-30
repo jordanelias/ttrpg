@@ -1148,19 +1148,15 @@ def seed_held_by(w: World) -> None:
                 w.persons[pid].ledger.append(Claim(cid, pid, rung, HELD_BY_PREDICATE, t.subject, when, source, conf, "own"))
 
 
-def seed_worn_sites(w: World) -> list:
+def seed_worn_sites(w: World) -> None:
     """A HOLDER KNOWS WHICH OF HIS SITES STAND BELOW FULL: what `world_q.worn_news` says of each producing Site below `condition_scale` as the world is made, one a town a holder, as the claim a
-    played wear deposits. `seed_held_by`'s shape (source, confidence, `when` before the first floor). `site_news_step` 0 seeds none, the control. Returns the claim ids written."""
+    played wear deposits. `seed_held_by`'s shape (source, confidence, `when` before the first floor). `site_news_step` 0 seeds none, the control."""
     if not w.fixtures.get("site_news_step"):
-        return []
+        return
     full, when = w.fixtures.get("condition_scale"), landing_floor(w)[0] - 1
     rows = [(s.id, s.condition, None) for s in w.sites.values() if SITE_YIELD.get(s.kind) and s.condition < full]
-    written = []
     for pid, sid, condition, _ in worn_news(w, rows):
-        cid = f"c_worn_{pid}_{sid}"
-        w.persons[pid].ledger.append(Claim(cid, pid, sid, SITE_WORN_PREDICATE, condition, when, CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
-        written.append(cid)
-    return written
+        w.persons[pid].ledger.append(Claim(f"c_worn_{pid}_{sid}", pid, sid, SITE_WORN_PREDICATE, condition, when, CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
 
 
 def seed_creed_news(w: World) -> list:

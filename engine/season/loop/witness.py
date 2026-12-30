@@ -1045,9 +1045,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if kind is None:
                 continue
             site = w.sites.get(subject_of(act)) if kind == "mend" else None
-            for rid, rec in (() if kind == "mend" and site is None else sorted(w.records.items())):
-                content = rec.subject_matter if rec.kind == "dispensation" else {}
-                if content.get("order") == kind and (kind != "mend" or content.get("at") == site.rung) and addressed_to(content, act.actor):
+            for rid, rec in (() if kind == "mend" and site is None else sorted((rid, rec) for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == kind)):
+                content = rec.subject_matter
+                if (kind != "mend" or content.get("at") == site.rung) and addressed_to(content, act.actor):
                     issuer = world_q.issuer_of(w, rid)
                     if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                         admitted.add((issuer, e.id))
@@ -1842,8 +1842,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"silent:{e.id}:{c.subject}"), p.id, c.subject, COMPLIANCE_WITHHELD, True, w.tick,
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
     # ORDERS `hold`: A SEASON ON, THE MAN TOLD TO HOLD A PLACE IS STILL SEEN THERE, and who sent him learns it. Once per writ. A man gone by then is told of by nothing here (lapse is the second landing).
-    for rid, rec in sorted(w.records.items()):
-        if rec.kind != "dispensation" or rec.subject_matter.get("order") != "hold" or world_q.made_at(w, rid) != w.tick - 1:
+    for rid, rec in sorted((rid, rec) for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "hold"):
+        if world_q.made_at(w, rid) != w.tick - 1:
             continue
         issuer, to = world_q.issuer_of(w, rid), addressees_of(rec.subject_matter)
         man = to[0] if to else None
