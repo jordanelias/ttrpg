@@ -1333,7 +1333,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # `growth_rate`, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
-    # so two cohorts of one town cannot both take its last place.
+    # so two cohorts of one town cannot both take its last place; a village's crowd needs the room in its village and in its town.
     if growth and world_q.harvest_tick(w) == w.tick:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
         homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
         short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in short_by_person} - {None}
@@ -1352,7 +1352,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 continue
             if person.under_way is not None and person.under_way.place is None:       # v17 M.D1: one on a road drew on no larder, and was not fed
                 continue
-            room = world_q.capacity(w, home) - world_q.population(w, home, homes)
+            room = min(world_q.capacity(w, r) - world_q.population(w, r, homes) for r in {home, world_q.land_of(w, home)})
             if room <= 0:
                 continue
             stream = keyed(pid, "growth")

@@ -2142,8 +2142,9 @@ def cohorts_told_of(w: World, o) -> list[str]:
     terr = enclosing_province(w, o.subject)
     if terr is None:
         return []
+    places = geo_data.place_rungs()      # v19 PROVINCES: a crowd on one of the town's places is not at its larder, so is told of it as it was
     return sorted(pid for pid, home in residence_of(w).items()
-                  if w.persons[pid].is_cohort and terr in ancestry(w, home) and o.subject not in ancestry(w, home))
+                  if w.persons[pid].is_cohort and terr in ancestry(w, home) and (o.subject not in ancestry(w, home) or home in places))
 
 
 def named(c) -> tuple:
@@ -3542,9 +3543,9 @@ def has_room(w: World, person: str, dest: str, residence: Optional[dict] = None)
     TRACE.query("has_room", "resolver")
     residence = residence_of(w) if residence is None else residence
     home = residence.get(person)
-    newcomer = home is None or dest not in ancestry(w, home)
-    return not (newcomer and population(w, dest, residence) + w.persons[person].weight
-                > capacity(w, dest))
+    weight = w.persons[person].weight
+    return not any((home is None or r not in ancestry(w, home)) and population(w, r, residence) + weight > capacity(w, r)
+                   for r in {dest, land_of(w, dest)})        # v19 PROVINCES: a place's newcomer needs room in its town too
 
 
 # THE RUNG KIND `hunger` IS DEFINED FOR, and its bands: `rosters.yaml: hunger_bands` is the one owner, most
@@ -3602,7 +3603,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
       * A COUNTS STORES THE EATERS NEVER DRAW. Eaters draw at S and ABOVE (the walk is `ancestry(home)`,
         upward from a cohort's home to the first id that is not a rung, taking from the first rung that holds
         any: `_larder_parts`, `larder_input`), while hearths and communities sit BENEATH S (in the default
-        `boot/realm.py::build_realm`, `guards=False`, every cohort is homed AT a settlement; `guards=True` posts guard
+        `boot/realm.py::build_realm`, `guards=False`, every cohort is homed AT a settlement or one of its places; `guards=True` posts guard
         cohorts where their principals stand), and A sums `_subtree`. So a store under S on no cohort's
         ladder is counted though never drawn, and one ABOVE S, which a draw does reach, is not counted.
         `unmet` (the draw itself) is exact; `cover` inherits the mismatch.
@@ -4372,7 +4373,7 @@ def fortification_of(w: World, rung_id: str) -> float:
     a garrison Site is a legitimate world state (`boot/realm.py`'s M4 build step 11 seeds
     one per settlement, but nothing enforces that it must).
 
-    ⚠ MULTIPLE GARRISONS COMPOUND, THEY DO NOT SUM OR AVERAGE: one per settlement is what step 11 ships; the module
+    ⚠ MULTIPLE GARRISONS COMPOUND, THEY DO NOT SUM OR AVERAGE: one per map entry is what step 11 ships, so a town with places has several; the module
     returns the complement of the product of each garrison's shortfall, so the return stays in `[0.0, 1.0]` and a
     second wall never lowers the first (B12b.23).
 
