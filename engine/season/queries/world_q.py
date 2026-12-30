@@ -7252,7 +7252,7 @@ def recalls(w: World, p: Person) -> tuple:
         return ()
 
     def commanded(other, writ):
-        return commands(w, p.id, issuing_seat(w, writ), other) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
+        return may_order(w, p.id, issuing_seat(w, writ), other, w.records.get(writ)) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
     out = []
     for other, n in suspicions(p, commanded).items():
         if n < threshold or other not in w.persons:
@@ -7435,7 +7435,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         tried.add(rec.id)
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
         # amends: the bench that ruled may order them, and once they have been where it sent them there is nothing left to answer
-        if seat is not None and (not _made_amends(w, p.id, rec) if is_amends(rec) else commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id)):
+        if seat is not None and (not _made_amends(w, p.id, rec) if is_amends(rec) else may_order(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id, rec)):
             out.add(rec.id)
     # ED-FA-0059: nor a lapsed writ -- `comply` and `evade / defy` ask `stage_open`, so it could never be answered and would be offered for ever. A challenge closes by its own read.
     return tuple(sorted(rid for rid in out - answered_writs(p) if (challenge_open(w, w.records[rid], p.id) if w.records[rid].kind == CHALLENGE_KIND else
@@ -10290,7 +10290,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     issuer, addressee = issuer_of(w, rid), to[0]
     q = w.persons.get(addressee)
-    if issuer is None or issuer == addressee or q is None or not (is_amends(rec) or commands(w, issuer, issuing_seat(w, rid), addressee)):
+    if issuer is None or issuer == addressee or q is None or not may_order(w, issuer, issuing_seat(w, rid), addressee, rec):
         return None
     if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
         return None
@@ -10303,7 +10303,13 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
 
 def is_amends(rec) -> bool:
     """IS `rec` THE ORDER AN UPHELD COMPLAINT GIVES."""
-    return isinstance(rec.subject_matter, dict) and bool(rec.subject_matter.get(AMENDS_KEY))
+    return rec is not None and isinstance(rec.subject_matter, dict) and bool(rec.subject_matter.get(AMENDS_KEY))
+
+
+def may_order(w: World, issuer: Optional[str], seat: Optional[str], addressee: str, rec) -> bool:
+    """DOES THE ORDER `rec`, given by `issuer` through `seat`, BIND `addressee`: the bench that upheld a complaint may order the one complained of, whoever commands them; every other order asks `commands`.
+    The one reading for who is offered it, who is in breach of it and whom it counts against."""
+    return is_amends(rec) or commands(w, issuer, seat, addressee)
 
 
 def _made_amends(w: World, pid: str, rec) -> bool:
