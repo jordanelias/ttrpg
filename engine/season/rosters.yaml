@@ -502,6 +502,11 @@ rosters:
       `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
+  offered_once:
+    source: "v19 WANTS, the coordinator's ruling: an offer already made is not made again to the same person on the same terms unless something changed"
+    note: "The verbs whose paper, once drawn up for a person in a form on given terms, is not offered to them again while the maker holds their claim of it (`decision/options.py::_form_fan`). [ASSUMPTION; Jordan to correct; revert: an empty list.]"
+    values: [covenant]
+
   challenge_wrongs:
     source: "v19 DUELS (card; `ED-SC-0106`; the merged-game reading the coordinator gave: challenges resting on a gift, a decree or a house's own victory)"
     note: >-

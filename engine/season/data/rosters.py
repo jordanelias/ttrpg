@@ -1812,6 +1812,7 @@ TAKEN_KINDS = frozenset(roster("taken_kinds"))
 CAPTIVE_KINDS = frozenset(roster("captive_kinds"))
 BESIEGED_KINDS = roster("besieged_kinds")
 PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
+OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the verbs whose offer is not made twice
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:

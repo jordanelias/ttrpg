@@ -5634,6 +5634,13 @@
             "matter.docketed"
           ]
         },
+        "offered_once": {
+          "source": "v19 WANTS, the coordinator's ruling: an offer already made is not made again to the same person on the same terms unless something changed",
+          "note": "The verbs whose paper, once drawn up for a person in a form on given terms, is not offered to them again while the maker holds their claim of it (`decision/options.py::_form_fan`). [ASSUMPTION; Jordan to correct; revert: an empty list.]",
+          "values": [
+            "covenant"
+          ]
+        },
         "challenge_wrongs": {
           "source": "v19 DUELS (card; `ED-SC-0106`; the merged-game reading the coordinator gave: challenges resting on a gift, a decree or a house's own victory)",
           "note": "Whether a kind of deed is a wrong AT ALL is `deed_touches`' `wrong` (every reader of a wrong takes it). This is narrower and is the duel's alone: one may resent, and forgive, an act one merely disapproves, but a fight answers an injury. THE DEEDS A CHALLENGE, AN ENMITY FIGHT AND A SERIOUS WRONG CAN REST ON: those that harm as done -- a body, a liberty, a holding, a paper, a place, a word broken or an order defied. A gift, a decree drawn up, a question asked, a matter moved, an argument or a call-out itself harms nobody, however a person leans on it; what a decree takes reaches them as its own deed (`tenure.revoked`, `rung.seized`). Being stripped of a post is an injury and grounds a yield; only a death or wound to oneself or kin is serious. LEFT OFF because no `deed:` cell weighs them, so they could ground nothing: `arrest.made`, `capture.declared`, `confidence.broken`, `levy.shirked`, `person.captured`, `person.taken`, `place.surrendered`, `riot.made`, `rung.razed`, `site.ravaged`, `site.razed`, `tenure.closed`. Every other reading of a wrong (regard, forgiveness, duty, pleas) is unchanged. [ASSUMPTION; Jordan to correct; revert: drop the filter in `person_q._own_wrongs`]",

@@ -145,6 +145,7 @@ def test_a_covenant_mints_a_dispensation_naming_the_proposition_held_by_its_make
     assert [e for e in w.log if e.kind == "covenant.offered"]
 
 
+
 def test_control_an_unlawful_covenant_is_refused_and_mints_nothing():
     """A covenant on a non-Proposition, with oneself, or with no seat exercised is `covenant.refused` and mints nothing."""
     def control_a_subject_that_is_no_proposition_is_refused_and_mints_nothing():
@@ -428,6 +429,19 @@ def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
         duke.tenures.append(Tenure("own", DUKE, mine, "commit", since=0))
         forms = [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)]
         assert ("homage" in forms) is offered, (their, forms)
+
+
+def test_an_offer_already_made_is_not_made_again_to_the_same_person():
+    """game-state (v19 WANTS). The maker's own claim of the paper keeps the same form on the same terms from being offered that person again. CONTROLS: it is offered them before; and it is offered another after."""
+    w, d = _world()
+    pid = _utter(w, d)
+    duke = w.persons[DUKE]
+    duke.tenures += [Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0), Tenure("own_word", DUKE, pid, "commit", since=0)]      # homage goes to one who stands lower
+    third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))
+    again = lambda to: [b.get("form") for b in _form_fan(duke, VERB_TABLE["covenant"], [{"subject": pid, "to": to}], SEAT)]
+    assert "homage" in again(OTHER)                                  # CONTROL: offered before it is made
+    assert _draw(w, d, pid, form="homage")[0] == "covenant.offered"
+    assert "homage" not in again(OTHER) and "homage" in again(third), (again(OTHER), again(third))
 
 
 def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():

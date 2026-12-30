@@ -963,6 +963,12 @@ class _Filed:
         return {(c.subject, c.when) for c in self.claims if c.predicate in MARCH_FIELDS and c.value is True}
 
     @functools.cached_property
+    def offers_made(self) -> frozenset:
+        """`(form, terms, addressee)` of every paper these claims say their holder drew up themselves (a content claim of their own doing)."""
+        return frozenset((said.get(FORM_KEY), said.get("terms"), a) for c in self.claims if c.doer == c.holder
+                         for said in (content_said(c),) if said is not None for a in addressees_of(said))
+
+    @functools.cached_property
     def kin_and_sworn(self) -> tuple:
         """`(kin named, those known to have sworn)`, the holder's own untold claims."""
         own = [c for c in self.claims if not c.chain]
@@ -1082,6 +1088,11 @@ def _filed(ledger) -> _Filed:
         kept = _Filed(ledger)
     _SEEN_KEPT[id(ledger)] = kept                           # asked last
     return kept
+
+
+def offers_made(p: "Person") -> frozenset:
+    """THE OFFERS `p` KNOWS THEY HAVE MADE, as `(form, terms, addressee)`. Their own ledger, filed once: no scan per candidate. World-free."""
+    return _filed(p.ledger).offers_made
 
 
 def claims_by_id(ledger) -> dict:
