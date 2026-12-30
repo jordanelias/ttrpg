@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 522,
+  "count": 523,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -407,6 +407,7 @@
     "event.terms.distorted": "terms distorted",
     "event.thread_read.failed": "thread reading failed",
     "event.tie.refused": "tie refused",
+    "event.town.refused": "a town refuses its lord",
     "event.train.refused": "training refused",
     "event.training.fruitless": "training came to nothing",
     "event.training.practised": "training practised",

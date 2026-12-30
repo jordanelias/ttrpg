@@ -153,9 +153,9 @@ def _case_march_at_a_non_marchable_target_traces_its_clause():
     assert sides[0] == [] and len(rows) == 1, rows
     assert _clause(rows[0]) == "a march at a target that is not a rung of a marchable kind"
     assert rows[0].what.endswith("p_npc_033 on 'r_valoria'") and rows[0].detail["chose"] == "refuse"
-    ok = Act(id="m2", actor="p_npc_033", verb="march", payload={"subject": "set_s_002"},
+    ok = Act(id="m2", actor="p_npc_033", verb="march", payload={"subject": "set_s_003"},
              via="off_spymaster")
-    (sides, rows) = _rows_of(lambda: sides_of(w, ok, "set_s_002", "a field"))
+    (sides, rows) = _rows_of(lambda: sides_of(w, ok, "set_s_003", "a field"))
     assert sides[0] and rows == [], rows
 
 
