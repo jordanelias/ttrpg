@@ -557,13 +557,11 @@ def _captures(build, then=None):
     raise AssertionError("no scene ended in the captive's yield")
 
 
-def test_a_judge_out_of_the_post_is_told_of_no_court():                                   # fault 1
+def test_the_judge_who_opened_a_case_is_not_told_of_their_own_court():
     w, d, king = _realm()
     accused = _holder(w, "off_duke_varfell")
     assert _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": accused})) == ["case.opened"]
-    assert _card(w, king) == "whose_court"
-    assert "tenure.closed" in _play(w, d, Act("r1", king, "release", payload={"subject": "off_king"}))
-    assert _card(w, king) != "whose_court"
+    assert "whose_court" not in _all_cards(w, king)
 
 
 @pytest.mark.usefixtures("give_at_success")
@@ -745,7 +743,6 @@ def test_a_telling_the_card_puts_to_one_person_answers_it_only_said_to_them(monk
     answering = {c.operands["to"] for c in tells if (h := occasion_of(p, c, q, w.fixtures)) and h[1] == "charge_great"}
     assert answering == {accused}, answering
     assert {c.operands["to"] for c in tells} - {accused}, "the accused is still talked of to others"
-    for build, hearer in ((_whose_court, lambda w: _holder(w, "off_cardinal_justice")), (lambda: _ordered_against()[:2] + (None, None), lambda w: "p_low"),
-                          (_word_due(monkeypatch), lambda w: DUKE)):
-        w, who = build()[:2]
-        assert Q.private_card(w, w.persons[who], Q.writs_addressed(w, w.persons[who]), Q.terms_in_hand(w, w.persons[who]), tuple(Q._owed(w, w.persons[who])))[3] == (hearer(w),)
+    w, lord = _whose_court()[:2]
+    p = w.persons[lord]
+    assert Q.private_card(w, p, Q.writs_addressed(w, p), Q.terms_in_hand(w, p), tuple(Q._owed(w, p)))[3] == (_holder(w, "off_cardinal_justice"),)

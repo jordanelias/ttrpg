@@ -5935,16 +5935,15 @@ rosters:
     # arms off his town's walls. [ASSUMPTION; Jordan to correct; revert: delete the row and the `muster` term]
     muster:      {answered_by: [recruit], steps: 6}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
-    # `to_named:` the verbs the card list's row puts to one person ("tell the accused"): each answers the card only said to whom the card's reader names (`Question.told_to`).
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
-    ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn], to_named: [tell]}
+    ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn]}
     secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}
     kin_held:        {answered_by: [petition, move, tell, march], tie: [kin, friend]}
-    two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound], to_named: [tell]}
+    two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
     plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
-    word_due:        {answered_by: [tell, transfer, restore], tie: [kin, friend, sworn, bound], to_named: [tell]}
+    word_due:        {answered_by: [tell, transfer, restore], tie: [kin, friend, sworn, bound]}
     last_order:      {answered_by: [comply, "evade / defy", construe, tell, move], tie: [kin, friend, sworn, bound]}
     # v19 OFFICE CARDS (workplan v19 part 13): each called by the post a person holds now (`world_q`'s `_card_*`), one card at a time with the private ones; an answer the post's powers do not allow is
     # not offered (`options.py::person_side_eligible`). Left out, having no act that reaches the card's ids: putting it in writing or offering a settlement (`issue` and `covenant` form on a Proposition),
@@ -5952,6 +5951,7 @@ rosters:
     # `tell` is listed only where the card list's row lists it. `once: true`: each answer is taken once a stretch for each id it is about (`choose.py::pack_scenes`), and a telling settles no office card
     # (`world_q.private_card`).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    # `to_named:` the verbs the card list's row puts to one person ("tell the accused"): each answers the card only said to whom the card's reader names (`Question.told_to`).
     one_charged:       {answered_by: [speak, tell, revoke, arrest, dispatch, determine], tie: [kin, friend, sworn, bound], once: true}
     whose_court:       {answered_by: [speak, tell, petition, open_case, determine], tie: [kin, friend, sworn, bound], once: true, to_named: [tell]}
     charge_great:      {answered_by: [open_case, interview, tell, give, determine], tie: [kin, friend, sworn, bound], once: true, to_named: [tell]}

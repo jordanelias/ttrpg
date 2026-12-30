@@ -10741,7 +10741,7 @@ def _card_ordered_against(w, p, k):
             continue
         aim = rec.subject_matter.get("terms")
         if aim in k["ties"]:
-            out.append((k["ties"][aim], (rid, aim), (), None, (aim,)))      # the one it names is who is warned
+            out.append((k["ties"][aim], (rid, aim), ()))
     return out
 
 
@@ -10790,11 +10790,10 @@ def _card_two_offers(w, p, k):
     offers = [(rid, w.records[rid].subject_matter.get("terms"), maker) for rid in k["asking"]
               if rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None and maker != p.id and maker in w.persons]     # a forged paper's maker is not its giver
     out = []
-    lords = tuple(h for s in _sworn_seats(w, p) if (h := believed_holder(p, s) or next(iter(holders_named(p.ledger, s)), None)) is not None and h != p.id)      # whom they may tell
     for i, (rx, tx, mx) in enumerate(offers):
         for ry, ty, my in offers[i + 1:]:
             if mx != my and _at_odds(w, p, mx, my, faction_holding(w, mx), faction_holding(w, my)):
-                out.append((_nearest(k["ties"], mx, my), tuple(i for i in (rx, ry, tx, ty) if i), (), None, lords))
+                out.append((_nearest(k["ties"], mx, my), tuple(i for i in (rx, ry, tx, ty) if i), ()))
     return out
 
 
@@ -10834,7 +10833,7 @@ def _card_word_due(w, p, k):
             if other == p.id or other not in w.persons:
                 continue
             if hard or _at_odds(w, p, p.id, other, mine, faction_holding(w, other)):
-                out.append((_nearest(k["ties"], other), (other, place), (), None, (other,)))      # the one owed is who is told
+                out.append((_nearest(k["ties"], other), (other, place), ()))
     return out
 
 
@@ -10966,33 +10965,31 @@ def _card_one_charged(w, p, k):
 
 
 def _card_whose_court(w, p, k):
-    """A case opened by one body's judge over a person of another's: for the lord they are under, who can judge, and for the judge who opened it, while they hold the post."""
+    """A case opened by one body's judge over a person of another's, for the lord they are under, who can judge. Not for the judge who opened it: the one listed answer that formed for them
+    was to open the case again, which the docket refuses."""
     if not _judges(p):
         return []
     out, mine, held = [], faction_holding(w, p.id), _seats_held(w, p)
     cases: dict = {}      # (accused, who opened it, or None off the docket) -> (first word, the court's body)
     for v, actor, x, via, at in _heard_news(w, p, k):
-        if v == "open_case" and (actor != p.id or via in held):
+        if v == "open_case":
             cases[(x, actor)] = (at, seat_faction(w, via) if via else faction_holding(w, actor))
     for x, (at, court) in _listed(w, p, k).items():
         if not any(x == y for y, _a in cases):
             cases[(x, None)] = (at, court)
     for (x, actor), (at, court) in sorted(cases.items(), key=lambda e: (e[0][0], e[0][1] or "")):
-        if x not in w.persons or x == p.id:
+        if x not in w.persons or x == p.id or (x, p.id) in cases:
             continue
         theirs = faction_holding(w, x)
         if not theirs or not court or theirs == court:
             continue
-        classed: tuple = ()
-        judge = () if actor == p.id else (actor or bringer_of(w, x),)      # who the lord tells privately; a judge tells nobody of their own court
-        if actor != p.id:
-            if mine != theirs:
-                continue
-            ground = {w.offices[s].rung for s in held} - {None}
-            if x not in _followers(w, p, k) and not any(ground & set(ancestry(w, r)) for r in whereabouts_named(w, p, (x,))):
-                continue
-            classed = (((actor, COMPLAINT_CLASS),) if actor and unfiled_matters(w, p, (actor,)) else ()) + ((x, ACCUSABLE_CLASS),)
-        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()), at, judge))
+        if mine != theirs:
+            continue
+        ground = {w.offices[s].rung for s in held} - {None}
+        if x not in _followers(w, p, k) and not any(ground & set(ancestry(w, r)) for r in whereabouts_named(w, p, (x,))):
+            continue
+        classed = (((actor, COMPLAINT_CLASS),) if actor and unfiled_matters(w, p, (actor,)) else ()) + ((x, ACCUSABLE_CLASS),)
+        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()), at, (actor or bringer_of(w, x),)))      # the judge is who the lord tells privately
     return out
 
 

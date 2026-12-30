@@ -10078,9 +10078,6 @@
               "kin",
               "friend",
               "sworn"
-            ],
-            "to_named": [
-              "tell"
             ]
           },
           "secret_of_ours": {
@@ -10120,9 +10117,6 @@
               "friend",
               "sworn",
               "bound"
-            ],
-            "to_named": [
-              "tell"
             ]
           },
           "plot_asked": {
@@ -10160,9 +10154,6 @@
               "friend",
               "sworn",
               "bound"
-            ],
-            "to_named": [
-              "tell"
             ]
           },
           "last_order": {
