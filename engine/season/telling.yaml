@@ -342,6 +342,7 @@ sentences:
   stance.moved: "{who}'s feeling about {whom} changed"
   standing.band_crossed: "{whom} rose or fell in standing"
   stores.changed: "the stores at {whom} rose or fell"
+  purse.changed: "the purse at {whom} rose or fell"
   succession.claimed: "{who} claimed {whom} by inheritance"
   succession.contested: "{who}'s claim to inherit {whom} was contested"
   succession.refused: "{who} could not claim {whom}"

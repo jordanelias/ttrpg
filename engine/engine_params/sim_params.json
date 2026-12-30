@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 636,
-    "uncited": 513,
+    "total": 638,
+    "uncited": 515,
     "of_which_assumption_grade": 7
   },
-  "count": 636,
+  "count": 638,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 68,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 336,
+    "engine.season.settings": 338,
     "engine.season.realm": 11
   },
   "params": [
@@ -6833,6 +6833,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2395`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.unpaid_seasons_to_leave",
+      "name": "unpaid_seasons_to_leave",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2396`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.coin_per_unit_walked",
+      "name": "coin_per_unit_walked",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2397`",
       "citation": null,
       "citation_grade": null
     },

@@ -57,7 +57,7 @@ def test_men_a_house_cannot_pay_are_named_and_the_second_season_their_units_go_h
 
 def test_the_crown_pays_the_sworn_order_and_a_house_with_towns_pays_its_own():
     w = _world()
-    pays = {world_q.army_read(w, r)[0]["faction"]: M.payer_of(w, world_q.hold_force(w, rid).subject, world_q.army_read(w, r)[0]["faction"])
+    pays = {world_q.army_read(w, r)[0]["faction"]: M.payer_of(w, world_q.hold_force(w, rid).subject, world_q.army_read(w, r)[0]["faction"], M.ruling_houses(w))
             for rid, r in w.records.items() if r.kind == "army"}
     assert pays["fac_löwenritter"] == "fac_valorsmark"
     assert pays["fac_varfell"] == "fac_varfell" and pays["fac_hafenmark"] == "fac_hafenmark"

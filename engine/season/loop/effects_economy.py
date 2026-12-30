@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
 from ..queries.person_q import held_against
-from ..queries.world_q import at_war, ceiling, demanded, governing_hold, holder_faction_of, home_of, price_of, share, upkeep_of, walls_between, works_for
+from ..queries.world_q import at_war, ceiling, demanded, governing_hold, holder_faction_of, home_of, price_of, share, subsistence_draw, upkeep_of, walls_between, works_for
 from ..state.carriers import Term
 from ..state.containment import descendants          # R01.motion/1 close: a riot at a seat wears a Site AT OR BENEATH its place (the built realm's seats sit on territories, its Sites on hearths and settlements)
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
@@ -24,7 +24,7 @@ from .effects_shared import (_debit, _decline_amount, _exercised_office, _oblige
                              short_of, whole_amount)
 
 
-def both_gain(w: "World", a: "Act") -> bool:
+def both_gain(w: "World", a: "Act", draw=None) -> bool:
     """v19 TRADE: IS `a` AN EXCHANGE BOTH SIDES PLAINLY GAIN BY, so that agreeing is no contest? Each side holds more than it needs of what it gives and less than it needs of what it gets,
     and the keeper of the other place has nothing against the trader: no war between the houses that hold the two places and no stance of his against him. Read off the world by the fold,
     never by a chooser. [ASSUMPTION; Jordan to correct.]"""
@@ -34,7 +34,8 @@ def both_gain(w: "World", a: "Act") -> bool:
     kind, back = _operand(a, "kind"), _operand(a, "return_kind")
     if src is None or dst is None:
         return False
-    spare = lambda place, k: (place.stores or {}).get(k, 0) - demanded(w, place.id).get(k, 0)
+    draw = draw or subsistence_draw(w)      # one projection of the larder draw for every need asked
+    spare = lambda place, k: (place.stores or {}).get(k, 0) - demanded(w, place.id, draw).get(k, 0)
     if not (spare(src, kind) > 0 and spare(src, back) < 0 and spare(dst, back) > 0 and spare(dst, kind) < 0):
         return False
     held = governing_hold(w, dst.id)
@@ -397,8 +398,9 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             return NO_CHANGE
         # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- 1000 is the per-mille unit `exchange_terms` is stated in (a unit, not a tuned value)]
         back_amount = min((dst.stores or {}).get(back, 0), max(1, -((-back_amount * terms) // 1000)))
-        if both_gain(w, a):      # a town gives away nothing it needs: at most what it holds past its own need
-            back_amount = min(back_amount, (dst.stores or {}).get(back, 0) - demanded(w, dst.id).get(back, 0))
+        draw = subsistence_draw(w)
+        if both_gain(w, a, draw):      # a town gives away nothing it needs: at most what it holds past its own need
+            back_amount = min(back_amount, (dst.stores or {}).get(back, 0) - demanded(w, dst.id, draw).get(back, 0))
         if not whole_amount(back_amount):
             return _decline_amount("exchange's return_amount at the band's terms", back_amount)
 

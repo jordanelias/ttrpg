@@ -4633,12 +4633,12 @@ def unpaid_seasons(w: World, rid: str, tick: int) -> dict:
 
 
 def _unpaid_gone(w: World, rec, record: dict) -> dict:
-    """v19 MONEY: `record` without the units unpaid two seasons running, their men gone home (`army_read`'s third half: computed when read, the Record written only by a person's act). An
+    """v19 MONEY: `record` without the units unpaid `unpaid_seasons_to_leave` seasons running, their men gone home (`army_read`'s third half: computed when read, the Record written only by a person's act). An
     Event older than the last army act on the Record is already in what that act wrote, so it is not read again (a unit formed since may bear the same name)."""
-    named = [(i, o) for i, e in w.log.of_kinds((ARMY_UNPAID,)) for o in e.observed if o.subject == rec.id and o.value >= 2]
+    named = [(i, o) for i, e in w.log.of_kinds((ARMY_UNPAID,)) for o in e.observed if o.subject == rec.id and o.value >= w.fixtures.get("unpaid_seasons_to_leave")]
     if not named:
         return record
-    written = max((i for i, e in w.log.naming((rec.id,)) if e.kind.startswith("army.") and e.kind != ARMY_UNPAID), default=-1)
+    written = max((i for i, e in w.log.naming((rec.id,)) if e.kind.startswith("army.")), default=-1)
     armyrecord = _module_of_role(ARMY_ORDER)
     for i, o in named:
         name = o.predicate[len(UNPAID_STEM):]

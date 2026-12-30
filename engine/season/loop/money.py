@@ -4,16 +4,20 @@ In order, each season, off what the larder draw gave: a town earns for each unit
 creed (`tithe_per_mille`); the house that governs the town takes its share of the rest (`lord_share_per_mille`) and the town keeps what is left; a town pays one coin a unit, as far as its purse goes, for
 food that walked to it from another place; and each army's house pays its keep (`keep_per_hundred` coins a hundred men), a house that governs no town being kept by the house its commander is
 sworn to. Men the purse does not cover are named in an `army.unpaid` Event; unpaid a second season running, their unit is gone from the army and its men are home. No debt is kept. [ASSUMPTION; medium; Jordan to correct.]
+
+A NAMED DEPARTURE: `04` F.18 says a payment at MATTER would be a fourth clock and its repair is a verb. The coordinator's MONEY ruling (2026-12-29) has earnings, rent and keep move with the season and no act, so they do.
 """
 from __future__ import annotations
 
 from ..data.requires import Observation
-from ..data.rosters import RUNG_KINDS, church_faction, roster
+from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, RUNG_KINDS, church_faction
 from ..queries import world_q
 from ..state.carriers import Event
 from ..state.ids import H, ROOT
 
 COIN = "coin"
+#: A kind of its own, not `stores.changed`: hunger's causes are read off that kind's last write at a place, and coin fed nobody.
+PURSE_CHANGED = "purse.changed"
 
 
 def house_rung(w, faction: str):
@@ -23,10 +27,15 @@ def house_rung(w, faction: str):
     return max(seats, key=lambda r: (RUNG_KINDS.index(w.rungs[r].kind), r), default=None)
 
 
-def payer_of(w, commander, faction: str) -> str:
-    """WHOSE PURSE KEEPS AN ARMY OF `faction`: its own where the house governs a town; a house that governs none (the Löwenritter) is kept by the house whose office its commander is sworn to
-    (a live `oblige`), and by itself once the oath is broken."""
-    if any(world_q.holder_faction_of(w, t) == faction for t, r in w.rungs.items() if r.kind == world_q.HUNGER_KIND):
+def ruling_houses(w) -> set:
+    """THE HOUSES THAT GOVERN A TOWN."""
+    return {world_q.holder_faction_of(w, t) for t, r in w.rungs.items() if r.kind == world_q.HUNGER_KIND} - {None}
+
+
+def payer_of(w, commander, faction: str, ruling: set) -> str:
+    """WHOSE PURSE KEEPS AN ARMY OF `faction`: its own where the house governs a town (`ruling`); a house that governs none (the Löwenritter) is kept by the house whose office its commander is
+    sworn to (a live `oblige`), and by itself once the oath is broken."""
+    if faction in ruling:
         return faction
     person = w.persons.get(commander)
     for t in (person.tenures if person is not None else ()):
@@ -36,6 +45,21 @@ def payer_of(w, commander, faction: str) -> str:
                 if other is not None:
                     return other
     return faction
+
+
+def _armies_owed(w, houses: dict):
+    """`(Record, its army as read, the rung its keep is paid from or None, coin owed)` for each army, in id order."""
+    keep, ruling = w.fixtures.get("keep_per_hundred"), ruling_houses(w)
+    for rec, read in world_q._armies(w):
+        holder = world_q.hold_force(w, rec.id)
+        payer = _purse_rung(w, houses, payer_of(w, holder.subject if holder else None, read["faction"], ruling))
+        yield rec, read, payer, world_q.army_men(read) * keep // 100
+
+
+def _purse_rung(w, houses: dict, faction: str):
+    if faction not in houses:
+        houses[faction] = house_rung(w, faction)
+    return houses[faction]
 
 
 def units_of(record: dict) -> list:
@@ -62,19 +86,14 @@ def earnings(w, sub) -> tuple:
 
 def opening_purses(w) -> None:
     """THE HOUSES' PURSES AS THE WORLD IS MADE: `opening_keep_seasons` of the keep of the armies each pays (`boot/realm.py`)."""
-    keep, seasons = w.fixtures.get("keep_per_hundred"), w.fixtures.get("opening_keep_seasons")
     owed: dict = {}
-    for rid, rec in sorted(w.records.items()):
-        if rec.kind != "army" or not isinstance(rec.subject_matter, dict):
-            continue
-        base = world_q.army_read(w, rec)[0]
-        holder = world_q.hold_force(w, rid)
-        rung = house_rung(w, payer_of(w, holder.subject if holder else None, base["faction"]))
+    for _rec, _read, rung, coin in _armies_owed(w, {}):
         if rung is not None:
-            owed[rung] = owed.get(rung, 0) + sum(n for _u, n in units_of(base)) * keep // 100
+            owed[rung] = owed.get(rung, 0) + coin
     for rung, coin in owed.items():
-        if coin * seasons:
-            w.rungs[rung].stores = {**(w.rungs[rung].stores or {}), COIN: coin * seasons}
+        total = coin * w.fixtures.get("opening_keep_seasons")
+        if total:
+            w.rungs[rung].stores = {**(w.rungs[rung].stores or {}), COIN: total}
 
 
 def money(w, token, sub) -> list:
@@ -89,62 +108,49 @@ def money(w, token, sub) -> list:
         purse[rung] = held(rung) + coin
 
     church = church_faction()
-    chapter = house_rung(w, church) if church else None
-    (creed,) = roster("church_creed")
     houses: dict = {}
-
-    def purse_of(faction):
-        if faction not in houses:
-            houses[faction] = house_rung(w, faction)
-        return houses[faction]
+    chapter = _purse_rung(w, houses, church) if church else None
+    creed = max(FACTION_CREED["poles"].get(FACTION_BY_PROP.get(church), {}).items(), key=lambda kv: kv[1], default=(None, 0))[0]
 
     for town in sorted(earned):
         coin = earned[town]
         share = world_q.creed_shares(w, town).get(creed, 0) if chapter else 0
         tithe = int(coin * share * w.fixtures.get("tithe_per_mille")) // 1000
         house = world_q.holder_faction_of(w, town)
-        lord = purse_of(house) if house else None
+        lord = _purse_rung(w, houses, house) if house else None
         rent = (coin - tithe) * w.fixtures.get("lord_share_per_mille") // 1000 if lord else 0
         if tithe:
             pay(chapter, tithe)
         if rent:
             pay(lord, rent)
         pay(town, coin - tithe - rent)
+    price = w.fixtures.get("coin_per_unit_walked")
     selling = w.fixtures.get("coin_per_mille_eaten") > 0      # the control, where no town earns, pays for nothing either
     for town, source in sorted(walked):
         seller = world_q.settlement_at(w, source)
         if seller is None:                                    # out of a lord's store: the lord of that ground is paid
             house = world_q.holder_faction_of(w, source)
-            seller = purse_of(house) if house else None
+            seller = _purse_rung(w, houses, house) if house else None
         if seller is None or seller == town:
             continue
-        paid = min(held(town), walked[town, source]) if selling else 0      # one coin a unit
+        paid = min(held(town), walked[town, source] * price) if selling else 0
         if paid:
             pay(town, -paid)
             pay(seller, paid)
-    keep = w.fixtures.get("keep_per_hundred")
     armies = []
-    for rid in sorted(w.records):
-        rec = w.records[rid]
-        if rec.kind != "army" or not isinstance(rec.subject_matter, dict):
-            continue
-        base = world_q.army_read(w, rec)[0]
-        holder = world_q.hold_force(w, rid)
-        payer = purse_of(payer_of(w, holder.subject if holder else None, base["faction"]))
-        units = units_of(base)
-        owed = sum(n for _u, n in units) * keep // 100
+    for rec, read, payer, owed in _armies_owed(w, houses):
         paid = min(owed, held(payer)) if payer else 0
         if paid:
             pay(payer, -paid)
-        armies.append((rec, units, owed, paid))
+        armies.append((rec, units_of(read), owed, paid))
     for rung in sorted(purse):
         if purse[rung] == (w.rungs[rung].stores or {}).get(COIN, 0):
             continue
-        prior = w.last_emission_of("stores.changed", rung)
+        prior = w.last_emission_of(PURSE_CHANGED, rung)
         w.write("stores", token, lambda rung=rung: w.rungs[rung].stores.update({COIN: purse[rung]}),
                 record_kind="Rung", fieldname="stores", driver="Event",
-                emits="stores.changed", subject=rung, causes=[prior] if prior else [ROOT])
-    return [ev for army in armies if (ev := _keep(w, *army, keep)) is not None]
+                emits=PURSE_CHANGED, subject=rung, causes=[prior] if prior else [ROOT])
+    return [ev for army in armies if (ev := _keep(w, *army, w.fixtures.get("keep_per_hundred"))) is not None]
 
 
 def _keep(w, rec, units: list, owed: int, paid: int, keep: int):

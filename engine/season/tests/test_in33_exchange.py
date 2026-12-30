@@ -448,7 +448,7 @@ def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band():
 
 def test_a_trade_both_gain_by_is_agreed_without_a_roll_and_a_grievance_brings_the_roll_back(monkeypatch):
     """v19 TRADE: each side holds past its need what it gives and is short of what it gets, so the keeper agrees; with a stance against the trader he is asked as before."""
-    monkeypatch.setattr("engine.season.loop.effects_economy.demanded", lambda w, place: {"grain": 5, "salt": 5})
+    monkeypatch.setattr("engine.season.loop.effects_economy.demanded", lambda w, place, draw=None: {"grain": 5, "salt": 5})
     for grudge in (False, True):
         w, d = _market()
         w.rungs["Hh"].stores, w.rungs["S"].stores = {"grain": 20}, {"salt": 40}

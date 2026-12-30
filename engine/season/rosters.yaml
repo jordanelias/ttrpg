@@ -4310,11 +4310,6 @@ rosters:
     open: false
     values: [solmund_orthodoxy, einhir_restoration]
 
-  church_creed:
-    source: "v19 MONEY (`loop/money.py`): the creed a townsman holds that the Church's tithe is counted by. [ASSUMPTION; Jordan to correct]"
-    open: false
-    values: [solmund_orthodoxy]
-
   held_readings:
     source: >-
       B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.

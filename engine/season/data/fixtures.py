@@ -2223,6 +2223,10 @@ DEFAULT_FIXTURES = Fixtures(
     tithe_per_mille=100,               # `H-2394`
     # [JUSTIFIED: engine/season/hole_register.yaml H-2395 -- site: Fixtures lord_share_per_mille, graded `assumption`]
     lord_share_per_mille=500,          # `H-2395`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2396 -- site: Fixtures unpaid_seasons_to_leave, graded `assumption`]
+    unpaid_seasons_to_leave=2,         # `H-2396`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2397 -- site: Fixtures coin_per_unit_walked, graded `assumption`]
+    coin_per_unit_walked=1,            # `H-2397`
     # B28.06 (S1-D §3, "Exact edits" 3). HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED, in ticks (seasons) after its service (`world_q.served_at`):
     # `loop/effects_information.py::_eff_give` winds the challenge's answer stage that far past its service, `world_q.challenge_declined_by` reads it when MATTER ripens a
     # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]
