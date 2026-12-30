@@ -8177,7 +8177,10 @@ def towns_governed(w: World) -> dict:
 
 
 def plans_open(w: World, p: Person) -> tuple:
-    """v19 PLANS: `((town, kind), ...)`, what `p` may have a plan drawn for: each building missing from a town they govern, where nothing is being raised there already (one at a time)."""
+    """v19 PLANS: `((town, kind), ...)`, what `p` may have a plan drawn for: each building missing from a town they govern, where nothing is being raised there already (one at a time).
+    One who holds a building plan not yet started draws no other: they build it first."""
+    if any(kind in PLANNABLE for _rid, kind in works_unmade(w, p)):
+        return ()
     return tuple((town, k) for town in towns_governed(w).get(p.id, ()) if not works_under_way(w, town) for k in town_missing(w, town)
                  if not works_for(w, town, k) and not any(without_material(w, town, m) for m in WORKS_NEEDS[k]))
 

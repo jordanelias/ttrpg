@@ -20,7 +20,7 @@ def test_a_plan_drawn_in_play_stops_the_town_drawing_another():
     w.add_tenure(Tenure("t_plan", p.id, "rec:plan", "hold", 0))
     w.discard_caches()
     assert ("rec:plan", "smithy") in W.works_under_way(w, town)
-    assert not [t for t, _k in W.plans_open(w, p) if t == town], "one building at a time"
+    assert not W.plans_open(w, p), "one building at a time, and no other plan until this one is started"
 
 
 def test_a_season_draws_plans_and_no_town_takes_two():
