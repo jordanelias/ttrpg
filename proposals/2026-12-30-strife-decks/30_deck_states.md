@@ -248,6 +248,18 @@ Grauwald's people since spring." Looked to: the court that sentenced them (pardo
 
 ---
 
+## Three states of a house, held in reserve
+
+Another session, on `claude/character-feeling`, is proposing what a faction is and which readings of it change at a season's end. Jordan has not seen it. Three of them would serve these decks:
+
+| the state | deck | what it would do |
+|---|---|---|
+| Two of a house's own posts pulled opposite ways this season | D | a house divided: a warning before *The oath given back* |
+| A house's deeds have been at odds with its own creed or stated aim two seasons running | D, or F over a creed | its leaders are asked to hold to it or to say the new thing |
+| What a season cost a house's own people, whoever did it | E, H | a second reason for *Terms sought*: weary of the war, beside a war gone quiet |
+
+No card here waits for them.
+
 ## Every faction against every deck
 
 *Causes*: its officers can bring the state about. *Answers*: they hold an act that ends it. A faction itself does neither: its leader and officers do, and it is then said to have acted.

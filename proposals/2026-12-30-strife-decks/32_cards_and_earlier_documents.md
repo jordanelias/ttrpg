@@ -109,7 +109,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new
 | *Whose granary is full* and *The uneven levy* as second sentences | **changed**: each is played by a state of its own |
 | the other seven second sentences | kept as sentences |
 | the 15 character and 13 office cards | kept, and now also parts in a deck |
-| one private card at a time, nearest tie first | kept. The tie *lives there* is added, last |
+| one private card at a time, nearest tie first | kept. The tie *home* is added, last |
 | "a burden gets a card when somebody refuses it" | superseded for a burden **repeated**; it stands for a single one |
 
 ### 2.3 The content paper of 27 December (`04_strife_deck.md`, `slices/strife.md`)

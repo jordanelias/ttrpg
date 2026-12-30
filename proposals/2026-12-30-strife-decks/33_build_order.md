@@ -12,7 +12,7 @@ Card names in capitals are cards of the adopted plan, `workplans/valoria_workpla
 
 - **Notice.** An open trouble is told as one of nine kinds of strife, with where it stands: "Succession · the throne · since winter · contest". Somebody bound to a person in it,
   or living where it is, is told so once they have heard ("Your sworn lord's town is hungry"). They may ask on that person's behalf, offer terms, carry word, or do the one thing that kind of strife adds.
-- **Owns.** Nine rows naming the decks. The check that every kind names one of them. The tie *lives there*. One answer row for those near, with no worth of its own. The rule that a card on an
+- **Owns.** Nine rows naming the decks. The check that every kind names one of them. The tie *home*. One answer row for those near, with no worth of its own. The rule that a card on an
   open deck's list is told before others of the same tie. The rule that a state over an open strife waits one season less. The strife's line on the page and in the reading.
 - **Waits for.** PRIVATE CARDS (merged); TROUBLES; STRIFE DECK's first kinds; WORDS.
 - **Wrong if.** Section 4 kills it. Or: more than one named person in ten is near a strife in the median season; a crowd, or somebody who has not heard, is offered it; it is offered for a card of the whole realm;
@@ -91,7 +91,7 @@ And a blind sorting: a reader who sees each strife's acts, without its cards' or
 | *decks at random* does as well as *on*, by acts **and** by strifes that end | the deck's parts go: every deck offers the same plain part |
 | **and** the blind reader sorts no better than chance, or no better than with *decks at random* | **the nine decks have been shown to do nothing**, and this comes back to Jordan as that |
 | one act is more than four in five of all answers | the row is that act under another name: cut it to that, or cut it |
-| more than one in ten people are near in the median season | *lives there* goes first; then *sworn* is narrowed to oaths to the seat in question |
+| more than one in ten people are near in the median season | *home* goes first; then *sworn* is narrowed to oaths to the seat in question |
 | *no haste* ends as many strifes and tells as well | the haste goes |
 | risings follow a card oftener than its stand-in, in two of three worlds | the card goes, or the row (J-6) |
 | obedience to superiors falls by more than five in a hundred | the row waits until the tie is priced |

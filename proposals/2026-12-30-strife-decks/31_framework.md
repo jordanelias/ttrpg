@@ -44,7 +44,7 @@ One place for each. The middle column is the only home; nothing is copied.
 | an open strife; its position; what a trouble is over; who is near | nowhere: worked out when asked | |
 | how much any of it weighs with a person | not here: the session on how people feel and choose | |
 
-So the framework adds five small things to the plan: four fields, nine short rows, one answer row, one tie (*lives there*), and one reading (*over*).
+So the framework adds five small things to the plan: four fields, nine short rows, one answer row, one tie (*home*), and one reading (*over*).
 It takes one thing away: the plan's separate rules for density and for three troubles at once become one shape of line.
 
 ---
@@ -61,8 +61,8 @@ It takes one thing away: the plan's separate rules for density and for three tro
 falls back past a lower one. It already does this for hunger. "Since when", "how long" and "how often in three years" are then read from the record.
 No trend, tally or number is stored. The same few lines of code that do it for hunger take a short list instead (`loop/matter.py::_hardship_crossings`).
 
-**Deeds count on the day; slow states at the season's turn.** A figure belonging to a faction (its stance, creed or momentum) may be such a slow state once
-the session that defines those figures has done so. It changes at a season's end, by Jordan's ruling of 30 December. No line here uses one yet.
+**Deeds count on the day; slow states at the season's turn.** A figure belonging to a faction may be such a slow state. By Jordan's ruling of 30 December it changes
+at a season's end, and another session defines it (proposed, on `claude/character-feeling`). Three of its readings are held in reserve in `30_deck_states.md`; no line rests on one yet.
 
 **No line may be a date.** One that is passed in the same season in every world is struck out (`30_deck_states.md`, section 1, has five such).
 
@@ -107,9 +107,10 @@ its officers whose seat the matter touches. A house decides nothing by itself.
 
 A **named person** who has heard of a card that still stands, and who is not looked to by it, is near when one of these ties binds them, nearest first:
 
-> kin · friend · sworn · lives there
+> kin · friend · sworn · home
 
-The first three are the ties the private cards already use (branch `claude/v19-private-cards`). *Lives there* is new, and last. The tie is to one of the people
+The first three are the ties the private cards already use (branch `claude/v19-private-cards`). *Home*, the card's place is where they live, is new, and last. The people looked to are bound
+to the matter by *charge* (it is under a seat of theirs) or *self* (they are a side). These six names are agreed with the session on how people feel and choose. The tie is to one of the people
 looked to **at the card's own place**, or to the place.
 
 A person has **one part, in one strife, at a time**: the nearest. It is chosen in this order.
