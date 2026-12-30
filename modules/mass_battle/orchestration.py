@@ -1369,7 +1369,7 @@ def resolve_feigned_retreat(pursuer, feigning_unit, tick=0):
 RALLIED_MORALE = 1   # [ASSUMPTION: "one step above zero" is the smallest whole step of the morale scale, not the side's start -- basis: 16_PESSIMIST_MB_rout_has_two_exits step 1 ("not to its start"); reversible: this value]
 
 
-def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):
+def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):   # [canonical: mass_battle_v30.md §A.7 — one bout, 18 ticks (`run_battle`'s own bound), for a call that names no day]
     """THE ROUT'S TWO EXITS, once, at the end of `run_battle`, when exactly one side is routed (16_PESSIMIST_MB_rout_has_two_exits). Neither routed, or
     both, or a routed army with no men left (`size` 0, destroyed): nothing runs. Otherwise, in this order:
       1. RALLY: the routed side's commander's draw (`rally_roll`). Success or better: the side is `rallied` -- its `routed` clears (army and units),
