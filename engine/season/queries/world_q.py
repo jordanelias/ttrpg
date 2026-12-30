@@ -10049,9 +10049,16 @@ def _risings(w: World, town: str):
     return last
 
 
+@kept_while_reading
+def _hungry_now(w: World, town: str) -> bool:
+    """IS `town` IN FACT HUNGRY NOW (v19 RISING): its people would go short of the draw that runs (`hunger`'s `starving`), or its hunger stands on the log. An ending missing from the
+    log says nothing either way."""
+    return _standing_hunger(w, town) is not None or hunger(w, town)[0] == HUNGER_STARVING
+
+
 def risen(w: World, town: Optional[str]) -> bool:
     """IS `town` IN A RISING THAT HAS NOT ENDED (v19 RISING)? Read from the log, stored nowhere. It ends when what it rose over is granted (the ask answering the cause of a petition about the town,
-    answered since the rising) or has been gone two seasons (no hunger standing, the last `hunger.ended` two seasons old)."""
+    answered since the rising) or has been gone two seasons (the town fed now, and two seasons past its last `hunger.ended`, or past the rising where none is logged)."""
     rose = _risings(w, town) if town is not None else None
     if rose is None:
         return False
@@ -10061,10 +10068,10 @@ def risen(w: World, town: Optional[str]) -> bool:
             first = next(iter((rec.subject_matter or {}).get("asks") or ()), None)
             if first in granted.get(rid, ()) and (made_at(w, rid) or 0) <= w.tick:
                 return False
-    if _standing_hunger(w, town) is not None:
+    if _hungry_now(w, town):
         return True
     ended = [e.emitted_at for _i, e in w.log.of_kinds((HUNGER_ENDED,)) if e.observed[0].subject == town and e.emitted_at >= rose.emitted_at]
-    return w.tick - (ended[-1] if ended else rose.emitted_at) < 2      # a town with no hunger on the log since it rose: its cause has been gone since then
+    return w.tick - (ended[-1] if ended else rose.emitted_at) < 2      # fed now, and no ending logged since it rose: the two seasons run from the rising
 
 
 def soldiers_in(w: World, rung: Optional[str]) -> bool:
@@ -10104,7 +10111,7 @@ def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
         return None
     terms = _petition_terms(rec.subject_matter)
     town = settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None
-    if town is None or risen(w, town) or _fed_since(w, rid, rec):      # no rising over a hunger that is over, refused or not
+    if town is None or risen(w, town) or _fed_since(w, rid, rec) and not _hungry_now(w, town):      # no rising over a hunger that is over, refused or not
         return None
     left = (made := made_at(w, rid)) is not None and made < w.tick and petition_ignored_by(w, rid) is not None      # unanswered a season
     return town if left or REFUSED_PLEA in pleas_answered(w).get(rid, ()) else None

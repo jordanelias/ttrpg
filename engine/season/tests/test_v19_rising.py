@@ -41,9 +41,22 @@ def test_a_town_asks_is_refused_and_refuses_and_its_lord_is_shut_out_until_they_
     w.log.append(Event(id="marched", kind="army.arrived", changes=[], causes=["m"], emitted_at=w.tick))
     assert not W.shut_to(w, town, faction), "an army marched there holds it"
 
-    hunger, now = W._standing_hunger(w, town), w.tick
+    # fed now and no ending logged: over two seasons after it rose
+    now = w.tick
+    assert W._standing_hunger(w, town) is None and W.hunger(w, town)[0] == "fed"
     w.tick = now + 2
-    assert W.risen(w, town) == (hunger is not None), "with its cause gone two seasons the rising is over"
+    assert not W.risen(w, town), "its cause has been gone two seasons"
+    # the same town with nothing to eat: no ending is logged here either, and it goes on refusing
+    larders = {r: dict(g.stores or {}) for r, g in w.rungs.items()}      # other towns' stores feed it too
+    for r in larders:
+        (w.rungs[r].stores or {}).clear()
+    w.discard_caches()
+    w.tick = now + 3
+    assert W.risen(w, town), "still hungry after three seasons"
+    for r, stores in larders.items():
+        if stores:
+            w.rungs[r].stores.update(stores)
+    w.discard_caches()
     w.tick = now
 
     ask = w.records["pet0"].subject_matter["asks"][0]
