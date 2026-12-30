@@ -15,7 +15,7 @@ missile, a fifth horse and the rest levy, and `q.doctrine` is the army's own.
 Each cohort gives each class its share of its own peace strength (`armyrecord.FOOTING_SHARE`), in the best type of that class its Sites allow. A
 type the faction has no Site for is skipped (`recruitment.recruit_limit` reads 0), so a realm without a barracks, a
 range or a stable fields levy alone -- which holds a line and cannot press an attack (a named limit, HANDOFF_MB).
-An army that would come to fewer than `BLOCK_SIZE` troops is not raised at all (it routs at once). A group of fewer than `UNIT_ROUT_FLOOR` troops is not raised: it would rout at the first check, and
+An army that would come to fewer than `BLOCK_SIZE` troops is not raised at all (it routs at once). A group of fewer than `UNIT_ROUT_FLOOR` troops is not raised: it is under the smallest unit raised, and
 its room goes to the levy.
 
 [canonical: none -- every share and the type order are this module's; the troop types, their roles and the floors are

@@ -150,15 +150,16 @@ def test_two_policies_end_in_different_bands(monkeypatch):
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
     # seed 2 for the pair, one stretch a season (the mark above): the storm of season 0 fights a field and the siege of season 0 fights none, and both runs leave persons hurt. FIXTURE EDIT, NAMED
     # (v19 PROVINCES): it was seed 1, where the army now does not outnumber the walls (the town is defended by its place's people too) and its siege is refused; at seed 2 it does and the siege is pressed.
-    a, b, c = FS.play(2, storm, seasons=1), FS.play(2, besiege_then_storm, seasons=2), FS.play(0, storm, seasons=1)
-    assert a.bands and b.bands and c.bands, "each run drew a field or a siege"
+    a, b = FS.play(2, storm, seasons=1), FS.play(2, besiege_then_storm, seasons=2)
+    others = [FS.play(seed, storm, seasons=1) for seed in (0, 1, 3)]      # the same policy over several seeds: two alone may happen to end alike
+    assert a.bands and b.bands and all(c.bands for c in others), "each run drew a field or a siege"
     assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
     assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"
     # B98.53: recuperation ships on, so a field's loss lands on the unit rows of every cohort the army drew from and the SET of persons hurt is the same under both policies (all four); that policies differ is read
     # on the bands above and on the world they leave (the hash), the persons hurt only being asserted to exist
     assert a.hurt and b.hurt and a.hash != b.hash, f"storm and besiege-then-storm left the same world: hurt {sorted(a.hurt)}"
-    assert {a.kind, b.kind, c.kind} <= {"won", "lost", "drawn"}
-    assert (c.bands, c.hurt) != (a.bands, a.hurt), "the same policy at two seeds drew the same field"
+    assert {a.kind, b.kind, *(c.kind for c in others)} <= {"won", "lost", "drawn"}
+    assert any((c.bands, c.hurt) != (a.bands, a.hurt) for c in others), "the same policy at four seeds drew the same field"
 
 
 # ======================================================================================
@@ -233,7 +234,7 @@ def _result(out) -> tuple:
 
 def test_every_ending_kind_is_reached_and_each_writes():
     """IS-MB-01's first test, read at the battle (A-3's end states `won`, `lost`, `drawn`) and not the scenario: the delegated battle -- no standing order, no window
-    action: what `auto` fights while no unplayed commander acts (B20.19 ships no cell) -- at the scenario's own size, on draws 0-59 (it stops at the first draw that
+    action: what `auto` fights while no unplayed commander acts (B20.19 ships no cell) -- at the scenario's own size, on draws 0-199 (it stops at the first draw that
     completes the three kinds), reaches `drawn` and at least one of `won` and `lost` (`assert` on the count of battles read), and for each kind reached a real march folded with the field drawn on that stream leaves its band Event, with
     the phases it cost and a fall in somebody's body (A-81: every end state leaves a durable write).
     Why not the scenario's own kinds: under `auto` the played seat takes the chooser's ranking whole and the ranking never marches on the foe (60 seeds, one season each,
@@ -241,9 +242,10 @@ def test_every_ending_kind_is_reached_and_each_writes():
     command-line test. Falsifier: a kind whose draw leaves no Event, or one whose Event carries no phase. Game state: the module's `FieldOutcome` and the real fold's
     Events. Lane: season_loop; suite: mb."""
     from ..seam.ladder import field_degree
-    delegated = _Captured("storm", shrink=1.0)          # `auto`'s battle is `storm`'s: one march on the foe, no order, no window action; the scenario's own size
+    open_field = {"field_walls_dr": 0}                  # the walls off: an equal assault on full walls is always lost now; the old fixture reached a draw only because the walls did nothing
+    delegated = _Captured("storm", shrink=1.0, sweeps=open_field)   # `auto`'s battle is `storm`'s: one march on the foe, no order, no window action; the scenario's own size
     degrees, first = [], {}
-    for s in range(60):
+    for s in range(200):      # draws are about 4 in 100 here (11 in 300, read 2026-12-30; `ED-MB-0191` asks for about 1 in 20): if this ever needs most of the 200, draws have grown rarer, so read the rate again
         degrees.append(field_degree(delegated.fight(s)))
         first.setdefault(degrees[-1], s)
         if len(first) == 3:
@@ -251,11 +253,14 @@ def test_every_ending_kind_is_reached_and_each_writes():
     assert len(degrees) >= len(first) >= 2, f"battles read: {len(degrees)}"
     assert "Drawn" in first and ({"Won", "Lost"} & set(first)), f"kinds reached over {len(degrees)} draws: {sorted(first)}"
     for degree, draw in sorted(first.items()):
-        got = _Captured("storm", drawn_on=draw, shrink=1.0)
+        got = _Captured("storm", drawn_on=draw, shrink=1.0, sweeps=open_field)
         bands = [e for e in got.events if str(e.kind).startswith("field.")]
         assert len(bands) == 1 and str(bands[0].degree) == degree, f"{degree}: the fold wrote {[(str(e.kind), str(e.degree)) for e in bands]}"
         assert any(str(o.predicate).startswith(PHASE_SUMMARY_STEM) for o in bands[0].observed), f"{degree}: the band Event carries no phase"
         assert any(got.w.persons[c].body < b for c, b in got.before.items()), f"{degree}: the field wrote no fall in any body"
+    walled = _Captured("storm", shrink=1.0)             # what the walls are worth: the same assault with them on
+    lost = sum(field_degree(walled.fight(s)) == "Lost" for s in range(12))
+    assert lost >= 10, f"an equal assault on full walls was lost {lost} times in 12"
 
 
 @lru_cache(maxsize=None)
