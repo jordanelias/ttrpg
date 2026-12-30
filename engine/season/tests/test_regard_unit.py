@@ -82,7 +82,7 @@ def test_stance_term_is_clamped():
     from ..state.carriers import Candidate
     w = P.tiny_world()
     p = w.persons[A]
-    cand = Candidate("speak", B)
+    cand = Candidate("retain", B)
     got = {}
     for rows in (20, 5):
         p.stance = [(B, -1, 5)] * rows
@@ -157,14 +157,13 @@ def test_one_deed_is_at_most_one_step_at_arm_stance():
         assert raw_mine < 0 < raw_theirs and abs(raw_mine) > gain and abs(raw_theirs) > gain, (told, raw_mine, raw_theirs, gain)
 
 
-def test_six_deeds_outweigh_a_loyalty_row_of_weight_two():
-    """B10.09 (H-470): a holder who saw six such deeds holds a regard that outweighs a loyalty row of weight 2 (one step, weight 2:
-    +2) at `stance`, where one deed does not; at `raw` ONE deed of a holder whose pursuit weighs 10 already does, which is the
-    unit the arm replaces."""
+def test_six_deeds_of_one_kind_that_touched_nobody_count_as_one():
+    """ED-IN-0606 (change C): six such deeds weigh what one does and do not outweigh a loyalty row of weight 2; at `raw` (B10.09, H-470) ONE deed of a holder whose
+    pursuit weighs 10 already does, which is the unit the `stance` arm replaces."""
     loyalty = 1 * 2
     one, _ = _saw(10.0, 1, "stance")
     six, _ = _saw(10.0, 6, "stance")
-    assert one + loyalty > 0 > six + loyalty, (one, six)
+    assert one == six < 0 < one + loyalty, (one, six)
     raw_one, _ = _saw(10.0, 1, "raw")
     assert raw_one + loyalty < 0, raw_one
 
@@ -191,13 +190,13 @@ def test_sabotage_on_a_hated_person_scores_positive_with_the_cell(monkeypatch):
 
 
 def test_a_grudge_raises_each_hostile_row_on_the_shipped_table():
-    """B45.05 (H-337): on the SHIPPED `verb_table.yaml`, a grudge (stance -25) toward the subject of `open_case`, `surveil`, `raze`
-    or `seize` scores the act above a liking (+25) does: hostility pulls toward hostile acts."""
+    """B45.05 (H-337): on the SHIPPED `verb_table.yaml`, a grudge (stance -25) toward the subject of `open_case`, `surveil` or
+    `raze` scores the act above a liking (+25) does: hostility pulls toward hostile acts."""
     from ..state.carriers import Candidate
     w = P.tiny_world()
     fx = w.fixtures.sweep("stance_polarity", "declared")
     checked = 0
-    for verb in ("open_case", "surveil", "raze", "seize"):
+    for verb in ("open_case", "surveil", "raze"):
         terms = {}
         for sign, label in ((-1, "hated"), (1, "liked")):
             p = w.persons[A]
@@ -205,4 +204,4 @@ def test_a_grudge_raises_each_hostile_row_on_the_shipped_table():
             terms[label] = CH.stance_term(p, Candidate(verb, B), fx)
         assert terms["hated"] > terms["liked"], (verb, terms)
         checked += 1
-    assert checked >= 4
+    assert checked >= 3

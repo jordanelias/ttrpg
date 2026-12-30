@@ -32,7 +32,7 @@ def test_killing_his_sibling_weighs_as_harm_to_him():
     b = _with_kin(seen, SUBJECT)                                      # B: the dead man's sibling
     c = copy.deepcopy(seen)                                           # C: same pursuits, no kin edge
     d = _with_kin(seen, "p_elsewhere")                                # D: kin, but not of the dead
-    released = _with_kin(seen, SUBJECT, until=0)                      # B after a `release`: the edge is closed
+    released = _with_kin(seen, SUBJECT, until=-1)                     # B after a `release` before the killing: the edge is closed
 
     def read(p, fx):
         return PQ.regard(p, ACTOR, fx), PQ.grievance_against(p, ACTOR, fx).deeds
@@ -41,7 +41,7 @@ def test_killing_his_sibling_weighs_as_harm_to_him():
     assert shipped.get("kin_bond") > 0                                # drafted and on
     stranger = read(c, control)
     assert stranger[0] < 0 and stranger[1] > 0, stranger              # the stranger condemns the killer by the stance ratio
-    assert read(b, control) == stranger                               # CONTROL: at 0.0 the edge reads nothing
+    assert read(b, control)[1] == stranger[1] and read(b, control)[0] < stranger[0] - 10      # ED-IN-0606: the edge weighs on what B FEELS whatever `kin_bond` is, which goes on moving the grievance alone
     assert read(c, shipped) == read(d, shipped) == read(released, shipped) == stranger   # C, a kinsman of another, a released edge: unmoved
     r, g = read(b, shipped)
     assert r < stranger[0] and g > stranger[1], ((r, g), stranger)    # B's regard of his brother's killer falls further than a stranger's

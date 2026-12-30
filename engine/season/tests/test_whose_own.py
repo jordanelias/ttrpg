@@ -1,0 +1,112 @@
+"""ED-IN-0606: WHO IS A PERSON'S OWN, WHAT AN ACT DOES TO THEM, AND WHAT A DEED DONE TO THEM COSTS ITS DOER. On `build_realm(0)`'s own people, through the real scorer. Lane: the season loop."""
+import copy
+from dataclasses import replace
+
+import pytest
+
+from engine.season.boot.realm import build_realm
+from engine.season.decision import choose as CH
+from engine.season.queries import person_q as PQ
+from engine.season.state.carriers import Candidate, Claim
+
+
+@pytest.fixture(scope="module")
+def realm():
+    w = build_realm(0)
+    return w, {p.name: p for p in w.persons.values()}
+
+
+def _stance(w, p, verb, subject):
+    return CH.stance_term(p, Candidate(verb, subject), w.fixtures)
+
+
+def _saw(p, *deeds):
+    q = copy.copy(p)
+    q.ledger = [*p.ledger, *(Claim(f"c_saw{i}", p.id, doer, kind, True, 0, "firsthand", 100, "own", touched=touched) for i, (doer, kind, touched) in enumerate(deeds))]
+    return q
+
+
+def test_a_mother_does_not_plot_against_her_son_as_against_a_stranger(realm):
+    w, by = realm
+    queen, son, stranger = by["Lenneth Almqvist"], by["Torben Almqvist"].id, by["Dalla Virke"].id
+    assert _stance(w, queen, "conspire", son) < _stance(w, queen, "conspire", stranger) == 0.0
+    assert _stance(w, queen, "lie", son) == 0.0          # and love is no reason to lie about him
+
+
+def test_a_written_liking_is_not_added_to_kinship_and_a_written_dislike_is_set_against_it(realm):
+    w, by = realm
+    queen, son = by["Lenneth Almqvist"], by["Torben Almqvist"].id
+    felt = {}
+    for liking in (0, 2, -3):
+        q = copy.copy(queen)
+        q.stance = [(son, 1 if liking > 0 else -1, abs(liking))]
+        felt[liking] = PQ.regard(q, son, w.fixtures)
+    assert (felt[0], felt[2], felt[-3]) == (5.0, 5.0, 2.0)
+
+
+def test_a_person_spares_their_own_town_and_feeds_it_first(realm):
+    w, by = realm
+    kolbrun = by["Kolbrun Thale"]
+    home, other = "set_s_014", "set_s_036"
+    assert _stance(w, kolbrun, "requisition", home) < _stance(w, kolbrun, "requisition", other) == 0.0
+    assert _stance(w, kolbrun, "transfer", home) > _stance(w, kolbrun, "transfer", other) == 0.0
+    assert PQ.own_by(kolbrun, "cohort_" + home)[0] == "home"          # its people as well
+
+
+def test_a_town_under_a_land_one_holds_is_in_ones_charge(realm):
+    w, by = realm
+    assert PQ.own_by(by["Inge Baralta"], "set_s_023") == ("charge", 2.0)
+    assert PQ.own_by(by["Magnus Vaynard"], "set_s_023") == ("", 0.0)
+    assert PQ.own_by(by["Almud Almqvist"], "set_s_023") == ("charge", 2.0)          # by the title: the King's seat governs the realm
+    clerk = next(p for p in w.persons.values() if any(t.live and t.object == "off_legal_advisor_hm" for t in p.tenures))
+    assert all(t.places == () for t in clerk.tenures if t.object == "off_legal_advisor_hm")          # a post that only sits in a place governs none of it
+
+
+def test_a_wrong_done_to_ones_own_costs_its_doer_and_twenty_orders_cost_what_one_does(realm):
+    w, by = realm
+    queen, king, son, stranger = by["Lenneth Almqvist"], by["Almud Almqvist"].id, by["Torben Almqvist"].id, by["Dalla Virke"].id
+    fx, before = w.fixtures, PQ.regard(by["Lenneth Almqvist"], by["Almud Almqvist"].id, w.fixtures)
+    assert PQ.regard(_saw(queen, (king, "tenure.revoked", son)), king, fx) < 0 < before
+    assert PQ.regard(_saw(queen, (king, "tenure.revoked", stranger)), king, fx) > 0
+    order = (king, "dispensation.issued", None)
+    assert PQ.regard(_saw(queen, *[order] * 20), king, fx) == PQ.regard(_saw(queen, order), king, fx)
+
+
+def test_a_death_ends_the_tie_and_is_still_mourned(realm):
+    """The dead leave no live edge behind them (`World.remove_person`), so the kinship is read as it stood when the deed was done."""
+    w, by = realm
+    queen, king, son = by["Lenneth Almqvist"], by["Almud Almqvist"].id, by["Torben Almqvist"].id
+    q = _saw(queen, (king, "rung.razed", son))          # any graded kind: only the edge is under test
+    q.tenures = [replace(t, until=0) if t.object == son else t for t in queen.tenures]
+    assert not PQ.own_by(q, son)[1] and PQ.regard(q, king, w.fixtures) < -5
+    q.tenures = [replace(t, until=-1) if t.object == son else t for t in queen.tenures]          # a tie given up before it is no longer theirs
+    assert PQ.regard(q, king, w.fixtures) > 0
+
+
+def test_only_the_one_a_deed_was_done_to_is_harmed_and_only_its_doer_blamed(realm):
+    """The claim about whom a deed was done to is nobody's deed of his, and another's deed of the same kind on the same day is not the doer's."""
+    w, by = realm
+    queen, king, son, other = by["Lenneth Almqvist"], by["Almud Almqvist"].id, by["Torben Almqvist"].id, by["Dalla Virke"].id
+    q = _saw(queen, (king, "person.captured", other), (other, "person.captured", son), (son, "person.captured", son))
+    before = {x: PQ.regard(queen, x, w.fixtures) for x in (king, son, other)}
+    assert PQ.regard(q, king, w.fixtures) == before[king] and PQ.regard(q, son, w.fixtures) == before[son]
+    assert PQ.regard(q, other, w.fixtures) == before[other] - 10
+
+
+def test_the_reason_given_is_the_side_the_feeling_fell(realm):
+    w, by = realm
+    queen, son = copy.copy(by["Lenneth Almqvist"]), by["Torben Almqvist"].id
+    reason = lambda p, verb: CH.felt_for(p, Candidate(verb, son), w.fixtures)
+    assert reason(queen, "retain") == "kin"
+    queen.stance = [(son, -3, 3)]
+    assert reason(queen, "conspire") == ""               # a hated son is not plotted against for being kin
+    assert reason(_saw(by["Lenneth Almqvist"], (son, "tenure.revoked", by["Lenneth Almqvist"].id)), "conspire") == "harmed"
+
+
+def test_a_crowd_rises_against_the_lord_and_not_against_its_home(realm):
+    w, by = realm
+    crowd = copy.copy(by["the people of Oastad"])
+    lord = PQ.believed_holder(crowd, "set_s_034")
+    assert lord and _stance(w, crowd, "riot", "set_s_034") == 0.0
+    crowd.stance = [(lord, -2, 2)]
+    assert _stance(w, crowd, "riot", "set_s_034") > 0

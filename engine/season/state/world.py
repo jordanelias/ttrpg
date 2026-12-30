@@ -49,7 +49,7 @@ from .carriers import (
 )
 from .ids import H
 from .acts import ActStore
-from .containment import home_map, home_of
+from .containment import RESIDE_KIND, TOWN_KIND, ancestry, descendants, home_map, home_of
 from . import gate as _gate
 from .gate import (
     EDGE, ENTITY, STAGED, TENURE_WRITE_CLASSES, Change, Gate, NoToken, Subject, Token, no_op,
@@ -884,6 +884,7 @@ class World:
         if t.kind == "hold":
             self._refuse_bad_hold(t)
             self._grant_remit(t)
+        self._name_places(t)
         if t.kind == "contain" and not self.contain_ascends(t.subject, t.object):
             sub, obj = self.rungs[t.subject], self.rungs[t.object]
             raise Forbidden(
@@ -1206,6 +1207,21 @@ class World:
         out = list(self._staged.items())
         self._staged = {}
         return out
+
+    def _name_places(self, t: Tenure) -> None:
+        """ED-IN-0606: writes `Tenure.places`: for a `reside`, the rungs above the house up to its town; for a `hold`, the rung held, or the one a title or ladder post governs (`Tenure.post`), and the towns
+        beneath it. A post that only sits in a place has none."""
+        at = t.object if t.object in self.rungs else t.seat_rung if t.kind == "hold" and t.post is not None else None
+        if at is None or t.kind not in (RESIDE_KIND, "hold"):
+            return
+        towns = lambda rungs: [r for r in rungs if r in self.rungs and self.rungs[r].kind == TOWN_KIND]
+        if t.kind == "hold":
+            places = [at, *towns(descendants(self, at))]
+        else:
+            above = ancestry(self, at)
+            places = above[1:above.index(towns(above)[0]) + 1] if towns(above) else []
+        if places:
+            t.payload = {**(t.payload or {}), "places": tuple(places)}
 
     def _grant_remit(self, t: Tenure, force: bool = False, acts: Optional[tuple] = None) -> bool:
         """`H-71` arm 2, THE WRITE HALF: seating a holder writes the office's remit acts into the

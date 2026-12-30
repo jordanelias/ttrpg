@@ -47,7 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import CHALLENGE_WRONGS
+from ..data.rosters import CHALLENGE_WRONGS, HARM_GRADES, OWN_WORTH, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -307,7 +307,22 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     by remove and confidence, so the two readers cannot disagree on either at the shipped `sworn_bond` 0.0
     (`deed_term` itself reads the control: `reception` and this sum part when it is non-zero).
     `kin_bond` is `Fixtures kin_bond` (B42.12, H-942; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, hold, mass, kin_bond, impeach_gain)
+    axis_w = None
+    judged = told = 0.0
+    marks = forgiven_since(p, referent)      # B28.05: each claim's worth is multiplied by its forgiveness factor
+    for c, factor in attributed_deeds(p.ledger, referent, marks):
+        if axis_w is None:
+            axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
+        v = deed_term(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
+        # FIRSTHAND only is judged (`dissents`' and `record`'s precedent, `decision/options.py`):
+        # a `told_by` claim whose chain is empty is still hearsay, and lands in `told`.
+        if c.firsthand:
+            judged += v
+        else:
+            told += v
+    for c in _filed(p.ledger).bested.get(referent, ()):       # v19 OWN DEED: a contest lost to `referent` leaves its mark (`rosters.yaml: contest_marks`), forgiven as any wrong is
+        judged += CONTEST_MARK * _mark_factor(c, marks)
+    return judged, told
 
 
 def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float:
@@ -330,37 +345,76 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     return total
 
 
-def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float, worth,
-                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> tuple:
-    """`(judged, told)` OF `attributed_deeds(p.ledger, referent)`, each claim worth `worth(p, axis_w, c, sworn_bond, kin_bond=kin_bond)` and split by
-    `firsthand`: the one walk `deeds_judged` (`worth` = `deed_term`, the raw sum) and `regard_steps` (`worth` = `deed_steps`, stance steps) share.
-    B28.05: each claim's worth is multiplied by its forgiveness factor (`attributed_deeds`' `mark`, `p`'s own marks toward `referent`), so a deed he
-    forgave at an ending band counts 0 and one forgiven at Partial half."""
-    axis_w = None
-    judged = told = 0.0
+def own_by(p: Person, x: str, then: Optional[int] = None) -> tuple:
+    """`(what makes `x` `p`'s own, how much)` (ED-IN-0606; `rosters.yaml: own_worth`): the largest of kin, home (their house, quarter, town and its crowd), a place in their charge (one they hold, or that
+    a seat they hold governs) and a friend, or `("", 0.0)`. `then` is a season: a tie that still stood in it counts, so what a death or a razing ended is mourned. `p`'s own edges, and kin their ledger names (AX-2)."""
+    if x == p.id:
+        return "", 0.0
+    by = {"kin"} if x in _kin(p) else set()
+    for t in p.tenures:
+        if t.live or then is not None and t.until >= then:
+            if t.kind == "reside" and (x == t.object or x in t.places or any(crowd_of(r, x) for r in (t.object, *t.places))):
+                by.add("home")
+            elif t.kind == "hold" and x in t.places:
+                by.add("charge")
+            elif t.kind == "kin" and x == t.object:
+                by.add("kin")
+            elif t.kind == TIE_KIND and x == t.object:
+                by.add("friend")
+    return max(((k, OWN_WORTH[k]) for k in sorted(by)), key=lambda kv: kv[1], default=("", 0.0))
+
+
+def own_worth(p: Person, x: str, then: Optional[int] = None) -> float:
+    """What being `p`'s own adds to what `p` feels for `x`, in stance steps: a floor under a written liking, not an addition to it. A written dislike is set against it by the sum it joins."""
+    worth = own_by(p, x, then)[1]
+    return worth - max(0.0, min(stance_toward(p, x), worth))
+
+
+def _duel_hurt(c, filed) -> bool:
+    """v19 DUELS: is the claim `c` a wound or death taken in a duel the hurt person accepted? It is no wrong, and starts no next one."""
+    return c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in filed.duels
+
+
+def _harms(p: Person, referent: str) -> tuple:
+    """`(seen, told)`: WHAT `referent`'S HARMS TO `p` AND THEIRS COST THEM IN `p`'S EYES (ED-IN-0606), in stance steps at or below 0: for each kind of deed and each one it was done to, once, at its gravest,
+    the kind's grade (`rosters.yaml: harm_grades`) by how dear that one was to `p` when it was done: 5 for `p` themself, else how much `p`'s own they were and how far liked (the written liking, never `regard`,
+    which reads this). Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
+    if referent == p.id:          # nobody holds a wrong against themself
+        return 0.0, 0.0
+    filed = _filed(p.ledger)
+    worst: dict = {}
     for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
-        if axis_w is None:
-            axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
-        v = worth(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
-        # FIRSTHAND only is judged (`dissents`' and `record`'s precedent, `decision/options.py`):
-        # a `told_by` claim whose chain is empty is still hearsay, and lands in `told`.
-        if c.firsthand:
-            judged += v
-        else:
-            told += v
-    lost = _filed(p.ledger).bested.get(referent)
-    if lost:                    # v19 OWN DEED: a contest lost to `referent` leaves its mark (`rosters.yaml: contest_marks`), forgiven as any wrong is
-        marks = forgiven_since(p, referent)
-        for c in lost:
-            judged += CONTEST_MARK * _mark_factor(c, marks)
-    return judged, told
+        grade = HARM_GRADES.get(c.predicate)
+        x = c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None
+        if grade is None or x in (None, referent) or not factor or _duel_hurt(c, filed):
+            continue
+        dear = OWN_WORTH["self"] if x == p.id else max(0.0, stance_toward(p, x) + own_worth(p, x, c.when))
+        cost = grade * dear * factor
+        if cost > worst.get((c.predicate, x), (0.0, True))[0]:
+            worst[c.predicate, x] = (cost, bool(c.firsthand))
+    return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
 
 
 def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0,
                        hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> tuple:
-    """`deeds_judged`' `(judged, told)` IN STANCE STEPS (`deed_steps` for `deed_term`; B10.09, `Fixtures regard_unit` `stance`): the same
-    claims, the same `firsthand` split, each deed worth a cosine. `regard`'s `stance` arm is the one reader; `deeds_judged` is unchanged."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_steps, hold, mass, kin_bond, impeach_gain)
+    """`(judged, told)`: WHAT `p`'S PURSUITS MAKE OF `referent`'S DEEDS, in stance steps (`deed_steps`; `Fixtures regard_unit` `stance`), split by `firsthand` as `deeds_judged` splits them.
+    ED-IN-0606 (change C): a deed counts once for its kind and each one it touched, at its furthest from 0, and one that touched nobody once for its kind: a hundred letters are not a hundred wrongs.
+    A lost contest leaves one mark, however many were lost. What a deed HARMED is `_harms`'."""
+    axis_w = None
+    best: dict = {}
+    marks = forgiven_since(p, referent)
+    for c, factor in attributed_deeds(p.ledger, referent, marks):
+        if axis_w is None:
+            axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
+        v = deed_steps(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
+        key = c.predicate, c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None
+        if key not in best or abs(v) > abs(best[key][0]):
+            best[key] = v, bool(c.firsthand)
+    judged, told = (ltr_sum(v for v, seen in best.values() if seen is half) for half in (True, False))
+    lost = _filed(p.ledger).bested.get(referent)
+    if lost:
+        judged += CONTEST_MARK * max(_mark_factor(c, marks) for c in lost)
+    return judged, told
 
 
 def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0,
@@ -529,8 +583,8 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
         row = DEED_TOUCHES.get(c.predicate, {}) if c.touched is not None else {}
         if row.get("weigh") == "kindness" or not row.get("wrong", True):
             continue            # a kindness, a yield, a pardon or a failed nursing moves regard and is no wrong done
-        if c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in (filed := filed or _filed(p.ledger)).duels:
-            continue        # v19 DUELS: a wound or death taken in a duel the hurt person accepted is no wrong, and starts no next one
+        if _duel_hurt(c, filed := filed or _filed(p.ledger)):
+            continue
         if c.predicate == MARCH_ARRIVED and (c.subject, c.when) in (filed := filed or _filed(p.ledger)).fields:
             continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
         if only is not None and not only(c):
@@ -748,7 +802,7 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     names a doer only where the telling carried the hand (`Fixtures.told_pairing` `on`). Person-side (AX-2).
     B28.05 (S1-D §2): `mark`, where the caller passes it, is the holder's FORGIVENESS MARKS toward `referent` (`forgiven_since(p, referent)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose `(when, lap)` is at or after the claim's
     (a deed HELD before he forgave it; a claim that lands later, in a later lap of the same season too, is 1.0). Its readers are the sums of a judge's own valuation
-    of the deeds -- `deeds_judged` and `deeds_judged_steps` (regard's stance arm: both through `_split_deeds`), `holds_dispute` and `grievance_against` (the duty
+    of the deeds -- `deeds_judged` and `deeds_judged_steps` (regard's stance arm), `holds_dispute` and `grievance_against` (the duty
     decline) through `_deed_grievance`, `world_q.reception`'s own term and `explain` -- each multiplying a claim's term by its factor. `legitimacy` (`regard`'s two halves over a window) and
     `world_q.proofs` read the bare claims: forgiving a seat-holder moves `regard`, not his `legitimacy` [ASSUMPTION; plan step 4 names two summing readers; revert: pass the mark there too]. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
@@ -893,6 +947,8 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 # pairing that `who` alone would have made; it refuses a third party's DIFFERENT act on the patient in
 # the same lap being read as the deed's doer.
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
+if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
+    raise Forbidden(f"`harm_grades` names kinds whose claims say nobody was harmed: {sorted(unsaid)}", "rosters.yaml -- harm_grades", needs="a `deed_touches` row for each", law="ED-IN-0606")
 CONTEST_MARK = float(roster_map("contest_marks", "mark")["steps"])   # what one lost contest costs the winner in the loser's eyes, on a deed's unit
 BESTED = "bested"                       # the predicate of the loser's claim that names who beat him (`rosters.yaml: contest_marks`)
 WAR_DECLARED_KIND = "war.declared"      # `declare`'s kind, read off `war_claims`
@@ -1654,15 +1710,17 @@ def terms_worth(p: Person, content, predicate) -> float:
 
 
 class RegardParts(NamedTuple):
-    """THE ADDENDS OF `regard`, in its addition order (six): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
+    """THE ADDENDS OF `regard`, in its addition order (eight): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
     at its own gain), `sentenced` (its third, B27.04, at `sentence_gain`: the sentences he holds of the referent) and `heritage` (the caste estimate).
-    `regard` is their sum, `((((stored + judged) + told) + sentenced) + dues) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` and `dues` follow in the tuple so a four-addend reader is unmoved."""
+    `regard` is their sum, `((((((stored + judged) + told) + sentenced) + dues) + harmed) + own) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` and `dues` follow in the tuple so a four-addend reader is unmoved."""
     stored: float
     judged: float
     told: float
     heritage: float
     sentenced: float = 0.0     # B27.04: `sentence_gain x sentenced_deeds`, added after `told` where non-zero (the control reads 0.0 and adds nothing)
     dues: float = 0.0          # B38.07: `-dues_valence x dues_unmet`, added after `sentenced` where non-zero (the control reads 0.0 and adds nothing)
+    harmed: float = 0.0        # ED-IN-0606: what the referent's harms to `p` and theirs cost them (`_harms`)
+    own: float = 0.0           # ED-IN-0606: how much the referent is `p`'s own (`own_worth`)
 
 
 def dues_unmet(p: Person, x: str, window: int) -> int:
@@ -1699,7 +1757,7 @@ def dues_unmet(p: Person, x: str, window: int) -> int:
 
 def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     """THE ADDENDS OF `regard`, which is their sum (`regard`'s docstring has the formula and the controls; this is its one owner, `CLAUDE.md` §8).
-    With no `fx`, or with the gains at 0, the `judged` and `told` addends are `0.0` and no ledger is read; a `heritage_gain` of 0 makes `heritage`
+    With no `fx` every addend but `stored` is `0.0`; with the gains at 0, `judged`, `told` and `harmed` are; a `heritage_gain` of 0 makes `heritage`
     `0.0` and reads none."""
     stored = stance_toward(p, referent) + kept_opinion(p, referent)
     if fx is None:
@@ -1711,7 +1769,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     sg = float(fx.get("sentence_gain"))
     if sg < 0:
         raise ValueError(f"sentence_gain {sg} must be >= 0 (H-694)")
-    judged = told = sentenced = 0.0
+    judged = told = sentenced = harmed = 0.0
     if jg or tg or sg:
         unit = fx.get("regard_unit")
         if unit not in REGARD_UNITS:
@@ -1720,6 +1778,8 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
         if jg or tg:
             raw_judged, raw_told = (deeds_judged_steps if unit == "stance" else deeds_judged)(*args)
             judged, told = jg * raw_judged, tg * raw_told
+            seen, heard = _harms(p, referent)
+            harmed = (seen if jg else 0.0) + (heard if tg else 0.0)
         if sg:
             sentenced = sg * sentenced_deeds(p, referent, fx.get("regard_gain"))
     dv = float(fx.get("dues_valence"))
@@ -1728,7 +1788,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     dues = 0.0 - dv * dues_unmet(p, referent, fx.get("estimate_window_seasons")) if dv else 0.0     # `0.0 -`, not `-`: no lapse reads 0.0, never -0.0
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
-    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues)
+    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues, harmed, own_worth(p, referent))
 
 
 def regard(p: Person, referent: str, fx=None) -> float:
@@ -1737,11 +1797,12 @@ def regard(p: Person, referent: str, fx=None) -> float:
 
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
                  + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
+                 + harms (`_harms`: what x's deeds did to p and theirs) + own_worth(p, x)
 
     the stored half (`stance_toward`, the person's own stance rows, plus `kept_opinion`, what forgotten deeds still give) plus `deeds_judged`'s two
     halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,
     `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
-    `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT
+    `H-192`/`H-193`) -- it is the stored half and, with `fx`, `own_worth`, and weighs no deed. ⚠ `judged_gain` IS NOT
     `regard_gain`: the shape row spells `regard_gain · judged`, but `regard_gain` is `teller_weight`'s
     relation gain (`H-179`, shipped 0.5), and zeroing it for G1's control would move every told
     claim's weight -- two decisions on one fixture, `H-121`'s defect. A second name for one sum is
@@ -1749,10 +1810,12 @@ def regard(p: Person, referent: str, fx=None) -> float:
     reader does not.
     THE SUM OF `regard_parts`, left to right (B10.55): the addends live there once, so the split a player's surface or the chronicle reads
     cannot disagree with the number a choice scores."""
-    stored, judged, told, h, sentenced, dues = regard_parts(p, referent, fx)
+    stored, judged, told, h, sentenced, dues, harmed, own = regard_parts(p, referent, fx)
     total = stored + judged + told
     total += sentenced
     total += dues
+    total += harmed
+    total += own
     return total + h if h else total
 
 

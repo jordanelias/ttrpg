@@ -57,8 +57,8 @@ from ..queries.person_q import (crisis_weights,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    content_said, terms_worth,                                        # v19 ASKED: what an offer's terms are worth to him
+    HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    content_said, terms_worth, own_by, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
@@ -131,7 +131,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
     swept `Fixtures.stance_gain`. §F2 gives the term weight 1 and no gain, so `g` is the weight the
     term carries ABOVE §F2's, and `0` -- the CONTROL (`1` ships, H-202) -- returns the arm's value
     untouched. It scales the SIGNED term, so under `declared` a grudge pulls `fight` on its object
-    up and `tell` about it down, both harder. A negative or NaN `g` raises: below 0 the term is damped
+    up and `retain` of it down, both harder. A negative or NaN `g` raises: below 0 the term is damped
     towards nothing and below -1 its sign flips, which is G2's polarity and not this gain."""
     g, share = stance_scalers(fx)    # both refusals live there (v14 B48.03); the clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so `_stance_arm(...) * share` carries it
     t = _stance_arm(p, c, fx, memo) * share
@@ -230,6 +230,9 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
         subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
+    # ED-IN-0606: a crowd rises against whoever it believes holds the town, not the town, which is its home; where it has not heard who does, against nobody it can name.
+    if row.referent_class == "Restive" and subject == own:
+        subject = believed_holder(p, subject) or ""
     # v19 WAR AND PEACE, first part (ED-FA-0121): an act done against a POWER (a war on it) is regarded toward whoever HIS ledger names as holding its head seat, other than himself; a power with no head seat,
     # or one whose holder he has not heard of, reads the power's own id, as before.
     head = HEAD_SEAT.get(FACTION_BY_PROP.get(own))
@@ -1226,6 +1229,16 @@ def spoke(terms: tuple) -> list:
     return [name for v, name in said[:2] if v >= SPOKE_CLOSE * said[0][0]] if said else []
 
 
+def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = None) -> str:
+    """ED-IN-0606: WHAT WAS AT THE BOTTOM OF A FEELING THAT SPOKE FOR `c`: `harmed` where it was what the one concerned had done to `p` or theirs, `own_by`'s name where it was that they are
+    `p`'s own, and `""` where it was a plain liking or dislike. The largest addend of `regard_parts` on the side the feeling fell."""
+    parts = regard_parts(p, who := stance_referent(p, c, fx, memo), fx)
+    rest = (parts.stored, parts.judged + parts.told, parts.sentenced, parts.dues, parts.heritage)
+    if ltr_sum(parts) < 0:
+        return "harmed" if parts.harmed < min(rest) else ""
+    return own_by(p, who)[0] if parts.own > max(rest) else ""
+
+
 def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
     """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c`: the one whose weight AS THE SCORE READS IT (`person_q.crisis_weights`, the swept scar arms), projected to the
     axes, leans furthest toward the act (`score_terms`' `pursuit` term, a pursuit at a time, without the odds that scale every pursuit alike); `""` where none leans toward it."""
@@ -1478,6 +1491,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             said = spoke(_terms[id(held)])
             if "pursuit" in said and (name := cared_for(p, held, fx)):
                 said[said.index("pursuit")] = f"pursuit:{name}"
+            if "stance" in said and (name := felt_for(p, held, fx, memo)):
+                said[said.index("stance")] = f"stance:{name}"
             if "occasion" in said:
                 said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
             return "+".join(said)

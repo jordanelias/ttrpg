@@ -512,6 +512,23 @@ rosters:
       LEFT OFF because no `deed:` cell weighs them, so they could ground nothing: `arrest.made`, `capture.declared`, `confidence.broken`, `levy.shirked`, `person.captured`, `person.taken`, `place.surrendered`, `riot.made`, `rung.razed`, `site.ravaged`, `site.razed`, `tenure.closed`. Every other reading of a wrong (regard, forgiveness, duty, pleas) is unchanged. [ASSUMPTION; Jordan to correct; revert: drop the filter in `person_q._own_wrongs`]
     values: [person.died, body.changed, record.forged, record.seized, record.destroyed, record.spoiled, requisition.taken, rung.seized, site.damaged, plot.laid, plot.joined, commitment.ended, compliance.withheld, dispensation.ignored, terms.distorted, field.won, field.unopposed, army.arrived, siege.pressed, sabotage.seen, fight.declared, tenure.revoked]
 
+  own_worth:
+    source: "ED-IN-0606 (Jordan, 2026-12-30: the design of `proposals/2026-12-30-character-feeling/`, change A)"
+    note: >-
+      WHO IS A PERSON'S OWN, AND HOW MUCH, in steps of feeling (a written liking runs from -5 to 5, a few to 9). Where several apply the largest counts (`person_q.own_worth`). `self` is what a harm to oneself
+      is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.
+    values: [self, kin, home, charge, friend]
+    steps: {self: 5, kin: 5, home: 3, charge: 2, friend: 2}
+
+  harm_grades:
+    source: "ED-IN-0606 (the same design, changes B and C)"
+    note: >-
+      HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third.
+      `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]
+    values: [person.died, rung.razed, person.captured, arrest.made, rung.seized, tenure.revoked, body.changed, siege.pressed, site.razed, site.ravaged, site.damaged, requisition.taken, commitment.ended, bond.refused]
+    steps: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
+            requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33}
+
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
     note: >-
@@ -5377,7 +5394,7 @@ rosters:
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, exchange.declined, forgive.failed, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
-             raze.resisted, field.lost, march.declared, survey.failed]
+             raze.resisted, field.lost, march.declared, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured]
     rows:
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
@@ -5400,13 +5417,20 @@ rosters:
       field.lost:          {doer: actor, touched: of_subject, weigh: none}
       march.declared:      {doer: actor, touched: of_subject, weigh: none}
       survey.failed:       {doer: actor, touched: of_subject, weigh: none, wrong: false}
+      rung.razed:          {doer: actor, touched: subject, weigh: none}
+      site.razed:          {doer: actor, touched: subject, weigh: none}
+      site.ravaged:        {doer: actor, touched: subject, weigh: none}
+      site.damaged:        {doer: actor, touched: subject, weigh: none}
+      requisition.taken:   {doer: actor, touched: subject, weigh: none}
+      siege.pressed:       {doer: actor, touched: subject, weigh: none}
+      person.captured:     {doer: actor, touched: subject, weigh: none}
 
   contest_marks:
     source: >-
       v19 OWN DEED card: losing an argument, a duel, a case or a vote leaves a mark on what the loser thinks of the winner.
     note: >-
       BY EVENT KIND: WHO WON AND WHO LOST (`epistemic._role`'s roles). The loser alone is deposited `(winner, bested, True)`, `touched` himself, and
-      `person_q._split_deeds` adds `mark.steps` for each to his regard of the winner; forgiveness lessens it as it does any wrong. It is regard only: a mark is no
+      `person_q.deeds_judged_steps` adds `mark.steps`, once however many, to his regard of the winner; forgiveness lessens it as it does any wrong. It is regard only: a mark is no
       wrong, so it grounds no dispute. A SITTING IS THE ONE VOTE THE GAME HAS (`determine`): convicted, the accused loses to whoever keeps the case file;
       dismissed, the keeper loses to the accused. [ASSUMPTION; Jordan to correct: the size, and that a yielded duel is the loser's (a wound already counts
       against the man who dealt it); revert: delete the row.]
@@ -6686,7 +6710,7 @@ tables:
         scarred by a surrender and `place.surrendered` judges as no deed. Revert: the seven cells, IN-08's method.
       tell: >-
         No cell on any axis BY DESIGN: testimony's moral weight is in WHAT is told (a claim), which
-        no verb x axis cell can carry, and telling is driven by regard (the telling workplan's G1),
+        no verb x axis cell can carry, and telling reads no regard either (ED-IN-0606),
         not by pursuit (the retired pursuit-cells draft's §3.6, §7.4; G-1, [medium;
         Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled
         axis, so a `tell` is neither a tie nor a discrimination there.
