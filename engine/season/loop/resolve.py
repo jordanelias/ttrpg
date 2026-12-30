@@ -51,8 +51,9 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
+from ..queries import world_q
 from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers
-from ..state.containment import home_of
+from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
@@ -478,6 +479,10 @@ def _names_clause(verdict: Verdict, a: Act, clause: str) -> Verdict:
     return replace(verdict, observed=tuple(verdict.observed) + (_clause_read(a, clause),))
 
 
+#: The stem a refusal for want of reach leaves its actor: the ground the person it named answers to.
+WHERE_REFUSED = "stands_at"
+
+
 def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
     """§E2's FIRST TWO STEPS, FOR BOTH PATHS: eligibility, then `requires` against the world the
     predecessors left. Returns `(ok, refusal_kinds, verdict)`.
@@ -572,6 +577,9 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # conjuncts read, so it is named even when `observed` holds their True reads (a `tie` naming nobody: `individual` read True, `to` unbound).
             if verdict.failed is not None and (not verdict.observed or verdict.value is UNKNOWN):
                 verdict = _names_clause(verdict, a, verdict.failed)
+            # A SEAT THAT DOES NOT REACH A PERSON LEARNS WHERE THEY ARE: the read is the actor's to keep, and the deciding one stays last.
+            if verdict.observed and str(verdict.observed[-1].predicate).startswith("scope:") and (who := subject_of(a)) in w.persons and (at := ground_of(w, who)) is not None:
+                verdict = replace(verdict, observed=(*verdict.observed[:-1], Observation(who, WHERE_REFUSED, at), verdict.observed[-1]))
             return (False, kinds, verdict)
     # ⚠ PLAN POSITION `14` (U7-own): THE SECOND PARTY, ASKED HERE AND NOWHERE ELSE. `ED-IN-0210`
     # ruling 1 -- *a real interaction has a COUNTERPARTY*; a row naming its `counterparty:` operand
@@ -2042,6 +2050,10 @@ def resolve(self, token: Token, acts: list[Act],
         # B07.01 (18-A edit 6): `graded_route` -- a route carrying `armed_by: task_draw_arm` is taken only with the arm `on`;
         # `off` (the control) folds the act flat below, as before B07.
         _route = None if put_off(a.payload) else graded_route(a.verb, w.fixtures)      # v17 M.D5: there is nothing yet to do well or badly
+        # v19 MOTION: A REVOCATION OF A POST A CARRIED MOTION STANDS AGAINST IS NOT DRAWN: it folds at Success.
+        _carried = bool(_contests) and _row is not None and "remit:revoke" in _row.eligibility and world_q.motion_carried(w, office_named_by(a))
+        if _carried:
+            _contests = []
         if _contests or _route:
             # ⚠⚠ §E2's ORDER: ELIGIBILITY AND `requires` BEFORE THE SEAM, NOT AFTER IT. `_fold`, which
             # owns that check, is the branch this one is the alternative to, so a contested act's
@@ -2071,7 +2083,7 @@ def resolve(self, token: Token, acts: list[Act],
         else:
             # S27.1: CONTENTION IS AN ORDERED FOLD. Each act sees the world its predecessors
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
-            produced = self._fold(w, token, a)
+            produced = self._fold(w, token, a, Resolution("Success", {}) if _carried else None)
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
         # inside the contest branch would be a second copy of a rule that gets to disagree with
         # the first.

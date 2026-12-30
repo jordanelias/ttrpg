@@ -814,6 +814,7 @@ for _k, _m in WARRANT_MARK.items():
     if _m not in RECORD_KIND_OPTIONAL.get(_k, ()):
         raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
                           needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
+AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld complaint gives
 
 
 def is_warrant(kind, content) -> bool:
@@ -1101,7 +1102,7 @@ def is_event_kind(k) -> bool:
 
 _FOLD_KEY_INELIGIBLE = "ineligible"
 _FOLD_KEY_REFUSED = "refused"
-_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed")      # v17 M.D3
+_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed")      # v17 M.D3
 
 
 def check_fold_kinds(mapping: dict) -> dict:
@@ -1131,7 +1132,7 @@ def check_fold_kinds(mapping: dict) -> dict:
 FOLD_KINDS = check_fold_kinds(roster_map("fold_kinds", "values"))
 FOLD_INELIGIBLE = FOLD_KINDS[_FOLD_KEY_INELIGIBLE]
 FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
-APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
+APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
 
 
 def check_logged_kinds(mapping: dict) -> dict:

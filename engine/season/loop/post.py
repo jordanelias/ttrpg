@@ -17,7 +17,7 @@ from dataclasses import replace
 from typing import Any, NamedTuple
 
 from ..data.days import FIRST_DAY, LETTERS, day_after
-from ..data.verbs import VERB_TABLE, WRIT_ANSWERS
+from ..data.verbs import SCHEDULED_KIND, VERB_TABLE, WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
 from ..epistemic import _public_edge_ends, _seat_place, declared_on, realm_news
 from ..queries import world_q
@@ -81,7 +81,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             to.add(keeper)
         to |= offered
         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
-        summons = {pid for c in e.changes for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
+        summons = {pid for c in e.changes if e.kind == SCHEDULED_KIND or not w.dates.get(c.subject, {}).get("motion") for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
         to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
