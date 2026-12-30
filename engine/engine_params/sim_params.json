@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 644,
-    "uncited": 522,
+    "total": 638,
+    "uncited": 516,
     "of_which_assumption_grade": 7
   },
-  "count": 644,
+  "count": 638,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 70,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 345,
+    "engine.season.settings": 339,
     "engine.season.realm": 11
   },
   "params": [
@@ -4236,11 +4236,11 @@
     {
       "key": "engine.season.settings.lattice_coupling",
       "name": "lattice_coupling",
-      "value": 0,
+      "value": 50,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-235`, swept 0 (control, SHIPPED) / 250 / 500",
+      "note": "`H-235`, swept 0 (control) / 250 / 500; SHIPPED 50 (v19 TORN GROUND; [ASSUMPTION; Jordan to correct]: at 250 the fields lose 6 to 35 percent in a year",
       "citation": null,
       "citation_grade": null
     },
@@ -5288,28 +5288,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B25.06, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.clarity_step",
-      "name": "clarity_step",
-      "value": 0.25,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.deference_step",
-      "name": "deference_step",
-      "value": 0.25,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0",
       "citation": null,
       "citation_grade": null
     },
@@ -6726,17 +6704,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.distance_step",
-      "name": "distance_step",
-      "value": 0.5,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (test_vm_mat_b_stores' variation line over seeds 0 to 19 flipped between 0.5 and 1 across merges of main: widened to seeds 0 to 39, where 0.5 and 1 both pass)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.unwelcome_step",
       "name": "unwelcome_step",
       "value": 0.5,
@@ -6748,28 +6715,24 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.grievance_step",
-      "name": "grievance_step",
-      "value": 0.5,
+      "key": "engine.season.settings.wrong_cost_step",
+      "name": "wrong_cost_step",
+      "value": 0.1,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
+      "note": "`H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.forgive_factor_by_band",
-      "name": "forgive_factor_by_band",
-      "value": {
-        "Overwhelming": 0.0,
-        "Success": 0.0,
-        "Partial": 0.5
-      },
-      "kind": "table",
+      "key": "engine.season.settings.lean_cost_step",
+      "name": "lean_cost_step",
+      "value": 0.1,
+      "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1263`, swept Partial 0 (the control) / 0.5 (SHIPPED) / 1",
+      "note": "`H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2",
       "citation": null,
       "citation_grade": null
     },
@@ -6781,43 +6744,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1264`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.cross_pressure_step",
-      "name": "cross_pressure_step",
-      "value": 0.5,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1265`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.degree_weight",
-      "name": "degree_weight",
-      "value": {
-        "Overwhelming": 1.5,
-        "Success": 1.0,
-        "Partial": 0.5
-      },
-      "kind": "table",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1266`, swept every band 1 (the control) / the proposal (SHIPPED) / Partial 0.25",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.divergence_step",
-      "name": "divergence_step",
-      "value": 0.5,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
       "citation": null,
       "citation_grade": null
     },
@@ -7378,7 +7304,7 @@
     {
       "key": "engine.season.realm.wound",
       "name": "wound",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",

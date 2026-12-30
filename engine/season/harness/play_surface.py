@@ -766,7 +766,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     v19 MEANWHILE: a seated person is asked first, and between a line going out and its reply being read everyone else chooses (`SeasonDriver.meanwhile`), so a client that reads its
     line while the process works does not wait again on that choosing (a stretch in which he is asked nothing writes no line, and its choosing is waited on). Nothing about the run changes. `stretch` names the days a client shows while it waits.
 
-    The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations", "fates", "account"}` (both by seated person, the last stretch's included); `content_hash` is the realm's, so a client that halts always, sends every index in order and answers
+    The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations", "fates", "account"}` (both by seated person, the last stretch's included); `content_hash` is the realm's, so a client that halts always, sends every index in order but the last rows marked `line` and answers
     `null` reaches `take_ranked`'s. A refusal (`PickRefused`: a reply that is none, a repeated or out-of-range index, or an input that ends first; or a seat the realm does not hold) ends the run with
     `{"refused": reason}` and returns `None`; any other engine `Forbidden` propagates as the defect it is. Returns the hash."""
     rin, wout = sys.stdin if rin is None else rin, sys.stdout if wout is None else wout

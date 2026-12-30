@@ -631,6 +631,7 @@ class Question:
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
+    sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
@@ -899,6 +900,7 @@ class Underway:
     why: tuple = ()             # the Events that occasioned it: its Scene is not saved with the world, and its own Events cite them on its last day
     to: Optional[str] = None    # M.D1, a journey's: the rung he is going to; `until` is the day he is there
     by: tuple = ()              # the settlements his road goes through, the last one's own included
+    mustered: Optional[str] = None      # v19 TORN GROUND, a march's: the town its army set out from, whose road it takes (`origin` is where this one stood)
     settles: bool = False       # he goes to live there, and not to visit (`migrate`)
 
 

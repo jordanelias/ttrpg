@@ -223,7 +223,7 @@ def held_against(p: Person, referent: str) -> tuple:
     in order (v9 IN-12 step 13, #453 §9.4 `forgive`). A stance row is `(referent, valence, weight)` and
     carries no kind (K-49), so a field's grudge, a lost field's morale row toward one's own faction and a
     seeded disloyalty are alike here. One owner for two readers: `forgive`'s effect
-    (`loop/effects_combat.py::_eff_forgive`, which removes these rows, or at Partial keeps them at half their weight) and its person-side
+    (`loop/effects_combat.py::_eff_forgive`, which removes these rows) and its person-side
     decline (`decision/options.py::opening_set`, `rosters.yaml: own_stance_declines`, which forms the verb
     where this is non-empty or `holds_dispute` holds)."""
     return tuple(row for row in p.stance
@@ -257,7 +257,7 @@ def _is_mark(row) -> bool:
 def forgiven_since(p: Person, referent: str) -> tuple:
     """THE FORGIVENESS MARKS `p` HOLDS TOWARD `referent` (B28.05, S1-D §2), oldest first, as a tuple of `((when, lap), factor)` (empty where he has forgiven him nothing).
 
-    The mark is the stance row a drawn `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is
+    The mark is the stance row a `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is
     the landing order (`Claim.when`, `Claim.lap`) of the newest deed of the referent he held when he forgave, so a wrong that lands after it, in a later lap of the
     same season, is no wrong forgiven. `stance_toward` and `held_against` read a row's valence and weight, 0 x 0, and move nothing; `care` skips it (`_is_mark`);
     this function alone reads its tail. [ASSUMPTION; convention: a row read by its length; the alternative, a `Person.forgiven` field, would add a field to `04`
@@ -872,6 +872,18 @@ def grievance_fade(fx, tick: int) -> tuple:
     return (tick, fx.claim_decay()) if fx is not None and fx.get("grievance_fades") else (0, 0)
 
 
+def wrong_size(p: Person, referent: str, fx, tick: int) -> float:
+    """HOW LARGE A WRONG `p` HOLDS AGAINST `referent`, in stance steps (B28.05, S1-D §2; v19 ROLLS: read by the choice of an act whose row `weighs_wrong`): the larger of the
+    grudge he keeps (`held_against`: `-valence x weight`) and the wrongs his own ledger holds (`_deed_grievance` and `kept_grudge`; each deed counts once however often it was
+    told, one he approves lessens none, a deed forgiven weighs at its factor). A GRUDGE AND THE DEEDS THAT MADE IT ARE ONE WRONG, never a sum. Where his scars sharpen it
+    (`Fixtures.scar_weight_shift`) the sharper reading stands."""
+    rest = (*(fx.get(k) for k in ("sworn_bond", "scar_hold", "scar_primary_mass", "confidence_default", "kin_bond")), *grievance_fade(fx, tick))
+    felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
+    size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest) + kept_grudge(p, referent))
+    plain, shift = size(0.0), fx.get("scar_weight_shift")
+    return max(plain, size(shift)) if shift else plain
+
+
 def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) -> GrievanceParts:
     """THE BETRAYAL READING (B21d.05, CR-88 (2); ED-IN-0322, ED-IN-0335): the wrongs `p` holds `q` did him, computed when read and stored nowhere.
 
@@ -1175,7 +1187,7 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 _HOLY = frozenset(roster_list("goal_deeds", "holy"))
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
 if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
-    raise Forbidden(f"`harm_grades` names kinds whose claims say nobody was harmed: {sorted(unsaid)}", "rosters.yaml -- harm_grades", needs="a `deed_touches` row for each", law="ED-IN-0606")
+    raise ValueError(f"rosters.yaml: harm_grades names kinds whose claims say nobody was harmed: {sorted(unsaid)}; each needs a `deed_touches` row (ED-IN-0606)")
 WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}
 CONTEST_MARK = float(roster_map("contest_marks", "mark")["steps"])   # what one lost contest costs the winner in the loser's eyes, on a deed's unit
 BESTED = "bested"                       # the predicate of the loser's claim that names who beat him (`rosters.yaml: contest_marks`)
@@ -1250,7 +1262,7 @@ class _Filed:
 
     @functools.cached_property
     def stores(self) -> dict:
-        """`{rung: {stock kind: value}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
+        """`{rung: {stock kind: ((when, lap, position), value)}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
         newest: dict = {}
         for i, c in enumerate(self.claims):
             stem, sep, kind = str(c.predicate).partition(":")
@@ -1259,7 +1271,7 @@ class _Filed:
                 key = (c.when, c.lap, i)
                 if kind not in kinds or key > kinds[kind][0]:
                     kinds[kind] = (key, c.value)
-        return {rung: {k: v for k, (_key, v) in kinds.items()} for rung, kinds in newest.items()}
+        return newest
 
     @functools.cached_property
     def offers_made(self) -> frozenset:
@@ -1428,9 +1440,9 @@ def _filed(ledger) -> _Filed:
     return kept
 
 
-def stores_said(p: "Person", rung) -> dict:
-    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`; read and never written. World-free."""
-    return _filed(p.ledger).stores.get(rung, {})
+def stores_said(p: "Person", rung, since: Optional[tuple] = None) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(when, lap)`. World-free."""
+    return {k: v for k, (key, v) in _filed(p.ledger).stores.get(rung, {}).items() if since is None or key[:2] >= since}
 
 
 def offers_made(p: "Person") -> frozenset:
@@ -1609,7 +1621,7 @@ def deed_subjects(ledger) -> dict:
 
 #: `BND-018`: THE KINDS OF AN ACT THAT CAME TO NOTHING -- emitted on a refusal, or only on a Failure (an oath declined, a friendship refused). Turning a thing down is no joining.
 _FAILED_KINDS = frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.emits_on_refusal) | (
-    frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.emits_by_degree.get("Failure", ()))
+    frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.failed_kinds())
     - frozenset(k for r in _verbs.VERB_TABLE.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks))
 
 
@@ -2013,6 +2025,18 @@ def terms_worth(p: Person, content, predicate) -> float:
     given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
     against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
     return given - asked - against
+
+
+def word_against(p: Person, predicate, offer) -> float:
+    """HOW FAR `p` LEANS AGAINST THE PROPOSITION HE WOULD GIVE HIS WORD TO (B28.08, S1-D §4; v19 ROLLS: read by the choice of an act whose row `weighs_lean`): the hostile half
+    of `_lean` on its `predicate` read as a deed kind, by his own projected pursuits; `0.0` for a predicate that is no deed kind or one he leans toward. `offer` is the
+    candidate's `ISSUER_SEAT_KEY` operand: where he holds the paper's content and its form is known, `terms_worth` has already counted this lean in the stance term, so it
+    is `0.0` here."""
+    if isinstance(offer, tuple) and len(offer) == 3:
+        said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
+        if INSTRUMENTS.get((said or {}).get(FORM_KEY)) is not None:
+            return 0.0
+    return max(0.0, -_lean(projected_axes(p), predicate)) if isinstance(predicate, str) else 0.0
 
 
 class RegardParts(NamedTuple):
@@ -3359,7 +3383,7 @@ def _load_never_news(spec: dict, verb_table) -> tuple:
     predicates = set(spec["kinds"])
     if spec["refused"]:
         predicates.update(k for r in verb_table.values() for k in r.emits_on_refusal)
-    failed = {k for r in verb_table.values() for k in r.emits_by_degree.get("Failure", ())} if spec["own_failed"] else set()
+    failed = {k for r in verb_table.values() for k in r.failed_kinds()} if spec["own_failed"] else set()
     failed -= {k for r in verb_table.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks}
     return frozenset(predicates), frozenset(spec["stems"]), frozenset(failed)
 

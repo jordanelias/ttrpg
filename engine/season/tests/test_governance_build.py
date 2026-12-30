@@ -35,7 +35,6 @@ from ..data.cast import faction_leader
 from ..boot.realm import build_realm
 from ..loop import predicates as _preds
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..loop.predicates import in_holdings, office_described_by
 from ..queries import world_q
 from ..harness import probes as P
@@ -74,11 +73,10 @@ def test_lb1_commit_opens_a_tenure_and_q4_then_sees_it():
     w.propositions["prop_want"] = Proposition("prop_want", "OUGHT", "p_mid", "wants a raise",
                                               None, 0)
     d = SeasonDriver(w)
-    with commits_at():                                   # B28.08: `commit` is drawn; the test is of the edge it opens, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS),
-                        [Act(id="c_lb1", actor="p_mid", verb="commit",
-                             payload={"subject": "prop_want"})],
-                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS),
+                    [Act(id="c_lb1", actor="p_mid", verb="commit",
+                         payload={"subject": "prop_want"})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["commitment.made"], (
         f"commit on a live Proposition did not report a clean success: {[e.kind for e in out]}")
     nt = next((t for t in w.tenures if t.kind == "commit" and t.object == "prop_want"), None)
@@ -1916,8 +1914,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
     row that resolved to a rung of another kind, or to a neighbour, fails here. The `[NEW]` rows are
     counted separately because the position's falsifier names them."""
     from ..data import cast
+    from ..data.geography import territories
     from ..data.rosters import territory_rung_id
-    from ..state.containment import parent_of
+    from ..state.containment import ancestry, parent_of
 
     w = _realm13
     geo = _geography()
@@ -1932,8 +1931,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
         if kind == "realm":
             expect = {r for r, x in w.rungs.items() if x.kind == "realm"}
         elif kind == "duchy":
-            expect = {parent_of(w, territory_rung_id(tid)) for tid, terr in geo["provinces"].items()
-                      if cast.resolve_faction(terr.get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
+            expect = {next(r for r in ancestry(w, territory_rung_id(tid)) if w.rungs[r].kind == "duchy")
+                      for tid, area, _name in territories()
+                      if cast.resolve_faction(geo["areas"][area].get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
         else:
             expect = {territory_rung_id(key)}
         assert expect == {off.rung}, (
@@ -1964,7 +1964,7 @@ def test_13d_iii_the_settlement_form_resolves_and_the_resolver_refuses_what_name
         "geography gives that settlement")
     refused = 0
     for bad in ({}, {"realm": True, "duchy": "Crown"}, "realm", None, {"realm": "r_valoria"},
-                {"duchy": "Nobody"}, {"province": "P1"}, {"territory": "T99"}, {"settlement": True}):
+                {"duchy": "Nobody"}, {"province": "P99"}, {"territory": "T99"}, {"settlement": True}):
         with pytest.raises(Unspecified):
             resolve_anchor(w, w._anchors, bad, "a probe")
         refused += 1
@@ -2386,7 +2386,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT, SITE_YIELD
     # B12a.99: the shipped realm is `ground` since B12a.54 (a harbour or a seam in some settlements, a `field` in others, none in the rest); the census this test derives is the
     # `uniform` arm's (one of each producing kind in every settlement), so the world is pinned to it (the arm is named in `SITE_ENDOWMENT["uniform"]` below).
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
     from ..boot.realm import _slug
     from ..data.geography import geography, town_of             # MAP-1: nor an `unpeopled` ruin, which is given nothing
     ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
@@ -2545,7 +2545,7 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     from ..harness import populated
     from ..loop import driver
 
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     dw = {s.id for s in _dwellings(w)}
     qs, heads, inner = [], [], driver.questions_for
 

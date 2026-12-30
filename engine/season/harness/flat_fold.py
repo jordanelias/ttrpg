@@ -46,6 +46,12 @@ def journeys_arrive(monkeypatch) -> None:
     monkeypatch.setattr(R, "degree_of", degree_of)
 
 
+def goods_arrive_at_once(monkeypatch) -> None:
+    """v19 TRANSFER: a `transfer` takes its road's days. A test whose question is what a transfer carries, pays or deposits, and not the road, plants no days; `monkeypatch` undoes it."""
+    from ..loop import effects_economy as E
+    monkeypatch.setattr(E, "carriage_days", lambda *a, **k: 0)
+
+
 def journeys_arrive_here():
     """A context manager: `journeys_arrive` for the length of a `with`, for a scenario's premise (a journey it plays to set the world up, not to be drawn)."""
     from contextlib import contextmanager

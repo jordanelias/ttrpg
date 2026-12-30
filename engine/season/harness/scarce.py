@@ -219,8 +219,8 @@ def run(seasons: int = 3, seed: int = 0, w: World | None = None,
         d.season(ch, question=asked,
                  contest_max_depth=w.fixtures.get("contest_max_depth"))
         new = w.log[n_log:]
-        outcome = {e.causes[0]: e.kind for e in new
-                   if e.kind in ("transfer.made", "transfer.refused") and e.causes}
+        outcome = {act.id: e.kind for e in new if e.kind in ("transfer.sent", "transfer.made", "transfer.refused")
+                   and (act := world_q.causing_act(w, e)) is not None}      # a delivery's act is its second cause; arriving overwrites setting out
         transfers = []
         for a in d.resolved[n_acts:]:
             if a.verb != "transfer":

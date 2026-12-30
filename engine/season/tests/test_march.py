@@ -1053,7 +1053,7 @@ def test_in13_exit_vi_seize_on_an_occupied_settlement_flips_its_holder():
     """EXIT (vi): the Crown marches on Hafenmark-held `set_s_016`, which no Hafenmark member defends
     (`Unopposed`: a capture, occupation); a Crown seat granted `issue` whose purview reaches it
     (`off_king`, the realm) then seizes it -- `rung.seized`, and `holder_faction_of` reads the
-    Crown there, the territory above untouched. CONTROL, one change (no march, so no occupation): the
+    Crown there, the land going with it (ED-SE-0112). CONTROL, one change (no march, so no occupation): the
     same seizure is refused and the holder stays."""
     ctrl = build_realm(0)
     assert world_q.holder_faction_of(ctrl, "set_s_016") == "fac_hafenmark"
@@ -1078,8 +1078,8 @@ def test_in13_exit_vi_seize_on_an_occupied_settlement_flips_its_holder():
     out = _resolve_one(w, _seize_act("set_s_016"))
     assert [e.kind for e in out] == ["rung.seized"], [e.kind for e in out]
     assert world_q.holder_faction_of(w, "set_s_016") == CROWN
-    assert world_q.hold_force(w, "set_s_016").subject == "p_npc_020"
-    assert world_q.holder_faction_of(w, "terr_T7") == "fac_hafenmark", "the territory changed hands"
+    assert world_q.governing_hold(w, "set_s_016").subject == "p_npc_020"
+    assert world_q.holder_faction_of(w, "terr_T7") == CROWN, "the town's land did not go with it"
 
 
 def test_an_unheld_settlement_occupied_by_the_seats_faction_is_seized():
@@ -1101,7 +1101,7 @@ def test_an_unheld_settlement_occupied_by_the_seats_faction_is_seized():
     assert change is not G.NO_CHANGE
     assert len(change.subjects) == 1, "an unheld place has no holder's hold to close"
     change.apply()
-    assert world_q.hold_force(unheld, "set_s_037").subject == "p_npc_020"
+    assert world_q.governing_hold(unheld, "set_s_037").subject == "p_npc_020"
     assert world_q.holder_faction_of(unheld, "set_s_037") == CROWN
 
 
@@ -1173,7 +1173,7 @@ def _front_claim(n, pid, place, doer, tick):
 def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_in(monkeypatch):
     """B21b.06, CP-T09-04 (d), IN-30's EXIT: the King dead, the territories nobody holds (`terr_T1` among them) are a standing occasion for a holder of a seat
     that may `seize` (`uncontrolled_in_purview`), stamped on the question he answers as a `Rung`; `march` -- which forms on a stamped `Rung` -- is formed on
-    `terr_T1` for the spymaster `p_npc_033` (his faction stands there). CONTROL, one change (the term out): no pair is stamped and no `march` forms on it.
+    its town `set_s_001` (one march target to a place) for the spymaster `p_npc_033` (his faction stands there). CONTROL, one change (the term out): no pair is stamped and no `march` forms on it.
     THE PLAN'S `seize` DOES NOT FORM from this stamp: `seize` declares no `referent_class` and forms only on a subject a held warrant names
     (`rosters.yaml: warrant_sourced`); `issue` is `Proposition`-classed and forms on no `Rung`."""
     w = _manned(build_realm(0))
@@ -1186,7 +1186,7 @@ def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_
     def formed():
         q = world_q.questions_for(w, p)[0]
         cands = opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)
-        return ("terr_T1", "Rung") in q.classes, {c.verb for c in cands if c.subject == "terr_T1"}
+        return ("set_s_001", "Rung") in q.classes, {c.verb for c in cands if c.subject == "set_s_001"}
     stamped, verbs = formed()
     assert stamped and "march" in verbs, (stamped, verbs)
     monkeypatch.setattr(world_q, "uncontrolled_in_purview", lambda w_, p_: ())
@@ -1228,7 +1228,7 @@ def test_in13_a_retaking_closes_the_seizers_hold_under_the_seizure_basis(monkeyp
     w = build_realm(0)
     _occupy(w, "set_s_016", "p_npc_033", "off_spymaster")
     assert _seize_kinds(w, "set_s_016") == ["rung.seized"]
-    first = world_q.hold_force(w, "set_s_016")
+    first = world_q.governing_hold(w, "set_s_016")
     _war(w, SeasonDriver(w), "fac_hafenmark", CROWN)       # v19 TOWN WALLS: in peace the march back is judged first and may be let in unfought; this arm reads a fought field
     _patch_won(monkeypatch)
     back = _fold_one(w, _march_act("p_npc_050", "set_s_016", "off_duchess_hafenmark", act_id="m_back"))
@@ -1245,7 +1245,7 @@ def test_in13_a_retaking_closes_the_seizers_hold_under_the_seizure_basis(monkeyp
     out = _resolve_one(w, _seize_act("set_s_016", actor="p_npc_050", via="off_duchess_hafenmark", act_id="z2"))
     assert [e.kind for e in out] == ["rung.seized"], [e.kind for e in out]
     assert ("p_npc_020", False, G.SEIZURE) in bases, bases
-    assert not first.live and world_q.hold_force(w, "set_s_016").subject == "p_npc_050"
+    assert not first.live and world_q.governing_hold(w, "set_s_016").subject == "p_npc_050"
     assert world_q.holder_faction_of(w, "set_s_016") == "fac_hafenmark"
 
 
@@ -1316,21 +1316,6 @@ def _station(w, pids, town, tid):
             if t.kind == "contain" and t.live:
                 t.until = w.tick
         w.add_tenure(Tenure(f"{tid}_{i}", pid, town, "contain", w.tick))
-
-
-def test_a_taken_territory_still_licenses_the_settlement_held_through_it():
-    """B21b.04 and `occupies`' held-through limb: `set_s_007` is held through `terr_T3` (no hold of its own) with nobody of the holder's mustered in
-    it, so a faction that has taken the territory has taken the town, with no person of its own in the town to count: the plurality is read where the
-    army stands (the territory). Nobody of the seat's faction standing at the territory is no occupation at all."""
-    w = build_realm(0)
-    holder = world_q.holder_faction_of(w, "set_s_007")
-    assert world_q.governing_hold(w, "set_s_007").object == "terr_T3" and holder == CROWN
-    assert not world_q.mustered(w, "terr_T3", holder) and not world_q.mustered(w, "set_s_007", CHURCH)
-    assert occupying_faction(w, "off_cardinal_prudence", "set_s_007") is None            # nobody of the Church stands there
-    _brought(w, [world_q.members(w, CHURCH)[0]], "terr_T3", "tt")
-    _weigh(w, [world_q.members(w, CHURCH)[0]], 7)          # more than the six weights of townsfolk in the town (v19 PROVINCES: four of its own, two of its place Tiefental)
-    assert world_q.occupies(w, "set_s_007", CHURCH) and not world_q.mustered(w, "set_s_007", CHURCH)   # held through the territory alone
-    assert occupying_faction(w, "off_cardinal_prudence", "set_s_007") == CHURCH
 
 
 def test_a_town_is_taken_when_the_seat_faction_outnumbers_the_holder():
@@ -2020,10 +2005,3 @@ def test_a_sworn_man_in_custody_is_not_a_head_toward_taking_a_town(held):
     assert (sworn in world_q.seat_people_at(w, "off_king", "set_s_037")) is (not held)
     assert not world_q.occupies(w, "set_s_037", "fac_guilds"), "a man sworn into the King's march makes no occupier of his own house"
     assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (None if held else CROWN)
-    # a territory, which no count guards: the Crown's one man there, a prisoner, occupied it for the King to seize
-    w = build_realm(0)
-    (man,) = world_q.mustered(w, "set_s_036", CROWN)
-    _brought(w, [man], "terr_T9", "t_pc_terr")
-    if held:
-        w.add_tenure(Tenure("t_pc_cell2", man, "off_confessor", world_q.DETAIN_KIND, 0))
-    assert occupying_faction(w, "off_king", "terr_T9") == (None if held else CROWN)

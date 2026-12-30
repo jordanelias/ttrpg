@@ -1,9 +1,7 @@
-"""B28.08 (S1-D §4): HELPERS FOR A HAND-BUILT `commit`; B28.09 (S1-B §3): AND FOR A HAND-BUILT `covenant`; B28.03 (S1-B §2): AND FOR A HAND-BUILT ANSWER TO A WRIT. Not a test file.
+"""HELPERS THAT PLANT THE BAND OF A DRAWN ACT (`create_record`, and an answer to a writ). Not a test file.
 
-`commit` is DRAWN (a `graded_tasks` row): the word is given at a band, and a lost draw opens no edge (`commitment.failed`). A test that plants a `commit` as plumbing (a faction's
-member, a plot's backer, a covenant's party, an admission) wants the edge, not the roll, so it resolves under `commits_at`, which folds every `commit` at a PLANTED band through the
-real fold and gate (`SeasonDriver._fold`, the seam's own dispatch with the band its draw decided) and leaves every other act's draw alone. Success is the band whose kinds are the
-old undrawn act's (`commitment.made`) and whose edge weighs 1.0 (`Fixtures.degree_weight`), so an assertion on the kinds or on a faction's weight reads what it read before.
+A test whose question is what follows the act, never its draw, resolves it under one of these, which folds it at a PLANTED band through the real fold and gate
+(`SeasonDriver._fold`, the seam's own dispatch with the band its draw decided) and leaves every other act's draw alone.
 """
 from __future__ import annotations
 
@@ -23,28 +21,6 @@ def _planted(verb: str, band: str):
     def planted(self, w, token, a, route):
         return self._fold(w, token, a, Resolution(band, {})) if a.verb == verb else grade(self, w, token, a, route)
     return grade, planted
-
-
-@contextmanager
-def commits_at(band: str = PLANTED_BAND):
-    """Every `commit` resolved inside the block is folded at `band`; every other verb draws as it would."""
-    grade, planted = _planted("commit", band)
-    SeasonDriver._grade = planted
-    try:
-        yield
-    finally:
-        SeasonDriver._grade = grade
-
-
-@contextmanager
-def covenants_at(band: str = PLANTED_BAND):
-    """B28.09: every `covenant` resolved inside the block is drafted at `band` (the instrument's `force` is the band); every other verb draws as it would. Success reads as the instrument before it was drawn."""
-    grade, planted = _planted("covenant", band)
-    SeasonDriver._grade = planted
-    try:
-        yield
-    finally:
-        SeasonDriver._grade = grade
 
 
 @contextmanager

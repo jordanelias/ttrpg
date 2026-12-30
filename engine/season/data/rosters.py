@@ -610,25 +610,17 @@ _TERRITORY_RUNG_PREFIX = "terr_"  # [JUSTIFIED: an id SPELLING, not a game value
 
 def territory_rung_id(tid: str) -> str:
     """`'T9'` -> `'terr_T9'`. THE ONE OWNER OF THE TERRITORY-RUNG-ID RELATION, `faction_prop_id`'s
-    shape one row down: `boot/realm.py` mints a `territory` Rung per geography row
-    (`systems/settlements/valoria_geography_v30.yaml: provinces`, whose rows are territories) and
-    the battle path (`seam/wrappers/mass_battle.py`) has to get from that Rung back to the
-    geography row `terrain.py::terrain_row_for_territory` is keyed on. Two spellings of one
+    shape one row down: `boot/realm.py` mints a `territory` Rung per town's
+    land (`systems/settlements/valoria_geography_v30.yaml`) and
+    `data/geography.py::area_of` gets from that Rung back to the
+    old-area row `terrain.py::terrain_row_for_territory` is keyed on. Two spellings of one
     relation is how `leaders()` goes silently empty (the docstring above)."""
     return _TERRITORY_RUNG_PREFIX + str(tid)
 
 
-def territory_id_of(rung_id: "str | None") -> "str | None":
-    """The inverse of `territory_rung_id`: `'terr_T9'` -> `'T9'`, and `None` for an id that does not
-    carry the prefix. It reads the SPELLING, so it cannot tell a minted id from a hand-spelled one
-    (`harness/scarce.py`'s `terr_march` is the case: `territory_id_of` answers `'march'`, a territory
-    no geography row backs). Whether the answer is a real geography row is NOT asked here -- that is
-    `terrain_row_for_territory`'s own question, and it answers an unknown territory with its
-    no-modifier fallback rather than a refusal."""
-    s = str(rung_id or "")
-    if not s.startswith(_TERRITORY_RUNG_PREFIX):
-        return None
-    return s.removeprefix(_TERRITORY_RUNG_PREFIX) or None
+def province_rung_id(pid: str) -> str:
+    """`'P1'` -> `'prov_P1'`, the one spelling of a province rung's id (`valoria_geography_v30.yaml: provinces`)."""
+    return "prov_" + str(pid)
 
 
 def slug(text: str) -> str:
@@ -650,7 +642,7 @@ def settlement_rung_id(sid: str) -> str:
 
 def _load_territory_weight(raw) -> dict:
     """B21.68 (`U5d_FA_owed_edits` §4): `rosters.yaml: tables.territory_weight`, `{territory id: weight}`, REFUSED at import for a key that is no
-    territory of the geography file's `provinces:` (its rows are the territories) and for a value that is not a positive number (a `bool` is not
+    area of the geography file's `areas:` and for a value that is not a positive number (a `bool` is not
     one). The geography file is read only when the table names a key, so the shipped empty table costs no parse. A territory the table does not
     name reads 1.0 at `territory_weight_of`, the one reader of the default."""
     where = "rosters.yaml -- tables.territory_weight"
@@ -661,11 +653,11 @@ def _load_territory_weight(raw) -> dict:
                           needs="a `{territory id: weight}` mapping (`{}` for none)",
                           law="U5d_FA_owed_edits §4 -- the table is keyed by territory id")
     if raw:
-        known = set((load_yaml(files.GEOGRAPHY_YAML.read_text(encoding="utf-8")) or {}).get("provinces") or {})
+        known = set((load_yaml(files.GEOGRAPHY_YAML.read_text(encoding="utf-8")) or {}).get("areas") or {})
         for k, v in raw.items():
             if k not in known:
                 raise Unspecified(f"`territory_weight` key {k!r} is no territory of the geography file", where,
-                                  needs=f"a key from `valoria_geography_v30.yaml: provinces` ({sorted(known)})",
+                                  needs=f"a key from `valoria_geography_v30.yaml: areas` ({sorted(known)})",
                                   law="U5d_FA_owed_edits §4 -- a key that is no territory of the geography is refused")
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0:
                 raise Unspecified(f"`territory_weight[{k!r}]` is {v!r}, not a positive number", where,
