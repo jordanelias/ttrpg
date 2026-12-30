@@ -40,7 +40,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, SUCCESSIONS, HEAD_SEAT,
+    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CUSTODY_VERBS, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, SUCCESSIONS, HEAD_SEAT,
     FACTION_BY_PROP, require_member,
 )
 from ..data.verbs import (
@@ -65,7 +65,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
+    teller_weight, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -284,7 +284,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
     thought: dict = {}                  # and how well they think of each person a paper could lie about, read once: the fan asks it of every paper
     spent = None                        # FORGERY: `person_q.forgery_spent`, read once
-    hearers: Optional[tuple] = None     # B11.08, B11.69: `telling_hearers`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
+    hearers: Optional[tuple] = None     # B11.08, B11.69: `present_persons`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
     held: Optional[frozenset] = None
     read: Optional[dict] = None         # `documents_known_as`, once per call, only if a sub-kind row is reached
@@ -315,6 +315,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     wounded_out = False
     floors_body = fx.get("band_floors")["body"]
     abed = bedridden(p, floors_body)                                     # WOUNDS: a named person near death keeps to their bed
+    held_fast = in_custody(p.tenures)                                    # ARREST: a prisoner is offered `CUSTODY_VERBS` and nothing else
+    arresters: Optional[frozenset] = None                                # ARREST: whom his ledger names on a seat that may arrest, read once, for a warrant
     unfit = confined(p, floors_body)                                     # ... and neither they nor a prisoner march, fight or duel
     if fx.get("body_band_offers"):
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
@@ -347,7 +349,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             continue
         # v16 B51.10 (R-12, R-27; `Fixtures body_band_offers`): AT OR UNDER THE LOWEST BODY BAND A PERSON IS NOT OFFERED A CONTEST HE WOULD START -- a row contested against its subject. His own `p.body`
         # against `band_floors.body.withdrawal_only` (`loop/matter.py`'s label); no World read. Off (the control) the whole table is offered.
-        if (wounded_out and row.contested_against_subject()) or (abed and (verb in JOURNEY_VERBS or verb in SICKBED_VERBS)) or (unfit and verb in BED_VERBS):
+        if (held_fast and verb not in CUSTODY_VERBS) or (wounded_out and row.contested_against_subject()) or (abed and (verb in JOURNEY_VERBS or verb in SICKBED_VERBS)) or (unfit and verb in BED_VERBS):
             continue
         # v9 PC-06 K-3 (`H-85`): A ROW WHOSE CELL ASKS THE ACTOR'S OWN STATE FORMS ONLY WHERE HIS OWN
         # STATE ADMITS IT -- `thread_read`'s Thread Sensitivity gate, read off the cell's stems
@@ -684,7 +686,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # `Question.referents_for`) -- no World, no id test, no verb name, because this function
         # cannot ask what kind of thing an id is (L2).
         # v12 B11.69 (`14_VERBS_SOCIAL1_A` edit 3): A ROW WHOSE CELL ASKS ITS `subject` TO BE WITH THE ACTOR (`tend`, `train`, `fight`, `capture`,
-        # `challenge`) forms only on a referent his OWN ledger places with him -- `telling_hearers`' reading, the one reader of believed co-location
+        # `challenge`) forms only on a referent his OWN ledger places with him -- `present_persons`' reading, the one reader of believed co-location
         # (`known`, the control, is every person he knows, so it drops none of them; v17 OFFER/1's `gone` below is a second test, under either arm). Read off the cell (`VerbRow.with_operands`), never a verb name; the
         # fold's `with` stays world-only, so a man who is wrong is still refused there. TWO KEPT: a person stands with himself, and a referent he
         # does not know at all -- no belief places him elsewhere, and clause 4's polarity is that only a belief declines (`to` is fanned over known persons alone).
@@ -709,7 +711,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 continue
             if with_subject and subject != p.id:
                 if hearers is None:
-                    hearers = telling_hearers(p.ledger, p.id, fx)
+                    hearers = present_persons(p.ledger, p.id)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
                 if subject in people and subject not in hearers:
@@ -804,7 +806,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # one pass `operand_bags` made before.
             # IN-10: and the Records the person holds, whose addressees a fanned row's bags add.
             # v12 B11.08 (`08_FI_02` edit 5): A ROW WHOSE CELL CARRIES A `with` CONJUNCT ON `to` (`tell`, `lie`, `give`, `argue`, `accept`) OFFERS
-            # ITS ACT TO THE PERSONS `Fixtures telling_hearers` names -- `known` (the control) or `seen_since_move`; every other fanned
+            # ITS ACT TO THE PERSONS `present_persons` names (seen since his own last move); every other fanned
             # row ranges over everybody he knows.
             # v19 COURT: A RULING IS OFFERED ONLY THROUGH A SEAT THAT MAY HEAR THE MATTER (`q.hearings`, `world_q.hearings_before`): a lord's other seat is refused at the door.
             if hearings and BENCH_STEM in bench_stems:
@@ -819,7 +821,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if row.known_person_operands():
                 if _hears_by_presence(row):
                     if hearers is None:
-                        hearers = telling_hearers(p.ledger, p.id, fx)
+                        hearers = present_persons(p.ledger, p.id)
                     fanned = hearers
                 else:
                     if people is None:
@@ -833,7 +835,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             to_of = delivered.get(subject, ())
             if to_of:
                 if hearers is None:
-                    hearers = telling_hearers(p.ledger, p.id, fx)
+                    hearers = present_persons(p.ledger, p.id)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
                 to_of = tuple(t for t in to_of if t not in gone and (t not in people or t in hearers))
@@ -855,6 +857,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
+            if verb == _WARRANT_ROW:        # ARREST: a warrant goes to someone who can arrest -- never the person wanted, the sovereign or the issuer (who is no `to` of his own bag)
+                if arresters is None:
+                    arresters = _named_on(p, _ARREST_SEATS) - _named_on(p, HEAD_SEATS[:1]) - {p.id}
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") in arresters and ops.get("to") != subject]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one
@@ -894,7 +900,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                     if shown_to is None:
                         if hearers is None:
-                            hearers = telling_hearers(p.ledger, p.id, fx)
+                            hearers = present_persons(p.ledger, p.id)
                         officers = {believed_holder(p, c.subject) for c in p.ledger if c.predicate == HELD_BY_PREDICATE}
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
@@ -1268,6 +1274,11 @@ VIOLENT_OPPONENT_VERBS = frozenset(v for v in VIOLENT_VERBS if subject_is_oppone
 # `opening_set` call) and the question he answers -- never a World (AX-2). `rosters.yaml: violence_contexts`
 # names which of them admit a verb; this mapping is the closed set of names (a fact of code: the readers).
 _WARRANT_KINDS = frozenset(WARRANT_SOURCED.values())
+#: ARREST: the row that draws a warrant up (read off its kind), and the rostered seats whose row grants what `arrest`'s row asks -- the law of the realm, no world read.
+#: [ASSUMPTION; Jordan to correct: a seat founded in play is not yet known to arrest anybody]
+_WARRANT_ROW = KIND_VERB.get("warrant.issued")
+_ARREST_SEATS = tuple(sorted(s for s, seat_row in SEAT_ROW_BY_ID.items()
+                             if {e.partition(":")[2] for e in VERB_TABLE["arrest"].eligibility} & set(seat_row.get("remit_acts") or ())))
 VIOLENCE_CONTEXT_READERS: dict = {}
 
 
@@ -1278,6 +1289,15 @@ def _context(name: str):
         VIOLENCE_CONTEXT_READERS[name] = fn
         return fn
     return register
+
+
+def _named_on(p: Person, seats) -> frozenset:
+    """ARREST: whom `p`'s own ledger names on any of `seats`: what he saw or was told of an appointment (`holders_named`), the holders he knew from the start (the `hold` claims
+    `commanded_read` reads) and who he believes holds one now (`believed_holder`). World-free."""
+    seats = frozenset(seats)
+    named = {c.value for c in p.ledger if c.predicate == "hold" and c.subject in seats and isinstance(c.value, str)}
+    named.update(h for s in seats for h in (*holders_named(p.ledger, s), believed_holder(p, s)) if h is not None)
+    return frozenset(named)
 
 
 @_context("war")
@@ -2543,9 +2563,9 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     if answering:
         people = askers
     if people is None:
-        # B11.69 (`14_VERBS_SOCIAL1_A` edit 3): A FAN OPERAND THE CELL ASKS TO BE WITH THE ACTOR ranges over `telling_hearers`, as `opening_set`
+        # B11.69 (`14_VERBS_SOCIAL1_A` edit 3): A FAN OPERAND THE CELL ASKS TO BE WITH THE ACTOR ranges over `present_persons`, as `opening_set`
         # hands it (which holds that answer once per call); a caller that hands none gets the same reading, never a wider one.
-        people = telling_hearers(p.ledger, p.id, fx) if any(n in row.with_operands() for n in fan) else known_persons(p.ledger, p.id)
+        people = present_persons(p.ledger, p.id) if any(n in row.with_operands() for n in fan) else known_persons(p.ledger, p.id)
     # IN-53 D2 (H-207): A ROW DECLARING `counterparty_may_be_self` (`confer`) ALSO RANGES OVER THE
     # PERSON THEMSELF -- a person knows himself from his own state, so this adds no source of
     # knowledge and no world read (`known_persons` stays its three sources, AX-2, ED-IN-0282); the

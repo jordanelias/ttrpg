@@ -29,6 +29,7 @@ from pathlib import Path
 import pytest
 
 from ._every_reason import every_reason
+from ._gov_fixtures import sees_whom_they_know
 from ..harness.flat_fold import flat_fold, flat_fold_fixtures
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .. import decision
@@ -2857,17 +2858,13 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # [ASSUMPTION; content; Jordan to correct]), so witnesses judge a laughed-off or refused call-out against the challenger.
     # ⚠ RE-RECORDED AT B27.29, THE SAME TRIPWIRE FIRED AS DESIGNED: `impeachment.failed` is a single-emitter kind (`speak`'s answering Failure) and the item authors its two `deed:` cells
     # (`hierarchical_equal`, `partisan_equitable`; [ASSUMPTION; content]), so the failed impeachment is judged by its own lean, not by `speak`'s cell.
-    # ⚠ RE-RECORDED AT B28.03, THE SAME TRIPWIRE FIRED AS DESIGNED: `compliance.failed` and `compliance.yielded` (since ORDERS/3 `defiance.failed`) are single-emitter kinds (a lost `comply` draw, a lost `evade / defy` draw) and the
-    # item authors their `deed:` cells ([ASSUMPTION; medium]): a botched obedience at half of `compliance.withheld`'s cells (S1-B §2, "judged lightly"), 0.0 where only `comply`'s cell would be read; a
-    # defiance given up at 0.0 on the defiance's three axes, so neither is judged as the act it failed to be.
-    # ⚠ RE-RECORDED AT R04.c3 (B28.33's kind), THE SAME TRIPWIRE FIRED AS DESIGNED: `citation.lapsed` is a single-emitter kind (`open_case`, read at WITNESS) and the pass authors its
-    # `deed:` cells on `open_case`'s three celled axes ([ASSUMPTION; medium]): a summons let lapse judged lightly against the party, at `challenge.declined`'s 0.3, so he is not judged as the case's opener.
+    # ED-IN-0614: `compliance.failed` and `defiance.failed` are gone with the draw to obey or refuse, and their cells with them.
     # ⚠ RE-RECORDED AT v17 M.D5, THE SAME TRIPWIRE FIRED AS DESIGNED: `compliance.deferred` is a single-emitter kind (a `comply` put off) and the item authors its `deed:` cells at 0.0
     # ([ASSUMPTION; Jordan to correct]): word that an order waits is neither obedience nor defiance, so nobody is judged by `comply`'s own lean for sending it.
     # ⚠ RE-RECORDED AT v19 DECLINE, THE SAME TRIPWIRE: `terms.declined` is a single-emitter kind (`evade / defy` on a paper of terms) and authors its own `deed:` cells, so a no to an offer
     # is not judged as a defiance of an order.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
+        "compliance.deferred", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "duel.fought", "vote.for", "vote.against",   # v19 MOTION: each side of a vote is judged by its own `deed:` cells; v19 DUELS: `duel.fought` is judged by nobody, its cells are 0.0
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
@@ -6821,7 +6818,6 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     can observe the failure it excludes."""
     empty = LedgerReader([])
     w0 = P.tiny_world()
-    w0.fixtures = w0.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p0 = w0.persons["p_low"]
     subj = "a_subject_nobody_has_a_claim_about"
     # v12 B25.05: `petition`'s `to` ranges over the question's `Governor` stamp (`counterparty_class:`), so the question carries one -- a seat-holder is a
@@ -6832,6 +6828,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # operands knows one. The verdicts below are read off `empty`, a reader over NO claims, so the
     # arm still observes an empty ledger.
     p0.ledger.append(Claim("c_wa_knows", p0.id, "p_mid", "exists:Person", 1, 0, "firsthand", 100, "own"))
+    sees_whom_they_know(w0)
     # B21.55: `issue` forms only on a person he reads as commanded (`commanded_read`: a seat he holds, an untold `duty.taken` claim on the man), so the
     # derivation of the operands sits him in a seat and reads `p_mid` as sworn (the verdicts are still read off `empty`, so the ledger arm is unchanged).
     # v12 B32.05: and the seat's GRANT carries `issue` (`Tenure.granted_acts`): a covenant always names a form, offered only where the exercised seat's grant carries
@@ -6870,7 +6867,8 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
 
     # AND THE CONSEQUENCE, WHICH IS THE HALF THAT MATTERS TO THE GAME: the Candidates still form.
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1)
+    sees_whom_they_know(w)
     p = w.persons["p_low"]
     assert not p.ledger, "the fixture person now holds claims; this arm needs an empty ledger"
     q = Question("q:wa_asym", "need", ("Hh",))
@@ -9352,7 +9350,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         "carry", "conceal", "create_record", "forge", "reconstruct",     # v19 ROLLS: the doer's own decisions left
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "work",     # v19 TRANSFER: `transfer` rolls nothing
         "assign_troops", "form_unit",     # the drill of a unit is drawn
-        "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
+        # ED-IN-0614: `comply` and `evade / defy` left: obeying or refusing is chosen, never drawn
     }, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
@@ -9361,7 +9359,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
-    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "transfer",
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"comply", "convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "transfer",
         "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
@@ -10629,12 +10627,13 @@ def _t4_person(knows=(), holds=("Hh",)):
     """`tiny_world`'s `p_low`, holding a claim on each of `holds` and an `exists:Person` reading of
     each of `knows` -- the `existence` deposit's shape, one of `known_persons`' three sources."""
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1)
     p = w.persons["p_low"]
     for i, s in enumerate(holds):
         p.ledger.append(Claim(f"c_h{i}", p.id, s, "stores:grain", 8, 0, "firsthand", 37, "own"))
     for i, k in enumerate(knows):
         p.ledger.append(Claim(f"c_k{i}", p.id, k, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    sees_whom_they_know(w)
     return w, p
 
 

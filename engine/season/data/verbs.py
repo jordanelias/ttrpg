@@ -2745,7 +2745,7 @@ PLEDGE_SOURCED = _load_pledge_sourced(roster("pledge_sourced"))
 
 
 # B28.03 (S1-B §2): THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR (`rosters.yaml: writ_answers`, read in `loop/witness.py` -- the answer reaches the writ's issuer -- and in
-# `seam/wrappers/sigma.py::_obeys_a_writ`). REFUSED AT IMPORT for a verb the table lacks or a row not formed on a held writ (`referent_class: Record.dispensation`).
+# `seam/wrappers/sigma.py::_obeys_a_writ`). REFUSED AT IMPORT for a verb the table lacks, or a row not formed on a held writ (`referent_class: Record.dispensation`).
 def _load_writ_answers(values) -> frozenset:
     """`rosters.yaml: writ_answers`' `values`, checked and frozen -- refused per verb (above)."""
     out = frozenset(values or ())
@@ -2756,11 +2756,14 @@ def _load_writ_answers(values) -> frozenset:
                 f"`rosters.yaml: writ_answers` names {v!r}, and the verb table carries no such verb or its row is not formed on a writ",
                 "rosters.yaml",
                 needs="a `verb_table.yaml` row with `referent_class: Record.dispensation`",
-                law="B28.03 (S1-B §2) -- the answer to an order reaches the man who issued it")
+                law="ED-IN-0614 -- an order is answered by a choice, and the answer reaches who issued it")
     return out
 
 
 WRIT_ANSWERS = _load_writ_answers(roster("writ_answers"))
+#: ED-IN-0614: OBEYING AND REFUSING ARE CHOSEN AND NEVER DRAWN -- the answers to a writ whose row contests nothing (`comply`, `evade / defy`; a reading, `construe`, is contested and is not one).
+#: Read by the fold (`loop/resolve.py`, the handed band) and by the packer's one-answer rule (`decision/choose.py::ANSWER_VERBS`).
+CHOSEN_ANSWERS = frozenset(v for v in WRIT_ANSWERS if {"compliance.given", "compliance.withheld"} & set(VERB_TABLE[v].emits))
 
 
 # B28.09 (S1-B §3): THE VERBS THAT DRAW UP TERMS FOR ANOTHER MAN (`rosters.yaml: terms_drafted`; `covenant`). REFUSED AT IMPORT for a verb the table lacks or a row with no `counterparty` (the man the terms bind).

@@ -1047,6 +1047,11 @@ def officers_named(p: Person, factions) -> dict:
 _UNMARKED = object()
 
 
+def first_deed_on(ledger, subject: str) -> Optional[str]:
+    """THE FIRST DEED KIND THE HOLDER KNOWS OF `subject` -- of a paper, how it was made -- that is not a covert one (one only an inquiry uncovers); `None` where none."""
+    return next((k for k in _filed(ledger).deeds_of.get(subject, ()) if k not in COVERT_KINDS), None)
+
+
 def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     """THE DEED CLAIMS IN `ledger` THAT RECORD AN ACT OF `referent`'s, in ledger order -- the one owner
     of *which of a holder's claims are about what this person did* (v9 SC-02 `22a`). An unpaired kind's claim is `referent`'s when its subject is
@@ -1285,6 +1290,15 @@ class _Filed:
     def arrivals(self) -> set:
         """`(marcher, season)` of each claim that they came to a place under arms."""
         return {(c.subject, c.when) for c in self.claims if c.predicate == MARCH_ARRIVED and c.value is True}
+
+    @functools.cached_property
+    def deeds_of(self) -> dict:
+        """`{subject: the deed kinds claimed about it, in ledger order}`."""
+        out: dict = {}
+        for c in self.claims:
+            if is_deed(c):
+                out.setdefault(c.subject, []).append(c.predicate)
+        return out
 
     @functools.cached_property
     def duels(self) -> set:
@@ -4329,8 +4343,6 @@ def vacant_named(ledger, obj) -> bool:
     return not any(p in HOLD_OPEN_KINDS for w, l, p in news if (w, l) == newest)
 
 
-#: THE ARMS OF `Fixtures.telling_hearers` (`rosters.yaml: telling_hearer_arms`): who a teller offers a telling to.
-TELLING_HEARER_ARMS = roster("telling_hearer_arms")
 
 
 def _last_moved(claims, actor):
@@ -4390,15 +4402,6 @@ def present_persons(claims, actor) -> tuple:
     seen = _sightings(claims, moved)
     gone = _absent_since(claims, moved, seen)
     return tuple(x for x in known_persons(claims, actor) if x in seen and x not in gone)
-
-
-def telling_hearers(claims, actor, fx) -> tuple:
-    """THE PERSONS A TELLER OFFERS A TELLING TO, by `Fixtures.telling_hearers` (held to `rosters.yaml: telling_hearer_arms`; an unknown
-    arm raises, `_slant`'s rule): `seen_since_move` (SHIPPED, B49.04) is `present_persons`, `known` (the control) is `known_persons`."""
-    arm = fx.get("telling_hearers")
-    if arm not in TELLING_HEARER_ARMS:
-        raise ValueError(f"telling_hearers {arm!r} is not in rosters.yaml: telling_hearer_arms {sorted(TELLING_HEARER_ARMS)}")
-    return present_persons(claims, actor) if arm == "seen_since_move" else known_persons(claims, actor)
 
 
 

@@ -46,6 +46,7 @@ from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FO
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
+    CHOSEN_ANSWERS,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
     counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
@@ -56,7 +57,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (crisis_weights, wrong_size, word_against,
+from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -793,6 +794,10 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         by_choice = ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
         if by_choice != 0.0:
             pursuit += by_choice
+    # ED-IN-0614: nobody rolls to obey, so how ill one takes what the paper asks weighs here, once: obeying a paper whose making leans against their own pursuits is the less wanted,
+    # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
+    if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
+        pursuit += min(0.0, _lean(axis_w, made))
     stance = stance_term(p, c, fx, memo)
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
@@ -877,7 +882,7 @@ WAY_KEYS = (FORM_KEY, *CHOICE_RANGES)      # every closed choice a row is fanned
 
 
 #: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
-ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits) and row.draw_kinds)     # ORDERS/3: a reading (`construe`, no `draw` clause) never displaces obeying or defying
+ANSWER_VERBS = CHOSEN_ANSWERS        # ORDERS/3: obeying and refusing; a reading (`construe`, contested) is no answer the packer counts
 
 
 def settle_answers(ranked: list) -> list:
@@ -926,6 +931,8 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
     nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number].
     An act that is a line of their own is refused as they would refuse to do it (`strike_scruples`, on `draw`): one who will not plot is not drawn into another's plot (ED-IN-0606 D)."""
+    if act.verb == "arrest" and isinstance(act.payload, dict) and act.payload.get("serving"):
+        return _answer_arrest(p, act, fx)
     asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
@@ -937,6 +944,21 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     gain, share = stance_scalers(fx)
     toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
     return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
+
+
+def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
+    """v19 ARREST: WHAT `p` SAYS TO AN OFFICER COME TO TAKE THEM: `YES` goes with them, `NO` resists. It is the ranking of obeying: resisting only where they would rather defy the warrant
+    than obey it, with their regard for the officer and for whoever issued it on the side of going; and where more stand with the officer than with them, only against an issuer they
+    think ill of [ASSUMPTION; medium; Jordan to correct: whether they believe themselves guilty is not weighed]."""
+    memo = deliberation_memo(p, fx)
+    memo[_ANSWERING] = True
+    writ, issuer = act.payload["serving"], act.payload.get("issuer")
+    go, stay = (score_total(score_terms(p, Candidate(verb, writ, {}), fx, memo)) for verb in ("comply", "evade / defy"))
+    gain, share = stance_scalers(fx)
+    go += sum((1.0 + gain) * share * _bounded(regard(p, who, fx), fx.get("stance_clamp")) for who in (act.actor, issuer) if who is not None)
+    if stay <= go:
+        return YES
+    return YES if act.payload.get("outnumbered") and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
 
 
 class Request(NamedTuple):

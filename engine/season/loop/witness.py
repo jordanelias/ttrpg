@@ -61,7 +61,7 @@ from ..queries import cache, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
-from ..state.carriers import Claim, Event, Said
+from ..state.carriers import Claim, Event, Said, subject_of
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
@@ -111,6 +111,11 @@ require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_
                "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
 
+def _bench_warrant(rec, verb) -> bool:
+    """v19 ARREST: a warrant a bench's ruling drew up (`determine`'s custody). It is sent to its officer, who reads it (`addressee_reads`, the delivery block), and not to the room (`proclaimed`)."""
+    return verb == BENCH_BASIS and is_warrant(rec.kind, rec.subject_matter)
+
+
 def addressee_reads(rec, pid: str, verb) -> bool:
     """B11 lane A: DOES WITNESS `pid` READ DOCUMENT `rec` WITHOUT HOLDING IT -- two branches over `verb`, the verb of the
     act that made it (`world_q.minting_verb`): its kind and verb are proclaimed (`rosters.yaml: proclaimed`, B21.18, A-21:
@@ -123,7 +128,7 @@ def addressee_reads(rec, pid: str, verb) -> bool:
         return True
     if _sent_terms(rec, verb):
         return addressed_to(rec.subject_matter, pid)
-    return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
+    return (verb in READ_TO_ADDRESSEE.get(rec.kind, ()) or _bench_warrant(rec, verb)) and addressed_to(rec.subject_matter, pid)
 
 
 def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple] = None) -> Optional[str]:
@@ -159,7 +164,7 @@ def _sent_terms(rec, verb) -> bool:
 def proclaimed(rec, verb) -> bool:
     """B21.18 (A-21): IS DOCUMENT `rec`, MADE BY `verb`, PROCLAIMED -- its kind and minting verb in `rosters.yaml:
     proclaimed`. `addressee_reads`' first branch, and the told branch's test (a telling of it carries its terms)."""
-    return verb in PROCLAIMED.get(rec.kind, ()) and not (verb == BENCH_BASIS and is_warrant(rec.kind, rec.subject_matter))      # v19 SENTENCE: a bench's warrant goes to the officer, not to the room
+    return verb in PROCLAIMED.get(rec.kind, ()) and not _bench_warrant(rec, verb)      # v19 SENTENCE: a bench's warrant goes to the officer, not to the room
 
 
 def _told_content(act):
@@ -961,7 +966,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for _h, rec in (newly_held.get(e.id) or {}).values():
                 verb = made_by.get(rec.id)
-                if not _sent_terms(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
+                if not _sent_terms(rec, verb) and not _bench_warrant(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
                     continue
                 if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
                     continue
@@ -994,6 +999,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))
+        # v19 ARREST: WHO ISSUED A WARRANT HEARS HOW SERVING IT WENT: taken, resisted, or not there.
+        for e in events:
+            act = self.act_of.get(e.id)
+            if act is None or act.verb != "arrest":
+                continue
+            for issuer in world_q.warrant_issuers(w, act.actor, subject_of(act)):
+                if (issuer, e.id) not in admitted:
+                    admitted.add((issuer, e.id))
+                    fan.append((issuer, e, DELIVERY_CHANNEL))
         # v17 M.D3: WHAT BECAME OF GOING TO SEE SOMEONE IS HELD BY THE TWO OF THEM, whichever still lives, and by nobody else: a no, another day, or a day that came and could not be kept.
         # Neither is drawn for: it was said to one by the other.
         for e in events:
@@ -1024,7 +1038,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         owed.update((e.id, told) for e in events if (told := told_of(w, e)))      # AFTERMATH (v19): sent to them by name, by rider where they are not there
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         fan += [(pid, e, DELIVERY_CHANNEL) for e in events for pid in sorted(owed.get(e.id, ())) if (pid, e.id) not in admitted]
-        fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
+        fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id)) or _bench_warrant(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
                    taken, forestalled, owed)
         post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
         taken.update(post.taken)

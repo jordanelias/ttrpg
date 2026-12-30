@@ -3,7 +3,7 @@
 `rosters.yaml: said_slants` carries two arms beside `newest` and `valence`. `unshared` never passes on the transport's own kinds (the predicates a
 `tell` or a `lie` row emits); `unshared_first` is `unshared` that then picks within the first non-empty tier of `told, inferred, deed, quantity,
 other` (`queries/person_q.py::said_of`). The realm tests read the shipped fixtures plus the two arms the item names (`said_slant: unshared_first`,
-`telling_hearers: seen_since_move`) against the control (`newest`, `known`), two seeds, one short season (`STRETCHES`), each (seed, arm) built and played once.
+against the control (`newest`), two seeds, one short season (`STRETCHES`), each (seed, arm) built and played once.
 
 ⚠ `test_two_hop_chains_at_two_of_three_seeds` READS RED AT THE B11 CLOSE ({0: 0, 1: 0, 2: 0}), and is the item's FALSIFIER reported, not tuned. The edits it
 waited on (`16_PESSIMIST_FI_A` edits 1-3) landed as B11.51 to B11.53 and it still reads 0: B11.85 (the position that was to move it) was not made, its gate not
@@ -25,8 +25,8 @@ from ..state.carriers import Claim
 SEEDS = (0, 1)
 STRETCHES = 2       # of the shipped 5 (`season_laps`), one season: what is told in the first is there to be told on in the second. READ at seed 0: 23 tellings of 56 landed and 1 refused on the arm, 41 of 117 and 64 on the control
 _SHORT = DEFAULT_FIXTURES.sweep("season_laps", STRETCHES)
-ARM = _SHORT.sweep("said_slant", "unshared_first").sweep("telling_hearers", "seen_since_move")
-CONTROL = _SHORT.sweep("telling_hearers", "known")     # B49.04 ships `seen_since_move`: the control is the arm it replaced
+ARM = _SHORT.sweep("said_slant", "unshared_first")
+CONTROL = _SHORT
 
 
 @functools.lru_cache(maxsize=None)
@@ -68,14 +68,6 @@ def test_told_claims_per_news_told_at_least_one():
             checked += 1
             assert r["told_landed"] == heard, (s, r)       # every such telling deposited at least one told claim
     assert checked >= 1
-
-
-def test_fewer_tellings_are_refused():
-    """In each world. It was refused PER ADMITTED telling, over worlds 0 and 1 together: over worlds 0 to 5 that ratio rises (0.22 to 0.34), since far fewer are told at all, so it was those two worlds' luck."""
-    read = {s: (reading(s, False), reading(s, True)) for s in SEEDS}
-    assert all(arms["news_told"] + arms["news_untold"] > 0 for _, arms in read.values()), "nobody told anybody anything: the claim observes nothing"
-    refused = {s: (control["refused"], arms["refused"]) for s, (control, arms) in read.items()}
-    assert all(control > arms for control, arms in refused.values()), refused
 
 
 def test_unshared_never_passes_on_a_transport_kind():

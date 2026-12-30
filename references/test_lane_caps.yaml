@@ -21,6 +21,15 @@ lanes:
           a king is drawn to forgive a duke and not to march, and to strip or war on a loyal one counts against it, unless they broke faith first and are unforgiven; an aim weighs double on a post-holder and not on another
           house, nor on one only sworn to it; the three houses resent the Church's power together and each other's crown apart; bread to an Einhir town is no revival; a place to be kept is never finished with; who was king
           when he was killed is remembered
+      - batch: v19 COURT MENDS (2026-12-30)
+        added: 2
+        behaviour: >-
+          a judge who brought a charge does not judge it where another can; no speech at a court to somebody out of town
+      - batch: workplan v19 ARREST (2026-12-30)
+        added: 10
+        behaviour: >-
+          a warrant is offered only to one who can arrest; the sovereign and the held are not wanted; a prisoner is offered only what custody leaves and does nothing in company they chose before; a deed is confessed only by its doer; an officer who obeys arrests, and one who evades does not;
+          a warrant takes its officer to where its issuer last knew the person to be; an officer learns where the person went only from somebody who knows and does not favour them, and follows them there; the one wanted chooses to go or resist, and only resisting is contested; a telling is said before its hearer goes; a writ answer must be formed on a writ
       - batch: v19 TRANSFER, returned goods land once (2026-12-30)
         added: 1
         behaviour: >-
