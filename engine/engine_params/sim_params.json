@@ -371,7 +371,7 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/decision/choose.py",
-      "note": "",
+      "note": "[JUSTIFIED: an ordering step, smaller than any difference that decides an offer, and not a game number]",
       "citation": null,
       "citation_grade": null
     },
