@@ -1838,12 +1838,12 @@ def _sat(w: "World", a: Act, route: dict, r: dict, band: str) -> dict:
     return {**r, **{k: held[k] for k in _SITTING_KEYS}}
 
 
-def _debated(w: "World", a: Act) -> "Resolution | None":
+def _debated(self, w: "World", a: Act) -> "Resolution | None":
     """v19 DEBATE (`ED-IN-0625`): PARLIAMENT'S QUESTION IS ARGUED BEFORE IT IS COUNTED -- the sitting an act that counts one (`motion`, `MOTION_KEY`) opens under `parliamentary_debate`, whoever asks for and
-    whoever is at stake against (`world_q.debate_of`), or `None` where neither can speak or no such debate is lawful: it is then counted on what the voters brought. The count (`_eff_motion`) reads how far each
+    whoever is at stake against (`world_q.debate_of`), or `None` where the count would be refused (`_admits`, asked before anyone speaks), neither can speak, or no such debate is lawful: it is then counted on what the voters brought. The count (`_eff_motion`) reads how far each
     hearer moved; no band is graded, and nothing is drawn at the close (`counted`). Any other act, a plot's count among them, is `None`."""
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
-    if did not in w.dates or not world_q.for_parliament(w, w.dates[did]):
+    if did not in w.dates or not world_q.for_parliament(w, w.dates[did]) or not self._admits(w, a, VERB_TABLE[a.verb])[0]:
         return None
     parties, speak, hear = world_q.debate_of(w, did)
     held = sit(w, a, contest_subsystem("a matter"), rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"), topic=a.payload.get("subject"), parties=parties,
@@ -2109,7 +2109,7 @@ def resolve(self, token: Token, acts: list[Act],
         else:
             # S27.1: CONTENTION IS AN ORDERED FOLD. Each act sees the world its predecessors
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
-            produced = self._fold(w, token, a, Resolution("Success", {}) if _carried else _debated(w, a))
+            produced = self._fold(w, token, a, Resolution("Success", {}) if _carried else _debated(self, w, a))
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
         # inside the contest branch would be a second copy of a rule that gets to disagree with
         # the first.

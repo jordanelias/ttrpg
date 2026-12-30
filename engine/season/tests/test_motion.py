@@ -292,7 +292,7 @@ def test_a_player_who_lives_where_the_sitting_is_can_stay_away():
 
 
 def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_mover(monkeypatch):
-    monkeypatch.setattr(resolve, "_debated", lambda w, a: None)      # v19 DEBATE: nobody speaks, so it is counted on what the voters brought (`test_parliament_members.py` has the debate)
+    monkeypatch.setattr(resolve, "_debated", lambda self, w, a: None)      # v19 DEBATE: nobody speaks, so it is counted on what the voters brought (`test_parliament_members.py` has the debate)
     w, king, confessor, members = _reign()
     mover, sworn = members[0], members[1:4]
     _wronged(w, mover, king)

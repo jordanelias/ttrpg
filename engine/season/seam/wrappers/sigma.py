@@ -2283,7 +2283,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *, rng: Draw,
     if not claimants:
         return dict(status="PARTY-GAP", why="a contest needs at least one claimant",
                     module=_PROVIDER)
-    if w.persons.get(claimants[0]) is None:
+    if w.persons.get(claimants[0]) is None and house is None:
         return dict(status="PARTY-GAP", why=f"claimant is not a person: {claimants[0]!r}",
                     module=_PROVIDER)
     if proceeds is not None:
@@ -2693,7 +2693,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         _refuse("both_parties", f"the two parties to the matter are one character ({fid})")
     if aid is None and subject in w.persons and subject != fid:
         aid = subject
-    gone = [x for x in (fid, aid, arranger) if x is not None and x not in w.persons]
+    gone = [x for x in (fid, aid, arranger) if x is not None and x not in w.persons and not (house and x == fid)]
     if gone:
         _refuse("absent", f"{gone[0]} is not in the world (a party or arranger who is gone)")
     if not _world_q.lawful(w, row, in_force):      # B51.02: the one owner of what a constitution forbids (a rite, a row); the refusal's text is unchanged
@@ -3011,7 +3011,7 @@ def _resolve_proceeding(w: Any, claimants: list, rng: Draw, *, verb: str, subjec
     a party gone, one man as both parties, ...) is the game's refusal, never a raise: `REFUSED`, which the fold takes as the verb's refusal kind."""
     row, form, _move, _item = proceeds
     try:
-        inp, card_ = proceeding_input(w, [c for c in claimants if c in w.persons], verb=verb, subject=subject,
+        inp, card_ = proceeding_input(w, list(claimants) if house else [c for c in claimants if c in w.persons], verb=verb, subject=subject,
                                       topic=subject if topic is None else topic, effort=effort, row=row, form=form,
                                       arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=answered_over, act=act, house=house)
     except ValueError as refused:

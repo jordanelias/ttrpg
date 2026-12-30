@@ -236,7 +236,7 @@ def test_a_carried_count_empties_a_post_of_the_realm_and_nobody_else_can():
 
 
 def test_a_tie_fails_and_leaves_the_post(monkeypatch):
-    monkeypatch.setattr(R, "_debated", lambda w, a: None)      # nobody speaks, so the count is the tie the voters brought (a debate would bring the undecided over)
+    monkeypatch.setattr(R, "_debated", lambda self, w, a: None)      # nobody speaks, so the count is the tie the voters brought (a debate would bring the undecided over)
     w = build_realm(0)
     _wronged(w, HOLDAR, MARSHAL)
     d, did = _moves(w, HOLDAR, MARSHAL)
@@ -296,17 +296,18 @@ def test_a_head_who_names_nobody_loses_the_votes_and_is_told():
 
 
 # -- the debate (ED-IN-0625, ED-IN-0626) --------------------------------------------------------------------------------------------------------------------------------
-def _debated_count(monkeypatch, *, held=(), before=lambda w: None):
+def _debated_count(monkeypatch, *, held=(), before=lambda w: None, after=lambda w: None):
     """Holdar's motion against the King, argued and counted: `(the world, its Date, how each voter stood as the debate opened, how far each was moved)`."""
     w = build_realm(0)
     _wronged(w, HOLDAR, KING)
     before(w)
     d, did = _moves(w, HOLDAR, KING)
     _held(w, *held)
+    after(w)
     stood, moved, real = {}, {}, R._debated
 
-    def watched(w, a):
-        res = real(w, a)
+    def watched(self, w, a):
+        res = real(self, w, a)
         if did == a.payload.get(Q.MOTION_KEY):
             stood.update((x, Q.motion_side(w, x, did)) for x in Q.members_of(w) if Q.motion_present(w, x, did))
             if res is not None:
@@ -332,7 +333,7 @@ def test_a_question_is_argued_first_and_what_is_said_brings_over_the_sworn_but_n
     assert (date["votes"][REICHARD] == "for") == (moved[REICHARD] > 0), "to the side that won him"
     assert date["votes"][HOLDAR] == stood[HOLDAR] == "for"
     counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed"))
-    assert {b.mover for b in Q.ending_beats(counted)} == {HOLDAR, KING} and all(b.move != "rest" for b in Q.ending_beats(counted)) and Q.sitting_events(w, [counted]) == [], "the sitting is written, and is no sitting that failed to decide"
+    assert {(b.mover, b.side) for b in Q.ending_beats(counted)} == {(HOLDAR, "for"), (KING, "against")} and all(b.move != "rest" for b in Q.ending_beats(counted)) and Q.sitting_events(w, [counted]) == [], "the sitting is written, and is no sitting that failed to decide"
     w, date, stood, moved = _debated_count(monkeypatch, before=lambda w: (lean(lambda w: -9.0)(w), _wronged(w, REICHARD, KING)))
     assert moved[REICHARD] and stood[REICHARD] == date["votes"][REICHARD] == "for"
     did = date["id"]
@@ -342,6 +343,9 @@ def test_a_question_is_argued_first_and_what_is_said_brings_over_the_sworn_but_n
 def test_one_side_alone_still_speaks_and_where_neither_can_the_count_is_as_it_was(monkeypatch):
     _w, _date, _stood, moved = _debated_count(monkeypatch, held=(HOLDAR,))
     assert KING in moved and HOLDAR not in moved and len(moved) > 5
+    w, _date, _stood, moved = _debated_count(monkeypatch, after=lambda w: _kill(w, HOLDAR))
+    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed"))
+    assert {(b.mover, b.side) for b in Q.ending_beats(counted)} == {(KING, "against")} and moved[REICHARD], "a dead mover: whoever is at stake still speaks, on their own side"
     w, date, stood, moved = _debated_count(monkeypatch, held=(HOLDAR, KING))
     assert moved == {} and date["votes"] == {x: s for x, s in stood.items() if s}
     assert all(e.ending == () for e in w.log if e.kind.startswith(("motion.", "vote.")))
