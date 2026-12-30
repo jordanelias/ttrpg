@@ -944,7 +944,7 @@ def straw_lines(words, w, p, q, decided: list, ids: tuple) -> list:
         c = next((c for c in p.ledger if c.id == claim_id), None)
         return None if c is None else words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or "", c.touched)
     last = told(hit[1])
-    before = "a plea of theirs that had no answer" if hit[2] in w.records else told(hit[2])
+    before = "a plea of theirs that was not granted" if hit[2] in w.records else told(hit[2])
     return [] if last is None or before is None else [f"after hearing that {last}", f"on top of {before}"]
 
 

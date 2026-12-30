@@ -9879,9 +9879,6 @@
             "body.changed": [
               "hand"
             ],
-            "fight.declared": [
-              "hand"
-            ],
             "arrest.made": [
               "there"
             ],
@@ -9892,8 +9889,7 @@
               "there"
             ],
             "requisition.taken": [
-              "there",
-              "hand"
+              "there"
             ],
             "army.recruited": [
               "there"

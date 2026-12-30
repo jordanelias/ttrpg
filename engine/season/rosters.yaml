@@ -5825,7 +5825,7 @@ rosters:
   # the person knows holds a seat of his faction did it, `there` it befell someone or some place of the person's town, `neighbour` another town's petition to him was granted. A told claim is that kind of claim, so hearing it from
   # another needs no row. [ASSUMPTION; Jordan to correct; revert with the `last_straw` row]
   straws:
-    kinds: {person.died: [lord, hand], body.changed: [hand], fight.declared: [hand], arrest.made: [there], person.captured: [there], person.taken: [there], requisition.taken: [there, hand], army.recruited: [there], plea.granted: [neighbour]}
+    kinds: {person.died: [lord, hand], body.changed: [hand], arrest.made: [there], person.captured: [there], person.taken: [there], requisition.taken: [there], army.recruited: [there], plea.granted: [neighbour]}
   occasion_answers:
     estate:      {answered_by: [succeed]}    # v19 SUCCESSION (CRT-002): a dead person's land or paper he may take (`estates_named`)
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)

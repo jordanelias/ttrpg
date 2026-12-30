@@ -6,10 +6,12 @@ who was told, and is not the subject, is not stamped.
 Broken grant: a town whose plea was granted sees its lord levy it, or hears that he destroyed the paper, and may refuse at once; a kept grant, an unheard breach and another's destroying leave it nothing."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from ..boot.realm import build_realm
-from ..data.rosters import OCCASION_ANSWERS
+from ..data.rosters import ACCOUNT_SAID_KEY, OCCASION_ANSWERS
 from ..decision.choose import occasion_of
 from ..data.verbs import EMITTED_KINDS
 from ..decision.options import View, opening_set
@@ -262,6 +264,9 @@ def _friended(w, who):
 def test_only_a_friend_of_the_arrested_is_prompted(tie, regard, told):
     w, _lord, _seat, friend, man = _cared(tie, regard)
     assert (man in _friended(w, friend)) is told
+    w.tick += 2
+    w.discard_caches()
+    assert man not in _friended(w, friend), "word two seasons old prompts nobody"
 
 
 def test_a_friends_plea_for_pardon_reaches_the_holder_and_the_pardon_answers_it():
@@ -329,3 +334,92 @@ def test_a_sabotage_does_not_tell_the_settlement_who_did_it():
     away = {x: p.ledger[before[x]:] for x, p in w.persons.items() if W.place_of(w, x) != rung and len(p.ledger) > before[x]}
     assert any(c.subject == sid and c.predicate == "site.damaged" for cs in away.values() for c in cs), "the town still hears the damage"
     assert not [(x, c.predicate) for x, cs in away.items() for c in cs if doer in (c.subject, c.doer, c.value) or doer in c.chain]
+
+
+def test_a_lord_who_really_died_is_still_the_straws_lord():
+    """The death is the straw: he is no longer among the persons, and the plea he left unanswered still counts."""
+    w, pid, lord = _straw_world(True, False)
+    matter = w.records["pet0"].subject_matter["terms"]
+    del w.persons[lord]
+    w.persons[pid].ledger.append(Claim("died1", pid, lord, P.PERSON_DIED, True, w.tick, "told_by", 100, "own", 1, chain=(pid,)))
+    w.discard_caches()
+    assert (lord, "died1", "pet0") in W.strawed(w, w.persons[pid], (w.tick, 0))
+    assert matter in _strawed(w, pid), "what the plea was for is raised again"
+    assert not any(i == lord for q in W.questions_for(w, w.persons[pid]) for i, _c in q.classes if _c in (W.COMPLAINT_CLASS, W.TARGET_CLASS)), "nobody petitions of or plots against the dead"
+    w, pid, lord = _straw_world(False, False)      # and by an old wrong of his, with no plea
+    p = w.persons[pid]
+    seat = next(t.object for t in w.seat_holds(lord))
+    wrong = sorted(k for k in EMITTED_KINDS if k not in P.PAIRED_KINDS and P._lean(P.projected_axes(p), k) < 0)[0]
+    p.ledger.append(Claim("c_seat", pid, seat, P.HELD_BY_PREDICATE, lord, w.tick - 2, "firsthand", 100, "own", 1))
+    p.ledger.append(Claim("old_wrong", pid, lord, wrong, True, w.tick - 2, "firsthand", 100, "own", 1))
+    del w.persons[lord]
+    p.ledger.append(Claim("died2", pid, lord, P.PERSON_DIED, True, w.tick, "told_by", 100, "own", 1, chain=(pid,)))
+    w.discard_caches()
+    assert any(x == lord and s == "died2" for x, s, _o in W.strawed(w, p, (w.tick, 0)))
+
+
+def test_a_plea_refused_then_granted_is_no_old_matter_and_a_refused_one_is_not_told_as_silence():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    lord = _plead(w, d, pid, "pet0")
+    offers = _answers(w, lord, "pet0")
+    no, yes = offers["evade / defy"], offers["issue"]
+    _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(no.operands)))
+    w.tick += 1
+    w.discard_caches()
+    here = W.containing_rung_of(w.persons[pid])
+    assert W._old_matters(w, w.persons[pid], here, (w.tick, 0)).get(lord) == "pet0"
+    q = next(q for q in W.questions_for(w, w.persons[pid]))
+    q = replace(q, straws=((lord, "straw1", "pet0"),))
+    w.persons[pid].ledger.append(Claim("straw1", pid, pid, "arrest.made", True, w.tick, "firsthand", 100, "own", 1))
+    w.discard_caches()
+    lines = C.straw_lines(C.Words(w, C.telling(), {}), w, w.persons[pid], q, ["occasion:last_straw"], (lord,))
+    assert lines[1] == "on top of a plea of theirs that was not granted", lines
+    assert "town.refused" in _run(w, d, Act(id="rise", actor=pid, verb="evade / defy", payload=dict(_answers_rise(w, pid).operands)))
+    assert "plea.granted" in _run(w, d, Act(id="grant", actor=lord, verb="issue", via=yes.operands["via"], payload=dict(yes.operands)))
+    w.discard_caches()
+    assert W._old_matters(w, w.persons[pid], here, (w.tick, 0)).get(lord) != "pet0", "granted after all"
+
+
+def test_a_burnt_grant_is_broken_to_its_grantee_alone_and_only_while_its_term_ran():
+    w, d, pid, lord, _via, _town, paper = _granted()
+    _run(w, d, Act(id="burn0", actor=lord, verb="destroy_record", payload={"subject": paper}))
+    w.discard_caches()
+    assert W.breaches(w, w.persons[pid]) == (lord,)
+    assert W.breaches(w, w.persons[lord]) == (), "the lord who burnt it does not read the town as the breaker"
+    w.tick += 8
+    w.discard_caches()
+    assert W.breaches(w, w.persons[pid]) == (), "its term would have ended"
+
+
+def test_an_arrest_in_the_town_touches_it_through_the_arrested_and_not_the_officer(monkeypatch):
+    w, pid, lord = _straw_world(True, True)
+    assert lord in _strawed(w, pid)
+    officer = w.persons[pid].ledger[-1].subject
+    monkeypatch.setattr(W, "_act_behind", lambda _w, c: Act(id="a", actor=officer, verb="arrest", payload={"subject": "x"}) if c.id == "straw1" else None)
+    w.discard_caches()
+    assert lord not in _strawed(w, pid), "the claim is the officer's own"
+
+
+def test_a_friends_plea_asks_only_a_pardon_of_one_who_can_give_it_and_complains_of_nothing():
+    w, lord, seat, friend, man = _cared()
+    d = SeasonDriver(w)
+    p = w.persons[friend]
+    plea = next(c for c in _offered(w, friend) if c.verb == "petition" and c.subject == man)
+    wrong = sorted(k for k in EMITTED_KINDS if k not in P.PAIRED_KINDS and k not in P.PERSON_SUBJECT_KINDS and P.listed_wrong([Claim("z", friend, man, k, True, w.tick, "firsthand", 100, "own", 1)], man))[0]
+    p.ledger.append(Claim("c_wrong", friend, man, wrong, True, w.tick, "firsthand", 100, "own", 1))
+    w.discard_caches()
+    assert _run(w, d, Act(id="ask", actor=friend, verb="petition", payload={**plea.operands, "record": "pet_f"})) == ["petition.filed"]
+    said = w.records["pet_f"].subject_matter
+    assert said["asks"] == ["pardon"] and ACCOUNT_SAID_KEY not in said, said
+    w.tick += 1
+    w.discard_caches()
+    assert W._pardon_to_ask(w, p, man) == (), "his plea stands with the holder, whoever the nearest lord is"
+    cannot = next(x for x, q in sorted(w.persons.items()) if x not in (friend, man, lord) and man not in W.restrained_on_seats(w, q)
+                  and W.granting_seat(w, x, "open_case", friend, man))      # one who could judge him
+    assert W.petition_asks(w, man, cannot, p, carried=True) == (None, ()), "no judging or dismissing asked for a friend"
+    p.ledger.append(Claim("c_seat2", friend, seat, P.HELD_BY_PREDICATE, cannot, w.tick, "firsthand", 100, "own", 2))
+    p.ledger[:] = [c for c in p.ledger if c.subject != "pet_f" and c.id != "c_news"] + [Claim("c_news2", friend, man, "arrest.made", True, w.tick, "told_by", 100, "own", 1, chain=(man,))]
+    w.discard_caches()
+    assert W._pardon_to_ask(w, p, man) == (), "not offered to one who cannot free him"

@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 straws, review faults (2026-12-30)
+        added: 5
+        behaviour: >-
+          a really dead lord is still the straw's lord; a plea refused then granted is no old matter and a refusal is not told as silence; a burnt grant is broken to its grantee while its term runs; an officer's own arrest claim touches no town; a friend's plea asks only a pardon of one who can give it
       - batch: v19 straws, the friend and sabotage (2026-12-30)
         added: 9
         behaviour: >-
