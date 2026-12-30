@@ -3266,6 +3266,10 @@ def check_clock_kinds(kinds) -> None:
 
 #: v19 PRIVATE CARDS: the ties a private card may rest on, NEAREST FIRST (the order is the reading).
 CARD_TIES = tuple(_ROSTERS["card_ties"]["values"])
+#: v19 OFFICE CARDS: the posts that head a faith and the posts that keep memory, and the verbs whose deeds are violent.
+FAITH_HEAD_POSTS = frozenset(_ROSTERS["faith_head_posts"]["values"])
+MEMORY_KEEPER_POSTS = frozenset(_ROSTERS["memory_keeper_posts"]["values"])
+VIOLENT_DEED_VERBS = tuple(_ROSTERS["violent_deed_verbs"]["values"])
 
 
 def _load_occasion_answers(raw) -> dict:

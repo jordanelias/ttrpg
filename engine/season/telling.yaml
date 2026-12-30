@@ -482,6 +482,14 @@ occasions:
   plot_heard: "they had learned of a plot against one who holds office"
   word_due: "what they had promised fell due at a hard time"
   last_order: "the one who gave their order was gone and the order still stood"
+  two_of_yours: "two who were sworn to the same seat had quarrelled"
+  one_charged: "somebody sworn to a seat had been charged"
+  whose_court: "another body's court had taken up one of their own"
+  charge_great: "a complaint had reached them against somebody who holds office"
+  your_blessing: "a claim to a seat was disputed"
+  term_ends: "the term of their post was running out"
+  two_tellings: "they had heard one thing told two ways"
+  done_in_your_name: "one of those sworn had done a hidden or violent thing unordered"
 
 # The pursuit that spoke loudest for the act (`decision/choose.py::cared_for`; `engine/substrate/descriptors.py::PURSUITS`), each a clause after "because".
 pursuits:

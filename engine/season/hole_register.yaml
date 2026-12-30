@@ -9955,6 +9955,42 @@ rows:
     unblocks:  "a family acting for one of its own who is held"
     cite:      "`engine/season/tests/test_letters.py` runs the three shipped kinds; the other arms have not been run"
     source:    "workplan v19 part 13, PRIVATE CARDS"
+  - id:        H-2383
+    tier:      1
+    hole:      "WHICH POSTS HEAD A FAITH for the office card `your_blessing` (v19 part 13, O10). `rosters.yaml: faith_head_posts`."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: faith_head_posts` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "Confessor, Skald-Chief -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters faith_head_posts, read where a disputed seat is told to the head of a claimant's faith"
+    sweep:     ["Confessor, Skald-Chief (SHIPPED)", "Confessor alone", "Confessor, Skald-Chief and the Restoration Leader"]
+    unblocks:  "who is asked to bless a claim"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v19 part 13, OFFICE CARDS"
+  - id:        H-2384
+    tier:      1
+    hole:      "WHICH POSTS KEEP MEMORY for the office card `two_tellings` (v19 part 13, O12). `rosters.yaml: memory_keeper_posts`."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: memory_keeper_posts` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "Skald-Chief, Chief Parliamentary Clerk, Confessor, Cardinal of Temperance -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters memory_keeper_posts, read where two accounts of one thing are told to their keeper"
+    sweep:     ["the four (SHIPPED)", "the Skald-Chief and the Clerk", "the four and the Cardinal of Justice"]
+    unblocks:  "who is asked which telling is so"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v19 part 13, OFFICE CARDS"
+  - id:        H-2385
+    tier:      1
+    hole:      "WHICH VERBS' DEEDS ARE VIOLENT for the office card `done_in_your_name` (v19 part 13, O14), beside the hidden ones (`covert_kinds`). `rosters.yaml: violent_deed_verbs`."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: violent_deed_verbs` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "fight, capture, raze, riot, sabotage -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters violent_deed_verbs, read where a follower's deed is told as done in a leader's name"
+    sweep:     ["the five (SHIPPED)", "fight and capture", "the five and march"]
+    unblocks:  "which deeds a leader answers for"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v19 part 13, OFFICE CARDS"
 
 discharges:
   D1:   "row:H-01"

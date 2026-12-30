@@ -23,7 +23,7 @@ from ..state.gate import seat_faction
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..loop import resolve as R
-from ..state.carriers import Question, Tenure
+from ..state.carriers import Question, Tenure, Term
 from .test_in12_arrest import DUKE, PRISONER, WATCH, WATCHMAN, _act, _fold, _fold_at, _warrant_to_watchman, _world
 from ._gov_fixtures import see
 from .test_cp_t09_conspire import MAN, OTHER, PLOTTER, TARGET as MARK, _bring, _conspire, _laid
@@ -312,3 +312,187 @@ def test_a_close_friend_held_is_one_s_own_and_a_lord_is_not(writ_at_success):
     for t in mine:
         t.until = 0
     assert "kin_held" not in _told(w, "p_low")[0]
+
+
+# --- v19 OFFICE CARDS (workplan v19 part 13): each card is called by the post held now, not to a bystander, not once the post is left, and at least two answers form -----------
+
+OFFICE_NAMES = ("two_of_yours", "one_charged", "whose_court", "charge_great", "your_blessing", "term_ends", "two_tellings", "done_in_your_name")
+
+
+def _office_told(w, pid):
+    qs = questions_for(w, w.persons[pid])
+    return ({n for _i, n in qs[0].occasions if n in OFFICE_NAMES} if qs else set()), (qs[0] if qs else None)
+
+
+def _holder(w, seat):
+    return next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat)
+
+
+def _leave(w, pid, seat, kind="hold"):
+    """End `pid`'s tie of `kind` to `seat`, as the person leaving the post or being released."""
+    for t in w.persons[pid].tenures:
+        if t.kind == kind and t.object == seat:
+            t.until = 0
+    w.discard_caches()
+
+
+def _unseated(w, n, faction=None):
+    """`n` persons who hold nothing, of `faction` where one is named, in id order; each one's own ledger is cleared of word of the others."""
+    pool = sorted(Q.members(w, faction)) if faction else sorted(w.persons)
+    return [m for m in pool if not w.seat_holds(m) and not w.persons[m].is_cohort][:n]
+
+
+def _sworn(w, man, seat, lord):
+    w.add_tenure(Tenure(f"t_sworn_{man}", man, seat, "oblige", since=0))
+    w.persons[lord].ledger.append(Claim(f"c_swore_{lord}_{man}", lord, man, "duty.taken", True, 0, "firsthand", 100, "own"))
+
+
+def _word(w, who, actor, verb, kind, payload):
+    """`who` holds a claim of the Event that `actor`'s act of `verb` made: what was done, to whom, as he was told it."""
+    n = f"{verb}_{actor}_{who}_{len(w.log)}"
+    w.acts.append(Act(id=f"a_{n}", actor=actor, verb=verb, payload=payload))
+    w.log.append(Event(f"ev_{n}", kind, [P.apparatus_receipt(w, actor, "set", "Record")], [f"a_{n}"], w.tick))
+    w.log.append(Event(f"dep_{n}", "claim.deposited", [P.apparatus_receipt(w, f"c_{n}", "set", "Claim")], [f"ev_{n}"], w.tick))
+    w.persons[who].ledger.append(Claim(f"c_{n}", who, actor, kind, True, w.tick, "told_by", 100, "own", chain=()))
+
+
+def _two_of_yours():
+    w = build_realm(0)
+    seat, lord = "off_duke_varfell", _holder(w, "off_duke_varfell")
+    a, b, other = _unseated(w, 3)
+    for man in (a, b):
+        _sworn(w, man, seat, lord)
+        _hears(w, lord, man)
+    _hears(w, lord, other)
+    _word(w, lord, a, "petition", "petition.filed", {"subject": b, "to": lord})
+    return w, lord, other, lambda: _leave(w, lord, seat)
+
+
+def _one_charged():
+    w = build_realm(0)
+    seat, lord = "off_duke_varfell", _holder(w, "off_duke_varfell")
+    a, other = _unseated(w, 2)
+    _sworn(w, a, seat, lord)
+    _hears(w, lord, a)
+    _hears(w, lord, other)
+    _word(w, lord, _holder(w, "off_cardinal_justice"), "open_case", "case.opened", {"subject": a})
+    return w, lord, other, lambda: _leave(w, lord, seat)
+
+
+def _whose_court():
+    w = build_realm(0)
+    seat, lord = "off_duke_varfell", _holder(w, "off_duke_varfell")
+    a = _unseated(w, 1, "fac_varfell")[0]
+    other = next(x for x in _unseated(w, 3) if x != a)
+    _sworn(w, a, seat, lord)
+    _hears(w, lord, a)
+    _hears(w, lord, other)
+    _word(w, lord, _holder(w, "off_cardinal_justice"), "open_case", "case.opened", {"subject": a})
+    return w, lord, other, lambda: _leave(w, lord, seat)
+
+
+def _charge_great():
+    w = build_realm(0)
+    judge, great = _holder(w, "off_cardinal_justice"), _holder(w, "off_guild_leader")
+    a, other = _unseated(w, 2)
+    w.persons[judge].ledger += [Claim("c_gr_seat", judge, "off_guild_leader", "tenure.opened", True, 0, "firsthand", 100, "own"),
+                                Claim("c_gr_who", judge, great, "tenure.opened", True, 0, "firsthand", 100, "own")]
+    for x in (great, a, other):
+        _hears(w, judge, x)
+    _hold_document(w, w.persons[judge], "petition", {"terms": great, "to": [judge], "from": "r_valoria", "asks": []}, rec_id="rec_plea")
+    w.acts.append(Act(id="a_plea", actor=a, verb="petition", payload={"subject": great, "to": judge}))
+    w.log.append(Event("ev_plea", "petition.filed", [P.apparatus_receipt(w, "rec_plea", "set", "Record")], ["a_plea"], w.tick))
+    return w, judge, other, lambda: _leave(w, judge, "off_cardinal_justice")
+
+
+def _your_blessing():
+    w = build_realm(0)
+    head = _holder(w, "off_confessor")
+    claim = [m for m in sorted(Q.members(w, seat_faction(w, "off_confessor")))
+             if m != head and not w.persons[m].is_cohort][:2]
+    other = next(x for x in _unseated(w, 6) if x not in claim)
+    for x in (*claim, other):
+        _hears(w, head, x)
+    for c, kind in zip(claim, ("succession.claimed", "succession.contested")):
+        _word(w, head, c, "succeed", kind, {"subject": "off_cardinal_prudence"})
+    return w, head, other, lambda: _leave(w, head, "off_confessor")
+
+
+def _term_ends():
+    w = build_realm(0)
+    seat = "off_guild_leader"
+    man = _holder(w, seat)
+    other = _unseated(w, 1)[0]
+    hold = next(t for t in w.persons[man].tenures if t.kind == "hold" and t.object == seat)
+    hold.term = Term(w.tick + 1, "a_confer")
+    w.discard_caches()
+    _hears(w, man, other)
+    return w, man, other, lambda: _leave(w, man, seat)
+
+
+def _two_tellings():
+    w = build_realm(0)
+    keeper = _holder(w, "off_skald_chief")
+    other = _unseated(w, 1)[0]
+    ledger = w.persons[keeper].ledger
+    ledger[:] = [c for c in ledger if c.predicate != "conquest_was"]
+    for n, value in enumerate(("the_burning", "the_bargain")):
+        ledger.append(Claim(f"c_tell{n}", keeper, "r_valoria", "conquest_was", value, -2, "told_by", 100, "own", chain=(other,)))
+    _hears(w, keeper, other)
+    return w, keeper, other, lambda: _leave(w, keeper, "off_skald_chief")
+
+
+def _done_in_your_name():
+    w = build_realm(0)
+    seat, lord = "off_duke_varfell", _holder(w, "off_duke_varfell")
+    a, teller, other = _unseated(w, 3)
+    _sworn(w, a, seat, lord)
+    for x in (a, teller, other):
+        _hears(w, lord, x)
+    w.persons[lord].ledger.append(Claim("c_deed", lord, a, "record.forged", True, w.tick, "told_by", 100, "own", chain=(teller,)))
+    return w, lord, other, lambda: _leave(w, lord, seat)
+
+
+OFFICE_BUILDS = {"two_of_yours": _two_of_yours, "one_charged": _one_charged, "whose_court": _whose_court, "charge_great": _charge_great,
+                 "your_blessing": _your_blessing, "term_ends": _term_ends, "two_tellings": _two_tellings, "done_in_your_name": _done_in_your_name}
+
+
+@pytest.mark.parametrize("card", OFFICE_NAMES)
+def test_an_office_card_is_told_to_the_post_and_answered_two_ways(card):
+    w, who, stranger, cut = OFFICE_BUILDS[card]()
+    names, q = _office_told(w, who)
+    assert names == {card}, (names, who)
+    assert card not in _office_told(w, stranger)[0], stranger
+    p = w.persons[who]
+    formed = opening_set(p, assemble(p, q, 12), q, w.fixtures)
+    hits = {c.verb for c in formed if (h := occasion_of(p, c, q, w.fixtures)) and h[1] == card}
+    assert len(hits) >= 2, (card, hits, sorted({c.verb for c in formed}))
+    cut()
+    assert card not in _office_told(w, who)[0], "still called after the post was left"
+
+
+def test_an_office_card_stops_when_a_follower_is_released_and_is_not_asked_once_answered():
+    w, lord, _s, _cut = _one_charged()
+    charged = next(c.subject for c in w.persons[lord].ledger if c.id.startswith("c_swore_"))
+    w.persons[lord].ledger.append(Claim("c_told", lord, charged, "news.told", True, w.tick, "firsthand", 100, "own", doer=lord))
+    assert "one_charged" not in _office_told(w, lord)[0], "asked again though answered"
+    w.persons[lord].ledger.pop()
+    _leave(w, charged, "off_duke_varfell", "oblige")
+    assert "one_charged" not in _office_told(w, lord)[0], "a released follower still counts"
+
+
+def test_an_ordered_deed_is_not_done_in_your_name_and_a_single_claim_is_no_two_tellings():
+    w, lord, _s, _cut = _done_in_your_name()
+    deed = next(c for c in w.persons[lord].ledger if c.id == "c_deed")
+    w.persons[lord].ledger.append(Claim("c_order", lord, deed.subject, "order.given", True, w.tick, "firsthand", 100, "own", doer=lord))
+    assert "done_in_your_name" not in _office_told(w, lord)[0]
+    w, keeper, _s, _cut = _two_tellings()
+    w.persons[keeper].ledger[:] = [c for c in w.persons[keeper].ledger if c.id != "c_tell1"]
+    assert "two_tellings" not in _office_told(w, keeper)[0]
+
+
+def test_the_cards_add_no_narrowing_and_loosen_none():
+    """An office card names `convene` and `confer`'s narrowed verbs only on rows that narrow too: the set of narrowed verbs is what it was."""
+    from ..data.rosters import OCCASION_ANSWERS, OCCASION_NARROWS
+    assert set(OCCASION_NARROWS) == {"confer", "convene", "oblige", "surrender", "warrant"}
+    assert all(OCCASION_ANSWERS[n]["tie"] for n in OFFICE_NAMES)

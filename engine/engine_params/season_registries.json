@@ -8057,6 +8057,35 @@
             "bound"
           ]
         },
+        "faith_head_posts": {
+          "source": "workplan v19 part 13, OFFICE CARDS (O10, `Your blessing on a claim`): the Confessor, or the Skald-Chief in Varfell. Named by the post, never by who holds it. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "values": [
+            "Confessor",
+            "Skald-Chief"
+          ]
+        },
+        "memory_keeper_posts": {
+          "source": "workplan v19 part 13, OFFICE CARDS (O12, `Two tellings of one deed`): the keepers of memory: Skald-Chief, Clerk, Confessor, Cardinal of Temperance. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "values": [
+            "Skald-Chief",
+            "Chief Parliamentary Clerk",
+            "Confessor",
+            "Cardinal of Temperance"
+          ]
+        },
+        "violent_deed_verbs": {
+          "source": "workplan v19 part 13, OFFICE CARDS (O14, `Done in your name`): a hidden or violent deed. The hidden ones are `covert_kinds`; these verbs' kinds are the violent. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "values": [
+            "fight",
+            "capture",
+            "raze",
+            "riot",
+            "sabotage"
+          ]
+        },
         "faith_creeds": {
           "source": "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]",
           "open": false,
@@ -9979,6 +10008,122 @@
               "construe",
               "tell",
               "move"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "two_of_yours": {
+            "answered_by": [
+              "tell",
+              "determine",
+              "convene",
+              "speak",
+              "petition"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn"
+            ],
+            "narrows": true
+          },
+          "one_charged": {
+            "answered_by": [
+              "speak",
+              "tell",
+              "revoke",
+              "arrest",
+              "dispatch",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "whose_court": {
+            "answered_by": [
+              "speak",
+              "tell",
+              "petition",
+              "open_case",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "charge_great": {
+            "answered_by": [
+              "open_case",
+              "interview",
+              "tell",
+              "give",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "your_blessing": {
+            "answered_by": [
+              "utter",
+              "tell",
+              "convene"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "narrows": true
+          },
+          "term_ends": {
+            "answered_by": [
+              "release",
+              "tell",
+              "utter"
+            ],
+            "tie": [
+              "bound"
+            ]
+          },
+          "two_tellings": {
+            "answered_by": [
+              "tell",
+              "utter",
+              "create_record",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "done_in_your_name": {
+            "answered_by": [
+              "utter",
+              "tell",
+              "arrest",
+              "revoke",
+              "petition",
+              "open_case",
+              "challenge"
             ],
             "tie": [
               "kin",

@@ -4312,6 +4312,21 @@ rosters:
     open: false
     values: [kin, friend, sworn, bound]
 
+  faith_head_posts:
+    source: "workplan v19 part 13, OFFICE CARDS (O10, `Your blessing on a claim`): the Confessor, or the Skald-Chief in Varfell. Named by the post, never by who holds it. [ASSUMPTION; Jordan to correct]"
+    open: false
+    values: ["Confessor", "Skald-Chief"]
+
+  memory_keeper_posts:
+    source: "workplan v19 part 13, OFFICE CARDS (O12, `Two tellings of one deed`): the keepers of memory: Skald-Chief, Clerk, Confessor, Cardinal of Temperance. [ASSUMPTION; Jordan to correct]"
+    open: false
+    values: ["Skald-Chief", "Chief Parliamentary Clerk", "Confessor", "Cardinal of Temperance"]
+
+  violent_deed_verbs:
+    source: "workplan v19 part 13, OFFICE CARDS (O14, `Done in your name`): a hidden or violent deed. The hidden ones are `covert_kinds`; these verbs' kinds are the violent. [ASSUMPTION; Jordan to correct]"
+    open: false
+    values: [fight, capture, raze, riot, sabotage]
+
   faith_creeds:
     source: "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]"
     open: false
@@ -5911,6 +5926,18 @@ rosters:
     plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
     word_due:        {answered_by: [tell, transfer, restore], tie: [kin, friend, sworn, bound]}
     last_order:      {answered_by: [comply, "evade / defy", construe, tell, move], tie: [kin, friend, sworn, bound]}
+    # v19 OFFICE CARDS (workplan v19 part 13): each called by the post a person holds now (`world_q`'s `_card_*`), one card at a time with the private ones; an answer the post's powers do not allow is
+    # not offered (`options.py::person_side_eligible`). Left out, having no act that reaches the card's ids: putting it in writing or offering a settlement (`issue` and `covenant` form on a Proposition),
+    # giving a different post (`confer`'s slot is a vacancy, not the person), asking mercy, making the harm good. `narrows: true` keeps `convene`'s narrowing: it forms on the court too.
+    # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    two_of_yours:      {answered_by: [tell, determine, convene, speak, petition], tie: [kin, friend, sworn], narrows: true}
+    one_charged:       {answered_by: [speak, tell, revoke, arrest, dispatch, determine], tie: [kin, friend, sworn, bound]}
+    whose_court:       {answered_by: [speak, tell, petition, open_case, determine], tie: [kin, friend, sworn, bound]}
+    charge_great:      {answered_by: [open_case, interview, tell, give, determine], tie: [kin, friend, sworn, bound]}
+    your_blessing:     {answered_by: [utter, tell, convene], tie: [kin, friend, sworn, bound], narrows: true}
+    term_ends:         {answered_by: [release, tell, utter], tie: [bound]}
+    two_tellings:      {answered_by: [tell, utter, create_record, determine], tie: [kin, friend, sworn, bound]}
+    done_in_your_name: {answered_by: [utter, tell, arrest, revoke, petition, open_case, challenge], tie: [kin, friend, sworn, bound]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
