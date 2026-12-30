@@ -34,6 +34,7 @@ from engine.season.tests._every_reason import every_reason
 from engine.season.harness import probes as P
 from engine.season.loop.effects import EFFECTS
 from engine.season.loop.driver import SeasonDriver, mint_token
+from engine.season.seam.contest import contest
 from engine.season.seam.contest import Resolution
 from engine.season.state.carriers import Act, Claim, Question, Tenure, View
 from engine.season.state.gate import NO_CHANGE
@@ -443,3 +444,19 @@ def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band():
         except (AssertionError, pytest.fail.Exception) as e:
             failures.append(f"{(band,)!r}: {e}")
     assert not failures, "\n".join(failures)
+
+
+def test_a_trade_both_gain_by_is_agreed_without_a_roll_and_a_grievance_brings_the_roll_back(monkeypatch):
+    """v19 TRADE: each side holds past its need what it gives and is short of what it gets, so the keeper agrees; with a stance against the trader he is asked as before."""
+    monkeypatch.setattr("engine.season.loop.effects_economy.demanded", lambda w, place: {"grain": 5, "salt": 5})
+    for grudge in (False, True):
+        w, d = _market()
+        w.rungs["Hh"].stores, w.rungs["S"].stores = {"grain": 20}, {"salt": 40}
+        if grudge:
+            w.persons[LORD].stance = [*w.persons[LORD].stance, ("p_low", -2.0, 1.0)]
+        rolled = []
+        monkeypatch.setattr("engine.season.loop.resolve.contest", lambda *a, _real=contest, **k: rolled.append(1) or _real(*a, **k))
+        _, out = _offer(w, d, amount=2, return_amount=2)
+        assert bool(rolled) is grudge, (grudge, rolled)
+        if not grudge:
+            assert [e.kind for e in out] == [MADE] and w.rungs["Hh"].stores["salt"] > 0 and w.rungs["S"].stores["salt"] >= 5, out

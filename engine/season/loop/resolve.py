@@ -44,6 +44,7 @@ from .effects_shared import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
 from .effects_combat import MARK_ROLE, _stopped
+from .effects_economy import both_gain
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
@@ -1678,6 +1679,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         return self._fold(w, token, a, Resolution(prize["declares"], {}))
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
+    if both_gain(w, a):            # v19 TRADE: both plainly gain and the other keeper has no reason against him, so he agrees; nothing is rolled
+        return self._fold(w, token, a, Resolution("Success", {}))
     if contest_max_depth is None:
         raise Forbidden(
             "a contest was reached with no caller-supplied max_depth", "S39.3",
