@@ -22,5 +22,4 @@
 ## Standing orders — do not re-raise, do not do
 | order | source |
 |---|---|
-| Edits to existing tests need no permission; each is listed in its pull request, and one that is looser is marked so | Jordan, 2026-12-30, typed in the building session |
 | Two-trees fork is CLOSED — canon is `modules/mass_battle/` (the reachable closure, since `31c`) with its harnesses and workbench in `systems/mass_battle/sim/`; do not re-open which tree is oracle | `references/module_contracts.yaml` (the `mass_battle` row's note), `ED-MB-0043`/`ED-IN-0127`/`ED-IN-0128` |
