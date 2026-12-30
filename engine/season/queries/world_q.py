@@ -10881,10 +10881,10 @@ def _followers(w: World, p: Person, k: dict) -> dict:
     return k["followers"]
 
 
-#: The acts whose word an office card is called by: a case, a warrant, a plea, a challenge and a claim on a seat.
-_NEWS_VERBS = ("open_case", "warrant", "petition", "challenge", "succeed")
+#: The acts whose word an office card is called by: a case, a warrant and a claim on a seat.
+_NEWS_VERBS = ("open_case", "warrant", "succeed")
 #: The acts among them that are put to one person: word of one is news only to who made it and who it was put to; the rest of the realm has it, where at all, off the docket.
-_ADDRESSED_VERBS = ("petition", "warrant")
+_ADDRESSED_VERBS = ("warrant",)
 
 
 def _at(c) -> tuple:
@@ -10935,35 +10935,6 @@ def _charged(w: World, p: Person, k: dict) -> dict:
     for v, _a, x, _via, at in _heard_news(w, p, k):
         if v in ("open_case", "warrant") and x in w.persons:
             out[x] = min(out.get(x, at), at)
-    return out
-
-
-def _card_two_of_yours(w, p, k):
-    """Two sworn to the same seat have a case, plea or challenge against each other: for the holder of the seat, and for each of the two."""
-    pairs: dict = {}      # (a, b) -> (first word, the docketed person where the quarrel is a case)
-    listed = _listed(w, p, k)
-
-    def add(a, b, at, matter):
-        was = pairs.get((a, b))
-        pairs[(a, b)] = (min(was[0], at), was[1] or matter) if was else (at, matter)
-
-    for v, actor, subject, _via, at in _heard_news(w, p, k):
-        if v in ("open_case", "petition", "challenge") and actor in w.persons and subject in w.persons and actor != subject:
-            add(actor, subject, at, subject if subject in listed else None)
-    for m, (at, _court) in listed.items():
-        if (by := bringer_of(w, m)) is not None and by != m:
-            add(by, m, at, m)
-    out, mine = [], _followers(w, p, k)
-    lieges = set(_sworn_seats(w, p))
-    for (a, b), (at, matter) in sorted(pairs.items(), key=lambda x: x[0]):
-        case = ((matter, MATTER_CLASS),) if matter else ()
-        if p.id not in (a, b) and a in mine and b in mine and mine[a] == mine[b]:
-            rung = w.offices[mine[a]].rung
-            out.append((_nearest(k["ties"], a, b), (a, b), case + (((rung, w.class_of(rung)),) if rung else ()), at))
-        elif p.id in (a, b):
-            other = b if a == p.id else a
-            if other in w.persons and lieges & set(_sworn_seats(w, w.persons[other])):      # sworn beside them: the oath itself is the tie, where no nearer one is
-                out.append((k["ties"].get(other, "sworn"), (other,), case + (((other, COMPLAINT_CLASS),) if unfiled_matters(w, p, (other,)) else ()), at))
     return out
 
 
@@ -11152,7 +11123,7 @@ _PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("ordered_against", _card_orde
                   ("plot_heard", _card_plot_heard), ("word_due", _card_word_due), ("last_order", _card_last_order))
 #: And one for each office card, asked first: at the same tie what only the post brings is told, being the narrower of the two (a leader's follower's hidden deed is `done_in_your_name` before `secret_of_ours`).
 #: [ASSUMPTION; Jordan to correct]
-_OFFICE_CARDS = (("two_of_yours", _card_two_of_yours), ("whose_court", _card_whose_court), ("one_charged", _card_one_charged), ("charge_great", _card_charge_great),
+_OFFICE_CARDS = (("whose_court", _card_whose_court), ("one_charged", _card_one_charged), ("charge_great", _card_charge_great),
                  ("your_blessing", _card_your_blessing), ("term_ends", _card_term_ends), ("two_tellings", _card_two_tellings), ("done_in_your_name", _card_done_in_your_name))
 
 

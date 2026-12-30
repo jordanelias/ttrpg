@@ -320,7 +320,7 @@ def test_a_close_friend_held_is_one_s_own_and_a_lord_is_not(writ_at_success):
 
 # --- v19 OFFICE CARDS (workplan v19 part 13): each card is called by the post held now, not to a bystander, not once the post is left, and at least two answers form -----------
 
-OFFICE_NAMES = ("two_of_yours", "one_charged", "whose_court", "charge_great", "your_blessing", "term_ends", "two_tellings", "done_in_your_name")
+OFFICE_NAMES = ("one_charged", "whose_court", "charge_great", "your_blessing", "term_ends", "two_tellings", "done_in_your_name")
 
 
 def _office_told(w, pid):
@@ -358,18 +358,6 @@ def _word(w, who, actor, verb, kind, payload):
     w.log.append(Event(f"ev_{n}", kind, [P.apparatus_receipt(w, actor, "set", "Record")], [f"a_{n}"], w.tick))
     w.log.append(Event(f"dep_{n}", "claim.deposited", [P.apparatus_receipt(w, f"c_{n}", "set", "Claim")], [f"ev_{n}"], w.tick))
     w.persons[who].ledger.append(Claim(f"c_{n}", who, actor, kind, True, w.tick, "told_by", 100, "own", chain=()))
-
-
-def _two_of_yours():
-    w = build_realm(0)
-    seat, lord = "off_duke_varfell", _holder(w, "off_duke_varfell")
-    a, b, other = _unseated(w, 3)
-    for man in (a, b):
-        _sworn(w, man, seat, lord)
-        _hears(w, lord, man)
-    _hears(w, lord, other)
-    _word(w, lord, a, "petition", "petition.filed", {"subject": b, "to": lord})
-    return w, lord, other, lambda: _leave(w, lord, seat)
 
 
 def _one_charged():
@@ -451,7 +439,7 @@ def _done_in_your_name():
     return w, lord, other, lambda: _leave(w, lord, seat)
 
 
-OFFICE_BUILDS = {"two_of_yours": _two_of_yours, "one_charged": _one_charged, "whose_court": _whose_court, "charge_great": _charge_great,
+OFFICE_BUILDS = {"one_charged": _one_charged, "whose_court": _whose_court, "charge_great": _charge_great,
                  "your_blessing": _your_blessing, "term_ends": _term_ends, "two_tellings": _two_tellings, "done_in_your_name": _done_in_your_name}
 
 
@@ -648,24 +636,15 @@ def test_an_answer_is_read_by_what_the_act_was_about_and_not_before_the_news(): 
     assert _card(w, king) != "one_charged", "they sent for him: answered"
 
 
-def test_a_plea_or_warrant_is_news_only_to_who_it_was_put_to():                            # fault 7
+def test_a_warrant_is_news_only_to_who_it_was_put_to():                               # fault 7
     w, d, king = _realm()
-    man, other = KING_PAIR
-    assert _play(w, d, Act("p1", man, "petition", payload={"subject": other, "to": _holder(w, "off_duke_varfell"), "from": Q.place_of(w, man)})) == ["petition.filed"]
-    assert any(c.predicate == "petition.filed" for c in w.persons[king].ledger), "the King stood by"
-    assert _card(w, king) != "two_of_yours"
     _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": "p_npc_052"}))
     assert _play(w, d, Act("w1", king, "warrant", via="off_king", payload={"subject": "p_npc_052", "to": "p_npc_033"})) == ["warrant.issued"]
     stander = next(x for x in sorted(w.persons) if x not in (king, "p_npc_033") and any(c.predicate == "warrant.issued" for c in w.persons[x].ledger))
     assert not [n for n in Q._heard_news(w, w.persons[stander], {}) if n[0] == "warrant"], stander
 
 
-def test_officer_judge_and_harmed_need_no_word_of_the_oath_only_the_oath():                # fault 8
-    w, d, king = _realm()
-    man, other = KING_PAIR
-    assert _play(w, d, Act("p1", man, "petition", payload={"subject": other, "to": king, "from": Q.place_of(w, man)})) == ["petition.filed"]
-    assert not any(c.predicate == "duty.taken" and c.subject == other for c in w.persons[man].ledger)
-    assert _card(w, man) == "two_of_yours", "the officer"
+def test_judge_and_harmed_need_no_word_of_the_oath_only_the_oath():                    # fault 8
     w, d, king = _realm()
     cardinal = next(x for x in sorted(Q.members(w, seat_faction(w, "off_confessor"))) if any(t.kind == "oblige" and t.live and t.object == "off_confessor" for t in w.persons[x].tenures)
                     and not any(c.predicate == "duty.taken" and c.subject == x for c in w.persons[king].ledger))

@@ -10171,21 +10171,6 @@
               "bound"
             ]
           },
-          "two_of_yours": {
-            "answered_by": [
-              "tell",
-              "determine",
-              "convene",
-              "speak",
-              "petition"
-            ],
-            "tie": [
-              "kin",
-              "friend",
-              "sworn"
-            ],
-            "narrows": true
-          },
           "one_charged": {
             "answered_by": [
               "speak",

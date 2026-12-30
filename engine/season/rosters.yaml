@@ -5949,7 +5949,6 @@ rosters:
     # not offered (`options.py::person_side_eligible`). Left out, having no act that reaches the card's ids: putting it in writing or offering a settlement (`issue` and `covenant` form on a Proposition),
     # giving a different post (`confer`'s slot is a vacancy, not the person), asking mercy, making the harm good. `narrows: true` keeps `convene`'s narrowing: it forms on the court too.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    two_of_yours:      {answered_by: [tell, determine, convene, speak, petition], tie: [kin, friend, sworn], narrows: true}
     one_charged:       {answered_by: [speak, tell, revoke, arrest, dispatch, determine], tie: [kin, friend, sworn, bound]}
     whose_court:       {answered_by: [speak, tell, petition, open_case, determine], tie: [kin, friend, sworn, bound]}
     charge_great:      {answered_by: [open_case, interview, tell, give, determine], tie: [kin, friend, sworn, bound]}
