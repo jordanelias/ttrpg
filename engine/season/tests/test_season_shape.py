@@ -5512,14 +5512,12 @@ def test_the_generic_remit_seats_every_office_and_unblocks_the_nine():
     # testing default (every shipped seat has a row). A row naming nothing leaves its seat with an empty remit, lawfully.
     assert len(offices) >= 19, f"the realm seats {len(offices)} offices; the fixture has moved"
     from ..data.rosters import SEAT_ROW_BY_ID
-    from ..boot.realm import parish_rows      # FIXTURE EDIT, NAMED (v19 PARISH): a priest's post's row is `offices.yaml: parish`, one per territory with a church
-    rows = {**SEAT_ROW_BY_ID, **{r["id"]: r for r in parish_rows(w)}}
     assert w._office_census["unauthored"] == [], w._office_census["unauthored"]
     checked = 0
     for oid in w._office_census["authored"].values():
         off = w.offices[oid]
-        assert set(off.remit_acts) == set(rows[off.id]["remit_acts"]), (
-            f"{off.id}: grant {sorted(off.remit_acts)} is not its row's {rows[off.id]['remit_acts']}")
+        assert set(off.remit_acts) == set(SEAT_ROW_BY_ID[off.id]["remit_acts"]), (
+            f"{off.id}: grant {sorted(off.remit_acts)} is not its row's {SEAT_ROW_BY_ID[off.id]['remit_acts']}")
         checked += 1
     assert checked == len(offices), (checked, len(offices))
 

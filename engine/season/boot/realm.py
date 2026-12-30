@@ -985,16 +985,6 @@ def _as_heard(seed) -> object:
     return 1 if seed.value is True and seed.predicate in DEED_KINDS else seed.value
 
 
-def parish_rows(w: World) -> tuple:
-    """v19 PARISH: ONE EMPTY PRIEST'S POST PER TERRITORY WITH A CHURCH (`offices.yaml: parish`), as seat rows of the one shape the loop mints: beneath the Church's head, held by nobody
-    until somebody is raised to it. A territory with no church gets none."""
-    kind = PARISH["church"]
-    lands = sorted({r for s in w.sites.values() if s.kind == kind for r in ancestry(w, s.rung) if w.rungs[r].kind == "territory"})
-    return tuple({"id": f"off_priest_{t}", "post": PARISH["post"], "rung": {"territory": territory_id_of(t)}, "body": None, "faction": PARISH["faction"],
-                  "remit_acts": list(PARISH["remit_acts"]), "conferral": PARISH["conferral"], "revocation": PARISH["revocation"], "holder": None, "obligees": []}
-                 for t in lands)
-
-
 def seat_parish_questions(w: World) -> None:
     """v19 PARISH: the two questions the Church speaks on beside its creed (`offices.yaml: parish.questions`), each about the rung its head sits at; none where the head's seat is not built."""
     head = w.offices.get(HEAD_SEAT.get(PARISH["faction"]))
@@ -2416,7 +2406,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # authored remit: it held nothing before, so nothing is "kept" (`authored_remit`).
     minted: list = []
     # v9 IN-36: and the foreign seats of the factions this world seated (`offices.yaml: foreign_seats`).
-    seat_rows = tuple(OFFICES_SEATS) + tuple(r for r in FOREIGN_SEATS if r["faction"] in foreign_home) + parish_rows(w)
+    seat_rows = tuple(OFFICES_SEATS) + tuple(r for r in FOREIGN_SEATS if r["faction"] in foreign_home)
     for row in seat_rows:
         if row["id"] in authored:
             continue

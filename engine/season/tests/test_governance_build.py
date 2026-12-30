@@ -33,7 +33,6 @@ from ..epistemic import CHANNEL_PREDICATES, observers_for
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.cast import faction_leader
 from ..boot.realm import build_realm
-from ..boot.realm import parish_rows
 from ..loop import predicates as _preds
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
@@ -1826,7 +1825,7 @@ def test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed(tmp_pat
     monkeypatch.setattr(rosters, "OFFICES_YAML", path)
 
     path.write_text(yaml.safe_dump(real), encoding="utf-8")
-    assert len(rosters._load_offices()["seats"]) == 49   # SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
+    assert len(rosters._load_offices()["seats"]) == 65   # v19 PARISH: the 16 priest posts. SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
 
     first = real["seats"][0]
     for twin in (dict(first), dict(first, holder="NPC-999", post="Somebody Else")):
@@ -1867,7 +1866,7 @@ def test_8a_every_authored_seat_carries_its_authored_basis_after_the_overlay():
         checked += 1
         checked_a_real_conferral = checked_a_real_conferral or off.conferral is not None
         checked_a_real_revocation = checked_a_real_revocation or off.revocation is not None
-    assert checked == len(doc["seats"]) == 46, checked
+    assert checked == len(doc["seats"]) == 62, checked      # v19 PARISH: + the 16 priest posts
     assert checked_a_real_conferral and checked_a_real_revocation, (
         "every seat checked had a None basis -- this test cannot tell the overlay ran")
 
@@ -1942,7 +1941,7 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
             f"stands at {off.rung!r}")
         by_kind[kind] += 1
         new_resolved += row["note"].startswith("[NEW]")
-    assert sum(by_kind.values()) == len(_seat_rows()) == 49, by_kind
+    assert sum(by_kind.values()) == len(_seat_rows()) == 65, by_kind      # v19 PARISH: + the 16 priest posts
     assert set(by_kind) == {"realm", "duchy", "territory"}, (
         f"{by_kind}: a form no row uses is not observed here -- the settlement form has its own test")
     assert new_resolved == 10, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten"
@@ -2142,8 +2141,7 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     assert ids.index(obligee) >= cap, "the obligee is inside the cap: this probe cannot drop it"
     w = build_realm(seed=0, cap=cap)
     kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
-    assert 0 < len(kept) < len(OFFICES_SEATS) == 49, len(kept)
-    kept |= {r["id"] for r in parish_rows(w)}     # FIXTURE EDIT, NAMED (v19 PARISH): a priest's post is built empty, one per territory with a church, whatever the cap
+    assert 0 < len(kept) < len(OFFICES_SEATS) == 65, len(kept)     # v19 PARISH: + the 16 priest posts, built empty
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2220,7 +2218,7 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
     w = _realm13
     cen = w._office_census
     assert cen["unauthored"] == [], cen["unauthored"]
-    assert len(w.offices) == cen["seated"] + 3 + len(parish_rows(w)) and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty; v19 PARISH: and the priest posts
+    assert len(w.offices) == cen["seated"] + 19 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty; v19 PARISH: and the 16 priest posts
     anchored = 0
     for oid, off in w.offices.items():
         if oid in cen["unauthored"]:
@@ -2241,10 +2239,10 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     w = _realm13
     from ..data.rosters import FOREIGN_SEATS
     foreign_ids = {r["id"] for r in FOREIGN_SEATS}
-    rows = {r["id"]: r for r in (*_seat_rows(), *FOREIGN_SEATS, *parish_rows(w))}      # v19 PARISH: a priest's post has its row too
+    rows = {r["id"]: r for r in (*_seat_rows(), *FOREIGN_SEATS)}
     minted = w._office_census["minted"]
     # ED-IN-0310: the Altonian seats (`offices.yaml: foreign_seats`) are minted from their rows too; the six realm rows are unchanged.
-    assert set(minted) - foreign_ids - {r["id"] for r in parish_rows(w)} == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
+    assert set(minted) - foreign_ids - {f"off_priest_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17)} == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
                                           "off_restoration_leader",
                                           "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"} | {f"off_lord_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 17)}, minted   # SEA-3: built empty
@@ -2260,7 +2258,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
         assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 25 + len(parish_rows(w))     # v19 PARISH: + the priest posts, built empty. v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
+    assert checked == 41     # v19 PARISH: 25 + the 16 priest posts, built empty. v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
@@ -2296,7 +2294,7 @@ def test_13d_iii_a_seat_holds_a_remit_act_if_and_only_if_its_row_names_it(_realm
         empty_rows += not row["remit_acts"]
         dispatchers += "dispatch" in off.remit_acts
         checked += 1
-    assert checked == 49 and dispatchers >= 1, (checked, dispatchers)
+    assert checked == 65 and dispatchers >= 1, (checked, dispatchers)
     assert cen["unauthored"] == [], "a seat no row authors would be filled from the testing default"
     assert sorted(w.offices["off_guild_leader"].remit_acts) == ["convene"]
 

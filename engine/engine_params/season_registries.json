@@ -4184,11 +4184,6 @@
         "shrine": "shrine",
         "post": "Parish Priest",
         "faction": "Church of Solmund",
-        "remit_acts": [
-          "issue"
-        ],
-        "conferral": "appointed",
-        "revocation": null,
         "questions": {
           "tithe": {
             "id": "church_tithe",
@@ -4203,7 +4198,7 @@
         }
       },
       "meta": {
-        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS).",
+        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
         "rule": "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` \u00a75's hand-transcription hazard, one layer earlier."
       },
@@ -5293,6 +5288,262 @@
           ],
           "source": "systems/world/reference/worldbuilding_v30.md \u00a78 (\"informal\")",
           "note": "[NEW]. r2 03 \u00a7A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
+        },
+        {
+          "id": "off_priest_terr_T1",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T1"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T2",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T2"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T3",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T3"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T4",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T4"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T5",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T5"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T6",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T6"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T7",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T7"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T8",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T8"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T9",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T9"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T10",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T10"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T11",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T11"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T12",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T12"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T13",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T13"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T14",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T14"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T16",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T16"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T17",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T17"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
         }
       ],
       "foreign_seats": [
