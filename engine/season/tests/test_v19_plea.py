@@ -212,6 +212,9 @@ def test_a_plea_of_hunger_falls_when_its_town_is_fed():
     assert "pet" in W.pleas_held(w, w.persons[lord]), "the town still reads hungry"
     w.log.append(Event(id="ev_fed", kind=W.HUNGER_ENDED, changes=[], causes=["ev_hunger"], emitted_at=w.tick, observed=(Observation(town, "hunger", "fed"),)))
     assert "pet" not in W.pleas_held(w, w.persons[lord]) and not _answers(w, lord, "pet")
+    w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # and a fed town's petition is let go from a full memory
+    _run(w, d, Act(id="more", actor=pid, verb="petition", payload={"record": "another", "subject": pid, "to": lord, "from": pid}))
+    assert not any(c.subject == "pet" and c.predicate == "content:petition" for c in w.persons[lord].ledger)
 
 
 def test_a_town_pleads_past_a_lord_it_has_heard_is_captive():
