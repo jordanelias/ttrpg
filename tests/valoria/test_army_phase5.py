@@ -37,7 +37,7 @@ pytestmark = pytest.mark.flat_fold
 
 ACTOR, SEAT, ORIGIN = "p_npc_033", "off_spymaster", "set_s_014"
 CROWN, CHURCH, HAFEN = "fac_valorsmark", "fac_church_of_solmund", "fac_hafenmark"
-DEFENDED_TOWN, UNDEFENDED, DEFENDED_TERR = "set_s_036", "terr_T7", "terr_T9"
+DEFENDED_TOWN, UNDEFENDED, DEFENDED_TERR = "set_s_036", "set_s_016", "terr_T9"     # ED-SE-0112: a town and its land are one march target, the town
 
 
 
