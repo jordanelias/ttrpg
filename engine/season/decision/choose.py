@@ -53,7 +53,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (crisis_weights, wrong_size, word_against,
+from ..queries.person_q import (crisis_weights, wrong_size, word_against, offer_unwanted,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -743,6 +743,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
+    if row is not None and row.weighs_want and (to := (c.operands or {}).get("to")):      # grants as offers: nobody draws up what he does not think they would take
+        stance -= fx.get("want_cost_step") * offer_unwanted(p, to, c.operands.get(FORM_KEY), fx)
     if row is not None and row.weighs_lean and q is not None:      # v19 ROLLS: nor is a word given as readily to what he leans against
         stance -= fx.get("lean_cost_step") * word_against(p, dict(q.sworn).get(c.subject), (c.operands or {}).get(ISSUER_SEAT_KEY))
     fit = fit_term(p, c, fx, memo)

@@ -3704,7 +3704,7 @@
           "made_by": "issue",
           "in_person": false,
           "grantor_act": "issue",
-          "offered_when": "holds_land",
+          "offered_when": "never",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -14435,6 +14435,7 @@
         {
           "verb": "covenant",
           "public": false,
+          "weighs_want": true,
           "stratum": "social",
           "eligibility": [
             "remit:issue"
@@ -15700,6 +15701,7 @@
           "public": true,
           "regard_sign": 0,
           "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
+          "weighs_want": true,
           "stratum": "binding_decision",
           "eligibility": [
             "remit:issue"

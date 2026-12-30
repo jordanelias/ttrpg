@@ -2174,6 +2174,9 @@ DEFAULT_FIXTURES = Fixtures(
     # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
     lean_cost_step=0.1,               # `H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
+    # GRANTS AS OFFERS. HOW MUCH AN OFFER UNLIKELY TO BE WANTED, OR GAINING ITS MAKER NOTHING, WEIGHS AGAINST DRAWING IT UP, in score per clause (`person_q.offer_unwanted`), for a row that `weighs_want`. `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1263 -- site: Fixtures want_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
+    want_cost_step=0.1,               # `H-1263`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
     # B28.04 (S1-D §1, "Exact edits" 3; OBS §2 member 23's fixture). HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION, in obstacle: the term `backlog` is `backlog_step x` the count of matters already before the room the petition
     # is carried to (`world_q.venue_backlog`; `sigma.py::_backlog_term`, read for a row `rosters.yaml: petition_carried` names), so a crowded court is harder to get a hearing at. `0` is the CONTROL (the term reads
     # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]

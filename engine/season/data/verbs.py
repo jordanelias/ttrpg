@@ -275,6 +275,7 @@ class VerbRow:
     weighs_wrong: bool = False
     # v19 ROLLS: the actor's lean against the predicate of the Proposition the act names weighs against choosing it (`decision/choose.py::score_terms`).
     weighs_lean: bool = False
+    weighs_want: bool = False      # grants as offers: the choice of the act weighs whether the one it is offered to would want it
     # v19 ROLLS: the members of a flat `emits:` that say the act came to nothing -- what a `Failure` band's own kinds say on a rolled row (`failed_kinds`).
     emits_failed: tuple = ()
     # B11.65 (`18_DETERMINISM_notice_is_a_draw` edit 1): IS THE ROW'S DEED DONE TO BE SEEN -- one that those present learn without a draw,
@@ -1159,6 +1160,7 @@ def _load_verb_table() -> dict:
                       regard_sign=r.get("regard_sign"),
                       weighs_wrong=bool(r.get("weighs_wrong")),
                       weighs_lean=bool(r.get("weighs_lean")),
+                      weighs_want=bool(r.get("weighs_want")),
                       emits_failed=tuple(r.get("emits_failed") or ()),
                       public=r["public"],
                       borrows=tuple(r.get("borrows") or ()),
