@@ -11,7 +11,7 @@ Card names in capitals are cards of the adopted plan, `workplans/valoria_workpla
 ### DECKS · track: strife, after STRIFE DECK's first landing · S
 
 - **Notice.** An open trouble is told as one of nine kinds of strife, with where it stands: "Succession · the throne · since winter · contest". Somebody bound to a person in it,
-  or living where it is, is told so once they have heard ("Your sworn lord's town is hungry"). They may ask on that person's behalf, offer terms, carry word, or do the one thing that kind of strife adds.
+  or living where it is, is told so once they have heard ("Your sworn lord's town is hungry"). They may ask on that person's behalf, offer terms, or do the one thing that kind of strife adds.
 - **Owns.** Nine rows naming the decks. The check that every kind names one of them. The tie *home*. One answer row for those near, with no worth of its own. The rule that a card on an
   open deck's list is told before others of the same tie. The rule that a state over an open strife waits one season less. The strife's line on the page and in the reading.
 - **Waits for.** PRIVATE CARDS (merged); TROUBLES; STRIFE DECK's first kinds; WORDS.
@@ -45,7 +45,7 @@ is one of the great troubles that bar an ending. *The realm goes short* counts h
 
 | | lands | waits for |
 |---|---|---|
-| 1 | PRIVATE CARDS (the branch), which also lets telling, giving and forgiving be offered on a card | nothing |
+| 1 | PRIVATE CARDS (the branch): one card at a time, nearest tie first | nothing |
 | 2 | TROUBLES, with decks, lines, *over* and the count. **Its count comes before any line is fixed** | PLEA |
 | 3 | GATHERINGS, then STRIFE DECK's first kinds: hunger (A1 to A4, A6), the empty and the disputed seat (B2, B3, B5), pleas and cases (D1 to D5), occupation (E1, E3), quiet wars and lost fields (E5, E6), the repeated levy (C1, C2), the oath given back and blood between houses (D7, D8) | TROUBLES; RETELLING's arms |
 | 4 | **DECKS** | 1, 2, 3, WORDS |
@@ -55,7 +55,7 @@ is one of the great troubles that bar an ending. *The realm goes short* counts h
 
 This keeps part 13's order for sessions that share `occasion_answers`. DECKS comes after STRIFE DECK and before ANSWERS.
 **Not planned twice:** claiming, regency, estates, telling who may fill a post, a house left taking back its posts (`claude/v19-joining`).
-**With the session on how people feel and choose:** we name the tie, and it says what the tie is worth. Neither waits for the other.
+**With the session on how people feel and choose:** we name the tie, and it says what the tie is worth. DECKS can be built without that. Its near row should not be judged, or merged, before it (section 4.1).
 
 ---
 
@@ -63,7 +63,9 @@ This keeps part 13's order for sessions that share `occasion_answers`. DECKS com
 
 ### 4.1 What has already been tried
 
-SEE_TRIAL_TABLE
+One season, three worlds, in copies, with a stand-in for the near row: `31_framework.md`, section 6. It showed that putting a strife before people moves them (1 act to 16, telling left out), and that being
+*bound* to it does not yet make them likelier to answer than a stranger (16 against 20). So the arm that matters most below is *stranger*, and it is only a fair test once a tie has a worth.
+It says nothing about whether the *decks* matter. No trial has touched that.
 
 ### 4.2 The full run
 
@@ -86,7 +88,7 @@ And a blind sorting: a reader who sees each strife's acts, without its cards' or
 
 | if | then |
 |---|---|
-| *on* does no more upon strifes than *stranger*, beyond the spread of the *off* replays, in two of three worlds | the near row goes; decks remain as a way of telling only |
+| once ties have a worth, *on* does no more upon strifes than *stranger*, beyond the spread of the *off* replays, in two of three worlds | the near row goes; decks remain as a way of telling only |
 | *on* does no more than *stand-in* | the row was only a prompt; it stays only if more strifes end |
 | *decks at random* does as well as *on*, by acts **and** by strifes that end | the deck's parts go: every deck offers the same plain part |
 | **and** the blind reader sorts no better than chance, or no better than with *decks at random* | **the nine decks have been shown to do nothing**, and this comes back to Jordan as that |

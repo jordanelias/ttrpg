@@ -52,7 +52,8 @@ Three worlds were run for eight seasons each. They changed the design in six pla
 3. **Wars open in the first season and almost never close.** "Two seasons at war" would have played every war's card at once. What plays now is a war gone quiet.
 4. **Succession has almost nothing to work on.** In 24 seasons one head of a house died. More deaths, as you ruled on 30 December, matter more to this deck than any card.
 5. **Orders are refused by the dozen.** What counts now is a seat whose orders several people refuse.
-6. SEE_TRIAL_LINE
+6. **Putting a strife before people moves them; being bound to it does not, yet.** Asked about a nearby hunger or occupation, 32 people went from one act on it in a season to sixteen. Strangers asked the same did as much. A tie carries no
+   weight in choice today. Another session, on how people feel and choose, is designing one, and this part of the proposal should not be merged until it has been tried with that.
 
 ## 4. The honest doubt
 

@@ -118,7 +118,7 @@ A person has **one part, in one strife, at a time**: the nearest. It is chosen i
 1. **One of the 28 private and office cards already written, if one fits.** Many are parts in a strife, and each deck lists its own. In a succession: *Your blessing on a claim*, *It went to someone else*,
    *The last order*. In a quarrel over faith: *Whose court is it*, *What was said in front of you*. While the strife is open such a card is told before others of the same tie, and says
    what it is part of ("…while the chair is disputed").
-2. **Otherwise the plain part**: ask for them, offer terms between them, carry word, **and one act that is the deck's own**.
+2. **Otherwise the plain part**: ask on their behalf, offer terms between them, **and one act that is the deck's own**.
 
 | deck | its private and office cards | the act it adds for those near |
 |---|---|---|
@@ -144,19 +144,37 @@ could not be formed before. Nothing is taken away. No draw, obstacle or chance i
 **We set no weight.** By agreement with the session on how people feel and choose (30 December), a card names the tie, and that side says how much a tie is worth. Until it does, the common worth stands.
 
 **A limit in the code.** Telling, giving, forgiving and releasing cannot today be formed on what a card puts before someone; the private-cards branch mends that.
-Asking, sending, offering terms and calling a hearing can.
+Asking, sending, offering terms and calling a hearing can, and they are all the near row uses.
 
 ---
 
 ## 6. Will it move anyone? What a trial showed
 
-SEE_TRIAL
+On 30 December one season was played out from the fourth season of three worlds, in copies, with a stand-in for the near row. It put the hungry or occupied town before the people bound to it, at
+the common worth, answered by asking, sending, offering terms and telling. (A stand-in only: everybody near was asked in every stretch of the season, heard or not, and no card was played.)
+
+| 32 people near a strife, one season | acts on that town, of those the row lists | by how many people |
+|---|---|---|
+| nothing put before them | 1 | 1 |
+| the strife put before those near | 54 (37 of them only telling) | 19 |
+| the same, put before people of no tie | 104 (84 of them only telling) | 22 |
+| those near, with telling left out | 16 | 11 |
+| people of no tie, with telling left out | 20 | 15 |
+
+**Three things follow.**
+
+1. **Putting a strife before someone does move them.** From one act to sixteen, or to fifty-four.
+2. **The tie does nothing yet.** People with no tie answered as readily, or more. Those near by oath are mostly officers, each with well over a hundred other prompts, and in the present code a
+   prompt weighs the same for everyone. So today the tie decides *who is asked and what they are told of it*. Whether it moves them more waits on the other session's worth for it. **If it still does nothing then, the near row should be cut.**
+3. **Telling is left out of the plain part.** It was more than two thirds of the answers and added no other act. Jordan has ruled that letters and gossip serve the story and are not the story (`ED-WR-0118`).
+
+Riots were too few to read: in one world, one with nothing put before anybody, two and one in its two arms for those near, none in the arms for strangers; none in the other two worlds. No town was fed the sooner. Offering terms was never once chosen.
 
 **Why the earlier mark did nothing, and what differs.** The "within your strife" mark of 17 December changed the season by almost nothing. Its three faults can be read in the code:
 
 | the earlier mark | here |
 |---|---|
-| named no act that answers it, so no act gained by it | names three or four |
+| named no act that answers it, so no act gained by it | names three |
 | only reordered questions of equal standing | puts a place and a person before someone, so that an act on them can be formed |
 | fell on nearly everybody (about 4,100 of 4,170) | falls on those with a named tie, who have heard |
 
@@ -239,4 +257,4 @@ that is a warning: **a deck's grouping may help a player to understand and still
 - Whether what a trouble is over can usually be read. It rests on acts recording what prompted them (card WORDS).
 - Whether "one season sooner" feeds on itself: more cards, more acts, more cards. One card in a place at a time is the brake; the run has an arm without it.
 - Whether a person near a strife often holds two cards of one tie. If hardly ever, the deck's list is a description and orders nothing.
-- `speak` can be formed only where a hearing has been called. Before that, those near a strife of succession, governance, rank or persecution can ask, offer terms and carry word.
+- `speak` can be formed only where a hearing has been called. Before that, those near a strife of succession, governance, rank or persecution can ask or offer terms, and nobody in the trial offered terms.
