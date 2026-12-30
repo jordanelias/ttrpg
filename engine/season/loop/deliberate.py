@@ -361,8 +361,43 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     w._in_parallel_map = False
     _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
                        getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
+    _say_before_they_go(self, released_scenes, departs)
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
+
+
+def _departures(scenes: dict, departs: set) -> dict:
+    """`{person: the first day of this stretch they set out on}`: after it they cannot be met here, and can go to nobody here."""
+    leaves: dict = {}
+    for sc in scenes.values():
+        if sc.id in departs:
+            leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
+    return leaves
+
+
+def _say_before_they_go(self, scenes: dict, departs: set) -> None:
+    """v19: PEOPLE SPEAK BEFORE SOMEBODY GOES. Where a telling is set for after the day its hearer, who stands with the teller, sets out, it is said on that day instead, or on the teller's own
+    last day here where that is sooner; a journey folds after everything else of its day (`_canonical_order`). Only the day changes: not whom, what or whether, and nothing is chosen or drawn.
+    A scene of tellings alone is moved: one that takes no day of its own always, one that takes days only where the teller has none of those days taken."""
+    w = self.w
+    leaves = _departures(scenes, departs)
+    for sc in scenes.values():
+        if sc.asked is not None or not sc.acts or any(seems(a.verb) != "tell" or not isinstance(a.payload, dict) for a in sc.acts):
+            continue
+        hearers = [h for a in sc.acts if (h := a.payload.get("to")) in leaves and world_q.place_of(w, h) is not None and world_q.place_of(w, h) == world_q.place_of(w, sc.actor)]
+        if not hearers:
+            continue
+        day = min([leaves[h] for h in hearers] + ([leaves[sc.actor]] if sc.actor in leaves else []))
+        if day >= sc.day:
+            continue
+        if sc.days:
+            wanted = set(range(day, day + sc.days))
+            if wanted & self._busy.get(sc.actor, set()) - set(range(sc.day, sc.day + sc.days)):
+                continue                # no free day by then: it stays, and is refused as it would be
+            self._busy[sc.actor] = (self._busy.get(sc.actor, set()) - set(range(sc.day, sc.day + sc.days))) | wanted
+        sc.day = day
+        for a in sc.acts:
+            a.day = day
 
 
 def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders: dict, promised: dict, last: int, answer: Callable) -> None:
@@ -373,10 +408,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     the Scene (`Scene.asked`) and in the days each has something on (`_busy`); RESOLVE carries it out and decides nothing.
     ⚠ `04` §A.2 gives this step the frozen World "for `sense` only"; who stands with whom and what is booked are read here, as `reach_query` is above (CONVENTION, the same departure)."""
     w = self.w
-    leaves: dict = {}                       # person -> the first day of this stretch they set out on: they cannot be met here after it, and can go to nobody here
-    for sc in scenes.values():
-        if sc.id in departs:
-            leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
+    leaves = _departures(scenes, departs)
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
         lead = next((a for a in sc.acts if a.form == MET), None)

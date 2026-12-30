@@ -223,3 +223,28 @@ def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contest
     assert not d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
     d._answer = lambda p, v, a: "yes"
     assert d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
+
+
+def test_a_telling_is_said_before_its_hearer_goes():
+    """A telling set for after the day its hearer sets out is said on that day, and folds before the journey; only the day changes. CONTROL: with no free day it stays where it was."""
+    from types import SimpleNamespace as NS
+    from ..data.days import ROAD, SMALL
+    from ..loop.deliberate import _say_before_they_go
+    from ..loop.resolve import _canonical_order
+    from ..state.carriers import Act
+    w = _world()
+    _edge(w, OTHER, "Hh")
+    _edge(w, WANTED, "Hh")
+
+    def scenes(days):
+        tell = Act("t", OTHER, "tell", payload={"to": WANTED, "subject": JUDGE}, form=SMALL, day=9, scene="st")
+        go = Act("g", WANTED, "comply", payload={"subject": "r"}, form=ROAD, day=3, scene="sg")
+        return {"sg": NS(id="sg", actor=WANTED, day=3, days=1, asked=None, acts=[go]), "st": NS(id="st", actor=OTHER, day=9, days=days, asked=None, acts=[tell])}, tell, go
+
+    s, tell, go = scenes(1)
+    _say_before_they_go(NS(w=w, _busy={OTHER: {9}}), s, {"sg"})
+    assert (tell.day, s["st"].day, tell.payload, go.day) == (3, 3, {"to": WANTED, "subject": JUDGE}, 3)
+    assert [a.id for a in _canonical_order(w, [go, tell])] == ["t", "g"]
+    s, tell, _ = scenes(1)
+    _say_before_they_go(NS(w=w, _busy={OTHER: {3, 9}}), s, {"sg"})
+    assert tell.day == 9, "a telling was moved onto a day already given"
