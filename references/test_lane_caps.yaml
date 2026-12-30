@@ -22,6 +22,11 @@ lanes:
         behaviour: >-
           what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander; over a real season coin changes only by earnings less keep paid
         caller: engine/season/tests/test_money.py
+      - batch: v19 strife decks, the troubles read and what cuts a town off (2026-12-30)
+        added: 4
+        behaviour: >-
+          a trouble is past its line only when the world has passed it, is over what caused it, and is known to
+          whoever has heard of it; what cuts a town off names who does it and where
       - batch: v19 small offices (2026-12-30)
         added: 2
         behaviour: >-
