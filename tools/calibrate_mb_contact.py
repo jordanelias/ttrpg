@@ -10,7 +10,7 @@ the duel as the `scores` entry (`faculty`'s scale). Every duel is run with the d
 (D-09: `from modules.combat import fight, wrapper`; never `modules/mass_battle`; the module never imports this tool).
 
 WHAT IT READS AND WRITES. The grid is read from `references/troops.yaml` (the distinct duel arms, the `armour_tiers`, `contact.K`)
-and the skill levels the grid runs (1, 3, 5; the twelve interpolation check cells run skill 2 and 4 against 3 in light armour, MBA §2.1,
+and the skill levels the grid runs (1, 3, 5; the sixteen interpolation check cells run skill 2 and 4 against 3 in light armour, MBA §2.1,
 §2.5). The measured table is `references/mb_contact/duel_grid.json` in the schema of MBA §2.3 (round_source, terms, K, seed_rule, cells[]
 with duels, outcome, and per side h / h_lo / h_hi / rounds_at_k / flags / damage / felled_mortal); it is written by this tool and never
 by hand. `engine_fingerprint()` below is the ONE owner of the duel-engine fingerprint the table records; `tools/export_mb_contact.py`
@@ -39,6 +39,7 @@ mirrors" without naming them.]
 
 Usage:
   python tools/calibrate_mb_contact.py run OUT [--workers W] [--cells REGEX]   # write the measured table
+  python tools/calibrate_mb_contact.py run OUT --shard K/N [--workers W]       # one of N shares of the pairs the committed table lacks
   python tools/calibrate_mb_contact.py run --cells REGEX --dry                 # count the cells REGEX selects; run no duel
   python tools/calibrate_mb_contact.py merge OUT IN1 IN2 ... [--complete]      # chunk tables -> one table, the bytes `run` writes
   python tools/calibrate_mb_contact.py --cell KEY N [--table PATH]             # re-derive one cell at N duels, print it
@@ -46,12 +47,15 @@ Usage:
   python tools/calibrate_mb_contact.py --trust [--table PATH]                  # the seven checks of MBA §5.2, stop on the first failure
 CHUNKING THE GRID. `--cells` is a regex searched in a cell's key text, `arm/armour/skill,arm/armour/skill`, whose first side is the
 lower in grid order (arms as `troops.yaml` first names them, then armour tier, then skill), so `^<arm>/<armour>/` selects every cell
-whose first side is that arm in that armour: for each arm in (arming, falchion, mace, spear, dagger) and armour in (none, light,
-medium, heavy), `^<arm>/<armour>/` is one of 20 chunks that are disjoint and, together, the whole grid (each cell has one first side;
-the twelve check cells' first side is a light-armour type, so they fall in the `light` chunks). Run each chunk to its own file
+whose first side is that arm in that armour: for each arm in (arming, falchion, mace, spear, dagger, voulge, lucerne_hammer) and armour in (none, light,
+medium, heavy), `^<arm>/<armour>/` is one of 28 chunks that are disjoint and, together, the whole grid (each cell has one first side;
+the sixteen check cells' first side is a light-armour type, so they fall in the `light` chunks). Run each chunk to its own file
 (`run chunk_arming_none.json --cells '^arming/none/' --workers 4`), `run --cells REGEX --dry` for the count, then
 `merge duel_grid.json chunk_*.json --complete`: the merged bytes equal one whole `run`'s. Combine chunks as an alternation
 (`'^arming/(none|light)/'`) to size them.
+
+SHARES. `run OUT --shard K/N` for K = 0..N-1, on any machines at one engine fingerprint, then `merge OUT duel_grid.json SHARD... --complete`. A pair's
+draws hang on its own key alone, so the shares add up to one whole `run`'s bytes. A stopped `run` goes on from the cells it had finished (`OUT.*.part`).
 
 KEY is `arm/armour/skill,arm/armour/skill` (either order), e.g. `spear/light/3,arming/light/3`. An instrument, run by hand at a
 calibration pass; not a CI check.
@@ -149,8 +153,8 @@ class Grid:
         return sorted(((a, ar, s) for a in self.arms for ar in self.armours for s in GRID_SKILLS), key=self.sortkey)
 
     def cells(self) -> list:
-        """Every cell key in key order: the unordered pairs with mirrors of the fighter types (60 x 61 / 2 = 1,830), then the
-        twelve interpolation check cells (skill 2 and 4 against 3, each arm, light armour; plus two mirrors of the first arm)."""
+        """Every cell key in key order: the unordered pairs with mirrors of the fighter types (84 x 85 / 2 = 3,570), then the
+        sixteen interpolation check cells (skill 2 and 4 against 3, each arm, light armour; plus two mirrors of the first arm)."""
         ts = self.types()
         out = {self.canon(ts[i], ts[j]) for i in range(len(ts)) for j in range(i, len(ts))}
         for arm in self.arms:
@@ -393,8 +397,12 @@ def _keyorder(grid: Grid):
     return lambda k: (grid.sortkey(k[0]), grid.sortkey(k[1]))
 
 
-def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry: bool = False) -> int:
+def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry: bool = False, shard: str | None = None) -> int:
     keys = grid.cells()
+    if shard:                          # K/N: every N-th, from the K-th, of the pairs the committed table lacks, in key order
+        k, n = (int(x) for x in shard.split("/"))
+        have = {_cell_key(c) for c in _load_table(TABLE)["cells"]}
+        keys = [key for key in keys if key not in have][k::n]
     if cells_re:
         pat = re.compile(cells_re)
         keys = [k for k in keys if pat.search(grid.key_text(k))]
@@ -407,8 +415,18 @@ def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry
     if not out:
         print("run needs OUT (or --dry)", file=sys.stderr)
         return 2
-    t0, done, results, certain = time.time(), 0, {}, []
-    for key, (cell, extra) in _pool_map([(k, grid.K) for k in keys], workers):
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    part, wanted = f"{out}.{engine_fingerprint()[:12]}.part", set(keys)   # each finished cell is kept there, so a run that is stopped goes on from it
+    results = {}
+    if os.path.exists(part):
+        with open(part, encoding="utf-8") as f:
+            results = {_cell_key(c): c for c in (json.loads(line) for line in f if line.endswith("\n")) if _cell_key(c) in wanted}
+        with open(part, "w", encoding="utf-8", newline="\n") as f:   # a line cut off by the stop is dropped, not written on to
+            f.writelines(cell_json(c) + "\n" for c in results.values())
+    t0, done, certain = time.time(), len(results), [k for k, c in results.items() if c.get("certain")]
+    for key, (cell, extra) in _pool_map([(k, grid.K) for k in keys if k not in results], workers):
+        with open(part, "a", encoding="utf-8", newline="\n") as f:
+            f.write(cell_json(cell) + "\n")
         if extra["certain"]:   # stored, flagged; it does not cost the rest of the run
             certain.append(key)
             print(f"CERTAIN {grid.key_text(key)}: outcome {cell['outcome']} in {cell['duels']} duels -- stored with `certain`; report to the PC lane",
@@ -417,9 +435,9 @@ def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry
         done += 1
         if done % 25 == 0 or done == len(keys):
             print(f"  {done}/{len(keys)} cells, {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(table_text([results[k] for k in sorted(results, key=_keyorder(grid))], grid.K))
+    os.path.exists(part) and os.remove(part)
     print(f"wrote {len(results)} cells to {out} in {time.time() - t0:.0f} s on {workers} worker(s)"
           + (f"; {len(certain)} certain cell(s) stored flagged" if certain else ""))
     return 3 if certain else 0
@@ -633,8 +651,9 @@ def main(argv=None) -> int:
         p.add_argument("--workers", type=int, default=1)
         p.add_argument("--cells", default=None, help="a regex over the cell's key text, e.g. 'spear/light/3'")
         p.add_argument("--dry", action="store_true", help="print how many cells the regex selects; run no duel")
+        p.add_argument("--shard", default=None, metavar="K/N", help="every N-th, from the K-th (from 0), of the pairs the committed table lacks")
         a = p.parse_args(argv[1:])
-        return cmd_run(Grid(), a.out, a.workers, a.cells, a.dry)
+        return cmd_run(Grid(), a.out, a.workers, a.cells, a.dry, a.shard)
     if argv and argv[0] == "merge":
         p = argparse.ArgumentParser(prog="calibrate_mb_contact.py merge", description="Merges chunk tables of disjoint `run --cells` runs into one table.")
         p.add_argument("out")

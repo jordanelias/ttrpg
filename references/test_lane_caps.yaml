@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3838
+    base: 3837
     warrants:
       - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
         added: 2
@@ -343,7 +343,21 @@ lanes:
     warrants: []
   mass_battle:
     base: 423
-    warrants: []
+    warrants:
+      - batch: workplan v19 UNIT SIZE and ARMS, first part (2026-12-29)
+        added: 8
+        behaviour: >-
+          Broken bowmen shoot nobody. Bodies marching abreast reach a narrower enemy as a line; men sent round strike the side they are sent to and a guard keeps them off it; a storm is fought with one hand until there
+          is a breach; a broken man with nowhere to run is taken and one nobody chases leaves the field; an army breaks when more than half its men are in broken files and nobody fresh is left;
+          a charge the horse refused presses nobody.
+      - batch: workplan v19 PURSUIT (2026-12-30)
+        added: 1
+        behaviour: >-
+          A beaten army is hunted until night, and is not when the hunters are called back.
+      - batch: workplan v19 ARMS, what men carry (2026-12-30)
+        added: 1
+        behaviour: >-
+          Foot who press foot slowed by their armour do not charge them.
   social_contest:
     base: 0
     warrants: []
