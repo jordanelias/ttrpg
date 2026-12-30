@@ -341,8 +341,10 @@ Same as 2.5 — the orchestrator applies or rejects with a measurement, in this 
 
 The pull request carries the table of `.github/PULL_REQUEST_TEMPLATE.md`, "Review record": one line for each of the four
 phases, and one for what the change removed or renamed. Each phase reads *run*, with the commit it read and what came of
-it, or *not run*, with the reason. A phase cut short is *not run*, never *run*. **While a line is blank the close is not
-finished and nobody merges it** (Jordan, 2026-12-30). The removed-or-renamed line names every setting, field, function,
+it, or *not run*, with the reason. A phase cut short is *not run*, never *run*. The only reasons that count are the
+triggers this file gives (1.2, 3.4) and, for a diff that changes no code and no data the game reads, that fact; want of
+time is not one. **While a line is blank, or a reason does not count, the close is not finished and nobody merges it**
+(Jordan, 2026-12-30; which reasons count is the coordinating session's). The removed-or-renamed line names every setting, field, function,
 act kind and file this change took away, so that whoever merges can search the other open branches for each; "none" is
 an answer.
 

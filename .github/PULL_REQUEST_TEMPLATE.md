@@ -8,7 +8,8 @@
 - **Lane:** <!-- MB / PC / FI / SC / FA / WR / IN / GO / SE (or "cross-cutting IN") -->
 - **IDs allocated:** <!-- ED-<LANE>-NNNN, PP-NNN — allocated from references/id_reservations.yaml (next_free, never max+1) -->
 
-## Review record (code changes: every line filled, or it does not merge; `methodology-close`)
+## Review record
+<!-- The four phases: when the diff changes code, or data the game reads. The last line: always. No blank line merges (`methodology-close`, "The record"). -->
 | | run, or not run and why | commit read | what came of it |
 |---|---|---|---|
 | 1. Premise check | | | |

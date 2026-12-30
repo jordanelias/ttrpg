@@ -15,7 +15,8 @@ holds a task. Commit shape, evidence and tiers are `CLAUDE.md`'s.
 
 ## 1. Taking over
 
-Read `CURRENT.md`, the active plan it names, and the state file (5). List open sessions, open pull requests and
+Read `CURRENT.md`, the active plan it names, and the state file (5; ask the last coordinating session, or find it on its
+branch). List open sessions, open pull requests and
 branches without one, and reconcile them with the state file before sending anything.
 
 ## 2. Messages to sessions: four kinds
@@ -36,23 +37,27 @@ another.
 2. **A coordinator's ruling that changes how the game behaves goes to one `valoria-critic` first** (Opus, effort
    xhigh), handed the ruling and the tree and not the reasoning. It looks for a clash with Jordan's rulings, a rule
    already in the code, or work in progress elsewhere. One round. Routine messages skip this.
-3. Write each of Jordan's rulings into its lane's ledger before any session acts on it, or have the session that acts
-   write it in the same branch.
-4. New plans and changes of order: Fable plans and critiques, Opus writes them up, and one critic reads them before
-   Jordan does (`CLAUDE.md` §0).
+3. Write each of Jordan's rulings into its lane's ledger. A build session writes ledger rows only where the active plan
+   lets it; otherwise the coordinator does.
+4. New plans and changes of order: Fable plans and critiques, Opus writes them up (Jordan, 2026-12-28), and one Opus
+   critic reads them before Jordan does (`CLAUDE.md` §0).
 
 ## 4. Merging
 
-One pull request, or a group tested as one tree. Every line holds, or it does not merge:
+One pull request, or a group tested as one tree. The active plan's own conditions for merging hold, and so does every
+line here:
 
-- [ ] The review record in the pull request has no blank line (`methodology-close`, "The record").
+- [ ] The review record in the pull request is complete (`methodology-close`, "The record").
 - [ ] Nothing in it waits for Jordan's word.
-- [ ] Each thing it lists as removed or renamed was searched for in every other open branch.
-- [ ] On the merged tree: the blocking checks of `.github/workflows/valoria-ci.yml`, the exporters' `--check`, and
-      `python tools/ci_setting_reads.py`.
+- [ ] Each thing it lists as removed or renamed was searched for in every other open branch, and any
+      session still using it was told before the merge.
+- [ ] On the merged tree: every line of the `validators` job of `.github/workflows/valoria-ci.yml`, and the test-lane
+      ratchet.
 - [ ] The lanes its diff reaches ran on **the merged tree**, and every failure is on `main` too, with the same message,
-      or is named and explained. Two branches that pass apart can fail together.
-- [ ] No test was loosened, skipped or deleted without Jordan's yes.
+      or is named and explained. Two branches that pass apart can fail together: if
+      `main` has moved since, merge it in and run again what both changes can reach.
+- [ ] No test was loosened or skipped without Jordan's yes, and none deleted except by the accretion pass
+      (`methodology-execute`).
 
 Merge with the tested head named, so a later push cannot slip in. Then tell the sessions it touches.
 
@@ -74,6 +79,6 @@ Merge with the tested head named, so a later push cannot slip in. Then tell the 
 
 | the claim | what shows it false |
 |---|---|
-| "tested before merging" | the head tested is not the head merged, or the lanes ran on a branch alone |
+| "tested before merging" | the head tested is not the head merged, the lanes ran on a branch alone, or `main` moved in between |
 | "the ruling was vetted" | it changed play and no critic was handed it |
 | "Jordan approved" | no message of Jordan's, or the words answered a different question |

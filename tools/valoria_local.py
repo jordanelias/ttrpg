@@ -84,7 +84,7 @@ def main(argv):
         ('export_descriptors.py',       ['--check'], True),   # descriptor registry -> the artifact the engine reads at runtime (blocking)
         ('export_composition.py',       ['--check'], True),   # composition roles -> the map engine/substrate/composition.py resolves through (blocking)
         ('export_season_registries.py', ['--check'], True),   # the season's registries -> the artifact the port reads (blocking; GO-09)
-        ('ci_setting_reads.py', [], True),   # every setting the game asks for by name exists (blocking)
+        ('ci_setting_reads.py', [], True),   # a setting the game asks for by its written name exists (blocking)
         ('export_battle_orders.py',     ['--check'], True),   # the mass-battle module's standing-order vocabulary -> the artifact engine/substrate/battle_orders.py reads (blocking; CP-T04-02)
         ('export_troops.py',            ['--check'], True),   # the troop file -> the artifact modules/mass_battle/troop_types/table.py reads (blocking; B17.10)
         ('export_mb_contact.py',        ['--check'], True),   # the measured duel table + troop file -> the artifacts modules/mass_battle/core/contact_table.py reads; refuses a stale calibration (blocking; B19a.03)
