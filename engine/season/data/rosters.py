@@ -17,6 +17,7 @@ beside `write_matrix.yaml`'s loader because `season.data.matrix` needs it and
 from __future__ import annotations
 
 import math as _math
+from functools import cache as _cache
 from dataclasses import MISSING as _MISSING, dataclass as _dataclass, fields as _fields
 from fractions import Fraction
 from typing import NamedTuple, Optional
@@ -628,6 +629,22 @@ def table(name: str) -> dict:
 _FACTION_PROP_PREFIX = "fac_"  # [JUSTIFIED: an id SPELLING, not a game value -- the faction half of the id relations `faction_prop_id` and `is_faction_id` own]
 
 
+COHORT_PREFIX = "cohort_"
+
+
+def cohort_id(rung: str, label: Optional[str] = None) -> str:
+    """A cohort's person id, `cohort_<rung>` or `cohort_<rung>_<label>`: the one owner of the spelling, minted by `boot/realm.py::seat_cohorts`, read by `cohort_sides`."""
+    return COHORT_PREFIX + rung + (f"_{label}" if label else "")
+
+
+@_cache
+def cohort_sides() -> dict:
+    """v19 SIDES: `{cohort person id: faction Proposition id}` for each `cohorts.yaml` row that names a `side:` -- the crowds whose people back someone other than whoever holds
+    their ground. An opinion, never a membership: nothing is minted from it. `boot/realm.py::_cohort_side` refuses a side that is no faction."""
+    rows = (load_yaml(files.COHORTS_YAML.read_text(encoding="utf-8")) or {}).get("cohorts") or []
+    return {cohort_id(r["rung"], r.get("label")): faction_prop_id(r["side"]) for r in rows if r.get("side")}
+
+
 def faction_prop_id(name: str) -> str:
     """`'Valorsmark'` -> `'fac_valorsmark'`. THE ONE OWNER OF THE FACTION-ID RELATION.
 
@@ -843,8 +860,8 @@ if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHA
         law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
 CHALLENGE_TERM_WHEN = dict(roster_map("challenge_terms", "when"))     # v19 FORMS: the reason a challenger would name each term
-if set(CHALLENGE_TERM_WHEN) != set(CHALLENGE_TERMS) or not set(CHALLENGE_TERM_WHEN.values()) <= {"any", "grave_wrong", "hatred"}:
-    raise ValueError(f"`rosters.yaml: challenge_terms: when` must name a reason (any, grave_wrong, hatred) for each of {CHALLENGE_TERMS}, got {CHALLENGE_TERM_WHEN}")
+if set(CHALLENGE_TERM_WHEN) != set(CHALLENGE_TERMS) or not set(CHALLENGE_TERM_WHEN.values()) <= {"any", "serious_wrong", "hatred"}:
+    raise ValueError(f"`rosters.yaml: challenge_terms: when` must name a reason (any, serious_wrong, hatred) for each of {CHALLENGE_TERMS}, got {CHALLENGE_TERM_WHEN}")
 # v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its two keys (B22.32: `role` left it, H-361), and the closed set
 # its `retreat_at` ranges over (`order_retreat_at`: a pointer at the mass-battle module's own vocabulary, `from_battle_orders`). Named once here, `CHALLENGE_KIND`'s shape, for the mint (`_eff_marshal`), the read
 # (`seam/wrappers/mass_battle.py::field_input`) and the chooser's fan (`data/verbs.py::CHOICE_RANGES`). Refused at import if
@@ -1786,6 +1803,9 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 TAKEN_KINDS = frozenset(roster("taken_kinds"))
+BESIEGED_KINDS = roster("besieged_kinds")
+PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
+CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same

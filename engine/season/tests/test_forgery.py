@@ -1,6 +1,8 @@
 """FORGERY (workplan v19): a forgery is made for a use, costs a written piece, and is handed over in passing."""
 from __future__ import annotations
 
+import dataclasses
+
 from .. import decision
 from ..data.days import DRAFT, SMALL
 from ..decision import options
@@ -64,3 +66,5 @@ def test_a_forger_who_hands_the_copy_over_is_not_offered_the_same_lie_again():
         p.ledger.append(Claim(f"f_{kind}", "p_low", f"rec:{kind}", "record.forged", True, w.tick, "firsthand", 90, "own", doer="p_low"))
         w.discard_caches()
         assert read() == (), kind
+    w.records["rec:petition"] = dataclasses.replace(w.records[rid], id="rec:petition", kind="petition", subject_matter={"terms": "p_mid", "to": ("p_low",), "from": "p_mid"})
+    assert world_q.petition_ignored_by(w, "rec:petition") is None, "they ignore no petition they know they wrote"

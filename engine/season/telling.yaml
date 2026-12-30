@@ -131,6 +131,7 @@ sentences:
   compliance.impossible: "{who} could not possibly carry out {whom}"
   compliance.withheld: "{who} refused {whom}"
   terms.declined: "{who} turned down {whom}"
+  plea.granted: "{who} granted a petition about {whom}"
   conceal.failed: "{who} tried to go unrecognised and failed"
   conceal.refused: "{who} could not take a false name"
   conclusion.reached: "{who} worked out what happened concerning {whom}"
@@ -182,6 +183,7 @@ sentences:
   dispensation.ignored: "{who} drew up an order concerning {whom} badly, and it carries little weight"
   dispensation.issued: "{who} issued an order concerning {whom}"
   docket.formed: "matters were listed to be heard at {whom}"
+  duel.fought: "{who} fought a duel"
   duel.yielded: "{whom} yielded to {who}"
   duty.already: "{who} already served {whom}"
   duty.bad_binds: "{who} could not be bound to {whom} on those terms"
@@ -386,11 +388,13 @@ sentences:
 
 # A claim whose predicate is not an Event kind, by its stem. `{value}` is the claim's value, put in words. A stem with no row reads as the last one.
 stems:
+  challenge.over: "the call to fight in {whom} was let lapse"      # v19 DUELS: a claim about the paper, no Event kind
   seen: "{value} was seen at it with {whom}"
   held_by: "{whom} is held by {value}"
   stores: "{whom} has {value} in store"
   content: "{whom} is written down"
   exists: "{whom} exists"
+  plea: "the petition about {whom} was answered: {value}"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"
@@ -529,6 +533,7 @@ weights:
   office.established: 30
   warrant.issued: 30
   duel.yielded: 30
+  duel.fought: 30
   body.changed: 25
   requisition.taken: 25
   requisition.resisted: 25
@@ -593,6 +598,7 @@ unattributed:
   compliance.given: "an order about {whom} was carried out"
   compliance.withheld: "an order about {whom} was refused"
   terms.declined: "terms concerning {whom} were turned down"
+  plea.granted: "a petition concerning {whom} was granted"
   dispensation.issued: "an order went out concerning {whom}"
   dispensation.ignored: "a badly drawn order concerning {whom} went out"
   duty.declined: "someone was turned down for {whom}"
