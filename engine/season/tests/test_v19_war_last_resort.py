@@ -95,13 +95,10 @@ def test_a_house_whose_town_was_taken_needs_ask_nobody_until_it_makes_peace():
 def _peace(w, war, maker, to, own, form="peace"):
     """`maker` draws up a peace for `to`, who holds it and accepts. Returns the kinds of the offer and of the answer."""
     d = SeasonDriver(w)
-    for n in range(20):          # a covenant is drawn: the first whose draw lands
-        offered = [e.kind for e in _fold(w, d, Act(f"a_peace_{to}_{n}", maker, "covenant", payload={"subject": war, "to": to, "form": form}, via=SEATS[own]))]
-        if offered != ["covenant.failed"]:
-            break
+    offered = [e.kind for e in _fold(w, d, Act(f"a_peace_{to}", maker, "covenant", payload={"subject": war, "to": to, "form": form}, via=SEATS[own]))]
     if offered != ["covenant.offered"]:
         return offered, None
-    paper = f"rec:a_peace_{to}_{n}"
+    paper = f"rec:a_peace_{to}"
     Q.hold_force(w, paper).until = w.tick          # handed over
     w.add_tenure(Tenure(f"t_paper_{w.tick}", to, paper, "hold", since=w.tick))
     return offered, [e.kind for e in _fold(w, d, Act("a_accept", to, "commit", payload={"subject": war}))]
@@ -289,7 +286,9 @@ def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
                      and any(c.verb == "commit" and c.subject == war.id for c in _formed(w, KING, q))}
     assert not asked() and not any(t.kind == "commit" and t.object == war.id for t in king.tenures)
     said = {"terms": war.id, "to": [KING], "at": None, "force": None, "form": "peace_letter"}
-    paper = next(e for n in range(20) for e in _fold(w, d, Act(f"a_letter{n}", DUCHESS, "covenant", payload={"subject": war.id, "to": KING, "form": "peace_letter"}, via=SEATS[HAF])) if e.kind == "covenant.offered")
+    folded = {n: _fold(w, d, Act(f"a_letter{n}", DUCHESS, "covenant", payload={"subject": war.id, "to": KING, "form": "peace_letter"}, via=SEATS[HAF])) for n in range(20)}
+    assert {e.kind for out in folded.values() for e in out} == {"covenant.offered"}, "whether a peace may even be put was left to a draw"
+    (paper,) = folded[19]
     rid = next(c.subject for c in paper.changes if c.subject in w.records)
     king.ledger.append(_content_claim("c_letter", KING, rid, "dispensation", said))
     assert asked() == {"peace_offered"}

@@ -7572,6 +7572,11 @@ def is_offer(w: World, rid) -> bool:
     return form is not None and not any(c.by == "grantee" for c in (*form.due, *form.forbears))
 
 
+def offers_peace(a: Act) -> bool:
+    """DOES `a` DRAW UP A PEACE (v19 WAR AND PEACE)? It is put to the other side and they answer; whether they agree is their choice, so nothing is drawn. Read by `_grade` and the chooser's odds."""
+    return a.verb in TERMS_DRAFTED and isinstance(a.payload, dict) and a.payload.get(FORM_KEY) in PEACE_FORMS
+
+
 def declines_offer(w: World, a: Act) -> bool:
     """IS `a` A NO TO AN OFFER (v19 DECLINE): a refusing answer (`person_q.REFUSING_ANSWERS`) on a paper that `is_offer`. It is no defiance of an order: it takes no draw
     (there is no nerve to find, as for a maker's own hand-over) and reports `terms.declined`, never `compliance.withheld`. Read by `_grade`, the fold and the chooser's odds."""
