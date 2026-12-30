@@ -52,7 +52,7 @@ def order_of_battle(side: dict) -> OrderOfBattle:
 def geography(terrain: str):
     """(geography, territory, origin, fort_level) that the terrain lookup reads as `terrain`."""
     square = [[0, 0], [10, 0], [10, 10], [0, 10]]
-    geo = {'provinces': {'T': {'anchor': [5, 5]}, 'O': {'anchor': [20, 5]}}, 'terrain': [], 'water': {'rivers': []}}  # [JUSTIFIED: harness value (synthetic geography, field length, digest width), no game value]
+    geo = {'areas': {'T': {'anchor': [5, 5]}, 'O': {'anchor': [20, 5]}}, 'terrain': [], 'water': {'rivers': []}}  # [JUSTIFIED: harness value (synthetic geography, field length, digest width), no game value]
     fort, origin = 0.0, None
     if terrain == 'uphill':
         geo['terrain'] = [{'type': 'highland', 'polygon': square}]

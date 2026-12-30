@@ -11,7 +11,6 @@ from engine.season.data.matrix import Step, WriteClass
 from engine.season.data.rosters import HEAD_SEAT
 from engine.season.harness.scenarios import roads_end
 from engine.season.loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q
 from engine.season.state.carriers import Act, Proposition, Tenure
 
@@ -43,8 +42,7 @@ def _fold(w, act):
     """ONE act through the real RESOLVE, the act in the act store so its Events' causes resolve."""
     w.step, w.frozen = Step.RESOLVE, False
     a = w.acts.append(act)
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [a], w.fixtures.get("contest_max_depth"))
+    out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [a], w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     return [e.kind for e in out]
 

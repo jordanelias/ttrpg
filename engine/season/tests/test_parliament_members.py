@@ -82,7 +82,7 @@ def test_a_vote_goes_with_the_town():
     w = build_realm(0)
     _end(w, KING, "off_lord_terr_T1")
     w.add_tenure(Tenure("t_deputy", "p_npc_008", "off_lord_terr_T1", "hold", since=0))
-    assert Q.town_votes(w)[CAPITAL] == (KING, "p_npc_008", False) and Q.votes_held(w)[REICHARD] == 2
+    assert Q.town_votes(w)[CAPITAL] == (KING, "p_npc_008", False) and Q.votes_held(w)[REICHARD] == 3
     _end(w, HOLDAR, "off_lord_terr_T4")
     assert Q.town_votes(w)[HOLDARS_TOWN] == (DUKE, None, True) and HOLDAR not in Q.members_of(w) and Q.towns_unvoiced(w, DUKE) == [HOLDARS_TOWN]
     w = build_realm(0)
@@ -118,11 +118,11 @@ def test_a_head_names_who_votes_by_one_paper_the_newest_counts_and_nothing_is_ro
         return {(c.subject, c.operands.get("to")) for q in Q.questions_for(w, king) for c in opening_set(king, View(KING, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "issue" and c.subject in w.rungs}
     assert Q.towns_unvoiced(w, KING) == [] and not offered(), "control: named and trusted, nothing is asked"
     _likes(w, KING, REICHARD, -9.0)
-    assert Q.towns_unvoiced(w, KING) == [CAPITAL, "set_s_003"] and {t for t, _to in offered()} == {CAPITAL, "set_s_003"}
+    assert Q.towns_unvoiced(w, KING) == [CAPITAL, "set_s_003", "set_s_006"] and {t for t, _to in offered()} == {CAPITAL, "set_s_003", "set_s_006"}
     assert Q.votes_held(w)[REICHARD] == 4, "until another is named the paper stands"
     _, out = _fold(w, Act("n1", KING, "issue", payload={"subject": CAPITAL, "to": MARSHAL, "names_vote": True}, via="off_king", day=1))
     assert [e.kind for e in out] == ["dispensation.issued"] and drawn == []
-    assert Q.town_votes(w)[CAPITAL] == (KING, MARSHAL, True) and Q.towns_unvoiced(w, KING) == ["set_s_003"]
+    assert Q.town_votes(w)[CAPITAL] == (KING, MARSHAL, True) and Q.towns_unvoiced(w, KING) == ["set_s_003", "set_s_006"]
     assert not any(r.startswith("rec:n1") for r in Q.writs_addressed(w, w.persons[MARSHAL])), "it orders nothing, so there is nothing to answer"
     seasons = SeasonDriver(w)
     for _ in range(4):
@@ -132,8 +132,8 @@ def test_a_head_names_who_votes_by_one_paper_the_newest_counts_and_nothing_is_ro
     _kill(w, MARSHAL)
     w.discard_caches()
     assert Q.town_votes(w)[CAPITAL][1] is None, "the newest paper counts, and it names the dead"
-    _end(w, KING, "terr_T1")
-    w.add_tenure(Tenure("t_taken", DUCHESS, "terr_T1", "hold", since=0))
+    _end(w, KING, "terr_T18")
+    w.add_tenure(Tenure("t_taken", DUCHESS, "terr_T18", "hold", since=0))
     assert Q.town_votes(w)["set_s_003"] == (DUCHESS, None, True), "his paper is read only while he holds the land"
 
 

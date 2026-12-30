@@ -19,10 +19,11 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.content import gravity, untried
+from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import DOCKET_PETITION
-from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
@@ -40,18 +41,15 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
-    FACTION_BY_PROP, refusable, refusing_pole, require_member,
+    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, SUCCESSIONS, HEAD_SEAT,
+    FACTION_BY_PROP, require_member,
 )
-# `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
-# `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     TARGET_CLASS,       # v19 MOTION: the invitation of a plot (`Question.backers`)
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
-    align,
 )
 from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
@@ -65,7 +63,7 @@ from ..queries.person_q import stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
@@ -286,6 +284,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
+    thought: dict = {}                  # and how well they think of each person a paper could lie about, read once: the fan asks it of every paper
     spent = None                        # FORGERY: `person_q.forgery_spent`, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `telling_hearers`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
@@ -373,7 +372,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         own_stems = set(row.requires_typed.stems()) if row.requires_typed is not None else set()     # every stem the cell asks
         own_read = bool(OWN_STATE_STEMS & own_stems)
         own_only = own_read and own_stems <= SENSITIVITY_STEMS
-        # B10.24: THE DEONTOLOGICAL GATE IS NOT HERE. It moved to `choose.make_ranker`, after scoring and before the sample, so the
+        # A person's own lines (`Person.lines`) are not asked here but in `choose.make_ranker`, after scoring and before the sample, so the
         # struck candidate's score is known and the Scene can keep what was given up (`Scene.forgone`).
         # v9 IN-12 step 10 (`rosters.yaml: held_document_declines`): A VERB A PERSON DOES NOT FORM WHILE HE
         # HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `conceal` while he holds a cover (#453 §9.3's
@@ -900,7 +899,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     other = next((h for h in shown_to if h != against), None)
-                    if other is None or regard(p, against, fx) >= 0:
+                    if other is None:
+                        continue
+                    if against not in thought:
+                        thought[against] = regard(p, against, fx)
+                    if thought[against] >= 0:
                         continue
                     if spent is None:
                         spent = forgery_spent(p)
@@ -1049,6 +1052,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**cand_ops, TOPIC_OPERAND: _derive_operand(p, TOPIC_OPERAND, q, subject, fx)}
                     if subject in sent:
                         cand_ops = {**cand_ops, ISSUER_SEAT_KEY: sent[subject]}
+                        # v19 PLEA: a no to an offer from one who does not stand over him is no defiance. An order sent through a seat (a string here) is only ever written to one the seat
+                        # commands (`world_q.commands`), so whoever sent it could order him; an offer names its maker (`(maker, paper, predicate)`, a fourth element where they could)
+                        if verb in REFUSING_ANSWERS and isinstance(sent[subject], tuple) and len(sent[subject]) == 3:
+                            cand_ops = {**cand_ops, NO_DEFIANCE: True}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
@@ -1107,19 +1114,22 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     answer grants anything (an act he would have done anyway does not). The no is a written `evade / defy` on the paper (v19 DECLINE's shape). A grant is the ask's act (`asks.yaml`): an
     `issue` drawn to the petitioner over the town, a `dispatch` of each man he reads as commanded to mend it, or one of his own `march`, peace, discharge, case or removal on the matter, named
     for the plea. Silence is neither. His own seats, ledger and the question's own stamps; no World."""
-    by_id, out = {a.id: a for a in asks()}, []
+    by_id, out, up = {a.id: a for a in asks()}, [], {}
 
     def may(verb: str) -> bool:
         return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
 
-    for rid, ask_id, ground, petitioner, seat, targets in pleas:
+    for rid, ask_id, ground, petitioner, seat, targets, orders in pleas:
         targets = tuple(t for t in targets.split(",") if t)
         ask = by_id.get(ask_id)
+        no = {"subject": rid, "plea": rid, PLEADER_KEY: petitioner, **({} if orders else {NO_DEFIANCE: True})}
         if ask is None:
             if may("evade / defy"):
-                out.append(Candidate("evade / defy", rid, {"subject": rid, "plea": rid}))
+                out.append(Candidate("evade / defy", rid, no))
+            if targets and may("petition") and (here := containing_rung_of(p)) is not None:      # v19 PLEA: whom it may be sent up to; offered below only where they can give nothing themselves
+                up[rid] = Candidate("petition", targets[1], {"subject": targets[1], "to": targets[0], "from": here, "plea": rid, PLEADER_KEY: petitioner})
             continue
-        mark = {"plea": rid, "ask": ask.id}
+        mark = {"plea": rid, "ask": ask.id, PLEADER_KEY: petitioner}
         for verb in ask.acts:
             if not may(verb):
                 continue
@@ -1142,10 +1152,14 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                     ops = c.operands or {}
                     if c.verb != verb or "plea" in ops:
                         continue
-                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
+                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets or c.subject not in targets):
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
-    return out
+    for rid, sent in up.items():      # A LORD WHO CAN GIVE NOTHING SENDS IT UP, AND THAT IS THE ANSWER, NOT A NO
+        if not any((c.operands or {}).get("plea") == rid and c.operands.get("ask") for c in out):
+            out = [c for c in out if not (c.verb in REFUSING_ANSWERS and c.operands.get("plea") == rid)] + [sent]
+    answered = {(c.operands or {}).get("plea") for c in out if (c.operands or {}).get("ask") or c.verb == "petition"}      # the rest are a no with nothing behind it, and say so
+    return [Candidate(c.verb, c.subject, {**c.operands, NOTHING_TO_GIVE: True}) if c.verb in REFUSING_ANSWERS and c.operands.get("plea") not in answered else c for c in out]
 
 
 #: The stake the arranger reckons a rig on (V2 p2 §H's `2 x stake x P(carried) - price`), in the fold's units: one, the unit V2's own grid of rig levels is
@@ -1346,7 +1360,7 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
 # (`data/verbs.py::VIOLENT_VERBS`: `fight`, `capture`), off the table, no kind listed. NARROWED from "any opponent-rule
 # row" [ASSUMPTION; medium; Jordan to correct; revert: drop the `VIOLENT_VERBS` test]: `speak` is an opponent-rule
 # row too, and its `pursuit.moved` would make a hard word a licence to fight.
-_OPPONENT_DEED_KINDS = frozenset(k for v in VIOLENT_OPPONENT_VERBS for k in VERB_TABLE[v].emits if k in PAIRED_KINDS)
+_OPPONENT_DEED_KINDS = frozenset(k for v in VIOLENT_OPPONENT_VERBS for k in VERB_TABLE[v].deeds if k in PAIRED_KINDS)
 # The strata those rows act at: a doer is an attacker only if seen acting at one of them (a kind `train` also emits is no blow).
 _OPPONENT_STRATA = frozenset(VERB_TABLE[v].stratum for v in VIOLENT_OPPONENT_VERBS)
 
@@ -1408,18 +1422,11 @@ def _check_context_terms(terms: dict) -> dict:
 _check_context_terms(CONTEXT_TERMS)
 
 
-# ⚠ `project` LIVES HERE, NOT IN `choose.py`, BECAUSE OF AN IMPORT CYCLE: `opening_set` calls it
-# (`ED-IN-0261`'s refusal gate, `H-146`) and `choose.py` imports this module at top level, so
-# importing it from `choose` inside a function body would be a `choose <-> options` cycle hidden
-# from an instrument, not removed (`tests/valoria/test_import_cycle_game_state_npe.py`). It is
-# defined ONCE, here, and `choose.py` imports it back -- the edge runs one way only.
-#
-# `align` lives in `data/verbs.py` beside `ALIGNMENT`, so the `H-66` rebind is `data.verbs.ALIGNMENT`
-# and reaches `choose`'s score and this module's `refuses` gate through the one function.
+# `project` is defined ONCE, here, and `choose.py` imports it: that module imports this one, never the reverse.
 # `project`'s stated single owner is `data/pursuits.to_axes`; it is not moved here.
 
 
-def project(p: Person, scar_shift: float = 0.0, manner: bool = True, **scar_read) -> dict:
+def project(p: Person, scar_shift: float = 0.0, **scar_read) -> dict:
     """A person's fifteen pursuit weights, in the seven-axis basis. `U3` / R-06a.
 
     ⚠⚠ **§F2's `conviction[axis]` IS COMPUTED, NOT LOOKED UP.** V2 §F2 spells
@@ -1449,76 +1456,11 @@ def project(p: Person, scar_shift: float = 0.0, manner: bool = True, **scar_read
     ⚠ `scar_shift` is IN-08 H9's crisis reader (`Fixtures.scar_weight_shift`, `H-187`): the weights
     `to_axes` projects are `person_q.crisis_weights(p, scar_shift)` -- a pursuit whose scar count has
     reached threshold 2 gives weight to the others. `0`, the shipped control, hands `to_axes` the
-    person's own `pursuits` untouched. Only `choose`'s score passes it; `refusal_tolerance` (dormant)
-    reads the unshifted weight. `scar_read` is `hold=` and `mass=` (`Fixtures.scar_hold`, `scar_primary_mass`; `person_q.crisis_weights`'s): a reader that holds the
-    fixtures passes both, so the shifted weights keep the shift among a person's primaries at `scar_hold: primary`, as the writer scars them (B10.07).
-
-    ⚠ `manner` (B10.58) IS `person_q.projected_axes`'s: `False` projects his pursuits WITHOUT his stored manner offset, and `refusal_tolerance` alone asks it (M37)."""
-    return projected_axes(p, scar_shift, manner, **scar_read)
+    person's own `pursuits` untouched. `scar_read` is `hold=` and `mass=` (`Fixtures.scar_hold`, `scar_primary_mass`; `person_q.crisis_weights`'s): a reader that holds the
+    fixtures passes both, so the shifted weights keep the shift among a person's primaries at `scar_hold: primary`, as the writer scars them (B10.07)."""
+    return projected_axes(p, scar_shift, **scar_read)
 
 
-def refusal_tolerance(p: Person, axis: Optional[str]) -> Optional[float]:
-    """`ED-IN-0261`'s deontological gate, the PERSON half: their SHARE of the gating axis in the
-    projected vector, `project(p)[axis] / ‖project(p)‖` (0.0 for a zero vector), which IS the
-    threshold (Jordan: *"the weighting is a threshold for certain actions"*). A share lies on ±1 as
-    an alignment cell does, so the two are compared on one scale; the raw weight's size moves with
-    how many pursuits the registry authors and is not. Read through `data.pursuits.to_axes`
-    (`project`), the norm in `_AXES` order (`person_q.decisiveness`).
-    `None` when `refusal_axis` is unset -- the control arm, under which `choose.make_ranker` strikes
-    nothing. The axis is whatever `Fixtures` names, checked against the live roster, never a
-    literal here.
-
-    ⚠ RUNS `project(p)` TWICE MORE FOR THE SAME PERSON `choose()` PROJECTS FOR `score` (`decisiveness`
-    is the second), AND THIS IS KNOWN AND DEFERRED, NOT MISSED. Dormant today -- `refusal_axis` ships unset, and this
-    line short-circuits above before `project` is ever called. The ranker holds the shifted projection in its memo,
-    but this reads the unshifted weight (the `scar_shift` note above); threading one through is worth doing WITH `H6`,
-    when the gate ships live and the cost stops being theoretical, not as a speculative widening now."""
-    if axis is None:
-        return None
-    require_member(axis, PURSUIT_AXES, f"refusal axis {axis!r} is not on the pursuit_axes roster",
-                   "H-146", law="ED-IN-0261 -- the gate reads a ROSTERED axis; an unrostered one "
-                                "would raise `Unspecified` rather than project to a real weight")
-    refusing_pole(axis)       # CR-21: an armed axis the roster authors no pole for refuses HERE, not at an engaged verb
-    refusable(axis)           # B10.21: nor an armed axis with a pole and no authored list of refusable verbs: it refuses at arming, not at the first verb `scruple` is asked of
-    # B10.58 / M37: NO MANNER AXIS FEEDS THE GATE. The armed axis can be one a person holds a stored offset on, so both the weight and the length are read from his pursuits alone.
-    reach = decisiveness(p, manner=False)   # the vector's length, `_AXES` order (`person_q.decisiveness`, the one owner of the norm)
-    return project(p, manner=False)[axis] / reach if reach else 0.0
-
-
-def scruple(verb: str, axis: str, tolerance: float) -> float:
-    """HOW FAR `verb`'s cell on `axis` sits PAST `tolerance` toward the refused pole (B10.23): a margin, not a boolean, so a large
-    scruple is an act far past what he allows himself and a small one is near it. `0.0` where the cell does not lie past it, where
-    the axis does not engage the verb (a zero cell, including the sparse default) and for a verb outside `refusable(axis)`.
-
-    The refused pole is `data.rosters.refusing_pole(axis)`'s sign, as `refuses` has always read it: the cell is past the tolerance
-    where `sign * (cell - tolerance) < 0`, and the margin is that gap, `-sign * (cell - tolerance)`. `tolerance` is on the cells' ±1
-    scale (`refusal_tolerance`). Reads `data.verbs.align`, the one `choose`'s score reads too."""
-    if verb not in refusable(axis):
-        return 0.0
-    a = align(verb, axis)
-    return max(0.0, -refusing_pole(axis) * (a - tolerance)) if a else 0.0
-
-
-def refuses(verb: str, axis: str, tolerance: float) -> bool:
-    """Does a person whose weight on `axis` is `tolerance` refuse `verb`? It is `scruple(...) > 0`. The PERSON-SIDE refusal
-    `score` cannot express: it ranks, and at `choice_temperature` 0.1 a good enough outcome
-    outranks any finite penalty (`ED-IN-0261`).
-
-    WHICH POLE REFUSES IS DATA (CR-21, H-146's repair): `data.rosters.refusing_pole(axis)` reads it
-    from `rosters.yaml: pursuit_axes.refusing_pole` -- `-1`, the NEG pole, for `deontological` on
-    `deontological/instrumental` (ED-IN-0261). A verb is refused when its alignment sits further toward
-    the OPPOSITE pole than the person's own weight: `sign * (cell - weight) < 0`, which for `-1` is
-    `cell > weight`. An axis with no authored pole raises, so the gate cannot invert or
-    default silently. Only a verb the axis ENGAGES can be refused -- a zero cell, including the sparse
-    default, is not one of the *"certain actions"* the ruling gates; the scar's
-    `person_q.elements_violated_by` reads engagement the same way.
-
-    ONLY A LISTED VERB CAN BE REFUSED (B10.21): `data.rosters.refusable(axis)` is the closed set of *certain actions*
-    (`rosters.yaml: pursuit_axes.refusable`); a verb outside it is never refused, whatever its cell.
-
-    Reads `data.verbs.align`, the one `choose`'s score reads too, so a rebind of
-    `data.verbs.ALIGNMENT` moves the gate and the ranking together."""
-    return scruple(verb, axis, tolerance) > 0.0
 
 
 def person_side_eligible(p: Person, row: "VerbRow") -> bool:
@@ -1586,7 +1528,7 @@ BENCH_STEM = "bench"      # the `requires` stem `determine` asks of the seat exe
 
 def exercisable_seats(p: Person, row: "Optional[VerbRow]") -> tuple:
     """EVERY SEAT THE ACT OF `row` CAN BE EXERCISED THROUGH, in the person's own Tenure order -- the
-    live `hold`s granting the act of the `remit:` alternative that admitted the verb
+    live `hold`s granting any act the row's `remit:` alternatives name
     (`_admitted_through`), distinct by seat. `()` for an act exercised as oneself (an `own` or
     `hold` alternative admitted it, or nothing did) and for `row is None`; one seat for nearly
     everyone. `exercised_seat` is the first; `opening_set` forms a Candidate per seat when there are
@@ -1630,8 +1572,8 @@ def _granting_holds(p: Person, act: str, need_treasury: bool = False) -> tuple:
 def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
     """`(admitted, seats)`: `person_side_eligible`'s walk over the row's DISJUNCTION, once, for both
     of its readers -- the FIRST alternative that admits decides, and `seats` are the offices it
-    admitted through (`()` unless that alternative was `remit:`; every seat granting the act, in
-    Tenure order). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
+    admitted through (`()` unless that alternative was `remit:`; every seat granting any act the row's
+    `remit:` alternatives name, the first act's seats first). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
     traced, so the trace records each decline once.
     The declines are held and traced only when NO alternative admits, so a person a later
     alternative admits leaves no note that the verb declined."""
@@ -1688,6 +1630,9 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
                                  and "from" in row.requires_typed.operands())
             seats = _granting_holds(p, arg, need_treasury) if arg and not placeholder else ()
             if seats:
+                # a row naming two remit acts is admitted through every seat that grants either, not only the first act's (v19 SIEGES: `seize_place`)
+                seats = tuple(dict.fromkeys(seats + tuple(x for other in row.eligibility if other.partition(":")[0].strip() == "remit"
+                                                          for x in _granting_holds(p, other.partition(":")[2].strip(), need_treasury))))
                 return (True, seats)
             if not trace:
                 continue
@@ -2038,10 +1983,10 @@ def _from_shortfall_about(p: Person, rung, name: str, only: Optional[str] = None
     return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
 
 
-def _newest_stores(p: Person, rung) -> dict:
+def _newest_stores(p: Person, rung, since: Optional[tuple] = None) -> dict:
     """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, per kind: `{kind: units}` from the newest claim `(rung, "stores:<kind>", units)` for each kind, by `(when, lap, ledger position)` (`world_q.places_in_need`'s
-    rule, and its caveat: position is not arrival order). A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
-    return {k: v for k, v in stores_said(p, rung).items() if isinstance(v, int) and not isinstance(v, bool)}
+    rule, and its caveat: position is not arrival order), of those no older than `since` `(when, lap)`. A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
+    return {k: v for k, v in stores_said(p, rung, since).items() if isinstance(v, int) and not isinstance(v, bool)}
 
 
 def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
@@ -2053,26 +1998,18 @@ def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
     here = containing_rung_of(p)
     if here is None:      # nowhere, so nothing to give from
         return None
-    return here if any(t.live and t.object == here and t.kind in ("hold", "reside") for t in p.tenures) else lives_in(p)
-
-
-def _spare(p: Person, place, kind: str) -> Optional[int]:
-    """What `p` knows `place` holds of `kind` past what it needs (negative: how short it is); `None` where he has not heard both, or not since last season (`_known_want`'s rule)."""
-    seen, _decay = fade_of(p)
-    if not any(c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}" and c.when >= seen - 1 for c in p.ledger):
-        return None
-    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
-    return stock - need if isinstance(need, int) and isinstance(stock, int) else None
+    return here if any(t.live and t.kind in ("hold", "reside") and (t.object == here or town_lands().get(t.object) == here) for t in p.tenures) else lives_in(p)
 
 
 def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
     """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
     hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
     [ASSUMPTION; medium; Jordan to correct]."""
-    if frm is None or to is None or any(t.kind == "hold" and t.live and t.object == to for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
+    if frm is None or to is None or any(t.kind == "hold" and t.live and (t.object == to or town_lands().get(t.object) == to) for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
         return None
     kinds = sorted(fx.get("subsistence_weight"))
-    mine, theirs = ({k: _spare(p, place, k) for k in kinds} for place in (frm, to))
+    seen, _decay = fade_of(p)
+    mine, theirs = ({k: None if (heard := _spare(p, place, k)) is None or heard[0][0] < seen - 1 else heard[1] for k in kinds} for place in (frm, to))      # a need not heard since last season is no reason
     wanted = [(min(-mine[k], theirs[k]), k) for k in kinds if mine[k] is not None and mine[k] < 0 and theirs[k] is not None and theirs[k] > 0]
     if not wanted:
         return None
@@ -2409,7 +2346,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
         bags = _form_fan(p, row, bags, seat, fx=fx, tick=tick)
     elif CLASS_SOURCED[row.verb] == "Unvoiced":      # v19 PARLIAMENT: a paper naming who votes for a town takes no form, and says what it is
         bags = [{**b, NAMES_VOTE_KEY: True} for b in bags]
-    return _amount_of_share(p, row, bags, fx, seat)
+    return _amount_of_share(p, row, _fed_postures(p, bags, fx, seat), fx, seat)
 
 
 class _Offer:
@@ -2420,6 +2357,7 @@ class _Offer:
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
+        self.station = own_station(p)      # once: the homage reason asks it of every addressee
         self.heads = (frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
                       if HEAD_SEATS and HEAD_SEATS[0] in self.seats else frozenset())      # ACCORD (v17): only the highest head has lands to bind
 
@@ -2434,7 +2372,7 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
     if subject in FACTION_BY_PROP and (faction_named(o.p.ledger, to) not in (None, subject)
                                        or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
         return False
-    return to is not None and to not in o.ours and named_station(o.p.ledger, to) < own_station(o.p)
+    return to is not None and to not in o.ours and named_station(o.p.ledger, to) < o.station
 
 
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
@@ -2513,7 +2451,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
     seen, decay = fade_of(p)
     reader = LedgerReader(p.ledger, ledger_weigh(p, fx, seen), tick=seen, decay=decay, fades=fx.get("grievance_fades"))
     seat = seat if seat is not None else exercised_seat(p, row)
-    treasury = next((t.seat_rung for t in p.tenures if t.kind == "hold" and t.live and t.object == seat), None)      # the store the levy pays into
+    treasury = treasury_of(p, seat)      # the store the levy pays into
     out, offered = [], {}
     for b in bags:
         share, rung, kind = b.get(AMOUNT_SHARE_KEY), b.get(giver) if giver else None, b.get("kind")
@@ -2530,26 +2468,50 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
         want = _known_want(p, treasury, kind) if treasury != rung else 0
         if not want:
             continue
-        # THE SIZE FOLLOWS THE WANT, AND IS WEIGHED AGAINST THE GIVER'S NEED: no share past the first that covers it, and none that leaves the giver short of what it is known to need.
-        shares.sort(key=lambda b: b["amount"])
-        cover = next((b["amount"] for b in shares if b["amount"] >= want), shares[-1]["amount"])
-        sized = [b for b in shares if b["amount"] <= cover]
-        need, stock = _newest_of(p, rung, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, rung).get(kind)
-        spared = [b for b in sized if not (isinstance(need, int) and isinstance(stock, int)) or stock - b["amount"] >= need]
-        out.extend(spared)
+        # A LEVY ASKS FOR THE LEAST OF THE SHARE, THE WANT AND WHAT THE GIVER IS KNOWN TO SPARE (its stock past its own need), and no share past the first that covers that is offered.
+        own = _spare(p, rung, kind)
+        limit = want if own is None else min(want, own[1])
+        for b in sorted(shares, key=lambda b: b["amount"]):
+            if limit > 0:
+                out.append({**b, "amount": min(b["amount"], limit)})
+            if b["amount"] >= limit:
+                break
     return out
 
 
-def _newest_of(p: Person, rung, predicate: str):
-    """The value of the newest claim `(rung, predicate)` in `p`'s own ledger, `None` where he holds none."""
-    held = [((c.when, c.lap, i), c.value) for i, c in enumerate(p.ledger) if c.subject == rung and c.predicate == predicate]
-    return max(held, key=lambda h: h[0])[1] if held else None
+def _spare(p: Person, place, kind: str) -> Optional[tuple]:
+    """WHAT `p`'S NEWEST NEWS SAYS `place` HOLDS OF `kind` PAST ITS NEED (negative: short by that), as `(season the need was heard, units)`; `None` where he holds no `need:<kind>` claim of it. A stores
+    figure counts only if it is no older than that season's report that nobody retold him (lap 0 where he has the need only by telling), so a need repeated to him later unsays no figure he already holds;
+    with none he holds nothing (an empty store's need comes without a figure)."""
+    held = [((c.when, c.lap, i), c) for i, c in enumerate(p.ledger) if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"]
+    if not held:
+        return None
+    season, need = max(c.when for _k, c in held), max(held, key=lambda h: h[0])[1].value
+    since = season, max((c.lap for _k, c in held if c.when == season and not c.chain), default=0)
+    return since, _newest_stores(p, place, since=since).get(kind, 0) - need
 
 
 def _known_want(p: Person, place, kind: str) -> int:
-    """How short `p` knows `place` to be of `kind` (`_spare`'s negative side); 0 where it is not, or he has not heard."""
-    spare = _spare(p, place, kind)
-    return max(0, -spare) if spare is not None else 0
+    """How short `p` knows `place` to be of `kind` (`_spare`). 0 where he has not heard the need this season: last season's want may have been met, and an emptied store writes nothing, so its last
+    report would otherwise stand for ever. 0 too where he has heard since of another's levy touching it (the claim does not say which way the goods went): what it moved he was not told, so the want
+    waits for the next report."""
+    heard, (seen, _decay) = _spare(p, place, kind), fade_of(p)
+    if heard is None or heard[0][0] < seen or any(c.subject == place and c.predicate == _LEVY_TAKEN and c.doer != p.id and (c.when, c.lap) >= heard[0] for c in p.ledger):
+        return 0
+    return max(0, -heard[1])
+
+
+_LEVY_TAKEN = VERB_TABLE["requisition"].emits[0]     # what one who sees a levy made holds about the two stores it touched
+
+
+def _fed_postures(p: Person, bags: list, fx: "Fixtures", seat: Optional[str]) -> list:
+    """v19 SIEGES: NOBODY SITS DOWN BEFORE WALLS WHO KNOWS THE STORE CANNOT FEED HIM. The besiegers eat from the marching seat's store (`treasury_of`); where his newest news says it holds nothing past what it is
+    already asked (`_spare`), `besiege` is no choice of his: he storms, or does not march. No news of it, no bar. [ASSUMPTION; Jordan to correct]"""
+    if not any(b.get(MARCH_POSTURE_KEY) == BESIEGE for b in bags):
+        return bags
+    treasury = treasury_of(p, seat if seat is not None else "")
+    heard = _spare(p, treasury, fx.get("default_store_kind")) if treasury is not None else None
+    return bags if heard is None or heard[1] > 0 else [b for b in bags if b.get(MARCH_POSTURE_KEY) != BESIEGE]
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:

@@ -80,7 +80,7 @@ def test_the_kinds_the_split_declares():
     # v11 CR-27: `lie` emits `tell`'s kinds and no kind of its own, so each is emitted by two rows and names no one verb
     assert "tell.refused" not in KIND_VERB and "news.untold" not in KIND_VERB
     lie = VERB_TABLE["lie"]
-    # B10.24: `lie` is a refusable verb, so its row also declares `scruple.overridden` (the person did it against a scruple)
+    # B10.24: `lie` may be a line of somebody's, so its row also declares `scruple.overridden` (the person crossed it)
     assert set(lie.emits_on_refusal) == {"tell.refused"} and tuple(lie.emits_by_degree["Failure"]) == ("news.untold", "scruple.overridden")
     assert "tell.refused" in REFUSAL_KINDS and "news.untold" not in REFUSAL_KINDS
     assert "news.untold" in DEED_KINDS and "tell.refused" not in DEED_KINDS

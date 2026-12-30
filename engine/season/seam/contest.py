@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
-from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, VOCATION_SOURCED
+from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, VOCATION_SOURCED, SOCIAL_ROLL_PROVIDER
 from ..gaps import Forbidden, Unspecified
 from ..manifest import resolve as manifest_resolve
 from ..manifest.registry import OPPOSED_BY_KEEPER
@@ -142,21 +142,21 @@ def grade(w: World, claimants: list[str], causes: list[str], route: dict, *,
     return _returned(out, f"the inquiry {verb!r}", f"inquiry {verb!r}")
 
 
-def sit(w: World, act: Any, route: dict, *, rng: Any, topic: Optional[str], effort: int = 0,
+def sit(w: World, act: Any, *, rng: Any, topic: Optional[str], effort: int = 0,
         parties: Optional[tuple] = None, proceeds: Optional[tuple] = None, house: Optional[tuple] = None) -> Optional[dict]:
-    """B28.13 (`IS-B2-SC-05` steps 2, 3): THE SITTING A DRAWN TASK OPENS AFTER ITS DRAW -- the provider's result for the proceeding the act's `proceeds:` cell names
+    """B28.13 (`IS-B2-SC-05` steps 2, 3): THE SITTING AN ACT THAT NAMES NO PRIZE OPENS -- the provider's result for the proceeding the act's `proceeds:` cell names
     (`world_q.proceeding_row`), or `None` where the provider refused the room (`refused[<key>]`: a party gone, a row unlawful under the constitution in force): the act
-    then stands on its draw alone (also for a `PARTY-GAP`). The two sides are the maker (the bearer) and the person on the row's counterparty operand (`VerbRow.opponent_operand`); the matter
-    is `topic`. `route` is the act's `graded_tasks` row, whose `provider:` runs the sitting by the same keyword `contest()` hands it (`proceeds=`), so the sitting is
-    built, called and read by the one owner (`sigma._resolve_proceeding`) and no verb is named here. The caller decides WHETHER to sit (`loop/resolve.py::_sat`);
-    `rng` is the act's own `sitting:<act id>` stream, so the draw it follows does not move.
+    then stands alone (also for a `PARTY-GAP`). The two sides are the maker (the bearer) and the person on the row's counterparty operand (`VerbRow.opponent_operand`); the matter
+    is `topic`. The provider is the social roll's (`data/verbs.py::SOCIAL_ROLL_PROVIDER`), handed the same keyword `contest()` hands it (`proceeds=`), so the sitting is
+    built, called and read by the one owner (`sigma._resolve_proceeding`) and no verb is named here. The caller decides WHETHER to sit (`loop/resolve.py::_sitting`);
+    `rng` is the act's own `sitting:<act id>` stream.
     v19 DEBATE: a sitting no `proceeds:` cell and no counterparty operand names (a question argued before it is counted) is given its own `parties`, `proceeds` and `house`
     (`sigma.proceeding_input`) by its caller."""
     from ..manifest import call as _provider_for
-    _run = _provider_for("contest", route.get("provider"))
+    _run = _provider_for("contest", SOCIAL_ROLL_PROVIDER)
     if _run is None:
-        raise Unspecified(f"the sitting of {act.verb!r} routes to provider {route.get('provider')!r}, which nobody registered", "S43",
-                          needs="the `graded_tasks` row's `provider:` naming a registered provider", law="S43 -- a missing provider is a startup failure with a name in it")
+        raise Unspecified(f"the sitting of {act.verb!r} routes to provider {SOCIAL_ROLL_PROVIDER!r}, which nobody registered", "S43",
+                          needs="a registered provider", law="S43 -- a missing provider is a startup failure with a name in it")
     row = VERB_TABLE[act.verb]
     payload = act.payload if isinstance(act.payload, dict) else {}
     first_heard, cited, over = hearing_terms(w, act)
