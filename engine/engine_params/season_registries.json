@@ -5337,7 +5337,8 @@
           "optional": {
             "dispensation": [
               "form",
-              "warrant"
+              "warrant",
+              "amends"
             ],
             "case": [
               "offence",

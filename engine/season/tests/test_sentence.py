@@ -12,6 +12,7 @@ from ..decision.options import opening_set
 from ..data.rosters import is_warrant
 from ..epistemic import Seen
 from ..harness.probes import apparatus_receipt
+from ..loop import resolve
 from ..loop.driver import mint_token
 from ..loop.effects_information import _court_for
 from ..queries import world_q
@@ -277,3 +278,34 @@ def test_one_on_a_road_is_charged_where_they_set_out_from():
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
         told = [c.value for c in w.persons[DUKE].ledger if c.predicate == "stands_at" and c.subject == PARTY]
         assert told == ([] if on_the_road else ["S3"]), (on_the_road, told)
+
+
+def test_an_upheld_complaint_orders_the_accused_to_the_complainants_town(monkeypatch):
+    """A complaint between people, upheld, opens no service: the accused is ordered to the complainant's town, and staying away is withholding compliance until they have been there. CONTROL: the same complaint not upheld
+    sends nobody."""
+    for upheld in (True, False):
+        if not upheld:
+            monkeypatch.setattr(resolve, "degree_of", lambda *a, **k: "Failure")
+        w, d = _world(**JUDGE)
+        _wronged(w, DUKE, PARTY)
+        sent = _fold(w, d, _act("pt", "petition", via=None, actor="p_low", subject=PARTY, to=DUKE, **{"from": "Hh"}))
+        d.witness(mint_token(w, WriteClass.INTERIOR), sent)
+        d.matter(mint_token(w, WriteClass.MATTER), [])
+        for item in world_q.docketed(w, PARTY):
+            item[world_q.DOCKET_VENUE] = "D"      # heard at the Duke's court
+        _move(w, PARTY, _another_town(w))
+        _fold(w, d, _determine("dt"))
+        orders = [(rid, r) for rid, r in _orders(w) if r.subject_matter.get("amends")]
+        assert not [t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY and t.live]
+        if not upheld:
+            assert not orders
+            continue
+        (rid, order), = orders
+        assert order.subject_matter["at"] == "S" and order.subject_matter["to"] == [PARTY]
+        d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log))      # the order reaches the one it is made to
+        for due in sorted(s[0] for s in order.stages):
+            w.tick = due
+            d.matter(mint_token(w, WriteClass.MATTER), [])      # its stages ripen
+        assert world_q.order_ignored_by(w, rid) == (DUKE, PARTY), "they have not been there"
+        _move(w, PARTY, "Hh")
+        assert world_q.order_ignored_by(w, rid) is None, "they are there"

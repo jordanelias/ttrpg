@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -10290,9 +10290,22 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
         return None
+    if rec.subject_matter.get(AMENDS_KEY):      # amends are made by being there since the order, never by a word that one obeys
+        return None if _been_to(w, addressee, rec.subject_matter.get("at"), _creating_tick(w, rid)) else (issuer, addressee)
     if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger):
         return None
     return issuer, addressee
+
+
+def _creating_tick(w: World, rid: str) -> int:
+    """THE SEASON THE RECORD `rid` WAS MADE IN (its first Event's)."""
+    first = w.first_event_naming(rid)
+    return first.emitted_at if first is not None else w.tick
+
+
+def _been_to(w: World, pid: str, town: Optional[str], since: int) -> bool:
+    """HAS `pid` STOOD IN `town` AT OR AFTER THE SEASON `since`, read off their `contain` edges, live and closed."""
+    return any(t.kind == "contain" and t.subject == pid and (t.until is None or t.until >= since) and settlement_at(w, t.object) == town for t in w.tenures)
 
 
 def towns_to_yield(w: World, p: Person) -> tuple:
