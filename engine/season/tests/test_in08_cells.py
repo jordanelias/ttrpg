@@ -117,6 +117,8 @@ def test_accept_carries_fights_bands_and_two_cells_more():
     assert {b: w + added.get(b, []) for b, w in fight.writes_by_degree.items()} == accept.writes_by_degree, accept.writes_by_degree
     fe, ae = fight.emits_by_degree, accept.emits_by_degree
     assert set(ae) == set(fe)
-    assert {b: k for b, k in ae.items() if b != "Declared"} == {b: k for b, k in fe.items() if b != "Declared"}
+    fought = {"Felled": {"duel.fought"}, "Wounded": {"duel.fought"}}      # v19 DUELS: only `accept` is told as a duel fought
+    assert {b: set(k) - fought.get(b, set()) for b, k in ae.items() if b != "Declared"} == {b: set(k) for b, k in fe.items() if b != "Declared"}
+    assert all("duel.fought" in ae[b] and "duel.fought" not in fe[b] for b in fought)
     assert "duel.yielded" in ae["Wounded"] and "duel.yielded" in fe["Wounded"]
     assert (fe["Declared"], ae["Declared"]) == (["fight.declared"], ["accept.declared"])

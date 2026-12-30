@@ -449,6 +449,25 @@ def test_a_resisted_requisition_is_a_deed_stability_counts_as_it_counts_a_taking
 # return is `Fixtures exchange_terms[band]` of `return_amount`; `migrate` is offered to `Settlement` (`world_q.settlements_named`), the places he was told of at the settlement's scale or below.
 
 
+def _not_his(w, who, rung):
+    """FIXTURE EDIT, NAMED: `who`'s hold on `rung` ended, so the other side of a bargain has a keeper who is not the trader (v19 TRADE: no bargain with a place he holds)."""
+    for t in w.persons[who].tenures:
+        if t.kind == "hold" and t.live and t.object == rung:
+            t.until = w.tick
+
+
+def _exchanges_after(w, st):
+    """The trade the news below would raise, asked while `st` still holds the hungry town."""
+    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
+        _stock(st, rung, kind, stock)
+        _need(st, rung, kind, need)
+    return _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
+
+
+def _need(p, rung, kind, n):
+    p.ledger.append(Claim(f"cn_{rung}_{kind}_{len(p.ledger)}", p.id, rung, f"need:{kind}", n, 0, "firsthand", 100, "own"))
+
+
 def _stock(p, rung, kind, n, when=0):
     p.ledger.append(Claim(f"cs_{rung}_{kind}_{when}_{len(p.ledger)}", p.id, rung, f"stores:{kind}", n, when, "firsthand", 100, "own"))
 
@@ -468,6 +487,7 @@ def test_markets_are_the_stocked_places_he_has_heard_of_beside_his_own():
     newer claim emptied is out. CONTROLS (each its own premise): another man's claim is not his; the rung he stands in is the one he gives from."""
     w = S.build(seed=0, fixtures=X1)
     st, other = w.persons[S.STEWARD], w.persons[S.POPULACE]
+    _not_his(w, S.STEWARD, S.HUNGRY)                                    # v19 TRADE: a place he holds is no market of his
     assert world_q.markets_known(w, st) == ()
     _stock(st, S.HUNGRY, "salt", 4, when=1)
     _stock(st, S.GRANARY, "grain", 60, when=1)                         # where he stands: the one he gives from
@@ -481,32 +501,39 @@ def test_markets_are_the_stocked_places_he_has_heard_of_beside_his_own():
 
 
 def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
-    """The class and the column. Claims put salt highest at his own larder and timber stocked at the place that lacks it: he offers `salt` and asks `timber`, which are neither fixture (grain, salt).
-    CONTROL: with no claim he offers and asks the fixtures; a rung that is no `Market` forms none; and the rung he stands in is never the other side."""
+    """v19 TRADE (replaces B12c.14's stock-ranking): `exchange` is offered toward a `Market` only for a reason -- ask for what his own store is short of and theirs holds past its need,
+    give what his holds past its need, the least of the two the amount. CONTROLS: no `Market` class, no other rung, and no need news."""
     w = S.build(seed=0, fixtures=X1)
     st = w.persons[S.STEWARD]
-    _stock(st, S.GRANARY, "salt", 50)
-    _stock(st, S.GRANARY, "grain", 10)
-    _stock(st, S.HUNGRY, "timber", 3)
-    _stock(st, S.HUNGRY, "grain", 2)
+    assert _exchanges_after(w, st) == [], "control: a place he holds has no keeper to bargain with"
+    _not_his(w, S.STEWARD, S.HUNGRY)
+    st.ledger.clear()
+    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
+        _stock(st, rung, kind, stock)
+        _need(st, rung, kind, need)
     got = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
-    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"]) for c in got] == [(S.GRANARY, S.HUNGRY, "salt", "timber")]
+    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"], c.operands["amount"]) for c in got] == [(S.GRANARY, S.HUNGRY, "salt", "grain", 20)]
     assert _exchanges(w, S.STEWARD, ((S.HUNGRY, "Needy"),)) == [] and _exchanges(w, S.STEWARD, ()) == []
     assert _exchanges(w, S.STEWARD, ((S.GRANARY, "Market"),)) == []     # `distinct`: a rung trading with itself
     fresh = S.build(seed=0, fixtures=X1)
-    _stock(fresh.persons[S.STEWARD], S.HUNGRY, "grain", 9)               # only the market is known; nothing about where he gives from
-    (bare,) = _exchanges(fresh, S.STEWARD, ((S.HUNGRY, "Market"),))
-    assert (bare.operands["kind"], bare.operands["return_kind"]) == (fresh.fixtures.get("default_store_kind"), fresh.fixtures.get("default_return_kind")) == ("grain", "salt")
+    for rung, kind, stock in ((S.GRANARY, "salt", 50), (S.HUNGRY, "grain", 40)):
+        _stock(fresh.persons[S.STEWARD], rung, kind, stock)
+    assert _exchanges(fresh, S.STEWARD, ((S.HUNGRY, "Market"),)) == []      # stock alone is no reason: nothing is known to be wanted or spare
 
 
-def test_return_kind_equal_to_kind_forms_nothing():
-    """§6's planted failure: bind `return_kind` to `kind` and no `exchange` may form -- a kind traded for itself. The place he trades with is stocked only in the kind he would give."""
-    w = S.build(seed=0, fixtures=X1.sweep("default_return_kind", "grain"))
-    _stock(w.persons[S.STEWARD], S.HUNGRY, "grain", 9)
-    assert _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)) == []
-    ok = S.build(seed=0, fixtures=X1)                                    # CONTROL: the shipped return kind forms it
-    _stock(ok.persons[S.STEWARD], S.HUNGRY, "grain", 9)
-    assert len(_exchanges(ok, S.STEWARD, ((S.HUNGRY, "Market"),))) == 1
+def test_a_trade_forms_only_where_one_side_wants_and_the_other_can_spare():
+    """v19 TRADE: each missing half of the reason forms nothing (nothing wanted at home; nothing spare to give; theirs not past its need); with all three it forms once."""
+    def offered(grain_home, salt_home, grain_there):
+        w = S.build(seed=0, fixtures=X1)
+        _not_his(w, S.STEWARD, S.HUNGRY)
+        for rung, kind, stock, need in ((S.GRANARY, "grain", grain_home, 30), (S.GRANARY, "salt", salt_home, 10), (S.HUNGRY, "grain", grain_there, 5)):
+            _stock(w.persons[S.STEWARD], rung, kind, stock)
+            _need(w.persons[S.STEWARD], rung, kind, need)
+        return len(_exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)))
+    assert offered(40, 50, 40) == 0, "home is not short: nothing is wanted"
+    assert offered(10, 10, 40) == 0, "nothing spare to give for it"
+    assert offered(10, 50, 5) == 0, "theirs holds nothing past its need"
+    assert offered(10, 50, 40) == 1
 
 
 def _trade(back_wanted=4, held=5, amount=3):
@@ -602,10 +629,7 @@ def test_a_loaded_stock_sourced_column_must_be_the_rosters_pair_on_a_classed_row
 
 
 def test_exchange_between_unlike_settlements():
-    """§6 "exchange", at the one scale a hand-built world controls: the steward of the grain-rich granary has heard the hungry town holds salt; the exchange he forms from his own claims
-    (`kind` grain, the matter his granary has most of; `return_kind` salt, what the granary lacks and the town holds) goes through the real fold and executes, grain into the town and salt into the
-    granary, each kind conserved. The realm itself forms none (no ledger there holds a positive `stores:` claim about a place its holder does not stand in: `aperture 2 s`, seeds 0-2, `exchange` formed 0), so
-    this is not a realm test."""
+    """A town short of salt and a granary rich in grain: the one trade both want goes through the real fold -- grain into the town, salt into the granary, each kind conserved."""
     from ..data.matrix import Step, WriteClass
     from ..loop.driver import SeasonDriver, mint_token
     w = S.build(seed=0, fixtures=X1)
@@ -614,13 +638,14 @@ def test_exchange_between_unlike_settlements():
     w.step = Step.RESOLVE
     w.rungs[S.GRANARY].stores = {"grain": 60, "salt": 5}
     w.rungs[S.HUNGRY].stores = {"grain": 9, "salt": 12}    # B12c.16: a town holding none of the grain offered prices it past all its salt (`price_of`), so it holds some
+    _not_his(w, S.STEWARD, S.HUNGRY)
     st = w.persons[S.STEWARD]
-    _stock(st, S.GRANARY, "grain", 60)
-    _stock(st, S.GRANARY, "salt", 5)
-    _stock(st, S.HUNGRY, "salt", 12)
+    for rung, kind, stock, need in ((S.GRANARY, "grain", 60, 57), (S.GRANARY, "salt", 5, 20), (S.HUNGRY, "salt", 12, 2)):
+        _stock(st, rung, kind, stock)
+        _need(st, rung, kind, need)
     (cand,) = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
     ops = cand.operands
-    assert (ops["from"], ops["to"], ops["kind"], ops["return_kind"]) == (S.GRANARY, S.HUNGRY, "grain", "salt")
+    assert (ops["from"], ops["to"], ops["kind"], ops["return_kind"], ops["amount"]) == (S.GRANARY, S.HUNGRY, "grain", "salt", 3)
     before = {r: dict(w.rungs[r].stores) for r in (S.GRANARY, S.HUNGRY)}
     tot = {k: _total(w, k) for k in ("grain", "salt")}
     out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="ex_unlike", actor=S.STEWARD, verb="exchange", payload={**ops, "subject": ops["to"]}), Resolution("Success", {}))
@@ -635,41 +660,21 @@ def test_exchange_between_unlike_settlements():
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 
 
-def test_a_short_town_asks_for_what_it_lacks(monkeypatch):
-    """`harness/scarce.py`'s short town after one real season: the cohort holds its larder's shortfall as a firsthand claim (grain 15 short, salt 8). It knows the granary holds timber (40) and grain (6)
-    and that it has salt left at home. Read off its stores claims alone it would ask for the larger stock, timber; it asks for GRAIN, the kind its own larder ran short of. CONTROLS (each its own
-    premise): the same cohort without that claim asks timber (so the shortfall moved it, not the stores); the steward at the granary holds the same shortfall about the OTHER town, not his rung, and
-    reads his stores; a shortfall kind that is the kind offered is never the return (`kind`, as before), so it falls to the stores."""
-    from .test_demand_delivery import _season, _held
-    monkeypatch.setitem(_NO_COHORT_RESTRICTION._v, "stock_report", "crossing")      # B12c.34: the season report (shipped `season`) would hand the steward the stock claims this test plants and reads; its control arm, the dial not tested here
+def test_a_short_town_asks_for_what_it_lacks():
+    """v19 TRADE (replaces B12c.15's shortfall-named `return_kind`): a town short of grain and holding salt past its need asks for grain and gives salt. CONTROL: the steward, holding the same news
+    about the OTHER town and none about his own store's want, forms none."""
     w = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
-    _season(w)
     pop = w.persons[S.POPULACE]
-    short = {k.split(":")[1]: v for k, (v, _) in _held(w, S.POPULACE).items()}
-    assert short.get("grain", 0) > short.get("salt", 0) > 0, short                 # the premise: the claims exist, grain the larger
-    _stock(pop, S.HUNGRY, "salt", 3, when=5)                                      # what is left at home: `kind` is salt
-    _stock(pop, S.GRANARY, "timber", 40, when=5)
-    _stock(pop, S.GRANARY, "grain", 6, when=5)
+    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20), (S.GRANARY, "grain", 6, 0)):
+        _stock(pop, rung, kind, stock, when=5)
+        _need(pop, rung, kind, need)
     got = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
-    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"]) for c in got] == [(S.HUNGRY, S.GRANARY, "salt", "grain")]
-    # CONTROL 1: no shortfall claim of his own about his rung -> the stores reading (timber), not the fixture default
-    bare = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
-    for k, rung, v in (("salt", S.HUNGRY, 3), ("timber", S.GRANARY, 40), ("grain", S.GRANARY, 6)):
-        _stock(bare.persons[S.POPULACE], rung, k, v, when=5)
-    (b,) = _exchanges(bare, S.POPULACE, ((S.GRANARY, "Market"),))
-    assert (b.operands["kind"], b.operands["return_kind"]) == ("salt", "timber")
-    # CONTROL 2: the steward holds the cohort's shortfall about the hungry town, which is not his rung
+    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"], c.operands["amount"]) for c in got] == [(S.HUNGRY, S.GRANARY, "salt", "grain", 6)]
     st = w.persons[S.STEWARD]
-    assert set(_held(w, S.STEWARD)) == {f"shortfall:{k}" for k in short}
-    _stock(st, S.GRANARY, "salt", 50, when=5)
-    _stock(st, S.HUNGRY, "timber", 40, when=5)
-    _stock(st, S.HUNGRY, "grain", 6, when=5)
-    (s_,) = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
-    assert (s_.operands["from"], s_.operands["kind"], s_.operands["return_kind"]) == (S.GRANARY, "salt", "timber")
-    # CONTROL 3: the shortfall kind is the kind offered -> the stores reading, which never names `kind`
-    _stock(pop, S.HUNGRY, "grain", 9, when=6)                                     # grain is now what is left at home: `kind` is grain
-    (c,) = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
-    assert (c.operands["kind"], c.operands["return_kind"]) == ("grain", "timber")
+    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20)):
+        _stock(st, rung, kind, stock, when=5)
+        _need(st, rung, kind, need)
+    assert _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)) == []
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------

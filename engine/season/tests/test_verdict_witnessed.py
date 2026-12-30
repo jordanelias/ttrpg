@@ -59,6 +59,7 @@ def test_every_witness_holds_a_claim_naming_the_convicted():
     checked = 0
     for kind in DISPOSALS:
         w, d = _sentence(kind)
+        _seat_in(w, PARTY)                                  # v19 SENTENCE: custody is on a man the judge is with
         out = _fold(w, d, _determine("dt"))
         assert _kinds(out) == ["matter.determined"] and out[0].degree in ("Overwhelming", "Success"), (kind, out)
         edge, = [t for t in w.tenures if t.kind == kind and t.subject == PARTY and t.live and t.object == SEAT]
