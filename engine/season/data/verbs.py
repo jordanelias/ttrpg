@@ -3586,10 +3586,10 @@ if RESTIVE_CLASS not in REFERENT_CLASSES:
 # union over the `Rung` rows) is NOT this set: it carries `issue` and `convene`, through which no `establish` is
 # eligible.
 FOUNDING_REMIT_ACTS = _remit_acts_of(VERB_TABLE["establish"])
-# B21b.06 (CP-T09-04 (d)): THE ACTS A SEAT TAKES LAND THROUGH -- `seize`'s own `remit:` alternatives (`issue` today), read off the row, so
+# B21b.06 (CP-T09-04 (d)): THE ACTS A SEAT TAKES LAND THROUGH -- `seize_place`'s own `remit:` alternatives, read off the row, so
 # `queries/world_q.py::uncontrolled_in_purview` offers an unheld territory only to a holder of a seat the fold's eligibility would admit.
-SEIZE_REMIT_ACTS = _remit_acts_of(VERB_TABLE["seize"])
-# B21b.99 close (altitude): THE ACTS A SEAT WAGES A WAR THROUGH -- `march`'s remit (the muster act) and `seize`'s, read off the two rows; `war_fields` offers a field only to a holder of such a seat.
+SEIZE_REMIT_ACTS = _remit_acts_of(VERB_TABLE["seize_place"])
+# B21b.99 close (altitude): THE ACTS A SEAT WAGES A WAR THROUGH -- `march`'s remit (the muster act) and the taking acts above, read off the rows; `war_fields` offers a field only to a holder of such a seat.
 WAR_REMIT_ACTS = _remit_acts_of(VERB_TABLE["march"]) | SEIZE_REMIT_ACTS
 
 # An authored alignment cell for an EVENT KIND rather than a verb is keyed `deed:<kind>` in the same
@@ -3740,6 +3740,21 @@ def align(verb: str, axis: str) -> float:
     this function, so one rebind moves every reader. A second binding anywhere (a `from .verbs
     import ALIGNMENT` in a reader module) would be a stale snapshot the rebind never reaches."""
     return float(ALIGNMENT.get(axis, {}).get(verb, ALIGNMENT_DEFAULT_CELL))
+
+
+#: v19 PLEA (the coordinator's ruling, 29 December): the mark on a written no to one who could not have ordered the person writing it (`world_q.could_order`, set where the Candidate
+#: forms). It rides the act, so the chooser and WITNESS read one fact.
+NO_DEFIANCE = "no_defiance"
+#: v19 PLEA: whose asking a Candidate answers, so their regard is what is weighed. A scoring input, dropped from the act (`decision/choose.py::_payload_of`).
+PLEADER_KEY = "pleader"
+#: v19 PLEA: the mark on a no from a lord who could form no grant and found nobody above who could; the town is told that reason with the no (`loop/resolve.py::_answers_a_plea`).
+NOTHING_TO_GIVE = "nothing_to_give"
+
+
+def leans_as(verb: str, operands) -> str:
+    """WHOSE LEANINGS AN ACT CARRIES: its verb's, except a marked no, which carries none ("" has no cell anywhere). THE ONE PLACE a leaning is read for one act: every reader of
+    `align` or `elements_violated_by` that holds the act or the Candidate asks it here."""
+    return "" if (operands or {}).get(NO_DEFIANCE) else verb
 
 
 def align_choice(key: str, value, axis: str) -> float:

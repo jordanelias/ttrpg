@@ -8705,6 +8705,38 @@
             "bound"
           ]
         },
+        "faith_head_posts": {
+          "source": "workplan v19 part 13, OFFICE CARDS (O10, `Your blessing on a claim`): the Confessor, or the Skald-Chief in Varfell. Named by the post, never by who holds it. `creed:` the creed a head's faith is, where it is one: a claimant is of the faith who stands for it; a head with no row (the Skald-Chief) is read by custom, the claimant's faction. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "values": [
+            "Confessor",
+            "Skald-Chief"
+          ],
+          "creed": {
+            "Confessor": "solmund_orthodoxy"
+          }
+        },
+        "memory_keeper_posts": {
+          "source": "workplan v19 part 13, OFFICE CARDS (O12, `Two tellings of one deed`): the keepers of memory: Skald-Chief, Clerk, Confessor, Cardinal of Temperance. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "values": [
+            "Skald-Chief",
+            "Chief Parliamentary Clerk",
+            "Confessor",
+            "Cardinal of Temperance"
+          ]
+        },
+        "violent_deed_verbs": {
+          "source": "workplan v19 part 13, OFFICE CARDS (O14, `Done in your name`): a hidden or violent deed. The hidden ones are `covert_kinds`; these verbs' kinds are the violent. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "values": [
+            "fight",
+            "capture",
+            "raze",
+            "riot",
+            "sabotage"
+          ]
+        },
         "faith_creeds": {
           "source": "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]",
           "open": false,
@@ -10901,6 +10933,7 @@
               "open_case",
               "pardon",
               "revoke",
+              "petition",
               "evade / defy"
             ],
             "slot": "plea",
@@ -11285,6 +11318,117 @@
               "sworn",
               "bound"
             ]
+          },
+          "one_charged": {
+            "answered_by": [
+              "speak",
+              "tell",
+              "revoke",
+              "arrest",
+              "dispatch",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "once": true
+          },
+          "whose_court": {
+            "answered_by": [
+              "speak",
+              "tell",
+              "petition",
+              "open_case",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "once": true,
+            "to_named": [
+              "tell"
+            ]
+          },
+          "charge_great": {
+            "answered_by": [
+              "open_case",
+              "interview",
+              "tell",
+              "give",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "once": true,
+            "to_named": [
+              "tell"
+            ]
+          },
+          "your_blessing": {
+            "answered_by": [
+              "utter",
+              "convene"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "narrows": true,
+            "once": true
+          },
+          "term_ends": {
+            "answered_by": [
+              "release",
+              "utter"
+            ],
+            "tie": [
+              "bound"
+            ],
+            "once": true
+          },
+          "two_tellings": {
+            "answered_by": [
+              "tell",
+              "utter",
+              "create_record",
+              "determine"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "once": true
+          },
+          "done_in_your_name": {
+            "answered_by": [
+              "utter",
+              "arrest",
+              "revoke",
+              "petition",
+              "open_case",
+              "challenge"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "once": true
           }
         },
         "forgeable_kinds": {
@@ -16007,7 +16151,7 @@
             "remit:dispatch",
             "remit:confer"
           ],
-          "eligibility_note": "WAR/1 (v18; `10_decisions.md` V6, approved for now; revert: `[\"remit:dispatch\"]`): WHO DECLARES IS `state/gate.py::may_declare`'S, asked by the effect and, through `world_q.declares_for`, by the three occasions (`war_targets`, `grievance_creeds`, `claim_creeds`): the holder of the faction's head seat, where some seat of the faction can wage; in a faction with no head seat, any member who musters. A head who musters nobody only CALLS for war: `at_war` reads it once a muster-holder of either party commits (A-20), and he does not call again while committed to a call on that faction (`world_q.war_called`). This cell only lets such a man through to it, by the grant of the seat he acts through: `dispatch` for a head who musters and for the headless factions, `confer` (the act that names a man to a seat, `gate.ADMIT_ACT`) for a head who does not: the Confessor. LIMIT: a head seat granting neither is refused here; one is authored, the Restoration leader's (`issue`), and no seat of the Restoration can wage, so `may_declare` refuses it too. LIMIT: the first alternative that admits decides the seat (`decision/options.py::_admitted_through`), so a head who does not muster and also holds ANOTHER faction's `dispatch` seat forms the act through that seat alone and is refused; no person of the build holds two factions' seats.",
+          "eligibility_note": "WAR/1 (v18; `10_decisions.md` V6, approved for now; revert: `[\"remit:dispatch\"]`): WHO DECLARES IS `state/gate.py::may_declare`'S, asked by the effect and, through `world_q.declares_for`, by the three occasions (`war_targets`, `grievance_creeds`, `claim_creeds`): the holder of the faction's head seat, where some seat of the faction can wage; in a faction with no head seat, any member who musters. A head who musters nobody only CALLS for war: `at_war` reads it once a muster-holder of either party commits (A-20), and he does not call again while committed to a call on that faction (`world_q.war_called`). This cell only lets such a man through to it, by the grant of the seat he acts through: `dispatch` for a head who musters and for the headless factions, `confer` (the act that names a man to a seat, `gate.ADMIT_ACT`) for a head who does not: the Confessor. LIMIT: a head seat granting neither is refused here; one is authored, the Restoration leader's (`issue`), and no seat of the Restoration can wage, so `may_declare` refuses it too.",
           "beneficiary": "none",
           "brute": "seat",
           "brute_note": "`remit:`; a declaration is a seat's act and rolls nothing: what it opens is each man's own `commit`, and what follows (`march`, `seize`) rolls on its own row",
@@ -19041,9 +19185,10 @@
           "contests": "a task",
           "contests_note": "B23.04 (MAT-D \u00a76, A-66): the carrier of a seizure after a won march -- the field's fold writes no title; the aggressor may form this act (title), stay in occupation (no act), or withdraw. `a task`, `raze`'s shape: one draw, nobody opposite, the bands writing different cells. The draw is `H(world_seed, tick, actor, \"seize_place.task\")` (A-30).",
           "eligibility": [
+            "remit:dispatch",
             "remit:issue"
           ],
-          "eligibility_note": "B23.04: `seize`'s eligibility, unchanged (U5d-LAND 'Not decided here': which person on the winning side may seize is today's rule).",
+          "eligibility_note": "v19 SIEGES AND SEIZURES (the coordinator: who may take a town rests on soldiers of theirs being in it, not on holding a seat that may issue papers): a commander's seat takes too, and is asked first. ED-FA-0122's leaver, who holds no seat, is not met here (JOINING's). Who may is then read off who is there (`world_q.may_take_in_person`).",
           "beneficiary": "none",
           "governing": [
             "attr.social.charisma"
