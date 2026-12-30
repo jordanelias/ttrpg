@@ -37,6 +37,7 @@ from typing import Any, Callable, Optional
 from engine.dice_engine.fmath import ltr_sum
 from engine.dice_engine.sigma_leverage import record_odds
 
+from ..data.days import NO
 from ..data.verbs import VERB_TABLE
 from ..loop.driver import SeasonDriver
 from ..loop.sides import _contests_of, seat_named_by, sides_of
@@ -181,13 +182,14 @@ def play(role: str, fixture: dict, *, seed: int = 0, decide: Optional[Callable] 
 
 def _season(driver: Any, act: Act, max_depth: Optional[int], host: Optional[PlayHost]) -> None:
     """A ONE-ACT SEASON: `act` is what its actor's `choose` returns, ONCE (a season has several stretches and the driver stamps a fresh id on an act each stretch it is returned: handed
-    out every stretch, the act would be played again and the record would read the last play's), and every other person's `choose` returns nothing. The one loop, `SeasonDriver.season`."""
+    out every stretch, the act would be played again and the record would read the last play's), every other person's `choose` returns nothing, and whoever is asked anything says no. The one loop, `SeasonDriver.season`."""
     handed: list = []
     def choose(p: Any, v: Any, s: Any, ask_budget: Callable[[], int]) -> list:
         if p.id != act.actor or handed:
             return []
         handed.append(act.id)
         return [act]
+    choose.answer = lambda person, view, asked: NO        # the staged contest is one somebody stands up to: a wanted person who went quietly would leave nothing to stage
     driver.season(choose, None, contest_max_depth=max_depth, host=host)
 
 
