@@ -4710,13 +4710,13 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.scruple_temperature",
-      "name": "scruple_temperature",
-      "value": 0.0,
+      "key": "engine.season.settings.line_holds",
+      "name": "line_holds",
+      "value": 0.9,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-475`, swept 0 (control, SHIPPED) / 0.1 / 0.2 (the arm B10.32 read and did not ship) / 0.4",
+      "note": "`H-475`, ruled",
       "citation": null,
       "citation_grade": null
     },

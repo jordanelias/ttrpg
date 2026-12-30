@@ -1120,22 +1120,10 @@ DEFAULT_FIXTURES = Fixtures(
     # the Queries' only reader; no chooser reads it).
     # [JUSTIFIED: engine/season/hole_register.yaml H-224 -- R7 rules the estimate a windowed read over the person's own ledger and gives no window; 20 is derived from the H-09 / H-40 constants, swept 1 / 4 / 20; read by the STORY-BAR instrument only]
     estimate_window_seasons=20,        # `H-224`, swept 1 / 4 / 20 (SHIPPED)
-    # `H-146` / `ED-IN-0261`. WHICH `pursuit_axes` MEMBER GATES `opening_set` -- deontology as a
-    # REFUSAL, read by `decision/options.py::opening_set`. The axis NAME is ruled (`deontological`, the
-    # NEG pole of `deontological/instrumental`) and the THRESHOLD is the person's own projected
-    # weight, so there is no magnitude here to sweep. `None` is the CONTROL and is SHIPPED, but NOT
-    # because no matching axis exists today -- a `layer-conformance` attack (2026-09-27) found that
-    # `deontological_instrumental` (`references/descriptor_registry.yaml:179`, negative = the
-    # deontological pole) WOULD arm this gate on the 15x7 basis. `None` is shipped because arming it
-    # is an unruled design choice, not because the axis is unavailable -- `H6` has landed (IN-08);
-    # arming waits on G-3's ruling (H-146 unarmed), not on this row.
-    refusal_axis=None,                 # `H-146`, control None (SHIPPED)
-    # `H-475` (B10.25; `16_PESSIMIST_CHAR_C` "The resolution, decided" 4, A-24). HOW SURELY A SCRUPLE STOPS A MAN: `decision/choose.py::make_ranker` strikes a candidate whose
-    # `options.scruple` margin is positive; at `0` that is the THRESHOLD (every positive margin is struck, today's gate) and at `T > 0` the candidate is struck with probability
-    # `1 - exp(-margin / T)` on the person's own draw `scruple:<verb>:<subject>`, so a large margin stops him nearly always and never certainly and a small one usually gives way.
-    # `0` is the CONTROL and SHIPS; the gate is armed nowhere (`refusal_axis` None); B10.32 read the arming (H-146, H-475) and did NOT ship it: `0.2` is B98's, after BA1's cells (B98.88 read it at R06.ch: its licence is red, `H-1422`, and it stays 0). Must be >= 0. [ASSUMPTION; medium; Jordan to correct; revert: 0, the threshold.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- site: Fixtures scruple_temperature, graded `assumption`; the proposal's own gate arm is 0.2 and Jordan gave no value, so it is injected at the control and swept 0 / 0.1 / 0.2 / 0.4]
-    scruple_temperature=0.0,           # `H-475`, swept 0 (control, SHIPPED) / 0.1 / 0.2 (the arm B10.32 read and did not ship) / 0.4
+    # `H-475` (`ED-IN-0606` D). HOW SURELY A PERSON'S OWN LINE HOLDS: `decision/choose.py::strike_scruples` strikes an act that is one of the person's `lines`
+    # (`npcs.yaml`) where their own draw falls under this; else they cross it, and the fold says so (`scruple.overridden`). Below 1, so no act is ever impossible.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- Jordan, 2026-12-30: a line holds about nine times in ten]
+    line_holds=0.9,                    # `H-475`, ruled
     # `H-155` (r2 `02_THE_WRIT_AND_THE_WORD.md` §A.10.2, `ED-IN-0222`). HOW
     # FAR A RUMOUR MAY DRIFT A BARE NUMBER at `Partial`. r2's own words give the fixture its
     # licence on `default_transfer_amount`'s precedent (`:432-436` above): "direction ruled,

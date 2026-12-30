@@ -548,64 +548,6 @@ for _seat in OFFICES_SEATS:
 del _seat
 
 
-def refusing_pole(axis: str) -> int:
-    """WHICH POLE OF `axis` A PERSON REFUSES THROUGH, as a sign on the axis's own scale (`-1` the
-    first-named pole, `+1` the second: `references/descriptor_registry.yaml: axis_roster.scale`).
-    Read from `rosters.yaml: pursuit_axes.refusing_pole`, never from a literal in the gate.
-
-    CR-21 (M14), H-146's repair: `decision/options.py::refuses` hardcoded `>` for the NEG pole, so a
-    roster edit that reversed the poles would have inverted the gate in silence. An axis the row
-    authors no pole for REFUSES here rather than answering a default: only the ruled axis
-    (`deontological_instrumental`, ED-IN-0261) is authored, and gating on an unauthored one would be a
-    refusal nobody ruled. A pole value other than `-1`/`+1`, or a key naming no rostered axis, REFUSES
-    for the same reason."""
-    marks = _refusing_poles()
-    if axis not in marks:
-        raise Unspecified(
-            f"pursuit_axes.refusing_pole authors no refusing pole for {axis!r}", "rosters.yaml",
-            needs=f"a `{axis}: -1` or `{axis}: 1` line, ruled; or gate on an axis that has one ({sorted(marks)})",
-            law="H-146 -- which pole refuses is read from data, not defaulted: a default is a refusal nobody ruled")
-    return marks[axis]
-
-
-def _refusing_poles() -> dict:
-    """`rosters.yaml: pursuit_axes.refusing_pole`, VALIDATED: every key a rostered axis, every pole `-1` or `+1`.
-    Called once at import (below, after `PURSUIT_AXES` is bound), so a typo'd key or a malformed pole refuses at
-    load and not when a gate is first armed (`04_CODE_ARCHITECTURE.md` §B.13: *at load, not at the first act*),
-    and again by every `refusing_pole` call, which reads the roster afresh."""
-    marks = roster_map("pursuit_axes", "refusing_pole")
-    unrostered = sorted(k for k in marks if k not in PURSUIT_AXES)
-    if unrostered:
-        raise Unspecified(
-            f"pursuit_axes.refusing_pole names {unrostered}, which are not on the roster", "rosters.yaml",
-            needs="spell the axis as `axis_roster.names` does, or drop the line",
-            law="H-146 -- the refusing pole is DATA about a ROSTERED axis; a key naming none is a gate nobody can arm")
-    for axis, pole in marks.items():
-        if isinstance(pole, bool) or pole not in (-1, 1):
-            raise Unspecified(
-                f"pursuit_axes.refusing_pole[{axis!r}] is {pole!r}, not -1 or 1", "rosters.yaml",
-                needs="-1 (the first-named pole refuses) or 1 (the second-named pole refuses)",
-                law="axis_roster.scale -- an axis is bipolar on [-1, +1]; a refusing pole is one of its two ends")
-    return {axis: int(pole) for axis, pole in marks.items()}
-
-
-def refusable(axis: str) -> frozenset:
-    """THE VERBS A PERSON'S SCRUPLE ON `axis` CAN FORBID HIM (B10.21): `rosters.yaml: pursuit_axes.refusable[axis]`, a closed
-    set -- ED-IN-0261's "certain actions". `decision/options.py::refuses` asks it first and answers False for a verb outside it.
-
-    An axis with no authored refusing pole REFUSES here (`refusing_pole`'s own refusal, asked first), and so does one with a
-    pole and no list: a gate with no named verbs is a refusal nobody ruled, not an empty set. The members' being verbs, and
-    engaged on the axis, is `check_refusable`'s, run once at load; this reads the roster afresh, as `refusing_pole` does."""
-    refusing_pole(axis)
-    marks = roster_map("pursuit_axes", "refusable")
-    if axis not in marks:
-        raise Unspecified(
-            f"pursuit_axes.refusable authors no refusable verb for {axis!r}", "rosters.yaml",
-            needs=f"a `{axis}: [verb, ...]` line, ruled; or gate on an axis that has one ({sorted(marks)})",
-            law="ED-IN-0261 -- the gate refuses certain actions, a listed set: an axis with a pole and no list names none")
-    return frozenset(marks[axis])
-
-
 def table(name: str) -> dict:
     """A MAPPING from `rosters.yaml`'s `tables:`, returned as `{outer: {inner: float}}`.
 
@@ -1830,7 +1772,6 @@ TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is 
 # what `roster()` and `tests/valoria/test_conviction_roster_single_owner.py` refuse.
 from engine.substrate.descriptors import PURSUITS  # noqa: E402
 PURSUIT_AXES = roster("pursuit_axes")
-_refusing_poles()      # CR-21 (H-146): refuse a typo'd or malformed refusing pole at load
 # IN-08 H10: the religious affiliations `Person.conviction` is keyed on, through the same pointer
 # (`from_descriptor: affiliation_roster`); its intensity bounds are the leaf's.
 AFFILIATIONS = roster("affiliations")
@@ -2065,7 +2006,7 @@ OBSERVATION_TERMS = roster("observation_terms", ordered=True)
 # need, below both. `state/gate.py` imports it back, so `gate.PERSON_DIED` still resolves for every importer.
 PERSON_DIED = "person.died"
 # The `conviction.moved` Event kind (B10.15), spelt here for the same reason: `loop/resolve.py::_drawn_crisis` tells it, and `queries/world_q.py::practice` must not credit it.
-SCRUPLE_OVERRIDDEN = "scruple.overridden"   # [canonical: engine/season/verb_table.yaml `emits:` on every row `pursuit_axes.refusable` lists; B10.24]
+SCRUPLE_OVERRIDDEN = "scruple.overridden"   # [canonical: engine/season/verb_table.yaml `emits:` on every row a person's `lines` may name (`boot/realm.py::_authored_lines`)]
 CONVICTION_MOVED = "conviction.moved"     # [canonical: engine/season/write_matrix.yaml §(Person, conviction) emits]
 OBSERVATION_DEPOSIT = roster_map("observation_terms", "deposit")
 # THE ONE NAME THE `seen` CLAIM IS DEPOSITED UNDER. It lives here and not in `epistemic.py` (where

@@ -1768,7 +1768,7 @@ def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
 # then Rung), read off the table so neither kind is spelt here. B26.11: the row is band-keyed (`give`'s shape, B28.02), and
 # the Overwhelming band is the one whose taking names the holder's other papers (`_eff_seize`).
 _SEIZE_TAKES, _SEIZE_CLEAN = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
-_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)
+_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)[:2]
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,

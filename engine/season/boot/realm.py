@@ -30,7 +30,7 @@ from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, pre
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (COHORT_PREFIX, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -656,6 +656,17 @@ def _authored_age(row: dict) -> "int | None":
         raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has age_years {years!r}", "R04.c2d B37.08",
                         law="HAP_A edit 1 -- an age is authored as a non-negative whole number of years")
     return years
+
+
+def _authored_lines(row: dict) -> tuple:
+    """`npcs.yaml`'s `lines` for one roster row, `()` where it authors none. Refused here, naming the row: what is not a list of distinct verbs of the table, and a
+    verb whose row cannot emit `scruple.overridden` (crossing that line would leave no Event)."""
+    lines = row.get("lines") or ()
+    if not isinstance(lines, (list, tuple)) or len(set(map(str, lines))) != len(lines) or any(
+            v not in VERB_TABLE or SCRUPLE_OVERRIDDEN not in VERB_TABLE[v].emits for v in map(str, lines)):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has lines {lines!r}", "ED-IN-0606",
+                        law=f"ED-IN-0606 D -- a line is an act of `verb_table.yaml` whose `emits:` names `{SCRUPLE_OVERRIDDEN}`, listed once")
+    return tuple(lines)
 
 
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
@@ -2017,7 +2028,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw

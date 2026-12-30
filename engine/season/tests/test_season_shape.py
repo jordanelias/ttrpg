@@ -2763,18 +2763,10 @@ def test_w5_the_alignment_table_is_swept_at_three_points_and_every_flip_is_print
             fresh(pid)
 
 
-def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
+def test_t2_one_rebind_moves_the_score(monkeypatch):
     """T2's falsifier (telling workplan). `ALIGNMENT` has ONE binding, `data.verbs.ALIGNMENT`, and
-    `align` -- `choose`'s score and the `H-146` gate's `refuses` both call it -- reads it there.
-    So ONE rebind of that name must move BOTH readers.
-
-    Two synthetic tables over the same two verbs with the cells swapped, on the axis the person
-    weighs at -0.4 (the refusing pole). Under A `v0` sits past the weight (+0.3: refused, score
-    -0.12) and `v1` does not (-0.6); under B it is the other way round (`v0` -0.6: tolerated, score
-    +0.24). The score is read through `_sample_order`, the one place `make_chooser` hands it on; the
-    gate through the ranker's formed set (`make_ranker`, B10.24). A second `ALIGNMENT` in `decision/options.py` would
-    leave `refuses` reading the stale copy, the gate half of this test would see A's verdict under
-    B, and it would fail -- the §0.1 pt 1 read/write asymmetry this move exists to remove."""
+    `align`, which `choose`'s score calls, reads it there. Two synthetic tables with one verb's cell changed, on an axis the person
+    weighs at -0.4: the score, read through `_sample_order`, the one place `make_chooser` hands it on, must move."""
     from ..decision import choose as _choose
     from ..decision import options as _options
 
@@ -2782,24 +2774,11 @@ def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
     p = w.persons["p_mid"]
     q = Question("q:t2", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
-    formed = sorted({c.verb for c in _options.opening_set(p, v, q, w.fixtures)})
-    assert len(formed) >= 2, f"only {formed} form here; the test needs two verbs"
-    v0, v1 = formed[0], formed[1]
-    # CR-21 (H-146's repair): the gate arms only on an axis `pursuit_axes.refusing_pole` authors, so the axis is
-    # read from that data and not taken by position.
-    from .test_cr21_cells import _deontological_axis
-    from ..data.rosters import _ROSTERS as R_ROSTERS
-    axis = _deontological_axis()
-    # The tolerance is the axis's SHARE of the projected vector (B10.22): a second axis of the roster carries the rest of a
-    # unit vector, so the share is -0.4 and not the lone axis's ±1.
-    import math
-    from ..data.rosters import PURSUIT_AXES
-    other = next(a for a in sorted(PURSUIT_AXES) if a != axis)
-    monkeypatch.setattr(data_verbs, "PURSUIT_PROJECTION", {"t2_synthetic": {axis: -0.4, other: math.sqrt(1.0 - 0.4 ** 2)}})
+    v0 = min(c.verb for c in _options.opening_set(p, v, q, w.fixtures))
+    axis = "deontological_instrumental"
+    monkeypatch.setattr(data_verbs, "PURSUIT_PROJECTION", {"t2_synthetic": {axis: -0.4}})
     monkeypatch.setattr(p, "pursuits", {"t2_synthetic": 1.0})
-    monkeypatch.setitem(R_ROSTERS["pursuit_axes"], "refusable", {axis: [v0, v1]})   # B10.21: the gate refuses a listed verb only
     fx0 = w.fixtures.sweep("choice_temperature", 0)
-    fx_gate = fx0.sweep("refusal_axis", axis)
 
     def scores():
         seen = {}
@@ -2817,11 +2796,9 @@ def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
 
     def reading(table):
         monkeypatch.setattr(data_verbs, "ALIGNMENT", table)
-        gate = {c.verb for c in _choose.make_ranker(fx_gate)(p, v)}      # B10.24: the gate is the ranker's, after scoring
-        return scores(), gate
+        return scores()
 
-    score_a, gate_a = reading({axis: {v0: 0.3, v1: -0.6}})
-    score_b, gate_b = reading({axis: {v0: -0.6, v1: 0.3}})
+    score_a, score_b = reading({axis: {v0: 0.3}}), reading({axis: {v0: -0.6}})
 
     assert len(score_a) >= 1 and len(score_b) >= 1, (
         f"{v0!r} was never scored, so the score half observed nothing")
@@ -2829,10 +2806,6 @@ def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
         assert score_a[k] != score_b[k], (
             f"rebinding `data.verbs.ALIGNMENT` did not move `choose`'s score for {k}: "
             f"{score_a[k]} vs {score_b[k]}")
-    assert v0 not in gate_a and v0 in gate_b, (
-        f"rebinding `data.verbs.ALIGNMENT` did not move the H-146 gate: {v0!r} in A={v0 in gate_a}, "
-        f"in B={v0 in gate_b} -- `refuses` is reading a different binding than `choose`")
-    assert v1 in gate_a and v1 not in gate_b
 
 
 def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kind(monkeypatch):
