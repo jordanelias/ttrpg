@@ -118,7 +118,7 @@ def _arm(mp) -> None:
 
 
 #: WOUNDS: seeds read beside `FINDING_SEED` for the road to a court, which any one season may not offer: it is read over them together, not on one picked seed.
-ROAD_SEEDS = (7, 9)   # v19 RE-PICK (only a wrong is charged; a plea its lord grants waits for no court): over seeds 0-11, two seasons, people ride to a court at 6, 7 and 9
+ROAD_SEEDS = (0, 1)   # v19 JOINING RE-PICK (a house is joined by asking): over seeds 0-7, two seasons, people ride to a court at 0 and 1 (before it: 6, 7 and 9)
 ROAD_SEASONS = 2      # v19 COURT: a court is called only where something waits, so rides are few: season one of these seeds has none
 
 

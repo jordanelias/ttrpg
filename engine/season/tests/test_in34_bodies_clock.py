@@ -39,6 +39,7 @@ import pytest
 from ..data import tensions
 from ..data.matrix import Step, WriteClass
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import ADMIT_ACT
 from ..harness import populated as POP
 from ..harness import scarce
 from ..boot.realm import build_realm
@@ -194,7 +195,8 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     exactly old enough that the hazard is 1, one FULL season runs on the built realm.
       * MATTER writes `person.died` for him alone, chained to ROOT (no prior), placed where he stood;
       * the persons at his place hold claims `person.died` naming him (floor >= 1 such persons);
-      * no person elsewhere holds any claim naming him (floor >= 1 such persons checked).
+      * no person elsewhere holds any claim naming him (floor >= 1 such persons checked), except whoever may fill a seat he left (v19 JOINING: they are told it
+        is empty).
     The step-0 reading is `test_in34_control_at_the_shipped_rates_nobody_dies_however_old`. NOT CLAIMED: vacancy claims about his OFFICE or the closed
     HOLD -- H-206's NOT DONE, a different fan-out. The holder is the first seat-holder with company,
     found by the realm and not named."""
@@ -209,6 +211,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     # claim naming him (`populated.seed_acquaintances`). That claim is no news of the death; the reach asserted below is
     # what the SEASON deposited, so the claims held at build are set aside (`acquaintances=False` reads 0 of them).
     at_build = {c.id for p in w.persons.values() for c in p.ledger}
+    seats = {t.object for t in w.tenures if t.kind == "hold" and t.live and t.subject == holder and t.object in w.offices}
     w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     here = {p for p in w.persons if p != holder and home.get(p) == place}
     away = {p for p in w.persons if p != holder and home.get(p) != place}
@@ -231,7 +234,10 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
         "nobody (H-206 not holding)")
     # R04.c2d B37.04: the DEATH's reach is what is asserted; the spell's own `body.changed` is news that travels (a `told_by` claim reached a cohort elsewhere).
     # `c.doer != p` (B11 lane A): an away man who tried an act on the dead holder reads `exists:Person` 0 off his OWN refusal, which is no news of the death reaching him; dropping the filter reds arm 0.25 (re-run at the B01 close).
-    on_away = {p: [c for c in cs if c.id not in at_build and c.doer != p] for p, cs in named(w, holder, away, "person.died").items()}
+    may_appoint = {t.subject for seat in seats for t in w.tenures
+                   if t.kind == "hold" and t.live and ADMIT_ACT in t.granted_acts and t.subject in w.persons and world_q.may_fill(w, t.subject, t.object, w.offices[seat])}
+    assert away - may_appoint, "everyone away may fill a seat he left; the reach is not observed"
+    on_away = {p: [c for c in cs if c.id not in at_build and c.doer != p] for p, cs in named(w, holder, away - may_appoint, "person.died").items()}
     on_away = {p: cs for p, cs in on_away.items() if cs}
     assert not on_away, f"{len(on_away)} persons out of reach hold a claim naming him: {sorted(on_away)}"
     assert world_q.event_place(w, died[0]) == place, "the death is not placed where he stood"
