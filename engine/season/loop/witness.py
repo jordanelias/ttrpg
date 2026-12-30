@@ -112,7 +112,7 @@ require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_
 
 ORDER_DEEDS = {"site.restored": "mend", "army.recruited": "muster"}       # ORDERS: the deeds an order is judged by, and its kind
 ORDER_HELD = "order.held"       # ORDERS: the claim of a `hold` obeyed, read a season on (no Event: nothing happened)
-ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival an order `go` (and a `comply` that sends) is judged by, the Event `move` writes on the day he comes
+ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival a `comply` that sends is judged by, the Event `move` writes on the day he comes
 
 
 

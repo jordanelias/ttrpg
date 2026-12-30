@@ -5342,7 +5342,6 @@
     },
     "engine/season/order_kinds.yaml": {
       "ids": [
-        "go",
         "carry_word",
         "mend",
         "attend",
@@ -5358,15 +5357,6 @@
             "place"
           ],
           "obeyed": "a season on, the person is still at the place"
-        },
-        {
-          "id": "go",
-          "deed": "move",
-          "args": [
-            "person",
-            "place"
-          ],
-          "obeyed": "travel.moved: the person arrives at the place"
         },
         {
           "id": "carry_word",

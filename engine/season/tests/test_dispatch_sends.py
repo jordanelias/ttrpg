@@ -37,13 +37,6 @@ def _world():
     return w, d
 
 
-@pytest.fixture
-def cause_assumed(monkeypatch):
-    """For a test of how an order is carried and answered: its hand-built order to go has no errand behind it, so the fold's asking of its cause is set aside (its own tests are below)."""
-    from ..loop import predicates
-    monkeypatch.setattr(predicates, "order_stands", lambda w, a: True)
-
-
 def _witnessed(w, d, out):
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
 
@@ -70,7 +63,6 @@ def _kinds(out):
     return [e.kind for e in out]
 
 
-@pytest.mark.usefixtures("cause_assumed")
 def test_a_complied_dispatch_sends_the_man_by_the_road():
     """The sender's act moves nobody: it deposits the order (a `dispensation` addressed to the man, `at` the place) and the man
     learns it. His `comply` is the act that sends him, and he arrives when the road is done (v17 M.D1).
@@ -95,21 +87,19 @@ def test_a_complied_dispatch_sends_the_man_by_the_road():
     assert _kinds(again) == ["compliance.given"] and w.persons[MAN].under_way is None, "already there: answered, nothing to go to"
 
 
-@pytest.mark.usefixtures("cause_assumed")
-def test_the_giver_learns_that_the_order_to_go_was_carried_out():
-    """ORDERS (first landing, `go`): obeyed is judged by the deed. The man's arrival reaches the one who sent him, as his answer does; before, the giver held only the word "I obey"."""
+def test_the_giver_learns_that_a_man_sent_to_a_place_arrived():
+    """ORDERS: obeyed is judged by the deed. The man's arrival reaches the one who sent him, as his answer does; before, the giver held only the word "I obey"."""
     w, d = _world()
     _dispatch(w, d, dest=TO)
     _answer(w, d, "comply", "rec:d1")
     def arrived_word():
         return [c for c in w.persons[DUKE].ledger if c.subject == MAN and c.predicate == "travel.moved"]
     assert not arrived_word(), "he has not arrived yet"
-    assert w.records["rec:d1"].subject_matter["order"] == "go"      # the paper says what it orders
+    assert "order" not in w.records["rec:d1"].subject_matter      # an order with no deed is of no kind
     d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
     assert _place(w, MAN) == TO and arrived_word(), [(c.subject, c.predicate) for c in w.persons[DUKE].ledger]
 
 
-@pytest.mark.usefixtures("cause_assumed")
 def test_a_defied_dispatch_moves_nobody_and_is_read_by_the_issuer():
     """`evade / defy` is the other answer: the man stays, and the issuer's own ledger holds the withheld answer, which
     `person_q.suspicions` (the recall occasion's reading) counts. CONTROL: before the defiance the issuer's suspicion is zero."""
@@ -123,7 +113,6 @@ def test_a_defied_dispatch_moves_nobody_and_is_read_by_the_issuer():
     assert person_q.suspicions(w.persons[DUKE]).get(MAN, 0) == 1, "the issuer reads it"
 
 
-@pytest.mark.usefixtures("cause_assumed")
 def test_a_dispatch_to_a_man_outside_the_command_is_refused():
     """A-22: the seat orders only whom it commands. The King stands at R and holds no seat the Duke's may revoke, so it is
     refused (`dispatch.refused`) and deposits no order; sworn to the Duke's seat he is commanded and it is admitted. A destination
@@ -158,11 +147,10 @@ def _offered(w, pid, verb="dispatch"):
     return [c for q in world_q.questions_for(w, p) for c in opening_set(p, View(pid, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == verb]
 
 
-def test_an_errand_is_a_commander_to_a_besieged_town_and_never_a_shortfall():
+def test_no_errand_sends_a_man_to_a_town_for_a_shortfall_or_a_siege():
     """ED-SE-0097: no order sends a man to a town for hunger or any shortfall, he has nothing to do there (a shortfall of grain and of salt at `Hh`, in the Duke's purview,
-    heard by him, is no errand). The one `go` for a town is a commander's, to a town of the giver's house he has heard is besieged. Muster comes first (a man with that
-    duty gets it instead); while the muster order stands he is offered the journey: the place, no deed, and the paper says `go`. While it stands the pair is not ordered
-    again, a paper handed over still stands, and a man already at the town is not sent."""
+    heard by him, is no errand). Nor for a siege: a commander is told to muster, and with that order standing he is offered no journey. An errand that does send a man
+    (a damaged harbour) is not ordered again while it stands, a paper handed over still stands, and a man already at the place is not sent."""
     short, _ = _world()
     duke = short.persons[DUKE]
     duke.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
@@ -177,32 +165,38 @@ def test_an_errand_is_a_commander_to_a_besieged_town_and_never_a_shortfall():
     MARSHAL = "p_npc_070"      # holds the Lowenritter's army; the King commands him
     w, d = war()
     w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed
-    assert world_q.relief_due(w, w.persons[KING]) == (), "CONTROL: no siege"
     assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
     king = w.persons[KING]
-    assert (MARSHAL, CROWN_TOWN, "") in world_q.relief_due(w, king)
     orders = lambda: [c.operands for c in _offered(w, KING) if c.subject == MARSHAL]
-    assert orders() and all(o.get("deed") == "muster" for o in orders()), orders()
+    assert orders() and all(o.get("deed") == "muster" and "dest" not in o for o in orders()), orders()
+    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "a siege is no errand to the town"
     _witnessed(w, d, _resolve(w, d, Act(id="mu1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "deed": "muster"})))
-    got = orders()
-    assert got and all(o.get("dest") == CROWN_TOWN and "deed" not in o for o in got), got
-    _witnessed(w, d, _resolve(w, d, Act(id="go1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "dest": CROWN_TOWN})))
-    assert w.records["rec:go1"].subject_matter["order"] == "go"
-    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "the same pair is not ordered twice while the first stands"
+    assert not orders(), "and no journey is offered once he is told to muster"
+
+    from ..state.carriers import Site
+    w, d = _world()
+    w.sites["works_d"] = Site("works_d", "Hh", "harbour", condition=40)
+    duke = w.persons[DUKE]
+    duke.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    duke.ledger.append(Claim("c_worn", DUKE, "works_d", world_q.SITE_WORN_PREDICATE, 40, 0, "firsthand", 100, "own"))
+    orders = lambda: [c.operands for c in _offered(w, DUKE) if c.subject == MAN]
+    assert (MAN, "Hh") in world_q.errands(w, duke)
+    assert orders() and all(o.get("dest") == "Hh" and o.get("deed") == "mend" for o in orders()), orders()
+    _dispatch(w, d, dest="Hh", deed="mend")
+    assert (MAN, "Hh") not in world_q.errands(w, duke), "the same pair is not ordered twice while the first stands"
     assert not orders(), "and no bare order to him either"
-    for t in king.tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
-        if t.kind == "hold" and t.object == "rec:go1":
+    for t in duke.tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
+        if t.kind == "hold" and t.object == "rec:d1":
             t.until = w.tick
-    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "an order handed to the man still stands"
-    for t in w.persons[MARSHAL].tenures:
+    assert (MAN, "Hh") not in world_q.errands(w, duke), "an order handed to the man still stands"
+    for t in w.persons[MAN].tenures:
         if t.live and t.kind in ("contain", "reside"):
-            t.object = CROWN_TOWN
+            t.object = "Hh"
     w.discard_caches()
-    _answer(w, d, "comply", "rec:go1", who=MARSHAL)
-    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "and a man already there is not sent again"
+    _answer(w, d, "comply", "rec:d1")
+    assert (MAN, "Hh") not in world_q.errands(w, duke), "and a man already there is not sent again"
 
 
-@pytest.mark.usefixtures("cause_assumed")
 def test_a_sworn_man_who_obeys_has_answered():
     """ED-FA-0059: a man already sworn to the seat opens no new obedience by complying, and the move changes only him. His answer is still
     recorded against the order: a second one is refused, and the issuer counts no silence when its last stage ripens."""
@@ -352,18 +346,22 @@ def test_a_sitting_his_man_cannot_reach_before_it_ends_calls_for_nobody():
 
 
 def test_a_siege_lifted_before_the_order_is_given_refuses_it():
-    """ORDERS `go`: chosen while the town was besieged, given after the siege lifted: the fold asks the errand again and refuses it. CONTROL: the same order while the siege stands."""
+    """ORDERS `hold`: chosen while the town was besieged, given after the siege lifted: the fold asks the errand again and refuses it. CONTROL: the same order while the siege stands."""
     from .test_besieging import CROWN_TOWN, DUCHESS, DUCHESS_SEAT, KING, KING_SEAT, _besiege, _world as war
     MARSHAL = "p_npc_070"
     w, d = war()
     w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed
     assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
-    assert (MARSHAL, CROWN_TOWN, "") in world_q.relief_due(w, w.persons[KING]), "the errand he would choose"
+    for x in w.persons[MARSHAL].tenures:
+        if x.live and x.kind in ("contain", "reside"):
+            x.object = CROWN_TOWN
+    w.discard_caches()
+    assert (MARSHAL, CROWN_TOWN) in [r[:2] for r in world_q.holds_due(w, w.persons[KING])], "the errand he would choose"
     siege = w.persons[DUCHESS].under_way
-    go = lambda key: _resolve(w, d, Act(id=key, actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "dest": CROWN_TOWN}))
+    hold = lambda key: _resolve(w, d, Act(id=key, actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "dest": CROWN_TOWN, "deed": "hold"}))
     w.persons[DUCHESS].under_way = None
     w.discard_caches()
-    assert _kinds(go("go_late")) == ["dispatch.refused"] and "rec:go_late" not in w.records
+    assert _kinds(hold("late")) == ["dispatch.refused"] and "rec:late" not in w.records
     w.persons[DUCHESS].under_way = siege
     w.discard_caches()
-    assert _kinds(go("go_ok")) == ["order.given"], "CONTROL"
+    assert _kinds(hold("ok")) == ["order.given"], "CONTROL"

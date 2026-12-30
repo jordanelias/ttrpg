@@ -12135,7 +12135,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            + tuple((ERRAND_SEP.join((d, s.id)), "case_at") for d in dict.fromkeys((*accused, *wrongers)) for s in bench_seats(w, p) if scope_reaches(w, s, ground_of(w, d), d))
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ())
-                           + tuple((ERRAND_SEP.join(row), "duty_at") for row in ((*duties_due(w, p), *relief_due(w, p)) if errand_rows else ()))
+                           + tuple((ERRAND_SEP.join(row), "duty_at") for row in (duties_due(w, p) if errand_rows else ()))
                            + tuple((ERRAND_SEP.join(row), "muster_at") for row in mustering) + tuple((ERRAND_SEP.join(row), "hold_at") for row in holding), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
@@ -14587,15 +14587,9 @@ def _relief_rows(w: World, p: Person, seats: list) -> list:
     return out
 
 
-def relief_due(w: World, p: Person) -> tuple:
-    """`(commander, town, "")` for the errands that send a commander to a besieged town (`_relief_rows`): the order's deed there, which is none, so he is told to go."""
-    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
-    return tuple((m, t, "") for m, t, _ in _relief_rows(w, p, seats))
-
-
 def _muster_rows(w: World, p: Person, seats: list) -> list:
     """ORDERS: `(commander, seat)` -- the men who hold an army whom a seat commands (and `p` reads as commanded), where the seat's house is in a live war (`war_fields`) or `p` has heard a town of the house or of the
-    army is under siege (`_relief_rows`). A man `p` has already ordered to muster and not had answered drops out. Muster is calling men together, no march: a `go` moves a commander's army with him. Resolver-side and read-only."""
+    army is under siege (`_relief_rows`). A man `p` has already ordered to muster and not had answered drops out. Muster is calling men together, no march. Resolver-side and read-only."""
     relief = {(man, s) for man, _, s in _relief_rows(w, p, seats)}
     war = bool(war_fields(w, p))
     if not war and not relief:
@@ -14639,13 +14633,13 @@ def _attend_rows(w: World, p: Person, seats: list, now: Optional[tuple] = None) 
 
 
 def order_stands(w: World, a) -> bool:
-    """ORDERS: does the errand the `dispatch` act `a` was formed from still stand, on the day it is folded? Asked through the rows that offered it, of the seat it is given by. An act naming neither
-    a place nor a deed orders no kind and is not asked. A deed no rows offer (`carry_word`) has no errand. The order itself is not yet minted, so it never drops its own row."""
+    """ORDERS: does the errand the `dispatch` act `a` was formed from still stand, on the day it is folded? Asked through the rows that offered it, of the seat it is given by. An act naming no deed
+    orders no kind and is not asked. A deed no rows offer (`carry_word`) has no errand. The order itself is not yet minted, so it never drops its own row."""
     d = a.payload if isinstance(a.payload, dict) else {}
     dest, deed = d.get("dest"), d.get("deed")
-    if not dest and not deed:
+    if not deed and not d.get("plea"):
         return True
-    p, man, kind = w.persons[a.actor], subject_of(a), deed or "go"
+    p, man, kind = w.persons[a.actor], subject_of(a), deed
     if d.get("plea"):          # a petition granted (`_plea_answers`): the ask is still open, by this seat, and this is its deed and its place
         by_id = {x.id: x for x in asks()}
         return any(rid == d["plea"] and ask == d.get("ask") and seat == a.via and by_id[ask].deed == deed and dest in (tuple(t for t in targets.split(",") if t) or (ground,))
@@ -14656,9 +14650,9 @@ def order_stands(w: World, a) -> bool:
         return (man, dest, a.via) in holds_due(w, p)
     if kind == "attend":
         return (man, dest, a.via) in _attend_rows(w, p, [a.via], (w.tick, a.day) if a.day else None)
-    if kind not in ("go", "mend") or not dest or place_of(w, man) == dest or arrival_only(w, dest) or (man, dest) in _orders_standing(w, p):
+    if kind != "mend" or not dest or place_of(w, man) == dest or arrival_only(w, dest) or (man, dest) in _orders_standing(w, p):
         return False
-    return dest in worn_known(w, p) if kind == "mend" else (man, dest, a.via) in _relief_rows(w, p, [a.via])
+    return dest in worn_known(w, p)
 
 
 def duties_due(w: World, p: Person) -> tuple:
@@ -14695,7 +14689,7 @@ def _errand_rows(w: World, p: Person) -> tuple:
     THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once. An errand is one where the man being there changes something the game reads
     (ED-SE-0097: no shortfall of anything is one, he has nothing to do there): a damaged harbour he knows of (`worn_known`), for the men a seat of his live `hold`s whose grant carries `dispatch`
     (`Tenure.granted_acts`) reaches and commands -- those he reads as commanded through it (`person_q.commanded_read(p, seat)`) and that the fold's own basis admits (`commands`, the rule
-    `_req_dispatch` asks); a besieged town, for a commander of an army (`_relief_rows`); and a sitting (`_attend_rows`). The ids come from his own ledger; the store is asked only to gate them, D-6.
+    `_req_dispatch` asks); and a sitting (`_attend_rows`). The ids come from his own ledger; the store is asked only to gate them, D-6.
 
     IT OPENS THE QUESTION AND DECIDES NOTHING (A-47): `questions_for` stamps the men as `Person` (`dispatch`'s class) under the occasion `errand`
     (`rosters.yaml: rosters.occasion_answers`: `dispatch` answers it), and whether he sends one is his draw. ⚠ TWO LIMITS, STATED: (1) the order's deed rides
@@ -14708,10 +14702,9 @@ def _errand_rows(w: World, p: Person) -> tuple:
         return ()
     worn = sorted(worn_known(w, p))
     called = _attend_rows(w, p, seats)      # ORDERS: a sitting of his calls for his men
-    relief = [(x, r, s) for x, r, s in _relief_rows(w, p, seats) if place_of(w, x) != r and not arrival_only(w, r)]
-    if not worn and not called and not relief:
+    if not worn and not called:
         return ()
-    out: set = {*called, *relief}
+    out: set = {*called}
     for s in seats:
         # a place only an arriving army is placed at is none a complying man could be found in (`arrival_only`)
         places = [r for r in worn if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]

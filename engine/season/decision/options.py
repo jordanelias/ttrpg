@@ -183,11 +183,11 @@ def _asked_again(p: Person, records: list) -> frozenset:
 
 
 def _errand_order(p: Person, ops: dict, place: "str | None", worn: frozenset, duties: Mapping = {}) -> dict:
-    """An errand's operands: the place, and the order's deed: what a `duty_at` stamp names there (none for a commander sent to a besieged town), else to mend where he knows its harbour was damaged."""
+    """An errand's operands: the place, and the order's deed: what a `duty_at` stamp names there, else to mend where he knows its harbour was damaged."""
     if place is None:
         return ops
     deed = duties.get((ops.get("subject"), place), _MEND_ORDER if place in worn else None)
-    return {**ops, "dest": place, "deed": deed} if deed else {**ops, "dest": place}
+    return {**ops, "dest": place, "deed": deed} if deed else ops
 
 
 def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
@@ -851,7 +851,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn, duties)) for st, ops in bagged
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at or (ops.get("subject"), st) in musters or (ops.get("subject"), st) in holds]
                 bagged = [(st, {**ops, "deed": _HOLD_ORDER, "dest": holds[ops["subject"], st]}) if (ops.get("subject"), st) in holds else (st, ops) for st, ops in bagged]
-                # a duty before an errand: the man told to muster is not also offered a journey, which shares his one opportunity (`opportunity_key`) and would always be taken first
+                # a duty before an errand: the man told to muster is not also offered an errand's journey, which shares his one opportunity (`opportunity_key`) and would always be taken first
                 bagged = [(st, {**{k: v for k, v in ops.items() if k != "dest"}, "deed": _MUSTER_ORDER}) if (ops.get("subject"), st) in musters and ops.get("deed") != _HOLD_ORDER else (st, ops) for st, ops in bagged]
 
                 bagged = [(st, ops) for st, ops in bagged if ops.get("dest") or ops.get("deed") == _MUSTER_ORDER]     # ORDERS: an order says what it orders; one with no place and no deed is not drawn

@@ -247,10 +247,8 @@ def test_a_private_card_is_told_to_its_own_and_answered_two_ways(card, monkeypat
     assert card not in _told(w, who)[0], "called with the tie cut"
 
 
-def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success, monkeypatch):
+def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
     # C02: an errand, and a bare order naming a kinsman, are not orders against them
-    from ..loop import predicates
-    monkeypatch.setattr(predicates, "order_stands", lambda w, a: True)     # ORDERS: the hand-built errand has no cause behind it; what is asked here is the card (`test_dispatch_sends.py::cause_assumed`)
     for verb in ("issue", "dispatch"):
         w, d = _order_world()
         w.add_tenure(Tenure("t_kin", "p_mid", "p_low", "kin", since=0))
