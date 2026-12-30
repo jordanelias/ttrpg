@@ -11519,7 +11519,7 @@ _OFFICE_CARDS = (("whose_court", _card_whose_court), ("one_charged", _card_one_c
 
 
 def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) -> Optional[tuple]:
-    """THE ONE PRIVATE CARD `p` IS TOLD, `(occasion, plain ids, classed ids, whom a `to_named` answer must be said to)`, or `None`: of every card whose moment is on them and whose row (`occasion_answers`' `tie`) may rest on the tie found,
+    """THE ONE PRIVATE CARD `p` IS TOLD, `(occasion, plain ids, classed ids, whom a `to_named` answer must be said to, (verb, id) of what they have already done about it this season)`, or `None`: of every card whose moment is on them and whose row (`occasion_answers`' `tie`) may rest on the tie found,
     the nearest tie, then the list's order. THE ONE PLACE the choice is made."""
     if p.is_cohort:
         return None
@@ -11530,7 +11530,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
         if c.doer == p.id and c.when >= w.tick - 1:
             act = _act_behind(w, c)
             said = act.payload if act is not None and isinstance(act.payload, dict) else None
-            done.append((c.predicate, act.verb if said is not None else None, said.get("subject") if said is not None else c.subject, (c.when, c.lap)))
+            done.append((c.predicate, act.verb if said is not None else None, said.get("subject") if said is not None else c.subject, (c.when, c.lap), said.get("to") if said is not None else None))
     for order, (name, read) in enumerate((*_OFFICE_CARDS, *_PRIVATE_CARDS)):
         row = OCCASION_ANSWERS.get(name, {})
         allowed = row.get("tie", ())
@@ -11542,10 +11542,13 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
             about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
             office = order < len(_OFFICE_CARDS)      # a telling, true or false, settles no office card: the matter is still theirs to answer
             if any(kind in answers and not (office and (verb == "tell" or verb in LIE_VERBS)) and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
-                   for kind, verb, subject, at in done):      # answered, or tried: not asked of them again while they remember it
+                   for kind, verb, subject, at, _to in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
-                best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed, hearers)
+                # what they have already done about it this season, for a `once` row: said to one the row does not name is no answer of theirs yet
+                taken = tuple(sorted({(verb, subject) for _k, verb, subject, at, to in done if at[0] == w.tick and verb is not None and subject in about
+                                      and (verb not in row.get("to_named", ()) or to in hearers)}))
+                best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed, hearers, taken)
     return None if best is None else best[1]
 
 
@@ -12330,7 +12333,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if card:
         if not out:
             out.append(Question(f"q:need:{card[1][0]}", "need", (), card[1][0]))
-        out[0] = replace(out[0], card=card[1], told_to=card[3])
+        out[0] = replace(out[0], card=card[1], told_to=card[3], card_done=card[4])
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),

@@ -631,6 +631,8 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
             continue
         if c.verb in row["to_named"] and (c.operands or {}).get("to") not in q.told_to:      # v19: "tell the accused": said to anyone else it is ordinary talk
             continue
+        if row["once"] and (c.verb, oid) in q.card_done:      # v19: said or done once this season: the card stands, and doing it again is ordinary business
+            continue
         if row["needs"] == "shortfall" and not any(
                 cl.subject == oid and str(cl.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                 for cl in recent_claims(p.ledger, fx.get("estimate_window_seasons"))):

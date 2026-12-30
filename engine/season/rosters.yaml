@@ -5988,7 +5988,7 @@ rosters:
     # v19 OFFICE CARDS (workplan v19 part 13): each called by the post a person holds now (`world_q`'s `_card_*`), one card at a time with the private ones; an answer the post's powers do not allow is
     # not offered (`options.py::person_side_eligible`). Left out, having no act that reaches the card's ids: putting it in writing or offering a settlement (`issue` and `covenant` form on a Proposition),
     # giving a different post (`confer`'s slot is a vacancy, not the person), asking mercy, making the harm good. `narrows: true` keeps `convene`'s narrowing: it forms on the court too.
-    # `tell` is listed only where the card list's row lists it. `once: true`: each answer is taken once a stretch for each id it is about (`choose.py::pack_scenes`), and a telling settles no office card
+    # `tell` is listed only where the card list's row lists it. `once: true`: each answer is taken once a season for each id it is about (`choose.py::pack_scenes`, `occasion_of`), and a telling settles no office card
     # (`world_q.private_card`).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     # `to_named:` the verbs the card list's row puts to one person ("tell the accused"): each answers the card only said to whom the card's reader names (`Question.told_to`).

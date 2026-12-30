@@ -13,7 +13,7 @@ from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..decision import assemble
 from ..decision.choose import occasion_of
-from ..decision.options import opening_set
+from ..decision.options import Candidate, opening_set
 from ..decision.choose import pack_scenes
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
@@ -737,6 +737,13 @@ def test_a_telling_settles_no_office_card():
     assert _play(w, d, Act("t1", king, "tell", payload={"subject": man, "to": hearer, "said": said_of(held, man, w.fixtures)})) == ["news.told"]
     assert any(c.predicate == "news.told" and c.subject == man and c.doer == king for c in held), "the telling is about them"
     assert _card(w, king) == "one_charged", "the matter is still theirs to answer"
+    p = w.persons[king]
+    q = questions_for(w, p)[0]
+    again = Candidate("tell", man, {"subject": man, "to": "p_npc_033"})
+    assert occasion_of(p, again, q, w.fixtures) is None, "they have told it this season: telling it again is ordinary talk"
+    w.tick = 2
+    q = questions_for(w, p)[0]
+    assert occasion_of(p, again, q, w.fixtures)[1] == "one_charged", "a new season, and the matter is still on them"
 
 
 def test_a_telling_the_card_puts_to_one_person_answers_it_only_said_to_them(monkeypatch, writ_at_success):
