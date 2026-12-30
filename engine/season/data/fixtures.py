@@ -1461,7 +1461,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` LEAVES THE HOLD. Its winning bands deposit the conclusion to its maker (`loop/witness.py`, a `concluded:<kind>` claim in his
     # ledger, the act's product), and it forms only where his own ledger names a doer (`decision/options.py::opening_set` declines a subject with no conclusion), so no formed act is a
     # still scene. [ASSUMPTION; medium; Jordan to correct: a ledger deposit counts as the product B26.06's rule asks for; revert: add `reconstruct` back.]
-    withheld_verbs=("thread_read",),   # `H-156`, swept ("thread_read",) (SHIPPED; v19 MATERIALS deleted `craft`) / ("destroy_record", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2
+    withheld_verbs=("thread_read",),   # `H-156`, swept ("thread_read",) (SHIPPED: v19 MATERIALS deleted `craft`) / ("destroy_record", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue
@@ -2368,9 +2368,9 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct] for the second; `queries/world_q.py::_peace_cuts` reads both.
     era_war_seasons=2,                # [JUSTIFIED: Jordan's R29, "a war lasting two seasons ends an era of peace"; hole_register.yaml H-2281]
     era_quiet_seasons=2,              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
-    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT, in obstacle: the term `garrison` is `garrison_step x world_q.fortification_of` of the
-    # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
-    # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
+    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE LORD'S SOLDIERS IN A TOWN WEIGH AGAINST A RIOT IN IT (v19 RISING; walls count for nothing), in obstacle: the term `garrison` is `garrison_step x world_q.soldiers_in` of the
+    # subject rung (0 or 1; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a town with
+    # soldiers in it adds one unit of obstacle, one without none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
     garrison_step=1.0,                # [JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]
 )
 
