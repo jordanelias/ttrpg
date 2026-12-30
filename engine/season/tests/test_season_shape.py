@@ -2763,18 +2763,10 @@ def test_w5_the_alignment_table_is_swept_at_three_points_and_every_flip_is_print
             fresh(pid)
 
 
-def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
+def test_t2_one_rebind_moves_the_score(monkeypatch):
     """T2's falsifier (telling workplan). `ALIGNMENT` has ONE binding, `data.verbs.ALIGNMENT`, and
-    `align` -- `choose`'s score and the `H-146` gate's `refuses` both call it -- reads it there.
-    So ONE rebind of that name must move BOTH readers.
-
-    Two synthetic tables over the same two verbs with the cells swapped, on the axis the person
-    weighs at -0.4 (the refusing pole). Under A `v0` sits past the weight (+0.3: refused, score
-    -0.12) and `v1` does not (-0.6); under B it is the other way round (`v0` -0.6: tolerated, score
-    +0.24). The score is read through `_sample_order`, the one place `make_chooser` hands it on; the
-    gate through the ranker's formed set (`make_ranker`, B10.24). A second `ALIGNMENT` in `decision/options.py` would
-    leave `refuses` reading the stale copy, the gate half of this test would see A's verdict under
-    B, and it would fail -- the §0.1 pt 1 read/write asymmetry this move exists to remove."""
+    `align`, which `choose`'s score calls, reads it there. Two synthetic tables with one verb's cell changed, on an axis the person
+    weighs at -0.4: the score, read through `_sample_order`, the one place `make_chooser` hands it on, must move."""
     from ..decision import choose as _choose
     from ..decision import options as _options
 
@@ -2782,24 +2774,11 @@ def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
     p = w.persons["p_mid"]
     q = Question("q:t2", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
-    formed = sorted({c.verb for c in _options.opening_set(p, v, q, w.fixtures)})
-    assert len(formed) >= 2, f"only {formed} form here; the test needs two verbs"
-    v0, v1 = formed[0], formed[1]
-    # CR-21 (H-146's repair): the gate arms only on an axis `pursuit_axes.refusing_pole` authors, so the axis is
-    # read from that data and not taken by position.
-    from .test_cr21_cells import _deontological_axis
-    from ..data.rosters import _ROSTERS as R_ROSTERS
-    axis = _deontological_axis()
-    # The tolerance is the axis's SHARE of the projected vector (B10.22): a second axis of the roster carries the rest of a
-    # unit vector, so the share is -0.4 and not the lone axis's ±1.
-    import math
-    from ..data.rosters import PURSUIT_AXES
-    other = next(a for a in sorted(PURSUIT_AXES) if a != axis)
-    monkeypatch.setattr(data_verbs, "PURSUIT_PROJECTION", {"t2_synthetic": {axis: -0.4, other: math.sqrt(1.0 - 0.4 ** 2)}})
+    v0 = min(c.verb for c in _options.opening_set(p, v, q, w.fixtures))
+    axis = "deontological_instrumental"
+    monkeypatch.setattr(data_verbs, "PURSUIT_PROJECTION", {"t2_synthetic": {axis: -0.4}})
     monkeypatch.setattr(p, "pursuits", {"t2_synthetic": 1.0})
-    monkeypatch.setitem(R_ROSTERS["pursuit_axes"], "refusable", {axis: [v0, v1]})   # B10.21: the gate refuses a listed verb only
     fx0 = w.fixtures.sweep("choice_temperature", 0)
-    fx_gate = fx0.sweep("refusal_axis", axis)
 
     def scores():
         seen = {}
@@ -2817,11 +2796,9 @@ def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
 
     def reading(table):
         monkeypatch.setattr(data_verbs, "ALIGNMENT", table)
-        gate = {c.verb for c in _choose.make_ranker(fx_gate)(p, v)}      # B10.24: the gate is the ranker's, after scoring
-        return scores(), gate
+        return scores()
 
-    score_a, gate_a = reading({axis: {v0: 0.3, v1: -0.6}})
-    score_b, gate_b = reading({axis: {v0: -0.6, v1: 0.3}})
+    score_a, score_b = reading({axis: {v0: 0.3}}), reading({axis: {v0: -0.6}})
 
     assert len(score_a) >= 1 and len(score_b) >= 1, (
         f"{v0!r} was never scored, so the score half observed nothing")
@@ -2829,10 +2806,6 @@ def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
         assert score_a[k] != score_b[k], (
             f"rebinding `data.verbs.ALIGNMENT` did not move `choose`'s score for {k}: "
             f"{score_a[k]} vs {score_b[k]}")
-    assert v0 not in gate_a and v0 in gate_b, (
-        f"rebinding `data.verbs.ALIGNMENT` did not move the H-146 gate: {v0!r} in A={v0 in gate_a}, "
-        f"in B={v0 in gate_b} -- `refuses` is reading a different binding than `choose`")
-    assert v1 in gate_a and v1 not in gate_b
 
 
 def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kind(monkeypatch):
@@ -9400,7 +9373,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, so it is no armed route.
     assert armed == {
         "carry", "conceal", "create_record", "forge", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder; v19 ROLLS: the doer's own decisions left
-        "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
+        "recruit", "requisition", "restore", "survey", "tend", "thread_read", "work",     # v19 TRANSFER: `transfer` rolls nothing
         "assign_troops", "form_unit",     # the drill of a unit is drawn
     }, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
@@ -9410,7 +9383,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
-    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition",
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "transfer",
         "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit", "issue", "warrant", "comply", "evade / defy"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
@@ -10103,9 +10076,8 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # 2026-07-13): *"settlements comprise territories comprise provinces comprise duchies comprise
     # country."* A TERRITORY is the fixed unit holding multiple settlements, which is what each of
     # geography's 17 rows is; its `provinces:` key is the label the ruling superseded. And §2 makes
-    # a province an EMERGENT AGGREGATION — *"only formed if the same faction holds the constituent
-    # territories"* — so no world builds one and `queries/world_q.provinces_of` computes it.
-    # Asserting a `province` rung here would pin the mislabel the ruling exists to remove.
+    # a province whole only while one faction holds all of it. ED-SE-0112 builds a province rung that
+    # carries no hold, and `queries/world_q.provinces_of` computes who has it whole.
     for kind in ("realm", "duchy", "territory", "settlement", "community", "hearth", "person"):
         assert c["rungs"].get(kind), (
             f"no {kind!r} rung in the populated world. The §10 ladder is "
@@ -10361,32 +10333,21 @@ def test_the_populated_world_has_a_governance_ladder_and_scarce_seats():
         "`in_holdings` is false for every person over every rung, so `revocation: \"holdings\"` "
         "is unsatisfiable on a world that runs (item 16)")
 
-    # A PROVINCE IS COMPUTED, NEVER BUILT (`scale_hierarchy_v1.md` §2, RATIFIED).
-    assert not [r for r in w.rungs.values() if r.kind == "province"], (
-        "a `province` rung was built. §2 makes a province an EMERGENT AGGREGATION that exists only "
-        "while its territories share a holder — a stored one goes stale the moment land changes "
-        "hands, which is the §22.1 defect the ruling independently arrives at")
+    # A PROVINCE IS A RUNG NOBODY HOLDS (ED-SE-0112): it belongs to a faction only while that faction holds all its towns, computed each time.
+    provs = [r.id for r in w.rungs.values() if r.kind == "province"]
+    assert len(provs) == 7 and not [t for t in w.tenures if t.kind == "hold" and t.object in provs], "a hold on a province"
     pv = provinces_of(w, "r_valoria")
-    assert pv, "no province is computed over the realm, so no faction coheres anywhere"
-    assert all(t in w.rungs and w.rungs[t].kind == "territory" for ts in pv.values() for t in ts), (
-        "a computed province contains something that is not a territory")
-    assert all(f in w.propositions for f in pv), (
-        "a province is keyed on something that is not a faction Proposition — §2 groups territories "
-        "by their common FACTION holder")
-    # It must also be able to SPLIT. Re-holding one of a faction's territories under another banner
-    # has to break the aggregation, or the Query is reporting containment rather than coherence.
+    assert pv and all(p in provs for ps in pv.values() for p in ps) and all(f in w.propositions for f in pv)
     victim = max(pv.items(), key=lambda kv: len(kv[1]))
     other = next(f for f in pv if f != victim[0])
-    before = len(provinces_of(w, "r_valoria")[victim[0]])
-    for t in w.tenures:
-        if t.kind == "hold" and t.live and t.object == victim[1][0]:
-            t.subject = other
-            break
+    land = next(r for r in w.rungs if w.rungs[r].kind == "territory" and victim[1][0] in ancestry(w, r))
+    mine = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == land)
+    theirs = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.rungs and t.object not in (land,)
+                  and any(t.object in ancestry(w, r) for r in w.rungs if w.rungs[r].kind == "territory" and pv[other][0] in ancestry(w, r)))
+    mine.subject = theirs
     after = provinces_of(w, "r_valoria")
-    assert len(after[victim[0]]) == before - 1, (
-        "moving one territory to another holder did not shrink the province it left. §2's province "
-        "is existence-conditional on a COMMON holder; a Query that does not track that is reading "
-        "the containment tree")
+    assert victim[1][0] not in after.get(victim[0], []), "one town lost and the province is still held whole"
+    assert len(after.get(victim[0], [])) == len(victim[1]) - 1
 
     # AND AN UNHELD TERRITORY IS REPORTED, NOT ASSIGNED. `Uncontrolled` is the geography's own value
     # for a territory nobody holds; it must reach `undetermined_count` rather than a plausible owner.

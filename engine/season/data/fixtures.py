@@ -23,8 +23,8 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
-from .geography import geography, ruins
-from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, WORKS_NEEDS, roster, roster_list, roster_map, table
+from .geography import area_of, geography, ruins
+from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, WORKS_NEEDS, roster, roster_list, roster_map, table, territory_rung_id
 
 class Fixtures:
     """S42.2.1: never invent a constant. Inject it, declare it a harness fixture at
@@ -212,10 +212,10 @@ def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
     bare = ruins()         # MAP-1: a ruin needs no `ground` row; SIT-1 (b): it is given an override row or nothing
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if sid not in bare}
+    settled = {sid: area_of(territory_rung_id(row["territory"])) for sid, row in (geography().get("settlements") or {}).items() if sid not in bare}
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
-                                 set(geography().get("provinces") or {}), bare)
+                                 set(geography().get("areas") or {}), bare)
 
 
 def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, provinces: set, ruins: frozenset = frozenset()) -> dict:
@@ -240,7 +240,7 @@ def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, 
     if set(ground) - provinces:
         raise Forbidden(
             f"site_endowment.ground names territor(ies) the map does not carry: {sorted(set(ground) - provinces)}", "rosters.yaml",
-            needs="a territory code of `valoria_geography_v30.yaml: provinces`, or drop the row",
+            needs="an area code of `valoria_geography_v30.yaml: areas`, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a place nobody declared")
     if set(override) - set(settled) - ruins:
         raise Forbidden(
@@ -850,11 +850,11 @@ DEFAULT_FIXTURES = Fixtures(
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in
-    # `loop/matter.py`'s wear loop. `0` is THE CONTROL, SHIPPED: the pass returns before reading any Site,
+    # `loop/matter.py`'s wear loop. `0` is THE CONTROL: the pass returns before reading any Site,
     # so the season is today's (`body_step`'s and `age_step`'s shape). In [0, condition_scale]; outside it
     # raises (`_lattice_strain`), since a share above the whole gap would overshoot the broken neighbour.
     # [JUSTIFIED: engine/season/hole_register.yaml H-235 -- `site: Fixtures lattice_coupling`, graded `assumption`; #457 gives the coupling and no magnitude (its only rate is the retired scalar's -1 a year), so it is injected and swept 0 / 250 / 500]
-    lattice_coupling=0,                # `H-235`, swept 0 (control, SHIPPED) / 250 / 500
+    lattice_coupling=50,               # `H-235`, swept 0 (control) / 250 / 500; SHIPPED 50 (v19 TORN GROUND; [ASSUMPTION; Jordan to correct]: at 250 the fields lose 6 to 35 percent in a year
     # B12b.05 (`09_WR_B_weather_with_memory_and_the_year` edit 4): THE POOL SCALE OF AN ENDING OVER THE CONDITION OF SITES (`rosters.yaml: endings`' `site_band`
     # selector). The row's pool is the count of its selected Sites still above the band times this, through the one pool rule (`pool_of`, the shared `pool_add`
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.
@@ -934,7 +934,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-532 -- `site: Fixtures hunger_depth_obstacle`, graded `assumption`; the design anchors the value to the control's expected loss at one named state and no document sets it, so it is injected and swept 3 / 4.5 / 6]
     hunger_depth_obstacle=4.5,         # `H-532`, swept 3 / 4.5 (SHIPPED) / 6
     # B12a.64 (`16_PESSIMIST_WR_B` edit 2): A STRAINED SITE BREAKS, HOLDS OR KNITS BY A DRAW. After the wear write, a Site beside a broken Site (the pull's own reading,
-    # `loop/matter.py::_broken_near`) that stands below the lowest floor of its kind takes one keyed draw; a kind whose `band_floors` cell is `{}` has no floor, so its one
+    # `queries/world_q.py::broken_near`) that stands below the lowest floor of its kind takes one keyed draw; a kind whose `band_floors` cell is `{}` has no floor, so its one
     # edge is THIS ROW. Read only while `lattice_coupling` is non-zero (the control reads no row and takes no draw).
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
     # [JUSTIFIED: engine/season/hole_register.yaml H-533 -- `site: Fixtures rupture_band`, graded `assumption`; the source names the row for a kind with no floor and gives its value, no document derives it, so it is injected and swept]
@@ -1120,22 +1120,10 @@ DEFAULT_FIXTURES = Fixtures(
     # the Queries' only reader; no chooser reads it).
     # [JUSTIFIED: engine/season/hole_register.yaml H-224 -- R7 rules the estimate a windowed read over the person's own ledger and gives no window; 20 is derived from the H-09 / H-40 constants, swept 1 / 4 / 20; read by the STORY-BAR instrument only]
     estimate_window_seasons=20,        # `H-224`, swept 1 / 4 / 20 (SHIPPED)
-    # `H-146` / `ED-IN-0261`. WHICH `pursuit_axes` MEMBER GATES `opening_set` -- deontology as a
-    # REFUSAL, read by `decision/options.py::opening_set`. The axis NAME is ruled (`deontological`, the
-    # NEG pole of `deontological/instrumental`) and the THRESHOLD is the person's own projected
-    # weight, so there is no magnitude here to sweep. `None` is the CONTROL and is SHIPPED, but NOT
-    # because no matching axis exists today -- a `layer-conformance` attack (2026-09-27) found that
-    # `deontological_instrumental` (`references/descriptor_registry.yaml:179`, negative = the
-    # deontological pole) WOULD arm this gate on the 15x7 basis. `None` is shipped because arming it
-    # is an unruled design choice, not because the axis is unavailable -- `H6` has landed (IN-08);
-    # arming waits on G-3's ruling (H-146 unarmed), not on this row.
-    refusal_axis=None,                 # `H-146`, control None (SHIPPED)
-    # `H-475` (B10.25; `16_PESSIMIST_CHAR_C` "The resolution, decided" 4, A-24). HOW SURELY A SCRUPLE STOPS A MAN: `decision/choose.py::make_ranker` strikes a candidate whose
-    # `options.scruple` margin is positive; at `0` that is the THRESHOLD (every positive margin is struck, today's gate) and at `T > 0` the candidate is struck with probability
-    # `1 - exp(-margin / T)` on the person's own draw `scruple:<verb>:<subject>`, so a large margin stops him nearly always and never certainly and a small one usually gives way.
-    # `0` is the CONTROL and SHIPS; the gate is armed nowhere (`refusal_axis` None); B10.32 read the arming (H-146, H-475) and did NOT ship it: `0.2` is B98's, after BA1's cells (B98.88 read it at R06.ch: its licence is red, `H-1422`, and it stays 0). Must be >= 0. [ASSUMPTION; medium; Jordan to correct; revert: 0, the threshold.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- site: Fixtures scruple_temperature, graded `assumption`; the proposal's own gate arm is 0.2 and Jordan gave no value, so it is injected at the control and swept 0 / 0.1 / 0.2 / 0.4]
-    scruple_temperature=0.0,           # `H-475`, swept 0 (control, SHIPPED) / 0.1 / 0.2 (the arm B10.32 read and did not ship) / 0.4
+    # `H-475` (`ED-IN-0606` D). HOW SURELY A PERSON'S OWN LINE HOLDS: `decision/choose.py::strike_scruples` strikes an act that is one of the person's `lines`
+    # (`npcs.yaml`) where their own draw falls under this; else they cross it, and the fold says so (`scruple.overridden`). Below 1, so no act is ever impossible.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- Jordan, 2026-12-30: a line holds about nine times in ten]
+    line_holds=0.9,                    # `H-475`, ruled
     # `H-155` (r2 `02_THE_WRIT_AND_THE_WORD.md` §A.10.2, `ED-IN-0222`). HOW
     # FAR A RUMOUR MAY DRIFT A BARE NUMBER at `Partial`. r2's own words give the fixture its
     # licence on `default_transfer_amount`'s precedent (`:432-436` above): "direction ruled,
@@ -2155,11 +2143,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
     watch_step=0.5,                   # `H-554`, swept 0 (control) / 0.5 (SHIPPED, B98.46) / 1
-    # B12c.12 (`14_VERBS_MATERIAL_B` §2; OBS §2 member 20's fixture). WHAT ONE `contain` EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE, in obstacle: the term `distance` is `distance_step x` the count of `contain`
-    # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on), so a `transfer` to a Needy store a rung away is heavier by half a step per edge.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
-    distance_step=0.5,                # `H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (test_vm_mat_b_stores' variation line over seeds 0 to 19 flipped between 0.5 and 1 across merges of main: widened to seeds 0 to 39, where 0.5 and 1 both pass)
     # B28.02 (S1-B §1, "Exact edits, by owner" 2; OBS §2 member 19's fixture). HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER, in obstacle: the term `unwelcome` is
     # `unwelcome_step x` the hostile half of the receiver's own valuation of the terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side, for a row
     # `rosters.yaml: delivery_sourced` names). `0` is the CONTROL (the term reads nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED, so a document whose terms cut against its receiver is harder to hand him (CLAUDE.md §0.2: nothing ships inert).

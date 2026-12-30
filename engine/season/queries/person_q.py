@@ -994,7 +994,7 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 # the same lap being read as the deed's doer.
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
 if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
-    raise Forbidden(f"`harm_grades` names kinds whose claims say nobody was harmed: {sorted(unsaid)}", "rosters.yaml -- harm_grades", needs="a `deed_touches` row for each", law="ED-IN-0606")
+    raise ValueError(f"rosters.yaml: harm_grades names kinds whose claims say nobody was harmed: {sorted(unsaid)}; each needs a `deed_touches` row (ED-IN-0606)")
 WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}
 CONTEST_MARK = float(roster_map("contest_marks", "mark")["steps"])   # what one lost contest costs the winner in the loser's eyes, on a deed's unit
 BESTED = "bested"                       # the predicate of the loser's claim that names who beat him (`rosters.yaml: contest_marks`)
@@ -1067,7 +1067,7 @@ class _Filed:
 
     @functools.cached_property
     def stores(self) -> dict:
-        """`{rung: {stock kind: value}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
+        """`{rung: {stock kind: ((when, lap, position), value)}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
         newest: dict = {}
         for i, c in enumerate(self.claims):
             stem, sep, kind = str(c.predicate).partition(":")
@@ -1076,7 +1076,7 @@ class _Filed:
                 key = (c.when, c.lap, i)
                 if kind not in kinds or key > kinds[kind][0]:
                     kinds[kind] = (key, c.value)
-        return {rung: {k: v for k, (_key, v) in kinds.items()} for rung, kinds in newest.items()}
+        return newest
 
     @functools.cached_property
     def offers_made(self) -> frozenset:
@@ -1215,9 +1215,9 @@ def _filed(ledger) -> _Filed:
     return kept
 
 
-def stores_said(p: "Person", rung) -> dict:
-    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`; read and never written. World-free."""
-    return _filed(p.ledger).stores.get(rung, {})
+def stores_said(p: "Person", rung, since: Optional[tuple] = None) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(when, lap)`. World-free."""
+    return {k: v for k, (key, v) in _filed(p.ledger).stores.get(rung, {}).items() if since is None or key[:2] >= since}
 
 
 def offers_made(p: "Person") -> frozenset:
@@ -2639,30 +2639,25 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
     return out
 
 
-def projected_axes(p: Person, shift: float = 0.0, manner: bool = True, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
+def projected_axes(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
     """`p`'s pursuits projected to the axes, `to_axes(crisis_weights(p, shift))`, plus his own stored manner offset on each axis he holds one
     (B10.58, A-108; `Person.manner_offset`): person-side (AX-2). THE ONE READER OF THE OFFSET. An axis he holds none on is exactly his pursuits'
     projection (nothing is added, so a person with no offset projects as he did before the offset existed).
 
-    ⚠ `manner=False` IS THE PROJECTION FROM HIS PURSUITS ALONE, AND THE REFUSAL GATE'S ONE ASK (`decision/options.py::refusal_tolerance`): M37 --
-    no manner axis feeds the gate (`proposals/2026-10-24-character-layers-v2.md` section 11.5), and the armed axis, `deontological_instrumental`, is one
-    of the three the offset sits on. Every other reader takes the default and gets the offset.
-
     `hold` and `mass` are `Fixtures.scar_hold` and `scar_primary_mass` (B10.07): a reader that holds the fixtures passes both, so the weights it reads are shifted among the
     elements the writer (`loop/resolve.py::_scar_witnesses`) scars; a hand-built read with none gets the fixtures' control."""
     axes = to_axes(crisis_weights(p, shift, hold, mass))
-    if manner:
-        for axis, offset in p.manner_offset.items():
-            axes[axis] += offset
+    for axis, offset in p.manner_offset.items():
+        axes[axis] += offset
     return axes
 
 
-def decisiveness(p: PersonInterior, shift: float = 0.0, manner: bool = True, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
-    """HOW FIRMLY `p`'s PURSUITS POINT ONE WAY: the length of `projected_axes(p, shift, manner)`. The draw in
+def decisiveness(p: PersonInterior, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
+    """HOW FIRMLY `p`'s PURSUITS POINT ONE WAY: the length of `projected_axes(p, shift)`. The draw in
     `decision/choose.py::_sample_order` is read against score margins, which scale with this, so it is
     the person's decisiveness at a given `choice_temperature`. Person-side (AX-2); stores nothing.
     Summed in `_AXES` order by `ltr_sum`, the order of `pursuit_cosine_axes`'s norm."""
-    v = projected_axes(p, shift, manner, hold, mass)
+    v = projected_axes(p, shift, hold, mass)
     return math.sqrt(ltr_sum(v[a] ** 2 for a in _AXES))
 
 
@@ -3940,7 +3935,7 @@ def _era_conditions_known(open_kinds: tuple) -> tuple:
 
 def _emitted_by(verbs) -> frozenset:
     """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt."""
-    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits)
+    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].deeds)
 
 
 def _kinds_of_tenure(kind: str) -> tuple:

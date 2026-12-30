@@ -1914,8 +1914,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
     row that resolved to a rung of another kind, or to a neighbour, fails here. The `[NEW]` rows are
     counted separately because the position's falsifier names them."""
     from ..data import cast
+    from ..data.geography import territories
     from ..data.rosters import territory_rung_id
-    from ..state.containment import parent_of
+    from ..state.containment import ancestry, parent_of
 
     w = _realm13
     geo = _geography()
@@ -1930,8 +1931,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
         if kind == "realm":
             expect = {r for r, x in w.rungs.items() if x.kind == "realm"}
         elif kind == "duchy":
-            expect = {parent_of(w, territory_rung_id(tid)) for tid, terr in geo["provinces"].items()
-                      if cast.resolve_faction(terr.get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
+            expect = {next(r for r in ancestry(w, territory_rung_id(tid)) if w.rungs[r].kind == "duchy")
+                      for tid, area, _name in territories()
+                      if cast.resolve_faction(geo["areas"][area].get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
         else:
             expect = {territory_rung_id(key)}
         assert expect == {off.rung}, (
@@ -1962,7 +1964,7 @@ def test_13d_iii_the_settlement_form_resolves_and_the_resolver_refuses_what_name
         "geography gives that settlement")
     refused = 0
     for bad in ({}, {"realm": True, "duchy": "Crown"}, "realm", None, {"realm": "r_valoria"},
-                {"duchy": "Nobody"}, {"province": "P1"}, {"territory": "T99"}, {"settlement": True}):
+                {"duchy": "Nobody"}, {"province": "P99"}, {"territory": "T99"}, {"settlement": True}):
         with pytest.raises(Unspecified):
             resolve_anchor(w, w._anchors, bad, "a probe")
         refused += 1
@@ -2384,7 +2386,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT, SITE_YIELD
     # B12a.99: the shipped realm is `ground` since B12a.54 (a harbour or a seam in some settlements, a `field` in others, none in the rest); the census this test derives is the
     # `uniform` arm's (one of each producing kind in every settlement), so the world is pinned to it (the arm is named in `SITE_ENDOWMENT["uniform"]` below).
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
     from ..boot.realm import _slug
     from ..data.geography import geography, town_of             # MAP-1: nor an `unpeopled` ruin, which is given nothing
     ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
@@ -2435,172 +2437,6 @@ def test_24d_i_the_loader_refuses_dwelling_without_its_wear_or_floor_row(monkeyp
         assert "dwelling" in cell, f"the plant on {table} was not reverted"
         checked += 1
     assert checked == 2, checked
-
-
-# H2 -- `ED-IN-0261`'s DEONTOLOGICAL GATE, `H-146`. A refusal after scoring, in `make_ranker` (B10.24; it was `opening_set`'s), not a score term:
-# the person's projected weight on the gating axis IS the threshold, and a verb that axis engages
-# past it never forms a Candidate. Roster-generic: the axis is whatever `Fixtures refusal_axis`
-# names, so these tests take the axis that `pursuit_axes.refusing_pole` authors (`_h2_axis`).
-#
-# Falsifier (`proposals/2026-09-26-decision-layer-execution-plan/PROPOSAL.md` §3.2): a synthetic
-# projection/alignment injected through the rebinds the readers actually resolve --
-# `data.verbs.ALIGNMENT` (the `H-66` sweep's own, `alignment_at`) and
-# `data.verbs.PURSUIT_PROJECTION` (read bare by `data.pursuits.to_axes`) -- must stop the refused
-# Candidate forming and leave every survivor's score untouched.
-# =================================================================================================
-
-
-def _h2_setup():
-    from ..state.carriers import Question, Record
-    w = P.tiny_world()
-    p = w.persons["p_mid"]
-    # He holds the writ, so `release` forms beside `conceal` and `knot`: the gate tests need three verbs, and since R04.c7 (PR #751)
-    # `create_record`, `forge`, `reconstruct`, `surveil` and `survey` no longer form on a paper he merely has named to him.
-    w.records["rec_writ"] = Record("rec_writ", "S", "text")
-    w.add_tenure(Tenure("t_h2_writ", p.id, "rec_writ", "hold", since=0))
-    q = Question("q:h2", "need", ("rec_writ",))
-    v = View(p.id, [], w.fixtures.get("view_k"), q)
-    return w, p, q, v
-
-
-def _h2_base(min_verbs=3):
-    """`_h2_setup` plus the option set it forms today, ungated -- shared by every `test_h2_*` so a
-    change to `opening_set`'s call shape or the minimum-verb guard is edited once, not per test."""
-    from ..decision import options as _options
-    w, p, q, v = _h2_setup()
-    base = {(c.verb, c.subject) for c in _options.opening_set(p, v, q, w.fixtures)}
-    verbs = sorted({vb for vb, _ in base})
-    assert len(verbs) >= min_verbs, (
-        f"only {verbs} form here; the H-146 gate tests need >= {min_verbs}")
-    return w, p, q, v, base, verbs
-
-
-from .test_cr21_cells import _deontological_axis as _h2_axis    # noqa: E402 -- the one authored refusing-pole axis
-
-
-def _h2_inject(p, axis, weight, cells):
-    """Rebind the projection and the alignment to synthetic tables; return a restore callable."""
-    import math
-    from ..data import verbs as _verbs
-    from ..data.rosters import _ROSTERS, PURSUIT_AXES
-    saved =(_verbs.PURSUIT_PROJECTION, _verbs.ALIGNMENT, dict(p.pursuits), _ROSTERS["pursuit_axes"]["refusable"])
-    # The tolerance is the axis's SHARE of the projected vector (B10.22), so a lone axis would put it at ±1: a second
-    # axis of the roster carries the rest of a unit vector and leaves the share at `weight`.
-    other = next(a for a in sorted(PURSUIT_AXES) if a != axis)
-    _verbs.PURSUIT_PROJECTION = {"h2_synthetic": {axis: weight, other: math.sqrt(1.0 - weight ** 2)}}
-    _verbs.ALIGNMENT = {axis: dict(cells)}
-    _ROSTERS["pursuit_axes"]["refusable"] = {axis: sorted(cells)}      # B10.21: the gate refuses a listed verb only
-    p.pursuits = {"h2_synthetic": 1.0}
-
-    def restore():
-        _verbs.PURSUIT_PROJECTION, _verbs.ALIGNMENT, p.pursuits, _ROSTERS["pursuit_axes"]["refusable"] = saved
-    return restore
-
-
-def _h2_ranked(fx, p, v):
-    """The candidates the chooser orders: `opening_set`'s, less what his scruple struck. The gate moved there from `opening_set` (B10.24), so the set
-    a gate test reads is the ranker's; `choice_temperature` 0 takes the score order and needs no draw."""
-    from ..decision import choose as _choose
-    return _choose.make_ranker(fx.sweep("choice_temperature", 0))(p, v)
-
-
-def test_h2_the_shipped_arm_is_the_control_and_refuses_nothing():
-    """`refusal_axis` ships unset, and unset is a no-op: the same synthetic tables that make the
-    gate refuse below form the full set here. Without this arm the refusal test cannot tell the
-    gate from some other change to `opening_set`."""
-    from ..data.fixtures import DEFAULT_FIXTURES
-    from ..data.rosters import PURSUIT_AXES
-    from ..decision import options as _options
-    assert DEFAULT_FIXTURES.get("refusal_axis") is None, (
-        "the shipped arm is no longer the control; `H-146` and this test disagree")
-
-    w, p, q, v, base, verbs = _h2_base()
-    restore = _h2_inject(p, sorted(PURSUIT_AXES)[0], -0.4, {vb: 0.9 for vb in verbs})
-    try:
-        got = {(c.verb, c.subject) for c in _options.opening_set(p, v, q, w.fixtures)}
-    finally:
-        restore()
-    assert got == base, f"the unset gate changed the option set: {sorted(base ^ got)}"
-
-
-def test_h2_a_verb_past_the_persons_weight_never_forms():
-    """THE FALSIFIER. Person weight `-0.4` on the axis (the NEG, refusing pole). Three engaged
-    verbs: `+0.3` and `-0.2` sit past `-0.4` toward the POS pole and are refused; `-0.6` does not
-    and survives. Every verb the axis does not engage survives -- only *certain actions* gate."""
-    w, p, q, v, base, verbs = _h2_base()
-    refused_pos, refused_neg, tolerated = verbs[0], verbs[1], verbs[2]
-    axis = _h2_axis()
-    fx = w.fixtures.sweep("refusal_axis", axis)
-    restore = _h2_inject(p, axis, -0.4,
-                         {refused_pos: 0.3, refused_neg: -0.2, tolerated: -0.6})
-    try:
-        got = {(c.verb, c.subject) for c in _h2_ranked(fx, p, v)}
-    finally:
-        restore()
-
-    formed = {vb for vb, _ in got}
-    assert refused_pos not in formed and refused_neg not in formed, (
-        f"a verb whose `{axis}` cell exceeds the person's weight still formed: {sorted(formed)}")
-    assert tolerated in formed, f"{tolerated!r} sits below the weight and was refused anyway"
-    expected = {(vb, s) for vb, s in base if vb not in (refused_pos, refused_neg)}
-    assert got == expected, (
-        f"the gate moved candidates it does not govern: {sorted(expected ^ got)}")
-
-
-def test_h2_survivors_score_exactly_as_they_did_ungated():
-    """The gate filters and never re-weights: every Candidate that survives it reaches the score
-    with the value it had with the gate unset. Observed through `_sample_order`, the one place
-    `make_chooser` hands the scores on, so this reads the chooser's own numbers."""
-    from ..decision import choose as _choose
-    from ..decision import options as _options
-    from ..state.carriers import Sensation
-
-    w, p, q, v, base, verbs = _h2_base()
-    refused, tolerated = verbs[0], verbs[1]
-    axis = _h2_axis()
-    fx0 = w.fixtures.sweep("choice_temperature", 0)
-
-    def scores(fx):
-        seen = {}
-        inner = _choose._sample_order
-
-        def spy(ranked, score, person, fx_, draw):
-            seen.update({(c.verb, c.subject): score(c) for c in ranked})
-            return inner(ranked, score, person, fx_, draw)
-        _choose._sample_order = spy
-        try:
-            _choose.make_chooser(fx, lambda a, b, c: f"{a}:{b}:{c}")(
-                p, v, Sensation(), lambda: 1)
-        finally:
-            _choose._sample_order = inner
-        return seen
-
-    restore = _h2_inject(p, axis, -0.4, {refused: 0.5, tolerated: -0.9})
-    try:
-        ungated = scores(fx0)
-        gated = scores(fx0.sweep("refusal_axis", axis))
-    finally:
-        restore()
-    assert ungated and any(vb == refused for vb, _ in ungated), (
-        "the ungated arm scored nothing, or never scored the verb the gate should refuse")
-    assert not any(vb == refused for vb, _ in gated), f"{refused!r} reached the score gated"
-    assert set(gated) == {k for k in ungated if k[0] != refused}
-    moved = {k: (ungated[k], gated[k]) for k in gated if gated[k] != ungated[k]}
-    assert not moved, f"the gate changed survivors' scores: {moved}"
-    assert any(ungated[k] for k in gated), "every survivor scored 0; unchanged proves nothing"
-
-
-def test_h2_an_unrostered_axis_refuses_rather_than_gating_on_nothing():
-    """A name off `pursuit_axes` must raise `Unspecified`, not silently answer. (Without
-    `require_member` this would raise a bare `KeyError` inside `to_axes` instead -- still a raise,
-    just an unnamed one -- so this test also pins that the failure is the NAMED hole, not any
-    exception.)"""
-    from ..decision import options as _options
-    from ..gaps import Unspecified
-
-    w, p, q, v = _h2_setup()
-    with pytest.raises(Unspecified):
-        _h2_ranked(w.fixtures.sweep("refusal_axis", "h2_not_an_axis"), p, v)
 
 
 def test_lb1_bo10_gate_closed_by_in11_the_utterers_hold_report_not_repair():
@@ -2709,7 +2545,7 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     from ..harness import populated
     from ..loop import driver
 
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     dw = {s.id for s in _dwellings(w)}
     qs, heads, inner = [], [], driver.questions_for
 

@@ -206,7 +206,7 @@ def test_a_site_already_at_condition_zero_is_not_written_and_emits_no_condition_
 def test_a_realm_season_emits_no_condition_worn_for_a_site_whose_wear_is_zero():
     """The same arm on the shipped realm, where `dwelling` and `garrison` wear 0: one MATTER pass writes
     one `condition.worn` per Site that wears and none for the rest."""
-    w = build_realm(0)
+    w = build_realm(0, wound=False)      # the wear table alone: beside broken ground the strain wears any Site
     wearing = sorted(sid for sid, s in w.sites.items() if w.fixtures.wear(s.kind) > 0)
     still = sorted(sid for sid, s in w.sites.items() if w.fixtures.wear(s.kind) == 0)
     assert wearing and still, "the realm holds no wearing or no zero-wear Site, so this proves nothing"

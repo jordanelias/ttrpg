@@ -95,7 +95,7 @@ def test_it_reads_this_seasons_draw_over_this_settlements_territory():
         w.tick = 2
         territory = world_q.enclosing_territory(w, S.HUNGRY)
         here = world_q.season_band_of(w, territory)
-        others = (world_q.season_band_of(w), world_q.season_band_of(w, S.HUNGRY), world_q.season_band_of(w, territory, 1))
+        others = (world_q.season_band_of(w), world_q.season_band_of(w, territory, 1))          # a town's own key reads its land's weather
         if here == "bad" and "bad" not in others:
             break
     else:
