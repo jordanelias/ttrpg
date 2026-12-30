@@ -208,13 +208,14 @@ act is ever taken off a player's list. A line names a kind of act, so it can say
 Added on Jordan's ruling of 30 December that strife has an urgency, and that those with seats "are typically compelled to handle it as fast and as well as possible lest their own positions let alone their faction be jeopardized". The strife decks say what is threatened, how
 badly and how soon, which seat must answer, and what would help (agreed with that session). This change says what that is worth to the one who sits there:
 
-> how dear the seat is to them × how urgent it is, as they have been told × how far the act would help, as far as they know
+> how dear the seat is to them × how urgent it is, as they have been told × how far the act would help, as far as they know × how likely it is to work, where they can say
 
 - *How dear.* 10 for a post of one's own, plus what the person thinks of their own house where that is good (already written for its members, from how their character suits it). So King Almud has 15 to lose, the Duchess of Hafenmark 13, and the Duke of Varfell, who is cool toward his own house, 10. The 10 is a guess with a reason: at 3 it did
   nothing.
 - *How urgent.* From 0 to 1, as they were told it. Someone who has not heard feels nothing.
 - *How far it would help.* An act that ends the trouble counts whole, one that eases it half, one that only answers it a fifth. A sack to a town short of thirty only answers it.
-- It is felt only by the holder of the seat that must answer, and only toward acts that would help. For that person it *takes the place of* the flat worth of the prompt, so nothing is counted twice.
+- It is felt only by the holder of the seat that must answer, and only toward acts that would help. For that person the act counts as *whichever is greater*, this or the prompt's flat worth: never both, and never less than a bystander would feel. (The trial below used this alone, without the flat worth as a floor and without the chance of working.)
+- Every figure in E is in steps of feeling, the unit of A's table. Two people's liking, a prompt and E are all doubled alike when the game adds up its score.
 - Care for the hungry themselves is separate, and is change A: they are people in one's charge.
 
 It is weighed against everything else. A holder whose only remedy is to strip a brother's town is torn (B). One whose only remedy lies over a line of their own mostly will not take it (D), and may lose the seat for it. Shame is still left out.
@@ -231,7 +232,7 @@ did not end the hunger*: the towns were about as short afterwards, since each ac
 
 **What I stand to lose by trying.** *Notice:* the bold and the careful part ways. A timid man with much to lose does not rise against a strong garrison; a stout-hearted one with little to lose does.
 
-Added on the coordinating session's request of 30 December, so that urgency does not make everybody hurry and nobody hesitate. **Checked in the code: today nobody weighs it.** A person's leaning toward a contested act is multiplied by their chance of *any* outcome that changes something
+Added on the coordinating session's request of 30 December, so that urgency does not make everybody hurry and nobody hesitate. **Checked in the code: today nobody weighs it.** A person's *taste* for a contested act, and the worth of a prompt, are multiplied by their chance of *any* outcome that changes something
 (`choose.py::odds_weight`, `_writing_bands`), and being beaten and hurt changes something. So a rising that will probably be put down counts as likely to "work", and nothing anywhere counts the wound against it. (For a rising the miscount changes nothing yet, since nothing pulls a crowd toward one: it multiplies a zero. The missing cost is the real fault.) It is change A's and B's question again, with oneself as the one harmed:
 
 > how dear what I would lose is × how likely I think I am to fail × how careful I am
@@ -248,10 +249,10 @@ It is taken away from whatever pulls toward the act, so a mother may still rush 
 | dangerous act | what the person is told of their chances | what the change does |
 |---|---|---|
 | rising | an answer. In world 0 the towns' crowds each put failure at about 50 to 80 in 100 | *By hand:* two crowds hate their lord alike, at 4. One, of the lowest Spirit, gives itself 79 chances in 100 of being put down, so danger weighs 6 and it stays home. The other, of high Spirit, gives itself 59, so danger weighs 2 and it rises. Today the two are the same |
-| marching | "cannot say", every time it was asked in worlds 0, 1 and 2, usually, by the code's own account, for want of news of the defenders' strength (which reason applied each time was not checked) | nothing: marches were the same with and without it |
+| marching | "cannot say", every time it was asked in worlds 0, 1 and 2, though the trial asked only for the chance of losing. Two causes: the game's own question to a commander includes an outcome, a siege begun, that the estimate does not cover, so it never gets an answer; and a commander with no news of the defenders gets none either. How often each applied was not checked | nothing: marches were the same with and without it |
 | duel, capture | the chance for the *other* party only, not for oneself | nothing until the fight's own estimate, which plays the whole fight out, also reports the asker's half |
 
-Should "cannot say" count as even odds? Tried, over one season in the three worlds: marches fell from 40 to 22. The strife session counts 33 fields won by the marcher against 6 lost, so even odds would halve the wars on a guess that is mostly wrong. *Proposed: where a person cannot say, nothing is taken off, until news of the enemy is something commanders get.*
+Should "cannot say" count as even odds? Tried, over one season in the three worlds: marches fell from 40 to 22. The strife session counts 33 fields won by the marcher against 6 lost, so even odds would halve the wars on a guess that is mostly wrong. *Proposed: where a person cannot say, nothing is taken off, until both causes are mended.*
 No crowd rose in any of these runs, so the effect on risings is by hand only. A town that rises must first have asked and been ignored a season.
 
 **A fault this turned up in change B, now mended there.** As first written, a rising counted as harm to the town it happens in, which is the crowd's own home; their love of home would have stopped every rising, whatever the danger.
@@ -260,7 +261,7 @@ No crowd rose in any of these runs, so the effect on risings is by hand only. A 
 
 | card | change |
 |---|---|
-| WANTS | none; land it. A want is worth about 3 and harm to one's child about 20, so a want speaks where nobody of one's own stands in the way. Read that balance when both are in |
+| WANTS | none; land it. A want is worth about 3 and harm to one's child about 20 in the final score (where a step counts 2), so a want speaks where nobody of one's own stands in the way. Read that balance when both are in |
 | CAST | bring it forward: with 5 people of 46 having any family, A can speak for five |
 | ORDERS, PRIVATE CARDS | unchanged; the oath in A waits for them |
 | REASONS | build after C, so that a grudge is a real one |
@@ -322,7 +323,7 @@ telling, and telling is now neutral, so a warning waits for the private prompts.
 | **B** | love causes lies; no order is ever wicked | "help, harm or neither" | the same order splits a household | corrects a column |
 | **C** | murder costs less than paperwork | "for what he did to mine" | feuds with a cause one can name | feeling and grievance agree |
 | **D** | nobody can be asked for too much | a short list per person | two people in one post differ | fills a rule already built |
-| **E, sitting still** | a lord sits still while his town starves | "what I stand to lose" | the same trouble moves one lord and not another | takes the place of a flat worth, adds none beside it |
+| **E, sitting still** | a lord sits still while his town starves | "what I stand to lose" | the same trouble moves one lord and not another | the greater of this and a flat worth, never both |
 | **E, trying** | nobody ever hesitates | the same question, of oneself | the bold and the careful differ; weakening a garrison invites a rising | the same grades as B; the game's own estimate of the odds |
 
 ## 7. Dropped, not built, and what could go wrong
@@ -347,6 +348,6 @@ can be, since dislike and deeds are set against the tie.
 | B | the `regard_sign` column of `verb_table.yaml`; `choose.py::_stance_arm` for answers to orders. New minus rows must be checked against the rule in `decision/options.py` that treats them specially; `warrant`, `determine` and `speak` need rereading | the notes defending the old signs | liking still raises lying; an order against one's own child is obeyed |
 | C | `person_q.py::_split_deeds`, weighing harm by the table plus *stored* liking, never by full regard (which would loop); leave `_deed_wrongs` as it is, since the lines for a blood duel and for betrayal are set by it | none | the Queen still thinks well of the King |
 | D | a column in `npcs.yaml`, read by `choose.py::strike_scruples` with `_scruple_strikes`' draw | `refusal_axis`, the refusing pole, the list `refusable` | everybody, or nobody, still does a given thing |
-| E | `choose.py::duty_term`, which already holds what an office adds; it reads the strife named on the question (`Question.occasions`, as the strife decks extend it) and the person's own seats and stance. One number in `data/fixtures.py`. The prompt's flat worth (`occasion_term`) is left off for that holder | the flat worth of a strife prompt, for the holder of the seat that must answer | a holder told their own town starves still ranks relief below routine prompts |
-| E, trying | `choose.py::duty_term`, beside the price already taken for answering a challenge; the chance through the same `odds` query, asked for the failing band; `_writing_bands` leaves out a band that only hurts the doer. Which band takes what from the doer comes with the strife decks' account of each act. `duty_term` is scaled by `duty_weight`: this addend is not | that band's share in `odds_weight`, for those acts | two crowds of different Spirit and odds score a rising alike |
+| E | `choose.py::duty_term`, which already holds what an office adds; it reads the strife named on the question (`Question.occasions`, as the strife decks extend it) and the person's own seats and stance. One number in `data/fixtures.py`. The greater of this and the prompt's flat worth (`occasion_term`) counts for that holder. Read it through `stance_scalers`, as `occasion_term` is, or it speaks at half strength; chance of working from the bands `chance_well` uses | none | a holder told their own town starves still ranks relief below routine prompts |
+| E, trying | `choose.py::duty_term`, beside the price already taken for answering a challenge; the chance through the same `odds` query, asked for the failing band; `_writing_bands` leaves out a band that only hurts the doer. Which band takes what from the doer comes with the strife decks' account of each act. Also through `stance_scalers`, and not scaled by `duty_weight` or `admission_weight` (a remembered refusal must not shrink a danger). The `ask` that `score_terms` passes keeps one answer whatever bands are asked: key it by bands first | that band's share in `odds_weight`, for those acts | two crowds of different Spirit and odds score a rising alike |
 | judge | `person_q.py::conflict` must pass the fixtures to `tie`, or a judge's marriage is not read | | |
