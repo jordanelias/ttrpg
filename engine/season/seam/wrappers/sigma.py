@@ -557,7 +557,17 @@ def _bound_to(binding: dict, roster_name: str, law: str = "OBS §1 -- the roster
     return {name: binding[name] for name in members}
 
 
-ADVANTAGE_SOURCES = _bound_to({EFFORT: _effort_levels, CAPABILITY: _capability_levels, "proofs": _proof_levels, "favour": _favour_levels,
+def _company_levels(fx: Any, operands: dict) -> Optional[tuple]:
+    """`company` (v19 ARREST): where an act is done by force, one `effort_level` for the roller per person standing beside them and one against per person beside the other
+    (`world_q.company_of`); listed only where somebody stands on either side."""
+    mine, theirs = operands.get("company", (0, 0))
+    if not mine and not theirs:
+        return None
+    level = fx.get("effort_level")
+    return [level] * mine, [level] * theirs
+
+
+ADVANTAGE_SOURCES = _bound_to({"company": _company_levels, EFFORT: _effort_levels, CAPABILITY: _capability_levels, "proofs": _proof_levels, "favour": _favour_levels,
                                OFFICE: _office_levels, WOUNDS: _wound_levels, APPROACH: _approach_levels}, "advantage_sources",
                               law="CP-T01-05 -- the roster is the only door into the social roll's sigma term")
 
@@ -647,7 +657,7 @@ def _backed(w: Any, hearer: Any, ctx: Any) -> Optional[tuple]:
 
 
 def _advantage_operands(effort: int, edge: tuple, room_terms: dict, office: Optional[str] = None, regard: Optional[float] = None,
-                        body: Optional[tuple] = None, subject_body: Optional[tuple] = None, approach: tuple = (0, 0)) -> dict:
+                        body: Optional[tuple] = None, subject_body: Optional[tuple] = None, approach: tuple = (0, 0), company: tuple = (0, 0)) -> dict:
     """WHAT THE ACT BRINGS, named once: `contest_input` and `believed_input` both reach the sources through here, so they cannot diverge.
     `office` is `_seat_modifier`'s answer for the seat the act is exercised through (B05.20), the host's own read, `None` for none. `regard` is
     `_regard_of`'s answer (B05.21), the counterparty's signed stance in the clamp unit, `None` where no one person stands alone opposite.
@@ -655,7 +665,7 @@ def _advantage_operands(effort: int, edge: tuple, room_terms: dict, office: Opti
     subject whose body is not the reader's to know (`believed_input`) is `None`, which reads as nothing lost."""
     body_op = {} if body is None else {"body": body[0], "body_ceiling": body[1]}
     subject_op = {} if subject_body is None else {"subject_body": subject_body[0], "subject_body_ceiling": subject_body[1]}
-    return {EFFORT: effort, EDGE: edge, "proofs": room_terms.get("proofs", 0.0), "reception": room_terms.get("reception", 0.0), OFFICE: office,
+    return {"company": company, EFFORT: effort, EDGE: edge, "proofs": room_terms.get("proofs", 0.0), "reception": room_terms.get("reception", 0.0), OFFICE: office,
             "regard": regard, APPROACH: approach, **body_op, **subject_op}
 
 
@@ -898,10 +908,11 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     concealed = max(doc.forgery_quality if doc is not None else 0.0,
                     trail_concealment(w, examined, claimants[0]) if inquiring else 0.0,
                     place_concealment(w, examined, claimants[0]) if inquiring else 0.0)
+    company = _company(w, verb, claimants[0], subject)
     inp = _frame(fx, pool, opposition, concealed, room_terms, effort, verb, edge, circumstance, office,
                  docketed=docketed, heard=room is not None or carriage is not None, regard=regard, bodies=bodies, counts=counts,
-                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject, subject == claimants[0] and _world_q.asks_count(w, subject)), approach=approach)
-    levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, approach=approach)))     # the same sources `leverage` summed (OBS §5)
+                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject, subject == claimants[0] and _world_q.asks_count(w, subject)), approach=approach, company=company)
+    levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, approach=approach, company=company)))     # the same sources `leverage` summed (OBS §5)
     read = {"dice": governing_score(w, actor, verb) + rank(actor, verb, skill) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
     chosen = {id(r): (value, levels_to_net_sigma(*_edge_levels(r, key, value))) for r, key, value in edge}
     chosen.update({id(r): (value, _circumstance_ob(fx, r, value)) for r, key, value in circumstance})
@@ -1136,6 +1147,14 @@ def _standard_term(fx: Any, facts: dict) -> dict:
     return _weighing("standard", float(fx.get("difficulty_ob")[row["standard"]]) if row is not None and facts.get("heard") else 0.0, 1.0)
 
 
+def _company(w: Any, verb: str, actor: str, other: Optional[str]) -> tuple:
+    """Who stands on each side of an act done by force between two people; `(0, 0)` for every other act."""
+    row = VERB_TABLE.get(verb)
+    if row is None or row.how != "force" or other not in w.persons or other == actor:
+        return (0, 0)
+    return _world_q.company_counts(w, actor, other)
+
+
 def _stakes_kind(fx: Any, verb: str, docketed: Optional[dict]) -> Optional[str]:
     """The Tenure kind `verb` would open, for `stakes_ob` -- read off the effects, never off a verb's name (`data/verbs.py::_OPENERS_FROM_EFFECTS`,
     which verbs open which kind): the one kind of `stakes_ob` the verb opens, or where it opens several, the kind a disposal opens -- the docketed row's
@@ -1154,7 +1173,8 @@ def _stakes_term(fx: Any, facts: dict) -> dict:
     sized = fx.get("stakes_ob")
     if facts["verb"] in sized:     # B12c.13: a verb the table sizes by name weighs it per third of the stock it asks (`stake_thirds`, `_stake_thirds_of`), `requisition`'s
         return _weighing("stakes", float(facts.get("stake_thirds") or 0), float(sized[facts["verb"]]))
-    kind = _stakes_kind(fx, facts["verb"], facts.get("docketed"))
+    by_force = getattr(VERB_TABLE.get(facts["verb"]), "how", None) == "force"       # v19 ARREST: a struggle has no stake beyond the two sides
+    kind = None if by_force else _stakes_kind(fx, facts["verb"], facts.get("docketed"))
     return _weighing("stakes", float(sized[kind]) if kind is not None else 0.0, 1.0)
 
 
@@ -1831,7 +1851,7 @@ def _frame(fx: Any, pool: float, opposition: Optional[float], forgery_quality: f
            room_terms: dict, effort: int, verb: str, edge: tuple = (), circumstance: tuple = (),
            office: Optional[str] = None, docketed: Optional[dict] = None, heard: bool = False,
            regard: Optional[float] = None, bodies: tuple = (None, None), counts: Optional[dict] = None,
-           exhibits: tuple = (), side: str = "for", approach: tuple = (0, 0)) -> SocialContestInput:
+           exhibits: tuple = (), side: str = "for", approach: tuple = (0, 0), company: tuple = (0, 0)) -> SocialContestInput:
     """THE RECORD, FILLED THE ONE WAY: what `contest_input` (the true input) and `believed_input` (a
     person's) both hand the module. They differ in where the pool's opposition, the forgery quality
     and the room terms COME FROM; the fixtures and the record's shape are this
@@ -1844,7 +1864,7 @@ def _frame(fx: Any, pool: float, opposition: Optional[float], forgery_quality: f
         ceiling_per_pool=fx.get("ceiling_per_pool"),
         ceiling_form=fx.get("ceiling_form"),
         obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
-        leverage=advantage_sigma(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, approach=approach)),      # the one place the operands are named
+        leverage=advantage_sigma(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, approach=approach, company=company)),      # the one place the operands are named
         forgery_quality=forgery_quality,
         exhibits=exhibits, proof_level=fx.get("proof_level"), side=side, evidence_cap=fx.get("evidence_cap"),     # B24.21: the four the roll's `proof_levels` reads, carried RAW; leverage, never an obstacle operand
         **obstacle_operands(fx, dict(verb=verb, opposition=opposition, circumstance=circumstance,

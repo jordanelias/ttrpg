@@ -199,4 +199,27 @@ def test_an_officer_follows_the_person_to_where_they_hear_they_are_and_not_befor
     assert not d.pursue_warrants(1), "the officer set out with nothing but the warrant's own town to go on"
     w.persons[OFFICER].ledger.append(Claim("heard", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", chain=(OTHER,)))
     kinds = [e.kind for e in d.pursue_warrants(1)]
+    assert not any(k.startswith("travel.") for k in kinds), ("a seat that covers one town sent its officer out of it", kinds)
+    w.offices[CAPTAIN].rung = "D"
+    w.discard_caches()
+    kinds = [e.kind for e in d.pursue_warrants(1)]
     assert any(k.startswith("travel.") for k in kinds), kinds
+
+
+def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contested():
+    from ..loop.driver import SeasonDriver
+    from ..decision.choose import answer_request
+    from ..state.carriers import Act
+    w = _gone_world()
+    act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "outnumbered": False})
+    me = w.persons[WANTED]
+    view = assemble(me, None, w.fixtures.get("view_k"))
+    me.stance.append((JUDGE, 5.0, 5))
+    assert answer_request(me, view, act, w.fixtures) == "yes"
+    me.stance[:] = [(JUDGE, -5.0, 5), (OFFICER, -5.0, 5)]
+    assert answer_request(me, view, act, w.fixtures) == "no"
+    d = SeasonDriver(w)
+    d._answer = lambda p, v, a: "no"
+    assert not d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
+    d._answer = lambda p, v, a: "yes"
+    assert d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})

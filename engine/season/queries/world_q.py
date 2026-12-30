@@ -3482,6 +3482,22 @@ def whereabouts_told(w: World, officer: str, wanted: str, town: str) -> Optional
     return best[2] if best is not None and settlement_at(w, best[2]) != town else None
 
 
+def company_of(w: World, pid: str, against: str) -> frozenset:
+    """v19 ARREST: WHO STANDS BESIDE `pid` where they are: those sworn to a seat they hold, and that seat's people, in the same town; never either party. Each counts one, a cohort too
+    [ASSUMPTION; medium; Jordan to correct: kin, friends and hired men outside a seat are not counted]."""
+    town = settlement_at(w, ground_of(w, pid))
+    if town is None:
+        return frozenset()
+    mine = {x for t in w.seat_holds(pid) for x in (*sworn_men(w, t.object), *seat_people_at(w, t.object, town))}
+    return frozenset(x for x in mine - {pid, against} if x in w.persons and settlement_at(w, ground_of(w, x)) == town)
+
+
+def company_counts(w: World, actor: str, other: str) -> tuple:
+    """`(beside the actor, beside the other)`, those who stand with both counting for neither."""
+    a, b = company_of(w, actor, other), company_of(w, other, actor)
+    return len(a - b), len(b - a)
+
+
 def held_in_place(w: World, pid: Optional[str]) -> bool:
     """WOUNDS: `carriers.confined` asked by id -- can this person leave where they are? One question for custody and the sick bed."""
     p = w.persons.get(pid) if pid is not None else None

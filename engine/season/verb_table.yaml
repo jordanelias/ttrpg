@@ -256,7 +256,7 @@ verbs:
     source:      "v9 IN-12 step 9 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.4 `:1896-1923`"
   - verb:        "arrest"
     public:      false
-    difficulty:  "routine"
+    difficulty:  "plain"           # v19 ARREST: equal sides come out near even; what tells is who stands beside each
     stratum:     "contested_physical"
     capability:  "arms"
     capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (lane A's row, D-U1-07)."

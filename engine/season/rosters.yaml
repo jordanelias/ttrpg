@@ -5714,7 +5714,7 @@ rosters:
       `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every
       other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this
       roster reaches a proceeding's draw.
-    values: [effort, capability, proofs, favour, office, wounds, approach]
+    values: [company, effort, capability, proofs, favour, office, wounds, approach]
 
   # ── B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS ─────────────────────────────
   thread_operations:

@@ -594,6 +594,10 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             if a.verb == "arrest" and isinstance(a.payload, dict) and a.payload.get("serving") and (who := subject_of(a)) in w.persons and (town := settlement_at(w, ground_of(w, a.actor))) is not None \
                     and verdict.observed and (told := whereabouts_told(w, a.actor, who, town)) is not None:
                 verdict = replace(verdict, observed=(Observation(who, AT_STEM, told), *verdict.observed))      # first, so the deciding read stays last
+            if a.verb == "arrest" and isinstance(a.payload, dict) and a.payload.get("serving") and (who := subject_of(a)) in w.persons:       # and who holds them, where somebody does
+                holder = next((t.object for t in w.tenures if t.kind == DETAIN_KIND and t.subject == who and t.live), None)
+                if holder is not None:
+                    verdict = replace(verdict, observed=(Observation(who, DETAIN_KIND, holder), *verdict.observed))
             return (False, kinds, verdict)
     # ⚠ PLAN POSITION `14` (U7-own): THE SECOND PARTY, ASKED HERE AND NOWHERE ELSE. `ED-IN-0210`
     # ruling 1 -- *a real interaction has a COUNTERPARTY*; a row naming its `counterparty:` operand
@@ -1707,6 +1711,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     prize = _deferred_prize(w, contests)
     if prize is not None:
         return self._fold(w, token, a, Resolution(prize["declares"], {}))
+    if a.verb == "arrest" and isinstance(a.payload, dict) and a.payload.get("quiet"):      # v19 ARREST: they go with the officer; nothing is contested
+        return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
