@@ -10,7 +10,8 @@ closed and counts the troubles that passed their line (`rosters.yaml: trouble_ki
     of its own  how many were over no other trouble (`world_q.trouble_over`)
     heard       of those at a place somebody holds, how many its holder had heard of when the season closed, and by the last season
 
-It also prints how many troubles that play a card passed their line in each season of each world, which is what the number of cards allowed to stand open is to be set from.
+It also prints, for each season of each world, how many troubles that play a card passed their line, and in how many STRIFES (`world_q.strife_of`: troubles over one root) they were; and, over all the
+seasons, how many strifes of each deck there were, and the most troubles one gathered.
 
     python -m engine.season.harness.troubles <seasons> <seed> [seed ...]
 """
@@ -29,7 +30,7 @@ from . import populated
 
 class Passed(NamedTuple):
     """One trouble that passed its line: `over` is the kind it is over; `held`, that somebody holds its place; `at_once`, that they had heard of it when the season
-    closed, and `heard`, by the last season."""
+    closed, and `heard`, by the last season; `strife`, the root of its strife: its kind and the Event that opened it."""
     kind: str
     place: Optional[str]
     level: str
@@ -39,6 +40,7 @@ class Passed(NamedTuple):
     held: bool
     at_once: bool
     heard: bool
+    strife: tuple
 
 
 def _holder(w, place: Optional[str]):
@@ -72,16 +74,16 @@ def run(seed: int, seasons: int) -> dict:
         most.update({k: n - most[k] for k, n in count.items() if n > most[k]})
         knows: dict = {}
         for t in new:
-            over, lord = world_q.trouble_over(w, t, rows), _holder(w, t.place)
+            over, root, lord = world_q.trouble_over(w, t, rows), world_q.strife_of(w, t, rows), _holder(w, t.place)
             if lord is not None and lord.id not in knows:
                 knows[lord.id] = {x[:2] + (x.opened,) for x, _ in world_q.troubles_known(w, lord, rows, now)}
             heard = lord is not None and t[:2] + (t.opened,) in knows[lord.id]
-            found.append((t, over.kind if over is not None else None, lord.id if lord is not None else None, heard, now, level_of(w, t.kind, t.place), rows))
+            found.append((t, over.kind if over is not None else None, lord.id if lord is not None else None, heard, now, level_of(w, t.kind, t.place), rows, (root.kind, root.opened)))
     populated.run(seasons, seed, w=w, on_season=after)
     out = []
-    for t, over, lord, heard, now, level, rows in found:
+    for t, over, lord, heard, now, level, rows, strife in found:
         late = heard or (lord in w.persons and any(x[:2] == t[:2] for x, _ in world_q.troubles_known(w, w.persons[lord], [r for r in rows if r == t or "of" in TROUBLE_KINDS[t.kind].line or t.kind == world_q.FAILING_PLACE], now)))
-        out.append(Passed(t.kind, t.place, level, t.sides, now, over, lord is not None, heard, late))
+        out.append(Passed(t.kind, t.place, level, t.sides, now, over, lord is not None, heard, late, strife))
     return {"passed": out, "open": most}
 
 
@@ -114,8 +116,11 @@ def report(worlds: dict, seasons: int) -> str:
     over = Counter((p.kind, p.over) for g in worlds.values() for p in g["passed"] if p.over is not None)
     out += ["", "what they are over: " + "; ".join(f"{k} over {o} {n}" for (k, o), n in over.most_common())]
     for seed, g in worlds.items():
-        cards = Counter(p.season for p in g["passed"] if TROUBLE_KINDS[p.kind].card is not None)
-        out.append(f"cards a season, world {seed}: " + " ".join(str(cards[n]) for n in range(seasons)))
+        cards = [p for p in g["passed"] if TROUBLE_KINDS[p.kind].card is not None]
+        out.append(f"cards a season, world {seed}: " + " ".join(f"{sum(p.season == n for p in cards)} in {len({p.strife for p in cards if p.season == n})}" for n in range(seasons)))
+        strifes = Counter(p.strife for p in g["passed"])
+        decks = Counter(TROUBLE_KINDS[kind].deck for kind, _ in strifes)
+        out.append(f"strifes, world {seed}: {len(strifes)} of {len(g['passed'])} troubles, the largest {max(strifes.values(), default=0)}; " + ", ".join(f"{d} {n}" for d, n in decks.most_common()))
     return "\n".join(out)
 
 
