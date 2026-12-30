@@ -5898,17 +5898,32 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
     towns: dict = {}
     courts_opened: dict = {}         # venue -> (whom a court there calls, whether it can sit this season)
     officers = officers_heard_of(w, p)
+    # v19 MOTION: THE DAY THEY NAMED THEMSELVES AND HAVE NOT YET COUNTED. They set out on no road that cannot bring them back to it, or the day lapses for want of them.
+    named = min((((d["due_at"], due_day(d)), d["venue"]) for d in w.dates.values()
+                 if d.get("motion") and d.get("caller") == p.id and (d["due_at"], due_day(d)) >= opening(w)), default=None)
 
     def town(x: str) -> Optional[str]:
         if x not in towns:
             towns[x] = settlement_at(w, place_of(w, x))
         return towns[x]
 
+    def strands(verb: str, payload: Any, r: Reach) -> bool:
+        """Would the road `r` sets them on end too late to be at the day they named?"""
+        to = _bound_for(w, p, verb, payload) if r.form == ROAD else r.other if r.marches else None
+        if to is None:
+            return False
+        when, venue = named
+        days = r.days if r.form == ROAD else army_days(w, march_origin(w, p.id), to)
+        back = 0 if venue in ancestry(w, to) or to in ancestry(w, venue) else road_days(w, to, venue)
+        return back is None or day_after(w.fixtures, opening(w), days + back) > when
+
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
         if off is not None and lord_seat(w, off) and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or (to != p.id and holds_a_town(w, to))):      # one may always take their own town back
+            return r._replace(shut=True)
+        if named is not None and strands(verb, payload, r):
             return r._replace(shut=True)
         # v17 M.D9 (X8), NEWS (v19): who holds an office above the speaker's is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):

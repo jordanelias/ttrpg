@@ -21,6 +21,10 @@ lanes:
         added: 2
         behaviour: >-
           a dead commander's army goes to whoever is given the post; a duke's own seat is claimed with the duchy and conferred by no seat
+      - batch: v19 MOTION, the named day is kept (2026-12-30)
+        added: 1
+        behaviour: >-
+          who has named a day sets out on no road that cannot bring them back to it
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-
