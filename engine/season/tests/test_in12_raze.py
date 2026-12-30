@@ -31,7 +31,7 @@ CROWN = "fac_valorsmark"
 TOWN = "set_s_016"            # Hafenmark-held; no Crown member stands there at build
 ACTOR, SEAT = "p_npc_036", "off_royal_marshal"   # a Crown seat granted `dispatch` (the Spymaster's grant is `issue` alone, B21.03); his army stands at `set_s_001`
 ORIGIN = "set_s_001"          # the Crown town the army marches from (the Marshal's home)
-DEST = "set_s_002"            # a settlement with room for the razed town's cohort (`set_s_001` is full)
+DEST = "set_s_003"            # a town with room for the razed town's cohort (`set_s_001` is full, and `set_s_002` is its village)
 
 
 def _fold(w, act, encounter=False):

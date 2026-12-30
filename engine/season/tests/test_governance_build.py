@@ -2409,7 +2409,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
                     if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
     assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
-    assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(town_of(sid))}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its town's"
+    assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(sid)}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its own"
     assert len(outside) == 1, "control: the Altonian settlement is seated by default (ED-IN-0310)"
     assert not [x for x in w.sites.values() if x.id.startswith(outside[0].id)], "the Altonian settlement was minted Sites"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
