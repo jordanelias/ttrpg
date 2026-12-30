@@ -108,14 +108,15 @@ def _ripe(w):
 
 
 def test_a_ripe_plot_is_offered_and_one_member_names_a_day():
-    w, pid = _plot()
+    assert not _ripe(_plot()[0]), "control: two plotters are too few to carry any count"
+    w, pid = _plot(third=True)
     assert _ripe(w)
     q = Q.questions_for(w, w.persons[BACKER])
     assert any(c.verb == "motion" and c.subject == HOLDER for x in q for c in _formed(w, BACKER, x))
-    assert not _ripe(_plot(sworn=2)[0]), "control: two sworn men are not outnumbered by two"
+    assert not _ripe(_plot(sworn=3, third=True)[0]), "control: three sworn men are not outnumbered by three"
     _, out = _bring_motion(w)
     (date,) = _motions(w)
-    assert [e.kind for e in out] == ["date.scheduled"] and date["motion"] == pid and set(date["called"]) == {BRINGER, BACKER}
+    assert [e.kind for e in out] == ["date.scheduled"] and date["motion"] == pid and set(date["called"]) == {BRINGER, BACKER, THIRD}
     assert (date["due_at"], date["due_day"]) > (w.tick, 1) and date["holder"] is None
     assert not _ripe(w)
     assert [e.kind for e in _bring_motion(w, BACKER, "a_again")[1]] == ["motion.refused"]

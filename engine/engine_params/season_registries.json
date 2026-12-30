@@ -7970,6 +7970,21 @@
             "voters": 3
           }
         },
+        "no_named_vote_seats": {
+          "source": "ED-IN-0612, Jordan 2026-12-30: \"an inquisitor, the spymaster, the guard captain, two Riskbreakers, guild officers and the roll's own clerk. no to these.\"",
+          "open": false,
+          "note": "SEATS WHOSE HOLDER CASTS NO VOTE WHEN A KING, DUKE OR DUCHESS NAMES THEM FOR A TOWN (`queries/world_q.py::town_votes`). A town such a person holds by their own lordship is not reached.",
+          "values": [
+            "off_senior_inquisitor",
+            "off_spymaster",
+            "off_guard_captain",
+            "off_riskbreaker_covert",
+            "off_riskbreaker_doctrine",
+            "off_guild_comptroller",
+            "off_guild_leader",
+            "off_parliamentary_clerk"
+          ]
+        },
         "parliament_sitting": {
           "source": "ED-IN-0612 (Jordan, 2026-12-30), the approved proposal's one fixed day a year that nobody calls; the day itself is the coordinator's builder's.",
           "open": false,
@@ -17288,6 +17303,8 @@
             "motion.failed",
             "vote.for",
             "vote.against",
+            "vote.grant",
+            "vote.deny",
             "tenure.closed"
           ],
           "borrows": [

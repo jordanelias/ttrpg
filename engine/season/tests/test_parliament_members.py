@@ -123,6 +123,11 @@ def test_a_head_names_who_votes_by_one_paper_the_newest_counts_and_nothing_is_ro
     assert [e.kind for e in out] == ["dispensation.issued"] and drawn == []
     assert Q.town_votes(w)[CAPITAL] == (KING, MARSHAL, True) and Q.towns_unvoiced(w, KING) == ["set_s_003"]
     assert not any(r.startswith("rec:n1") for r in Q.writs_addressed(w, w.persons[MARSHAL])), "it orders nothing, so there is nothing to answer"
+    seasons = SeasonDriver(w)
+    for _ in range(4):
+        seasons.season(lambda me, v, s, b: [], None)
+    paper = next(r for r in w.records if r.startswith("rec:n1"))
+    assert Q.order_ignored_by(w, paper) is None, "nor is silence about it a defiance, when its stages have run"
     _kill(w, MARSHAL)
     w.discard_caches()
     assert Q.town_votes(w)[CAPITAL][1] is None, "the newest paper counts, and it names the dead"
@@ -224,6 +229,7 @@ def test_a_carried_count_empties_a_post_of_the_realm_and_nobody_else_can():
     _to_the_sitting(w, d, did)
     assert w.dates[did].get("carried") is not None, w.dates[did]
     assert Q.hold_force(w, MARSHAL_SEAT) is None and any(t.object == "off_lord_terr_T5" for t in w.seat_holds(MARSHAL)), "the post is empty and the town is still theirs"
+    assert Q.restrained(w, MARSHAL, "ban", at=w.offices[MARSHAL_SEAT].rung), "and nobody hands it straight back"
     counted = next(e for e in w.log if e.kind == "motion.carried")
     assert next(a for a in (w.acts.get(c) for c in counted.causes) if a is not None).actor == KING, "the King presides where he is no party"
 

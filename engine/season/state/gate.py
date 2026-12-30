@@ -2135,7 +2135,7 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
     # conferral off the mapping grants nothing and does not raise here. A `confer` displacing an
     # appointed incumbent earns one too and never spends it: `_eff_confer` opens no ban (A1's answer).
     revoked = Counter(was.subject for (t, was), basis, closed in zip(changes, bases, closes)
-                      if closed and basis == T_O and was.kind == "hold" and was.object in w.offices
+                      if closed and basis in (T_O, MOTION_SPENT) and was.kind == "hold" and was.object in w.offices
                       and revocation_disposal(w.offices[was.object]) == BAN_KIND)
     refused = []
     for (t, was), basis in zip(changes, bases):

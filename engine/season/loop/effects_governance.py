@@ -630,7 +630,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     FAILED: a plot's names go out (`epistemic.py`), and the holder keeps a grudge against its members and whoever voted for. Either way every member's word to the mover's plot ends.
     [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
     subject = _operand(a, "subject")
-    scheduled, carried, failed, for_, against, emptied = VERB_TABLE[a.verb].emits
+    scheduled, carried, failed, for_, against, grant, deny, emptied = VERB_TABLE[a.verb].emits
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
     now = (w.tick, a.day or FIRST_DAY)
     if did is None:
@@ -671,6 +671,9 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     mint = None
     if passed and not empties and record not in w.records:
         mint = _mint_document(w, replace(a, payload={"record": record}), RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat or holder, "to": [d["caller"] if d.get("leave") else holder]}, d["venue"], earns=carried)
+    bans = []
+    if freed and a.via in w.offices and revocation_disposal(w.offices[seat]) == BAN_KIND and holder != a.actor and not restrained(w, holder, BAN_KIND, at=w.offices[a.via].rung):
+        bans = [Tenure(H(w.world_seed, w.tick, holder, f"ban:{a.via}:{a.id}"), holder, a.via, "ban", w.tick)]      # as a dismissal does: nobody hands the post straight back
     grudged = [] if passed or holder not in w.persons else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in dict.fromkeys([*members, *(x for x, side in votes.items() if side == "for")]) if x != holder]
 
     def close() -> None:
@@ -679,15 +682,18 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             mint.apply()
         for t in (*words, *freed):
             t.until = w.tick
+        for ban in bans:
+            w.add_tenure(ban)
         if grudged:
             held = list(w.persons[holder].stance or [])
             if new := [g for g in grudged if g not in held]:
                 w.persons[holder].stance = held + new
     marked = () if mint is not None else (Subject.entity("dates", did, earns=carried if passed else failed),)
-    marked += tuple(Subject.entity("dates", did, earns=kind) for kind, side in ((for_, "for"), (against, "against")) if side in votes.values())      # each side's Event names everyone on it (`epistemic.claim_subjects`)
+    said = ((grant, "for"), (deny, "against")) if d.get("leave") else ((for_, "for"), (against, "against"))
+    marked += tuple(Subject.entity("dates", did, earns=kind) for kind, side in said if side in votes.values())      # each side's Event names everyone on it (`epistemic.claim_subjects`)
     if any(g not in (w.persons[holder].stance or ()) for g in grudged):      # the holder's new grudge is a write of this act, and receipted
         marked += (Subject.entity("persons", holder, earns=failed, fields=("stance",)),)
-    return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, emptied) for t in freed), *(Subject.edge(t, carried if passed else failed) for t in words)), close)
+    return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, emptied) for t in freed), *(Subject.edge(t, emptied) for t in bans), *(Subject.edge(t, carried if passed else failed) for t in words)), close)
 
 
 @effect_for("oblige")

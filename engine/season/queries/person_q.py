@@ -150,7 +150,7 @@ def held_longer(p: Person, cited, tick: int) -> "Callable":
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
-        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited
+        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
 

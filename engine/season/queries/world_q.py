@@ -49,7 +49,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
-    PARLIAMENT_SITTING, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
+    MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
@@ -4251,6 +4251,13 @@ def names_town(w: World, who: Optional[str], payload) -> bool:
             and who is not None and vote_holder(w, town) == who)
 
 
+def voter_paper(w: World, rec) -> bool:
+    """IS `rec` A PAPER NAMING WHO VOTES FOR A TOWN, by what is written in it: it orders nothing, whoever holds the town now."""
+    said = rec.subject_matter if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) else {}
+    town = said.get(ABOUT_KEYS["dispensation"])
+    return town in w.rungs and w.rungs[town].kind == SETTLEMENT_KIND and said.get(FORM_KEY) is None and len(addressees_of(said)) == 1 and not is_warrant(rec.kind, said)
+
+
 def names_voter(w: World, rid: str) -> Optional[tuple]:
     """`(who drew it, the town, the person named)` WHERE THE RECORD `rid` IS THAT PAPER (`names_town`: a `dispensation` whose `terms` are a town its drawer holds) and names one person; else `None`.
     Who drew it is its maker, or, for a paper of the world's start, whoever held it then."""
@@ -4287,7 +4294,7 @@ def town_votes(w: World) -> dict:
         own = lord is None or lord.subject == head
         named = own and (head is None or head in crowned)
         voter = papers.get((head, town)) if named else head if own else lord.subject
-        out[town] = head, voter if voter in w.persons and not (named and voter == head) and not w.persons[voter].is_cohort and not serves_abroad(w, voter) else None, named
+        out[town] = head, voter if voter in w.persons and not (named and voter == head) and not w.persons[voter].is_cohort and not serves_abroad(w, voter) and not (named and any(t.object in NO_NAMED_VOTE_SEATS for t in w.seat_holds(voter))) else None, named
     return out
 
 
@@ -5923,7 +5930,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
             return Reach(SITTING, 0, other, True, on)
-        if row is not None and SITS in row.writes and isinstance(payload, dict) and payload.get("subject") in w.rungs:      # a court is called over a place; a motion names a person
+        if row is not None and SITS in row.writes and verb != "motion" and isinstance(payload, dict) and payload.get("subject") in w.rungs:      # a court is called over a place; a motion calls none
             venue = payload.get("subject")                       # a court that can sit in the next season at the soonest is one of that season's five (`courts_called`)
             if venue not in courts_opened:
                 called = called_to(w, venue)
@@ -7628,7 +7635,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         rec = w.records.get(c.subject)
         if (rec is None or c.subject in out or c.subject in tried or rec.kind not in RECORD_REFERENT_KINDS
                 or rec.kind not in PROCLAIMED or not addressed_to(content_said(c), p.id) or _answers_a_petition(w, rec)
-                or names_voter(w, rec.id) is not None):      # v19 PARLIAMENT: a paper naming whoever votes for a town orders nothing
+                or voter_paper(w, rec)):      # v19 PARLIAMENT: a paper naming whoever votes for a town orders nothing
             continue
         tried.add(rec.id)
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
@@ -10122,7 +10129,7 @@ def target_seat(w: World, holder: str) -> Optional[str]:
     best = None
     for t in w.seat_holds(holder):
         office = w.offices[t.object]
-        if not someone_may_strip(w, office.id, holder):
+        if office.revocation in PARLIAMENT_BASES or not someone_may_strip(w, office.id, holder):
             continue
         r = w.rungs.get(office.rung) if office.rung is not None else None
         key = (RUNG_KINDS.index(r.kind) if r is not None else -1, t.object)
@@ -10186,7 +10193,8 @@ def plot_ripe(w: World, plot: Proposition) -> bool:
     """DOES THE PLOT OUTNUMBER THE HOLDER'S SWORN PEOPLE (a member who is also sworn counts for the plot alone), AND COULD ANYONE STRIP THE POST (`someone_may_strip`)."""
     seat = plot.predicate.partition(":")[2]
     members = plot_members(w, plot.id)
-    return len(members) > len(set(sworn_men(w, seat)) - set(members)) and someone_may_strip(w, seat, plot.subject)
+    sworn = set(sworn_men(w, seat)) - set(members)
+    return len(members) > len(sworn) and len(members) + len(sworn) >= MOTION_QUORUM and someone_may_strip(w, seat, plot.subject)
 
 
 def account_seat(w: World, holder: str) -> Optional[str]:
@@ -10890,7 +10898,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     to = addressees_of(rec.subject_matter)
     made = minting_verb(w, rid)
-    if len(to) != 1 or made not in PROCLAIMED[rec.kind] or is_offer(w, rid) or _answers_a_petition(w, rec):     # silence about an offer defies nobody, as a no to it does not
+    if len(to) != 1 or made not in PROCLAIMED[rec.kind] or is_offer(w, rid) or _answers_a_petition(w, rec) or voter_paper(w, rec):     # silence about an offer defies nobody, as a no to it does not
         return None
     issuer, addressee = issuer_of(w, rid), to[0]
     q = w.persons.get(addressee)
