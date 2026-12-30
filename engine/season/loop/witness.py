@@ -1801,20 +1801,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
         p = w.persons[writer]
         _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True if sought in w.persons else "dead",      # CHO-054: and why
                           w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
-    # WHAT IS SEEN OF A TOWN'S DEFENCE, once a season at its first stretch: whoever stands there takes it where their latest word of it differs. It is dated and never corrects itself.
-    if self.lap == 0:
-        for pid, town, strength, walls in world_q.defences_seen(w):
-            p = w.persons[pid]
-            for predicate, value in ((STRENGTH_CLAIM, strength), (WALLS_CLAIM, walls)):
-                said = max((c for c in p.ledger if c.subject == town and c.predicate == predicate), key=lambda c: c.when, default=None)
-                if said is not None and said.value == value:
-                    continue
-                c = Claim(H(w.world_seed, w.tick, pid, f"{predicate}:{town}"), pid, town, predicate, value, w.tick, "firsthand", conf, "own", self.day)
-                if w.hidden_places and world_q.withheld_from(w, p, c):
-                    continue
-                w.write("claim_ledger", token, lambda p=p, c=c: p.ledger.append(c),
-                        record_kind="Person", fieldname="claim_ledger", driver="Event", emits="claim.deposited", subject=c.id, causes=[ROOT])
-                deposits += 1
+    # WHAT IS SEEN OF A TOWN'S DEFENCE: whoever stands in it takes it once a season, at its first stretch, and a host sitting before it looks every stretch; either takes it where their
+    # latest word of it differs. It is dated and never corrects itself.
+    for pid, town, strength, walls in world_q.defences_seen(w, in_town=self.lap == 0):
+        p = w.persons[pid]
+        for predicate, value in ((STRENGTH_CLAIM, strength), (WALLS_CLAIM, walls)):
+            said = max((c for c in p.ledger if c.subject == town and c.predicate == predicate), key=lambda c: c.when, default=None)
+            if said is not None and said.value == value:
+                continue
+            c = Claim(H(w.world_seed, w.tick, pid, f"{predicate}:{town}"), pid, town, predicate, value, w.tick, "firsthand", conf, "own", self.day)
+            if w.hidden_places and world_q.withheld_from(w, p, c):
+                continue
+            w.write("claim_ledger", token, lambda p=p, c=c: p.ledger.append(c),
+                    record_kind="Person", fieldname="claim_ledger", driver="Event", emits="claim.deposited", subject=c.id, causes=[ROOT])
+            deposits += 1
     # THE CAP, ONCE PER PERSON, AFTER EVERY DEPOSIT OF THE STEP (`forget`): this season's claims rank with the tied, so a day's news is
     # never dropped for arriving late in the step, and the cost of reading what is kept is paid once.
     for _pid, p in sorted(w.persons.items()):

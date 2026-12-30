@@ -1629,6 +1629,15 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
     claim = [c for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM][-1]
     lies = {x.value for x in PQ.lie_said_of([claim], _TARGET, DEFAULT_FIXTURES, w.persons[defender])}
     assert lies and all(v != claim.value for v in lies) and any(v not in (0, 1) for v in lies), lies
+    from engine.season.data.days import NO_END
+    from engine.season.state.carriers import Underway
+    d.lap, w.tick = 1, w.tick + 1                      # a later stretch: the town's people do not look again, a host sitting before it does
+    _weigh(w, world_q.mustered(w, _TARGET, CHURCH), 9)
+    here = world_q.place_of(w, _BELIEVER)
+    w.persons[_BELIEVER].under_way = Underway(Act("m_sit", _BELIEVER, "march", payload={"subject": _TARGET, "posture": "besiege"}, via=_SEAT), here, here, (w.tick, 1), NO_END)
+    before = said(defender)
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert said(_BELIEVER)[-1] > first and said(defender) == before, "the besieger sees the men on the wall in the season he sits down"
 
 
 def test_an_unchosen_estimate_leaves_the_hash():

@@ -5027,12 +5027,12 @@ def defenders(w: World, rung: str, faction: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def defences_seen(w: World) -> Iterator[tuple]:
+def defences_seen(w: World, in_town: bool = True) -> Iterator[tuple]:
     """WHAT THERE IS TO SEE OF A HELD TOWN'S DEFENCE: `(person, town, strength, walls)` for each person of name standing in a held settlement, or in a host sitting before it. `strength` is the
     holder's defenders, counted as a siege counts them (`host_men`), in whole weights of men under arms (the unit `STRENGTH_CLAIM` holds); `walls` is `fortification_of` as the eye takes it, none (0), broken (0.5) or whole (1) -- nobody
-    counts heads or courses of stone from the street [ASSUMPTION; Jordan to correct]."""
+    counts heads or courses of stone from the street [ASSUMPTION; Jordan to correct]. `in_town=False` is the besiegers' look alone."""
     seen: dict = {}
-    for pid, p in w.persons.items():
+    for pid, p in w.persons.items() if in_town else ():
         if not p.is_cohort and (at := place_of(w, pid)) is not None:
             town = next((r for r in ancestry(w, at) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None)
             seen.setdefault(town, {})[pid] = None
