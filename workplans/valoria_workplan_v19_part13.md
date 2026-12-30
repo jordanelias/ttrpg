@@ -88,8 +88,8 @@ source lands:
 | the Church's reach; creed | their readings in part 8; *The disputation* is DISPUTATION's (part 10), not this card's |
 
 GATHERINGS stays a landing of its own, its five kinds first, built by the same session just before STRIFE DECK: it is what
-the deck falls back to. LAWS and TROUBLES wait for it as they do now. RETELLING needs from STRAWS only the narrowing of one
-stamp; that line moves to TROUBLES' session, and RETELLING's holders' and sides' arms, on the first kinds, gate the first landing
+the deck falls back to. LAWS and TROUBLES wait for it as they do now. RETELLING needs nothing from STRAWS, the stamp being
+deleted (`ED-WR-0124`), and RETELLING's holders' and sides' arms, on the first kinds, gate the first landing
 under the rule STRIFE DECK already has.
 
 ### DECKS · track: strife, after STRIFE DECK's first landing · M (`ED-WR-0128`; the lines of other cards it changes: that file, section 2)

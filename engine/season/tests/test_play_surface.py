@@ -548,7 +548,7 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     from ..queries.person_q import HAND_PREDICATE, HOLD_OPEN_KINDS, SEEN_PREDICATE
     from ..data.rosters import PERSON_DIED
     from ..queries import world_q
-    r = SC.run("life", 1, 1, person=SEATED)    # seed 1: the season must leave a sighting to alter, which seed 0 no longer does (workplan v17 CHOOSE/1)
+    r = SC.run("life", 3, 1, person=SEATED)    # the season must leave a sighting to alter: seed 0 stopped (workplan v17 CHOOSE/1), and 1 and 2 with the small offices; 3 is the first after (seeds 2-6 run once)
     w, ending = r["world"], r["ending"]
     assert ending is not None
     # a person with a doer row, whose sighting is the pairing of it, and none of whose claims the season has already left stale (v17 DEC-2: the control below needs every
@@ -818,6 +818,8 @@ def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
     assert first["fates"] == []
     fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
     ran, refused, waits = (fates[k] for k in CHOSEN)
+    if ran["fate"] == "waited":      # a day set with the other party: told the stretch it is held
+        ran = next(f for f in seat_run.deliberations()[2]["fates"] if (f["verb"], f["about"][0]) == CHOSEN[0])
     assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
     assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "tie.refused", refused
     assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits

@@ -15,7 +15,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data.requires import Observation
 from ..data.rosters import RUNG_KINDS, SITE_KINDS, WORKS_NEEDS
-from ..queries.world_q import LACKS_STEM, PRICED_STEM, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
+from ..queries.world_q import LACKS_STEM, PRICED_STEM, beyond_border, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject
 from ..state.ids import H
@@ -205,6 +205,8 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     rec, plan, parent = _works_named(w, a)
     if rec is None or plan not in RUNG_KINDS:
         return short_of(a, "no works that plans a place at a rung that stands")
+    if beyond_border(w, parent.id):
+        return short_of(a, "nothing is founded beyond the border")
     rid = made_id(rec, plan)
     if rid in w.rungs:
         return short_of(a, "this works has already founded its place")
