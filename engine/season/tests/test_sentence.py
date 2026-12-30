@@ -294,6 +294,7 @@ def test_an_upheld_complaint_orders_the_accused_to_the_complainants_town(monkeyp
         for item in world_q.docketed(w, PARTY):
             item[world_q.DOCKET_VENUE] = "D"      # heard at the Duke's court
         _move(w, PARTY, _another_town(w))
+        _move(w, "p_low", "S2")      # the complainant has ridden away from home: amends are still made where they live
         _fold(w, d, _determine("dt"))
         orders = [(rid, r) for rid, r in _orders(w) if r.subject_matter.get("amends")]
         assert not [t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY and t.live]
@@ -311,5 +312,5 @@ def test_an_upheld_complaint_orders_the_accused_to_the_complainants_town(monkeyp
         edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == PARTY and t.live]
         _move(w, PARTY, "Hh")
         assert world_q.order_ignored_by(w, rid) is None, "they are there"
-        edge.since = w.tick + 1
+        edge.since = w.tick
         assert world_q.order_ignored_by(w, rid) == (DUKE, PARTY), "they came after its time ran out"

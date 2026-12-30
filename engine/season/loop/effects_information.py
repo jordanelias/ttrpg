@@ -63,7 +63,7 @@ from ..queries.world_q import (
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    in_the_same_town, maker_of, settlement_at,
+    in_the_same_town, maker_of, residence_of, settlement_at,
     refused_this_season,
     petition_asks,                                          # v19 PLEA
 )
@@ -1158,14 +1158,14 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
 
 def _complainants_town(w: "World", party: str) -> Optional[str]:
-    """THE TOWN OF WHOEVER COMPLAINED OF `party`, where the matter before the bench is a petition about that person (not one naming a seat, and no case opened on it): where its maker answers to, else where the
+    """THE TOWN OF WHOEVER COMPLAINED OF `party`, where the matter before the bench is a petition about that person (not one naming a seat, and no case opened on it): where its maker lives, else answers to, else where the
     paper rose from (or that ground itself where it lies in no town). `None` for every other matter."""
     for item in docketed(w, party):
         rid = item.get(DOCKET_PETITION)
         said = w.records[rid].subject_matter if rid in w.records else None
         who = maker_of(w, rid)
         if item.get(DOCKET_CASE) is None and isinstance(said, dict) and said.get("terms") == party and who != party:      # a case opened on it is a case, not a complaint
-            at = ground_of(w, who) if who in w.persons else None
+            at = residence_of(w).get(who) or (ground_of(w, who) if who in w.persons else None)      # where they LIVE: they may have ridden to the court
             return settlement_at(w, at) or settlement_at(w, said.get("from")) or at or said.get("from")
     return None
 

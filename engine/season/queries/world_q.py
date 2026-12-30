@@ -7251,10 +7251,13 @@ def recalls(w: World, p: Person) -> tuple:
     if not mine:
         return ()
 
-    def commanded(other, writ):
-        return may_order(w, p.id, issuing_seat(w, writ), other, w.records.get(writ)) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
+    def counts(other, writ, kind):
+        rec = w.records.get(writ)
+        if is_amends(rec):      # amends are read from the deed: a word that one obeys pays nothing off, and one who refused aloud and then went defied nobody
+            return _made_amends(w, other, rec) if kind == COMPLIANCE_GIVEN else order_ignored_by(w, writ) is not None
+        return may_order(w, p.id, issuing_seat(w, writ), other, rec) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
     out = []
-    for other, n in suspicions(p, commanded).items():
+    for other, n in suspicions(p, counts).items():
         if n < threshold or other not in w.persons:
             continue
         seats = sorted({t.object for t in w.seat_holds(other) if any(may_dismiss(w, p.id, s, w.offices[t.object]) for s in mine)})
@@ -10314,11 +10317,11 @@ def may_order(w: World, issuer: Optional[str], seat: Optional[str], addressee: s
 
 def _made_amends(w: World, pid: str, rec) -> bool:
     """HAS `pid` STOOD IN THE TOWN THE ORDER `rec` NAMES AFTER IT WAS GIVEN AND BEFORE ITS TIME RAN OUT, read off their `contain` edges, live and closed: an edge still open after the season of the
-    order, opened no later than its last stage. [ASSUMPTION; Jordan to correct: seasons are the grain, so a visit begun and ended in the season of the ruling is not counted.]"""
+    order, opened before the season its last stage ripens in. [ASSUMPTION; Jordan to correct: seasons are the grain, so a visit begun and ended in the season of the ruling is not counted.]"""
     since = made_at(w, rec.id)
-    by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick)
+    by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick + 1)      # its last stage ripens as that season opens, so presence counts until then
     town = rec.subject_matter.get("at")
-    return any((t.until is None or t.until > since) and t.since <= by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
+    return any((t.until is None or t.until > since) and t.since < by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
 def towns_to_yield(w: World, p: Person) -> tuple:
