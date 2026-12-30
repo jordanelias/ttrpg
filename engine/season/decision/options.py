@@ -2406,7 +2406,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick, foes=frozenset(tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name == "war_foe")), fx, seat)
+    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick, foes=frozenset(tuple(i.split(ERRAND_SEP)) for i, name in (q.occasions if q is not None else ()) if name == "war_foe")), fx, seat)
 
 
 class _Offer:
