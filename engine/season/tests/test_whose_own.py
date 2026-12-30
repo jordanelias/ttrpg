@@ -121,9 +121,9 @@ def test_only_the_one_a_deed_was_done_to_is_harmed_and_only_its_doer_blamed(real
     w, by = realm
     queen, king, son, other = by["Lenneth Almqvist"], by["Almud Almqvist"].id, by["Torben Almqvist"].id, by["Dalla Virke"].id
     q = _saw(queen, (king, "person.captured", other), (other, "person.captured", son), (son, "person.captured", son))
-    before = {x: PQ.regard(queen, x, w.fixtures) for x in (king, son, other)}
-    assert PQ.regard(q, king, w.fixtures) == before[king] and PQ.regard(q, son, w.fixtures) == before[son]
-    assert PQ.regard(q, other, w.fixtures) == before[other] - 10
+    before = {son: PQ.regard(queen, son, w.fixtures)}
+    assert PQ.regard_parts(q, king, w.fixtures).harmed == 0 and PQ.regard(q, son, w.fixtures) == before[son]      # a principle may still judge a capture; no harm is felt
+    assert PQ.regard_parts(q, other, w.fixtures).harmed == -10
 
 
 def test_a_lord_told_his_town_was_taken_holds_it_against_the_taker_and_not_against_his_own_officer(realm):
