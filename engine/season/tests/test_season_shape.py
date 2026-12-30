@@ -10139,7 +10139,7 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # the count identity is false while the INVARIANT IT STOOD FOR IS UNCHANGED. The invariant is
     # asserted directly below, which is stronger than the count ever was: a count identity would
     # have passed had two people shared a want and a third had none.
-    wants = {k: p for k, p in w.propositions.items() if k.startswith("prop_")}
+    wants = {k: p for k, p in w.propositions.items() if k.startswith("prop_") and not k.endswith("_2")}      # v19 WANTS: a second want waits behind the first
     factions_held = {k: p for k, p in w.propositions.items() if k.startswith("fac_")}
     assert len(wants) == n_cast, (
         f"{len(wants)} want-propositions for {n_cast} persons. A person with no live "

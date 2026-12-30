@@ -2579,6 +2579,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: a holder none of whose claims names whom the want is about is made to know them.
     if acquaintances:
         seed_acquaintances(w, sorted({(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons
-                                      and not any(x.about in (c.subject, c.value) for c in w.persons[x.holder].ledger)}))
+                                      and not any(x.about in (c.subject, c.value) for c in w.persons[x.holder].ledger
+                                                                            if c.predicate != HELD_BY_PREDICATE)}))      # so that `seed_holders` adds its claims and changes nothing else
     w.fixtures = w.fixtures.sweep("met_at_build", seed_met(w))      # WANTS: after every hold and claim the world is made with
     return w

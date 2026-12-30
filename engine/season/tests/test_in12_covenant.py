@@ -100,7 +100,7 @@ def _live(w, pid, obj):
 # 1 -- THE ROW
 # ======================================================================================
 
-def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_is_declared_uncelled():
+def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_has_alignment_cells():
     row = VERB_TABLE["covenant"]
     assert row.eligibility == ("remit:issue",), "an `own` alternative would let anyone mint a treaty (K-14)"
     assert row.beneficiary == "to" and row.counterparty == "to"
@@ -110,10 +110,9 @@ def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_is_declar
     assert "covenant" in resolvable_verbs()
     assert "covenant" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
     assert row.requires_typed.known_person_operands() == ("to",), "the counterparty fans over known persons"
-    # IN-08: declared `uncelled:` with a reason, and keyed on no axis
-    cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
-    assert str(uncelled.get("covenant") or "").strip()
-    assert not [ax for ax in PURSUIT_AXES if "covenant" in cells[ax]]
+    # v19 WANTS: it has alignment cells, so a person's nature bears on it
+    cells = table("alignment")
+    assert [ax for ax in PURSUIT_AXES if cells[ax].get("covenant")]
 
 
 # ======================================================================================

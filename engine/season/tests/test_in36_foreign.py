@@ -230,6 +230,7 @@ def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_th
     q = out[0]
     assert ("set_s_001", "Field") in q.classes, q
     off = _under_arms(_told_of_the_capital(build_realm(0, foreign=True, acquaintances=False)))
+    off.fixtures = off.fixtures.sweep("own_wants", ())     # v19 WANTS: so the goal's question is the first
     off_first = world_q.questions_for(off, off.persons["p_npc_089"])[0]
     assert off_first.id == "q:need:goal_katepano_press_the_capital" and ("set_s_001", "Field") in off_first.classes
     cands = opening_set(p, View(p.id, [], foreign.fixtures.get("view_k"), q), q, foreign.fixtures)
