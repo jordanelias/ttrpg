@@ -498,12 +498,17 @@ def _sampled(fight: Callable, inp: Any, rng: Draw, n: int, edge: float, actor: s
     """`fight_estimate`'s answer, fought out `n` times."""
     tally = dict.fromkeys(ESTIMATE_OUTCOMES, 0)
     bands = dict.fromkeys(COMBAT_BANDS, 0)
+    worst = dict.fromkeys(("actor_beaten", "subject_beaten"), 0)     # v19 DUELS (DUEL-003): a fight that ends `undecided` still leaves one side beaten down, which the four outcomes hide
     for _ in range(n):
         got = fight(inp, rng)
-        tally[scene_outcome(got, actor, target)[0]] += 1
+        outcome, yielder = scene_outcome(got, actor, target)
+        tally[outcome] += 1
+        a_hurt, b_hurt = (party_degree(_wound_state(got.wounds.get(pid), got.mortal.get(pid)), edge) != COMBAT_BANDS[-1] for pid in (actor, target))     # the last band is the unhurt one
+        worst["actor_beaten"] += outcome == "actor_felled" or yielder == actor or (yielder is None and a_hurt and not b_hurt)
+        worst["subject_beaten"] += outcome == "subject_felled" or yielder == target or (yielder is None and b_hurt and not a_hurt)
         if believed:
             bands[party_degree(_wound_state(got.wounds.get(target), got.mortal.get(target)), edge)] += 1
-    return dict(status="ESTIMATED", module=_PROVIDER, samples=n, **{k: v / n for k, v in tally.items()},
+    return dict(status="ESTIMATED", module=_PROVIDER, samples=n, **{k: v / n for k, v in tally.items()}, **{k: v / n for k, v in worst.items()},
                 **(dict(subject_bands={b: v / n for b, v in bands.items()}) if believed else {}))
 
 

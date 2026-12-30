@@ -183,6 +183,7 @@ sentences:
   dispensation.ignored: "{who} drew up an order concerning {whom} badly, and it carries little weight"
   dispensation.issued: "{who} issued an order concerning {whom}"
   docket.formed: "matters were listed to be heard at {whom}"
+  duel.fought: "{who} fought a duel"
   duel.yielded: "{whom} yielded to {who}"
   duty.already: "{who} already served {whom}"
   duty.bad_binds: "{who} could not be bound to {whom} on those terms"
@@ -387,6 +388,7 @@ sentences:
 
 # A claim whose predicate is not an Event kind, by its stem. `{value}` is the claim's value, put in words. A stem with no row reads as the last one.
 stems:
+  challenge.over: "the call to fight in {whom} was let lapse"      # v19 DUELS: a claim about the paper, no Event kind
   seen: "{value} was seen at it with {whom}"
   held_by: "{whom} is held by {value}"
   stores: "{whom} has {value} in store"
@@ -540,6 +542,7 @@ weights:
   office.established: 30
   warrant.issued: 30
   duel.yielded: 30
+  duel.fought: 30
   body.changed: 25
   requisition.taken: 25
   requisition.resisted: 25

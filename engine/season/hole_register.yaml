@@ -170,7 +170,7 @@ rows:
     owner:     "params"
     grade:     "assumption"
     default:   "`5`; **swept 2·5·9 — the count verdict flips, which is the finding**"
-    site:      "Fixtures scene_budget, read by `loop/deliberate.py::deliberate` — the integer `budget` starts from, before the person's own modifiers (H-70). The count of rounds a season runs is a different fixture since 2026-12-24, `season_laps` (H-124)."
+    site:      "Fixtures small_meetings (v19 FREE WORDS, ED-SC-0104: the small meetings counted apart from the five, 5 -- Jordan to correct; not swept) and Fixtures scene_budget, read by `loop/deliberate.py::deliberate` — the integer `budget` starts from, before the person's own modifiers (H-70). The count of rounds a season runs is a different fixture since 2026-12-24, `season_laps` (H-124)."
     sweep:     [2, 5, 9]
     unblocks:  "DELIBERATE"
     cite:      "v17 M.C (R11): THE FIVE ARE THE MEETINGS AND FIGHTS A PERSON MAY START; a written piece spends another five (`written_budget`, H-2322) and everything else its days. | `A31` sweeps this and `season_laps` together, so its count still tracks the number. NAMED BY `W9` CHECK 3. The band `~5` is RULED (#353 §26.3) and Jordan ruled the UNIT on 2026-09-02 — 5 SCENES per character per season — so the integer is not open in the way the empty `site:` implied; what stays open is that a band is not an integer, and `A31` sweeps it because every count verdict moves with the integer chosen. The sweep `2 / 5 / 9` is V2's own, recovered from its `default` cell by `W0`'s transcription."
@@ -9919,6 +9919,42 @@ rows:
     unblocks:  "prisoners of war, and what a peace says of them"
     cite:      "`engine/season/tests/test_wounds.py` runs the shipped values; the other arms have not been run"
     source:    "workplan v19 part 3, WOUNDS"
+  - id:        H-2373
+    tier:      1
+    hole:      "HOW GRAVE A WRONG MUST BE BEFORE A PERSON MAY CALL FOR BLOOD (ED-SC-0106 rules that it must be serious and gives no line). `Fixtures.serious_wrong`, read against the single worst unanswered wrong, unfaded."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.serious_wrong` the one home"
+    grade:     "assumption"
+    default:   "1.5 -- SHIPPED [ASSUMPTION; Jordan to correct]: a death or a wound to oneself or one's own reaches it, and nothing else does"
+    site:      "Fixtures serious_wrong, read where the terms of a duel are formed"
+    sweep:     ["none run (1.5 SHIPPED)"]
+    unblocks:  "a duel to blood"
+    cite:      "`engine/season/tests/test_v19_duels.py` runs the shipped value. Corpus check R5 (`harness/corpus_run.py`) halts a case that reads a setting no `site:` names."
+    source:    "workplan v19, DUELS"
+  - id:        H-2381
+    tier:      1
+    hole:      "WHICH TIE COMES FIRST WHEN SOMEBODY'S POSITION CALLS MORE THAN ONE PRIVATE CARD (v19 part 13 §1). `rosters.yaml: card_ties`, nearest first; one card is told."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: card_ties` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "kin, friend, sworn, faith, neighbour, bound -- SHIPPED [ASSUMPTION; Jordan to correct]: the plan's four, then the paper or word itself"
+    site:      "rosters card_ties, read where one private card is picked for a person"
+    sweep:     ["kin, friend, sworn, bound (SHIPPED order)", "sworn, kin, friend, bound", "kin, sworn, friend, bound"]
+    unblocks:  "which of a person's two positions they are told"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped order; the other arms have not been run"
+    source:    "workplan v19 part 13, PRIVATE CARDS"
+  - id:        H-2382
+    tier:      1
+    hole:      "WHICH TAKINGS ARE TOLD TO THE CAPTIVE'S OWN. `rosters.yaml: captive_kinds`: an arrest, a capture at swords, a prisoner off a lost field; a court's sentence is not among them."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: captive_kinds` the one home. READER: `engine/season/epistemic.py::told_of`"
+    grade:     "assumption"
+    default:   "arrest.made, person.captured, person.taken -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters captive_kinds, read where an Event's owed persons are named"
+    sweep:     ["the three takings (SHIPPED)", "the three and matter.determined", "arrest.made alone"]
+    unblocks:  "a family acting for one of its own who is held"
+    cite:      "`engine/season/tests/test_letters.py` runs the three shipped kinds; the other arms have not been run"
+    source:    "workplan v19 part 13, PRIVATE CARDS"
 
 discharges:
   D1:   "row:H-01"

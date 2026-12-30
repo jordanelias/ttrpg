@@ -271,7 +271,7 @@ class SeasonDriver:
         self.meanwhile: Optional[Callable[[], None]] = None
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
         self.day: int = 0
-        # `{(person, form): n}`: what each has spent this season of his two fives (`Scene.spends`), against `budget(p, v, ...)`.
+        # `{(person, form): n}`: what each has spent this season of each of his counts (`Scene.spends`), against `budget(p, v, ...)`.
         self._spent: dict = {}
         # v17 M.C: who came to hold what on each day folded and not yet witnessed (`loop/witness.py::keep_holders`).
         self._holders: dict = {}
@@ -336,7 +336,7 @@ class SeasonDriver:
         return noes
 
     def _give_back(self, sc) -> None:
-        """What `sc` spent of its actor's two fives is his again: it did not happen, or the rules turned it away."""
+        """What `sc` spent of its actor's counts is his again: it did not happen, or the rules turned it away."""
         for form, n in sc.spends.items():
             self._spent[sc.actor, form] -= n
 
