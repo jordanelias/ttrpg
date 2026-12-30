@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 642,
-    "uncited": 520,
+    "total": 641,
+    "uncited": 519,
     "of_which_assumption_grade": 7
   },
-  "count": 642,
+  "count": 641,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 70,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 343,
+    "engine.season.settings": 342,
     "engine.season.realm": 11
   },
   "params": [
@@ -4870,11 +4870,11 @@
     {
       "key": "engine.season.settings.believed_field_samples",
       "name": "believed_field_samples",
-      "value": 40,
+      "value": 10,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "B20.13, swept 20 / 40 (SHIPPED) / 400",
+      "note": "`H-1703`, swept 10 (SHIPPED) / 40",
       "citation": null,
       "citation_grade": null
     },
@@ -4886,17 +4886,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1703`, swept 0 (control) / 5 (SHIPPED)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.believed_field_first",
-      "name": "believed_field_first",
-      "value": 10,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1703`, swept 10 (SHIPPED) / 40 (the control)",
       "citation": null,
       "citation_grade": null
     },

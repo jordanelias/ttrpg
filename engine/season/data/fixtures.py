@@ -1266,17 +1266,13 @@ DEFAULT_FIXTURES = Fixtures(
     # binds `mass_battle` runs `mass_battle.field_estimate(believed=...)` this many times, on the believer's own claims of the defenders' strength and walls
     # and the private stream keyed `estimate.field`. A belief is not a measurement (`believed_fight_samples`' reason), and a field costs more than a fight:
     # the display's `estimate_samples` stays the display's. A whole number >= 1; anything else raises in the reader (`_estimate.samples_of`).
+    # TEN, AND NO MORE (the coordinator's ruling, 30 December): a commander's guess need not be finer than one in ten.
     # [JUSTIFIED: engine/season/hole_register.yaml H-1703 -- `site: Fixtures believed_field_samples`]
-    # [JUSTIFIED: B20.13 (RES §5, `U5b_MB_residue.md`) -- the item names this count (seed 40); no document gives how often a commander runs a field in his head, so it is injected and swept 20 / 40 / 400]
-    believed_field_samples=40,         # B20.13, swept 20 / 40 (SHIPPED) / 400
-    # HOW MANY OF THEM ARE PLAYED FIRST (the coordinator's ruling, 30 December): where these all end the same way their shares are the figure and no more are played; where
-    # they are split, the run goes on to `believed_field_samples`, so a close field reads as before. `believed_field_samples` or more here plays every one.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1703 -- site: Fixtures believed_field_first; ten alike puts the odds above about three in four]
+    believed_field_samples=10,         # `H-1703`, swept 10 (SHIPPED) / 40
     # WHERE THE NUMBERS ARE PLAIN NOTHING IS PLAYED (the coordinator's ruling, 30 December): with this many times as many men on one side as the other, the commander's estimate is
     # read straight off the numbers, the larger side winning. Walls are not weighed there. `0` plays every field (the control).
     # [JUSTIFIED: engine/season/hole_register.yaml H-1703 -- site: Fixtures believed_field_plain]
     believed_field_plain=5,            # `H-1703`, swept 0 (control) / 5 (SHIPPED)
-    believed_field_first=10,           # `H-1703`, swept 10 (SHIPPED) / 40 (the control)
     # `H-202` (v9 IN-25, BOUND-STAKES). HOW HARD §F2's STANCE TERM PULLS ON A CHOICE: the term
     # `stance_polarity` signs is read at `1 + this` (`decision/choose.py::stance_term`), so a grudge
     # or a judged deed outweighs a person's pursuits sooner as it rises. §F2 weights the term 1 and

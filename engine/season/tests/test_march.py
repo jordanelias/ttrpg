@@ -45,7 +45,6 @@ the control that stops it passing vacuously:
      unrestricted chooser in natural play.
 """
 
-import itertools
 import importlib
 import json
 import pytest
@@ -1587,7 +1586,7 @@ def test_no_claim_no_estimate():
     assert [sigma.believed_chance(told, told.persons[_BELIEVER], siege, b) for b in (("Invested",), ("Won", "Lost"))] == [1.0, 0.0]
 
 
-def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(monkeypatch):
+def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about():
     """game-state. WITNESS gives the defenders' strength to those standing in the town and nobody else; it is dated and stays when the town changes; a later season's sighting says the new
     figure; and a `lie` of it says more or less, never yes-or-no."""
     from engine.season.data.matrix import WriteClass
@@ -1607,7 +1606,7 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
         w = _told(_small_field(0, 2), strength=2, walls=walls)
         _chance(w, ("Lost",))
         made_from, = (held[0] for held in w.field_estimates.items())
-        return made_from[3]
+        return made_from[2]
     assert "fort_level=1.0" in fought(1.0) and "fort_level=0.0" in fought(0.0), "walls he has seen are on the field he reckons"
     asked = _told(_small_field(0, 2), strength=2)
     once = _chance(asked, ("Lost",))
@@ -1630,19 +1629,6 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
     claim = [c for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM][-1]
     lies = {x.value for x in PQ.lie_said_of([claim], _TARGET, DEFAULT_FIXTURES, w.persons[defender])}
     assert lies and all(v != claim.value for v in lies) and any(v not in (0, 1) for v in lies), lies
-    # ten plays alike and no more are played; a field that goes both ways within the first of them is played out, and reads as it always did
-    def shares(strength, first):
-        w = _told(_small_field(0, 40), strength=strength, walls=0.5)
-        w.fixtures = w.fixtures.sweep("believed_field_first", first)
-        g = MB.field_estimate(w, _BELIEVER, _SEAT, _TARGET, believed=MB.believed_field(w, w.persons[_BELIEVER], _TARGET))
-        return {k: g[k] for k in ("samples", "Won", "Lost", "Drawn")}
-    plain = MB.field_estimate(w := _told(_small_field(0, 40), strength=30, walls=1.0), _BELIEVER, _SEAT, _TARGET, believed=MB.believed_field(w, w.persons[_BELIEVER], _TARGET))
-    assert (plain["samples"], plain["Lost"]) == (0, 1.0), "five to one and more is read off the numbers"
-    assert shares(1, 10)["samples"] == 10 and shares(1, 10)["Won"] == shares(1, 40)["Won"] == 1.0
-    bands = itertools.cycle((MB.WON, MB.LOST))                    # a field that goes both ways within the first plays is played out
-    monkeypatch.setattr(MB, "field_degree", lambda result: next(bands))
-    both = shares(2, 10)
-    assert both["samples"] == 40 and both["Won"] == both["Lost"] == 0.5, both
 
 
 def test_an_unchosen_estimate_leaves_the_hash():
@@ -1658,7 +1644,7 @@ def test_an_unchosen_estimate_leaves_the_hash():
     assert called.draw == control.draw and called.new_draw() == control.new_draw(), "the believed estimate took a season draw"
     assert abs(first * n - round(first * n)) < 1e-9, (first, n)                      # a share of `n` fields, not of the display's 400
     shipped = build_realm(0).fixtures
-    assert shipped.get("believed_field_samples") == 40 != shipped.get("estimate_samples")
+    assert shipped.get("believed_field_samples") == 10 != shipped.get("estimate_samples")
     assert _chance(_told(_small_field(0, n), strength=1)) != _chance(called)
 
 
