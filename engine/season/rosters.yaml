@@ -212,7 +212,7 @@ rosters:
       # anchors on THAT PERSON and not on the cover's id (`state/attribution.py::cover_at_logging`); who acted is still the actor's.
       cover:        [terms, as]
       # (Jordan, 2026-10-28: a faction's army is an order-of-battle record, not only
-      # `PersonId[] at weight`): A FACTION'S ARMY. Its seven keys (`commander_post`, 27A-3, then `doctrine` and `footing`, B22.18, last) are `modules/mass_battle/armyrecord.py::KEYS`
+      # `PersonId[] at weight`): A FACTION'S ARMY. Its seven keys (`commander_post`, 27A-3, then `doctrine` and `footing`, B22.18, last; `optional`: `unpaid_read`, v19 MONEY) are `modules/mass_battle/armyrecord.py::KEYS`
       # (`test_mass_battle_army_record.py` pins the two equal); that module owns what each key says and every
       # operation on it, and the four army verbs (`recruit`, `form_unit`, `assign_troops`, `order_unit`) call it
       # through the `mass_battle.army` composition row. MINTED by `create_record` (`kind: army`); CHANGED by the
@@ -298,6 +298,7 @@ rosters:
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
+      army:         [unpaid_read]      # v19 MONEY: the log position of the newest unpaid news an army act has taken with it (`world_q._unpaid_gone`)
 
   rung_kinds:
     source: "#353 §10 — the containment ladder. `contain : Rung → Rung`, one parent"
@@ -2062,6 +2063,8 @@ rosters:
       hunger_ended: "hunger.ended"
       dearth_began: "dearth.began"
       dearth_ended: "dearth.ended"
+      # v19 MONEY (`loop/money.py`): an army's units its house did not pay this season.
+      army_unpaid: "army.unpaid"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
@@ -5551,6 +5554,61 @@ rosters:
       (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.
     values: [troubled, contested, civil_war, foreign_war, occupation, dearth, hunger]
 
+  trouble_kinds:
+    source: >-
+      Strife decks, card S1 (`proposals/2026-12-30-strife-decks/33_build_order.md`, 3.1; the states and their lines are its `30_deck_states.md`): every kind of trouble the game reads, and the
+      kind of strife (deck) each belongs to. Read by `data/rosters.py::TROUBLE_KINDS`; the reader of each is a row of `queries/world_q.py::TROUBLE_READERS`, held to this list at import.
+    cite: "ED-WR-0126; ED-WR-0127"
+    note: >-
+      `values` are the nine DECKS. One row a kind: `deck`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's
+      name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so
+      often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose
+      plea and what part of a body's health the kind is about.
+      NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord
+      (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn
+      ground or a broken grant. [ASSUMPTION; Jordan to correct: every line]
+    values: [hunger, succession, dues, governance, foreign_rule, faith, rank, soldiers, persecution]
+    kinds:
+      hunger:           {deck: hunger, card: The empty granary, clock: recall_suspicion, line: {stood: 0}}
+      dearth:           {deck: hunger, card: null, clock: null, line: {stood: 0}}
+      hungry_land:      {deck: hunger, card: The hungry province, clock: recall_suspicion, line: {of: hunger, over: [territory, duchy], share: [0, 1], least: 2}}
+      hungry_realm:     {deck: hunger, card: The realm goes short, clock: null, line: {of: hunger, over: [realm], share: [1, 6], least: 2}}
+      lean_harvest:     {deck: hunger, card: The lean year, clock: null, line: {stood: 0}}
+      kept_from_food:   {deck: hunger, card: Whose granary is full, clock: recall_suspicion, line: {stood: 1}}
+      fever:            {deck: hunger, card: The fever town, clock: null, line: {stood: 0}}
+      fever_carried:    {deck: hunger, card: The fever road, clock: null, line: {stood: 0}}
+      failing_holder:   {deck: succession, card: The holder is failing, clock: null, line: {stood: 0, below: [1, 2]}}
+      empty_chair:      {deck: succession, card: The vacant chair, clock: 0, line: {stood: 0}}
+      disputed_chair:   {deck: succession, card: Two claimants, clock: null, line: {stood: 0}}
+      child_in_chair:   {deck: succession, card: A child in the chair, clock: null, line: {stood: 1}}
+      seats_unfilled:   {deck: succession, card: Seats unfilled, clock: null, line: {of: empty_chair, over: [territory, duchy], share: [1, 2], least: 2}}
+      contested:        {deck: succession, card: Two claimants, clock: null, line: {stood: 0}}
+      uneven_levy:      {deck: dues, card: The uneven levy, clock: null, line: {many: 2, within: 4}}
+      dues_refused:     {deck: dues, card: The writ defied, clock: null, line: {stood: 1}}
+      dues_withheld:    {deck: dues, card: The dues withheld, clock: null, line: {of: dues_refused, over: [territory, duchy], share: [1, 2], least: 2}}
+      plea_unanswered:  {deck: governance, card: Petitioners at the gate, clock: recall_suspicion, line: {stood: 2}}
+      land_unheard:     {deck: governance, card: The province unheard, clock: recall_suspicion, line: {of: plea_unanswered, over: [territory, duchy], share: [1, 2], least: 2}}
+      case_waiting:     {deck: governance, card: The assize, clock: docket_lapse, line: {stood: 2}}
+      seat_unobeyed:    {deck: governance, card: The writ defied, clock: null, line: {within: 4, least: 2}}
+      oath_given_back:  {deck: governance, card: The oath given back, clock: null, line: {stood: 0}}
+      blood:            {deck: governance, card: Blood between two houses, clock: null, line: {stood: 2}}
+      failing_place:    {deck: governance, card: The failing town, clock: null, line: {stood: 0, least: 3}}
+      occupation:       {deck: foreign_rule, card: Under another's banner, clock: 0, line: {stood: 0}}
+      land_held:        {deck: foreign_rule, card: A province held, clock: null, line: {of: occupation, over: [territory, duchy], share: [1, 2], least: 2}}
+      not_given_up:     {deck: foreign_rule, card: The town not given up, clock: null, line: {stood: 0}}
+      fields_lost:      {deck: foreign_rule, card: The council of war, clock: null, line: {many: 2, within: 4}}
+      war_gone_quiet:   {deck: foreign_rule, card: Terms sought, clock: null, line: {stood: 2}}
+      still_held:       {deck: foreign_rule, card: The prisoners of the war, clock: null, line: {stood: 1}}
+      civil_war:        {deck: foreign_rule, card: null, clock: null, line: {stood: 0}}
+      foreign_war:      {deck: foreign_rule, card: null, clock: null, line: {stood: 0}}
+      church_took:      {deck: faith, card: The Church takes ground, clock: null, line: {stood: 0}}
+      church_asks:      {deck: faith, card: The Church asks for ground, clock: null, line: {stood: 1}}
+      risen:            {deck: rank, card: The town in arms, clock: recall_suspicion, line: {stood: 0}}
+      land_risen:       {deck: rank, card: The province in arms, clock: null, line: {of: risen, over: [territory, duchy], share: [1, 2], least: 2}}
+      lower_plea:       {deck: rank, card: The plea of those held lower, clock: recall_suspicion, line: {stood: 2, asker: southern_einhir}}
+      fed_short_abroad: {deck: soldiers, card: The long muster, clock: null, line: {stood: 2}}
+      sentenced:        {deck: persecution, card: The banned, clock: null, line: {many: 3, within: 4}}
+
   strand_link_rules:
     source: >-
       v16 B38.62 (`30_WR_C_strands_open_grow_join_conclude`, "Instructions to code" commit 1a step 2): which rule links a move to a strand. Read by
@@ -5805,6 +5863,11 @@ rosters:
   # asked only to class or gate an id); the producers that name ids by reading the world's stores (`challenges_heard`,
   # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule; so is `recall`, v17 PROMPTS/6, whose seats are read off the store, and so are `matters_awaiting` and `parties_before`, v18 JUSTICE/1, the rows `matter` and `party`), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
+  # v19 STRAWS: THE ONE LIST OF STRAWS, each Event kind with how a claim of it touches the lord or town a person already holds something against (`world_q.strawed`): `lord` he is the one it befell (his death), `hand` he or one
+  # the person knows holds a seat of his faction did it, `there` it befell someone or some place of the person's town, `neighbour` another town's petition to him was granted. A told claim is that kind of claim, so hearing it from
+  # another needs no row. [ASSUMPTION; Jordan to correct; revert with the `last_straw` row]
+  straws:
+    kinds: {person.died: [lord, hand], body.changed: [hand], arrest.made: [there], person.captured: [there], person.taken: [there], requisition.taken: [there], plea.granted: [neighbour]}
   occasion_answers:
     estate:      {answered_by: [succeed]}    # v19 SUCCESSION (CRT-002): a dead person's land or paper he may take (`estates_named`)
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
@@ -5813,7 +5876,7 @@ rosters:
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
     # v12 B25.05, v19 PLEA: a petition addressed to him that he holds and has not answered (`queries/world_q.py::pleas_held`), by its paper; the acts are those `asks.yaml`'s rows name, and the written no (checked at import).
-    petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
+    petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, pardon, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v19 RISING: a petition of their own refused or left a season unanswered; refusing their lord answers it (`decision/options.py::_opening_set`).
     petition_refused: {answered_by: ["evade / defy"], slot: rise}
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
@@ -5871,6 +5934,16 @@ rosters:
     # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
     # reads `occasion_steps`), or delete the row.]
     aggrieved:   {answered_by: [petition], steps: 2.0}
+    # v19 STRAWS, SPOKEN OF (`world_q.talked_of`): someone told of them a deed they count against the teller. `interview` is the meeting they ask of the teller, `open_case` the case a bench seat
+    # may open on them, `tell` their answer (slot `to`, so its own row). No `challenge` or `forgive`: both form only on a wrong already held. [ASSUMPTION; Jordan to correct; revert: delete both rows and the term]
+    spoken_of:     {answered_by: [interview, open_case]}
+    spoken_answer: {answered_by: [tell], slot: to}
+    # v19 STRAWS, LAST STRAW (`world_q.strawed`): a wrong or an unanswered plea against a lord, then fresh word of one of `straws` below. `petition` asks again, `conspire` plots, `riot` forms for the hungry alone. A refusal is
+    # already `petition_refused`; leaving is not weighted (`migrate`'s subject is where one goes, not whom one leaves). [ASSUMPTION; Jordan to correct; revert: delete this row, `straws`, the `last_straw` term and its `telling.yaml` line]
+    last_straw:    {answered_by: [petition, conspire, riot]}
+    # v19 STRAWS, BROKEN GRANT (`world_q.breaches`): a petition to the lord who broke a grant (slot `to`). `open_case` and `conspire` do not form on a breach alone, so are not listed. The town's refusal is `petition_refused`, above.
+    # [ASSUMPTION; Jordan to correct; revert: delete this row and its `telling.yaml` line.]
+    breach:        {answered_by: [petition], slot: to}
     # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
     # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
     # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are
@@ -5921,6 +5994,8 @@ rosters:
     ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn]}
     secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}
     kin_held:        {answered_by: [petition, move, tell, march], tie: [kin, friend]}
+    # v19 STRAWS, THE FRIEND (`world_q._card_friend`): one they are tied to and think well of, taken, wounded or spoken against. `speak` forms where a case of theirs is listed; staying out is silence.
+    friend:          {answered_by: [speak, petition, move, tell], tie: [kin, friend]}
     two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
     plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}

@@ -107,6 +107,11 @@ is that first trouble's deck**. So a shared card belongs, each time it is played
 in a bread riot and a card of rank where it stands alone. If the first trouble closes while another stands, the one left is a strife of its own:
 after the harvest, a bread riot unforgiven is a quarrel of governance, and nobody wrote that step.
 
+**Gathered as few as can be** (Jordan, 30 December 2026: "gather each war's troubles into one strife"; "or at least minimum number of strife decks"; "strife decks have strife cards, and
+different kinds of strife can co-exist within same era"). A march does not record its war, so a town taken, a battle lost or a town not given up is over the war declared between the same
+two powers. After that, and after the causes the record keeps, a trouble that opens while another of the same deck stands between the same parties is over that one. A deck is then one
+strife between the same parties, with many cards; strifes of different decks stand beside each other.
+
 ---
 
 ## 4. The gauge

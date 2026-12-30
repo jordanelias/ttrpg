@@ -17,6 +17,40 @@ lanes:
         added: 1
         behaviour: >-
           a duke hands a town's lord seat to a deputy and takes it back; a dead duke's own seat goes with the duchy claim
+      - batch: v19 MONEY (2026-12-30)
+        added: 5
+        behaviour: >-
+          what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander; over a real season coin changes only by earnings less keep paid
+        caller: engine/season/tests/test_money.py
+      - batch: v19 strife decks, the troubles read and what cuts a town off (2026-12-30)
+        added: 4
+        behaviour: >-
+          a trouble is past its line only when the world has passed it, is over what caused it, and is known to
+          whoever has heard of it; what cuts a town off names who does it and where
+      - batch: v19 straws, pardon pleas and closed matters (2026-12-30)
+        added: 5
+        behaviour: >-
+          a friend's plea for pardon is not docketed against the man; word about the one who did it touches no town; a released friend and a fed town (lord living or dead) are not raised again
+      - batch: v19 straws, review faults (2026-12-30)
+        added: 5
+        behaviour: >-
+          a really dead lord is still the straw's lord; a plea refused then granted is no old matter and a refusal is not told as silence; a burnt grant is broken to its grantee while its term runs; an officer's own arrest claim touches no town; a friend's plea asks only a pardon of one who can give it
+      - batch: v19 straws, the friend and sabotage (2026-12-30)
+        added: 9
+        behaviour: >-
+          a friend of one taken, wounded or spoken against is prompted and a stranger is not; a friend's plea for pardon reaches the holder and the pardon answers it; sabotage is offered only to one who resents the believed holder; a sabotage does not tell the town whose hand
+      - batch: v19 straws, last straw (2026-12-30)
+        added: 6
+        behaviour: >-
+          an unanswered plea and fresh word of an arrest prompt together and neither alone; a lied arrest works; the grievance is not paid twice; the chronicle tells the last thing and what it was piled on
+      - batch: v19 straws, broken grant (2026-12-30)
+        added: 3
+        behaviour: >-
+          a town that saw its grant broken, or heard its lord destroyed the paper, may refuse at once; a kept grant and an unheard levy move nobody
+      - batch: v19 straws, spoken of (2026-12-30)
+        added: 2
+        behaviour: >-
+          a telling the person talked about counts against the teller offers them an answer and a meeting with the teller; praise and a bystander are not prompted
       - batch: v19 small offices (2026-12-30)
         added: 2
         behaviour: >-

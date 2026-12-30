@@ -65,6 +65,9 @@ KEYS = ('faction', 'strategy', 'trained', 'units', 'commander_post', 'doctrine',
 #: The keys a record may omit (27A-3: a record built before the key existed is still whole; B22.18: a record without `doctrine` and `footing` carries the defaults below).
 _OPTIONAL_KEYS = ('commander_post', 'doctrine', 'footing')
 
+#: A mark the host writes beside the record's own keys and this module only carries (`rosters.yaml: record_kinds.optional`): the last unpaid news an act has taken with the record (v19 MONEY).
+HOST_MARKS = ('unpaid_read',)
+
 #: B22.18: the doctrine and the footing a record carries when it names none. The doctrine is a key of `references/troops.yaml: doctrines` (`balanced`, the one `ArmyPresetQuery` plans on).
 DEFAULT_DOCTRINE = 'balanced'
 DEFAULT_FOOTING = 'peace'
@@ -494,7 +497,7 @@ def commander_unit_for(record: dict, doctrine: str) -> Optional[str]:
 def validate(record: dict) -> None:
     """Refuse a record that is not well formed: wrong key set, an unknown strategy or troop type, a non-positive
     count, a duplicate unit name, or more than `UNIT_CAP` units. Raises ValueError."""
-    if not set(KEYS) - set(_OPTIONAL_KEYS) <= set(record) <= set(KEYS):
+    if not set(KEYS) - set(_OPTIONAL_KEYS) <= set(record) <= set(KEYS) | set(HOST_MARKS):
         raise ValueError(f"army record keys {sorted(record)} are not {sorted(KEYS)} (optional: {sorted(_OPTIONAL_KEYS)})")
     _check_strategy(record['strategy'])
     _check_doctrine(record.get('doctrine', DEFAULT_DOCTRINE))

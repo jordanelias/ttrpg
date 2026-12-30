@@ -39,6 +39,7 @@ from ..seam.wrappers.mass_battle import provision_input
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
+from .money import PER_MILLE, money
 from ..trace_log import TRACE
 from engine.substrate import composition
 
@@ -125,10 +126,6 @@ def _need(w: "World", rid: str, kind: str) -> int:
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
     return need
-
-
-# [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]
-PER_MILLE = 1000
 
 
 def _spoilage() -> dict:
@@ -511,6 +508,8 @@ def dock_petitions(w: "World", token: Token) -> None:
         if rid in done or world_q.REFUSED_PLEA in world_q.pleas_answered(w).get(rid, ()):      # v19 PLEA: a lord's written no keeps it off their bench
             continue
         sm = w.records[rid].subject_matter or {}
+        if "pardon" in (sm.get("asks") or ()):      # v19 STRAWS: a friend's plea for a man's release is no charge against him
+            continue
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
         counted = world_q._counted_rung(w, rid)
         if not isinstance(matter, str) or matter not in w.persons or world_q.docket_holds(w, matter, rid):
@@ -538,21 +537,6 @@ def dock_petitions(w: "World", token: Token) -> None:
         w.write("DocketItem", token, lambda matter=matter, row=row, rid=rid, room=room: _dock(w, matter, row, rid, lambda: world_q.carried_slot(w, matter, room) if room else None),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
-
-
-def _short_of_a_years_food(w: "World") -> set:
-    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): the grown food held where a town draws (its own stock, the towns
-    and lords' stores `world_q._beyond_towns` reaches for it) is less than a year of what all who eat at those towns ask. A town cut off has only its own."""
-    draw, reach = world_q.subsistence_draw(w), world_q._beyond_towns(w)
-    year = {t: len(SEASONS_OF_YEAR) * sum(n for k, n in world_q.demanded(w, t, draw).items() if k in GROWN_KINDS) for t in _rungs_of(w, world_q.HUNGER_KIND)}
-    out = set()
-    for town in year:
-        pool = {town, *(reach.get(town, ancestry(w, town)) or ())}
-        under = pool.union(*(descendants(w, r) for r in pool & year.keys()))
-        held = sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS)
-        if held < sum(year[r] for r in pool & year.keys()):
-            out.add(town)
-    return out
 
 
 def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: dict) -> bool:
@@ -1371,7 +1355,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
     # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise, in the harvest season, a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`) and whose town draws on a year's food (`_short_of_a_years_food`), draws each of its heads at
+    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`) and whose town draws on a year's food (`world_q.short_of_a_years_food`), draws each of its heads at
     # `growth_rate`, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
@@ -1379,7 +1363,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     if growth and world_q.harvest_tick(w) == w.tick:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
         homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
         short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in short_by_person} - {None}
-        short_towns |= _short_of_a_years_food(w)
+        short_towns |= world_q.short_of_a_years_food(w)
         fell_pids = {f.pid for f in sub.falls}
         keyed = draw_factory(w.world_seed, lambda: w.tick)
         chance = min(1.0, growth)
@@ -1617,6 +1601,11 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # emissions are not MATTER's output.
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
+    # -- THE SEASON'S COIN (v19 MONEY): earnings, the tithe and the house's share, food paid for, armies kept; off what the draw gave.
+    unpaid = money(w, token, sub)
+    emitted.extend(w._emitted_by_write)
+    w._emitted_by_write.clear()
+    emitted.extend(unpaid)
     # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
     _hardship_crossings(w)
     TRACE.step("MATTER", "leave")
