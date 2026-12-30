@@ -38,6 +38,7 @@ from ..data.geography import area_of, geography, place_rungs, provinces, ruins, 
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
+from ..loop.money import opening_purses
 from ..data.requires import KNOWN_PERSON_CLAIM
 from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
@@ -2558,6 +2559,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     if arm != "off":
         from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.written_armies(w) if arm == "mustered" else army_presets.install(w, organise=False)
+    opening_purses(w)      # v19 MONEY: after the armies, whose keep the purses are counted in
     # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: a holder none of whose claims names whom the want is about is made to know them.
     if acquaintances:
         w._want_acquaintances = seed_acquaintances(w, sorted({(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons

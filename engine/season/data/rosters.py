@@ -1137,7 +1137,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1151,6 +1151,7 @@ def check_logged_kinds(mapping: dict) -> dict:
 LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
+ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
@@ -2289,6 +2290,21 @@ STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
 #: B38.57: who rules (`standing`) and what is the matter with the realm (`condition`), the two closed sets an era reads, in roster order.
 ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
 ERA_CONDITIONS = roster("era_conditions", ordered=True)
+
+
+class TroubleKind(NamedTuple):
+    """One row of `rosters.yaml: trouble_kinds.kinds`; its note says what each field means."""
+    deck: str
+    card: Optional[str]
+    clock: "int | str | None"
+    line: dict
+
+
+#: Strife decks S1: `{kind of trouble: TroubleKind}` in the file's order. A row naming no deck, or a field the class has not, is refused here.
+TROUBLE_KINDS = {k: TroubleKind(**row) for k, row in roster_map("trouble_kinds", "kinds").items()}
+for _k in TROUBLE_KINDS.values():
+    require_member(_k.deck, roster("trouble_kinds"), f"trouble kind of deck {_k.deck!r}", "strife decks S1", law="rosters.yaml -- trouble_kinds")
+del _k
 #: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
 STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
 #: B38.75: the kinds of a portent `decision/sheet.py::portents` reads, in the order it lists them (`rosters.yaml: portent_kinds`).
@@ -3316,6 +3332,8 @@ ERRAND_SEP = "|"
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.
 OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
+#: v19 STRAWS: the one list of straws, `{Event kind: how a claim of it touches a lord or town}` (`queries/world_q.py::strawed`, which holds it to the Event kinds).
+STRAWS = {k: frozenset(v) for k, v in roster_map("straws", "kinds").items()}
 #: v14 B49.02: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows (`narrows: true`): the verb forms only on ids his question carries
 #: under one of those names (`decision/options.py::opening_set`). A verb one of whose rows does not narrow is absent: that row's ids are not the narrowed ones, so the verb stays as formed.
 OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])

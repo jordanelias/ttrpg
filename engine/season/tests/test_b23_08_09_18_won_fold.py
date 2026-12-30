@@ -179,7 +179,7 @@ def test_drawn_last_bout_moves_no_tenure(monkeypatch):
 
 
 def test_a_real_battle_of_several_bouts_folds_one_end_state(monkeypatch):
-    """game-state. Real fields (the module unpatched, its outcome recorded as it passes) at world seeds 0-4, small bodies (some fifteen processor seconds a field; seed 0 runs four bouts, seed 1 six). Each march folds exactly one
+    """game-state. Real fields (the module unpatched, its outcome recorded as it passes) at world seeds 0-4, small bodies (some fifteen processor seconds a field; four of the five run two bouts). Each march folds exactly one
     end state, and that end state is `field_degree`'s grade of the outcome after the last bout. That a drawn one moves no `hold` is the test above's. At least
     one field runs more than one bout."""
     from engine.season.seam.wrappers import mass_battle as MB
@@ -193,7 +193,7 @@ def test_a_real_battle_of_several_bouts_folds_one_end_state(monkeypatch):
     monkeypatch.setattr(MB, "entry_for", recording)
     multi = 0
     for seed in range(5):
-        w = _contested(build_realm(0), attacker_weight=1, defender_weight=3)
+        w = _contested(build_realm(0), attacker_weight=1, defender_weight=9)   # nine to one: at three the field is decided inside its first bout in every world
         give_men(w, MARCHER, MARCHER_SEAT)                # WAR/4: the two marchers' own two thousand, as a cohort sworn to his seat
         _war(w, SeasonDriver(w), CROWN, CHURCH)           # at war: in peace the entry is judged first and at some seeds let in unfought, and this test reads fought fields
         w.world_seed = seed

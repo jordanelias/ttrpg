@@ -6,7 +6,7 @@ from engine.dice_engine import fmath
 from dataclasses import dataclass
 from modules.mass_battle.config import *
 
-__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', '_support_along_vector', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
+__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', 'ahead_of', 'looks_at', 'nearest_point', 'TIE', '_support_along_vector', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
 
 # "The grid is nominal" (Jordan): the integer lattice lays out the starting formation and labels each cell `(orig_r, orig_c)`; after setup
 # no position, neighbour, contact, arc, exposure, range or speed is read through an integer. There is no cell snap: contact detection
@@ -147,6 +147,27 @@ def oriented_pattern(shape, tier, advance_dir):
 #   YELLOW 45° ≤ |diff| < 90° → -1D     (attacker at defender's flank)
 #   RED    |diff| ≥ 90° → -2D           (attacker in defender's rear 180°)
 
+TIE = 1e-6   # [JUSTIFIED: a numerical guard, not a game value: two distances or angles this close are the same one, so float drift never decides between them]
+
+
+def nearest_point(at, points):
+    """The point of `points` nearest `at`; where several are as near to a millionth, the middle of them: float drift picks no side."""
+    off = [((p[0] - at[0]) ** 2 + (p[1] - at[1]) ** 2, p) for p in points]
+    least = min(d for d, _p in off) + TIE
+    near = sorted(p for d, p in off if d <= least)
+    return near[0] if len(near) == 1 else (sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near))
+
+
+def ahead_of(at, by, facing):
+    """How far `by` lies ahead of `at` along `facing` (negative: behind)."""
+    return ((by[0] - at[0]) * facing[0] + (by[1] - at[1]) * facing[1]) / (fmath.hypot(facing[0], facing[1]) or 1.0)
+
+
+def looks_at(at, by, facing):
+    """Whether a cell at `at` whose men look along `facing` has `by` in front of it: half a cell or more ahead, or within the octagon's front."""
+    return ahead_of(at, by, facing) >= CELL_RADIUS - TIE or octagon_angle(by, at, facing)[0] == 'GREEN'
+
+
 def octagon_angle(attacker_pos, defender_pos, defender_facing_vec):
     """
     Compute octagon zone (GREEN/YELLOW/RED) for an attack on defender.
@@ -217,10 +238,10 @@ def _support_along_vector(cell, attacker_pos, friendly_cells):
 
 
 # ─── F-iii: FACING ───────────────────────────────────────────────────────────
-# An engaged defender's cells pivot to face their attacker via `Unit.cell_facing_vec`
-# (`hierarchy/units.py`): MB_FACING_ATTENTION turns each cell toward the committed target, `_slew_facing`
-# gates the turn rate by Discipline (no instant full pivot), MB_FACING_ROUT flips a routed body's
-# facing, and `get_cell_facing` is what `_octagon_cell_mods` / `_cell_facing_for_box` read.
+# On the field path a cell looks the way of its unit's front, turned by its own `cell_turn` toward an enemy near it
+# (`hierarchy/units.py`: `turn_to_face_aggressors`, at most `Unit.turn_rate` a tick; `Unit.cell_heading`). On the legacy grid path it is
+# `Unit.cell_facing_vec`, slewed by Discipline (`_slew_facing`). MB_FACING_ROUT flips a routed body's facing, and `get_cell_facing` is what
+# `_octagon_cell_mods` / `_cell_facing_for_box` read.
 
 # ─── PER-CELL SPEED ──────────────────────────────────────────────────────────
 
@@ -241,7 +262,15 @@ def _oriented(su):
     """Oriented base pattern for a subunit, as a list of (orig_r, orig_c, or_r, or_c) tuples.
     Continuous path (su.troops set): footprint_for(shape, troops, concentration). Legacy path
     (troops None): oriented_pattern(shape, tier) — byte-exact. Orientation matches
-    oriented_pattern exactly. [Jordan directive — continuous footprint]"""
+    oriented_pattern exactly. [Jordan directive — continuous footprint] The cells TAKEN by the enemy (`Unit.taken`) have left the field and are no
+    longer in it."""
+    if getattr(su, 'taken', None):
+        return [x for x in _laid_out(su) if (x[0], x[1]) not in su.taken]
+    return _laid_out(su)
+
+
+def _laid_out(su):
+    """`_oriented` with every cell the unit was laid out in."""
     troops = getattr(su, 'troops', None)
     if troops is not None:
         pat = footprint_for(su.shape, troops, su.concentration, getattr(su, 'troop_type', None),
