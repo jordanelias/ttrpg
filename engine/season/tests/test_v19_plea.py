@@ -10,6 +10,7 @@ from ..data.content import asks
 from ..data.matrix import Step, WriteClass
 from ..data.verbs import NO_DEFIANCE, PURSUIT_PROJECTION
 from ..data.requires import Observation
+from ..decision import choose as C
 from ..decision.choose import TERM_NAMES, Ranked, deliberation_memo, owed_first, score_terms, settle_answers
 from ..decision.options import opening_set
 from ..harness.play_surface import asked_of
@@ -327,3 +328,18 @@ def test_a_no_to_one_who_stands_over_is_still_defiance():
                 assert _leaned(w, OTHER, q, c)[0] != 0.0
                 checked += 1
     assert checked
+
+
+@pytest.mark.parametrize("felt", (1.0, -1.0))
+def test_an_answer_to_a_plea_is_weighed_by_the_asker(monkeypatch, felt):
+    """game-state. One plea, the asker liked and then disliked: the grant gains what the no loses, and the other way about."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    lord = _plead(w, d, pid, "pet0")
+    got = _answers(w, lord, "pet0")
+    q = next(q for q in W.questions_for(w, w.persons[lord]))
+    monkeypatch.setattr(C, "regard", lambda p, s, fx: felt if s == pid else 0.0)
+    p = w.persons[lord]
+    stance = {v: dict(zip(TERM_NAMES, score_terms(p, got[v], w.fixtures, deliberation_memo(p, w.fixtures), None, q)))["stance"] for v in ("issue", "evade / defy")}
+    assert stance["issue"] == -stance["evade / defy"] and stance["issue"] * felt > 0, stance

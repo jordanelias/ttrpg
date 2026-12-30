@@ -44,7 +44,7 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, leans_as, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
+    counterparty_of, leans_as, PLEADER_KEY, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import SHOWN_KEY
@@ -59,7 +59,7 @@ from ..queries.person_q import (crisis_weights,
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     content_said, terms_worth,                                        # v19 ASKED: what an offer's terms are worth to him
-    COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
+    COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -247,7 +247,26 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
 SELF_REGARD_CLASSES = roster("self_regard_classes")
 
 
+#: v19 PLEA: the grants that are also done AT somebody (a march, an offer of peace): their own feeling about that somebody stays beside the asker's.
+_PLEA_GRANTS_DONE_AT = ("march", "covenant")
+
+
 def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
+    """AN ANSWER TO A PLEA IS WEIGHED BY THE ASKER (v19 PLEA): their regard, for a grant and against a no; a march or an offer of peace keeps its own feeling too. Any other
+    Candidate is `_toward_arm`'s."""
+    pleader = (getattr(c, "operands", None) or {}).get(PLEADER_KEY)
+    if not pleader or fx.get("stance_polarity") not in ("declared", "beneficiary"):
+        return _toward_arm(p, c, fx, memo)
+    if memo is None:
+        memo = {}
+    if pleader not in memo:
+        memo[pleader] = regard(p, pleader, fx)
+    r = _bounded(memo[pleader], fx.get("stance_clamp"))
+    own = _toward_arm(p, c, fx, memo) if c.verb in _PLEA_GRANTS_DONE_AT else 0.0
+    return own - r if c.verb in REFUSING_ANSWERS else own + r
+
+
+def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
     """`stance_term`'s value at §F2's weight (gain 0): the arm `Fixtures.stance_polarity` names (H-194)."""
     arm = fx.get("stance_polarity")
     # B10.10 (`U5a_CHAR_owed_amendments` §2, H-471): at `stance_clamp` the value read is bound to the row type's own bound before the polarity sign, so a sum past
@@ -620,7 +639,9 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
     if hit is None:
         return 0.0
     g, share = stance_scalers(fx)
-    return (1.0 + g) * share * VALENCE_STEP * hit[2] * odds_weight(p, c, fx, odds) * admission_weight(p, c, fx, memo)
+    # v19 PLEA: THAT A PERSON ASKED IS CERTAIN, so no remembered refusal discounts the worth of answering a petition (doubt that a grant will succeed still weighs its other terms)
+    doubt = 1.0 if hit[1] == "petition_held" else admission_weight(p, c, fx, memo)
+    return (1.0 + g) * share * VALENCE_STEP * hit[2] * odds_weight(p, c, fx, odds) * doubt
 
 
 def score_total(terms: tuple) -> float:
@@ -1544,6 +1565,7 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
     `opportunity_key` reads the same payload and deliberately ignores the seat (`data/verbs.py`)."""
     d = dict(c.operands or {})
     d.pop(ISSUER_SEAT_KEY, None)      # ED-FA-0059: a scoring input, no part of what the act says
+    d.pop(PLEADER_KEY, None)          # v19 PLEA: likewise
     if c.subject:
         d.setdefault("subject", c.subject)
     return d or None

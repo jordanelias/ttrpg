@@ -609,16 +609,6 @@ def own_station(p: Person) -> int:
     return max((seat_rank(t.object) for t in p.tenures if t.kind == "hold" and t.live), default=0)
 
 
-def stands_over(p: Person, who: str) -> bool:
-    """DOES `who` STAND OVER `p`, AS `p`'s LEDGER NAMES THE SEATS `who` HOLDS? Yes where they hold a seat `p` does not and `p` holds none, or one of a lower rank, or is sworn to
-    it (v19 PLEA). One who holds no seat stands over nobody; an equal does not. Own ledger and Tenures only (AX-2)."""
-    held = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in SEAT_ROW_BY_ID}
-    theirs = {s for s in SEAT_ROW_BY_ID if who in holders_named(p.ledger, s)} - held
-    if any(t.kind == "oblige" and t.live and t.object in theirs for t in p.tenures):
-        return True
-    return bool(theirs) and (not held or max(map(seat_rank, theirs)) > own_station(p))
-
-
 def named_station(ledger, x: str) -> int:
     """HOW HIGH `x`'s OFFICE STANDS, AS THE HOLDER'S OWN LEDGER NAMES IT: the greatest `seat_rank` of the rostered seats `holders_named` says `x`
     holds, 0 for none (B21d.05). World-free."""
