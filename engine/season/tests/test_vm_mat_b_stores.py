@@ -83,7 +83,7 @@ def test_distinct_equal_operands_form_no_candidate(monkeypatch):
 # B12c.12 -- `transfer` TOWARD A PLACE IN NEED, DRAWN (`14_VERBS_MATERIAL_B` §2, §6 "transfer", "Conservation")
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # The row is offered to `Needy` (`world_q.places_in_need`), `distinct: [from, to]`, reads `kind` and `amount` off the newest shortfall claim about its `to`
-# (`shortfall_sourced`), and is a drawn task: `_eff_transfer` moves `_scaled(amount, res)`, so what does not arrive never left.
+# (`shortfall_sourced`). v19 TRANSFER: it rolls nothing; what may be sent arrives after the road's days.
 
 from ..data.rosters import TASK_FRACTION
 from ..harness import scarce as S
@@ -91,7 +91,10 @@ from ..loop.effects_shared import EFFECTS
 from ..queries import world_q
 from ..seam.contest import Resolution
 from ..seam.wrappers.sigma import contest_input
+from ..loop.driver import SeasonDriver
+from ..data.matrix import WriteClass
 from ..state.carriers import Act, Claim, Site, Tenure
+from ..loop.driver import mint_token
 from ..state.gate import NO_CHANGE
 from .test_demand_delivery import X1
 from .test_works_founding import _declare, _world as _works_world
@@ -101,86 +104,58 @@ def _total(w, kind):
     return sum((r.stores or {}).get(kind, 0) for r in w.rungs.values())
 
 
-def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
-    """`scarce`'s named arm over seeds 0 to 39, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
-    `transfer.made` happens at more than one seed, and what arrives takes more than one value (the band's share of the shortfall: Partial lands half). Before B12c.12 the steward sent salt (8) once
-    and grain never (F-SE-04). The arrival is observed at the receiving rung around the effect's own write, never read off the operand."""
-    arrived: list = []                                       # (seed, kind, asked, arrived) of each transfer that executed
-    real = EFFECTS["transfer"]
-
-    def spy(w, a, res=None):
-        ch = real(w, a, res)
-        if ch is NO_CHANGE:
-            return ch
-        inner, kind, to = ch.apply, a.payload["kind"], a.payload["to"]
-
-        def apply():
-            before = w.rungs[to].stores.get(kind, 0)
-            inner()
-            arrived.append((w.world_seed, kind, a.payload["amount"], w.rungs[to].stores.get(kind, 0) - before))
-        return type(ch)(ch.subjects, apply)
-    monkeypatch.setitem(EFFECTS, "transfer", spy)
-    checked = claimed_seeds = 0
-    for seed in range(40):
-        r = S.run(3, w=S.build(seed=seed, fixtures=X1))
-        checked += 1
-        claimed_seeds += any(t["claim_sourced"] and t["outcome"] == "transfer.made" for s in r["seasons"] for t in s["transfers"])
-    assert checked == 40 and arrived
-    grain = [x for x in arrived if x[1] == "grain" and x[3] > 0]
-    assert grain, "no grain arrived at the hungry town at any of 40 seeds"
-    assert claimed_seeds >= 2, claimed_seeds
-    assert len({x[3] for x in arrived}) > 1, sorted({x[3] for x in arrived})
-    assert all(0 < got <= asked for _s, _k, asked, got in arrived)
-    assert any(got < asked for _s, _k, asked, got in arrived), "no band short of the full share landed less than was asked"
-
-
-def _check_transfer_conserves_at_every_band(band):
-    """Total stores of each kind over all rungs are equal before and after an act at each band (the W3 audit's weighing), and what arrives is the band's share, floored: the whole at
-    Overwhelming and Success, half at Partial, nothing at Failure (which refuses and moves nothing). The shipped `task_fraction` table, a hand-built act and `Resolution`."""
+def _send(amount=15):
+    """The steward's grain sent from the granary to the hungry town, folded through the loop: `(world, driver, the Events)`."""
     w = S.build(seed=0, fixtures=X1)
-    act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 15})
-    before = {k: _total(w, k) for k in ("grain", "salt")}
-    granary, hungry = w.rungs[S.GRANARY].stores["grain"], w.rungs[S.HUNGRY].stores["grain"]
-    ch = EFFECTS["transfer"](w, act, Resolution(band, {}))
-    want = 15 * TASK_FRACTION[band].numerator // TASK_FRACTION[band].denominator
-    if ch is not NO_CHANGE:
-        ch.apply()
-    assert {k: _total(w, k) for k in before} == before
-    assert (granary - w.rungs[S.GRANARY].stores["grain"], w.rungs[S.HUNGRY].stores["grain"] - hungry) == (want, want)
-    assert (ch is NO_CHANGE) == (want == 0)
-    assert want == {"Overwhelming": 15, "Success": 15, "Partial": 7, "Failure": 0}[band]
+    d = SeasonDriver(w)
+    act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": amount})
+    w.acts.append(act)
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    w.log.extend(out)
+    return w, d, out
 
 
-_TRANSFER_CONSERVES_AT_EVERY_BAND_CASES = ["Overwhelming", "Success", "Partial", "Failure"]
+def _grain(w, rung):
+    return (w.rungs[rung].stores or {}).get("grain", 0)
 
 
-def test_transfer_conserves_at_every_band():
-    failures = []
-    for band in _TRANSFER_CONSERVES_AT_EVERY_BAND_CASES:
-        try:
-            _check_transfer_conserves_at_every_band(band=band)
-        except (AssertionError, pytest.fail.Exception) as e:
-            failures.append(f"{(band,)!r}: {e}")
-    assert not failures, "\n".join(failures)
+def _a_season_on(w, d):
+    w.tick += 1
+    d.day = 1
+    out = d.arrivals(mint_token(w, WriteClass.ACTS))
+    w.log.extend(out)
+    return out
 
 
-def test_transfer_at_the_control_arm_delivers_whole_at_every_winning_band(monkeypatch):
-    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`, `distance_step` swept to 0): a Partial lands the whole of what was asked, as Overwhelming and Success do, and a Failure none.
-    The shipped table's Partial (half, floored) is the arm the test above reads."""
-    from fractions import Fraction
-    for band in ("Overwhelming", "Success", "Partial"):
-        monkeypatch.setitem(TASK_FRACTION, band, Fraction(1))
-    monkeypatch.setitem(TASK_FRACTION, "Failure", Fraction(0))
-    arrived = {}
-    for band in ("Overwhelming", "Success", "Partial", "Failure"):
-        w = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
-        act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 15})
-        before = w.rungs[S.HUNGRY].stores["grain"]
-        ch = EFFECTS["transfer"](w, act, Resolution(band, {}))
-        if ch is not NO_CHANGE:
-            ch.apply()
-        arrived[band] = w.rungs[S.HUNGRY].stores["grain"] - before
-    assert arrived == {"Overwhelming": 15, "Success": 15, "Partial": 15, "Failure": 0}, arrived
+def test_a_transfer_takes_the_roads_days_and_arrives_whole_once():
+    w, d, out = _send()
+    assert [e.kind for e in out] == ["transfer.sent"] and world_q.road_days(w, S.GRANARY, S.HUNGRY) > 0
+    assert (_grain(w, S.GRANARY), _grain(w, S.HUNGRY)) == (45, 5), "the grain left the granary and is on the road"
+    assert [e.kind for e in _a_season_on(w, d)] == ["transfer.made"]
+    assert (_grain(w, S.GRANARY), _grain(w, S.HUNGRY)) == (45, 20)
+    assert _a_season_on(w, d) == [] and _grain(w, S.HUNGRY) == 20, "set down once"
+
+
+def test_an_enemy_holding_a_town_on_the_road_keeps_the_goods(monkeypatch):
+    w, d, _out = _send()
+    lair = "set_lair"
+    w.rungs[lair] = Rung(id=lair, kind="settlement", stores={})
+    monkeypatch.setattr(world_q, "route", lambda w, a, b: ((a, lair, b), 2.0))
+    monkeypatch.setattr(world_q, "enemy_on_road", lambda w, pid, road, but: "p_foe" if list(road) == [lair] else None)
+    monkeypatch.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == lair else None)
+    assert [e.kind for e in _a_season_on(w, d)] == ["transfer.taken"]
+    assert (_grain(w, lair), _grain(w, S.HUNGRY)) == (15, 5)
+
+
+def test_a_shut_road_holds_the_goods_until_it_opens_and_refuses_a_new_sending(monkeypatch):
+    w, d, _out = _send()
+    open_road = world_q.road_days
+    monkeypatch.setattr(world_q, "road_days", lambda *a, **k: None)
+    assert _a_season_on(w, d) == [] and _grain(w, S.HUNGRY) == 5
+    act = Act(id="a_u", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 5})
+    assert [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))] == ["transfer.refused"]
+    monkeypatch.setattr(world_q, "road_days", open_road)
+    assert [e.kind for e in _a_season_on(w, d)] == ["transfer.made"] and _grain(w, S.HUNGRY) == 20
 
 
 def _at_his_granary(w):
@@ -274,25 +249,6 @@ def test_a_computed_transfer_names_a_rung_recipient_and_a_stocked_source():
                 assert any(c.subject == t["from"] and c.predicate == f"stores:{t['kind']}" and (c.value or 0) > 0 for c in w.persons[t["actor"]].ledger), t
     assert checked >= 1, "no transfer resolved at seeds 0 to 7: the loop asserted nothing"
 
-
-def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distance_step():
-    """OBS member 20: the raw is the count of `contain` edges between the giving rung and the receiving one (up to the lowest common rung and down), carried for the row offered to `Needy` and no other,
-    and weighs `distance_step` apiece. CONTROL: at step 0 it is not listed, and the control path (same rung) is 0."""
-    w = S.build(seed=0, fixtures=X1)
-    assert [world_q.ladder_distance(w, S.GRANARY, S.HUNGRY), world_q.ladder_distance(w, S.GRANARY, "terr_march"), world_q.ladder_distance(w, S.GRANARY, S.GRANARY),
-            world_q.ladder_distance(w, S.GRANARY, "r_realm"), world_q.ladder_distance(w, S.GRANARY, "nowhere")] == [2, 1, 0, 2, 0]
-    raw = lambda w, verb="transfer": dict((n, v) for n, v, _s in contest_input(w, [S.STEWARD], verb=verb, subject=S.HUNGRY).obstacle_operands).get("distance", 0.0)
-    ctl = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
-    assert raw(ctl) == 0.0                                                    # `distance_step` swept to 0: unlisted
-    w.fixtures = w.fixtures.sweep("distance_step", 1.0)
-    assert raw(w) == 2.0 and raw(w, verb="tend") == 0.0 and raw(w, verb="requisition") == 0.0   # and no other row reads it
-
-
-# ---------------------------------------------------------------------------------------------------------------------------------------------
-# B12c.13 -- `requisition` ON A LARDER THE SEAT MAY TAKE FROM, DRAWN (`14_VERBS_MATERIAL_B` §4, §6 "requisition", "Conservation")
-# ---------------------------------------------------------------------------------------------------------------------------------------------
-# The row is offered to `Larder` (`world_q.larders_to_requisition`: a seat of his granting the row's own act reaches it), is `plain` plus `stakes` (per third of the known stock asked) and `regard`
-# (of the one cohort that lives at the larder), and its lost draw is `requisition.resisted`, a dominance deed. The effect (`_eff_requisition`, `_scaled`) was already the band's share.
 
 from ..data.rosters import DOMINANCE_KINDS
 from ..data.verbs import CHOICE_RANGES, LARDER_REMIT_ACTS
@@ -404,7 +360,7 @@ def test_requisition_stakes_are_per_third_of_the_known_stock_asked():
     assert [_terms(w, _ask(n)).get("stakes") for n in (10, 20, 40, 200)] == [(1.0, 0.5), (2.0, 0.5), (3.0, 0.5), (3.0, 0.5)]
     w.persons[DUKE].ledger.append(Claim("c_stock", DUKE, "S", "stores:grain", 100, w.tick, "firsthand", 100, "own"))
     assert _terms(w, _ask(40))["stakes"] == (2.0, 0.5)
-    assert "stakes" not in _terms(w) and "stakes" not in _terms(w, _ask(40, "transfer"), verb="transfer")
+    assert "stakes" not in _terms(w)
     free, _d = _larder_world()
     free.fixtures = free.fixtures.sweep("stakes_ob", {**free.fixtures.get("stakes_ob"), "requisition": 0})
     assert "stakes" not in _terms(free, _ask(40))
@@ -682,7 +638,7 @@ def test_a_short_town_asks_for_what_it_lacks():
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 
 def _gives(w, who, frm, to, via=None):
-    """One grain given from `frm` to `to`, folded at Success: the kinds, the last read, and whether both stores moved."""
+    """One grain given from `frm` to `to`, folded: the kinds, the last read, and whether it left the giving store (v19 TRANSFER: it lands at once inside one town, else after the road)."""
     from ..data.matrix import Step, WriteClass
     from ..loop.driver import SeasonDriver, mint_token
     w.rungs[frm].stores["grain"] = 5
@@ -692,7 +648,7 @@ def _gives(w, who, frm, to, via=None):
     act = Act(id=f"g_{who}_{frm}_{to}_{via}", actor=who, verb="transfer", via=via, payload={"from": frm, "to": to, "kind": "grain", "amount": 1})
     out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
     moved = (w.rungs[frm].stores["grain"], w.rungs[to].stores["grain"])
-    assert moved in (was, (was[0] - 1, was[1] + 1)), (was, moved)
+    assert moved in (was, (was[0] - 1, was[1] + 1), (was[0] - 1, was[1])), (was, moved)
     return [e.kind for e in out], str(out[0].observed[-1].predicate), moved != was
 
 

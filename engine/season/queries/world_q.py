@@ -1523,17 +1523,6 @@ def made_id(rec, plan: str) -> str:
     return f"{plan}:{rec.id}"
 
 
-def ladder_distance(w: World, a: Optional[str], b: Optional[str]) -> int:
-    """THE COUNT OF `contain` EDGES ON THE LADDER PATH FROM RUNG `a` TO RUNG `b` (B12c.12, OBS member 20's raw; U5c C-21): up from `a` to the lowest rung holding both, and down to
-    `b`. 0 for the same rung and where either is no rung (the term then weighs nothing). Two rungs on no common ladder are as far as their two walks to their roots, the longest
-    path the two trees give them. The walk is `containment.ancestry`, the one owner of the chain; it traces nothing."""
-    if a is None or b is None or a == b or a not in w.rungs or b not in w.rungs:
-        return 0
-    up_a, up_b = ancestry(w, a), ancestry(w, b)
-    pos = {r: i for i, r in enumerate(up_a)}
-    return next((pos[r] + j for j, r in enumerate(up_b) if r in pos), len(up_a) + len(up_b) - 2)
-
-
 def works_for(w: World, at: Optional[str], plan: Optional[str]) -> list:
     """EVERY LIVE WORKS PLANNING A `plan` AT `at` -- the one owner of *which works names this*.
 

@@ -27,6 +27,7 @@ from ..trace_log import TRACE
 from .deliberate import id_on_day
 from .effects_shared import set_under_way
 from .effects_migration import arrival, turning_back
+from .effects_economy import deliveries
 
 
 
@@ -308,5 +309,14 @@ def arrivals(self, token: Token) -> list[Event]:
         for s, receipt in got:
             e = Event(H(w.world_seed, w.tick, p.id, f"{s.earns}:{u.act.id}"), s.earns, [receipt], [u.act.id], w.tick, observed=s.observed, ending=change.ending)
             self.act_of[e.id] = u.act
+            out.append(e)
+    for sent, act, change in deliveries(w, now):      # v19 TRANSFER: goods whose road ends today are set down
+        if not out:
+            w.step, w.frozen = Step.RESOLVE, False
+            w.discard_caches()
+        got = w.write("stores", token, None, record_kind="Rung", fieldname="stores", driver="Act", actor=act.actor, change=change)
+        for s, receipt in got:
+            e = Event(H(w.world_seed, w.tick, act.actor, f"{s.earns}:{act.id}"), s.earns, [receipt], [sent.id], w.tick, observed=s.observed)
+            self.act_of[e.id] = act
             out.append(e)
     return out
