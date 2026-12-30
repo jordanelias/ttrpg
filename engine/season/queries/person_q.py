@@ -3699,17 +3699,13 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
 
 
 #: v19 PLEA: the news that a person was taken into custody, and the news that they were let go
-#: `arrest.made` and `person.captured` are claimed about the taker as well as the taken, and news from afar shows no hand, so they are not read (a limit).
-TAKING_NEWS, RELEASE_NEWS = frozenset(("person.taken",)), "detention.ended"
+TAKING_NEWS = frozenset(("arrest.made", "person.captured", "person.taken"))
 
 
 def heard_captive(ledger, who: str) -> bool:
-    """DOES `ledger` SAY `who` IS HELD: the newest claim of a taking of them or of their release is a taking. A taking is claimed about the taker too, so one in a pass where the holder saw `who`
-    doing the deed is not theirs to suffer (`heard_dead`'s rule); news from afar shows no hand and is read as said. World-free."""
-    acting = _seen_index(ledger)[1]
-    news = [c for c in ledger if c.subject == who and (c.predicate == RELEASE_NEWS
-            or c.predicate in TAKING_NEWS and not any(a == who and st in _KIND_STRATA[c.predicate] for a, st in acting.get((c.when, c.lap), ())))]
-    return bool(news) and max(news, key=lambda c: (c.when, c.lap, c.predicate == RELEASE_NEWS)).predicate != RELEASE_NEWS
+    """DOES `ledger` HOLD NEWS OF A TAKING THAT NAMES `who`? Each of these is claimed about the taker as well as the taken, so this says only that `who` may be held; whether they
+    are is the caller's to ask (`world_q.governors_named`, of the World). World-free."""
+    return any(c.subject == who and c.predicate in TAKING_NEWS for c in ledger)
 
 
 def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:

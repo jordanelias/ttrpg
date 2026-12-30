@@ -10215,7 +10215,8 @@ def governors_named(w: World, p: Person) -> tuple:
     if here is None:
         return ()
     named = [(s, h) for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h in w.persons and h != p.id]
-    named = [x for x in named if not heard_captive(p.ledger, x[1])] or named      # v19 PLEA: a lord heard to be held is passed over for the lord above, while there is one
+    # v19 PLEA: a lord heard of in a taking AND held is passed over for the lord above, while there is one. A NAMED DEPARTURE from AX-2: the news names the taker too, so the World says which is held
+    named = [x for x in named if not (heard_captive(p.ledger, x[1]) and restrained(w, x[1], DETAIN_KIND))] or named
     named = [x for x in named if any(t.object == x[0] and t.granted_acts for t in w.seat_holds(x[1]))] or named       # v19 PLEA: a seat granted no act at all can grant nothing
     # ⚠ A DEPARTURE FROM AX-2, NAMED (`04` §A.1): the two filters below read what a seat may truly do, not what the petitioner believes, because the card sends a plea to a lord who CAN grant it
     if p.is_cohort and short_here(w, p) is not None:     # and a short crowd asks first a lord who can grant what its town's hunger calls for
@@ -10474,7 +10475,7 @@ def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     for a in addressees_of(rec.subject_matter):
         q = w.persons.get(a)
         held = [c for c in q.ledger if c.subject == rid and content_kind(c) == PETITION_RECORD_KIND] if q is not None else []
-        if held and rid not in doubted(q.ledger) and not _answered(w, held) and not pleas_answered(w).get(rid):     # a part granted is an answer too; one known forged asks nothing
+        if held and rid not in doubted(q.ledger) and not _answered(w, held) and (not pleas_answered(w).get(rid) or grant_failed(w, rid)):     # a part granted is an answer too, until the grant fails; one known forged asks nothing
             return a
     return None
 

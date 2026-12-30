@@ -17,7 +17,7 @@ from ..harness.play_surface import asked_of
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
-from ..state.carriers import Act, Candidate, Claim, Event, Question, View
+from ..state.carriers import Act, Candidate, Claim, Event, Question, Tenure, View
 from ..queries.person_q import listed_wrong, pursuit_lean
 from ..state.ids import ROOT
 from ..data.days import WROTE
@@ -210,19 +210,19 @@ def test_a_plea_of_hunger_falls_when_its_town_is_fed():
 
 
 def test_a_town_pleads_past_a_lord_it_has_heard_is_captive():
-    """game-state. News of a lord's arrest sends the plea to the lord above; news of their release sends it back. CONTROL: with no news, the nearest lord."""
+    """game-state. A lord heard of in a taking and held is passed over for the lord above; released, pleaded to again. CONTROL: the news alone does not do it, since it names the taker too."""
     w = build_realm(0)
     p = w.persons[PLEADERS[0]]
     named = W.governors_named(w, p)
     lord = named[0]
     assert len(named) > 1, "this town has no lord above to turn to"
-
-    def news(n, predicate, when):
-        p.ledger.append(Claim(f"c_{n}", p.id, lord, predicate, True, when, "told_by", 100, "own", chain=("p_npc_020",)))
-
-    news("taken", "person.taken", 1)
+    p.ledger.append(Claim("c_taken", p.id, lord, "arrest.made", True, 1, "told_by", 100, "own", chain=("p_npc_020",)))
+    assert W.governors_named(w, p)[0] == lord, "the lord may as well have made the arrest"
+    cell = Tenure("t_cell", lord, "off_duke_varfell", "detain", since=1)
+    w.add_tenure(cell)
     assert W.governors_named(w, p)[0] != lord
-    news("freed", "detention.ended", 2)
+    w.persons[lord].tenures.remove(cell)
+    w.discard_caches()
     assert W.governors_named(w, p)[0] == lord
 
 
