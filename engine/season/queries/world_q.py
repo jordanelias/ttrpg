@@ -5851,7 +5851,7 @@ def at_work(w: World, p: Person) -> Optional[Underway]:
     u = p.under_way
     if u is None or u.place is None or confined(p, w.fixtures.get("band_floors")["body"]) or place_of(w, p.id) != u.place:
         return None
-    if u.until == NO_END:               # M.D7: A SIEGE stands while somebody of another faction holds the place; its commander lifts it by going elsewhere, or by beginning something that holds him
+    if u.until == NO_END:               # M.D7: A SIEGE stands while somebody of another faction holds the place; it is lifted by leaving (where `held_by_his_siege` lets them) or by beginning something that holds them
         target = subject_of(u.act)
         if target not in w.rungs or holder_faction_of(w, target) == seat_faction(w, u.act.via):
             return None                 # a holder dead and unreplaced leaves the walls shut; only his own side's holding ends it
@@ -5861,7 +5861,7 @@ def at_work(w: World, p: Person) -> Optional[Underway]:
 
 
 def held_until(w: World, p: Person) -> int:
-    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does. A siege has no last day and bars him from nothing: to leave it is to lift it."""
+    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does. A siege has no last day and bars no act by the calendar (what it keeps a commander from is `held_by_his_siege`'s)."""
     u = at_work(w, p)
     return 0 if u is None or u.until == NO_END else day_from(w.fixtures, w.tick, u.until)
 
@@ -8322,10 +8322,13 @@ def _muster_seats(w: World, p: Person) -> list:
 
 
 def held_by_his_siege(w: World, p: Person) -> bool:
-    """IS `p` SITTING BEFORE A TOWN SOMEBODY STILL HOLDS (v19 SIEGES): such a man goes nowhere else. A town nobody holds any more holds no one outside it."""
+    """IS `p` SITTING BEFORE A TOWN HELD BY A SIDE THEIR OWN IS AT WAR WITH (v19 SIEGES): such a commander is offered no road away but a relief; a lord's order, obeyed, still takes them off it.
+    No war, no holder, or a new holder their side has no war with: nothing binds them, since no act gives a siege up [ASSUMPTION; Jordan to correct]."""
     u = p.under_way
-    return (u is not None and u.until == NO_END and any(b.id == p.id for b in besiegers(w))
-            and holder_faction_of(w, subject_of(u.act)) is not None)
+    if u is None or u.until != NO_END or not any(b.id == p.id for b in besiegers(w)):
+        return False
+    holder, mine = holder_faction_of(w, subject_of(u.act)), seat_faction(w, u.act.via)
+    return holder is not None and mine is not None and at_war(w, mine, holder)
 
 
 def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:

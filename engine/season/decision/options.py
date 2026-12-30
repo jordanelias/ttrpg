@@ -1571,7 +1571,7 @@ BENCH_STEM = "bench"      # the `requires` stem `determine` asks of the seat exe
 
 def exercisable_seats(p: Person, row: "Optional[VerbRow]") -> tuple:
     """EVERY SEAT THE ACT OF `row` CAN BE EXERCISED THROUGH, in the person's own Tenure order -- the
-    live `hold`s granting the act of the `remit:` alternative that admitted the verb
+    live `hold`s granting any act the row's `remit:` alternatives name
     (`_admitted_through`), distinct by seat. `()` for an act exercised as oneself (an `own` or
     `hold` alternative admitted it, or nothing did) and for `row is None`; one seat for nearly
     everyone. `exercised_seat` is the first; `opening_set` forms a Candidate per seat when there are
