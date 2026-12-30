@@ -2916,12 +2916,17 @@ def pleas_answered(w: World) -> dict:
     return out
 
 
+def _first_ask(rec) -> Optional[str]:
+    """The ask that answers a petition's cause: the first it carries, `None` where it carries none."""
+    return next(iter((rec.subject_matter or {}).get("asks") or ()), None)
+
+
 def plea_closed(w: World, rid: str) -> bool:
     """IS THE PETITION'S OWN MATTER ENDED (v19 PLEA; the critic's contradiction 2): refused, or the ask that answers its cause (the first it carries) granted; any ask granted where it carries
     none. Asks granted beside the first leave the rest open."""
     got = pleas_answered(w).get(rid, ())
     rec = w.records.get(rid)
-    first = next(iter((rec.subject_matter or {}).get("asks") or ()), None) if rec is not None else None
+    first = _first_ask(rec) if rec is not None else None
     return REFUSED_PLEA in got or (first in got if first is not None else bool(got)) or _fed_since(w, rid, rec) or first == JUDGE_ASK and _on_docket(w, rid)
 
 
@@ -5685,15 +5690,14 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str,
     if via not in w.offices:
         return False
     seat = w.offices[via]
-    if person_id in w.persons and shut_to(w, home_of(w).get(person_id), seat_faction(w, via)) and not (      # v19 RISING: a risen town's people take no orders,
-            plea in w.records and w.records[plea].kind == PETITION_RECORD_KIND and addressed_to(w.records[plea].subject_matter, actor)
-            and (issuer_of(w, plea) == person_id or _petition_town(w, w.records[plea]) == settlement_at(w, home_of(w).get(person_id)))):      # but the order that grants what was asked (`plea`), to the petitioner or a man of that town, is never blocked
+    if not (commands_a_seated(w, actor, via, person_id)         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
+            or any(t.subject == person_id and t.imposed for t in sworn_to(w, via))      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
+            or not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))):
         return False
-    if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
-        return True
-    if any(t.subject == person_id and t.imposed for t in sworn_to(w, via)):
-        return True      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
-    return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
+    home = containing_rung_of(w.persons[person_id]) if person_id in w.persons else None
+    return home is None or not shut_to(w, home, seat_faction(w, via)) or (      # v19 RISING: a risen town's people take no orders,
+        plea in w.records and w.records[plea].kind == PETITION_RECORD_KIND and addressed_to(w.records[plea].subject_matter, actor)
+        and (issuer_of(w, plea) == person_id or _petition_town(w, w.records[plea]) == settlement_at(w, home)))      # but the order that grants what was asked (`plea`), to the petitioner or a man of that town, is never blocked
 
 
 def under(w: World, giver: Optional[str], via: Optional[str], addressee: Optional[str]) -> bool:
@@ -10064,6 +10068,7 @@ def _petition_town(w: World, rec) -> Optional[str]:
     return settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None
 
 
+@kept_while_reading
 def risen(w: World, town: Optional[str]) -> bool:
     """IS `town` IN A RISING THAT HAS NOT ENDED (v19 RISING)? Read from the log, stored nowhere. It ends when what it rose over is granted (the ask answering the cause of a petition about the town,
     answered since the rising) or has been gone two seasons (the town fed now, and two seasons past its last `hunger.ended`, or past the rising where none is logged)."""
@@ -10073,7 +10078,7 @@ def risen(w: World, town: Optional[str]) -> bool:
     for _i, e in w.log.of_kinds((PLEA_GRANTED,)):      # only a grant since this rising: an older one answered an older wrong
         for o in e.observed if e.emitted_at >= rose.emitted_at else ():
             rec = w.records.get(o.subject)
-            if rec is not None and rec.kind == PETITION_RECORD_KIND and _petition_town(w, rec) == town and o.value == next(iter((rec.subject_matter or {}).get("asks") or ()), None):
+            if rec is not None and rec.kind == PETITION_RECORD_KIND and _petition_town(w, rec) == town and o.value == _first_ask(rec):
                 return False
     mine = [(e.kind, e.emitted_at) for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)) if e.observed[0].subject == town]
     before = [kind for kind, at in mine if at < rose.emitted_at]
@@ -10084,9 +10089,9 @@ def risen(w: World, town: Optional[str]) -> bool:
         if kind == HUNGER_BEGAN and gone is not None and at - gone >= 2:
             return False      # it was over before this hunger: a new one needs a new rising
         gone = at if kind == HUNGER_ENDED else None
-    if mine and mine[-1][0] == HUNGER_ENDED and gone is not None and gone >= rose.emitted_at and w.tick - gone >= 2:
+    if mine and mine[-1][0] == HUNGER_ENDED and w.tick - gone >= 2:
         return False      # fed two seasons on the log: a shortage not yet logged is a new one
-    return _hungry_now(w, town) or w.tick - (rose.emitted_at if gone is None else gone) < 2      # fed now with no ending logged: the two seasons run from the rising
+    return w.tick - (rose.emitted_at if gone is None else gone) < 2 or _hungry_now(w, town)      # fed now with no ending logged: the two seasons run from the rising
 
 
 def soldiers_in(w: World, rung: Optional[str]) -> bool:
@@ -10127,7 +10132,7 @@ def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
     rec = w.records.get(rid)
     if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid or plea_closed(w, rid) and REFUSED_PLEA not in pleas_answered(w).get(rid, ()):
         return None
-    got, first = set(pleas_answered(w).get(rid, ())), next(iter((rec.subject_matter or {}).get("asks") or ()), None)
+    got, first = set(pleas_answered(w).get(rid, ())), _first_ask(rec)
     if got - {REFUSED_PLEA} and (first is None or first in got):      # granted after all (the no taken back): nothing is left to refuse over
         return None
     if any(o.predicate == ROSE_PREDICATE and o.value == rid for _i, e in w.log.of_kinds((TOWN_REFUSED,)) for o in e.observed):      # one petition, one rising
@@ -10141,6 +10146,8 @@ def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
 
 def petitions_unmet(w: World, p: Person) -> tuple:
     """THE PETITIONS OF `p`'S OWN THAT WERE REFUSED OR LEFT UNANSWERED AND THEY MAY REFUSE THEIR LORD OVER (`grievance_unmet`), sorted: the occasion `petition_refused`."""
+    if not p.is_cohort:
+        return ()
     return tuple(sorted(rid for rid in {c.subject for c in p.ledger if c.subject in w.records} if grievance_unmet(w, p.id, rid) is not None))
 
 
@@ -10148,6 +10155,8 @@ def shut_heard(w: World, p: Person) -> tuple:
     """WHAT A LORD SEES OF THE TOWNS THAT WILL NOT ANSWER HIM (v19 RISING): `(town, asks, when)` for each town of the faction he holds that he has HEARD rose (a claim of the petition it refused
     him over, or of its riot) and is risen still; `asks` is what that petition asked, `()` where he has heard of the riot alone. Sorted by town."""
     faction = faction_holding(w, p.id) if w.seat_holds(p.id) else None      # what a LORD sees: a man of the faction with no seat has no such page
+    if faction is None:
+        return ()
     heard: dict = {}
     for c in sorted((c for c in p.ledger if c.predicate in (TOWN_REFUSED, RIOT_MADE)), key=lambda c: (c.when, c.lap)):
         rec = w.records.get(c.subject)
@@ -10156,7 +10165,7 @@ def shut_heard(w: World, p: Person) -> tuple:
         if town is None or holder_faction_of(w, town) != faction or not risen(w, town) or c.when < _risings(w, town).emitted_at:
             continue
         heard[town] = (town, tuple((rec.subject_matter or {}).get("asks") or ()) if petition else heard.get(town, (town, (), 0))[1], c.when)
-    return tuple(heard[t] for t in sorted(heard)) if faction is not None else ()
+    return tuple(heard[t] for t in sorted(heard))
 
 
 def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
@@ -10350,7 +10359,7 @@ def _may_yet_grant(w: World, rid: str) -> bool:
     got = pleas_answered(w).get(rid, ())
     rec = w.records[rid]
     town = _petition_town(w, rec)
-    return REFUSED_PLEA in got and next(iter((rec.subject_matter or {}).get("asks") or ()), None) not in got and risen(w, town) if town is not None else False
+    return REFUSED_PLEA in got and _first_ask(rec) not in got and risen(w, town)
 
 
 def petitions_held(w: World, p: Person) -> tuple:
