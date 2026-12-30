@@ -334,10 +334,9 @@ entries:
   world.varfell: {canonical: "Varfell", aliases: [], legacy: [], category: proper_noun, enforce: warn, token_class: faction, patterns: ['\bVarfell\b']}
   # -- subfactions --
   world.lowenritter: {canonical: "Löwenritter", aliases: ["Lions"], legacy: [], category: proper_noun, enforce: warn, token_class: faction, patterns: ['L[oö]wenritter']}
-  world.wardens: {canonical: "Wardens", aliases: ["Warden"], legacy: [], category: proper_noun, enforce: warn}
+  world.wardens: {canonical: "Wardens", aliases: ["Warden", "Southernmost Wardens"], legacy: [], category: proper_noun, enforce: warn, token_class: faction}
   # -- organizations --
   world.restoration_movement: {canonical: "Restoration Movement", aliases: ["Restoration", "Movement", "RM"], legacy: [], category: proper_noun, enforce: warn, token_class: faction, patterns: ['Restoration Movement', '\bRM\b(?![a-z])']}
-  world.wardens: {canonical: "Wardens", aliases: ["Southernmost Wardens"], legacy: [], category: proper_noun, enforce: warn, token_class: faction}   # ED-IN-0611
   # -- realms --
   # v9 IN-36: Altonia is a member of `engine/season/rosters.yaml: factions` (the external empire), so
   # `token_class: faction` -- `rosters.FACTION_ALIAS` selects on it, which is what resolves NPC-011, NPC-089 and

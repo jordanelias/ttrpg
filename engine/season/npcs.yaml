@@ -21,6 +21,7 @@
 # [ASSUMPTION; Jordan to correct] EVERY `concerns`, `stance`, `second` AND `met` CELL BELOW is a session's reading of the written sentence.
 # Revert: the columns as `git log` holds them.
 
+
 meta:
   source: engine/season/cases/NPC*.yaml
   generator: tools/export_npc_roster.py
@@ -28,354 +29,391 @@ meta:
 npcs:
 - case: NPC-088
   name: Carin Vedel
-  age_years: 29   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Copyist
   institution: Einhir
   home: b_s_026_workshop
+  age_years: 29
   concerns: NPC-004
   stance: against
 - case: NPC-087
   name: Uwe Askeland
-  age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Buditel
   institution: Einhir
   home: b_s_026_workshop
+  age_years: 53
   concerns: NPC-038
   stance: against
 - case: NPC-086
   name: Joren Bergvall
-  age_years: 41   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guild Surveyor
   institution: Guild
   home: b_s_006_guildhall
+  age_years: 41
   concerns: NPC-085
   stance: for
 - case: NPC-075
   name: Orm
-  age_years: 59   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Second Senior Warden
   institution: null
   home: b_s_001_market
+  age_years: 59
   concerns: set_s_001
   stance: for
 - case: NPC-005
   name: Sigrid Torsvald
-  age_years: 34   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: TS Riskbreaker
   institution: Crown
   home: b_s_001_court
+  age_years: 34
   concerns: NPC-080
   stance: for
-  second: {concerns: NPC-032, stance: for}
+  second:
+    concerns: NPC-032
+    stance: for
 - case: NPC-010
   name: Dalla Virke
-  age_years: 44   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Syndicate Broker
   institution: Guild
   home: b_s_006_guildhall
+  age_years: 44
   concerns: NPC-007
   stance: for
-  second: {concerns: NPC-084, stance: for}
+  second:
+    concerns: NPC-084
+    stance: for
 - case: NPC-012
   name: Rikard Solberg
-  age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Schoenland Factor
   institution: null
   home: b_s_001_townhouse
+  age_years: 48
   concerns: NPC-007
   stance: for
 - case: NPC-002
   name: Maret Uln
-  age_years: 36   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Practitioner / Succession Fallback
   institution: null
   home: b_s_002_market
+  age_years: 36
   concerns: NPC-052
   stance: for
 - case: NPC-004
   name: Sæmund Haelgrund
-  age_years: 43   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Field Inquisitor
-  lines: [forge, lie]   # [ASSUMPTION; Jordan to correct] "Evidence ought never to be fabricated nor drawn out by torture"
   institution: Church
   home: b_s_036_cathedral
+  age_years: 43
   concerns: NPC-003
   stance: against
-  second: {concerns: NPC-021, stance: for}
+  second:
+    concerns: NPC-021
+    stance: for
 - case: NPC-033
   name: Kolbrun Thale
-  age_years: 45   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Spymaster
   institution: Löwenritter
   home: b_s_014_barracks
+  age_years: 45
   concerns: NPC-020
   stance: for
 - case: NPC-083
   name: Hedda Kronvald
-  age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Governor of Ehrenfeld
   institution: Crown
   home: b_s_001_court
+  age_years: 48
   concerns: NPC-070
   stance: for
 - case: NPC-008
   name: Peder Almstedt
-  age_years: 51   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Ministry Bureaucrat
-  lines: [forge, conspire, seize]   # [ASSUMPTION; Jordan to correct] "A bad outcome of process ought to be reformed through process and never bypassed"
   institution: Parliament
   home: b_s_018_hall
+  age_years: 51
   concerns: NPC-050
   stance: against
-  second: {concerns: NPC-052, stance: against}
+  second:
+    concerns: NPC-052
+    stance: against
 - case: NPC-038
   name: Arnlod Olafsson
-  age_years: 64   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal Justice
   institution: Church
   home: b_s_036_cathedral
+  age_years: 64
   concerns: NPC-003
   stance: against
-  second: {concerns: NPC-004, stance: against}
+  second:
+    concerns: NPC-004
+    stance: against
 - case: NPC-013
   name: Aldric Tormann
-  age_years: 59   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Fourth Cardinal
   institution: Church
   home: b_s_036_cathedral
+  age_years: 59
   concerns: NPC-021
   stance: for
-  second: {concerns: NPC-021, stance: for}
+  second:
+    concerns: NPC-021
+    stance: for
 - case: NPC-007
   name: Annika Feldhaus
-  age_years: 42   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guilds Representative
   institution: Guild
   home: b_s_006_guildhall
+  age_years: 42
   concerns: NPC-085
   stance: for
-  second: {concerns: NPC-084, stance: for}
+  second:
+    concerns: NPC-084
+    stance: for
 - case: NPC-071
   name: Torvi Heljason
-  age_years: 37   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Legal Advisor to Baralta
-  lines: [forge, construe]   # [ASSUMPTION; Jordan to correct] goals "Ground the Duchess's claim in law", "Keep Hafenmark's procedure correct"
   institution: Hafenmark
-  home: b_s_019_moot_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_inn`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
+  home: b_s_002_inn
+  age_years: 37
   concerns: NPC-050
   stance: for
-  second: {concerns: NPC-008, stance: for}
+  second:
+    concerns: NPC-008
+    stance: for
 - case: NPC-034
   name: Gustav Linder
-  age_years: 47   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Archbishop's Representative / Father
   institution: Church
   home: b_s_036_cathedral
+  age_years: 47
   concerns: NPC-021
   stance: for
-  second: {concerns: NPC-020, stance: for}
+  second:
+    concerns: NPC-020
+    stance: for
 - case: NPC-020
   name: Almud Almqvist
-  age_years: 52   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 58`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:138 gives the King "Early 50s" at game start (245 AG); the role draft read 58, outside canon
   institution: null
-  home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_cottage`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
+  home: b_s_002_cottage
+  age_years: 52
   concerns: NPC-050
   stance: against
-  second: {concerns: NPC-031, stance: for}
+  second:
+    concerns: NPC-031
+    stance: for
 - case: NPC-021
   name: Arne Himlensendt
-  age_years: 66   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Confessor
   institution: null
   home: b_s_003_market
+  age_years: 66
   concerns: NPC-003
   stance: against
-  second: {concerns: NPC-020, stance: for}
+  second:
+    concerns: NPC-020
+    stance: for
 - case: NPC-050
   name: Inge Baralta
-  age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duchess
-  lines: [conspire, forge]   # [ASSUMPTION; Jordan to correct] "Constitutional procedure is justice and justice follows when it is followed"
   institution: Crown
-  home: b_s_018_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_001_court`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
+  home: b_s_001_court
+  age_years: 49
   concerns: NPC-020
   stance: against
-  second: {concerns: NPC-021, stance: against}
+  second:
+    concerns: NPC-021
+    stance: against
   met: off_king
 - case: NPC-052
   name: Magnus Vaynard
-  age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
-  home: b_s_031_jarls_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence) PLC-3: the court is dropped at Sigurdshelm, so the ducal residence is the jarls' hall
+  home: b_s_003_inn
+  age_years: 61
   concerns: NPC-013
   stance: against
-  second: {concerns: NPC-032, stance: for}
+  second:
+    concerns: NPC-032
+    stance: for
 - case: NPC-070
   name: Lisbeth Ehrenwall
-  age_years: 57   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Grandmaster
   institution: null
   home: b_s_003_cottage
+  age_years: 57
   concerns: NPC-020
   stance: for
-  second: {concerns: NPC-036, stance: for}
+  second:
+    concerns: NPC-036
+    stance: for
 - case: NPC-003
   name: Yrsa Vossen
-  age_years: 52   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Leader
-  lines: [fight, accept, march, raze, sabotage, capture, riot]   # [ASSUMPTION; Jordan to correct] "Violence is the tool of the powerful and the movement wins through community"
   institution: null
   home: b_s_004_market
+  age_years: 52
   concerns: NPC-032
   stance: for
-  second: {concerns: NPC-020, stance: for}
+  second:
+    concerns: NPC-020
+    stance: for
 - case: NPC-032
   name: Lenneth Almqvist
-  age_years: 54   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Queen
   institution: null
-  home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_004_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
+  home: b_s_004_inn
+  age_years: 54
   concerns: NPC-003
   stance: for
-  second: {concerns: NPC-020, stance: for}
+  second:
+    concerns: NPC-020
+    stance: for
 - case: NPC-031
   name: Torben Almqvist
-  age_years: 13   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 28`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:141 gives Prince Torben "Early teens" at game start; the role draft read 28, outside canon
   institution: court
   home: b_s_001_court
+  age_years: 13
   concerns: NPC-020
   stance: against
 - case: NPC-030
   name: Elske Almqvist
-  age_years: 26   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Princess
   institution: court
   home: b_s_001_court
+  age_years: 26
   concerns: NPC-011
   stance: for
 - case: NPC-001
   name: Edeyja
-  age_years: 63   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Warden-Chief
   institution: null
   home: b_s_004_cottage
+  age_years: 63
   concerns: NPC-052
   stance: against
-  second: {concerns: NPC-003, stance: for}
+  second:
+    concerns: NPC-003
+    stance: for
 - case: NPC-006
   name: Halvar Brandt
-  age_years: 38   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Officer
   institution: Löwenritter
   home: b_s_014_barracks
+  age_years: 38
   concerns: NPC-070
   stance: for
-  second: {concerns: NPC-020, stance: for}
+  second:
+    concerns: NPC-020
+    stance: for
 - case: NPC-009
   name: Gerik Strand
-  age_years: 60   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Crown Minister
   institution: court
   home: b_s_001_court
+  age_years: 60
   concerns: NPC-020
   stance: for
-  second: {concerns: NPC-032, stance: for}
+  second:
+    concerns: NPC-032
+    stance: for
 - case: NPC-011
   name: Alexios Laskaris
-  age_years: 31   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Doux
   institution: Altonian
-  home: b_s_007_barracks
+  home: terr_ALT
+  age_years: 31
   concerns: NPC-030
   stance: for
-  second: {concerns: NPC-089, stance: against}
+  second:
+    concerns: NPC-089
+    stance: against
 - case: NPC-035
   name: Theodor Kreutz
-  age_years: 41   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Royal Guard Captain
   institution: Löwenritter
   home: b_s_014_barracks
+  age_years: 41
   concerns: NPC-020
   stance: for
 - case: NPC-036
   name: Wilhelm Voss
-  age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Royal Marshal
   institution: Crown
   home: b_s_001_court
+  age_years: 53
   concerns: NPC-070
   stance: against
 - case: NPC-037
   name: Annalie Reichard
-  age_years: 50   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Lord Treasurer
-  lines: [forge, conspire, seize]   # [ASSUMPTION; Jordan to correct] "Constitutional procedure ought to be respected"; goal "Keep the Crown's accounts sound"
   institution: Church
   home: b_s_036_cathedral
+  age_years: 50
   concerns: NPC-020
   stance: for
 - case: NPC-039
   name: Magnus Klapp
-  age_years: 55   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal
   institution: Church
   home: b_s_036_cathedral
+  age_years: 55
   concerns: NPC-021
   stance: for
 - case: NPC-040
   name: Osten Jarnstal
-  age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal
   institution: Church
   home: b_s_036_cathedral
+  age_years: 61
   concerns: NPC-021
   stance: against
 - case: NPC-041
   name: Aldric Hann
-  age_years: 46   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Visible Leadership
   institution: Church
   home: b_s_036_cathedral
+  age_years: 46
   concerns: NPC-003
   stance: for
-  second: {concerns: NPC-038, stance: against}
+  second:
+    concerns: NPC-038
+    stance: against
 - case: NPC-072
   name: Olaf Geirson
-  age_years: 52   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Commander
   institution: Löwenritter
   home: b_s_014_barracks
+  age_years: 52
   concerns: NPC-050
   stance: for
 - case: NPC-073
   name: Björn Holdar
-  age_years: 62   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Senior Jarl of the Western Highlands
   institution: null
-  home: b_s_027_croft   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_005_croft`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
+  home: b_s_005_croft
+  age_years: 62
   concerns: NPC-052
   stance: for
 - case: NPC-074
   name: Ingrid Stenskald
-  age_years: 55   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Skald-Chief
   institution: null
-  home: b_s_032_market   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_006_market`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
+  home: b_s_006_market
+  age_years: 55
   concerns: NPC-052
   stance: against
 - case: NPC-080
   name: Vidar Haldorsen
-  age_years: 40   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Riskbreaker
   institution: null
   home: b_s_006_inn
+  age_years: 40
   concerns: NPC-031
   stance: for
-  second: {concerns: NPC-005, stance: for}
+  second:
+    concerns: NPC-005
+    stance: for
 - case: NPC-081
   name: Uta Falkenrath
-  age_years: 39   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Commune Representative
   institution: null
-  home: b_s_020_cottage   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_006_cottage`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
+  home: b_s_006_cottage
+  age_years: 39
   concerns: NPC-050
   stance: against
 - case: NPC-082
   name: Njal Torberg
-  age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Jarl
   institution: null
-  home: b_s_033_cottage   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_008_croft`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
+  home: b_s_008_croft
+  age_years: 49
   concerns: NPC-052
   stance: for
 - case: NPC-084
   name: Frieda Kessler
-  age_years: 56   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Zunftmeisterin
   institution: null
   home: b_s_009_market
+  age_years: 56
   concerns: NPC-007
   stance: against
 - case: NPC-085
   name: Nessa Grindvold
-  age_years: 33   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guild Advocate
   institution: court
   home: b_s_001_court
+  age_years: 33
   concerns: NPC-020
   stance: against
 - case: NPC-089
   name: Zoe Palaiologina
-  age_years: 38   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Katepano
   institution: null
-  home: b_s_009_inn
+  home: terr_ALT
+  age_years: 38
   concerns: r_valoria
   stance: against
   met: r_valoria
 - case: NPC-090
   name: Stephanos Doukas
-  age_years: 45   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Kommerkiarios
-  lines: [construe, forge]   # [ASSUMPTION; Jordan to correct] "The treaty's terms ought to be kept to the letter"
   institution: null
-  home: b_s_009_cottage
+  home: terr_ALT
+  age_years: 45
   concerns: NPC-089
   stance: for
