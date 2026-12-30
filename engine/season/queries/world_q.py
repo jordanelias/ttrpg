@@ -14146,12 +14146,16 @@ def _fevers(kind: str, carried: bool) -> Callable:
 
 
 def _failing_holder(w, rd, now, line):
-    part, of = line["below"]
+    """One a person, whatever posts they hold: the place is the first's."""
+    (part, of), posts = line["below"], {}
     for h in w.tenures:
-        p = w.persons.get(h.subject) if h.kind == "hold" and h.live and h.object in w.offices else None
-        e = w.log.by_id(w.last_emission_of("body.changed", p.id) or "") if p is not None and p.body * of < p.body_ceiling * part else None
+        if h.kind == "hold" and h.live and h.object in w.offices:
+            posts.setdefault(h.subject, []).append(h.object)
+    for who, seats in posts.items():
+        p = w.persons[who]
+        e = w.log.by_id(w.last_emission_of("body.changed", who) or "") if p.body * of < p.body_ceiling * part else None
         if e is not None:
-            yield _t("failing_holder", w.offices[h.object].rung, (h.object, p.id), e)
+            yield _t("failing_holder", w.offices[seats[0]].rung, (who, *seats), e)
 
 
 def _empty_chair(w, rd, now, line):
@@ -14495,7 +14499,7 @@ def trouble_over(w: World, t: Trouble, rows: list) -> Optional[Trouble]:
             by.setdefault(r.opened, r)
     seen, near = {t.opened}, [t.opened]
     for x in near:                                   # breadth first: `near` grows as it is read
-        if x in by and by[x][:3] != t[:3]:
+        if x in by and (x != t.opened or by[x].kind != t.kind):
             return by[x]
         e, a = w.log.by_id(x), w.acts.get(x)
         for up in (*(e.causes if e is not None else ()), *((a.prompt,) if a is not None and a.prompt else ())):
