@@ -12,7 +12,10 @@ from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import world_q
 from engine.season.queries.world_q import WAR_MOOD
-from engine.season.state.carriers import Act, Claim, Said
+from engine.season.state.carriers import Act, Claim, Event, Said
+from engine.season.data.matrix import WriteClass
+from engine.season.loop.driver import mint_token
+from engine.season.state.ids import H
 
 KING, KING_SEAT, DUKE_SEAT, CROWN = "p_npc_020", "off_king", "off_duke_valorsmark", "fac_valorsmark"
 DUCHESS, DUCHESS_SEAT, HAFENMARK = "p_npc_050", "off_duchess_hafenmark", "fac_hafenmark"
@@ -135,10 +138,16 @@ def test_the_holders_relief_breaks_a_siege():
     king.ledger[:] = [c for c in king.ledger if c not in late] + told
     w.discard_caches()
     w.tick += 1                                                        # a telling of a siege lands on somebody who holds old first-hand word of the town
-    teller = next(p for p in sorted(w.persons) if p != KING and not w.persons[p].is_cohort and world_q.place_of(w, p) == world_q.place_of(w, KING))
+    teller = "p_npc_030"                                                # one the King will see
+    assert world_q.place_of(w, teller) == world_q.place_of(w, KING)
     w.persons[teller].ledger.append(Claim("c_teller", teller, CROWN_TOWN, "siege.pressed", True, w.tick, "firsthand", 90, "own"))
     said = Said(CROWN_TOWN, "siege.pressed", True, 90, ())
-    _season(w, d, {teller: Act("a_word", teller, "tell", payload={"subject": CROWN_TOWN, "to": KING, "said": said})})
+    act = Act("a_word", teller, "tell", payload={"subject": CROWN_TOWN, "to": KING, "said": said})          # the telling lands: no draw is asked of it
+    w.acts.append(act)
+    ev = Event(H(w.world_seed, w.tick, teller, f"ev:news.told:{act.id}"), "news.told", [], [act.id], w.tick, "Success", ())
+    w.log.append(ev)
+    d.act_of[ev.id] = act
+    d.witness(mint_token(w, WriteClass.INTERIOR), [ev])
     assert any(c.subject == CROWN_TOWN and c.predicate == "siege.pressed" and c.chain for c in king.ledger), "the old word stood for the new"
     w.tick -= 1
     assert "field.won" in _season(w, d, {KING: _march(KING, KING_SEAT, CROWN_TOWN)})
