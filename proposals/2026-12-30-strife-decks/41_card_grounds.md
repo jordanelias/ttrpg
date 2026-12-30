@@ -1,6 +1,6 @@
 # What each strife card rests on
 
-## Status: PROPOSED, held for Jordan's word. Lane WR.
+## Status: RATIFIED by Jordan, 30 December 2026 ("approve all otherwise keep going", to the coordinating session, which had asked whether they approved this design and its change to the code rule). NOT BUILT. Lane WR.
 
 30 December 2026. A check of the 44 cards of `32_cards_and_earlier_documents.md`, section 1, and the two new ones. Four cards lost one answer by it.
 

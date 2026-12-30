@@ -1,6 +1,6 @@
 # The nine decks, each put to every state the game can read
 
-## Status: PROPOSED. Deliverable A of `00_BRIEF.md` (Jordan's ruling 7). Design only; nothing is built by it. Lane WR.
+## Status: RATIFIED by Jordan, 30 December 2026 ("approve all otherwise keep going", to the coordinating session, which had asked whether they approved this design and its change to the code rule). NOT BUILT. Deliverable A of `00_BRIEF.md` (Jordan's ruling 7). Design only; nothing is built by it. Lane WR.
 
 The inventory it draws on is in three files: `20_states_people_houses_offices.md`, `21_states_settlements_logistics.md`,
 `22_states_factions_armies_church_powers.md`. How a state becomes a card, and a card a strife, is in `31_framework.md`; so are each deck's gauge, clock and road, summed up in the last table but one of this file.
@@ -15,6 +15,10 @@ card counts it over three worlds before it is set.
 file on 30 December. Three worlds show what can move and how often it did here; they are not a forecast.
 Two later counts are used where named: **eight recorded worlds** of eight seasons (the gauge count of 30 December, by script, no new run),
 and the 24 world-seasons of `40_threat_risk_urgency.md`. In both, a lord's guard, which is stored as a crowd, is left out of "townspeople".
+
+---
+
+**The map has changed since.** These runs had 41 towns. Since 30 December the game has nineteen towns that can be held, every other settlement being a place on a town's land (`ED-SE-0112`), and Altonia has no town (`ED-IN-0609`). Counts below stand as what was seen; TROUBLES counts every line again on the new map.
 
 ---
 
@@ -79,7 +83,7 @@ barn. Realm: A4. Abroad: the late ship, when SITES lands.
 **What history says builds it:** an heir under age, no heir named, a holder failing, away or captive, an arrangement taken back. Fighting
 followed a death by some four to nine months in several cases, or by two or three years where an heir had been named and then displaced.
 Together with hunger this is the one deck the study finds has moves of its own.
-Claiming, regency and estates are built (SUCCESSION, merged); posts told to those who may fill them are on `claude/v19-joining`. Nothing here repeats them.
+Claiming, regency and estates are built (SUCCESSION, merged); posts told to those who may fill them is the plan's card JOINING. Nothing here repeats them.
 
 | | the state | rung | can it be read? | line | plays | |
 |---|---|---|---|---|---|---|
@@ -151,7 +155,7 @@ It ends in writing, or in penalties on the place.
 | D13 | The town has turned against its lord | town, against whoever sits over it, its province, its duchy or the realm | worked out: the townspeople of the town, by heads, whose own memory holds a wrong against the same lord. **Never a lord's guard, never a named person** | many: more than half the town's heads, at half the weight the game calls *aggrieved* (a guess, to be recounted; measured: 15 spells in 10 towns over eight worlds). Read at the season's end, like hunger; it falls back when that no longer holds | **new: *The town turns*** | chosen: this deck's warning card, and the one state that rests on what people hold (J-4) |
 | D12 | A pact between two lords or houses was broken | two people or houses | coming with PACTS; today nothing records the day an agreement is broken | happened | none; *The charter broken* reads as a grant and not a pact | waits for PACTS |
 
-**The town turns (D13).** The card is the moment the feeling becomes known: "Erzbach has turned against the Duchess. It has not forgiven what was done there in spring." It names the deed most of them hold against that lord. Looked to: the lord (answer it, make
+**The town turns (D13).** The card is the moment the feeling becomes known: "Saltbrück has turned against the Duchess. It has not forgiven what was done there in spring." It names the deed most of them hold against that lord. Looked to: the lord (answer it, make
 good, dismiss the officer who did it, offer terms) and the town (say what it wants). Nobody else learns of it before the news reaches them, so nobody is moved by a trouble unheard (`ED-WR-0124`). **One person's private grievance plays nothing**, and no named person is ever counted: only townspeople,
 never the lord's own guard. Within two seasons of a town turning, a plea followed in 42 in 100 against 15 elsewhere, a refusal in 50 against 27, a riot in none (12 spells: few). It offers no rising (J-6). Where the wrong is a levy it is deck C's card, and where those who hold it are held lower by birth, deck G's.
 
@@ -211,7 +215,7 @@ stops being what plays the two cards, since it reaches its marks by the calendar
 
 | | the state | rung | can it be read? | line | plays | |
 |---|---|---|---|---|---|---|
-| G1 | The town has risen | town | held (a riot); coming: a town's refusal (`claude/v19-rising`) | happened | *The town in arms* | chosen. Where it rose over hunger, dues or strangers, it is that deck's card and not this one's |
+| G1 | The town has risen | town | held (a riot); a town's refusal (RISING, merged) | happened | *The town in arms* | chosen. Where it rose over hunger, dues or strangers, it is that deck's card and not this one's |
 | G2 | The province has risen | province | a count | many: more than half, and at least 2 | *The province in arms* | chosen |
 | G3 | Those held lower asked, and were not answered | crowd | worked out: D1, where the askers are southern Einhir and the one asked is not | as D1 | *The plea of those held lower* | chosen |
 | G4 | A town rose where one of its own was put to death | town | worked out | happened | *The town that remembers a death* | chosen as a reason on G1 |
@@ -310,8 +314,8 @@ No card here waits for them. The third, *borne*, is how a strife's cost climbs t
 ## The gauge, the clock and the road, deck by deck
 
 In words only; the counts and the lines of code are in `31_framework.md`, sections 4 and 6. Only the two gauges marked *likely* are built as
-gauges; the rest show a sign in words or a warning card. The superior's question can reach 23 of the 46 seats (11 province lords and 12 officers
-under a duke) and is asked only of the holders of the three ducal seats; it never reaches a duke, the King or a prince of the Church.
+gauges; the rest show a sign in words or a warning card. The superior's question can reach 28 of the 46 seats (11 province lords and 12 officers
+under a duke; four cardinals and the Senior Inquisitor under the Confessor). It never reaches a duke, the King or the Confessor.
 
 | deck | what its gauge can say | its clock | the road by which neglect reaches the one who must answer |
 |---|---|---|---|
@@ -321,7 +325,7 @@ under a duke) and is asked only of the holders of the three ducal seats; it neve
 | D governance | *likely*, named "pleas left unanswered" | a case lapses in four seasons; the superior's count of three seasons, which this design adds | a province lord or officer has their duke asked about them: the post. For a duke: nothing by this deck |
 | E foreign rule | signs; *likely* only if marked weak | soldiers in a town mostly take it the season they come | the land |
 | F religion | a sign only: too few. Signs of sharpness, one readable today | none | the land, by arms |
-| G rank | a sign only: too few | none for the lord | the risen town's service (branch `v19-rising`) |
+| G rank | a sign only: too few | none for the lord | the risen town's service (RISING, merged) |
 | H soldiers | nothing | a date, until pay exists | the service |
 | I persecution | nothing yet; the same signs of sharpness | none | none |
 

@@ -1,6 +1,6 @@
 # Every strife card in one place, and what stands of the earlier strife documents
 
-## Status: PROPOSED. Part of deliverable B of `00_BRIEF.md`. Design only. Lane WR.
+## Status: RATIFIED by Jordan, 30 December 2026 ("approve all otherwise keep going", to the coordinating session, which had asked whether they approved this design and its change to the code rule). NOT BUILT. Part of deliverable B of `00_BRIEF.md`. Design only. Lane WR.
 
 State numbers (A1, B2 …) are those of `30_deck_states.md`. Decks, readings and warning cards are explained in `31_framework.md`.
 
@@ -175,7 +175,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1, and one ne
 | a chair filled the season it fell empty, with nobody ousted or refused | told as news; no card | WANTS, for those who hoped for it |
 | exile kept or broken by neighbours | the natural second card of deck I | ruled in (`ED-WR-0121`), not built |
 | a card for a lord who dismisses officer after officer (D11) | a purge shows only as empty chairs | one sentence, if wanted |
-| a road from a strife to a duke's own person or to the loyalty of the lords under them | a duke, the King and the Church's princes can lose land by neglect, and nothing else a card may print | Jordan's October rulings stand: nobody strips them. RISING brings the towns' service; the feeling design's change C would bring the lords' |
+| a road from a strife to a duke's own person or to the loyalty of the lords under them | a duke, the King and the Confessor can lose land by neglect, and nothing else a card may print | Jordan's October rulings stand: nobody strips them. RISING brings the towns' service; the feeling design's change C would bring the lords' |
 | a worth for being taken prisoner | a commander weighs a wound and not capture | the feeling design, which grades body, post and land only |
 | who cuts a town off | the record says "cut off by war" and not by whom | one reading over the code that decides it (`31_framework.md`, section 8) |
 | a commander told his chance of losing a field | urgency cannot be applied to a march, which is hunger's commonest remedy | the feeling design names the two causes (its change E) |

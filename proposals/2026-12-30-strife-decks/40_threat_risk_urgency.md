@@ -1,6 +1,6 @@
 # Strife put to three questions: what is threatened, how risky, how urgent
 
-## Status: PROPOSED, held for Jordan's word. Lane WR.
+## Status: REFERENCE. An interrogation of an earlier form of the design, which answers it in `31_framework.md`. Lane WR.
 
 Jordan asked for the present design of strife to be interrogated "against ideas of urgency, threat and risk for characters/factions/settlements".
 This page is that interrogation. It changes nothing. It reads the design in this folder (`30_` to `33_`), the companion design of how people feel

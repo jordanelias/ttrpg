@@ -1,6 +1,6 @@
 # Strife decks: the brief
 
-## Status: PROPOSED, work in progress. A brief for a design session, not a design. Lane WR.
+## Status: DONE. The brief the design answers. Lane WR.
 
 ## 1. What Jordan has ruled (30 December 2026, verbatim)
 
@@ -28,7 +28,7 @@ The next three came later the same day, relayed by the coordinating session:
     associated to it--characters with seats are typically compelled to handle it as fast and as well as possible lest their own
     positions let alone their faction be jeopardized"
 
-Ledger row: `ED-WR-0126` holds 1 to 7. A row for 8 to 10 is owed; its wording is in the pull request. They are settled: do not ask
+Ledger row: `ED-WR-0126` holds 1 to 7. `ED-WR-0127` holds 8 to 10. They are settled: do not ask
 them again. Ruling 10 overrules any line in these files that says no option is ever taken away.
 
 ## 2. Two deliverables

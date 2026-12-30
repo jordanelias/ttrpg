@@ -1,6 +1,6 @@
 # The build order, and the tests that could show it does nothing
 
-## Status: PROPOSED. Step 4 of the brief. It edits no plan: the lines the plan would take are in the pull request. Lane WR.
+## Status: RATIFIED by Jordan, 30 December 2026 ("approve all otherwise keep going", to the coordinating session, which had asked whether they approved this design and its change to the code rule). NOT BUILT. Step 4 of the brief. It edits no plan: the lines the plan would take are in the pull request. Lane WR.
 
 Card names in capitals are cards of the adopted plan, `workplans/valoria_workplan_v19.md`. Decks and states are those of `30_deck_states.md` and
 `31_framework.md`. "The feeling design" is `proposals/2026-12-30-character-feeling/03_design.md` (`ED-IN-0606`).
@@ -23,7 +23,7 @@ Card names in capitals are cards of the adopted plan, `workplans/valoria_workpla
   those who gain: they are named on the card.
 - **Waits for.** PRIVATE CARDS; TROUBLES; STRIFE DECK's first kinds; WORDS. For anything that prices: the feeling design's changes A and E.
 - **Wrong if.** Section 4 or 5 kills it. Or: a likelihood is shown for a deck whose count does not support one; a card prints a threat no road
-  carries (a post at stake for a duke, the King or a prince of the Church); urgency is shown where no deadline runs; somebody who has not heard
+  carries (a post at stake for a duke, the King or the Confessor); urgency is shown where no deadline runs; somebody who has not heard
   is handed anything; the superior's question is counted from anything but the superior's own news; a lord is asked about for a remedy their
   seat does not hold; an office is offered something it could not do yesterday; an act that ends a strife is closed; a season takes a tenth longer.
 - **Moves:** yes: the superior's question; later the near row, the mark and the closing. The deck, the readings and *over* move nothing, and
@@ -75,8 +75,29 @@ placed elsewhere and is no prerequisite here. A hunger's urgency presses its cau
 | held | the disputation and the forbidden rite (DIVIDED TOWNS, LAWS); the ruin (TORN GROUND); *What the garrison did* (nothing plans it) | | |
 
 This keeps part 13's order for sessions that share `occasion_answers`. DECKS comes after STRIFE DECK and before ANSWERS.
-**Not planned twice:** claiming, regency, estates, telling who may fill a post, a house left taking back its posts (`claude/v19-joining`); the
-motion (`claude/v19-motion`), which stays as built.
+**Not planned twice:** claiming, regency, estates, telling who may fill a post, a house left taking back its posts (JOINING); the
+motion (MOTION, merged), which stays as built.
+
+### 3.1 The same order, cut into cards one session can each take
+
+Checked against `main` at 88fb60aef on 30 December. Merged there and needed here: PRIVATE CARDS, RISING, MOTION, WORDS. Not built: TROUBLES, GATHERINGS, STRAWS, STRIFE DECK. "Characters 1" is
+pull request 1050 (ties and harm have a worth); "characters E" is the later build of the feeling design's change E.
+
+| | card | what it builds | size | needs | can it go now? |
+|---|---|---|---|---|---|
+| S1 | **Troubles, read and counted** | on the one trouble table: each kind's deck, line, card and deadline; the new kinds that can be read; what a trouble is over; a person's own reading of troubles, from their own news. Then the count: three worlds, twelve seasons, on the nineteen-town map. **No line is fixed before it.** Moves no world | M | nothing | **yes** |
+| S2 | **What cuts a town off** | one reading: siege, occupier, a field fought there, or enemy land between. Moves no world | S | nothing; same file as S1, so one of the two lands first | **yes** |
+| S3 | **The first strife cards** | GATHERINGS' card family and STRIFE DECK's first kinds as one landing: a card played as news when its state passes its line, with its clauses. The town entered and the empty chair play at once. How many may stand open is set from S1's count | L | S1, S2 | after S1. The plan has GATHERINGS wait for STRAWS; the coordinator should say whether that still holds |
+| S4 | **A town turns** | the one permitted sum over a town's own people; its two events; its card. The line is counted again here, since characters 1 changes what counts as a wrong | S | S1, S3, characters 1 | no |
+| S5 | **Decks, telling only** | nine rows; the deck's name on a card and its axis; the two gauges; the strife's entry on the page. Moves no world | M | S3; the axes as declared by their own session | no |
+| S6 | **The main test** (section 4) | fresh readers; no new run of the game | M | S5 | no; it decides whether the nine names stay |
+| S7 | **What is handed over, and the superior's question** | the hand-over of `31_framework.md`, section 2; the word on each act's outcome that says what it takes; the recall question widened; urgency from the deadlines | L | S3, characters 1, **characters E with its danger of trying, landing first or together** | no |
+| S8 | **Those near, and offices** | the row for those near; the row for the lord of a town risen or turned; the mark on a seat's matter | M | S3, characters 1 | no |
+| S9 | **The events test** (section 5) | the arms, and what each result cuts | M | S7, S8 | no |
+| S10 | **One march for each war**, for a pressed holder | only if S9 shows relief still drowned | S | S9 | no |
+| S11 | **The later kinds** | each as its source lands: child in the chair, taken town, refusals by soldiers and of laws, broken charter, soldiers fed short, fever and fever road, the disputation; pay, tithe and unpaid soldiers with MONEY | S each | S3 and its source | no |
+
+**Two can start today, S1 and S2.** S1 is the one everything else waits on. S7 is the only card that waits for characters E.
 
 ---
 

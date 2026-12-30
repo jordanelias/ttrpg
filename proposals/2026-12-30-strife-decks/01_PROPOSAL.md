@@ -1,13 +1,13 @@
-# Strife decks: the proposal
+# Strife decks
 
-## Status: PROPOSED, held for Jordan's word. Design only; no game code. Lane WR. Asked for in `ED-WR-0126`.
+## Status: RATIFIED by Jordan, 30 December 2026 ("approve all otherwise keep going", to the coordinating session, which had asked whether they approved this design and its change to the code rule). NOT BUILT. Design only. Lane WR. Asked for in `ED-WR-0126`.
 
 **Read this page first.** The detail: `31_framework.md` (the design), `30_deck_states.md` (what each deck watches), `32_` (every card),
 `33_build_order.md` (order and tests), `41_` (what each card rests on), `40_` (the interrogation on threat, risk and urgency that this answers), `20_` to `22_` (the inventory).
 
 ---
 
-## 1. What is proposed
+## 1. What it is
 
 The game keeps nine kinds of strife as nine **decks**. Built first:
 
@@ -15,9 +15,10 @@ The game keeps nine kinds of strife as nine **decks**. Built first:
    seat must answer, what that seat stands to lose and by when, what would help, and who gains while it lasts.
 2. **Two gauges.** For hunger and for pleas left unanswered, a place is read as quiet, stirring, likely or open, with the reasons, and a lord
    is warned of the town by name. The other seven decks show a sign in words or a warning card, and no likelihood.
-3. **A cost for neglect, for lords and officers under a duke.** If the deadline passes and their duke has heard of nothing useful done, the
-   duke is asked whether to remove them, and the question names the strife. This reaches 11 province lords and 12 officers. It never reaches
-   a duke or a prince of the Church (your October rulings), nor the King, whom only a carried motion can remove. What a duke stands to lose is land.
+3. **A cost for neglect, for those somebody can remove.** If the deadline passes and their superior has heard of nothing useful done, the
+   superior is asked whether to remove them, and the question names the strife. This reaches 28 posts: 11 province lords and 12 officers under a
+   duke, and five officers of the Church under the Confessor. It never reaches a duke or the Confessor, nor the King, whom only a carried motion
+   can remove. What a duke stands to lose is land, and the service of a town that rises.
 
 Built after, each only if it passes its test: those bound to a strife are offered one act, to ask on someone's behalf; and business a seat
 already has is **marked** as part of the strife, which means its question says why it matters and carries the tie of having it in one's charge.
@@ -35,7 +36,7 @@ people and the town are the game's; the siege is invented):
 
 | deck | its warning | what plays its card | how soon it bites | what the one who must answer stands to lose |
 |---|---|---|---|---|
-| **Hunger** | "likely", with the town named: a neighbour hungry, soldiers on the road | a town has nothing to eat | its people may rise the season after they ask and are ignored; then they sicken, thin and leave | a lord under a duke, the post. A duke, nothing yet |
+| **Hunger** | "likely", with the town named: a neighbour hungry, soldiers on the road | a town has nothing to eat | its people may rise the season after they ask and are ignored; then they sicken, thin and leave | a lord under a duke, the post. A duke, a town's service if it rises |
 | **Succession** | the holder is failing (told in private) | a chair falls empty, at once; a second person claims it | this season: the first valid claim takes the chair | a claimant, the chair. Whoever may fill it loses nothing |
 | **Taxes and dues** | they took from us twice this year | the same; a town will not give | the order's last day; three seasons of not obeying | the one who refuses, their post. The lord who levies, nothing |
 | **Governance** | "pleas left unanswered: likely"; a town has turned against its lord | a town's plea two seasons unanswered; an oath given back; a case left waiting | a case lapses in four seasons; the duke is asked after three seasons of nothing done | a lord under a duke, the post. A duke, nothing |
@@ -74,8 +75,9 @@ wait. The realm against the Church's power has two, its asking for ground and it
 
 ## 4. Honest limits
 
-- Every count is from one map and one cast, eight seasons at most. The cost of neglect rests on three people's will: only the holders of
-  the three ducal seats are ever asked.
+- Every count is from one map and one cast, eight seasons at most. The cost of neglect rests on four people's will: only the holders of
+  the three ducal seats and the Confessor are ever asked. The counts were made on the map of 41 towns; the game now has nineteen held towns,
+  and every line marked *guess* is counted again on it before it is fixed.
 - A province lord's seat cannot march. Where a town is cut off by war, such a lord can offer terms or plead upward; a plea that reaches the
   duke counts as easing it, and passes the trouble up.
 - The strife study calls its nine kinds filing labels. The main test is of understanding: the same seasons told with the card's full sentence,
@@ -83,13 +85,13 @@ wait. The realm against the Church's power has two, its asking for ground and it
 - One critic read the whole design; all its findings were answered in these pages. The answers were not reviewed again, and none of this has been
   run in the game.
 
-## 5. For Jordan: decided here, yours to correct
+## 5. What was decided here, yours to correct
 
 1. **The cost of neglect is the duke's question**, an existing question widened, and not a new penalty.
 2. **Three seasons of nothing done is the deadline for a plea.** This is the one rule of time the design adds; every other deadline runs today.
-3. **Your October rulings stand beside ruling 10.** For the 23 who can be stripped, the post is at stake. For a duke or duchess it is their
+3. **Your October rulings stand beside ruling 10.** For the 28 who can be stripped, the post is at stake. (Five of them, the cardinals and the Senior Inquisitor, were freed from the October rule when motions were built.) For a duke or duchess it is their
    land, the loyalty of the towns and lords under them, their life and liberty, and their house's standing. A card prints only what a strife
-   can really bring: land today; the towns' service once risings are merged; the rest is not built.
+   can really bring: land, and a risen town's service; the rest is not built.
 4. **Nothing is closed yet.** If the test shows a lord's relief is still drowned in marches, a lord with a strife about to run out would be
    shown one march for each war and those that bear on the strife, and told so. That would be the one place an option is taken away.
 5. **A town turns at half the weight of grievance**, townspeople only, never guards. One clause of the code-architecture rules must be

@@ -1,6 +1,6 @@
 # The framework: how the game understands a deck of strife
 
-## Status: PROPOSED. Deliverable B of `00_BRIEF.md`. Design only; nothing is built by it. Lane WR.
+## Status: RATIFIED by Jordan, 30 December 2026 ("approve all otherwise keep going", to the coordinating session, which had asked whether they approved this design and its change to the code rule). NOT BUILT. Deliverable B of `00_BRIEF.md`. Design only; nothing is built by it. Lane WR.
 
 The states each deck reads are in `30_deck_states.md`. The cards and the earlier strife documents are in `32_cards_and_earlier_documents.md`.
 The order of building, and the tests that could show this does nothing, are in `33_build_order.md`. The interrogation this page answers is
@@ -24,7 +24,7 @@ What they do, or leave undone, is on the record, and the roads that already take
 | 4. The world hears | riders, letters, talk; nobody is moved before they have heard | |
 | 5. It is put before people | first the seat that must answer; later, those near and offices with a matter in it | who, by what tie, and which acts help (section 2) |
 | 6. They choose | the feeling design weighs it against everything else they care about | nothing: strife hands over, it does not weigh |
-| 7. Neglect costs | the deadline passes with nothing useful done, and a lord or officer under a duke has their duke asked about them | the one road, by deck (section 6) |
+| 7. Neglect costs | the deadline passes with nothing useful done, and whoever may remove them is asked about them | the one road, by deck (section 6) |
 | 8. It ends | settled, answered, or gone, and people hear so | which endings are its own |
 
 Nothing in it chooses for anyone, writes an outcome, changes a draw, or adds strifes into one figure.
@@ -48,7 +48,7 @@ open strife put before the seat that must answer, when the question is formed, f
 | **which strife** | its deck, its place, and what it is over ("hunger at Halvarshelm, over the siege") | the open troubles (`queries/world_q.py::troubles`); the cause from the event's own `causes` | the deck, one field on the kind's row; and **a reading of troubles from one person's own news**: `troubles` reads the whole world, and a hand-over may not |
 | **urgency** | 0 to 1, with the season it runs out; 0 and no season where the kind has no clock (section 6) | each clock in the table of 6.1, by its line of code | the reading that turns "seasons left" into the figure |
 | **the seat** | the one seat that must answer: the nearest seat over the place that can grant a remedy | who holds what (`World.seat_holds`), each seat's rights (`offices.yaml: remit_acts`), who commands whom (`world_q.commands`) | the deck's right, named on its row |
-| **the stake** | what the holder loses by a road that really runs (6.2): the *post*, named, for the 23 posts somebody can strip; the *land*, named; or "nothing of yours". Never the people's suffering: care for them is the feeling design's change A | post: `offices.yaml: revocation`, and `state/gate.py`'s test of who may dismiss. Land: the town's `hold` | the road that reads the strife (6.2) |
+| **the stake** | what the holder loses by a road that really runs (6.2): the *post*, named, for the 28 posts somebody can strip; the *land*, named; or "nothing of yours". Never the people's suffering: care for them is the feeling design's change A | post: `offices.yaml: revocation`, and `state/gate.py`'s test of who may dismiss. Land: the town's `hold` | the road that reads the strife (6.2) |
 | **the acts that help** | each with its object and one of three steps: **ends it**, **eases it**, **only answers it** | the plan's answers table (`rosters.yaml: occasion_answers`), which already names the acts that answer a prompt | the step, one word on each row |
 | **what trying may take** | for each act, the outcome that takes something from the doer, and what: *body*, *liberty*, *post* or *land*. Only what that act's own outcome takes, never what an angry lord may do later | each act's outcome bands (`verb_table.yaml`, `emits` and `writes`) | one word on the band that harms the doer |
 
@@ -215,6 +215,8 @@ The main ones only. **Bold** can be played now or once the plan's readings land;
 - **Axis 4** has no card. Altonia's wars are declared on paper with nobody sent, and its sealed letter is a secret by design (`30_deck_states.md`, deck E). *Terms sought* leaves out wars never fought.
 - **Axis 6** has two cards, the Church's asking and its taking. Its bid to rule, which the ruling says begins to grow, has none.
 
+**Where each body stands** on each axis is ruled in `ED-IN-0611` and is to be declared in the game by another session; a card reads its axis from there. Checked against it on 30 December: no card contradicts it. The Church's cards rest on the faith and on its own power, the two axes it has a side on.
+
 These gaps are named here and not filled: filling them is content, and wants its own word from Jordan. Whether a card can always tell faith and descent from the record was not checked.
 
 ---
@@ -241,7 +243,7 @@ season the card gave and their own latest news of the place.
 | a case on a docket lapses | four seasons | `data/fixtures.py:1481` | D, for the judge |
 | soldiers in a town take it | not a rule: 9 of 16 the season they came, 4 the next, 3 the one after (counted, page `40_`) | | E: told as "this season" |
 | a besieging army that cannot be fed goes home | not measured | `loop/matter.py:555` | E, for the besieger |
-| **added by this design:** a superior is asked about a lord or officer under whom a trouble has stood with nothing useful done | three seasons, the recall's own number | 6.2; not in the game today | A, D, G, for the 23 posts somebody can strip |
+| **added by this design:** a superior is asked about a lord or officer under whom a trouble has stood with nothing useful done | three seasons, the recall's own number | 6.2; not in the game today | A, D, G, for the 28 posts somebody can strip |
 | a sworn service runs out | four seasons after it was sworn | `data/fixtures.py:1412` | H: a date |
 
 **Where there is no deadline, it is not urgent, and the card says nothing about time.** That holds for: a failing holder (grave, not urgent); the
@@ -274,10 +276,10 @@ prints a threat no road carries.**
 | A hunger | the superior's question, citing the hunger | added, below | the post, for a lord or officer under a duke |
 | B succession | the first valid claim takes the chair | today | the chair, for those with a title. Whoever may fill it loses nothing, and gains |
 | C dues | the superior's recall of one who has not obeyed | today, as it is | the refuser's post. The lord who levies loses nothing by this deck; the levied town's plea is deck D |
-| D governance | the superior's question, citing the plea left lying | added, below | the post, for a lord or officer under a duke. The King's: Parliament's motion, on branch `v19-motion` |
+| D governance | the superior's question, citing the plea left lying | added, below | the post, for a lord or officer under a duke. The King's: Parliament's motion (MOTION, merged) |
 | E foreign rule | soldiers take the town | today (16 towns taken in 24 world-seasons, page `40_`) | the land. The named post stays |
 | F religion | the Church takes ground, by arms | today | the land; no deadline |
-| G rank | the risen town is shut to its lord: no levy, no soldiers, no orders obeyed | branch `v19-rising` | the town's service, until its cause is met |
+| G rank | the risen town is shut to its lord: no levy, no soldiers, no orders obeyed | today (RISING, merged) | the town's service, until its cause is met |
 | H soldiers | the men go home when their term ends | today | the service; a date |
 | I persecution | none | | nothing: the deck cannot be read |
 
@@ -285,23 +287,24 @@ prints a threat no road carries.**
 
 | | seats | which |
 |---|---|---|
-| a superior may strip them, and the superior's question can reach them | **23** | 11 province lords; 6 officers of the Crown; 3 of Hafenmark's council; 3 of Varfell's |
+| a superior may strip them, and the superior's question can reach them | **28** | 11 province lords; 6 officers of the Crown; 3 of Hafenmark's council; 3 of Varfell's; four cardinals and the Senior Inquisitor, whom the Confessor may strip since MOTION merged |
 | the rule names a superior but none qualifies | 4 | the Duchess of Hafenmark and the Duke of Varfell (strippable only by a monarch who holds their duchy, and no duchy is anyone's holding); the two Guild posts (no seat of their faction stands above them) |
-| only a carried motion with a second body's assent | 1 | the King (branch `v19-motion`) |
-| nobody | 18 | by Jordan's ruling of 11 October: the Grand Master, four cardinals, the Senior Inquisitor and the Archbishop's Representative. Also the Confessor, two Riskbreakers, the Restoration's leader, the Queen, the heir, the princess, the Duke of Valorsmark's seat (the King holds it), and the three lordships a duke holds in person |
+| only a carried motion with a second body's assent | 1 | the King (MOTION, merged) |
+| nobody | 13 | by Jordan's ruling of 11 October: the Grand Master and the Archbishop's Representative. Also the Confessor, two Riskbreakers, the Restoration's leader, the Queen, the heir, the princess, the Duke of Valorsmark's seat (the King holds it), and the three lordships a duke holds in person |
 
-**So only the holders of the three ducal seats are ever asked the question**: the King as Duke of Valorsmark, the Duchess of Hafenmark, the Duke
-of Varfell. It reaches province lords and officers under a duke. It never reaches a duke, the King or a prince of the Church.
+**So only four people are ever asked the question**: the King as Duke of Valorsmark, the Duchess of Hafenmark, the Duke of Varfell, and the
+Confessor over the Church's officers. It never reaches a duke, the King or the Confessor. (Counted in a built world on `main`, 30 December: 28 held
+posts of 48.) The realm's four court posts are to be filled in shares by King, Duke and Duchess (`ED-IN-0608`, `ED-IN-0612`, not built); who may strip them then is for that card to say.
 
 **Jordan's October rulings stand beside ruling 10** (the coordinator's decision, Jordan's to correct). On 12 October he ruled that where a
 duchy is not the monarch's holding its duke "is the highest authority and would need to resign/strip themselves" (`offices.yaml`, header). Ruling 10 speaks of "their own positions let
-alone their faction". For a duke or a prince of the Church the position is not the post. It is four things, and a card prints only those a
+alone their faction". For a duke or the Confessor the position is not the post. It is four things, and a card prints only those a
 strife can really bring:
 
 | what a duke or duchess stands to lose | the road | runs |
 |---|---|---|
 | land | soldiers take a town; the Church takes ground | **today**: printed |
-| the loyalty of the towns and lords under them | a risen town shut to its lord; a lord who gives back the oath | towns: **branch** `v19-rising`, printed once merged. Lords: the act exists today (`release`), and nothing yet ties it to a strife left alone: **not built** (the feeling design's change C), not printed |
+| the loyalty of the towns and lords under them | a risen town shut to its lord; a lord who gives back the oath | towns: **today** (RISING, merged): printed. Lords: the act exists today (`release`), and nothing yet ties it to a strife left alone: **not built** (the feeling design's change C), not printed |
 | life and liberty | a plot, a rising, an arrest | **not built** as a road from a strife. A plot's motion cannot ripen against a seat nobody may strip. Liberty is lost today only on a lost field, which is the danger of an act and is told as that |
 | their house's standing | what the season cost the house's own people (*borne*, `05_factions.md`, section 3) | approved, **not built**: not printed |
 
@@ -320,19 +323,19 @@ effect* and does not stop it again.
 that reaches them counts as *eases*. Once a lord has done what their seat allows and that plea has been received, the count stops for them
 for good: the trouble now stands before the superior who received it, on the superior's own news.
 
-**Why the superior's question and not the motion.** The other candidate was to widen the motion on `v19-motion` from "a member of Parliament
+**Why the superior's question and not the motion.** The other candidate was to widen the motion (MOTION, merged) from "a member of Parliament
 against the King" to "anyone the holder has wronged or left unheard, against any post that can be stripped".
 
 | | the superior's question | the widened motion |
 |---|---|---|
-| where it is | `main`; one reader | an unmerged branch; a mover, a day, voters, a count |
+| where it is | `main`; one reader | `main`; a mover, a day, voters, a count |
 | what it adds | no power: the superior may already dismiss | a new power for every petitioner and every crowd |
 | which decks | any trouble that sits under a strippable seat: A, D, G, and C as it is | only where somebody pleads: not E, H or an empty chair |
-| which seats | the same 23 | the same 23: a motion needs somebody who may strip |
+| which seats | the same 28 | the same 28: a motion needs somebody who may strip |
 | untried | whether superiors use it for cause: they already dismiss freely (51 in eight worlds, all by the three ducal seats, none citing anything; gauge count, item 9) | whether a crowd counts as one vote, and whether enough voters attend |
-| weakness | it rests on three people's will. A superior who gains by an empty chair has a pretext. That is a story, and it is a risk | it removes the superior's part, and with it that story |
+| weakness | it rests on four people's will. A superior who gains by an empty chair has a pretext. That is a story, and it is a risk | it removes the superior's part, and with it that story |
 
-The superior's question is chosen: it is smaller, it is on `main`, and it reaches more decks. The motion stays as built, for the King only.
+The superior's question is chosen: it is smaller, and it reaches more decks. The motion stays as built, for the King only.
 
 **How it climbs to a house.** A house never acts and never loses anything of its own. It loses what its people lose: a post emptied and filled
 from outside, land taken, hands gone.
@@ -379,7 +382,7 @@ Duchess of Hafenmark acted for her towns and the Duke of Varfell never did. (Tha
 | | recommended: the lean form | the fuller form, not recommended |
 |---|---|---|
 | what | **while a holder is looked to by a strife whose deadline falls this season or next, and some field bears on that strife, each war puts before them one field, the nearest to their own land, and every field that bears on a strife of theirs**: the army that cuts the town's road, soldiers in the town, enemy soldiers on their own land. If no field bears on the strife, nothing is closed | only the fields that bear on a strife of theirs; every other enemy town waits |
-| told | "Not before you while Halvarshelm starves: marches on Ostby, Rendstad and fifteen more." | the same sentence |
+| told | "Not before you while Halvarshelm starves: marches on Grauwald, Oastad and two more." | the same sentence |
 | how | in what the war stamps on that holder's question (`world_q.py:11298`, `fields_in_reach`). No answer row is touched | the same place |
 | risk | a march at 6 still beats an easing act at 5: it may change little | a holder at war on two fronts is held to the home front |
 
@@ -501,7 +504,7 @@ One entry for each strife their character has heard of, and one line for each re
 > The Duke of Varfell gains: it is his siege.
 > You are sworn to Uta Falkenrath, and Halvarshelm is your home. You might ask her on the town's behalf.
 >
-> *Pleas left unanswered at Erzbach: likely.* The town asked in spring and has had no answer.
+> *Pleas left unanswered at Saltbrück: likely.* The town asked in spring and has had no answer.
 
 There is no total, no meter and no "strife level". A place the character has no news of shows nothing.
 
@@ -524,7 +527,7 @@ Baralta, Duke Magnus Vaynard, Grand Master Lisbeth Ehrenwall. *An illustration. 
 refused (`30_deck_states.md`, section 1). With the card played at once, both claimants would have heard the same news in time. The lordship of
 Rendstad stood empty six seasons in world 1 and nobody was told. The card would now tell those with a title. It would press nobody to fill it:
 whoever may fill a chair loses nothing by leaving it empty, and the design says so instead of inventing a clock.
-**Not planned again:** claiming, regency and estates (built); telling those who may fill a post (branch `claude/v19-joining`).
+**Not planned again:** claiming, regency and estates (built); telling those who may fill a post (the plan's card JOINING).
 
 ---
 
@@ -537,7 +540,7 @@ whoever may fill a chair loses nothing by leaving it empty, and the design says 
 | `ED-WR-0124` | **Kept.** Every hand-over is made from the person's own news, and ends when they learn it is over |
 | `ED-IN-0352`, ruling 3 | **Kept** for every draw, obstacle and chance: none is touched. **Overruled in one place by ruling 10, if it is built:** the closing of 7.2 takes marches off one holder's table for a time |
 | `ED-IN-0606` (feeling and choosing) | **Relied on.** It prices ties, the stake and the danger. This page makes no table of any |
-| Jordan's rulings of 11 and 12 October (who may be stripped; `offices.yaml`, header) | **Kept.** A duke, the King and the Church's princes cannot be removed by the superior's question. What they stand to lose is in 6.2 |
+| Jordan's rulings of 11 and 12 October (who may be stripped; `offices.yaml`, header) | **Kept.** A duke, the King and the Confessor cannot be removed by the superior's question. The cardinals and the Senior Inquisitor can, since MOTION. What they stand to lose is in 6.2 |
 | `ED-IN-0607`, the six axes | **Used**: a card names the axis it runs along; two axes have no card (5.1) |
 | Jordan, 30 December, on the Church and the Restoration | **Kept**: a standing opposition; the decks read how sharp it is (section 4) |
 | `ED-SE-0097`, `0098`, `0109` (how a town is fed; what a hungry town asks) | **Kept.** Nobody sends grain; hunger's remedy is its cause |
@@ -566,7 +569,7 @@ and change nothing in events. That is acceptable (ruling 8), and the main test i
 ## 13. Unsure of
 
 - **The superior's count.** It is a rule this design adds, and it is the only deadline a plea has. Without it pleas are never urgent. It reaches
-  23 posts and is asked of three people.
+  28 posts and is asked of four people.
 - **Whether superiors will use the question for cause.** The three ducal seats already dismiss freely and cite nothing. The events test counts it.
 - **Whether a plea upward should discharge a lord for good.** It keeps the road from punishing a seat for what it cannot do. It may also let
   a lord who could offer terms pass the trouble up too cheaply.
