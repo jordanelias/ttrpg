@@ -287,7 +287,7 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
     # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
-    if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject):
+    if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject, fx.get("estimate_window_seasons")):
         return r
     if HOME_CHANGED in row.emits:
         r -= own_worth(p, subject)

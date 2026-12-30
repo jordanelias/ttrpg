@@ -47,7 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, TAKEN_KINDS, TOWN_TAKEN, crowd_of
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -416,13 +416,14 @@ def _harms(p: Person, referent: str) -> tuple:
     return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
 
 
-def beset(p: Person, place: str) -> bool:
-    """DOES `p` KNOW OF `place` THAT ANOTHER POWER LAST TOOK OR BESIEGED IT (ED-IN-0606): the newest of their claims of a siege pressed on it, a seizure of it or its fall names somebody who is neither `p` nor an
-    officer of a house of theirs. Their own ledger alone (AX-2)."""
-    news = [c for c in p.ledger if c.predicate in WAR_ON_PLACES and place in (c.subject, c.touched)]
+def beset(p: Person, place: str, window: int) -> bool:
+    """DOES `p` KNOW OF `place` THAT ANOTHER POWER LAST TOOK OR BESIEGED IT (ED-IN-0606): the newest of their claims within `window` (`recent_claims`) of a siege pressed, a seizure or a fall, on it or on the
+    land by which they hold it (a siege of a land shuts in its towns, and the claim names the land), names somebody who is neither `p` nor an officer of a house of theirs. Their own ledger and holds alone (AX-2)."""
+    ground = {place, *(t.places[0] for t in p.tenures if t.kind == "hold" and t.live and place in t.places)}
+    news = [c for c in recent_claims(p.ledger, window) if c.predicate in WAR_ON_PLACES and not ground.isdisjoint((c.subject, c.touched))]
     by = None
     for c in sorted(news, key=lambda c: (c.when, c.lap)):
-        by = (c.value if c.predicate == TOWN_TAKEN else c.subject if c.subject != place else deed_doer(c, _filed(p.ledger).seen)) or by
+        by = (c.value if c.predicate == TOWN_TAKEN else c.subject if c.subject not in ground else deed_doer(c, _filed(p.ledger).seen)) or by
     return by is not None and by not in {p.id, *officers_named(p, _houses(p))}
 
 
@@ -1195,8 +1196,11 @@ def offers_made(p: "Person") -> frozenset:
 
 
 def turned_down(p: "Person", kinds) -> frozenset:
-    """WHO `p` REMEMBERS SAYING NO TO THEM: those their own claims of their own doing name as touched by a deed of `kinds` (a verb's `Failure` kinds)."""
-    return frozenset(c.touched for c in p.ledger if c.doer == p.id and c.predicate in kinds and c.touched is not None)
+    """WHO `p` REMEMBERS SAYING NO TO THEIR PRESENT PLOT: those their own claims of their own doing name as touched by a deed of `kinds` (a verb's `Failure` kinds), since the plot they have open began, or since
+    their last one ended where none is open. A no to one plot is no answer to another; `Tenure` keeps seasons and no day, so a no of the very season one ended still counts."""
+    mine = [t for t in p.tenures if t.kind == "commit" and t.object.startswith(f"{PLOT_PREDICATE}:{p.id}:")]
+    since = max([t.since for t in mine if t.live] or [t.until for t in mine] or [0])
+    return frozenset(c.touched for c in p.ledger if c.doer == p.id and c.predicate in kinds and c.touched is not None and c.when >= since)
 
 
 def claims_by_id(ledger) -> dict:

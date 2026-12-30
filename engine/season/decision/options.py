@@ -656,7 +656,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # `reconstruct` share the form unnamed and carry nothing (telling workplan, "From Batch 1").
         ledger_of = row.requires_typed.named_own_ledger_operands() if row.requires_typed else ()
         utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
-        refusers = turned_down(p, row.emits_at(DEGREE_LABEL[Degree.FAILURE])) if verb in OFFERED_ONCE and row.counterparty else ()
+        refusers = turned_down(p, row.emits_by_degree.get(DEGREE_LABEL[Degree.FAILURE], ())) if verb in OFFERED_ONCE and row.counterparty else ()
         # v17 OFFER/2: A ROW WHOSE CONJUNCT IS NAMED `charge` (`open_case`) CHARGES A WRONG: what he holds behind his dispute with the man, not the newest claim about him.
         charges = CHARGE_CONJUNCT in (getattr(row.requires_typed, "names", ()) or ())
         # v19 SENTENCE: NOR A CASE NO COURT OF HIS WOULD SENTENCE -- the offences every seat he would file through has no sentence for (a Church seat and a false identity).

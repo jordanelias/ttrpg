@@ -509,7 +509,7 @@ rosters:
 
   offered_once:
     source: "v19 WANTS, the coordinator's ruling: an offer already made is not made again to the same person on the same terms unless something changed"
-    note: "The verbs whose paper, once drawn up for a person in a form on given terms, is not offered to them again while the maker holds their claim of it (`decision/options.py::_form_fan`); and `conspire`, whose invitation, once turned down, is not put to the same person again while the plotter remembers their no (`person_q.turned_down`, ED-IN-0606). [ASSUMPTION; Jordan to correct; revert: an empty list.]"
+    note: "The verbs whose paper, once drawn up for a person in a form on given terms, is not offered to them again while the maker holds their claim of it (`decision/options.py::_form_fan`); and `conspire`, whose invitation, once turned down, is not put to the same person again for the same plot while the plotter remembers their no (`person_q.turned_down`, ED-IN-0606). [ASSUMPTION; Jordan to correct; revert: an empty list.]"
     values: [covenant, conspire]
 
   challenge_wrongs:
