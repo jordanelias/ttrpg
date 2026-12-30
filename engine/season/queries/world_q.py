@@ -8321,6 +8321,13 @@ def _muster_seats(w: World, p: Person) -> list:
     return [t.object for t in w.seat_holds(p.id) if MUSTER_ACT in t.granted_acts]
 
 
+def held_by_his_siege(w: World, p: Person) -> bool:
+    """IS `p` SITTING BEFORE A TOWN SOMEBODY STILL HOLDS (v19 SIEGES): such a man goes nowhere else. A town nobody holds any more holds no one outside it."""
+    u = p.under_way
+    return (u is not None and u.until == NO_END and any(b.id == p.id for b in besiegers(w))
+            and holder_faction_of(w, subject_of(u.act)) is not None)
+
+
 def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct; revert: `march` declares `Rung` again and drop the term in `questions_for`]), sorted by id: the
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
@@ -8335,7 +8342,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     out.update(town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))
                if holder_faction_of(w, town) in mine - {seat_faction(w, b.under_way.act.via)})
     out.update(town for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, _muster_seats(w, p)[0]) if _muster_seats(w, p) else None))      # v19 RISING: a town they have HEARD will not answer them
-    if p.id in {b.id for b in besiegers(w)}:
+    if held_by_his_siege(w, p):
         # v19 SIEGES: A SIEGE HOLDS HIM until he gives it up for a reason he could state: of the places he might march on, only a town of his own side that is shut in (the loop above), never his own siege again.
         own = subject_of(p.under_way.act)
         out = {t for b in besiegers(w) for t in towns_shut_by(w, subject_of(b.under_way.act)) if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)}}
@@ -10787,7 +10794,7 @@ def _made_amends(w: World, pid: str, rec) -> bool:
 
 def towns_to_yield(w: World, p: Person) -> tuple:
     """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege, that is hungry now -- and either the siege has stood a season
-    (no help came) or the town has no grain left at all. [ASSUMPTION; Jordan to correct: a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not."""
+    (no help came) or neither the town nor its common stores hold any grain. [ASSUMPTION; Jordan to correct: a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not."""
     seats = [o for o in (t.object for t in w.seat_holds(p.id) if "dispatch" in t.granted_acts) if o in w.offices]
     if not seats:
         return ()
@@ -12027,7 +12034,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
-    sitting = p.id in {b.id for b in besiegers(w)}      # v19 SIEGES: a man before the walls is offered no road away from them but a relief (`fields_in_reach`): no going, no march on a lost town
+    sitting = held_by_his_siege(w, p)      # v19 SIEGES: a man before the walls is offered no road away from them but a relief (`fields_in_reach`): no going, no march on a lost town
     held_terms.append(("haven", () if sitting else tuple((r, HAVEN_CLASS) for r in havens_among(w, added, known))))
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.

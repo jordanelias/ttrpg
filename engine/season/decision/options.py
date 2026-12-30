@@ -1615,8 +1615,8 @@ def _granting_holds(p: Person, act: str, need_treasury: bool = False) -> tuple:
 def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
     """`(admitted, seats)`: `person_side_eligible`'s walk over the row's DISJUNCTION, once, for both
     of its readers -- the FIRST alternative that admits decides, and `seats` are the offices it
-    admitted through (`()` unless that alternative was `remit:`; every seat granting the act, in
-    Tenure order). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
+    admitted through (`()` unless that alternative was `remit:`; every seat granting any act the row's
+    `remit:` alternatives name, the first act's seats first). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
     traced, so the trace records each decline once.
     The declines are held and traced only when NO alternative admits, so a person a later
     alternative admits leaves no note that the verb declined."""
@@ -1673,6 +1673,9 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
                                  and "from" in row.requires_typed.operands())
             seats = _granting_holds(p, arg, need_treasury) if arg and not placeholder else ()
             if seats:
+                # a row naming two remit acts is admitted through every seat that grants either, not only the first act's (v19 SIEGES: `seize_place`)
+                seats = tuple(dict.fromkeys(seats + tuple(x for other in row.eligibility if other.partition(":")[0].strip() == "remit"
+                                                          for x in _granting_holds(p, other.partition(":")[2].strip(), need_treasury))))
                 return (True, seats)
             if not trace:
                 continue
