@@ -34,8 +34,8 @@ reversible); **[our choice]** (no source, no ruling); or a source S1-S6.
 1. **One Parliament** [owner ruled, ED-IN-0353], at Valorsplatz.
 2. **The land sits.** Each town of the three duchies carries one vote: 18, as 8, 5 and 5 [owner ruled, ED-SE-0112 and today's words]. The vote goes with the
    town [S1 ch. 20]. Its voter is the lesser noble seated in the town's lord post. Where the King, Duke or Duchess holds the town themselves, somebody
-   they name votes for it, not they in person [owner ruled, ED-IN-0612: "lesser nobles or royal appointees"]. Granting a town gives away a vote, and
-   taking a town takes its vote.
+   they name votes for it, not they in person [owner ruled, ED-IN-0612: "lesser nobles or royal appointees"]. Granting a town gives away a vote.
+   Taking a town by force does not take its vote: the house with title keeps it until title passes [owner ruled, ED-SE-0115].
 3. **Who does not vote.** The royal family, court officers, Löwenritter, guildsmen, the clerk and churchmen, unless one holds a town. Hafenmark's burghers vote through
    the commune's elected Banneret, who holds a town. Himmelenger lies outside the duchies [owner ruled, ED-SE-0112], so the Church has no vote; it must agree
    before a king is unseated [delegated, ED-FA-0119].
