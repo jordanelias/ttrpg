@@ -234,7 +234,7 @@ rosters:
       # B28.38 (v14 D-23; c_feud BS-8): `grounds` is the list of the challenger's deed-claim ids his dispute with the challenged rests on
       # (`queries/person_q.py::dispute_grounds`, one per distinct deed), written by `_eff_challenge`, so wrong -> challenge -> accept is read
       # off the Record. [ASSUMPTION; medium; Jordan to correct; revert: drop the key and its write.]
-      challenge:    [terms, to, stakes, challenger, force, grounds]
+      challenge:    [terms, to, stakes, challenger, force, grounds, laughed]      # v19 DUELS: `laughed` why the room laughed it off (`room` or `rank`), `None` where it landed
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
       # is the settlement the order is read about (the place marched on, for both sides; v17 ARMY/3),
@@ -296,6 +296,7 @@ rosters:
     optional:
       dispensation: [form, warrant]
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
+      petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
@@ -467,6 +468,7 @@ rosters:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
       duel.yielded: settlement
+      duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
       card.spread: territory     # a card on a territory is news to everyone in it
       card.spell: territory      # and so is the year's turning poor
       duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
@@ -490,12 +492,26 @@ rosters:
       `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
+  challenge_wrongs:
+    source: "v19 DUELS (card; `ED-SC-0106`; the merged-game reading the coordinator gave: challenges resting on a gift, a decree or a house's own victory)"
+    note: >-
+      Whether a kind of deed is a wrong AT ALL is `deed_touches`' `wrong` (every reader of a wrong takes it). This is narrower and is the duel's alone: one may resent, and forgive, an act one merely
+      disapproves, but a fight answers an injury. THE DEEDS A CHALLENGE, AN ENMITY FIGHT AND A SERIOUS WRONG CAN REST ON: those that harm as done -- a body, a liberty, a holding, a paper, a place, a word broken or an order defied. A gift, a
+      decree drawn up, a question asked, a matter moved, an argument or a call-out itself harms nobody, however a person leans on it; what a decree takes reaches them as its own deed (`tenure.revoked`,
+      `rung.seized`). Being stripped of a post is an injury and grounds a yield; only a death or wound to oneself or kin is serious.
+      LEFT OFF because no `deed:` cell weighs them, so they could ground nothing: `arrest.made`, `capture.declared`, `confidence.broken`, `levy.shirked`, `person.captured`, `person.taken`, `place.surrendered`, `riot.made`, `rung.razed`, `site.ravaged`, `site.razed`, `tenure.closed`. Every other reading of a wrong (regard, forgiveness, duty, pleas) is unchanged. [ASSUMPTION; Jordan to correct; revert: drop the filter in `person_q._own_wrongs`]
+    values: [person.died, body.changed, record.forged, record.seized, record.destroyed, record.spoiled, requisition.taken, rung.seized, site.damaged, plot.laid, plot.joined, commitment.ended, compliance.withheld, dispensation.ignored, terms.distorted, field.won, field.unopposed, army.arrived, siege.pressed, sabotage.seen, fight.declared, tenure.revoked]
+
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
     note: >-
       THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen`
       (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]
-    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]     # `field.won`: who held the ground is told they lost it
+    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]
+  besieged_kinds:
+    source: "v19 AFTERMATH, the coordinator's play (2026-12-28): a siege is told to the land's holder and the province's lord"
+    note: "A SIEGE IS LAID AT A PLACE (the act's `subject`): owed by name as a taken town is (`epistemic.told_of`), and nothing has fallen, so no `town.taken` claim and no occasion."
+    values: [siege.pressed]     # `field.won`: who held the ground is told they lost it
 
   unannounced_kinds:
     source: "v19 NEWS (decision D4)"
@@ -1297,11 +1313,11 @@ rosters:
       unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought
       under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three
       terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`):
-      `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below
-      `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]
+      `any` always; `serious_wrong` when the wrongs they hold against the challenged reach `Fixtures.serious_wrong` (ED-SC-0106); `hatred` when they do and what they hold
+      against them is also at or below `enmity_floor`. Over a small wrong a challenge is fought until one yields. [ASSUMPTION; Jordan to correct; revert: drop `when`]
     when:
-      yield: grave_wrong
-      blood: any
+      yield: any
+      blood: serious_wrong
       death: hatred
     values: [yield, blood, death]
 
@@ -3353,7 +3369,7 @@ rosters:
       `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium;
       Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]
     values:
-      dispensation: [issue, dispatch]
+      dispensation: [issue, dispatch, determine]      # v19 SENTENCE: `determine`, the order a sentence of service carries (never the warrant it may draw: `witness.proclaimed`) (`loop/effects_information.py::_eff_determine`)
 
   record_sourced_operands:
     source: >-
@@ -3828,7 +3844,7 @@ rosters:
       he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him.
       FOR A CHALLENGE "LIVE" IS NOT "HELD": a held challenge stops declining once his own ledger says it was answered --
       a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it) or that it was
-      laughed off (`challenge.failed`, WAR/1), or a `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`).
+      laughed off (`challenge.failed`, WAR/1), or a `challenge.over` claim on the Record, deposited beside its decline (`decision/options.py::_challenge_answered`).
       THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody
       else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to
       correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]
@@ -4212,9 +4228,8 @@ rosters:
       [ASSUMPTION; medium; Jordan to correct; revert: drop the roster, `VerbRow.stock_sourced` and `_derive_operand`'s branch, so `exchange` reads its two fixtures again.]
       THE OPERAND NAMES A ROW MAY DECLARE AS READ OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT THE TWO PLACES OF A TRADE, in the order a row declares them: `[kind, return_kind]`, `exchange`'s.
       A subset of `requires_operands`, refused at import otherwise (`data/requires.py`). The claim is `(rung, "stores:<kind>", units)`, the namespace the `stores` form derives
-      (`decision/options.py::store_kind_of`'s own stem), and the stem is spelt here once. `decision/options.py::_stock_kinds` reads them: `kind` is the matter his newest claims about `from`
-      put highest; `return_kind` is the matter his claims about `to` put positive that his claims about `from` put lowest, and never `kind` (a kind traded for itself moves nothing); either
-      falls back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim. So a trader offers what his place has and asks for what it lacks. A row declares the
+      (`decision/options.py::store_kind_of`'s own stem), and the stem is spelt here once. v19 TRADE: `decision/options.py::_trade` reads them beside the `need:<kind>` claims: a trade
+      is formed only where his own store is known short of a kind and the other is known to hold it past its need (`return_kind`), and his holds another past its need (`kind`). A row declares the
       column as `stock_sourced: [kind, return_kind]` (`data/verbs.py::VerbRow.stock_sourced`), which the loader refuses on a row that is unclassed or whose typed cell does not bind both names.
     claim:
       predicate: stores
@@ -5068,7 +5083,7 @@ rosters:
       B27.28's and B33.51's, on B24p.04's fold table.
       [ASSUMPTION; Jordan to correct: each `weight` below -- basis: V2 p2 §J states 1 and 0.4 for a yield and a hint; the roster's
       spelling of each write (`regard-` for the questioned man's, the accuser's and the loser's regard alike, `office:contested` for
-      V2's "office contested", `tenure:oblige` for the surety) is this item's reading of the table's prose.]
+      V2's "office contested") is this item's reading of the table's prose.] v19 SENTENCE: the Tenure a verdict opens is no write of this set (`arrangements.yaml: disposal`'s head).
     rows:
       - {id: "pursuits+"}
       - {id: "regard+"}
@@ -5078,10 +5093,6 @@ rosters:
       - {id: "claim:yielded", weight: 1.0}
       - {id: "claim:hinted", weight: 0.4}
       - {id: "record:confession"}
-      - {id: "tenure:oblige"}
-      - {id: "tenure:detain"}
-      - {id: "tenure:ban"}
-      - {id: "tenure:hold"}       # v11 CR-35 (B21c.02): the seat-`hold` an `election` or `succession` opens
       - {id: "office:contested"}
       - {id: "precedent"}
       - {id: "legitimacy+"}
@@ -5092,7 +5103,6 @@ rosters:
       - {id: "record:decree"}
       - {id: "record:defeated"}
       - {id: "docket:adjourned"}
-      - {id: "docket:other_forum"}
 
   module_kinds:
     source: "plan v8 `_part5` `### A-25` (`ED-IN-0284`, revised by `ED-IN-0285`) -- the seven headings of its roster paragraph."
@@ -5726,7 +5736,7 @@ rosters:
       # a place in need, a town complained of or a larder by its last `stores.changed` (a person complained of has none); an unfinished site by the `site.built` that began it;
       # a worn site by the last thing that wore it (`fabric_news.lowers`); a man under restraint by what put him there; a restive town as a town in need is.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete the nine rows]
-      Record.dispensation: [order.given]
+      Record.dispensation: [order.given, matter.determined]
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
@@ -5796,10 +5806,8 @@ rosters:
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
-    # v12 B25.05 (v14 D-21 (d)): a petition addressed to him that he holds and has not answered (`queries/world_q.py::petitions_held`, his own ledger), its id the
-    # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
-    # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
-    petition_held: {answered_by: [transfer, open_case], asking: true}      # v19 WAITING: `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
+    # v12 B25.05, v19 PLEA: a petition addressed to him that he holds and has not answered (`queries/world_q.py::pleas_held`), by its paper; the acts are those `asks.yaml`'s rows name, and the written no (checked at import).
+    petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
     # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
     errand:      {answered_by: [dispatch]}
@@ -6765,7 +6773,9 @@ tables:
         "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
+        "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
@@ -6842,7 +6852,9 @@ tables:
         "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
+        "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
         open_case:      -0.4    # carried: a case runs the stage-and-terms template -- procedure by precedent
@@ -6967,6 +6979,7 @@ tables:
         work:           null
         challenge:      null
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
 
       selfish_selfless:
         # negative = for oneself · positive = for others. NO NON-NULL CELL BY DESIGN (draft §3.4):
@@ -7031,6 +7044,7 @@ tables:
         work:           null
         challenge:      null
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
 
       rigid_flexible:
         # negative = unwilling to deviate in the face of difficulties · positive = will (draft §3.5)
@@ -7052,6 +7066,7 @@ tables:
         oblige:         -0.3    # derived: duty-taken -- the vow's own form
         "deed:duty.declined": 0.0
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.3, "accepting the challenge as offered"
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
         tie:            -0.2    # derived: a bound tie
         knot:           -0.2    # B25.19: the `tie / knot` cell, carried to each half of the split
         migrate:         0.3    # reasoned: abandons the established hearth for another -- a deviation from one's course when circumstances press
@@ -7119,6 +7134,7 @@ tables:
         "deed:petition.ignored": -0.4   # [ASSUMPTION; content; Jordan to correct] as `hierarchical_equal`'s cell: the lord above the asker, not answering him -- without this cell it would read `petition`'s humble +0.3
         "deed:tenure.revoked": -0.4   # v19 OWN DEED [ASSUMPTION; Jordan to correct; revert: delete this cell and its two twins]: a dismissal, judged as `petition.ignored` is -- what a superior does to the one under him; most of the cast reads it as a wrong
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.2
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
         # v9 IN-58 (RS-29: RATIFIED as authored cells; the numbers are authored here and revised in
         # the CELL-VALUE AND COSINE PASS) [ASSUMPTION; medium; Jordan to correct]. A `deed:<kind>`
         # cell scores the KIND, and `queries/person_q.py` reads these two only for the DOER the
@@ -7197,7 +7213,9 @@ tables:
         "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
+        "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side
         "deed:exchange.declined": 0.0   # REFUSE/4: `deed:plot.declined`'s reason -- an offer turned down moved nothing, and without a cell it would be judged as the bargain it failed to be [ASSUMPTION; medium; Jordan to correct]

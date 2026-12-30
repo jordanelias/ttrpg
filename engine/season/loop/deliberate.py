@@ -46,7 +46,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, FACTION_BY_PROP, HEAD_SEATS, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
-from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -90,6 +90,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     k_budget = w.fixtures.get("scene_budget")
     q_rule = w.fixtures.get("question_aggregation_rule")
     k_written = w.fixtures.get("written_budget")
+    k_small = w.fixtures.get("small_meetings")
     first, last = stretch_days(w.fixtures, self.lap)
     end = season_days(w.fixtures)
     letters = world_q.letters_sent(w)
@@ -171,7 +172,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                               head_seats=HEAD_SEATS,
                               strand_facts=world_q.strand_facts_known(w, p, strands, rd))
         # S26.3: the PERSON asks their own budget. `choose` receives the QUERY, not the answer.
-        # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. Both fives are the SEASON's and the season is several stretches, so what a person has left is what he was given less
+        # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. His counts are the SEASON's and the season is several stretches, so what a person has left is what he was given less
         # what he has spent. v17 M.C: beside them, his days -- the first he has free, and where the stretch and the season end (`decision/budget.py::Allowance`).
         # B4, NAMED AT THE SITE (`layer-conformance`): how an act reaches is a World reading (`world_q.reach_query`: who stands where, who is under whom), handed to the person as a
         # query bound to him, `View.odds`' departure and for its reason: `decision/` names no World.
@@ -180,7 +181,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         due = [bk for bk in w.booked if bk["asker"] == p.id]
         # What is written in it is held back the same way, from his written pieces; and a court he called is one of his five meetings (M.D6, X6).
         kept = [Scene("", p.id, bk["acts"]) for bk in due if bk["season"] == w.tick]
-        held_back = {MET: sum(sc.met for sc in kept) + world_q.courts_called(w, p.id), WROTE: sum(sc.wrote for sc in kept)}
+        held_back = {MET: sum(sc.met for sc in kept) + world_q.courts_called(w, p.id), TALK: sum(sc.talk for sc in kept), WROTE: sum(sc.wrote for sc in kept)}
         court = None if riding else world_q.leaves_for_court(w, p, courts)
         held = world_q.held_until(w, p)
         for season, day in sorted(promised.get(p.id, ())):          # a day promised in it makes the work that much longer (`loop/calendar.py::work_due`)
@@ -202,6 +203,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back, court=court, riding=riding: decision.Allowance(
             max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back[MET]),
             wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0) - held_back[WROTE]),
+            talks=max(0, decision.budget(me, v, k_small, w.fixtures) - self._spent.get((p.id, TALK), 0) - held_back[TALK]),
             day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, court=court, away=riding, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
@@ -244,13 +246,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 reached[id(a)] = r
                 if r.form == REPLY:
                     answered.add((r.other, _subject_of(a)))
-        met, wrote = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen)
+        met, wrote, talk = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen), sum(sc.talk for sc in chosen)
         # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
         # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.
-        if met > b or wrote > b.wrote:
+        if met > b or wrote > b.wrote or talk > b.talks:
             raise Forbidden(
-                f"{p.id} returned {len(chosen)} scenes, {met} meetings and {wrote} written pieces, against a budget of "
-                f"{int(b)} and {b.wrote}", "S26.3",
+                f"{p.id} returned {len(chosen)} scenes, {met} of the five, {talk} small meetings and {wrote} written pieces, against a budget of "
+                f"{int(b)}, {b.talks} and {b.wrote}", "S26.3",
                 needs="`choose` is bounded by budget(person, view) -- the PERSON chooses what to leave undone",
                 law="S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice itself")
         # ⚠ A SEPARATE FAILURE, DELIBERATELY. `PLAN.md` `W17` item 3: the two propositions are
@@ -440,8 +442,8 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         else:                               # nothing has happened but the asking, which took the day
             spent = sc.spends
             sc.acts, sc.days = [next(a for a in sc.acts if a.form == MET)], 1
-            for form, n in spent.items():
-                self._spent[sc.actor, form] -= n - sc.spends.get(form, 0)       # what was to be done beside the asking was not done
+            for form in {*spent, *sc.spends}:       # what was to be done beside the asking was not done, and without it a scene may be a small meeting again
+                self._spent[sc.actor, form] = self._spent.get((sc.actor, form), 0) - spent.get(form, 0) + sc.spends.get(form, 0)
         for a in sc.acts:
             a.day = sc.day
 

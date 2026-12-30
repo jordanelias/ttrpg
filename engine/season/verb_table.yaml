@@ -76,12 +76,13 @@
 # THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct]: found, build, restore, surveil and research are inside the ruled model's ten to thirty;
 # destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
 # =============================================================================================
+# v19 FREE WORDS (ED-SC-0104): `scene: true` -- doing it costs one of the five: force, a plot, pressing for a confession (calling a court costs one by `calls`, not by this mark). Any other meeting is a small one, counted apart.
 reach:
   covenant:         {how: either, days: 3, small: false}
   challenge:        {how: person, days: 1, small: true}
   tend:             {how: person, days: 1, small: false}
   interview:        {how: person, days: 1, small: true}
-  interrogate:      {how: person, days: 1, small: false}
+  interrogate:      {how: person, days: 1, small: false, scene: true}
   tie:              {how: person, days: 1, small: false}
   knot:             {how: person, days: 1, small: false}
   train:            {how: person, days: 1, small: true}
@@ -95,7 +96,7 @@ reach:
   oblige:           {how: either, days: 1, small: false}
   release:          {how: either, days: 1, small: false}
   retain:           {how: either, days: 1, small: false}
-  conspire:         {how: either, days: 1, small: false}
+  conspire:         {how: either, days: 1, small: false, scene: true}
   tell:             {how: either, days: 1, small: true}
   utter:            {how: either, days: 1, small: true}
   convene:          {how: writing, days: 0, small: false}
@@ -118,15 +119,15 @@ reach:
   discharge_troops: {how: writing, days: 0, small: false}
   order_unit:       {how: rule, days: 0, small: false}
   transfer:         {how: writing, days: 0, small: false}  # written only through an office: from one's own store it spends no written piece
-  arrest:           {how: force, days: 1, small: false}
-  fight:            {how: force, days: 1, small: false}
-  capture:          {how: force, days: 1, small: false}
-  accept:           {how: force, days: 1, small: false}
-  march:            {how: force, days: 3, small: false}
-  raze:             {how: force, days: 1, small: false}
-  riot:             {how: force, days: 1, small: false}
-  seize:            {how: force, days: 1, small: false}
-  seize_place:      {how: force, days: 1, small: false}
+  arrest:           {how: force, days: 1, small: false, scene: true}
+  fight:            {how: force, days: 1, small: false, scene: true}
+  capture:          {how: force, days: 1, small: false, scene: true}
+  accept:           {how: force, days: 1, small: false, scene: true}
+  march:            {how: force, days: 3, small: false, scene: true}
+  raze:             {how: force, days: 1, small: false, scene: true}
+  riot:             {how: force, days: 1, small: false, scene: true}
+  seize:            {how: force, days: 1, small: false, scene: true}
+  seize_place:      {how: force, days: 1, small: false, scene: true}
   carry:            {how: journey, days: road, small: false}
   migrate:          {how: journey, days: road, small: false}
   move:             {how: journey, days: road, small: false}
@@ -659,9 +660,9 @@ verbs:
       Declared:     []
       Overwhelming: ["Tenure.since", "DocketItem.matter", "Tenure.degree", "Record.stages", "Person.pursuits", "Record.exists"]
       Success:      ["Tenure.since", "DocketItem.matter", "Tenure.degree", "Record.stages", "Person.pursuits", "Record.exists"]
-      Partial:      ["Tenure.since", "DocketItem.matter", "Tenure.degree", "Record.stages"]
+      Partial:      ["Tenure.since", "DocketItem.matter", "Tenure.degree", "Record.stages", "Record.exists"]      # v19 SENTENCE: the warrant or the order a sentence carries, at every band that opens one
       Failure:      ["Record.stages", "DocketItem.matter"]
-    resolution_note: "v11 CR-36 (B21c.04): `Record.exists` is declared on the two bands at which a row that `disposes: Record` (`parliamentary_debate`, `council_of_state`) MINTS a `resolution` into the determiner's hand (`_eff_determine`'s Record disposal site, through `_mint_document`; the band check reads this column). Check-only beside the edge on every other row, as `Record.stages` is; appended LAST so the first pair, against which every receipt is minted, stays `Tenure.since`. `Partial` does not declare it: the disposal table's `Record` row adjourns at Partial (`docket:adjourned`), so a Partial on such a row mints nothing and declines. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair and the mint site.]"
+    resolution_note: "v11 CR-36 (B21c.04): `Record.exists` is declared on the two bands at which a row that `disposes: Record` (`parliamentary_debate`, `council_of_state`) MINTS a `resolution` into the determiner's hand (`_eff_determine`'s Record disposal site, through `_mint_document`; the band check reads this column). Check-only beside the edge on every other row, as `Record.stages` is; appended LAST so the first pair, against which every receipt is minted, stays `Tenure.since`. `Partial` declares it too (v19 SENTENCE: the warrant or the order a sentence carries); a `Record` row still mints nothing there, the disposal table's `Record` row adjourning at Partial (`docket:adjourned`, `data/arrangements.py::adjourns`), and the matter is held over. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair and the mint site.]"
     pursuits_note: "v9 SC-02 `22b` step 24 (`proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` step 24, *conviction moves by consequence*; the plan's `convictions` is `(Person, pursuits)` since `ED-IN-0261` item 1): `Overwhelming` and `Success` ALSO write the DETERMINER'S OWN `Person.pursuits`, check-only beside the edge (the same effect, `_eff_determine`, moves each held pursuit by `pursuit_shift x DEGREE_STEP[band] x pursuit_lean(determine, pursuit)`, `queries/person_q.py::consequence_pursuits`), earning `pursuit.moved` only when a pursuit moved. `Partial` (the held matter) moves nothing and so declares nothing. `Failure` (the plan: *moves the determiner AGAINST their own axis*) is NOT BUILT (`hole_register.yaml` H-221): `_failed` (B27.01) writes the Failure's own stages and calls no `consequence_pursuits`. [ASSUMPTION; medium; Jordan to correct; revert: drop `Person.pursuits` and `pursuit.moved` from both bands, `pursuit_shift = 0`.]"
     writes_note: "v9 SC-03b: DEGREE-KEYED, on `04_VERBS.md` §B.2's row (design intent; the code decides). `Tenure.degree` is written (H-162): a CONTESTED act carries a degree (`loop/resolve.py::_fold`), an uncontested one does not. `loop/effects_information.py::_eff_determine` opens the kind the docketed arrangement `disposes:` (v9 SC-03a: `oblige`, `detain` or `ban`; an `oblige` when the docket names no row) owned by the party on the seat exercised, admitted at the gate under the `determination` basis (`state/gate.py::may_determine`), and sets the opened edge's `degree` to the band the contest decided (`Resolution.degree`). `Overwhelming`, `Success` and `Partial` declare the SAME three pairs: `Tenure.since` is the first (the opening, `21_RECONCILIATION.md:575`'s observable); `DocketItem.matter` and `Tenure.degree` are check-only (the same effect takes the matter off the docket and grades the edge it opened). `Partial` opens the disposal graded `Partial` (`proposals/2026-10-03-verb-coverage-and-gap-fill.md:2070`, the plan's SOURCE: *Partial convicts under the one `Partial` rule*; `arrest` reads it the same way, `:1588`). `04_VERBS.md` §B.2 writes `Partial: Tenure.degree` alone, which the gate makes unbuildable: THE GATE ADMITS A `Tenure.degree` WRITE ONLY ON AN EDGE THE WRITE OPENED (`determination` asks `opened` first, `state/gate.py`'s `determination` basis (`opened` asked first): authority to bind is not authority to re-grade, `test_19_determination_opens_only_a_disposed_kind_and_closes_only_a_restraint`), so a Partial that wrote only a degree has no edge to grade. The declared column therefore names what the one effect body does. [ASSUMPTION; medium; Jordan to correct; revert: `Partial: [Tenure.degree]`, which under-names the opening.] B24.14 (HEAR_B edit 7): `Record.stages` is declared on the three bands a sitting can write at -- a determination that entered or struck items appends them to the docket item's case file (`_eff_determine`, check-only beside the edge as `DocketItem.matter` is); it is written only then, and a `Partial` that opened the edge with no item listed leaves the file as it was. `Failure`: B27.01 (ACQ edits 1-3, PRES §4): `Record.stages` and `DocketItem.matter` -- the bench did not carry the matter, nothing opens, no Tenure and no pursuit moves (`consequence_pursuits` is not called, H-221 stands); `_eff_determine` appends a `failed` stage `(tick, \"failed\", act, party)` to the case file the docket item names (`world_q.case_file_of`) and, where that is the file's `ballots`-th since its last `dismissed` stage (`arrangements.yaml` `ballots`, 1 where a row names none), a `dismissed` one and takes the matter off the docket as a disposal does (`matter: None`, the slot kept): `matter.undetermined` for a failure the file survives, `matter.dismissed` for the one that dismisses. Check-only beside `Record.stages` (the effect runs on the first pair): `DocketItem.matter`, written only by the dismissing failure."
     emits:
@@ -798,7 +799,7 @@ verbs:
       all:
         - form:      existence
           of:        subject
-          kind:      dispensation
+          kind:      "dispensation|petition"      # v19 PLEA: a lord's written no to a petition takes the same road
         - form:      own_ledger
           of:        subject
         - form:      relation
@@ -856,7 +857,7 @@ verbs:
           of:        from
           relation:  keeps
           conjunct:  keeps
-    requires_typed_note: "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL — *both sides' stores cover their side of the exchange*: §F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from`, `amount`, `to` exactly as `transfer`'s (`to` is the question's referent, the other larder); `kind` and `return_kind` are read off his own `stores:` claims about `from` and `to` (`stock_sourced`, `_stock_kinds`: he offers what his place has most of and asks for what it has least of that the other holds), the fixtures `default_store_kind` and `default_return_kind` where he holds no such claim; `return_amount` is `default_transfer_amount` -- DECISION [ASSUMPTION; medium; Jordan to correct] at `hole_register.yaml` H-58, REVERT there."
+    requires_typed_note: "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL — *both sides' stores cover their side of the exchange*: §F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from` is the actor's own store (`_giving_store`), and he holds a positive claim of it; `to` is the question's referent; `kind`, `return_kind`, `amount` and `return_amount` are v19 TRADE's reason (`_trade`): he asks for a kind his store is known short of and theirs holds past its need, gives one his holds past its need, the least of the two the amount; no reason, no Candidate. [ASSUMPTION; medium; Jordan to correct.]"
     counterparty: to
     counterparty_note: "v17 REFUSE/4: THE OPERAND IS THE PLACE, AND THE MAN OPPOSITE IS ITS KEEPER (`contests_note`). The other side's store is `to`, the question's referent rung -- and the `stores` stem reads a rung (`queries/world_q.py::WorldReader.read`), so a known PERSON (`give`'s and `tell`'s fan) has no store to cover a side. A rung trading with itself is declined at formation by `distinct: [from, to]`, and refused by the gate's no-op receipt (`loop/effects_economy.py::_eff_exchange`) for a hand-built act."
     writes:
@@ -1562,9 +1563,9 @@ verbs:
       Overwhelming: ["challenge.issued", "challenge.declined"]
       Success:      ["challenge.issued", "challenge.declined"]
       Partial:      ["challenge.issued", "challenge.declined"]
-      Failure:      ["challenge.failed"]
+      Failure:      ["challenge.failed", "challenge.issued"]
     emits_note: "B28.06 (S1-D §3; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns its band's first kind alone (`challenge.issued`, or `challenge.failed` at Failure; the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells."
-    draw_note:   "B28.06 (S1-D §3; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason); WAR/1: it still stands and mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]"
+    draw_note:   "B28.06 (S1-D §3; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason). v19 DUELS: only for a reason the room can name (`_laughed_off`); else a Failure lands as `challenge.issued` at `force: Partial`. A laughed-off one cannot be accepted, and still mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]"
     emits_on_refusal: ["challenge.refused"]
     refusal_note: "FLAT: one kind for every failable clause (B28.06: still flat -- the cell's conjuncts are unnamed, and a contested row may key one kind; B08.02's `sequence` is a keyed row's clause). Refusal conditions: the challenged is no living person, or is not where the challenger is (the cell's two conjuncts), or -- for a hand-built act only, a computed one never being formed -- he is the challenger (the fold's `counterparty` clause), or the mint moved nothing (the write clause, v10 PC-10b)."
     grade:       "assumption"
@@ -1636,8 +1637,8 @@ verbs:
       Untouched:    []
     emits:
       Declared:    ["accept.declared"]
-      Felled:      ["person.died", "tenure.closed", "body.changed", "capability.raised"]
-      Wounded:     ["body.changed", "duel.yielded", "capability.raised"]
+      Felled:      ["person.died", "tenure.closed", "body.changed", "duel.fought", "capability.raised"]
+      Wounded:     ["body.changed", "duel.yielded", "duel.fought", "capability.raised"]
       Untouched:   ["contest.undecided"]
     emits_on_refusal: ["accept.refused"]
     grade:       "assumption"
@@ -2082,7 +2083,7 @@ verbs:
     requires_note: "— no dedup, no cap, no per-venue limit (§26.3). ⚠ THOSE THREE ABSENCES STAND; WHAT CHANGED AT PLAN POSITION `15` IS THAT A PETITION NOW NAMES WHOM IT IS FOR. The cell was `—` and the verb had no effect, so it was never folded; the moment it mints a document it must say to whom, or it is a fiat. ⚠ AND IT IS NOW RESOLVABLE -- typed precondition plus `_eff_petition` -- so NPCs form and file petitions in computed play: a declared behaviour change that moves every run whose chooser can reach it."
     requires_typed_note: "⚠ TWO-SIDED, PER `ED-IN-0210` RULING 2 (Jordan, 2026-09-10): *`petition` <-> WITHDRAW (petitioner) or DENY (receiver) ... `petition`'s pair is TWO-SIDED (withdraw and deny close the same state from opposite sides), the first in the set where a counterparty is structurally required.* RULING 1 on the same row is what makes each side an EXISTENCE clause: *a fiat needs no counterparty, so nothing checked that the object of an `oblige` was an entity* -- so each named side must BE one, and the grammar's `existence` form is the check. ⚠ THE RECEIVER IS A PERSON, BECAUSE RULING 2 NAMES WHAT THE RECEIVER DOES -- *DENY* -- and only a person acts (AX-1); the next position's `give` (`16`, H-84) moves a Record *to another person*, which is how a petition reaches the hand that may deny it. THE SEAT READING (`kind: Office`) IS NOT TAKEN: no question's referent is ever a seat, so every such petition would be refused, a constant scene tax with nothing behind it. The self-petition that `kind: Person` admits is declined person-side by `counterparty:` (above), not here: the grammar has no negation. `from` is the operand's one meaning (`decision/options.py::_derive_operand`: where the actor is) -- the place the petition rises from, #353 §36.1's *a demand rises from a hearth*. v12 B25.05 (S2B §3, copied): *`to` is fanned over the seat-holders the petitioner believes rule his home (`person_q.holders_named`); `H-94`'s single referent now binds `subject` alone* -- THE CELL IS UNCHANGED: the row's `counterparty_class:` puts `to` in `VerbRow.known_person_operands`, so `to` is fanned over the `Governor`s while `subject` binds the `Complaint` the row forms on, and the act's id keys `subject>to` (`data/verbs.py::act_key`). No conjunct on `subject` is added, so a hand-built petition on any subject folds as before; whether the petitioner holds a claim of it is the formation's (`world_q.complaints_held`). [ASSUMPTION; medium; Jordan to correct; revert: drop `counterparty_class:`, and `to` and `subject` bind one referent again (`H-94`'s old limit).]"
     writes:      ["Record.exists"]
-    emits:       ["petition.filed", "petition.ignored"]
+    emits:       ["petition.filed", "petition.ignored", "plea.granted"]      # v19 PLEA: the third is a lord's grant, read beside the granting act's own kinds (`loop/resolve.py::_answers_a_plea`)
     emits_note:  "v12 B25.05 (v14 D-21 (e), H-57; c_famine BS-6 (c)): `petition.ignored` IS NO EVENT OF THE FOLD -- `_eff_petition` earns `petition.filed` alone (the mint's `earns`). It is READ, at WITNESS, off the `term.matured` Event of a petition's first stage (`loop/witness.py`): where its addressee holds what it says and has answered nothing (`queries/world_q.py::petition_ignored_by`), the petition's holder takes `(addressee, petition.ignored, True)` -- a deed of the addressee, so neglect is remembered without a fade. Declared here so it is a deed kind (`data/verbs.py::DEED_KINDS`) with this row as its one emitter; its own `deed:petition.ignored` cells (`rosters.yaml: tables.alignment`) judge it, not the petitioner's. [ASSUMPTION; content; Jordan to correct; revert: drop the kind, its cells and the WITNESS lines]"
     emits_on_refusal: ["petition.refused"]
     grade:       "ruled"

@@ -114,6 +114,7 @@ suites:
     - governance_build
     - governance_spine_play
     - officials
+    - v19_plea
     - grant_reduction
     - in09_dispensation_answer
     - in10_record_operands
@@ -212,6 +213,7 @@ suites:
   se:
     - cr08_census_weight
     - creed_divide
+    - sides
     - demand_delivery
     - fortification_adds
     - endowment

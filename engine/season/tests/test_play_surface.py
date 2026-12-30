@@ -300,7 +300,7 @@ def test_scene_budget_overlay_gives_three_scenes():
     """FIDELITY GATE 3 (B34.08): difficulty is a `Fixtures` overlay chosen at world build, and nothing else in the engine reads one. A realm built with `scene_budget`
     swept to 3 (`on_build`, before the seat is bound) is played one season with `p_npc_001` seated on the shipped ranking. (a) The overlay differs from the shipped
     `Fixtures` in that one key. (b) His own `budget` at his first deliberation is 3, the shipped 5's replacement, and he starts no more than three meetings in
-    the season (over the scenes the fold stored with him as actor, less those the rules turned away), at least one. (c) The season's `content_hash` is not the plain run's,
+    the season (over the scenes the fold stored with him as actor, less those the rules turned away); he holds at least one meeting. (c) The season's `content_hash` is not the plain run's,
     which is the control: the same seed and the same chooser, with the shipped fixtures, are `test_transcript_hash_equals_plain_run`'s hash."""
     from ..data.fixtures import DEFAULT_FIXTURES
     from ..decision.sheet import take_ranked
@@ -322,8 +322,9 @@ def test_scene_budget_overlay_gives_three_scenes():
     changed = {k for k in built[0]._v if built[0]._v[k] != w.fixtures._v[k]}
     assert changed == {"scene_budget"}, changed
     assert budgets and budgets[0] == 3, budgets
-    spent = sum(sc.met for sc in w.acts.scenes() if sc.actor == SEATED)
-    assert 1 <= spent <= 3, spent
+    mine = [sc for sc in w.acts.scenes() if sc.actor == SEATED]
+    spent = sum(sc.met for sc in mine)
+    assert spent <= 3 and sum(sc.met + sc.talk for sc in mine) >= 1, spent      # v19 FREE WORDS: his ordinary meetings are not of the five
     plain = build_realm(0)
     POP.run(1, 0, w=plain)
     assert r["hash"] != plain.content_hash(), "scene_budget swept to 3 left the season's hash where the shipped fixtures put it"
@@ -937,7 +938,7 @@ def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36), asked)
     assert early.asks == asked and (PS.ASKS, asked[0]) in PS.stop_reasons(p, early, None)
     assert (PS.ASKS, asked[0]) not in PS.stop_reasons(p, early, early)
-    row = SimpleNamespace(candidate=SimpleNamespace(verb="transfer", subject="short_town"), reach=SimpleNamespace(form="met"))
+    row = SimpleNamespace(candidate=SimpleNamespace(verb="issue", subject="short_town", operands={"plea": "short_town"}), reach=SimpleNamespace(form="met"))     # v19 PLEA: an answer names the paper
     assert PS.answers_him(row, asked) == asked[0]
     # a reply owed about the same thing is no second entry, and does not hide the plea
     reply = SimpleNamespace(candidate=SimpleNamespace(verb="tell", subject="short_town", operands={}), reach=SimpleNamespace(form="reply", other="p_low"))

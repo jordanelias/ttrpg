@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 SENTENCE, the sentence fits the charge (2026-12-28)
+        added: 8
+        behaviour: >-
+          a verdict opens the sentence of the offence charged; custody on one the judge is not with is a warrant; a sentence of service orders the man and leaves them free to swear; the gravest wrong held is charged; an accepted challenge's wound is no wrong; a charge bears on its offence's tag; a church court is not named for a wrong it gives no sentence for; a plea ruled on waits on the judge no longer
       - batch: v19 JOINING (2026-12-28)
         added: 1
         behaviour: >-
@@ -54,6 +58,14 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 SENTENCE, no filing out of reach (2026-12-28)
+        added: 1
+        behaviour: >-
+          a case is offered only against a person the filer's bench can hear
+      - batch: v19 SENTENCE, the bringer may speak (2026-12-28)
+        added: 1
+        behaviour: >-
+          whoever brought a case against a fellow officer may speak for it at its sitting (ED-SC-0105)
       - batch: v19 OFFICIALS (2026-12-27)
         added: 8
         behaviour: >-
@@ -98,6 +110,11 @@ lanes:
         added: 1
         behaviour: >-
           the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
+      - batch: v19 DUELS (2026-12-28)
+        added: 5
+        behaviour: >-
+          a challenge's ground is the touching claim's own; no one challenges their own house for a field, nor one beaten man another; a post taken grounds a yield and only a death or wound is serious;
+          a kinsman killed is a serious wrong, a wound in a duel accepted is none, and one march is one wrong; a failed call-out is laughed off only for a reason
       - batch: v19 ASKED (2026-12-28)
         added: 1
         behaviour: >-
@@ -146,10 +163,10 @@ lanes:
           news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
           after the road there and back; a seat filled and heard of late is believed filled, not empty; one who has read a paper is still told what is since done with it
       - batch: v19 AFTERMATH, told by name (2026-12-27)
-        added: 10
+        added: 12
         behaviour: >-
           a death reaches by rider those it touches and no stranger; a letter that found its reader dead says so, and word nobody wrote goes back to no one; an heir takes up the dead one's
-          grievance, at once or by rider, and can name a killer; who killed one they held dear is theirs to answer; a lord whose town is entered is told which and the marcher is not; the lord of the land is owed a town seized or razed
+          grievance, at once or by rider, and can name a killer; who killed one they held dear is theirs to answer; a lord whose town is entered is told which and the marcher is not; the lord of the land is owed a town seized or razed; a death in a fight is owed like any other; a besieged town is told to the land's lord and its judge
       - batch: v19 NEWS, the coordinator's two (2026-12-27)
         added: 3
         behaviour: >-
@@ -191,6 +208,11 @@ lanes:
         added: 1
         behaviour: >-
           The questions asked of everyone inside the step's one reading are the ones each is asked alone.
+      - batch: v19 FREE WORDS (2026-12-28)
+        added: 3
+        behaviour: >-
+          A meeting with nothing done by force, no court, plot or pressed question spends a small meeting and not one of the five scenes; a plot joined to a friendship, refused
+          or put off, leaves the counts right (two cases).
       - batch: v19 OWN DEED (2026-12-28)
         added: 6
         behaviour: >-
@@ -204,6 +226,20 @@ lanes:
         added: 1
         behaviour: >-
           A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
+      - batch: v19 SIDES (2026-12-28)
+        added: 6
+        behaviour: >-
+          Backing an army never licenses burning the town; a marcher is offered and shown only sides heard.
+          A town backs its holder unless its people's sides outweigh that; a crowd that backs a newcomer is not counted against them; a side is no membership; a crowd moves only on what it has heard, judged by its creed; it does not man the walls against the side it takes.
+      - batch: v19 PLEA (2026-12-28)
+        added: 8
+        behaviour: >-
+          A hungry town's petition says why it is hungry and what it asks; its lord grants (the paper named), refuses in writing or is silent, and the town holds which; a cause has its own ask, and a
+          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry; a plea of hunger falls when its town is fed.
+      - batch: v19 TRADE (2026-12-28)
+        added: 1
+        behaviour: >-
+          Each town reads surplus, enough or short for food, salt, wood and iron, and a shortage names only a cause the world holds.
   engine:
     base: 1017
     warrants: []
