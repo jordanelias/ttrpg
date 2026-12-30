@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
+from ..epistemic import told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
@@ -101,3 +102,15 @@ def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
         if kinds != ["appointment.resisted"]:
             break
     assert "tenure.opened" in kinds, kinds
+
+
+def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
+    w = build_realm(0)
+    ten = w.tenures
+    fills = lambda o: {t.subject for t in ten if t.kind == "hold" and t.live and "confer" in t.granted_acts and world_q.may_fill(w, t.subject, t.object, w.offices[o])}
+    seat, holder = next((t.object, t.subject) for t in ten if t.kind == "hold" and t.live and t.object in w.offices and fills(t.object) - {t.subject})
+    w.step, w.frozen = Step.RESOLVE, False
+    d = SeasonDriver(w)
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="lay", actor=holder, verb="release", payload={"subject": seat})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    left = next(e for e in out if e.kind == "tenure.closed")
+    assert fills(seat) - {holder} <= told_of(w, left), "whoever may fill it is not owed the news"

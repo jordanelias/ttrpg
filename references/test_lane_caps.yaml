@@ -14,9 +14,9 @@ lanes:
         behaviour: >-
           a verdict opens the sentence of the offence charged; custody on one the judge is not with is a warrant; a sentence of service orders the man and leaves them free to swear; the gravest wrong held is charged; an accepted challenge's wound is no wrong; a charge bears on its offence's tag; a church court is not named for a wrong it gives no sentence for; a plea ruled on waits on the judge no longer
       - batch: v19 JOINING (2026-12-28)
-        added: 1
+        added: 2
         behaviour: >-
-          a house is joined by asking somebody who may admit, and a person raised to an empty post thinks well of whoever raised them (`tests/test_v19_joining.py`)
+          a house is joined by asking somebody who may admit, and a person raised to an empty post thinks well of whoever raised them; a post left empty is told to whoever may fill it (`tests/test_v19_joining.py`)
       - batch: a store is sent from the seat (2026-12-28)
         added: 1
         behaviour: >-

@@ -43,7 +43,8 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
@@ -920,14 +921,26 @@ def _close_to(w: "World", e, ids: set) -> set:
     return out
 
 
+def _who_fills(w: "World", seats: set) -> set:
+    """v19 JOINING: who may fill each of `seats` now that nobody sits in it (`world_q.may_fill`, from a live hold that grants `ADMIT_ACT`). A seat already sat in again is nobody's news here."""
+    tenures = w.tenures
+    empty = seats - {t.object for t in tenures if t.kind == "hold" and t.live}
+    return {t.subject for seat in empty for t in tenures
+            if t.kind == "hold" and t.live and ADMIT_ACT in t.granted_acts and world_q.may_fill(w, t.subject, t.object, w.offices[seat])}
+
+
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
-    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed, entered or besieged, whoever holds it and who judges there (`_lords_of`). Empty
+    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed), whoever may fill it; for a town taken, razed, entered or besieged, whoever holds it and who judges there (`_lords_of`). Empty
     for every other Event."""
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
     elif e.kind == PERSON_DIED:
-        out = _close_to(w, e, _the_dead(w, e))
+        dead = _the_dead(w, e)
+        out = _close_to(w, e, dead) | _who_fills(w, {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices})
+    elif e.kind == TENURE_CLOSED:
+        closed = {c.subject for c in e.changes}
+        out = _who_fills(w, {t.object for t in w.tenures if t.id in closed and t.kind == "hold" and t.object in w.offices}) if closed else set()
     elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
