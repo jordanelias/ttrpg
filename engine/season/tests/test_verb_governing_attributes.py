@@ -158,7 +158,7 @@ def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch)
 
 
 def _check_a_row_naming_none_is_refused_at_load():
-    for verb in ("release", "examine", "issue", "tell"):                   # one row of each kind (a), (b), (b with an opposition), (d); B28.05: `forgive` is drawn now
+    for verb in ("release", "examine", "retain", "tell"):                   # one row of each kind (a), (b), (b with an opposition), (d); B28.05: `forgive` is drawn now
         row = VERB_TABLE[verb]
         bare = dataclasses.replace(row, brute=None, brute_note="", governing=(), opposed_attribute=None, proceeds=())
         with pytest.raises(Unspecified, match=verb):
@@ -166,10 +166,10 @@ def _check_a_row_naming_none_is_refused_at_load():
     with pytest.raises(Unspecified, match="examine"):                           # more than one of (a), (b), (c)
         _check({**VERB_TABLE, "examine": dataclasses.replace(VERB_TABLE["examine"], brute="own", brute_note="x")})
     for bad in ((ACUITY, FOCUS, PERCEPTION, "attr.body.strength"), (ACUITY, ACUITY), ("attr.mind.nonesuch",)):
-        with pytest.raises(Unspecified, match="issue"):                         # four attributes, a repeat, a key outside the ten
-            _check({**VERB_TABLE, "issue": dataclasses.replace(VERB_TABLE["issue"], governing=bad)})
-    with pytest.raises(Unspecified, match="issue"):                             # contested against a person with no opposed attribute
-        _check({**VERB_TABLE, "issue": dataclasses.replace(VERB_TABLE["issue"], opposed_attribute=None)})
+        with pytest.raises(Unspecified, match="retain"):                         # four attributes, a repeat, a key outside the ten
+            _check({**VERB_TABLE, "retain": dataclasses.replace(VERB_TABLE["retain"], governing=bad)})
+    with pytest.raises(Unspecified, match="retain"):                             # contested against a person with no opposed attribute
+        _check({**VERB_TABLE, "retain": dataclasses.replace(VERB_TABLE["retain"], opposed_attribute=None)})
     with pytest.raises(Unspecified, match="convene"):                           # `seat` where there is no `remit:` and no Office (B21.56: was `issue`; B28.09: then `covenant`)
         _check({**VERB_TABLE, "convene": dataclasses.replace(VERB_TABLE["convene"], eligibility=("own",), referent_class="")})
     with pytest.raises(Unspecified, match="a standing"):                        # a prize row with no `person_inputs`, or another value

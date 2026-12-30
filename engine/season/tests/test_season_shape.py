@@ -9163,7 +9163,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "arrest": "a standing", "interrogate": "a proposition",
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
-                         "issue": "a standing", "retain": "a standing", "conspire": "a standing",
+                         "retain": "a standing", "conspire": "a standing",
                          "sabotage": "a task", "found": "a task", "build": "a task", "raze": "a task", "move": "a task", "migrate": "a task", "train": "a task",   # B22.31: `raze` IS contested (`a task`, shape (b): the town resists, is ravaged or is razed by the band)
                          
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
@@ -9172,7 +9172,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
                          "give": "a standing",
-                         "warrant": "a standing",
+
                          # v17 REFUSE/4: `exchange` IS contested (`a bargain`: the man who holds the other place may say no), measured by
                          # `test_in33_exchange.py::test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stores` over 120 seeds
                          "exchange": "a bargain",
@@ -9412,7 +9412,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
     assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition",
-        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
+        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit", "issue", "warrant"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})
@@ -10821,7 +10821,7 @@ def _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
     # The contested rows with a counterparty are a growing set (each new contested row joins it); what this control reads
     # is `tell`, `determine` and (B21.56) `issue`, which are in it, and the row that is not contested: `petition`.
     contested = {v for v, r in VERB_TABLE.items() if r.contests and r.counterparty}
-    assert {"tell", "determine", "issue"} <= contested and "petition" not in contested, sorted(contested)
+    assert {"tell", "determine"} <= contested and "petition" not in contested, sorted(contested)
 
 
 def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to_say(monkeypatch):

@@ -214,11 +214,11 @@ def test_the_dispensation_artifact_runs_through_the_real_precondition(monkeypatc
     writs = [r for r in w.records.values() if r.kind == "dispensation"]
     assert len(writs) == 1, writs
     writ = writs[0]
-    assert writ.subject_matter == {"terms": "prop_x", "to": ["p_low"], "at": None, "force": "Success"}, writ
+    assert writ.subject_matter == {"terms": "prop_x", "to": ["p_low"], "at": None, "force": None}, writ
     assert writ.rung == "D"
     got = _content_claims(w.persons["p_high"], writ.id)
     assert [c.predicate for c in got] == [f"{_CONTENT}:dispensation"], got
-    assert dict(got[0].value) == {"terms": "prop_x", "to": ("p_low",), "at": None, "force": "Success"}, got[0].value
+    assert dict(got[0].value) == {"terms": "prop_x", "to": ("p_low",), "at": None, "force": None}, got[0].value
     assert got[0].source.startswith("firsthand")
 
 
