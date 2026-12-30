@@ -5908,6 +5908,11 @@ rosters:
   # asked only to class or gate an id); the producers that name ids by reading the world's stores (`challenges_heard`,
   # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule; so is `recall`, v17 PROMPTS/6, whose seats are read off the store, and so are `matters_awaiting` and `parties_before`, v18 JUSTICE/1, the rows `matter` and `party`), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
+  # v19 STRAWS: THE ONE LIST OF STRAWS, each Event kind with how a claim of it touches the lord or town a person already holds something against (`world_q.strawed`): `lord` he is the one it befell (his death), `hand` he or one
+  # the person knows holds a seat of his faction did it, `there` it befell someone or some place of the person's town, `neighbour` another town's petition to him was granted. A told claim is that kind of claim, so hearing it from
+  # another needs no row. [ASSUMPTION; Jordan to correct; revert with the `last_straw` row]
+  straws:
+    kinds: {person.died: [lord, hand], body.changed: [hand], arrest.made: [there], person.captured: [there], person.taken: [there], requisition.taken: [there], plea.granted: [neighbour]}
   occasion_answers:
     estate:      {answered_by: [succeed]}    # v19 SUCCESSION (CRT-002): a dead person's land or paper he may take (`estates_named`)
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
@@ -5916,7 +5921,7 @@ rosters:
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
     # v12 B25.05, v19 PLEA: a petition addressed to him that he holds and has not answered (`queries/world_q.py::pleas_held`), by its paper; the acts are those `asks.yaml`'s rows name, and the written no (checked at import).
-    petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
+    petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, pardon, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v19 RISING: a petition of their own refused or left a season unanswered; refusing their lord answers it (`decision/options.py::_opening_set`).
     petition_refused: {answered_by: ["evade / defy"], slot: rise}
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
@@ -5974,6 +5979,16 @@ rosters:
     # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
     # reads `occasion_steps`), or delete the row.]
     aggrieved:   {answered_by: [petition], steps: 2.0}
+    # v19 STRAWS, SPOKEN OF (`world_q.talked_of`): someone told of them a deed they count against the teller. `interview` is the meeting they ask of the teller, `open_case` the case a bench seat
+    # may open on them, `tell` their answer (slot `to`, so its own row). No `challenge` or `forgive`: both form only on a wrong already held. [ASSUMPTION; Jordan to correct; revert: delete both rows and the term]
+    spoken_of:     {answered_by: [interview, open_case]}
+    spoken_answer: {answered_by: [tell], slot: to}
+    # v19 STRAWS, LAST STRAW (`world_q.strawed`): a wrong or an unanswered plea against a lord, then fresh word of one of `straws` below. `petition` asks again, `conspire` plots, `riot` forms for the hungry alone. A refusal is
+    # already `petition_refused`; leaving is not weighted (`migrate`'s subject is where one goes, not whom one leaves). [ASSUMPTION; Jordan to correct; revert: delete this row, `straws`, the `last_straw` term and its `telling.yaml` line]
+    last_straw:    {answered_by: [petition, conspire, riot]}
+    # v19 STRAWS, BROKEN GRANT (`world_q.breaches`): a petition to the lord who broke a grant (slot `to`). `open_case` and `conspire` do not form on a breach alone, so are not listed. The town's refusal is `petition_refused`, above.
+    # [ASSUMPTION; Jordan to correct; revert: delete this row and its `telling.yaml` line.]
+    breach:        {answered_by: [petition], slot: to}
     # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
     # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
     # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are
@@ -6022,6 +6037,8 @@ rosters:
     ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn]}
     secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}
     kin_held:        {answered_by: [petition, move, tell, march], tie: [kin, friend]}
+    # v19 STRAWS, THE FRIEND (`world_q._card_friend`): one they are tied to and think well of, taken, wounded or spoken against. `speak` forms where a case of theirs is listed; staying out is silence.
+    friend:          {answered_by: [speak, petition, move, tell], tie: [kin, friend]}
     two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
     plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}

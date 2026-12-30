@@ -512,6 +512,8 @@ def dock_petitions(w: "World", token: Token) -> None:
         if rid in done or world_q.REFUSED_PLEA in world_q.pleas_answered(w).get(rid, ()):      # v19 PLEA: a lord's written no keeps it off their bench
             continue
         sm = w.records[rid].subject_matter or {}
+        if "pardon" in (sm.get("asks") or ()):      # v19 STRAWS: a friend's plea for a man's release is no charge against him
+            continue
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
         counted = world_q._counted_rung(w, rid)
         if not isinstance(matter, str) or matter not in w.persons or world_q.docket_holds(w, matter, rid):

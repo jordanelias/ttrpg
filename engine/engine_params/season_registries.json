@@ -929,6 +929,7 @@
         "send_home",
         "spare_year",
         "judge",
+        "pardon",
         "dismiss"
       ],
       "asks": [
@@ -984,6 +985,15 @@
           "id": "judge",
           "acts": [
             "open_case"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "pardon",
+          "acts": [
+            "pardon"
           ],
           "causes": [],
           "form": null,
@@ -10368,6 +10378,32 @@
             }
           }
         },
+        "straws": {
+          "kinds": {
+            "person.died": [
+              "lord",
+              "hand"
+            ],
+            "body.changed": [
+              "hand"
+            ],
+            "arrest.made": [
+              "there"
+            ],
+            "person.captured": [
+              "there"
+            ],
+            "person.taken": [
+              "there"
+            ],
+            "requisition.taken": [
+              "there"
+            ],
+            "plea.granted": [
+              "neighbour"
+            ]
+          }
+        },
         "occasion_answers": {
           "estate": {
             "answered_by": [
@@ -10410,6 +10446,7 @@
               "discharge_troops",
               "issue",
               "open_case",
+              "pardon",
               "revoke",
               "evade / defy"
             ],
@@ -10529,6 +10566,31 @@
               "petition"
             ],
             "steps": 2.0
+          },
+          "spoken_of": {
+            "answered_by": [
+              "interview",
+              "open_case"
+            ]
+          },
+          "spoken_answer": {
+            "answered_by": [
+              "tell"
+            ],
+            "slot": "to"
+          },
+          "last_straw": {
+            "answered_by": [
+              "petition",
+              "conspire",
+              "riot"
+            ]
+          },
+          "breach": {
+            "answered_by": [
+              "petition"
+            ],
+            "slot": "to"
           },
           "field": {
             "answered_by": [
@@ -10654,6 +10716,18 @@
               "move",
               "tell",
               "march"
+            ],
+            "tie": [
+              "kin",
+              "friend"
+            ]
+          },
+          "friend": {
+            "answered_by": [
+              "speak",
+              "petition",
+              "move",
+              "tell"
             ],
             "tie": [
               "kin",
