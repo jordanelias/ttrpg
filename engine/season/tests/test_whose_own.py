@@ -7,7 +7,7 @@ import pytest
 from engine.season.boot.realm import build_realm
 from engine.season.decision import choose as CH
 from engine.season.queries import person_q as PQ
-from engine.season.state.carriers import Candidate, Claim
+from engine.season.state.carriers import Candidate, Claim, Question
 
 
 @pytest.fixture(scope="module")
@@ -62,6 +62,17 @@ def test_war_on_ones_own_town_is_shunned_unless_it_saves_the_town_and_surrender_
         assert _stance(w, _saw(duchess, (duke, "siege.pressed", town)), verb, town) > 0          # to march on a town another power besieges is to relieve it
         assert _stance(w, _saw(duchess, (officer, "siege.pressed", town)), verb, town) < 0
     assert _stance(w, _saw(duchess, (duke, "siege.pressed", town)), "surrender", town) < 0
+
+
+def test_love_of_ones_town_is_a_weight_and_no_bar_to_marching_on_it(realm):
+    """With a war to march in there, a person marches on their own town less readily than on another, and still more readily than they do nothing."""
+    w, by = realm
+    kolbrun, fx = by["Kolbrun Thale"], w.fixtures
+
+    def score(town):
+        q = Question("q:war", "need", (town,), town, classes=((town, "Field"),), occasions=((town, "field"),))
+        return CH.score_total(CH.score_terms(kolbrun, Candidate("march", town, {}), fx, CH.deliberation_memo(kolbrun, fx), None, q))
+    assert 0 < score("set_s_014") < score("set_s_036")
 
 
 def test_to_settle_elsewhere_is_to_leave_home_whatever_one_governs_there(realm):
