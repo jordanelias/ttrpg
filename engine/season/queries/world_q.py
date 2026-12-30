@@ -2142,6 +2142,9 @@ def cohorts_told_of(w: World, o) -> list[str]:
     inversion); a rung's own cohorts are in the fan as witnesses already. `requisitionable` reads the `default_store_kind`, so only that kind's report qualifies; once it does, the sibling cohorts are in the fan for EVERY Observation about that settlement on the Event (the deposit filters by subject), `held_by` of an arrival's report included."""
     stem, _sep, kind = str(o.predicate).partition(":")
     rung = w.rungs.get(o.subject)
+    if stem == SHORTFALL_PREDICATE:     # v19 PROVINCES: a town that runs short is the dearth of the crowds on its places, who eat from its store and do not stand at it
+        places = geo_data.place_rungs()
+        return sorted(pid for pid, home in residence_of(w).items() if w.persons[pid].is_cohort and home in places and o.subject == land_of(w, home, places) != home)
     if stem != STOCK_PREDICATE or rung is None or rung.kind != SETTLEMENT_KIND or not requisitionable(w, o.subject, {kind: o.value}):
         return []                                          # the cheap tests first: this runs for every Observation of every actorless Event
     terr = enclosing_province(w, o.subject)
@@ -10225,8 +10228,8 @@ def unrest_governors(w: World, p: Person) -> tuple:
     rows read. A man who holds no sign of unrest about his own town, or whose ledger names no holder, is asked about nobody. Resolver-side and read-only; `stability` stays
     person-side (AX-2). [ASSUMPTION; medium; Jordan to correct: ON, at below 0 -- one sign is enough, `stability`'s own zero; revert: drop the `unrest` term of `questions_for` and its
     `OCCASION_TERMS` name.]"""
-    here = containing_rung_of(p)
-    if here is None or stability(p, here, w.fixtures.get("estimate_window_seasons")) >= 0:
+    here, window = containing_rung_of(p), w.fixtures.get("estimate_window_seasons")
+    if here is None or all(stability(p, r, window) >= 0 for r in {here, land_of(w, here)}):     # v19 PROVINCES: a village's crowd reads signs about its town as its own
         return ()
     return governors_named(w, p)
 
