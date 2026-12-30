@@ -23,10 +23,10 @@
 # rest), and how much shorter their step; armour is charged by the same function, so a row whose `strength` is under its armour's demand pays for that too. The unit fights with the arm IN HAND, `primary` until an order says `in_hand: secondary`; the change costs a tick. The rows that carry two are
 # `pikes_with_swords`, `archers_with_spears` and `archers_with_swords`. No figure here is a historical one: 1 to 2 kg carried costs a walking man one or two parts in a hundred (`proposals/2026-12-25-unit-roster.md` section 9).
 #
-# CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade but the pike's (2 to 3 kg: Historisches Lexikon der Schweiz, "Langspiess"); every
-# `strength` is the carry demand of the row's own armour (personal combat's `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5) to the hundredth above, so a type carrying only its primary pays
-# nothing and any second weapon costs (the ten rows of light and medium armour read 2 and 4 until 2026-12-25, when nothing read the column; at 4 a pikeman's sword would be free). `armoured_foot` alone is
-# set below its armour's demand. A designer raises it for men who carry a sword for free;
+# CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade but the pike's (2 to 3 kg: Historisches Lexikon der Schweiz, "Langspiess").
+# STRENGTH: every man on foot has one ordinary strength, 1.67 (what light armour demands: personal combat's `ARMOR_DEMAND`, 5/3, to the hundredth above), so heavier armour, a second weapon and a sidearm all cost him.
+# A kind may be stronger only where its description here says picked or trained men, and then by a named amount: none does. Until 2026-12-30 each row's was set to its own armour's demand, so that armour cost nobody
+# anything but the plate foot. Horsemen keep their row's, and `knights_templar` too until Jordan says whether they ride [ASSUMPTION; Jordan to correct: the 1.67; decided by the coordinating session, 2026-12-30].
 # `heavy_cut` and `heavy_blunt` are weight classes more than weapons, and both carry a pole weapon's reach today;
 # knights templar are `mounted: false` with a 75-troop cell and a lance class, which today's tables say and which
 # contradict each other (one visible cell to set); which named weapons of personal combat's roster troops carry
@@ -66,12 +66,14 @@ role_specs:
 # `duel_key_status` says how near: `exact` (the same weapon), `proxy` (the nearest duel weapon by kind, until personal combat
 # carries the kit) or `none` (no duel weapon). A missile arm has no duel key and fights hand to hand with its `sidearm`
 # (a weapon key too). An arm carries a `duel_key` or a `sidearm`, one at least (B19a.01, MBA §2.1).
+# An arm that takes both hands carries a one-handed `sidearm`: a man storming a standing wall has one hand for his weapon (`table.climbing_arm_of`); how many hands a weapon takes is personal combat's export's. [ASSUMPTION; Jordan to correct:
+# the spear, the voulge and the long hammer have the dagger every other two-handed arm of the file has; revert: another one-handed weapon key]
 # [ASSUMPTION: the five seeds below, nearest duel weapon by kind (`04_MB_unit_loadout_and_weapon_in_hand_B.md`); content for Jordan]
 arms:
   light_cut:   {class: non_pole, mass_kg: 1.2, duel_key: arming,  duel_key_status: exact}
   heavy_cut:   {class: pole,     mass_kg: 2.0, duel_key: falchion, duel_key_status: proxy}
   heavy_blunt: {class: pole,     mass_kg: 1.5, duel_key: mace,    duel_key_status: exact}
-  spear:       {class: pole,                   duel_key: spear,   duel_key_status: exact}   # mass from personal combat's export (its key `spear`)
+  spear:       {class: pole,                   duel_key: spear,   duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `spear`)
   arming:      {class: non_pole,               duel_key: arming,  duel_key_status: exact}   # mass from personal combat's export (its key `arming`)
   pike:        {class: pike,     mass_kg: 3.0, duel_key: spear,   duel_key_status: proxy, sidearm: dagger}   # the `sidearm`: what a pikeman has for the man at his side (`front_only`, below)
   bow:         {class: missile,  mass_kg: 2.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
@@ -79,6 +81,14 @@ arms:
   sling:       {class: missile,  mass_kg: 0.8, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}
   javelin:     {class: missile,  mass_kg: 2.5, duel_key: null, duel_key_status: none, sidearm: dagger, range: [1, 6], range_stated: [1, 6], volleys: 10}
   siege:       {class: missile,  mass_kg: 0.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}   # crew-served: not carried
+  # the heavy foot's cutting pole arm, the halberd's forerunner. Until 2026-12-28 they carried `heavy_cut`, for which the duel fought a one-handed falchion of 1.0 kg, the arm that does least to mail and plate:
+  # a man in mail fell to it in under 1 of 100 rounds, so two bodies of heavy foot never settled a field. [ASSUMPTION; Jordan to correct: heavy foot carry a voulge, the halberd's
+  # nearest kin in the duel's roster, a cutting pole weapon of 2.2 kg as `heavy_cut` is one of 2.0; what they hold was unstated; chosen by the weapon's kind, its felling measured by the duel, neither fitted to a battle; revert: `primary: heavy_cut`]
+  voulge:      {class: pole,                   duel_key: voulge,  duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `voulge`)
+  # what the hammermen's own row says they carry: a hammer on a long haft. Until 2026-12-28 they shared `heavy_blunt`, for which the duel fights a one-handed mace. [ASSUMPTION; Jordan to correct: the Lucerne
+  # hammer, the duel's townsman's long hammer; chosen by the weapon's kind, its felling measured by the duel; revert: `primary: heavy_blunt`. Their skill is `armoured_foot`'s, 2, the garrison
+  # foot of the roster, since 2026-12-28 (4, until then): they are townsmen and garrison men]
+  lucerne_hammer: {class: pole,                duel_key: lucerne_hammer, duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `lucerne_hammer`)
 
 # A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
 #   range         the least and the greatest distance, in cells, at which a body shoots (a body nearer than the least is in contact and does
@@ -107,6 +117,9 @@ contact:
     posture_k: {value: 0.5, status: seed}  # the factor `1 + 0.5 x (cA + cB)`, floored at 0.25, c from STANCE_COMMITMENT
     cover:
       walls: {value: 0.5, status: seed}    # WALLS_DEFENDER_DR (3) as the defender's cover behind walls
+  # What the points of a line set to receive horse (braced, with a pole arm or a pike) find before them: the horse, not the rider's harness. [ASSUMPTION; medium; Jordan to correct: a horse is as well covered as a man in light armour (a
+  # cloth caparison: `research/pre_firearms_formations/04_high_medieval.md`; plate for horses came later); revert: `heavy`, the rider's own. Fitted to no battle; the felling is the duel's own figure for that armour]
+  mount_armour: {value: light, status: seed}
   levels:                         # in skill steps, on the one ladder
     intent_offense: {value: 0.5, status: seed}    # INTENT_OFFENSE_D
     intent_defense: {value: 1.0, status: seed}    # INTENT_DEFENSE_D
@@ -266,18 +279,19 @@ formations:
 
 # What breaks a body at once, whatever its losses (B19.54; `orchestration.stand_draw` is the one function, `26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 1):
 # a roll of the unit's Discipline pool against `base` plus the terms below that hold, on the one sampler and the one ladder (`degree_from_net`).
-# Success or better: it stands; Partial: it gives ground (`yielding`); Failure: it breaks. Called when a charge reaches it, when it is first struck on a
-# flank or rear arc in a bout, and when its army's commander is removed from command (once per unit).
+# Success or better: it stands; Partial: it gives ground (`yielding`); Failure: it breaks. Each cell rolls for itself: those a charge reaches, those first struck on a flank or rear
+# in a bout, those beside a cell that broke (`panic`), those whose support is pulled more than one way (`strain`), those with no stamina left (`spent`), and those nearest the commander's post when he falls.
 #   arm       `off` is the band-only reading, the control: the casualty breakpoint band is the only way a body breaks (and a commander's fall routs
 #             every unit, as `battle_loop` has it); `on` adds the draw. The loader refuses any other value
 #   obstacle  the closed set of terms (a term outside it is refused, naming the row). ALL SEEDS (B19.67 reads them):
-#     base                          every draw
+#     base                          every draw but panic, strain and a charge on the front of a cell giving ground as ordered
 #     charged_by_horse_unbraced     charged by horse while not braced and not holding a pole or pike arm (MV H1-H3)
 #     struck_flank, struck_rear     the arc the struck body is hit on (CR D2)
-#     shaken                        morale below half its start
+#     shaken                        morale below half its start, or below half the ordinary start (5) for men who came to the field with less
 #     reforming                     switching weapons this tick (MV X2; `Unit.reforming`, set by an order's `in_hand`); re-forming a shape does not set it yet
 #     braced_against_front_charge   braced, or in a Hold role with a pole or pike arm, against a frontal charge (SQ 3 step 5)
 #     reserve_behind                a held reserve of its own side within reach behind it (CR D3; SQ 3 step 6, SQ 8)
+#     panic                         times the share of the cells beside it that have broken (`orchestration.stand_spread`)
 stand:
   arm: 'on'                   # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
   obstacle:
@@ -289,6 +303,7 @@ stand:
     reforming: 1
     braced_against_front_charge: -1
     reserve_behind: -1
+    panic: 1
 
 # What an armour tier does to a routed side's rally (B19.57; 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 5). `armour.<tier>.rally_step` is
 # the step a side of that tier adds to the rally roll's obstacle (heavily armoured men are slow to turn and re-form; unarmoured men run light), a
@@ -431,7 +446,7 @@ doctrines:
 #   upkeep                      a column for the party economy; nothing reads it
 troops:
   levy:
-    {skill: 1, discipline: 1, morale: 2, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 1, discipline: 1, morale: 2, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: none, roles: [Support, Reserve, Hold],      # B22.32: Hold, a levy line standing as a line (`presets.ROLE_OF`); the menu was `default_roles`
      training_site: null, min_site_condition: 0.0, upkeep: 0}
   light_infantry:
@@ -439,9 +454,11 @@ troops:
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Skirmish, Flanker],      # Flanker: the one foot with the order that goes round a side at double pace (2026-12-25) [ASSUMPTION; Jordan to correct; revert: `[Skirmish]`]
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   heavy_infantry:
-    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, depth: 2, primary: heavy_cut, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
+    {skill: 4, discipline: 4, morale: 5, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: voulge, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
+  # cavalry: the pole class is the lance's reach (ruled, ED-MB-0014: "cavalry/knights lance 0.2"); the duel fights with a one-handed sword, for a lance is spent at the shock and a horseman uses his sword in
+  # the fight that follows. The duel has one arm a unit, so the first shock is fought with the sword too. [ASSUMPTION; Jordan to correct: a lance for the first tick and a sword after is not built]
   cavalry:
     {skill: 5, discipline: 5, morale: 5, strength: 5, mounted: true, charge: 3, wheel: true, default_role: null,
      cell_cap: 75, depth: 2, primary: heavy_cut, secondary: null, armour: heavy, roles: [Shock, Flanker],
@@ -459,7 +476,7 @@ troops:
      cell_cap: 100, depth: 2, primary: sling, secondary: null, armour: light, roles: null,
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   artillery:
-    {skill: 2, discipline: 2, morale: 3, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 2, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: siege, secondary: null, armour: none, roles: null,
      training_site: siege_workshop, min_site_condition: 0.5, upkeep: 0}
   knights_templar:
@@ -467,7 +484,7 @@ troops:
      cell_cap: 75, depth: 2, primary: heavy_blunt, secondary: null, armour: heavy, roles: null,
      training_site: stable, min_site_condition: 0.5, upkeep: 0}
   pike:
-    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 4, morale: 5, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 4, primary: pike, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   spearmen:
@@ -488,22 +505,22 @@ troops:
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   # Two foot of the barracks (2026-12-25; history and its limits: `proposals/2026-12-25-unit-roster.md` section 9). [ASSUMPTION; Jordan to correct: both rows, stats and origins; revert: delete the row]
   # armoured_foot: garrison men of the two Altonian passes in plate bought from Schoenland, drilled to stand and not to fence. Blades, spears and arrows do little to plate; hammers do.
-  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them. They are no stronger than the other foot of the barracks, so the plate itself costs them: the one row whose `strength` is
-  # below its armour's demand (walking in a full harness took a man more than twice the energy: section 9 there). [revert: strength 5, and plate costs nothing]
+  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them. They are no stronger than any other foot, so the plate costs them most of all (walking in a full harness took a man more than twice the energy: section 9 there).
   armoured_foot:
-    {skill: 2, discipline: 4, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 4, morale: 4, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: heavy, roles: [Hold, Push],
      training_site: barracks, min_site_condition: 0.5, upkeep: 0}
-  # hammermen: townsmen and garrison foot given long hammers from the Halvarshelm forges. The hammer fells men in plate or mail whom a blade barely hurts; spears and pikes cut them down.
+  # hammermen: townsmen and garrison foot given long hammers from the Halvarshelm forges. They are for breaking plate and the poorer foot: the hammer fells men in plate, whom a blade barely hurts. Spears, pikes, heavy foot, bowmen and as many horse all beat them.
+  # Light armour since 2026-12-30 (medium before): in medium armour spears hardly hurt them and they beat spearmen every time, against the line above. [ASSUMPTION; Jordan to correct: their armour]
   hammermen:
-    {skill: 4, discipline: 3, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, depth: 2, primary: heavy_blunt, secondary: null, armour: medium, roles: [Push, Hold],
+    {skill: 2, discipline: 3, morale: 4, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: lucerne_hammer, secondary: null, armour: light, roles: [Push, Hold],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # Three kinds that carry a second weapon (Jordan's own examples: 2026-12-25, and "Archers carry arming swords too", 2026-11-12): each is the row it is named for, with another arm carried. They tire faster, rest more slowly and march a shorter
   # step than that row, and gain the second arm: when an order puts it in their hands, and, for a pike, at a struck side without one. [ASSUMPTION; Jordan to correct: the rows; revert: delete the row]
   # pikes_with_swords: the men struck at the side draw swords, where pikes alone leave them a dagger; the front keeps its pikes level.
   pikes_with_swords:
-    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 4, morale: 5, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 4, primary: pike, secondary: light_cut, armour: medium, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # archers_with_spears: archers who can fight foot that reach them. Order: `[enemy_range:3, {in_hand: secondary}]`.
@@ -521,6 +538,6 @@ troops:
   # it from the season) and so no stat preset: `stats_for('infantry')` stays None, as today. No weapon, no armour:
   # `loadout_for('infantry')` stays `(None, None)`.
   infantry:
-    {skill: 4, discipline: 5, morale: null, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 5, morale: null, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: null, secondary: null, armour: null, roles: [Hold, Push, ShieldWall],
      training_site: null, min_site_condition: 0.0, upkeep: 0}

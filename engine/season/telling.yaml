@@ -88,6 +88,7 @@ sentences:
   army.assigned: "{who} assigned men to {whom}"
   army.disbanded: "{who} broke up {whom}"
   army.discharged: "{who} sent men of {whom} home"
+  army.unpaid: "{whom} went unpaid"
   army.formed: "{who} formed a unit in {whom}"
   army.ordered: "{who} gave orders to {whom}"
   army.recruited: "{who} raised men for {whom}"
@@ -348,6 +349,7 @@ sentences:
   stance.moved: "{who}'s feeling about {whom} changed"
   standing.band_crossed: "{whom} rose or fell in standing"
   stores.changed: "the stores at {whom} rose or fell"
+  purse.changed: "the purse at {whom} rose or fell"
   succession.claimed: "{who} claimed {whom} by inheritance"
   succession.contested: "{who}'s claim to inherit {whom} was contested"
   succession.refused: "{who} could not claim {whom}"
@@ -482,6 +484,11 @@ occasions:
   complaint: "they knew of a place in want"
   aggrieved: "they had been wronged"
   supplanted: "another held the seat that had been theirs"
+  spoken_of: "they had heard they were spoken against"
+  spoken_answer: "they had an answer for the one who said it"
+  last_straw: "it was one thing too many on top of what they already held"
+  breach: "what had been granted them was broken"
+  friend: "one they cared for had been taken, hurt or spoken against"
   field: "the war gave them somewhere to march"
   occupation: "their men stood in a place that was not yet theirs"
   lead: "there was a wrong whose doer they did not know"
@@ -544,6 +551,7 @@ weights:
   site.razed: 55
   rung.ceded: 55
   hunger.began: 50
+  army.unpaid: 50
   dearth.began: 50
   card.drawn: 50
   tenure.opened: 45

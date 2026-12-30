@@ -157,7 +157,7 @@ ORDER_BEHAVIOUR_TEXT = {
     'conceded': "Give up the field.",
     'route': "Follow a route of waypoints.",
     'fire_signal': "Fire a named signal for every unit waiting on it.",
-    'pursue': "Chase the broken enemy (true) or hold and refuse to (false); only on the trigger 'enemy_broken'.",
+    'pursue': "Chase the broken enemy (true) or hold and refuse to (false); on the trigger 'enemy_broken', or given on the spot: call it back (false) or let it loose again (true).",
     'reform': "Take a new formation: a shape, a depth, a width.",
     'feign': "Feign a retreat to draw the enemy on.",
     'in_hand': "Take the other weapon in hand: primary or secondary. The change costs a moment in which the unit cannot strike.",
