@@ -11,8 +11,15 @@ from ..state.carriers import Claim
 ALTONIA, CROWN = faction_prop_id("Altonia"), faction_prop_id("Valorsmark")
 
 
-def test_a_town_backs_its_holder_unless_its_people_outweigh_that_and_nobody_joins_a_house(monkeypatch):
+def _two_crowds():
+    """The realm, `set_s_007` left with its own two crowds: the village folded into it counts for nothing here."""
     w = build_realm(0)
+    w.persons["cohort_set_s_008"].weight = 0
+    return w
+
+
+def test_a_town_backs_its_holder_unless_its_people_outweigh_that_and_nobody_joins_a_house(monkeypatch):
+    w = _two_crowds()
     town = "set_s_007"                                            # one Altonian crowd and one of the Crown's, equal weight: a tie goes to the holder
     assert world_q.holder_faction_of(w, town) == CROWN and world_q.backs(w, town) == CROWN
     altonian = w.persons["cohort_set_s_007_altonian"]
@@ -26,7 +33,7 @@ def test_a_town_backs_its_holder_unless_its_people_outweigh_that_and_nobody_join
 
 
 def test_a_crowd_that_backs_the_newcomer_is_not_counted_against_them(monkeypatch):
-    w = build_realm(0)
+    w = _two_crowds()
     town = "set_s_007"
     seat = next(o for o in w.offices if world_q.seat_faction(w, o) == ALTONIA)
     newcomers = [p for p in world_q.members(w, ALTONIA) if not w.persons[p].is_cohort][:3]
@@ -72,7 +79,7 @@ def test_a_crowd_that_sides_with_the_army_does_not_man_the_walls_against_it(monk
 
 
 def test_backing_an_army_never_licenses_burning_the_town(monkeypatch):
-    w = build_realm(0)
+    w = _two_crowds()
     town = "set_s_007"
     seat = next(o for o in w.offices if world_q.seat_faction(w, o) == ALTONIA)
     newcomers = [p for p in world_q.members(w, ALTONIA) if not w.persons[p].is_cohort][:3]

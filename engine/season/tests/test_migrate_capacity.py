@@ -281,7 +281,9 @@ def test_19c_the_throttle_on_the_populated_realm_admits_an_empty_hearth_once():
     # + weight` passes `capacity` on the first migration -- which is the throttle counting WEIGHT,
     # asserted below, and not the one-person-per-dwelling sequence this test is about.
     first, second = sorted(p for p in lives if not w.persons[p].is_cohort)[:2]
-    town_of = {p: world_q.ancestry(w, lives[p])[1] for p in (first, second)}
+    # THE SETTLEMENT each lives in, not the quarter: the hearth is in another town, so the journey there is by road (v19 PROVINCES: a place is in its town).
+    town_of = {p: world_q.settlement_at(w, lives[p]) for p in (first, second)}
+    assert None not in town_of.values()
     empty = next(r for r, rung in sorted(w.rungs.items())
                  if rung.kind == "hearth" and world_q.population(w, r) == 0
                  and town_of[first] not in world_q.ancestry(w, r)

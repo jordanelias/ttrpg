@@ -44,7 +44,8 @@ def _grainless(w) -> list:
 def test_with_nobody_acting_a_town_starves_only_when_the_realm_holds_too_little(seed):
     w = build_realm(seed)
     d = SeasonDriver(w)
-    assert len(_grainless(w)) >= 10, "premise: towns that grow nothing they eat"
+    # v19 PROVINCES: five of twenty towns, where it was eleven of thirty-seven entries: a place on a town's land is no larder of its own, and these are the towns of the five territories the map gives no field or harbour.
+    assert len(_grainless(w)) >= 5, "premise: towns that grow nothing they eat"
     plenty = 0
     for _ in range(8):
         _barrier(w, d)
