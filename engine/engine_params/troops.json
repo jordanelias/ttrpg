@@ -125,7 +125,8 @@
     "spear": {
       "class": "pole",
       "duel_key": "spear",
-      "duel_key_status": "exact"
+      "duel_key_status": "exact",
+      "sidearm": "dagger"
     },
     "arming": {
       "class": "non_pole",
@@ -218,6 +219,18 @@
         8
       ],
       "volleys": 10
+    },
+    "voulge": {
+      "class": "pole",
+      "duel_key": "voulge",
+      "duel_key_status": "exact",
+      "sidearm": "dagger"
+    },
+    "lucerne_hammer": {
+      "class": "pole",
+      "duel_key": "lucerne_hammer",
+      "duel_key_status": "exact",
+      "sidearm": "dagger"
     }
   },
   "classes": {
@@ -258,6 +271,10 @@
           "status": "seed"
         }
       }
+    },
+    "mount_armour": {
+      "value": "light",
+      "status": "seed"
     },
     "levels": {
       "intent_offense": {
@@ -660,7 +677,8 @@
       "shaken": 1,
       "reforming": 1,
       "braced_against_front_charge": -1,
-      "reserve_behind": -1
+      "reserve_behind": -1,
+      "panic": 1
     }
   },
   "armour": {
@@ -1169,7 +1187,7 @@
       "skill": 1,
       "discipline": 1,
       "morale": 2,
-      "strength": 0,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1214,14 +1232,14 @@
       "skill": 4,
       "discipline": 4,
       "morale": 5,
-      "strength": 3.34,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
       "depth": 2,
-      "primary": "heavy_cut",
+      "primary": "voulge",
       "secondary": null,
       "armour": "medium",
       "roles": [
@@ -1319,7 +1337,7 @@
       "skill": 2,
       "discipline": 2,
       "morale": 3,
-      "strength": 0,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1357,7 +1375,7 @@
       "skill": 4,
       "discipline": 4,
       "morale": 5,
-      "strength": 3.34,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1466,7 +1484,7 @@
       "skill": 2,
       "discipline": 4,
       "morale": 4,
-      "strength": 3.34,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1485,19 +1503,19 @@
       "upkeep": 0
     },
     "hammermen": {
-      "skill": 4,
+      "skill": 2,
       "discipline": 3,
       "morale": 4,
-      "strength": 3.34,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
       "depth": 2,
-      "primary": "heavy_blunt",
+      "primary": "lucerne_hammer",
       "secondary": null,
-      "armour": "medium",
+      "armour": "light",
       "roles": [
         "Push",
         "Hold"
@@ -1510,7 +1528,7 @@
       "skill": 4,
       "discipline": 4,
       "morale": 5,
-      "strength": 3.34,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1577,7 +1595,7 @@
       "skill": 4,
       "discipline": 5,
       "morale": null,
-      "strength": 0,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1602,40 +1620,68 @@
       "primary": [
         1.0,
         1.0
+      ],
+      "armour": [
+        1.0,
+        1.0
       ]
     },
     "light_infantry": {
       "primary": [
         1.0,
         1.0
+      ],
+      "armour": [
+        1.0,
+        1.0
       ]
     },
     "heavy_infantry": {
       "primary": [
-        1.0,
-        1.0
+        1.4034,
+        0.918
+      ],
+      "armour": [
+        1.3756,
+        0.9232
       ]
     },
     "cavalry": {
       "primary": [
         1.0,
         1.0
+      ],
+      "armour": [
+        1.0,
+        1.0
       ]
     },
     "archers": {
       "primary": [
+        1.0518,
+        0.994
+      ],
+      "armour": [
         1.0,
         1.0
       ]
     },
     "crossbow": {
       "primary": [
+        1.0518,
+        0.994
+      ],
+      "armour": [
         1.0,
         1.0
       ]
     },
     "sling": {
       "primary": [
+        1.0518,
+        0.994
+      ],
+      "armour": [
         1.0,
         1.0
       ]
@@ -1644,34 +1690,58 @@
       "primary": [
         1.0,
         1.0
+      ],
+      "armour": [
+        1.0,
+        1.0
       ]
     },
     "knights_templar": {
       "primary": [
         1.0,
         1.0
-      ]
-    },
-    "pike": {
-      "primary": [
+      ],
+      "armour": [
         1.0,
         1.0
       ]
     },
+    "pike": {
+      "primary": [
+        1.424,
+        0.918
+      ],
+      "armour": [
+        1.3947,
+        0.9232
+      ]
+    },
     "spearmen": {
       "primary": [
+        1.0285,
+        0.994
+      ],
+      "armour": [
         1.0,
         1.0
       ]
     },
     "skirmishers": {
       "primary": [
+        1.0518,
+        0.994
+      ],
+      "armour": [
         1.0,
         1.0
       ]
     },
     "mounted_archers": {
       "primary": [
+        1.0518,
+        0.994
+      ],
+      "armour": [
         1.0,
         1.0
       ]
@@ -1680,55 +1750,88 @@
       "primary": [
         1.0,
         1.0
+      ],
+      "armour": [
+        1.0,
+        1.0
       ]
     },
     "armoured_foot": {
       "primary": [
-        1.5551,
-        0.9234
+        2.1134,
+        0.8573
+      ],
+      "armour": [
+        2.1134,
+        0.8573
       ]
     },
     "hammermen": {
       "primary": [
+        1.0317,
+        0.994
+      ],
+      "armour": [
         1.0,
         1.0
       ]
     },
     "pikes_with_swords": {
       "primary": [
-        1.1266,
-        0.974
+        1.5521,
+        0.8958
+      ],
+      "armour": [
+        1.3947,
+        0.9232
       ],
       "secondary": [
-        1.4492,
-        0.9371
+        2.0488,
+        0.8644
       ]
     },
     "archers_with_spears": {
       "primary": [
-        1.3879,
-        0.957
+        1.4412,
+        0.9514
+      ],
+      "armour": [
+        1.0,
+        1.0
       ],
       "secondary": [
-        1.2128,
-        0.9571
+        1.242,
+        0.9515
       ]
     },
     "archers_with_swords": {
       "primary": [
-        1.2317,
-        0.9739
+        1.285,
+        0.9681
+      ],
+      "armour": [
+        1.0,
+        1.0
       ],
       "secondary": [
-        1.2998,
-        0.9571
+        1.341,
+        0.9515
       ]
     },
     "infantry": {
       "primary": [
         1.0,
         1.0
+      ],
+      "armour": [
+        1.0,
+        1.0
       ]
     }
-  }
+  },
+  "two_handed": [
+    "lucerne_hammer",
+    "spear",
+    "voulge"
+  ]
 }

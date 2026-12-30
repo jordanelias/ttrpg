@@ -40,7 +40,7 @@ UNIT_CAP = 11  # [canonical: mass_battle_v30.md §A.5 Command — videogame cap 
 # subunit's frontage would make units OVERLAP, land an envelopment's "wings" both on ONE side of the
 # centre, and seat the refused wing level with the line. These helpers lay out a battle line centred on the
 # anchor, symmetric wings for envelopment, and an echeloned-rear refused wing.
-DEPLOY_GAP = 1        # [canonical: pathing_deployment_diagnosis.md §3 — lateral gap (cols) between adjacent units; a coherent line (hoplite ~0) not the wide manipular quincunx]
+DEPLOY_GAP = 0        # [canonical: pathing_deployment_diagnosis.md §3 — lateral gap (cols) between adjacent units; units ordered to stand in line stand shoulder to shoulder (decision A, question 8)]
 ENVELOP_WING_GAP = 3  # [canonical: pathing_deployment_diagnosis.md §3 / Cannae research §1 — wings sit WIDE of the centre's flanks (columns, refused slightly), clear of its frontage]
 REFUSE_ECHELON = -_troops.formation('refused_flank')['posts']['right']['forward']   # B19.18: the troop file's row owns it (six rows back) [canonical: pathing_deployment_diagnosis.md §2 / Leuctra research §2 — refused wing echeloned back so it cannot reach contact when the strong wing does (depth-ratio-grounded offset in rows)]
 

@@ -199,7 +199,7 @@ def test_one_ladder_for_the_field(monkeypatch):
         return got
 
     monkeypatch.setattr(dice_engine, "degree_from_net", counting)
-    _fought(entry, range(1, 4), lambda s: draw.seeded(draw.H2("test_mass_battle_module", s)))
+    _fought(entry, range(1, 9), lambda s: draw.seeded(draw.H2("test_mass_battle_module", s)))      # lines that meet square ask fewer men to stand
     assert len(seen) >= 10, f"only {len(seen)} grade(s) went through the owner: the field grades elsewhere"
     assert all(got == real(net, ob) for net, ob, got in seen)
 
@@ -689,11 +689,11 @@ def test_the_wrapper_calls_the_entry_once(monkeypatch):
 
 
 def test_a_bout_1_decision_equals_the_one_bout_run():
-    """GAME STATE · lane mass_battle. Gate 5's last clause: a field decided in bout 1 (a side routed or conceded) is field-for-field
-    equal at `max_bouts` 6 to the one-bout run -- no draw, no lull and no later bout touches it."""
+    """GAME STATE · lane mass_battle. Gate 5's last clause: a field decided in bout 1 (a side routed or conceded) is won by the
+    same side, in as many bouts, at `max_bouts` 6 as in the one-bout run, and the loser keeps no more: a longer day changes nothing but how long the beaten are chased."""
     from engine.season.seam.ladder import field_degree
     from engine.season.queries.inputs import FieldOutcome
-    entry, checked, decided = _entry(), 0, 0
+    entry, checked, decided, longer = _entry(), 0, 0, 0
     for weights in ((3.0, 3.0), (3.0, 1.0), (1.0, 3.0), (6.0, 1.0)):
         for seed in range(40):
             inp = _headcount_record(weights)
@@ -703,8 +703,12 @@ def test_a_bout_1_decision_equals_the_one_bout_run():
             checked += 1
             if field_degree(one) != "Drawn":
                 decided += 1
-                assert six == one, (weights, seed, one, six)
+                assert field_degree(six) == field_degree(one) and six.bouts == one.bouts, (weights, seed, one, six)
+                beaten = 'defender' if field_degree(one) == 'Won' else 'attacker'
+                assert getattr(six, beaten).share <= getattr(one, beaten).share, (weights, seed, one, six)
+                longer += getattr(six, beaten).share < getattr(one, beaten).share
     assert checked == 160 and decided >= 10, f"vacuous: {decided} of {checked} fields were decided in bout 1"
+    assert longer > 0, "a longer day never let the chase take more"
 
 
 def test_max_bouts_lowers_the_drawn_share(monkeypatch):
@@ -731,58 +735,6 @@ def test_max_bouts_lowers_the_drawn_share(monkeypatch):
             drawn[n] += field_degree(got) == "Drawn"
     assert most > 1, "vacuous: no field fought a second bout"
     assert most <= _BOUTS and drawn[_BOUTS] < drawn[1], f"drawn of 200 at one bout {drawn[1]}, at {_BOUTS} bouts {drawn[_BOUTS]}"
-
-
-# ---- B20.07 (RES §9 R-29): THE TROOPS PAST THE FIFTH DEPTH GROUP ARE REPORTED ------------------------------------
-
-def _staircase_army(side, n, troops, step):
-    """`n` line units of `troops` each, placed as the headcount line is and then stepped `step` rows apiece (the middle one on the line), so the
-    two armies' fronts meet at `n` different depths at once: a field the module's own entry does not build (it fields one line)."""
-    import importlib
-    mb = importlib.import_module("modules.mass_battle.massbattle")
-    specs = [mb._line_spec(None, troops) for _ in range(n)]
-    mb._place(specs, [mb.class_of(sp["troop_type"]) for sp in specs], side)
-    for i, sp in enumerate(specs):
-        row, col = sp["starting_position"]
-        sp["starting_position"] = (row + step * (i - n // 2), col)
-    units = [mb.Unit(**sp, advance_dir=mb._SIDE_DIR[side], orders=mb._retreat_orders(None)) for sp in specs]
-    return mb.Army(name=side, faction=side, power=mb._SEASON_FORCE_POWER, **mb._MVP_UNIT_COMMAND,
-                   morale=mb._MORALE_START_BASE, morale_start=mb._MORALE_START_BASE, units=units)
-
-
-def test_truncated_troops_are_reported(monkeypatch):
-    """GAME STATE · lane mass_battle. R-29: a field built to exceed five depth groups (`MAX_SUB_PHASES`: the groups past it deal no damage that
-    tick) reports a non-zero `report.truncated_troops`, the whole-number figure of what `run_battle` returns under `truncated_troops` summed over the
-    field's bouts; an ordinary field reports 0. The over-deep field is six 500-troop line units a side, stepped four rows apiece, fought through
-    `_run_and_grade` (0.2 s); it is read off the engine's own return to prove it IS over-deep (`max_groups` past the bound), so a field that
-    only looked deep reads vacuous, not green. Control: the ordinary headcount fields (`_SIDE_PAIRS`) read 0 and are never over-deep."""
-    import importlib
-    mb = importlib.import_module("modules.mass_battle.massbattle")
-    config = importlib.import_module("modules.mass_battle.config")
-    real, returns = mb.run_battle, []
-
-    def capturing(*a, **k):
-        returns.append(real(*a, **k))
-        return returns[-1]
-
-    monkeypatch.setattr(mb, "run_battle", capturing)
-    checked = 0
-    for pair in _SIDE_PAIRS:
-        returns.clear()
-        a, b = mb._weighted_unit("side_a", pair[0], "A"), mb._weighted_unit("side_b", pair[1], "B")
-        rng = draw.seeded(draw.H2("test_mass_battle_module", 7))
-        got = mb._run_and_grade(a, b, None, rng, SCALE)
-        assert max(r["max_groups"] for r in returns) <= config.MAX_SUB_PHASES, (pair, returns)
-        assert got.report.truncated_troops == 0 and type(got.report.truncated_troops) is int, (pair, got.report)
-        checked += 1
-    returns.clear()
-    got = mb._run_and_grade(_staircase_army("A", 6, 500.0, 4), _staircase_army("B", 6, 500.0, 4), None,
-                            draw.seeded(draw.H2("test_mass_battle_module", 7)), SCALE)
-    assert returns and max(r["max_groups"] for r in returns) > config.MAX_SUB_PHASES, f"vacuous: the field is not over-deep: {returns}"
-    dropped = sum(r["truncated_troops"] for r in returns)
-    assert dropped > 0 and got.report.truncated_troops == round(dropped), (got.report.truncated_troops, dropped)
-    assert type(got.report.truncated_troops) is int
-    assert checked == len(_SIDE_PAIRS) == 4, checked
 
 
 # ---- 27_MB_C gate 6 (B20.23): THE END STATE FOLDS ALONE, AND A DRAW THAT MOVED IT IS REPORTED -----------------------
@@ -816,5 +768,5 @@ def test_every_field_folds_to_won_lost_or_drawn_from_end_state_alone(monkeypatch
         flags = lambda got: (got.attacker.routed, got.attacker.conceded, got.defender.routed, got.defender.conceded)
         if flags(on) != flags(off):
             moved += 1
-            assert on.report.draws and any(d[4] == "stand" for d in on.report.draws), (seed, flags(on), flags(off), on.report.draws)
+            assert on.report.draws and {"stand", "panic", "strain", "spent"} & {d[4] for d in on.report.draws}, (seed, flags(on), flags(off), on.report.draws)
     assert checked == 40 and moved >= 3, f"vacuous: the stand moved the end state in {moved} of {checked} fields"

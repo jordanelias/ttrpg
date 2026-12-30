@@ -24,6 +24,7 @@ from engine.season.harness import probes as P
 from engine.season.boot.realm import build_realm
 from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.loop.driver import SeasonDriver, mint_token
+from engine.season.loop.effects_combat import marked_ceiling
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
 from engine.season.seam.wrappers.mass_battle import field_input, resolve
@@ -200,8 +201,8 @@ def test_a_fought_field_costs_the_loser_its_bodies_and_so_its_next_army():
     # two plain lines: a held shield wall against a balanced line can end with nobody having closed (no casualties)
     w, scale = _world(defender_role=None)
     rest_away(w, CA, CD)          # v19: only the army's own men are on the field
-    others = {p: w.persons[p].body for p in set(world_q.mustered(w, ORIGIN, ATTACKER) + world_q.mustered(w, TARGET, DEFENDER))
-              if p not in (CA, CD)}
+    beside = {side: set(world_q.mustered(w, *where)) - {CA, CD} for side, where in (("field.lost", (ORIGIN, ATTACKER)), ("field.won", (TARGET, DEFENDER)))}
+    others = {p: w.persons[p].body for people in beside.values() for p in people}
     assert len(others) >= 3, "vacuous without bystanders mustered beside the two cohorts"
     events = _fold(w, _march_act())
     kinds = {e.kind for e in events}
@@ -222,8 +223,13 @@ def test_a_fought_field_costs_the_loser_its_bodies_and_so_its_next_army():
             assert _input(w).orders_of_battle[0 if loser == CA else 1] is None
 
     # WHO BLEEDS IS WHO FOUGHT: the people mustered beside the cohorts, in neither army, are not scaled by a fight
-    # they were not in. (They were, before `parties["fielded"]`: the headcount path writes every mustered loser.)
-    assert {p: w.persons[p].body for p in others if p in w.persons} == others, "a bystander was hurt by the fight"
+    # they were not in. (They were, before `parties["fielded"]`: the headcount path writes every mustered loser.) A person of name on the
+    # beaten side makes his own roll to get away (`effects_combat`, WOUNDS) and may come off one step worse, never cut by the troops' share.
+    beaten = {p for kind, people in beside.items() if kind in kinds for p in people}
+    floors = w.fixtures.get("band_floors")["body"].values()
+    after = {p: w.persons[p].body for p in others if p in w.persons}
+    assert after.keys() == others.keys() and all(
+        b == others[p] or (p in beaten and b == marked_ceiling(others[p], floors)) for p, b in after.items()), ("a bystander was hurt by the fight", after)
 
 
 # ─── B19.06 (27C-1): every named draw that exists is traced ──────────────────────────────────────────────────
@@ -278,19 +284,19 @@ def test_draw_trace_names_each_draw_site_that_fired(monkeypatch):
 
 # ─── B20.23 (27C-1, the report half): the field's report lists the named draws ───────────────────────────────
 
-def test_report_draws_lists_every_named_draw_that_fired():
+def test_report_draws_lists_every_named_draw_that_fired(monkeypatch):
     """GAME STATE · lane mass_battle. 27C-1: `FieldOutcome.report.draws` is every `draw` event the field's own trace holds, in the order
     it fell, `(bout, tick, side, unit, kind, band)` (the bout the draw fell in, then the five of the trace event). The field is one person
-    a side on open ground at four bouts, seeds 0 to 23 (0.1 s each): the stand's draw and the rally's fall in it, some in a bout after the
+    a side on open ground at four bouts, seeds 0 to 23 (0.1 s each): panic, tired men asked to stand and the rally fall in it, some in a bout after the
     first. Read against an enclosing `tracing()` block, which the field's own block hands its events to on close (B20.05), so the report
-    is compared with the engine's trace and not with itself. Control: a field that drew nothing (seeds 4 and 14) reports `()`.
+    is compared with the engine's trace and not with itself. Control: with the stand's draws off, some of the same fields for one bout draw nothing, and report `()`.
     `report.minutes` is `bouts x deployment.scale.bout_minutes` (26 §3's duration line)."""
     import dataclasses
     from modules.mass_battle.massbattle import resolve_field
     from modules.mass_battle.resolution import tracing
     from modules.mass_battle.troop_types import table
     inp, minutes = dataclasses.replace(_window_record(), max_bouts=4), table.deployment()["scale"]["bout_minutes"]
-    kinds, later, empty, listed = set(), 0, 0, 0
+    kinds, later, listed = set(), 0, 0
     for seed in range(24):
         with tracing() as events:
             out = resolve_field(inp, draw.seeded(draw.H2("b20_23", seed)))
@@ -301,9 +307,12 @@ def test_report_draws_lists_every_named_draw_that_fired():
         assert out.report.minutes == out.bouts * minutes, (seed, out.bouts, out.report.minutes)
         kinds |= {d[4] for d in out.report.draws}
         later += sum(b > 1 for b in bouts)
-        empty += not fired
         listed += len(fired)
-    assert listed >= 15 and later >= 3 and empty >= 1 and kinds >= {"stand", "rally"}, (listed, later, empty, kinds)
+    assert listed >= 15 and later >= 3 and kinds >= {"panic", "spent", "rally"}, (listed, later, kinds)
+    from modules.mass_battle import config
+    monkeypatch.setitem(config.STAND, "arm", "off")
+    quiet = [resolve_field(_window_record(), draw.seeded(draw.H2("b20_23", seed))).report.draws for seed in range(24)]
+    assert () in quiet, "control: no field drew nothing"
 
 
 # ─── B20.03 (MGR §4): A COMMANDER'S ACTION AT EACH WINDOW OF THE SAME CALL ────────────────────────────────────
@@ -378,12 +387,12 @@ def test_a_window_view_holds_no_unit_object():
 def test_replay_from_interventions_is_identical():
     """MGR gate 2: a scripted decider (side A fires a signal at window 1; side B orders its unit to `hold` at window 2) gives an outcome that differs
     from the delegated control at some seed, and feeding the `interventions` it returned back with no decider gives an outcome equal field by field
-    (and an equal count of draws from `rng`) at every one of the 200 seeds. The loop asserts that it asserted: every replay compares all of
+    (and an equal count of draws from `rng`) at every one of 200 seeds whose field reaches window 2, which at least 190 must. The loop asserts that it asserted: every replay compares all of
     `FieldOutcome`'s fields, and the scripted actions were taken."""
     import dataclasses
     from dataclasses import replace
     from modules.mass_battle.massbattle import CommanderAction, resolve_field
-    inp, checked, differed, taken = _window_record(), 0, 0, 0
+    inp, checked, differed, taken = _wing_field(), 0, 0, 0       # heavy foot, three units a side: nearly every field lasts to window 2
 
     def decide(view):
         if view.side == "A" and view.window == 1:
@@ -398,6 +407,8 @@ def test_replay_from_interventions_is_identical():
         assert control.interventions == (), f"seed {seed}: the delegated field reported an intervention"
         cmd_rng = draw.seeded(key)
         cmd = resolve_field(inp, cmd_rng, decide=decide)
+        if len(cmd.interventions) < 2:
+            continue                                             # over before its second pause: nothing was ordered there to replay
         assert [(s, w, a.kind) for s, w, a in cmd.interventions] == [("A", 1, "signal"), ("B", 2, "order")], cmd.interventions
         rep_rng = draw.seeded(key)
         rep = resolve_field(replace(inp, interventions=cmd.interventions), rep_rng)
@@ -407,8 +418,8 @@ def test_replay_from_interventions_is_identical():
         differed += cmd != control
         taken += len(cmd.interventions)
         checked += 1
-    assert checked >= 200
-    assert taken >= 400, f"the scripted decider took {taken} actions in 200 fields"
+    assert checked >= 190, f"only {checked} of 200 fields reached their second pause"
+    assert taken == 2 * checked, f"the scripted decider took {taken} actions in 200 fields"
     assert differed > 0, "the scripted decider's outcome never differed from the delegated control: the replay compared two equal fields"
 
 
@@ -435,9 +446,10 @@ def _wing_field(officer_pools=((), ()), officers=(), bouts=1):
                           max_bouts=bouts, officer_pools=officer_pools)
     rec = CommandRecord("p_officer", 3, 0, 0.0, None, ())
     posts = ("centre", "left", "reserve"), ("left", "right", "reserve")      # the third of each stands two rows back, out of the first clash
-    rows = tuple(UnitRow(n, "heavy_infantry", 300.0, officer=rec if n in officers else None, post=p) for n, p in zip(_A_NAMES, posts[0]))
+    held = {"reserve": "hold"}      # and is told to stand there: a unit that waits behind friends goes round them
+    rows = tuple(UnitRow(n, "heavy_infantry", 300.0, officer=rec if n in officers else None, post=p, posture=held.get(p)) for n, p in zip(_A_NAMES, posts[0]))
     return replace(inp, orders_of_battle=(OrderOfBattle(rows),
-                                          OrderOfBattle(tuple(UnitRow(n, "heavy_infantry", 300.0, post=p) for n, p in zip(_B_NAMES, posts[1])))))
+                                          OrderOfBattle(tuple(UnitRow(n, "heavy_infantry", 300.0, post=p, posture=held.get(p)) for n, p in zip(_B_NAMES, posts[1])))))
 
 
 def test_the_window_view_shows_no_enemy_unit_out_of_contact(monkeypatch):
@@ -550,6 +562,8 @@ def test_officer_pool_is_believed_or_unknown():
     officer = next(p for p in world_q.members(w, ATTACKER) if p != commander and p in w.persons and p != CA)
     bystander = next(p for p in world_q.members(w, DEFENDER) if p in w.persons)
     w.records["army_a"].subject_matter = A.order(w.records["army_a"].subject_matter, "wall", officer=officer)
+    row = w.records["army_a"].subject_matter                                         # ten times the men at the wall: the field outlasts its first window
+    row["units"] = tuple({**u, "assigned": tuple((c, 10 * n) for c, n in u["assigned"])} for u in row["units"])
     true = MB.command_record(w, officer).score
 
     def claim(holder, value):
