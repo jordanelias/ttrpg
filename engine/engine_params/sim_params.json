@@ -6782,9 +6782,9 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.coin_per_unit_eaten",
-      "name": "coin_per_unit_eaten",
-      "value": 1,
+      "key": "engine.season.settings.coin_per_mille_eaten",
+      "name": "coin_per_mille_eaten",
+      "value": 1000,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",

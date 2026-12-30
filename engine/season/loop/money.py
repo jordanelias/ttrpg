@@ -1,6 +1,6 @@
 """v19 MONEY: a season's coin. A purse is the `coin` store of a place: a town's on its own rung, a ruling house's on the widest rung one of its seats sits at (`house_rung`). Nobody carries coin.
 
-In order, each season, off what the larder draw gave: a town earns for each unit its people ate (`coin_per_unit_eaten`); the Church takes a tithe of that in proportion to the townspeople who hold its
+In order, each season, off what the larder draw gave: a town earns for each unit its people ate (`coin_per_mille_eaten`); the Church takes a tithe of that in proportion to the townspeople who hold its
 creed (`tithe_per_mille`); the house that governs the town takes its share of the rest (`lord_share_per_mille`) and the town keeps what is left; a town pays one coin a unit, as far as its purse goes, for
 food that walked to it from another place; and each army's house pays its keep (`keep_per_hundred` coins a hundred men), a house that governs no town being kept by the house its commander is
 sworn to. Men the purse does not cover are named in an `army.unpaid` Event; unpaid a second season running, their unit is gone from the army and its men are home. No debt is kept. [ASSUMPTION; medium; Jordan to correct.]
@@ -47,17 +47,17 @@ def units_of(record: dict) -> list:
 
 def earnings(w, sub) -> tuple:
     """`(earned {town: coin}, walked {(town, source rung): units})` off the larder draw's rows: every unit a town's people ate, and every unit that came to it from outside it."""
-    per, earned, walked = w.fixtures.get("coin_per_unit_eaten"), {}, {}
+    per, ate, walked = w.fixtures.get("coin_per_mille_eaten"), {}, {}
     for row in sub.draw.rows:
         town = world_q.settlement_at(w, row.home) if row.home in w.rungs else None
         if town is None:
             continue
         for _kind, _want, take, _src, parts in row.cells:
-            earned[town] = earned.get(town, 0) + take * per
+            ate[town] = ate.get(town, 0) + take
             for rung, units in parts:
                 if rung in w.rungs and world_q.settlement_at(w, rung) != town:
                     walked[town, rung] = walked.get((town, rung), 0) + units
-    return earned, walked
+    return {town: units * per // 1000 for town, units in ate.items()}, walked
 
 
 def opening_purses(w) -> None:
@@ -110,7 +110,7 @@ def money(w, token, sub) -> list:
         if rent:
             pay(lord, rent)
         pay(town, coin - tithe - rent)
-    per = w.fixtures.get("coin_per_unit_eaten")
+    selling = w.fixtures.get("coin_per_mille_eaten") > 0      # the control, where no town earns, pays for nothing either
     for town, source in sorted(walked):
         seller = world_q.settlement_at(w, source)
         if seller is None:                                    # out of a lord's store: the lord of that ground is paid
@@ -118,7 +118,7 @@ def money(w, token, sub) -> list:
             seller = purse_of(house) if house else None
         if seller is None or seller == town:
             continue
-        paid = min(held(town), walked[town, source] * min(per, 1))      # one coin a unit
+        paid = min(held(town), walked[town, source]) if selling else 0      # one coin a unit
         if paid:
             pay(town, -paid)
             pay(seller, paid)

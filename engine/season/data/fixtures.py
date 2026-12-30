@@ -2211,10 +2211,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; content; Jordan to correct; revert: 0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2371 -- site: Fixtures unfair_step, graded `assumption`; the card names the price and no weight, so it ships at 1 and is swept 0 / 0.5 / 1 / 2]
     unfair_step=1.0,                  # `H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2
-    # v19 MONEY (`loop/money.py`). The coin a town earns for a unit its people eat, the coin a season that keeps a hundred men, the seasons of its armies' keep a ruling house starts with, the
+    # v19 MONEY (`loop/money.py`). The coin a town earns, per mille of the units its people eat, the coin a season that keeps a hundred men, the seasons of its armies' keep a ruling house starts with, the
     # Church's tithe of a town's earnings in proportion to its creed, and the ruling house's share of what is left. Each is the coordinator's trial figure, to be re-run. [ASSUMPTION; Jordan to correct.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-2391 -- site: Fixtures coin_per_unit_eaten, graded `assumption`]
-    coin_per_unit_eaten=1,             # `H-2391`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2391 -- site: Fixtures coin_per_mille_eaten, graded `assumption`]
+    coin_per_mille_eaten=1000,         # `H-2391`
     # [JUSTIFIED: engine/season/hole_register.yaml H-2392 -- site: Fixtures keep_per_hundred, graded `assumption`]
     keep_per_hundred=1,                # `H-2392`
     # [JUSTIFIED: engine/season/hole_register.yaml H-2393 -- site: Fixtures opening_keep_seasons, graded `assumption`]

@@ -9896,13 +9896,13 @@ rows:
 # block REFUSE
   - id:        H-2391
     tier:      1
-    hole:      "HOW MUCH A TOWN EARNS. Coin a town gains for each unit of food its people eat."
+    hole:      "HOW MUCH A TOWN EARNS. Coin a town gains, per mille of the units of food its people eat."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.coin_per_unit_eaten` the one home. READER: `engine/season/loop/money.py`"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.coin_per_mille_eaten` the one home. READER: `engine/season/loop/money.py`"
     grade:     "assumption"
-    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
-    site:      "Fixtures coin_per_unit_eaten"
-    sweep:     ['0 (the control: no town earns)', '0.67', '1 (SHIPPED)', '3']
+    default:   "1000 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures coin_per_mille_eaten"
+    sweep:     ['0 (the control: no town earns)', '667', '1000 (SHIPPED)', '3000']
     unblocks:  "a house that cannot keep its soldiers"
     cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
   - id:        H-2392
