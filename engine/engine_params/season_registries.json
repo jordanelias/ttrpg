@@ -10107,6 +10107,12 @@
             ],
             "steps": 6
           },
+          "drill": {
+            "answered_by": [
+              "order_unit"
+            ],
+            "steps": 6
+          },
           "two_oaths": {
             "answered_by": [
               "release",
@@ -18967,7 +18973,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets one field of a unit, the first ordered one that differs, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets one field of a unit, the first ordered one that differs. Where the commander has a unit to drill (`world_q.unit_to_drill`, `ED-IN-0627`) the act that names nothing is that season's drill instead, one step (`armyrecord.drill`), and a failed draw is a season with none. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.ordered"
           ],

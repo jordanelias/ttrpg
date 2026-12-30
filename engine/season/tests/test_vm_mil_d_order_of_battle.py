@@ -230,3 +230,60 @@ def test_a_marshalled_fall_back_changes_a_field_on_either_side():
     for label, orders, share in (("attacker", (FieldOrder("0.9"), None), 1.0), ("defender", (None, FieldOrder("0.9")), 0.5)):
         inp = defender_at(full, share)
         assert any(ending(replace(inp, orders=orders), s) != ending(inp, s) for s in range(3)), label
+
+
+# ------------------------------------------------------------------------------------------------ DRILL (`ED-IN-0627`)
+def _ready_to_drill(monkeypatch):
+    """The Duke in the town his men come from, with 400 heavy foot newly formed, fearing a neighbour: `(w, army id, the record)`."""
+    w, rid = _army()
+    A, cohort = _armyrecord(), "cohort_set_s_026"
+    w.records[rid].subject_matter = base = A.assign(A.form(A.raised(_rec(w, rid), cohort, "heavy_infantry", 400), "wall", "heavy_infantry"), "wall", cohort, 400)
+    monkeypatch.setattr(world_q, "settlement_at", lambda w_, r: "set_s_026" if r in (world_q.place_of(w, DUKE), world_q.place_of(w, cohort)) else None)
+    monkeypatch.setattr(world_q, "unfriendly_near", lambda *_a: True)
+    return w, rid, base
+
+
+def test_a_commander_who_fears_a_neighbour_spends_the_season_drilling_a_unit(monkeypatch):
+    """Newly raised heavy foot start raw. Their commander, with them and fearing a neighbour, has a reason to order (`armies_to_drill`), and his order drills them a step; then the season is spent: no second drill, and
+    his army does not march till the next. THE FALSIFIER: a drill with nothing to fear, from another town, or twice in a season."""
+    from engine.season.loop.sides import sides_of
+    w, rid, base = _ready_to_drill(monkeypatch)
+    duke = w.persons[DUKE]
+    assert world_q.armies_to_drill(w, duke) == (rid,) and base["units"][0]["drill"] == -1
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "unfriendly_near", lambda *_a: False)
+        assert world_q.armies_to_drill(w, duke) == (), "nothing to fear"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "settlement_at", lambda w_, r: "set_s_031" if r == world_q.place_of(w, DUKE) else "set_s_026")
+        assert world_q.armies_to_drill(w, duke) == (), "he is in another town"
+    march = Act(id="d_march", actor=DUKE, verb="march", payload={"subject": "set_s_016"}, via=DUKE_SEAT)
+    assert sides_of(w, march, "set_s_016", "a field")[0], "control: his men can march"
+    with undrawn(w):
+        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
+    assert _rec(w, rid)["units"][0].get("drill", 0) == 0 and world_q.armies_to_drill(w, duke) == ()
+    assert sides_of(w, march, "set_s_016", "a field")[0] == [], "men at drill do not march"
+    w.tick += 1
+    assert world_q.armies_to_drill(w, duke) == (rid,) and sides_of(w, march, "set_s_016", "a field")[0], "the next season is another"
+
+
+def test_a_better_commander_drills_more_surely_and_a_failed_season_adds_nothing(monkeypatch):
+    """200 orders to drill from one record by a commander of `command` 5 and by one of none: he of the skill drills them more often, by more than three standard errors; where the order fails the unit is as it was,
+    and he does not try again that season."""
+    w, rid, base = _ready_to_drill(monkeypatch)
+    share = {}
+    for skill in (0, 5):
+        w.persons[DUKE].capability = {**w.persons[DUKE].capability, "command": skill}
+        drilled = failed = 0
+        for _ in range(200):
+            w.records[rid].subject_matter, w.tick = base, w.tick + 1            # a season each
+            out = [e.kind for e in _step(w, rid, "order_unit")]
+            step = _rec(w, rid)["units"][0].get("drill", 0) - base["units"][0]["drill"]
+            assert (out, step) in ((["army.ordered"], 1), (["order.unheeded"], 0)), (out, step)
+            drilled += step
+            if not step and not failed:
+                failed += 1
+                assert world_q.armies_to_drill(w, w.persons[DUKE]) == (), "a failed season is spent too"
+        assert failed, "vacuous: no order failed"
+        share[skill] = drilled / 200
+    se = sum(s * (1 - s) / 200 for s in share.values()) ** 0.5
+    assert share[5] - share[0] > 3 * se > 0, share

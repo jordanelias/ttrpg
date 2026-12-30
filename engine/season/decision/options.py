@@ -935,7 +935,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     continue
                 # B22.21, B22.25 (`rosters.yaml: army_asks`; G-04: no typed conjunct can carry it): AN ARMY VERB IS NOT FORMED ON AN ARMY HIS OWN LEDGER SAYS HAS NOTHING FOR IT TO DO -- the stem the row names
                 # (`muster_room`, `unformed`, ...) read `False` of it, the Observation his last act's Event deposited. No belief is no decline.
-                if verb in ARMY_ASKS and belief_denies(p, subject, ARMY_ASKS[verb], weigh=weigh, tick=tick, decay=decay, fades=fades):
+                # His men still to drill are a thing to do whatever he last read of the army (`world_q.armies_to_drill`, `ED-IN-0627`).
+                if verb in ARMY_ASKS and (subject, "drill") not in q.occasions and belief_denies(p, subject, ARMY_ASKS[verb], weigh=weigh, tick=tick, decay=decay, fades=fades):
                     continue
                 # WHAT THE TELLER WILL SAY IS DECIDED HERE, AT CHOOSE, AND RIDES THE ACT (`T1`,
                 # `workplans/2026-10-01-telling-workplan.md`): a row whose typed cell holds a NAMED

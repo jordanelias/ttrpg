@@ -5930,6 +5930,8 @@ rosters:
     # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under
     # arms off his town's walls. [ASSUMPTION; Jordan to correct; revert: delete the row and the `muster` term]
     muster:      {answered_by: [recruit], steps: 6}
+    # `ED-IN-0627`: an army he commands with a unit not yet trained beside him, and an unfriendly power near (`world_q.armies_to_drill`); `order_unit` answers it, at `muster`'s worth. [ASSUMPTION; Jordan to correct]
+    drill:       {answered_by: [order_unit], steps: 6}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}

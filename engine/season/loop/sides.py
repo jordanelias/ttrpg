@@ -30,7 +30,7 @@ from .. import manifest
 from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    ancestry, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of,
+    ancestry, at_drill, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act, Event
@@ -153,6 +153,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
                                          "nothing)"])
             return ([], None, target or "R")
         faction = seat_faction(w, a.via)
+        if at_drill(w, faction):      # `ED-IN-0627`: men at drill do not march this season; the row's empty-army refusal answers it
+            return ([], None, target)
         # v17 M.D7: AN ARMY THAT HAS COME UP IS WHO SET OUT WITH IT, and nobody who came to its old station since.
         host = [p.id for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
         if host:

@@ -909,6 +909,7 @@ def options(q) -> dict:
       post_names_no_unit  (post name, ...), the posts of the army's formation no unit stands at (`post_holders`): a doctrine's `commander_post` there rides with no unit
       troop_types   ((type, roles, site kind or None), ...), the types `recruit` and `form` accept
       raise         ((cohort, type, room), ...), for each cohort and type with room above 0
+      untrained     (unit name, ...), the units with men in them whose drill is under `drill.highest`, the least drilled first and of those the biggest
       absent_men    the men the army holds out of its line (injured and fled, `absent`), a count; they still count against their cohort (B22.02)
       muster_room   whether `step('recruit')` has a command (the army is under its doctrine's target), `surplus` whether `step('discharge')` has (B22.18): the one reading the menu and the
                     muster's cells both ask
@@ -955,6 +956,7 @@ def options(q) -> dict:
             'troop_types': tuple((t, tuple(roles_for(t)), (TRAINING_SITE.get(t) or (None,))[0])
                                  for t in sorted(TROOP_TYPE_STATS)),
             'absent_men': sum(e[2] for sf in r['units'] for e in sf.get('absent', ())),
+            'untrained': tuple(sf['name'] for sf in sorted(r['units'], key=lambda sf: (sf.get('drill', 0), -_strength(sf))) if _strength(sf) and sf.get('drill', 0) < _troops.drill()['highest']),
             'muster_room': bool(step(r, 'recruit', q)), 'surplus': bool(step(r, 'discharge', q)),
             **{stem: bool(step(r, op, q)) for stem, op in ORGANISING_STEMS}, 'footing_wanted': getattr(q, 'footing_wanted', DEFAULT_FOOTING),
             'raise': tuple(rows), 'advisories': tuple(notes)}

@@ -4420,6 +4420,53 @@ def armies_to_muster(w: World, p: Person) -> tuple:
                  if at_war_anywhere(w, w.records[rid].subject_matter["faction"]) and army_state(w, rid, p.id, raising=True)["muster_room"])
 
 
+def unfriendly_near(w: World, p: Person, faction: str) -> bool:
+    """WHETHER `p` HAS REASON TO FEAR FOR `faction` (`ED-IN-0627`, the cause of drill): a war of its own he knows of (`_wars_known`), or a power he has heard of and reads below indifference (`opinion_of`,
+    `war_targets`' own bar) that holds ground in or beside a territory where `faction` holds some. [ASSUMPTION; Jordan to correct: a quarrel turning to war is read as that opinion]"""
+    if _wars_known(w, p):
+        return True
+    lands: dict = {}
+    for r in w.rungs.values():
+        land, holder = (enclosing_territory(w, r.id), holder_faction_of(w, r.id)) if r.kind in MARCH_TARGET_KINDS else (None, None)
+        if land is not None and holder is not None:
+            lands.setdefault(holder, set()).add(land)
+    near = {x for land in lands.get(faction, ()) for x in (land, *geo_data.adjacent_territories().get(land, ()))}
+    heard = propositions_heard(w, p)
+    return any(other != faction and other in FACTION_BY_PROP and other in heard and near & held and opinion_of(w, p, other) < INDIFFERENCE for other, held in sorted(lands.items()))
+
+
+def at_drill(w: World, faction: Optional[str]) -> bool:
+    """`ED-IN-0627`: WHETHER THE ARMY OF `faction` SPENDS THIS SEASON DRILLING: one of its units has had its drill this season and not by fighting. Its men do not march till the next (`loop/sides.py::sides_of`)."""
+    rid = army_of(w, faction) if faction is not None else None
+    return rid is not None and any(u.get("drilled") == w.tick and (u.get("last_field") or (None,))[0] != w.tick for u in w.records[rid].subject_matter["units"])
+
+
+def unit_to_drill(w: World, p: Person, rid: str) -> Optional[str]:
+    """`ED-IN-0627`: THE UNIT OF HIS ARMY `rid` THAT `p` CAN SPEND THIS SEASON DRILLING, the least drilled first, or `None`: he fears for his faction (`unfriendly_near`), he is in a town some of its men come from, none of
+    them is on the march nor has he marched this season, and he has neither drilled the army yet this season nor tried and failed. [ASSUMPTION; Jordan to correct:
+    a unit is drawn from several towns, and its men come in to him]"""
+    lost = VERB_TABLE["order_unit"].draw_kinds
+    for e in reversed(w.log):
+        if e.emitted_at < w.tick:
+            break
+        if e.kind in lost and (a := causing_act(w, e)) is not None and a.actor == p.id:
+            return None
+    record = army_read(w, w.records[rid])[0]
+    if any(u.get("drilled") == w.tick for u in record["units"]) or any(a.actor == p.id for a, _to in _march_acts_this_tick(w, DECLARED)):
+        return None
+    here = settlement_at(w, place_of(w, p.id))
+    beside = {u["name"] for u in record["units"] if here is not None and u["assigned"]
+              and any(c in w.persons and settlement_at(w, place_of(w, c)) == here for c, _n in u["assigned"])
+              and not any(c in w.persons and marching(w.persons[c]) is not None for c, _n in u["assigned"])}
+    unit = next((n for n in army_state(w, rid, p.id, record)["untrained"] if n in beside), None) if beside else None
+    return unit if unit is not None and unfriendly_near(w, p, record["faction"]) else None
+
+
+def armies_to_drill(w: World, p: Person) -> tuple:
+    """`ED-IN-0627`, the `drill` occasion: THE ARMY HE COMMANDS WITH A UNIT HE CAN DRILL THIS SEASON (`unit_to_drill`), so `order_unit` is worth choosing."""
+    return tuple(rid for rid in papers_held(w, p, {"army"}) if faction_holding(w, p.id) == w.records[rid].subject_matter["faction"] and unit_to_drill(w, p, rid) is not None)
+
+
 def other_army_records(w: World, rid: str) -> tuple:
     """ED-IN-0306 phase 5. The `subject_matter` of every `army` Record but `rid`, in id order: what a recruit adds to
     the cohort's cap so that one cohort cannot be raised to its limit into two armies."""
@@ -11130,6 +11177,7 @@ OCCASION_TERMS = (
     "estate", "uprooted", "fallen", "taker",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "muster",      # v19 ARMIES: the army a commander at war holds under strength (`armies_to_muster`)
+    "drill",       # `ED-IN-0627`: the army he commands with a unit he can drill this season (`armies_to_drill`)
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "own_hunger",     # v19 OWN HUNGER: the town a crowd is short in, as the matter of a petition; its own belly, no claim about a store
     "uncounted",      # v18 COUNCIL/1: the rungs he was refused for want of a council's count and still lacks (`rungs_lacking`), as the matter of a petition
@@ -11887,6 +11935,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
              ("muster", armies_to_muster(w, p)),
+             ("drill", armies_to_drill(w, p)),
              ("place", places_named(w, p, told)),
              # B22.06 (14-VM-A Edit 2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two terms and their names in `OCCASION_TERMS`]): BESIDE THE PLACES, THE RUNG HE LIVES IN WHILE HE IS AWAY FROM IT
              # (`home_when_away`) AND THE RUNGS HIS OWN LEDGER'S NEWEST `at` CLAIM GIVES FOR THE PERSONS THE QUESTION NAMES (`whereabouts_named`), as `Rung` -- `move` forms on them. They are `Rung`, never

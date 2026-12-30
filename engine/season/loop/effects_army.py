@@ -239,11 +239,13 @@ def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Ch
     """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target`, `standing_orders` and `post` (a post of the army's formation; B20.10: a doctrine's row names one)
     (`((trigger, behaviour), ...)`, the closed sets `battle_orders.json` exports; a field the payload leaves out is unchanged), and (B20.17) its `officer`, a person of the
     faction (`faction_officers`, handed to the module as the fact the closed set is), or the army's `strategy` alone, or the unit it rides with, `commander_post`, alone, or (B22.24) its `footing` or
-    `doctrine` alone. Naming none, the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
+    `doctrine` alone. Naming none, he drills the unit `world_q.unit_to_drill` names, where it names one (`ED-IN-0627`: a season's drill, a step however well the draw went, none where it is lost); else the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
     args = _payload(a, "name", "role", "posture", "target", "standing_orders", "post", "officer", "strategy", "commander_post", "footing", "doctrine")
     rec = _army(w, a)
     if rec is None:
         return NO_CHANGE
+    if not args and (unit := world_q.unit_to_drill(w, w.persons[a.actor], rec.id)) is not None:       # `ED-IN-0627`: a season's drill
+        return _apply(w, a, "drill", {"name": unit, "tick": w.tick}, "army.ordered", res)
     if not args:
         args = {"footing_wanted": "war" if world_q.at_war_anywhere(w, rec.subject_matter["faction"]) else "peace"}
     if "officer" in args:
