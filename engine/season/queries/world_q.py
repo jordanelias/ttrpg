@@ -7225,12 +7225,12 @@ _DETERMINATION = DISPOSAL_EVENTS["determine"]
 
 def sitting_events(w: World, events) -> list:
     """`events` (Events of `w.log`) AS THE BREAKING POINT READS THEM: one `queries/clock.py::SittingEvent` per Event a proceeding wrote (its ending has
-    a head), in their order; every other Event is left out. Read-only."""
+    a head), in their order; every other Event is left out, and so is a debate (`COUNTED_FORM`): the count that follows always decides. Read-only."""
     TRACE.query("sitting_events", "resolver")
     out = []
     for e in events:
         row = ending_arrangement(e)
-        if row is not None and e.causes:
+        if row is not None and e.causes and _tagged(e, ENDING_HEAD)[0][2] != COUNTED_FORM:
             out.append(SittingEvent(e.id, e.causes[0], e.emitted_at, e.kind, row, e.kind == _DETERMINATION))
     return out
 
@@ -10293,6 +10293,7 @@ def plot_held(w: World, p: Person) -> Optional[Proposition]:
 
 
 # -- v19 MOTION (part 2): A PLOT RIPE, A MOTION ON A NAMED DAY, AND WHAT A CARRIED ONE LICENSES -----------------------------------------------------------------------
+COUNTED_FORM = "counted"            # v19 DEBATE: the form of a sitting that is argued and then counted (`data/arrangements.py::counted`), as its ending names it
 MOTION_KEY = "motion_date"          # the payload key of the count: the Date the motion was brought for (`loop/calendar.py::fall_due`); no act that brings one carries it
 MOTION_RECORD = "rec:motion:"       # a carried motion's `resolution` is `rec:motion:<the holder's `hold` of the seat>`: it licenses that tenure and no later one
 
@@ -10457,11 +10458,22 @@ def motion_present(w: World, pid: str, did: str) -> bool:
             and (pid == d["caller"] or any(tells_of_sitting(w, c, did) for c in p.ledger)))
 
 
-def motion_side(w: World, pid: str, did: str) -> Optional[str]:
+def debate_of(w: World, did: str) -> tuple:
+    """v19 DEBATE (`ED-IN-0625`): `(the two parties, who of them speaks, who hears)` WHEN PARLIAMENT ARGUES `did`: whoever asks, and the first of those at stake who can answer. One speaks who may be counted there
+    (`motion_present`) and is on no road, themselves and by no envoy; every voter who will be counted hears. [ASSUMPTION; Jordan to correct: no envoy speaks for them]"""
+    d = w.dates[did]
+    can = lambda x: motion_present(w, x, did) and in_court(w, x, d["venue"])
+    stake = [x for x in at_stake(w, d) if x in w.persons]
+    parties = (d["caller"], next((x for x in stake if can(x)), stake[0] if stake else None))
+    return parties, tuple(x for x in parties if x in w.persons and can(x)), tuple(x for x in sorted(votes_held(w)) if motion_present(w, x, did))
+
+
+def motion_side(w: World, pid: str, did: str, moved: float = 0.0) -> Optional[str]:
     """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did`: "for", "against", or `None` (no vote). The one owner of a voter's side. On a post that is not Parliament's, the plot is for and the holder's sworn
     against, by coming. PARLIAMENT'S (`ED-IN-0612`) is answered by its members alone, by the first of these that applies: whoever asks is for, and whoever has their land or post at stake against (no house has a line); one the
     holder of the post has wronged or left unheard is for their removal, sworn to them or not (`ED-IN-0626`); one the asker has is against; otherwise whichever of the two people the voter regards more, and nobody if
-    neither. An oath to the post weighs with its holder there (`duty_weight`) and decides nothing. Nothing is drawn."""
+    neither. An oath to the post weighs with its holder there (`duty_weight`) and decides nothing. Nothing is drawn. `moved` (`ED-IN-0626`) is how far what was said there has brought them toward the asker: it is
+    added to what they think of the two and to the pull of an oath, and reaches nobody the rules before those have settled. [ASSUMPTION; Jordan to correct: it weighs what it does at any sitting's close, `track_step`, so a room wholly won (`mood_scale`) weighs about what an oath does]"""
     d = w.dates[did]
     holder, seat = d["against"], d["seat"]
     if not for_parliament(w, d):
@@ -10479,7 +10491,7 @@ def motion_side(w: World, pid: str, did: str) -> Optional[str]:
         return "for"
     if asker in w.persons and wronged_or_unheard(w, p, asker):
         return "against"
-    margin = regard(p, asker, w.fixtures) - (regard(p, stake[0], w.fixtures) if stake else 0.0) - (w.fixtures.get("duty_weight") if sworn else 0.0)
+    margin = regard(p, asker, w.fixtures) - (regard(p, stake[0], w.fixtures) if stake else 0.0) - (w.fixtures.get("duty_weight") if sworn else 0.0) + moved
     return "for" if margin > 0 else "against" if margin < 0 else None
 
 

@@ -519,6 +519,12 @@ def abridged(row: dict) -> dict:
     return {**row, "turns": (1, 1), "moves": moves, "close": "exchange"}
 
 
+def counted(row: dict) -> dict:
+    """v19 DEBATE (`ED-IN-0625`; pure): A ROW ARGUED BEFORE A COUNT -- a copy closed by `consent`, the one close that draws nothing: the house is spoken to and then votes, and no
+    seat's verdict is drawn. Everything else is the row's own."""
+    return {**row, "close": "consent"}
+
+
 def in_form(arrangement: dict, form: str) -> dict:
     """A `proceeds:` entry's arrangement in its `form`: `abridged(row)` for `form: abridged`, the row itself otherwise."""
     return abridged(arrangement) if form == "abridged" else arrangement

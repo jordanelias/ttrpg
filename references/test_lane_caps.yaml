@@ -9,6 +9,12 @@ lanes:
   season_loop:
     base: 3823
     warrants:
+      - batch: v19 DEBATE (2026-12-30)
+        added: 2
+        behaviour: >-
+          Parliament's question is argued before it is counted: what is said brings over a voter sworn to the holder and never one the holder has wronged; one side alone still speaks, and where neither can
+          the count is what the voters brought
+        caller: engine/season/tests/test_parliament_members.py
       - batch: v19 PARLIAMENT (2026-12-30)
         added: 12
         behaviour: >-

@@ -142,13 +142,16 @@ def grade(w: World, claimants: list[str], causes: list[str], route: dict, *,
     return _returned(out, f"the inquiry {verb!r}", f"inquiry {verb!r}")
 
 
-def sit(w: World, act: Any, route: dict, *, rng: Any, topic: Optional[str], effort: int = 0) -> Optional[dict]:
+def sit(w: World, act: Any, route: dict, *, rng: Any, topic: Optional[str], effort: int = 0,
+        parties: Optional[tuple] = None, proceeds: Optional[tuple] = None, house: Optional[tuple] = None) -> Optional[dict]:
     """B28.13 (`IS-B2-SC-05` steps 2, 3): THE SITTING A DRAWN TASK OPENS AFTER ITS DRAW -- the provider's result for the proceeding the act's `proceeds:` cell names
     (`world_q.proceeding_row`), or `None` where the provider refused the room (`refused[<key>]`: a party gone, a row unlawful under the constitution in force): the act
     then stands on its draw alone (also for a `PARTY-GAP`). The two sides are the maker (the bearer) and the person on the row's counterparty operand (`VerbRow.opponent_operand`); the matter
     is `topic`. `route` is the act's `graded_tasks` row, whose `provider:` runs the sitting by the same keyword `contest()` hands it (`proceeds=`), so the sitting is
     built, called and read by the one owner (`sigma._resolve_proceeding`) and no verb is named here. The caller decides WHETHER to sit (`loop/resolve.py::_sat`);
-    `rng` is the act's own `sitting:<act id>` stream, so the draw it follows does not move."""
+    `rng` is the act's own `sitting:<act id>` stream, so the draw it follows does not move.
+    v19 DEBATE: a sitting no `proceeds:` cell and no counterparty operand names (a question argued before it is counted) is given its own `parties`, `proceeds` and `house`
+    (`sigma.proceeding_input`) by its caller."""
     from ..manifest import call as _provider_for
     _run = _provider_for("contest", route.get("provider"))
     if _run is None:
@@ -157,8 +160,8 @@ def sit(w: World, act: Any, route: dict, *, rng: Any, topic: Optional[str], effo
     row = VERB_TABLE[act.verb]
     payload = act.payload if isinstance(act.payload, dict) else {}
     first_heard, cited, over = hearing_terms(w, act)
-    out = _run(w, [act.actor, payload.get(row.opponent_operand())], [act.id], None, verb=act.verb, subject=payload.get("subject"), rng=rng,
-               effort=effort, proceeds=proceeding_row(w, act), topic=topic, first_heard=first_heard, cited=cited, answered_over=over, act=act)
+    out = _run(w, list(parties or (act.actor, payload.get(row.opponent_operand()))), [act.id], None, verb=act.verb, subject=payload.get("subject"), rng=rng,
+               effort=effort, proceeds=proceeds or proceeding_row(w, act), topic=topic, first_heard=first_heard, cited=cited, answered_over=over, act=act, house=house)
     return out if out.get("status") in ("RESOLVED", "IMPASSE") else None      # a sitting held (an accept, a withdrawal, or nobody accepted); any other status held none
 
 

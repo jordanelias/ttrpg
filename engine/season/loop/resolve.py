@@ -20,6 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
+from ..data.arrangements import ARRANGEMENTS, counted
 from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
@@ -54,7 +55,7 @@ from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
 from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant
 from ..state.containment import ground_of, home_of
-from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
+from ..seam import ContestError, ContestRefused, Resolution, contest, contest_subsystem, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
@@ -1837,6 +1838,19 @@ def _sat(w: "World", a: Act, route: dict, r: dict, band: str) -> dict:
     return {**r, **{k: held[k] for k in _SITTING_KEYS}}
 
 
+def _debated(w: "World", a: Act) -> "Resolution | None":
+    """v19 DEBATE (`ED-IN-0625`): PARLIAMENT'S QUESTION IS ARGUED BEFORE IT IS COUNTED -- the sitting an act that counts one (`motion`, `MOTION_KEY`) opens under `parliamentary_debate`, whoever asks for and
+    whoever is at stake against (`world_q.debate_of`), or `None` where neither can speak or no such debate is lawful: it is then counted on what the voters brought. The count (`_eff_motion`) reads how far each
+    hearer moved; no band is graded, and nothing is drawn at the close (`counted`). Any other act, a plot's count among them, is `None`."""
+    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    if did not in w.dates or not world_q.for_parliament(w, w.dates[did]):
+        return None
+    parties, speak, hear = world_q.debate_of(w, did)
+    held = sit(w, a, contest_subsystem("a matter"), rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"), topic=a.payload.get("subject"), parties=parties,
+               proceeds=(counted(ARRANGEMENTS["parliamentary_debate"]), world_q.COUNTED_FORM, None, None), house=(speak, hear)) if speak else None
+    return None if held is None else Resolution(None, held)
+
+
 #: the keys of a sitting's result `_proceeding_ending` and the effects read (`sigma._resolve_proceeding`'s `held`), carried onto a drawn task's result by `_sat`.
 _SITTING_KEYS = ("proceeding", "card", "arrangement", "form", "topic", "read", "starts", "bench")
 
@@ -2095,7 +2109,7 @@ def resolve(self, token: Token, acts: list[Act],
         else:
             # S27.1: CONTENTION IS AN ORDERED FOLD. Each act sees the world its predecessors
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
-            produced = self._fold(w, token, a, Resolution("Success", {}) if _carried else None)
+            produced = self._fold(w, token, a, Resolution("Success", {}) if _carried else _debated(w, a))
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
         # inside the contest branch would be a second copy of a rule that gets to disagree with
         # the first.
