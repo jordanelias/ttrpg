@@ -34,18 +34,20 @@ import functools
 import pytest
 
 from engine.season.data import cast
+from engine.season.data.verbs import opportunity_key
 from engine.season.data.rosters import ENDINGS, FACTION_BY_PROP, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, faction_prop_id
 from engine.season.decision import aggregate_questions, assemble, budget
 from engine.season.decision.choose import make_chooser
 from engine.season.decision.options import opening_set
 from engine.season.loop.driver import SeasonDriver, resolvable_verbs
 from engine.season.harness import populated as POP
+from engine.season.harness.probes import plant_cohort
 from engine.season.boot.realm import COHORT_PREFIX, _slug, build_realm, guard_rows
-from engine.season.queries.world_q import ancestry
+from engine.season.queries.world_q import ancestry, descendants
 from engine.season.queries import world_q
 from engine.season.seam.wrappers import mass_battle as wrapper
 from engine.season.state.attribution import causing_act
-from engine.season.state.carriers import Claim, Question, Sensation, Tenure, View
+from engine.season.state.carriers import Act, Claim, Question, Sensation, Tenure, View
 from engine.season.state.ids import H, draw_factory
 
 from .test_in27_endings import _all_but_one_under_the_crown, _settled_territories
@@ -84,6 +86,15 @@ def _told_of_the_capital(w):
 def _under_arms(w):
     """WAR/4: the Katepano commands an army with men in it, so his march may be formed and set out; the three Altonians are still the host."""
     give_army(w, KATEPANO, "off_katepano")
+    return w
+
+
+def _man_the_passes(w):
+    """Men of each pass town's holder put in it (this module's walls are unmanned), so an entry from beyond the border is fought for. Spartfell gets more, so
+    Lowenskyst, the Crown's (whom the empire is at war with), is the weaker pass."""
+    for i, (town, weight) in enumerate((("set_s_007", 2), ("set_s_021", 6))):
+        plant_cohort(w, f"cohort_in36_pass_{i}", town, weight=weight)
+        w.add_tenure(Tenure(f"t_in36_pass_{i}", f"cohort_in36_pass_{i}", world_q.holder_faction_of(w, town), "commit", 0))
     return w
 
 
@@ -139,15 +150,54 @@ def test_the_empire_is_a_faction_in_both_arms_and_its_cast_resolves_with_no_edit
     assert not any(t.object == FID for t in control.tenures)
 
 
-def test_the_empires_persons_live_at_its_settlement_and_the_head_holds_its_root(foreign):
-    place = FOREIGN_CAST[EMPIRE]
-    root, town = f"terr_{place['territory']['code']}", f"set_{_slug(place['settlement']['code'])}"
-    assert foreign.rungs[root].kind == "territory" and foreign.rungs[town].kind == "settlement"
+def _beyond() -> str:
+    return f"terr_{FOREIGN_CAST[EMPIRE]['territory']['code']}"
+
+
+def test_the_empires_persons_live_in_the_one_place_beyond_the_border(foreign):
+    """ED-IN-0609: no Altonian town. The three stand in one territory with nothing under it but themselves, and nobody holds it."""
+    root = _beyond()
+    assert foreign.rungs[root].kind == "territory"
     for pid in CAST:
-        assert world_q.home_of(foreign)[pid] == town and world_q.residence_of(foreign)[pid] == town
-    # the head (the faction's authored leader) holds the root, so `holder_faction_of` reads the town as the empire's
-    assert world_q.holder_faction_of(foreign, town) == FID
+        assert world_q.home_of(foreign)[pid] == root and world_q.residence_of(foreign)[pid] == root
+    assert not [r for r in descendants(foreign, root) if foreign.rungs[r].kind != "person"]
+    assert world_q.holder_faction_of(foreign, root) is None
     assert cast.faction_leader(EMPIRE) == "NPC-089"
+
+
+def test_nobody_can_march_on_the_place_beyond_the_border():
+    w = build_realm(0)
+    root = _beyond()
+    seats = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts}
+    assert len(seats) > 1
+    for seat, holder in seats.items():
+        assert world_q.field_defender(w, seat, root) is None and world_q.occupying_faction(w, seat, root, unheld=True) is None, seat
+        assert root not in world_q.fields_in_reach(w, w.persons[holder]), seat
+    seat, holder = next((s, h) for s, h in sorted(seats.items()) if world_q.seat_faction(w, s) == "fac_valorsmark")
+    events = _fold_one(w, Act("in36_on_the_place", holder, "march", payload={"subject": root}, via=seat))
+    assert [e.kind for e in events] == ["march.declared", "march.refused"], [e.kind for e in events]      # given, and turned down: nobody moves and nothing is fought
+    assert world_q.uncontrolled(w, root) == [], "unheld, and still nobody's to take"
+
+
+def test_an_altonian_march_on_a_realm_town_goes_through_a_pass_and_meets_the_pass_town_first():
+    """ED-IN-0609, on the shipped walls: the capital is declared, and the act that is folded is a march on a pass town -- the one with fewer to hold it,
+    and the other once men are put to the first. FALSIFIER: the capital is never fought or entered."""
+    def goes_by(w):
+        _war(w, SeasonDriver(w), "fac_altonia", "fac_valorsmark")
+        _under_arms(w)
+        events = _fold_one(w, Act("in36_by_the_pass", KATEPANO, "march", payload={"subject": CAPITAL}, via="off_katepano"))
+        kinds = [e.kind for e in events]
+        assert "march.declared" in kinds and any(k.startswith("field.") for k in kinds), kinds      # a field at the pass, fought or walked onto
+        return w.acts.get("in36_by_the_pass").payload["subject"]
+
+    passes = {"set_s_007", "set_s_021"}
+    w = build_realm(0)
+    first = goes_by(w)
+    assert first in passes and world_q.place_of(w, KATEPANO) != CAPITAL
+    held = build_realm(0)
+    plant_cohort(held, "cohort_in36_at_the_pass", first, weight=40)
+    held.add_tenure(Tenure("t_in36_at_the_pass", "cohort_in36_at_the_pass", world_q.holder_faction_of(held, first), "commit", 0))
+    assert {first, goes_by(held)} == passes
 
 
 def test_two_seats_are_held_and_the_head_alone_may_march(foreign):
@@ -157,7 +207,7 @@ def test_two_seats_are_held_and_the_head_alone_may_march(foreign):
     assert held == {"off_katepano": "p_npc_089", "off_kommerkiarios": "p_npc_090"}
     for oid in held:
         o = foreign.offices[oid]
-        assert o.faction == EMPIRE and o.rung == f"set_{_slug(FOREIGN_CAST[EMPIRE]['settlement']['code'])}"
+        assert o.faction == EMPIRE and o.rung == _beyond()
     granted = {pid: {a for t in foreign.persons[pid].tenures if t.kind == "hold" and t.live
                      for a in (t.granted_acts or ())} for pid in ("p_npc_089", "p_npc_090")}
     assert "dispatch" in granted["p_npc_089"] and "dispatch" not in granted["p_npc_090"], granted
@@ -181,19 +231,15 @@ def test_the_foreign_root_is_outside_the_realm_for_endings_and_the_uncontrolled_
     root = f"terr_{FOREIGN_CAST[EMPIRE]['territory']['code']}"
     assert not any(foreign.rungs[a].kind == "realm" for a in ancestry(foreign, root)), "the border is breached"
     assert [r for r in foreign.rungs.values() if r.kind == "realm"] == [foreign.rungs["r_valoria"]]
-    # THE FALSIFIER: end the root's only hold so NOBODY holds it. Were it counted under a realm, `uncontrolled`
-    # (and so the census) would grow by one against the control arm, which seats no empire at all.
-    for t in foreign.tenures:
-        if t.kind == "hold" and t.object == root and t.live:
-            t.until = foreign.tick
+    # NOBODY holds it (ED-IN-0609), and the census is the control arm's, which seats no empire at all.
     assert world_q.holder_faction_of(foreign, root) is None
-    assert world_q.uncontrolled(foreign, root) == [root], "the test world is not testing the unheld root"
     assert POP.census(foreign)["uncontrolled_in_realm"] == POP.census(control)["uncontrolled_in_realm"]
     # and the victory selector, CALLED (`world_q._ending_edges`, as `test_in27_endings` calls it): with every realm
     # territory a Crown man's, the empire's HELD root is not among the rungs it selects. Were it, Altonia's hold
     # would make the one-faction condition fail and `selected` would come back empty.
     sel = build_realm(0, foreign=True)
     last = _all_but_one_under_the_crown(sel)
+    sel.add_tenure(Tenure("t_in36_planted_abroad", "p_npc_089", root, "hold", 0))     # PLANTED: a hold on it, so the selector's own exclusion is what is read
     sel.add_tenure(Tenure("t_in36_last_crown", last, faction_prop_id("Valorsmark"), "commit", 0))
     assert world_q.governing_hold(sel, root) is not None, "the empire's root must be HELD for this to bite"
     selected = {t.object for t in world_q._ending_edges(sel, ENDINGS["peninsular_sovereignty"]) if t.kind == "hold"}
@@ -230,6 +276,7 @@ def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_th
     q = out[0]
     assert ("set_s_001", "Field") in q.classes, q
     off = _under_arms(_told_of_the_capital(build_realm(0, foreign=True, acquaintances=False)))
+    off.fixtures = off.fixtures.sweep("own_wants", ())     # v19 WANTS: so the goal's question is the first
     off_first = world_q.questions_for(off, off.persons["p_npc_089"])[0]
     assert off_first.id == "q:need:goal_katepano_press_the_capital" and ("set_s_001", "Field") in off_first.classes
     cands = opening_set(p, View(p.id, [], foreign.fixtures.get("view_k"), q), q, foreign.fixtures)
@@ -244,7 +291,8 @@ def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_th
 def test_a_march_formed_by_a_chooser_restricted_to_march_folds_to_the_mass_battle_entry():
     w = _under_arms(build_realm(0, foreign=True))       # its own world: the driver below relocates the three Altonians
     _war(w, SeasonDriver(w), "fac_altonia", "fac_valorsmark")      # v19 TOWN WALLS: in peace the entry is judged first and may be let in unfought; this test reads a fought field
-    target = "set_s_001"                  # Valorsplatz: Crown-held and peopled by Crown members (a fought field)
+    target = "set_s_007"                  # Lowenskyst, the Crown's pass town (ED-IN-0609: an army from beyond the border goes no further at once), with Crown men put in it
+    _man_the_passes(w)
     assert world_q.holder_faction_of(w, target) == "fac_valorsmark" and world_q.mustered(w, target, "fac_valorsmark")
     p, v, cands = _march_candidate(w, target)
     assert [(c.subject, c.operands.get("posture")) for c in cands] == [(target, "storm"), (target, "besiege")], "the head forms no march on a realm settlement"
@@ -271,14 +319,14 @@ def test_a_march_formed_by_a_chooser_restricted_to_march_folds_to_the_mass_battl
     assert "march.declared" in kinds and "field.unopposed" not in kinds, kinds
     assert len(records) == 1, f"the mass-battle entry was reached {len(records)} times, not once: {kinds}"
     rec = records[0]
-    assert rec.territory == "T1", rec
+    assert rec.territory == "T3", rec
     assert rec.origin == FOREIGN_CAST[EMPIRE]["territory"]["code"], f"not marched from the foreign root: {rec}"
     assert len(rec.weights[0]) == 3 and len(rec.weights[1]) >= 1, rec.weights    # the three Altonians vs the Crown's
 
 
 def test_the_same_march_with_no_defender_arrives_unopposed_at_the_chokepoint():
     """Lowenskyst has no Crown member present as built (its barracks held only the Altonian Doux, who now lives
-    at the empire's own settlement), so a march on the pass is walked into, not fought for - which is why the
+    beyond the border), so a march on the pass is walked into, not fought for - which is why the
     Katepano's goal is aimed at the capital behind it and not at the pass. Recorded as a FINDING, not a design
     (H-233): the realm's defence of its chokepoint is garrison Site and nobody."""
     w = _under_arms(build_realm(0, foreign=True))
@@ -316,7 +364,7 @@ def _first_scene_of_the_goal_question(seed: int):
     `questions_for` -> the shipped aggregation -> `assemble` -> the real unrestricted `make_chooser`
     (`aperture.instrumented_season`'s own construction). Returns `(world, person, act or None)`; the act is READ
     off the scene, never set. The Katepano is told of the capital first (`_told_of_the_capital`, REM-27)."""
-    w = _under_arms(_told_of_the_capital(build_realm(seed, foreign=True)))
+    w = _man_the_passes(_under_arms(_told_of_the_capital(build_realm(seed, foreign=True))))
     w._rehome()
     p, fx = w.persons["p_npc_089"], w.fixtures
     qs = world_q.questions_for(w, p, None)
@@ -373,7 +421,7 @@ def _the_witness_seed_picks_the_march_and_the_fold_reaches_the_seam(seed):
     kinds = [e.kind for e in events]
     assert "march.declared" in kinds and "field.unopposed" not in kinds, kinds
     assert len(records) == 1, f"the mass-battle entry was reached {len(records)} times, not once: {kinds}"
-    assert records[0].territory == "T1" and records[0].origin == FOREIGN_CAST[EMPIRE]["territory"]["code"], records[0]
+    assert records[0].territory == "T3" and records[0].origin == FOREIGN_CAST[EMPIRE]["territory"]["code"], records[0]
 
 
 @pytest.mark.stretches(1)
@@ -391,7 +439,7 @@ def test_the_witness_seed_reaches_the_seam_in_a_full_one_season_run_too():
 
 def _the_witness_seed_reaches_the_seam_in_a_full_season(seed):
     from engine.season.harness import aperture
-    w = _under_arms(_told_of_the_capital(build_realm(seed, foreign=True)))
+    w = _man_the_passes(_under_arms(_told_of_the_capital(build_realm(seed, foreign=True))))
     records = []
     real = wrapper.field_input
     wrapper.field_input = lambda *a, **k: records.append(real(*a, **k)) or records[-1]
@@ -474,3 +522,15 @@ def test_guard_rows_refuse_what_they_cannot_read():
         guard_rows("guards:\n- {seat: off_nowhere, weight: 2}\n")
     with pytest.raises(Unspecified):
         guard_rows("guards:\n- {seat: off_king, weight: 2}\n- {seat: off_king, weight: 3}\n")
+
+
+def test_a_march_turned_to_a_pass_leaves_the_town_aimed_at_to_be_marched_on():
+    """game-state. What is remembered as done is the march on the pass, not the one first named, so the capital is not barred for the rest of the season."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    _war(w, d, "fac_altonia", "fac_valorsmark")
+    _under_arms(w)
+    d.season(lambda p, v, s, ask: [Act("in36_onward", KATEPANO, "march", payload={"subject": CAPITAL}, via="off_katepano", day=1)] if p.id == KATEPANO and d.lap == 0 else [], None, contest_max_depth=2)
+    assert any(e.kind == "march.declared" for e in w.log)
+    assert opportunity_key("march", CAPITAL, {"subject": CAPITAL}) not in d._realised.get(KATEPANO, set())
+

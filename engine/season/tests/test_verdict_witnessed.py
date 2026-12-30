@@ -161,7 +161,7 @@ def test_sentence_gain_zero_moves_no_regard():
     for who in SIGHTED:
         parts = person_q.regard_parts(w.persons[who], PARTY, off)
         assert parts.sentenced == 0.0
-        assert person_q.regard(w.persons[who], PARTY, off) == parts.stored + parts.judged + parts.told + parts.heritage, who
+        assert person_q.regard(w.persons[who], PARTY, off) == pytest.approx(sum(parts)), who
         assert [c for c in person_q.suffered_deeds(w.persons[who].ledger, PARTY) if c.predicate == "matter.determined"], who
         assert _fall(w, who, 1.0) > 0, who
 

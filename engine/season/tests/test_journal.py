@@ -15,12 +15,14 @@ from types import SimpleNamespace as NS
 
 import pytest
 
+from ..boot.realm import build_realm
 from ..data.verbs import DEED_KINDS
 from ..epistemic import Seen
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
+from ..loop.driver import SeasonDriver
 from ..queries.person_q import _seen_index, account, deed_doer, journal
-from ..state.carriers import Claim
+from ..state.carriers import Act, Claim
 
 SEED, SEASONS, CAP = 0, 2, 10
 DEED = sorted(DEED_KINDS)[0]                                   # a kind `is_deed` reads; the one owner of the roster is `data/verbs.py`
@@ -96,10 +98,21 @@ def test_unseen_actor_prints_unattributed():
     assert "why=c0" in own and "who=h" in own and "why=" not in other and "who=p_actor" in other, (own, other)
 
 
-def test_two_persons_sharing_a_reach_get_different_journals(driven):
+def test_two_persons_sharing_a_reach_get_different_journals():
     """W5 falsifier 3: two holders of ONE deed (same subject and kind, deposited from one Event) whose channels supplied different `who` print different lines for it. The Event, not the day, names the deed:
     far news is dated by the day it arrives (NEWS, v19)."""
-    w, _, _ = driven
+    w = build_realm(SEED)
+    # HAND-BUILT: the King is made to declare war on Hafenmark, a deed those in the room see him do and the realm hears of as news; who saw, who only heard and what each holds are WITNESS's and the post's own.
+    declared: list = []
+
+    def choose(p, v, s, ask):
+        ask()
+        if p.id == "p_npc_020" and not declared:
+            declared.append(p.id)
+            return [Act(id="journal:war", actor=p.id, verb="declare", via="off_king", payload={"subject": "fac_hafenmark"})]
+        return []
+    SeasonDriver(w).season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert [e.kind for e in w.log if "journal:war" in e.causes and e.kind == "war.declared"] == ["war.declared"]
     deed_of = {c.subject: e.causes[0] for e in w.log if e.kind == "claim.deposited" for c in e.changes}
     cells: dict = {}
     for p in w.persons.values():

@@ -70,7 +70,7 @@ Each unit carries one number: **-1 raw, 0 as raised, +1 trained.** It is added t
 
 - **New men start at -1.** Levies start at 0: their discipline is already the lowest there is, so a first season's drill must show.
 - **A season's drill adds one step.** It needs a commander present and a unit that stays put. Men kept under arms through the harvest are missing from the fields.
-- **Fighting a battle counts as a season's drill** (A).
+- **Fighting a battle counts as a season's drill for new men only** (A): it lifts them from -1 to 0. Only a season's drill makes a unit trained. *Narrowed 2026-12-30 by the coordinating session, on a trial in which battles alone had trained 47 of 79 units in two seasons, heading for fault 6 of section 9; Jordan to correct.*
 - **Deaths do not lower it.** New men do: when a third of a unit is new, it drops one step (A).
 - **It does not fade with time** (A). The armies the game opens with start at 0, so there is something to gain.
 
