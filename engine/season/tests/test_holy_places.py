@@ -100,6 +100,19 @@ def test_a_sermon_moves_one_crowd_one_step_never_a_whole_town():
         assert step in ({}, {faith: 1}), step        # the shrine stands open: the old faith is not worn down
         first = first or step
     assert first == {faith: 1}
+    second = other[0]                                # one crowd of a town a season: after this season's sermon moved one, none moves the other
+    second.conviction = {**second.conviction, faith: 1}
+    crowd.conviction = {**crowd.conviction, faith: 1}
+    w.tick += 1
+    for i in range(30):
+        _fold(w, d, Act(f"u{i}", priest, "argue", payload={"subject": church_faction(), "to": crowd.id}))
+        if crowd.conviction[faith] == 2:
+            break
+    for i in range(30):
+        _fold(w, d, Act(f"v{i}", priest, "argue", payload={"subject": church_faction(), "to": second.id}))
+    assert crowd.conviction[faith] == 2 and second.conviction[faith] == 1
+    second.conviction = others[0]
+    crowd.conviction = {**crowd.conviction, faith: 2}
     assert crowd.conviction[old] == 4
     assert [dict(p.conviction) for p in other] == others
     for s in w.sites.values():                       # the shrine pulled down, the next won sermons wear the old faith down, one point each

@@ -13578,11 +13578,13 @@
           "emits": {
             "Overwhelming": [
               "argument.won",
-              "pursuit.moved"
+              "pursuit.moved",
+              "faith.moved"
             ],
             "Success": [
               "argument.won",
-              "pursuit.moved"
+              "pursuit.moved",
+              "faith.moved"
             ],
             "Partial": [
               "argument.held"

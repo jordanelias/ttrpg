@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 528,
+  "count": 529,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -249,6 +249,7 @@
     "event.exchange.made": "trade made",
     "event.exchange.refused": "trade refused",
     "event.faction.surveyed": "faction surveyed",
+    "event.faith.moved": "faith moved",
     "event.field.drawn": "battle drawn",
     "event.field.lost": "battle lost",
     "event.field.unopposed": "march unopposed",

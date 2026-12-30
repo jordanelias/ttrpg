@@ -715,6 +715,7 @@ entries:
   event.rung.seized: {canonical: "holding seized", category: event_kind, enforce: warn}
   event.sabotage.refused: {canonical: "sabotage refused", category: event_kind, enforce: warn}
   event.sabotage.seen: {canonical: "sabotage seen", category: event_kind, enforce: warn}
+  event.faith.moved: {canonical: "faith moved", category: event_kind, enforce: warn}
   event.shrine.pulled_down: {canonical: "shrine pulled down", category: event_kind, enforce: warn}
   event.shrine.refused: {canonical: "shrine refused", category: event_kind, enforce: warn}
   event.shrine.shut: {canonical: "shrine shut", category: event_kind, enforce: warn}

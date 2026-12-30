@@ -1424,7 +1424,7 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                 w.persons[who].pursuits = new
             if preached is not None:
                 hearer.conviction = preached
-        return Change(_argued_subjects(tuple(moves), hearer.id if preached is not None else None), perform_each)
+        return Change(_argued_subjects(a, res, tuple(moves), hearer.id if preached is not None else None), perform_each)
     who, moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
     if moved is None and preached is None:
         return NO_CHANGE
@@ -1434,18 +1434,21 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             who.pursuits = moved
         if preached is not None:
             hearer.conviction = preached
-    return Change(_argued_subjects(() if moved is None else (who.id,), hearer.id if preached is not None else None), perform)
+    return Change(_argued_subjects(a, res, () if moved is None else (who.id,), hearer.id if preached is not None else None), perform)
 
 
-def _argued_subjects(moved: tuple, converted: "Optional[str]") -> tuple:
-    """What an argument wrote, one Subject a person: the pursuits it moved, and the faith a sermon moved."""
-    fields = {who: ("pursuits",) for who in moved}
+def _argued_subjects(a: "Act", res, moved: tuple, converted: "Optional[str]") -> tuple:
+    """What an argument wrote, one Subject a person: the pursuits it moved (earning the band's kinds), and the faith a sermon moved (those and `faith.moved`)."""
+    kinds = tuple(k for k in VERB_TABLE[a.verb].emits_at(res.degree) if k != FAITH_MOVED)
+    out = [Subject.entity("persons", who, earns=kinds, fields=("pursuits",)) for who in moved if who != converted]
     if converted is not None:
-        fields[converted] = (*fields.get(converted, ()), "conviction")
-    return tuple(Subject.entity("persons", who, fields=f) for who, f in fields.items())
+        fields = ("pursuits", "conviction") if converted in moved else ("conviction",)
+        out.append(Subject.entity("persons", converted, earns=(*kinds, FAITH_MOVED), fields=fields))
+    return tuple(out)
 
 
 _SUCCESS, _OVERWHELMING = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
+FAITH_MOVED = "faith.moved"     # v19 HOLY PLACES: a sermon moved a crowd's faith (`argue`'s own kind)
 
 
 def _sermon(w: "World", a: "Act", res, hearer) -> "Optional[dict]":
@@ -1476,7 +1479,7 @@ def _preached_this_season(w: "World", crowds: set) -> bool:
     for e in reversed(w.log):
         if e.emitted_at < w.tick:
             return False
-        if e.kind == "argument.won" and any(c.subject in crowds and c.field == "conviction" for c in e.changes):
+        if e.kind == FAITH_MOVED and any(c.subject in crowds for c in e.changes):
             return True
     return False
 
