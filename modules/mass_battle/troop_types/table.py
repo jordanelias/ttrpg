@@ -96,7 +96,7 @@ TROOP_COLUMNS = ('skill', 'discipline', 'morale', 'strength', 'mounted', 'charge
                  'depth', 'primary', 'secondary', 'armour', 'roles', 'training_site', 'min_site_condition', 'upkeep')
 STAT_COLUMNS = ('skill', 'discipline', 'morale')
 #: The `fatigue` rows, each a bare number of the 0..`STAMINA_MAX` scale: `lull_recover` (B19.28), and what `armyrecord.entering` reads.
-FATIGUE_COLUMNS = ('lull_recover', 'day_rest', 'road_day', 'road_most', 'hungry')
+FATIGUE_COLUMNS = ('lull_recover', 'day_rest', 'road_leg', 'road_most', 'hungry')
 #: The `drill` row (`ED-IN-0627`): the least and the most a unit's drill adds to the Discipline of its kind (`armyrecord`'s `drill` column), and the share of new men, one in `new_one_in`, that costs it a step.
 DRILL_COLUMNS = ('lowest', 'highest', 'new_one_in')
 #: The `aftermath` block (B22.04, 27E-3): what a battle's losses become on a unit row and how they come back. `recuperation` (`off`: today's loop, the control, the body alone carries a loss; `on`:

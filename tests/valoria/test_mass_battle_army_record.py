@@ -330,14 +330,14 @@ def test_absent_kinds_are_a_closed_set():
 
 
 def test_how_an_army_comes_to_a_field_is_its_lowest_cause_and_never_their_sum():
-    """v19 TIRED AND HUNGRY: of a hard battle, a long march and an empty store the lowest alone counts, a day put mends 30 of the first two and none of the third, and a march costs 3 a day beyond the first, 15 at
+    """v19 TIRED AND HUNGRY: of a hard battle, a long march and an empty store the lowest alone counts, a day put mends 30 of the first two and none of the third, and a march costs 5 a leg beyond the first, 15 at
     most. Falsifier: causes added together, a march that costs without end, or hunger slept off."""
     left = lambda **k: round(100 * A.entering(**{**dict(left=None, rested=0, road=0, arrived=0, hungry=False), **k}))
     assert left() == left(road=1) == 100
-    assert [left(road=n) for n in (2, 6, 40)] == [97, 85, 85]
+    assert [left(road=n) for n in (2, 4, 40)] == [95, 85, 85]
     assert left(road=40, arrived=1) == 100 and left(left=0.2, rested=1) == 50 and left(left=0.2, rested=9) == 100
     assert left(hungry=True) == left(hungry=True, arrived=9, rested=9, left=0.2) == 85
-    assert left(left=0.2, road=40, hungry=True) == 20 and left(left=0.88, road=4, hungry=True) == 85
+    assert left(left=0.2, road=40, hungry=True) == 20 and left(left=0.88, road=2, hungry=True) == 85
 
 
 # ---------------------------------------------------------------------------- the season's one entry, `apply`

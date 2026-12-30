@@ -373,11 +373,11 @@ def strike(record: dict, name: str, cohort: str, kind: str, count, tick=None) ->
 
 def entering(left: Optional[float], rested: int, road: int, arrived: int, hungry: bool) -> float:
     """THE SHARE OF FULL STAMINA A UNIT ENTERS A FIELD AT (`references/troops.yaml: fatigue`): the lowest of what its last battle, its march and an empty store leave it, none added to another. `left` is what it ended its last
-    battle with (None: it has fought none) and `rested` the days it has stayed put since; `road` the days of its march and `arrived` the days since that ended; `hungry`, its lord's store cannot feed it abroad."""
+    battle with (None: it has fought none) and `rested` the days it has stayed put since; `road` the legs of its march and `arrived` the days since that ended; `hungry`, its lord's store cannot feed it abroad."""
     f = _troops.fatigue()
     day, fresh = f['day_rest'], float(STAMINA_MAX)
     battle = fresh if left is None else left * STAMINA_MAX + day * max(0, rested)
-    march = fresh - min(f['road_most'], f['road_day'] * max(0, road - 1)) + day * max(0, arrived)
+    march = fresh - min(f['road_most'], f['road_leg'] * max(0, road - 1)) + day * max(0, arrived)
     return max(0.0, min(fresh, battle, march, f['hungry'] if hungry else fresh)) / STAMINA_MAX
 
 

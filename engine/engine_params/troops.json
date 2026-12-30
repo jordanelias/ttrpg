@@ -547,7 +547,7 @@
   "fatigue": {
     "lull_recover": 30,
     "day_rest": 30,
-    "road_day": 3,
+    "road_leg": 5,
     "road_most": 15,
     "hungry": 85
   },

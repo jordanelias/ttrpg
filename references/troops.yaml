@@ -169,11 +169,11 @@ matchups:
 # each between-turn lull, on the 0..STAMINA_MAX scale (B19.28: `BETWEEN_TURN_STAMINA_RECOVERY`, `orchestration.py`, deleted; its one reader
 # is `modules/mass_battle/orchestration.py::between_turn_recovery`, B19.22, which the lull between two bouts of a field calls). The other rows (`clash_drain`, `rest`, `fast_move_drain`, `entry`) are B31.06's.
 # HOW TIRED OR HUNGRY A UNIT ENTERS A FIELD (v19 TIRED AND HUNGRY; `armyrecord.entering`, the lowest cause counting and no two added). Each a number of the same 0..100: `day_rest`, what a day the army stays put gives back;
-# `road_day`, what each day of a march past the first takes, at most `road_most`; `hungry`, the most a unit has while its lord's store cannot feed the army abroad, whatever its rest. [ASSUMPTION; Jordan to correct: the four]
+# `road_leg`, what each leg of a march past the first takes (ten days a leg), at most `road_most`; `hungry`, the most a unit has while its lord's store cannot feed the army abroad, whatever its rest. [ASSUMPTION; Jordan to correct: the four]
 fatigue:
   lull_recover: 30         # BETWEEN_TURN_STAMINA_RECOVERY (orchestration.py), per lull (today)
   day_rest: 30
-  road_day: 3
+  road_leg: 5
   road_most: 15
   hungry: 85
 

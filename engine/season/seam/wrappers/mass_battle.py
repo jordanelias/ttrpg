@@ -267,7 +267,7 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
 def _entry_stamina(w: Any, oobs: tuple, factions: tuple, sides: tuple, actor: Optional[str], ahead: int = 0) -> tuple:
     """`MassBattleInput.entry_stamina`, `(attacker, defender)`: HOW TIRED OR HUNGRY EACH UNIT COMES TO THE FIELD (v19 TIRED AND HUNGRY). The rule is the module's (`armyrecord.entering`); here are the facts it reads, of the
     army a side fields and its commander, or of the marching `actor` where the attackers have no army: what each unit ended its last battle with and the days it has stayed put since (its army row's `last_field`, less the days
-    of every march since); the days of its last march and the days since that ended (`world_q.roads_marched`); and whether the store it eats from abroad can feed it (`world_q.unfed`). `ahead` is the days of a road the
+    of every march since); the legs of its last march and the days since that ended (`world_q.roads_marched`); and whether the store it eats from abroad can feed it (`world_q.unfed`). `ahead` is the days of a road the
     attackers have still to make (`field_estimate`). A share a unit for an army with units, one for a side with none."""
     enter, now = _module_of(world_q.ARMY_ORDER).entering, (w.tick, w.today)
     since = lambda when: max(0, day_from(w.fixtures, when[0], now) - when[1])
@@ -276,12 +276,13 @@ def _entry_stamina(w: Any, oobs: tuple, factions: tuple, sides: tuple, actor: Op
         rid, leader = world_q.army_commander(w, faction, side) if oob is not None else (None, marcher)
         roads = world_q.roads_marched(w, leader)
         road, arrived = (more, 0) if more else (since(roads[0][0]) - since(roads[0][1]), since(roads[0][1])) if roads else (0, 0)
+        legs = -(-road // w.fixtures.get("days_per_leg_army"))
         hungry = world_q.unfed(w, leader)
         rows = {sf["name"]: sf.get("last_field") for sf in w.records[rid].subject_matter["units"]} if rid is not None else {}
 
         def share(last):
             put = 0 if last is None else since(last[:2]) - sum(max(0, min(since(begun), since(last[:2])) - since(ended)) for begun, ended in roads)
-            return enter(None if last is None else last[2], put, road, arrived, hungry)
+            return enter(None if last is None else last[2], put, legs, arrived, hungry)
         shares = tuple(share(rows.get(u.name)) for u in oob.units) if oob is not None else (share(None),)
         out.append(shares[0] if len(set(shares)) == 1 else shares)
     return tuple(out)

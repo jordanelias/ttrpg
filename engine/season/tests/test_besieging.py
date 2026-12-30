@@ -95,6 +95,7 @@ def test_a_besieger_storms_from_his_camp_the_day_he_orders_it(monkeypatch):
     assert kinds & {"field.won", "field.lost", "field.drawn"}, sorted(kinds)
     assert entered[-1][0] == 1.0, entered
     assert w.persons[DUCHESS].under_way is None, "the siege is over with the storm"
+    assert ("field.won" in kinds) == (world_q.settlement_at(w, world_q.place_of(w, DUCHESS)) == CROWN_TOWN), "beaten off, she stands where her march began, and sits before no walls"
 
 
 def test_a_colleagues_march_leaves_the_besieger_before_the_walls():

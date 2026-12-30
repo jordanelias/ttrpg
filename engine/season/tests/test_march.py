@@ -1886,8 +1886,8 @@ def _marched(w, lead, begun, until, n="m_road"):
 
 
 def test_a_long_march_tires_an_army_until_it_has_rested_a_day_and_marching_is_no_rest(monkeypatch):
-    """v19 TIRED AND HUNGRY: an army comes up from a march of four days at 91 of 100 (3 a day beyond the first) and is fresh once it has sat a day, on whichever side it is then fought; and a unit that fought the
-    day before it set out has had that day's rest and none on the road, on the day it comes up and after. Control: one day's march tires nobody."""
+    """v19 TIRED AND HUNGRY: an army comes up from a march of two legs, twenty days, at 95 of 100 (5 a leg beyond the first) and is fresh once it has sat a day, on whichever side it is then fought; and a unit that fought the
+    day before it set out has had that day's rest and none on the road, on the day it comes up and after. Control: a march of one leg tires nobody."""
     _arms(monkeypatch)
     w = _army_world()
     rest_away(w, _CA, _CD)
@@ -1895,11 +1895,11 @@ def test_a_long_march_tires_an_army_until_it_has_rested_a_day_and_marching_is_no
     _army_fold(w, "Drawn", _army_outcome((0.8, 0.1, "stood"), (1.0, 1.0, "stood")))
     _marched(w, lead, _unit(w, "army_a")["last_field"][1] + 1, 41, "m_long")       # it rests one day and sets out
     assert [_entered(w, day)[0] for day in (41, 42)] == [0.4, 0.7], "forty days on the road are no days of rest"
-    _marched(w, lead, 60, 64)
-    assert [_entered(w, day)[0] for day in (64, 65)] == [0.91, 1.0]
-    _marched(w, lead, 70, 71, "m_short")
-    assert _entered(w, 71)[0] == 1.0, "the control: a day's march tires nobody"
-    _marched(w, host, 70, 88, "m_host")
+    _marched(w, lead, 45, 65)
+    assert [_entered(w, day)[0] for day in (65, 66)] == [0.95, 1.0]
+    _marched(w, lead, 70, 80, "m_short")
+    assert _entered(w, 80)[0] == 1.0, "the control: a march of one leg tires nobody"
+    _marched(w, host, 48, 88, "m_host")
     assert _entered(w, 88)[1] == 0.85, "the army marched on is as tired by its own road"
 
 
