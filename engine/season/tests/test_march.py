@@ -1632,6 +1632,8 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
         w.fixtures = w.fixtures.sweep("believed_field_first", first)
         g = MB.field_estimate(w, _BELIEVER, _SEAT, _TARGET, believed=MB.believed_field(w, w.persons[_BELIEVER], _TARGET))
         return {k: g[k] for k in ("samples", "Won", "Lost", "Drawn")}
+    plain = MB.field_estimate(w := _told(_small_field(0, 40), strength=30, walls=1.0), _BELIEVER, _SEAT, _TARGET, believed=MB.believed_field(w, w.persons[_BELIEVER], _TARGET))
+    assert (plain["samples"], plain["Lost"]) == (0, 1.0), "five to one and more is read off the numbers"
     assert shares(1, 10)["samples"] == 10 and shares(1, 10)["Won"] == shares(1, 40)["Won"] == 1.0
     assert shares(2, 30) == shares(2, 40) and shares(2, 40)["samples"] == 40
 
