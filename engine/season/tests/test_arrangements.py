@@ -236,6 +236,7 @@ def test_a_band_mapped_disposes_opens_the_kind_its_band_names(monkeypatch):
         monkeypatch.setitem(A.ARRANGEMENTS, row_id, A._load_arrangement({**_row_text(row_id), "disposes": disposes}))
         w, d = U._world(**U.JUDGE)
         assert U._kinds(U._fold(w, d, U._open("oc", arrangement=row_id, petition=U._petition(w)))) == ["case.opened"]
+        U._judge_with(w)                                                                 # v19 SENTENCE: custody is on a man the judge is with
         before, case = {t.id for t in w.tenures}, world_q.case_file_for(w, U.PARTY)        # the file is read before a dismissal takes the matter off the docket
         change = EI._eff_determine(w, U._determine("dt"), SimpleNamespace(degree=band, result={}))
         change.apply()

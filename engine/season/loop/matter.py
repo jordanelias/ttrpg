@@ -505,7 +505,7 @@ def dock_petitions(w: "World", token: Token) -> None:
     refused = world_q.refusals(w.log, w)               # {(who, what): the act last refused for want of a council's count}
     used: set = set()
     for rid in petitions:
-        if rid in done:
+        if rid in done or world_q.REFUSED_PLEA in world_q.pleas_answered(w).get(rid, ()):      # v19 PLEA: a lord's written no keeps it off their bench
             continue
         sm = w.records[rid].subject_matter or {}
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count

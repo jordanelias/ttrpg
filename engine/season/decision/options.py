@@ -18,8 +18,10 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
+from ..data.content import gravity
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
-from ..data.content import order_kinds
+from ..data.content import asks, order_kinds
+from ..data.verbs import DOCKET_PETITION
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -48,7 +50,7 @@ from ..data.verbs import (
 )
 from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
-from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_OVER   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
@@ -61,8 +63,8 @@ from ..queries.person_q import (
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
-    _judgement_factor, _judgement_rows,
-    BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
+    _judgement_factor, _judgement_rows, listed_wrong,
+    BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
@@ -314,6 +316,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         wounded_out = floor is not None and p.body < floor
     hearings = {(man, seat): paper for man, seat, paper in q.hearings} if q is not None else {}      # HEAR/2
     tried = frozenset(i for i, name in q.occasions if name == "tried") if q is not None else frozenset()      # ED-SC-0105 (`world_q.tried_before`)
+    brought = frozenset(i for i, name in q.occasions if name == "suit" and i != p.id) if q is not None else frozenset()      # and the cases they brought to a court of this stretch (`suits_before`)
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
@@ -735,7 +738,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)
-                if binds and not _betrays(p, subject, fx, band, lifted):
+                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, band, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
                     if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
                         duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
                     else:
@@ -947,8 +950,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             # `grounds` names the FIRST claim of each deed; the deed is charged by its newest telling, and the newest deed wins.
                             wronged = {(c.subject, c.predicate, c.value) for c in p.ledger if c.id in grounds}
                             # v17 CRT-1: ONLY A WRONG THE FOLD WILL TRY -- `charge_offence`, asked person-side of the same ledger, so no judge spends a scene on a charge refused as no offence.
-                            newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged and charge_offence(p.ledger, entity, cited_said(c))[0]),
-                                         key=lambda c: (c.when, c.lap), default=None)
+                            charged = [(c, offence) for c in p.ledger if (c.subject, c.predicate, c.value) in wronged
+                                       for admitted, offence in (charge_offence(p.ledger, entity, cited_said(c)),) if admitted]
+                            newest = max(charged, key=lambda x: (-gravity(x[1]), x[0].when, x[0].lap), default=(None,))[0]      # the gravest wrong held, newest of equals
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
                             heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)] if newest else ()
                         said_of_entity[key] = _told_first(p, hearer, said_set(
@@ -1043,6 +1047,52 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
+    pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
+    if pleas and not cohort_only:
+        out.extend(_plea_answers(p, pleas, out, withheld))
+    return out
+
+
+def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> list:
+    """v19 PLEA: WHAT HE MAY DO ABOUT EACH PETITION PUT TO HIM (`world_q.open_asks`), every one naming the paper under `plea`, so only an answer to it is worth the occasion and only a chosen
+    answer grants anything (an act he would have done anyway does not). The no is a written `evade / defy` on the paper (v19 DECLINE's shape). A grant is the ask's act (`asks.yaml`): an
+    `issue` drawn to the petitioner over the town, a `dispatch` of each man he reads as commanded to mend it, or one of his own `march`, peace, discharge, case or removal on the matter, named
+    for the plea. Silence is neither. His own seats, ledger and the question's own stamps; no World."""
+    by_id, out = {a.id: a for a in asks()}, []
+
+    def may(verb: str) -> bool:
+        return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
+
+    for rid, ask_id, ground, petitioner, seat, targets in pleas:
+        targets = tuple(t for t in targets.split(",") if t)
+        ask = by_id.get(ask_id)
+        if ask is None:
+            if may("evade / defy"):
+                out.append(Candidate("evade / defy", rid, {"subject": rid, "plea": rid}))
+            continue
+        mark = {"plea": rid, "ask": ask.id}
+        for verb in ask.acts:
+            if not may(verb):
+                continue
+            if verb == "issue" and petitioner and seat:
+                out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
+            elif verb == "dispatch" and seat:
+                out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}) for dest in targets or (ground,))
+            elif verb == "open_case":
+                # JUDGING A CASE ANOTHER BRINGS IS THE OFFICE'S DUTY (`ED-SC-0105`), so it asks no dispute of the judge's own: the charge is the newest listed wrong he holds against the man, the paper's among them
+                held = listed_wrong(p.ledger, ground)
+                if held is not None:
+                    out.append(Candidate(verb, ground, {"subject": ground, "said": held[0], DOCKET_PETITION: rid, **({VIA: seat} if seat else {}), **mark}))
+            elif verb == "discharge_troops":
+                out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
+            else:
+                for c in formed:
+                    ops = c.operands or {}
+                    if c.verb != verb or "plea" in ops:
+                        continue
+                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
+                        continue
+                    out.append(Candidate(verb, c.subject, {**ops, **mark}))
     return out
 
 
@@ -1815,8 +1865,8 @@ def holds_own_document(p: Person, kind: str, window: Optional[tuple] = None) -> 
 
     B28.06 step 4 (*"a second challenge on the same `to` while one is LIVE"*): A HELD CHALLENGE IS LIVE UNTIL HIS OWN LEDGER SAYS IT
     WAS ANSWERED -- a claim on the Record of a kind that answers it (`CHALLENGE_ANSWER_KINDS`: the `accept`, his own or witnessed,
-    which a duel fought on it, and so a spent one, always carries), or a `challenge.declined` claim naming its addressee
-    (`addressees_of`) deposited after he first read the Record (WITNESS's decline, whose subject is the challenged, not the paper).
+    which a duel fought on it, and so a spent one, always carries), or a `challenge.over` claim on the Record
+    (WITNESS's decline, deposited beside `challenge.declined`, whose subject is the challenged, not the paper).
     An answered or declined challenge he still holds declines nothing, nor, with `window` `(this tick, the answer window)`, one he read longer ago than the window: a paper whose other
     party died, or never heard it spoken, is never answered nor declined. Read off his own ledger: World-free, as above."""
     held = _held_objects(p)
@@ -1835,17 +1885,14 @@ def _challenge_answered(p: Person, read: Claim, said: dict, window: Optional[tup
     """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
     step 4)? `False` for any other kind: only a challenge is answered.
 
-    LIMIT (Phase 3 review): a `challenge.declined` claim is about the challenged MAN, not the Record (the plan's deposit: doer the challenged), so declining one challenge
-    read after another's first read also reads a second open challenge to him as answered. One live challenge per pair is the usual case; a Record id on the claim would close it."""
+    Each claim read names the Record, so declining one man's challenge leaves another's standing (v19 DUELS, DUEL-009)."""
     if content_kind(read) != CHALLENGE_KIND:
         return False
-    to = set(addressees_of(said))
     first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
     if window is not None and window[0] > first + window[1]:
         return True
     # WAR/1: A CALL-OUT LAUGHED OFF (`challenge.failed`) IS CLOSED TO ITS HOLDER -- it reads declined to no one, so without this he would call out nobody again.
-    return any((c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate == "challenge.failed"))
-               or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
+    return any(c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate in ("challenge.failed", CHALLENGE_OVER)) for c in p.ledger)
 
 
 def _from_shortfall_claim(p: Person, q: "Question", name: str, subject=None):
@@ -2353,11 +2400,10 @@ def _term_reason(p: Person, when: str, against: str, fx: "Fixtures", tick: int) 
     """WHETHER A CHALLENGER HAS THE REASON TO NAME A TERM (`rosters.yaml: challenge_terms: when`)."""
     if when == "any":
         return True
-    if when == "grave_wrong":
-        band = betrayal_band(fx)                      # `None` is the control: no wrong is grave
-        return band is not None and grievance_against(p, against, fx, tick).deeds >= band
+    if when == "serious_wrong":
+        return serious_wrong(p, against, fx, tick)
     if when == "hatred":
-        return _hates(p, against, fx)
+        return _hates(p, against, fx) and serious_wrong(p, against, fx, tick)     # the cheap stance read first
     raise ValueError(f"`rosters.yaml: challenge_terms` names the reason {when!r}, which nothing reads")
 
 

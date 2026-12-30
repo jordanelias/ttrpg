@@ -576,7 +576,7 @@ def test_a_witness_holding_a_petition_commits_to_the_charge_it_names():
     w, d, formed = _charge_chain()
     # B25.05: a held petition is itself an occasion (`petition_held`: `petitions_held` stamps its terms as the class `World.class_of` gives them, here `Proposition`), a second
     # route the question stamps the charge by; blanked beside `propositions_heard`, so what is left to form the `commit` is `terms_sourced.commit`'s petition route alone.
-    with mock.patch.object(world_q, "propositions_heard", lambda w_, p_: ()), mock.patch.object(world_q, "petitions_held", lambda w_, p_: ()):
+    with mock.patch.object(world_q, "propositions_heard", lambda w_, p_: ()), mock.patch.object(world_q, "pleas_held", lambda w_, p_: ()):
         acts, q, scenes = formed(WATCHMAN, "rec:pt1")
         assert "prop_charge" not in [r for r, _k in q.classes], q.classes                   # no other route stamps it: the held petition is the only one left
         assert [a.payload["subject"] for a in acts] == ["prop_charge"], "the held petition alone formed no commit on its charge"

@@ -2896,9 +2896,11 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
+            "duel.fought",           # v19 DUELS: having fought a duel is judged by nobody: its cells are 0.0
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
             "tenure.revoked",        # OWN DEED: a dismissal, judged as `petition.ignored` is
-            "terms.declined"}, (          # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
+            "terms.declined",        # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
+            "plea.granted"}, (       # v19 PLEA: a lord's grant is judged by the act that grants it, not twice: its three cells are 0.0
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -3361,8 +3363,8 @@ def test_w9_check4b_she_returned_at_most_budget_scenes(monkeypatch):
     # [GROUNDED: measured 2026-09-29 -- `HL.run(seasons=1, seed=0)["acts"]` is 16 (Carin 9, Bailiff
     # 7 by `Act.actor`), both individually within `scene_budget(5) x interactions_per_scene(3) = 15`]
     # v17 M.C: the five are the meetings and fights she STARTS; what she writes and her own business spend a second five and her days.
-    # v19 OFFICIALS (part 11 §2 step 6): she meets the Bailiff by calling him out, and a challenge needs a wrong done to her. What she held against him (a thing he uttered) touched
-    # nobody, so one that did is planted: he declared a fight at her.
+    # v19 OFFICIALS (part 11 §2 step 6): a wrong done to her is planted (he declared a fight at her), so that she may call him out; in this run she does not.
+    # v19 FREE WORDS: a meeting with nothing marked `scene` in it spends one of her small meetings, not one of the five; her two here (a tie and a release) are such.
     build = HL.build_world
 
     def wronged(*read, **kw):
@@ -3375,7 +3377,8 @@ def test_w9_check4b_she_returned_at_most_budget_scenes(monkeypatch):
     monkeypatch.setattr(HL, "build_world", wronged)
     out = HL.run(seasons=1, seed=0)
     hers = [sc for sc in out["world"].acts.scenes() if sc.actor == HL.CARIN]
-    assert 1 <= sum(sc.met for sc in hers) <= b and sum(sc.wrote for sc in hers) <= w.fixtures.get("written_budget"), [(sc.met, sc.wrote) for sc in hers]
+    met, talk, wrote = (sum(getattr(sc, n) for sc in hers) for n in ("met", "talk", "wrote"))
+    assert 1 <= met + talk and met <= b and talk <= w.fixtures.get("small_meetings") and wrote <= w.fixtures.get("written_budget"), [(sc.met, sc.talk, sc.wrote) for sc in hers]
     assert max(sc.slots for sc in hers) <= cap
     # THE FALSIFIER: at a bound of 1 the same run must refuse, or the check is unobservable.
     # ⚠ THE FALSIFIER ASSERTS A REFUSAL, NOT AN INEQUALITY. The first version set the bound to 1

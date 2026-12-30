@@ -63,7 +63,7 @@ from ..state.carriers import Proposition, Tenure                         # noqa:
 from ._gov_fixtures import church_land                                    # noqa: E402
 from .test_sc01_speak import _docket, _speak                             # noqa: E402
 from .test_u7_remit import (                                             # noqa: E402
-    JUDGE, OPENS, PARTY, SEAT, _determine, _edges, _fold, _kinds, _open, _petition, _world,
+    JUDGE, OPENS, PARTY, SEAT, _determine, _edges, _fold, _judge_with, _kinds, _open, _petition, _world,
 )
 
 
@@ -139,6 +139,8 @@ def test_st14_a_verdict_is_a_tenure_its_determiner_opened_and_disposes_has_a_wri
             # is made one for them (what is under test is the kind a determination opens, not whose bench it is)
             w.offices[SEAT].faction = "Church of Solmund"
             church_land(w, "R")
+        if row["disposes"] == "detain":
+            _judge_with(w)                                   # v19 SENTENCE: custody is on a man the judge is with
         out = _fold(w, d, _determine("dt"))
         assert _kinds(out) == ["matter.determined"] and out[0].degree in OPENS, (name, _kinds(out))
         edge, = _edges(w, row["disposes"])

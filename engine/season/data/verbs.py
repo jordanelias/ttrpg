@@ -32,7 +32,7 @@ from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
-from .days import DRAFT, MET, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, Reach
+from .days import DRAFT, MET, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, Reach
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
@@ -313,6 +313,7 @@ class VerbRow:
     how: str = ""
     days: object = None
     small: bool = False
+    scene: bool = False      # v19 FREE WORDS: doing it costs one of the five (`reach:`, an optional mark)
 
     def sits_after_draw(self) -> bool:
         """B28.13 (`IS-B2-SC-05` step 2): THE SITTING THIS ROW'S `proceeds:` NAMES FOLLOWS THE ACT'S OWN DRAW -- the row proceeds AND has a `graded_tasks` route, so its dice are
@@ -589,7 +590,7 @@ _REACH_KEYS = frozenset(("how", "days", "small"))   # M.B2: the three `VerbRow` 
 # `refusals_by_clause` from `emits_on_refusal:`, not read), plus `domain` (read for `release`,
 # invariant 6) and `source` (every row's provenance column).
 _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
-                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in _REACH_KEYS)
+                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in _REACH_KEYS and f.name != "scene")
                   | {"domain", "source"})
 
 # M.B2: the closed sets of the `reach:` block. `how`, `days` and `small` live only there, so a row's own key of that name is unknown and refused.
@@ -634,7 +635,7 @@ def _apply_reach(rows: dict, block) -> dict:
         raise SystemExit("verb_table.yaml: no `reach:` block. Every verb says how it reaches, its days and whether it is small.")
     bad = [f"{v!r}: no `reach:` row" for v in rows if v not in block] + [f"{v!r}: a `reach:` row for no verb" for v in block if v not in rows]
     for verb, cell in block.items():
-        if not isinstance(cell, dict) or set(cell) != _REACH_KEYS:
+        if not isinstance(cell, dict) or set(cell) - {"scene"} != _REACH_KEYS:
             bad.append(f"{verb!r}: keys {sorted(map(str, cell)) if isinstance(cell, dict) else cell!r}, not {sorted(_REACH_KEYS)}")
             continue
         how, days, small = cell["how"], cell["days"], cell["small"]
@@ -642,6 +643,8 @@ def _apply_reach(rows: dict, block) -> dict:
             bad.append(f"{verb!r}: `how: {how!r}` is none of {list(REACHES)}")
         if not (days in DAY_WORDS or (type(days) is int and days >= 0)):
             bad.append(f"{verb!r}: `days: {days!r}` is neither a whole number of days nor one of {list(DAY_WORDS)}")
+        if type(cell.get("scene", False)) is not bool:
+            bad.append(f"{verb!r}: `scene: {cell['scene']!r}` is not a boolean")
         if type(small) is not bool:
             bad.append(f"{verb!r}: `small: {small!r}` is not a boolean")
     if bad:
@@ -814,7 +817,7 @@ def _record_kinds_answered(row: "VerbRow") -> Optional[frozenset]:
     if row.requires_typed is None:
         return frozenset()
     req = row.requires_typed.requirement
-    return frozenset(c.kind for c in (req.clauses if isinstance(req, AllOf) else (req,))
+    return frozenset(c.kind.split("|")[0] for c in (req.clauses if isinstance(req, AllOf) else (req,))      # v19 PLEA: `a|b` admits either at the fold; the row forms on the first
                      if isinstance(c, Existence) and c.of == "subject")
 
 
@@ -2101,6 +2104,14 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     return (verb, subject, other)
 
 
+def spends_form(form: str, verb: str) -> str:
+    """WHICH OF HIS COUNTS BEGINNING `verb` IN `form` SPENDS (v19 FREE WORDS): a meeting with nothing marked `scene` in it is one of his small ones (`TALK`), a forgery kept in
+    hand one of his written pieces; any other form is its own name. The one owner, for every chooser."""
+    if form == DRAFT:
+        return WROTE
+    return TALK if form == MET and not VERB_TABLE[verb].scene else form
+
+
 def refusal_key(verb: str, subject, operands, via) -> Optional[tuple]:
     """WHAT A PRECONDITION REFUSAL CLOSES (S-R03.01): `(opportunity_key, via, hearing)`, the opportunity through the SEAT that was refused and, for a ruling, on the PAPER it was refused on (HEAR/2: a judge
     whose request left the docket may still rule on the charge that took its place; `None` for every other act). `None` where it names no opportunity.
@@ -2829,6 +2840,7 @@ if not CHALLENGE_ANSWER_KINDS:
 # B28.06: the kind a challenge nobody accepted is read as (`verb_table.yaml: challenge`'s `emits_note`), deposited by WITNESS (`loop/witness.py`) with the
 # challenged as its subject. Refused at import unless some verb row declares it, so it is a deed kind (`DEED_KINDS`), `PETITION_IGNORED_KIND`'s shape.
 CHALLENGE_DECLINED_KIND = "challenge.declined"
+CHALLENGE_OVER = "challenge.over"      # v19 DUELS: which call-out was let lapse, held by all who know of it (no Event kind, no deed)
 if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
     raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
                       law="B28.06 -- a decline read as a deed is a kind the table declares")
