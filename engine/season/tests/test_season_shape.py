@@ -45,7 +45,7 @@ from ..data.rosters import (
     BODY_FACTION, BODY_FUNCTION, CLAIM_SOURCES, CLAIM_SUBJECT_RULES, COMBAT_BANDS, PURSUIT_AXES, PURSUITS, FACTIONS, FELLED, QUESTION_SOURCES, REMIT_ACTS, ROLE_TEMPLATE_OF, ROSTERS_YAML, RUNG_KINDS, SCENE_PACKING_RULES, STRATA, TENURE_KINDS, TITLE_DOMAINS, UNTOUCHED, VIEW_BUILDER_RULES, WITNESS_CHANNELS, WOUNDED, _ROSTERS, load_yaml, office_faction, roster, roster_map, title_domain,
 )
 from ..data import verbs as data_verbs
-from ..data.verbs import (
+from ..data.verbs import (ARMY_ASKS,
     ALIGNMENT_SWEEP, CHOICE_RANGES, PURSUIT_PROJECTION, NO_PRECONDITION, VERB_TABLE, VERB_TABLE_YAML, align, alignment_at,
 )
 from .. import decision
@@ -7503,7 +7503,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
                           ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable"),
                           ("S", "Restive"),
                           ("p_mid", "Party"), ("p_mid", "Restrained")),
-                 occasions=(("c_wc_deed", "citable"),))   # v17 OFFER/5: `speak` forms only with something to file (`world_q.citable_to`'s stamp). v16 B38.84: `riot` forms on a `Restive` place alone (`world_q.riot_place`'s stamp). v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
+                 occasions=(("c_wc_deed", "citable"), *(("rec_wc", stem) for stem in sorted(set(ARMY_ASKS.values())))))   # v17 OFFER/5: `speak` forms only with something to file (`world_q.citable_to`'s stamp). v16 B38.84: `riot` forms on a `Restive` place alone (`world_q.riot_place`'s stamp). v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
     # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.

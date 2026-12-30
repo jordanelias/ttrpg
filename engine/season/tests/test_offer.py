@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from ..data.requires import REQUIRES_STEMS, UNKNOWN, Existence
 from ..data.rosters import ARMY_VERBS, COHORT_MOVES, collection_class, roster_map
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import ARMY_ASKS, VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import probes as P
@@ -147,7 +147,9 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
     # RE-RECORDED AT B25.15 (S2A edit 2): `carry` declares `Record.petition`, so it forms on the held PETITION and no longer on the held works (a wrong-kind formation the fold refused on
     # `exists:petition`); `found` and `build` declare `Record.works`. The held-by decline (the cell's own, `OwnStateReader`) is asked as before: none of another's document forms.
     for plan, verb in (("hearth", "found"), ("dwelling", "build")):
-        q = Question("q:holding", "need", tuple(ids), None, tuple(pair for rid in ids for pair in world_q._class_pairs(w, rid)), works=tuple((rid, plan) for rid in (held["works"], other["works"])))
+        q = Question("q:holding", "need", tuple(ids), None, tuple(pair for rid in ids for pair in world_q._class_pairs(w, rid)), works=tuple((rid, plan) for rid in (held["works"], other["works"])),
+                     # an army order forms where the army has something for it to do (`world_q.army_needs`'s stamp): said here of BOTH armies, so the `held_by` decline is what is asked
+                     occasions=tuple((rid, stem) for rid in (held["army"], other["army"]) for stem in sorted(set(ARMY_ASKS.values()))))
         formed = {(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
         # B22.23, B22.27: and the army verbs he may do as himself (`own`: the four organising ones; `recruit` and `discharge_troops` go through a seat he does not sit in) form on the army he holds, never on another's
         army = {(v, held["army"]) for v in ARMY_VERBS if "own" in VERB_TABLE[v].eligibility}
