@@ -145,24 +145,6 @@ def test_a_word_given_again_does_not_unsettle_the_realm():
     assert not _settled(w, land, {})
 
 
-def test_a_broken_covenant_weighs_the_word_he_broke_and_not_the_one_it_replaced():
-    """He renews an older word weakly to answer a covenant and gives that up the same season: the breach is of the weak word. CONTROL: renewed strongly, the breach is stronger."""
-    from engine.season.queries.world_q import breach_strength
-    from engine.season.state.carriers import Tenure
-    got = {}
-    for band in ("Partial", "Success"):
-        w, d = _world()
-        pid = _utter(w, d)
-        w.add_tenure(Tenure("t_built", OTHER, pid, "commit", since=w.tick))
-        assert _fold(w, d, _covenant(pid)) == ["covenant.offered"]
-        w.add_tenure(Tenure("t_paper", OTHER, "rec:cv_c", "hold", since=w.tick))      # the paper carried to him (a bare fold hands nothing over): nobody is bound by one he never held
-        next(t for t in w.persons[DUKE].tenures if t.object == "rec:cv_c" and t.live).until = w.tick
-        assert _fold(w, d, _commit(OTHER, pid, "c_new"), band) == ["commitment.made"]
-        assert "commitment.ended" in _fold(w, d, Act(id="a_rel", actor=OTHER, verb="release", payload={"subject": pid}))
-        got[band] = breach_strength(w, w.log[-1])
-    assert 0 < got["Partial"] < got["Success"], got
-
-
 def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it():
     """The size of a wrong is what he holds AGAINST the man: a deed told him twice, or a grudge no larger than the deed that made it, is the same wrong, and a deed he approves lessens it by
     nothing. CONTROLS: a second wrong and a larger grudge each make it larger."""

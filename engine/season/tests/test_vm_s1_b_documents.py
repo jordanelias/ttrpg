@@ -188,8 +188,8 @@ def _give_word(w, d, who: str, pid: str, key: str = "b28_w"):
 
 
 def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_judged_over_20_seeds():
-    """S1-B "Gate" bullet 3: the maker and the counterparty hold a live `commit` on the terms -> `covenant_in_force` is the instrument's `force` (no band reads as Success: 2) times the weaker commitment's weight (1.0);
-    with one party uncommitted it is 0 (the falsifier). After the King releases his word, the covenant is no longer in force, and the Duke -- who stands in the room -- holds the deed claim of the breach
+    """S1-B "Gate" bullet 3: the maker and the counterparty hold a live `commit` on the terms -> `covenant_in_force` is true;
+    with one party uncommitted it is false (the falsifier). After the King releases his word, the covenant is no longer in force, and the Duke -- who stands in the room -- holds the deed claim of the breach
     on a share of the seeds (the notice draw is the room's) and, for a man of doctrine, a dispute with the King on some of them."""
     deeds = disputes = checked = 0
     for seed in range(20):
@@ -198,7 +198,7 @@ def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_
         _give_word(w, d, DUKE, pid)
         assert world_q.covenant_in_force(w, rid) == 0.0, "in force with the counterparty uncommitted"
         _give_word(w, d, OTHER, pid)
-        assert world_q.covenant_in_force(w, rid) == 2.0, world_q.covenant_in_force(w, rid)
+        assert world_q.covenant_in_force(w, rid) is True
         w.persons[DUKE].pursuits = {"doctrine": 5}
         out = _resolve(w, d, Act(id="b28_rel", actor=OTHER, verb="release", payload={"subject": pid}))
         d.witness(mint_token(w, WriteClass.INTERIOR), out)

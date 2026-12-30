@@ -222,6 +222,8 @@ def gate1_counts(w) -> dict:
         if put_off(a.payload):
             continue                                 # v17 M.D5: an order put off is not drawn, and nothing has succeeded yet
         row = VERB_TABLE[a.verb]
+        if row.proceeds and not row.contests:
+            continue                                 # v19 ROLLS: `covenant`'s drafting is not drawn; its dice are its sitting's
         if a.verb in CONTEST_OWED:
             owed_success += e.kind in row.emits and e.kind not in row.emits_on_refusal
         elif e.kind in row.emits and e.kind not in row.emits_on_refusal:
