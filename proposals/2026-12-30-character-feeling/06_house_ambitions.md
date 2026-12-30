@@ -32,10 +32,10 @@ For a town, *serving* means sending it goods, building or mending there; *hurtin
 
 | | ambition | served by | hurt by | no such deed in the game yet |
 |---|---|---|---|---|
-| **11** | **Crown, a second ambition beside 7:** *The Crown keeps the realm united* | forgiving a wrong; pardoning; swearing to the King; granting a just plea; making peace | one house of the realm declaring war on another; a sworn lord breaking with the King; the Crown ignoring a plea or stripping a lord of a post | a duchy or town leaving the realm; a third person reconciling two lords (one can only forgive for oneself) |
+| **11** | **Crown, a second ambition beside 7:** *The Crown keeps the realm united* | forgiving a wrong; pardoning; swearing to the King; granting a just plea; making peace | one house of the realm declaring war on another; a sworn lord breaking with the King; the Crown ignoring a plea or stripping of a post a lord who had not broken faith first | a duchy or town leaving the realm; a third person reconciling two lords (one can only forgive for oneself) |
 | **12** | **Church, in place of "Solmundan Orthodoxy across the peninsula":** *The Church keeps the peninsula in the faith of Solmund* | tending the hurt and sending alms; building and mending holy places; arguing for the faith | a holy place sacked or damaged; a priest killed or seized; leaving the Church; heresy and blasphemy, once that deed exists (another session is building it) | preaching; an open turning from the faith by someone who holds no place in the Church |
 
-*Crown.* Unity must be able to pull the King toward mercy to a wayward duke as well as toward force, and the King can hurt it himself by wronging his own lords. Both follow from the list: forgiving and pardoning serve it, and nothing in it rewards marching. *(expected; a hand case will show it before it goes in)*
+*Crown.* Answering treason does not hurt unity; forgiving the traitor serves it more than any other pardon. Unity must be able to pull the King toward mercy to a wayward duke as well as toward force, and the King can hurt it himself by wronging his own lords. Both follow from the list: forgiving and pardoning serve it, and nothing in it rewards marching. *(expected; a hand case will show it before it goes in)*
 
 *Church.* Believers may differ on what keeping Solmund asks of them: one tends the sick, another mends a chapel, a third argues. The list says what counts, not which a person must do.
 
