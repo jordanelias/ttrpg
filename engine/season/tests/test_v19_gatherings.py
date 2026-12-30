@@ -1,0 +1,80 @@
+"""v19 GATHERINGS (S3): the card a trouble calls. MATTER is run on a hand-changed world and, for the hearing, WITNESS; no season is run."""
+from __future__ import annotations
+
+from ..boot.realm import build_realm
+from ..data.days import stretch_days
+from ..data.matrix import WriteClass
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q as W
+from ..state.carriers import Act
+from .test_march import _fold_one
+from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture: these tests are about the card, not the claim's draw)
+
+FIRST, NEXT = "off_princess", "off_heir"      # two of the King's chairs, on one rung
+
+
+def _do(w, verb, who, **how):
+    for e in _fold_one(w, Act(f"a_{verb}_{w.tick}_{len(w.acts)}", who, verb, **how)):
+        w.log.append(e)
+
+
+def _lay_down(w, seat) -> str:
+    """The holder of `seat` gives it up, by their own act."""
+    who = W.hold_force(w, seat).subject
+    _do(w, "release", who, payload={"subject": seat})
+    return who
+
+
+def _fill(w, seat, who):
+    """The King gives `seat` to `who`."""
+    king = "off_king"
+    _do(w, "confer", W.hold_force(w, king).subject, via=king, payload={"subject": seat, "to": who})
+    assert W.hold_force(w, seat) is not None and W.hold_force(w, seat).subject == who, "premise: the chair was filled"
+
+
+def _matter(w, d) -> list:
+    """One MATTER barrier: what it hands to WITNESS."""
+    d.day, _ = stretch_days(w.fixtures, 0)
+    out = d.matter(mint_token(w, WriteClass.MATTER))
+    w.tick += 1
+    return out
+
+
+def _told(out) -> list:
+    return [e for e in out if e.kind == "card.called"]
+
+
+def test_a_trouble_is_told_once_one_at_a_time_in_a_place_and_again_only_after_it_has_ended(seat_at_success):
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    assert not W.open_cards(w), "premise: nothing told yet"
+    _lay_down(w, FIRST)
+    other = _lay_down(w, NEXT)
+    place = w.offices[FIRST].rung
+    assert w.offices[NEXT].rung == place, "premise: both chairs stand in one place"
+    (first,) = _told(_matter(w, d))
+    (card,) = W.open_cards(w)
+    assert (card.kind, card.place, card.sides, card.event) == ("empty_chair", place, (FIRST,), first.id), "the longer standing of the two is told"
+    assert first.causes == [next(t for t in W.every_trouble(w, kinds={"empty_chair"}) if t.sides == (FIRST,)).opened]
+    assert not _told(_matter(w, d)), "it is told once, and the other waits while it is open"
+    _fill(w, FIRST, other)
+    assert not W.open_cards(w), "a filled chair's card is open no longer"
+    (second,) = _told(_matter(w, d))
+    assert [c.sides for c in W.open_cards(w)] == [(NEXT,)] and second.id != first.id
+    _fill(w, NEXT, other)
+    _lay_down(w, FIRST)
+    (third,) = _told(_matter(w, d))
+    assert third.observed[0].value == (FIRST,) and third.causes != first.causes, "a chair emptied again is a new trouble"
+
+
+def test_the_card_is_news_that_people_come_to_hold():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    _lay_down(w, FIRST)
+    out = _matter(w, d)
+    w.tick -= 1
+    holds = lambda p: [c for c in p.ledger if c.predicate == "trouble:empty_chair"]
+    assert _told(out) and not any(holds(p) for p in w.persons.values()), "premise: nobody has heard before the news is carried"
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    heard = [c for p in w.persons.values() for c in holds(p)]
+    assert len(heard) > len(w.persons) // 2 and {(c.subject, c.value) for c in heard} == {(w.offices[FIRST].rung, (FIRST,))}

@@ -2643,6 +2643,50 @@
         }
       ]
     },
+    "engine/season/deck/strife.yaml": {
+      "cards": [
+        {
+          "id": "card_strife_hunger",
+          "family": "strife",
+          "kind": "hunger",
+          "text": "the town goes hungry, and its lord is looked to",
+          "question": "who is relieved, from what stores, and who eats first",
+          "source": "workplan v19 part 8, 1.3, The empty granary [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "card_strife_occupation",
+          "family": "strife",
+          "kind": "occupation",
+          "text": "soldiers of another power hold the town",
+          "question": "whether they withdraw, or stay on terms",
+          "source": "workplan v19 part 8, 1.3, Under another's banner [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "card_strife_empty_chair",
+          "family": "strife",
+          "kind": "empty_chair",
+          "text": "a chair stands empty, and whoever may fill it is looked to",
+          "question": "who fills it, and by what right",
+          "source": "workplan v19 part 8, 1.3, The vacant chair [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "card_strife_plea_unanswered",
+          "family": "strife",
+          "kind": "plea_unanswered",
+          "text": "a plea has waited, and nobody has answered it",
+          "question": "what answer the petitioners are given",
+          "source": "workplan v19 part 8, 1.3, Petitioners at the gate [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "card_strife_case_waiting",
+          "family": "strife",
+          "kind": "case_waiting",
+          "text": "a case has waited, and no court has heard it",
+          "question": "which cases are heard, and what is ruled",
+          "source": "workplan v19 part 8, 1.3, The assize [ASSUMPTION; Jordan to correct]"
+        }
+      ]
+    },
     "engine/season/deck/tear.yaml": {
       "cards": [
         {
@@ -5626,6 +5670,7 @@
             "duel.fought": "settlement",
             "card.spread": "territory",
             "card.spell": "territory",
+            "card.called": "realm",
             "town.refused": "realm",
             "riot.made": "realm",
             "riot.put_down": "realm",
@@ -6653,7 +6698,8 @@
             "hunger_began": "hunger.began",
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
-            "dearth_ended": "dearth.ended"
+            "dearth_ended": "dearth.ended",
+            "card_closed": "card.closed"
           }
         },
         "capabilities": {
@@ -7684,14 +7730,15 @@
         "card_families": {
           "source": "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck.",
           "open": false,
-          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.",
+          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season (`data/tensions.py::DRAWN_FAMILIES`); `strife` is CALLED by a trouble past its line and never drawn (`::CALLED_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.",
           "values": [
             "tension",
             "grievance",
             "weather",
             "sickness",
             "tear",
-            "outside"
+            "outside",
+            "strife"
           ]
         },
         "thrust_axes": {
@@ -9707,7 +9754,7 @@
         "trouble_kinds": {
           "source": "Strife decks, card S1 (`proposals/2026-12-30-strife-decks/33_build_order.md`, 3.1; the states and their lines are its `30_deck_states.md`): every kind of trouble the game reads, and the kind of strife (deck) each belongs to. Read by `data/rosters.py::TROUBLE_KINDS`; the reader of each is a row of `queries/world_q.py::TROUBLE_READERS`, held to this list at import.",
           "cite": "ED-WR-0126; ED-WR-0127",
-          "note": "`values` are the nine DECKS. One row a kind: `deck`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose plea and what part of a body's health the kind is about. NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn ground or a broken grant. [ASSUMPTION; Jordan to correct: every line]",
+          "note": "`values` are the nine DECKS. One row a kind: `deck`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose plea and what part of a body's health the kind is about. NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`; `loop/matter.py::_trouble_cards` calls a card (`deck/strife.yaml`) off the line of the kinds that have one there. NOT READ: a town turned against its lord (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn ground or a broken grant. [ASSUMPTION; Jordan to correct: every line]",
           "values": [
             "hunger",
             "succession",
@@ -20130,8 +20177,8 @@
           ],
           "class": "MATTER",
           "social": "false",
-          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
-          "emits": "`card.drawn` \u00b7 `card.spread` \u00b7 `card.spell`"
+          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`). v19 GATHERINGS: `card.called` is a card a trouble past its line CALLS (`_trouble_cards`), and changes nothing",
+          "emits": "`card.drawn` \u00b7 `card.spread` \u00b7 `card.spell` \u00b7 `card.called`"
         },
         {
           "kind": "Rung",

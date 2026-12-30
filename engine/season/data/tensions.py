@@ -28,7 +28,7 @@ from . import claims_seed, files
 from .fixtures import DEFAULT_FIXTURES
 from . import goals as goals_data
 from .geography import geography
-from .rosters import SEAT_ROW_BY_ID, load_yaml, read_fragments, require_member, roster, territory_rung_id
+from .rosters import SEAT_ROW_BY_ID, TROUBLE_KINDS, load_yaml, read_fragments, require_member, roster, territory_rung_id
 from ..gaps import Forbidden, Unspecified
 
 TENSIONS_YAML = files.TENSIONS_YAML
@@ -44,6 +44,12 @@ _NOT_DATA = ("a date, a deadline or a firing condition, an outcome, a write to s
 CARD_DRAWN, CARD_SPREAD, CARD_SPELL = "card.drawn", "card.spread", "card.spell"
 CARD_KINDS = (CARD_DRAWN, CARD_SPREAD, CARD_SPELL)
 CARD_PREDICATE = "card"
+#: v19 GATHERINGS: THE FAMILIES A TROUBLE CALLS, never drawn. Such a card is a `kind:` of `rosters.yaml: trouble_kinds` that plays a card, its sentence (`text:`) and the `question:` put to a gathering,
+#: and nothing else (no `effects:`). `loop/matter.py::_trouble_cards` calls it: one `CARD_CALLED` Event when its trouble passes its line, and `loop/matter.py` logs `rosters.yaml: logged_kinds.card_closed`
+#: when the trouble ends. `TROUBLE_PREDICATE:<kind>` is the claim its hearers take, its value the trouble's sides; `TROUBLE_DUE_PREDICATE:<kind>` the season its time runs out, where it has one.
+CALLED_FAMILIES = ("strife",)
+CARD_CALLED = "card.called"
+TROUBLE_PREDICATE, TROUBLE_DUE_PREDICATE = "trouble", "trouble_due"
 #: THE EFFECTS THAT FALL ON A DRAWN CARD'S OWN PLACE, and the kinds of place each can fall on.
 PLACE_EFFECTS = {"store_share": ("settlement", "farming_territory"), "site_share": ("harbour_town", "farming_territory"),
                  "paper_to": ("seat",), "landings_short": ("harbour_town",), "road_days": ("territory", "settlement"), "body_step": ("household", "garrison"),
@@ -90,6 +96,8 @@ class Card:
     seat: Optional[str] = None
     learns: Optional[str] = None
     effects: tuple = ()      # the effects that fall on the place: `((kind, {key: value}), ...)` (`PLACE_EFFECTS`; `set_spell` is in `spells`)
+    trouble: Optional[str] = None     # of a CALLED card: the `trouble_kinds` member it is played for, and the question put to a gathering
+    question: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -241,6 +249,17 @@ def _place_effect(cid, kind: str, left: dict, place_kind: str) -> dict:
     return {"site": site, "per_mille": _share(cid, kind, left)}
 
 
+def _called(cid, family: str, text: str, source: str, left: dict) -> Card:
+    """A card a trouble calls: `kind`, the sentence and the `question`. Any other key -- an effect, a date, an outcome -- is refused."""
+    kind = left.pop("kind", None)
+    if kind not in TROUBLE_KINDS or TROUBLE_KINDS[kind].card is None:
+        _refuse(Unspecified, cid, f"`kind:` is {kind!r}", "a `rosters.yaml: trouble_kinds` member that plays a card")
+    question = _text(cid, left, "question")
+    if left:
+        _refuse(Forbidden, cid, f"carries {sorted(map(str, left))}, which a called card does not read", f"a called card is its id, family, kind, text, question and source ({_NOT_DATA})")
+    return Card(cid, text, source, (), (), (), family, trouble=kind, question=question)
+
+
 def _card(row, base: dict) -> Card:
     if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"].strip():
         raise Unspecified(f"a card is {row!r}, with no `id:` string", "tensions.yaml", needs="a unique `id:`", law=_LAW)
@@ -249,6 +268,8 @@ def _card(row, base: dict) -> Card:
     text, source = _text(cid, left, "text"), _text(cid, left, "source")
     family = left.pop("family", "tension")
     require_member(family, roster("card_families"), f"tension {cid!r}: family {family!r} is not rostered", f"tensions.yaml -- {cid}", law=_LAW)
+    if family in CALLED_FAMILIES:
+        return _called(cid, family, text, source, left)
     effects = left.pop("effects", None)
     scale, place_kind, condition, seat, learns = _placed(cid, family, left)
     if left:
@@ -319,6 +340,10 @@ def parse(doc, goals_doc: Optional[dict] = None) -> tuple:
             _refuse(Forbidden, cid, "more than one card carries this id", "one card per `id`")
     base = _goals_doc() if goals_doc is None else goals_doc
     out = tuple(_card(r, base) for r in rows)
+    called = [c.trouble for c in out if c.trouble is not None]
+    for c in out:
+        if c.trouble is not None and called.count(c.trouble) > 1:
+            _refuse(Forbidden, c.id, f"more than one card is called for the kind {c.trouble!r}", "one called card per kind")
     named = [(g["id"], c.id) for c in out for g in c.goals if isinstance(g.get("id"), str)]
     for gid, cid in named:
         if any(other == gid and card != cid for other, card in named):
@@ -375,6 +400,11 @@ def load() -> tuple:
     cards()         # first: an absent `tensions.yaml` refuses by name
     deck()
     return cards()
+
+
+def called() -> dict:
+    """`{trouble kind: the card it calls}`, read off the deck."""
+    return {c.trouble: c for c in deck() if c.trouble is not None}
 
 
 def card_of(predicate) -> Optional[Card]:

@@ -432,8 +432,8 @@ rows:
     steps:   [MAT]
     class:   "MATTER"
     social:  "false"
-    by:      "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)"
-    emits:   "`card.drawn` · `card.spread` · `card.spell`"
+    by:      "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`). v19 GATHERINGS: `card.called` is a card a trouble past its line CALLS (`_trouble_cards`), and changes nothing"
+    emits:   "`card.drawn` · `card.spread` · `card.spell` · `card.called`"
   - kind:    "Rung"
     field:   "dates"
     steps:   [CAL, RES]

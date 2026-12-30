@@ -471,6 +471,7 @@ rosters:
       duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
       card.spread: territory     # a card on a territory is news to everyone in it
       card.spell: territory      # and so is the year's turning poor
+      card.called: realm         # v19 GATHERINGS: a trouble past its line is news of the realm, carried by riders
       # v19 RISING: A TOWN THAT WILL NOT ANSWER, AND A RIOT WON OR PUT DOWN, GO BY THE ROADS to every town, the lord's among them: nobody is moved by a trouble they have not heard of (ED-WR-0124)
       # [ASSUMPTION; medium; Jordan to correct; revert: delete these three rows]
       town.refused: realm
@@ -2041,6 +2042,8 @@ rosters:
       hunger_ended: "hunger.ended"
       dearth_began: "dearth.began"
       dearth_ended: "dearth.ended"
+      # v19 GATHERINGS (`loop/matter.py::_trouble_cards`): a called card's trouble has ended. The card itself (`card.called`) is a gate write.
+      card_closed: "card.closed"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
@@ -3283,8 +3286,8 @@ rosters:
     note: >-
       What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws;
       every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season
-      (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
-    values: [tension, grievance, weather, sickness, tear, outside]
+      (`data/tensions.py::DRAWN_FAMILIES`); `strife` is CALLED by a trouble past its line and never drawn (`::CALLED_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
+    values: [tension, grievance, weather, sickness, tear, outside, strife]
 
   thrust_axes:
     source: "CL-THRUST B2.1 (`proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` §2.1; B10-05) -- what a goal row's optional `axis:` may name: the lines a thrust runs along, each with its opposite pole where it has one."
@@ -5581,7 +5584,7 @@ rosters:
       name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so
       often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose
       plea and what part of a body's health the kind is about.
-      NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord
+      NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`; `loop/matter.py::_trouble_cards` calls a card (`deck/strife.yaml`) off the line of the kinds that have one there. NOT READ: a town turned against its lord
       (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn
       ground or a broken grant. [ASSUMPTION; Jordan to correct: every line]
     values: [hunger, succession, dues, governance, foreign_rule, faith, rank, soldiers, persecution]

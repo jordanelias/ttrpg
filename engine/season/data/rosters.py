@@ -1140,7 +1140,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "card_closed"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1154,6 +1154,7 @@ def check_logged_kinds(mapping: dict) -> dict:
 LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
+CARD_CLOSED = LOGGED_KINDS["card_closed"]
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.

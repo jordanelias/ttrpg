@@ -1,0 +1,34 @@
+# v19 GATHERINGS (S3): THE CALLED CARDS. One row a kind of trouble the game plays a card for, loaded by `data/tensions.py` (family `strife`), CALLED when the trouble passes its line
+# (`loop/matter.py::_trouble_cards`) and never drawn. A row is the sentence people are told and the question put to a gathering: no acts, no date, no outcome, no name. The card's name
+# is `rosters.yaml: trouble_kinds.<kind>.card`. Every sentence and question below is a draft.
+cards:
+  - id: card_strife_hunger
+    family: strife
+    kind: hunger
+    text: the town goes hungry, and its lord is looked to
+    question: who is relieved, from what stores, and who eats first
+    source: "workplan v19 part 8, 1.3, The empty granary [ASSUMPTION; Jordan to correct]"
+  - id: card_strife_occupation
+    family: strife
+    kind: occupation
+    text: soldiers of another power hold the town
+    question: whether they withdraw, or stay on terms
+    source: "workplan v19 part 8, 1.3, Under another's banner [ASSUMPTION; Jordan to correct]"
+  - id: card_strife_empty_chair
+    family: strife
+    kind: empty_chair
+    text: a chair stands empty, and whoever may fill it is looked to
+    question: who fills it, and by what right
+    source: "workplan v19 part 8, 1.3, The vacant chair [ASSUMPTION; Jordan to correct]"
+  - id: card_strife_plea_unanswered
+    family: strife
+    kind: plea_unanswered
+    text: a plea has waited, and nobody has answered it
+    question: what answer the petitioners are given
+    source: "workplan v19 part 8, 1.3, Petitioners at the gate [ASSUMPTION; Jordan to correct]"
+  - id: card_strife_case_waiting
+    family: strife
+    kind: case_waiting
+    text: a case has waited, and no court has heard it
+    question: which cases are heard, and what is ruled
+    source: "workplan v19 part 8, 1.3, The assize [ASSUMPTION; Jordan to correct]"

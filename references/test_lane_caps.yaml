@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 gatherings, the card is played (2026-12-30)
+        added: 2
+        behaviour: >-
+          a trouble past its line is told once, one card open in a place at a time, again only once it has ended and passed anew; the card's news is carried to people who then hold it
       - batch: v19 straws, pardon pleas and closed matters (2026-12-30)
         added: 5
         behaviour: >-

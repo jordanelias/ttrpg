@@ -25,7 +25,7 @@ from ..data import geography as geo_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import NEED_PREDICATE, SHORTFALL_PREDICATE, Observation
-from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
+from ..data.rosters import (CARD_CLOSED, RUNG_KINDS, DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
@@ -459,6 +459,37 @@ def _hardship_crossings(w: "World") -> None:
             record(DEARTH_BEGAN, realm, "dearth", len(hungry), hungry)
         elif realm in standing and (not towns or len(hungry) * of_off < off * len(towns)):      # nobody left: the shortage is over
             record(DEARTH_ENDED, realm, "dearth", len(hungry), [standing[realm]])
+
+
+def _trouble_cards(w: "World", token: Token) -> None:
+    """v19 GATHERINGS (S3): THE CARD IS PLAYED. A trouble of a kind the deck has a called card for (`data/tensions.py::called`), past its line (`world_q.past_line`) and standing, is told once: one
+    `CARD_CALLED` Event at its place, caused by the Event that opened it, whose Observations name the place, the kind, the sides and, where its time runs out, the season. It is a gate write, so it
+    reaches WITNESS and travels as news of the realm does; it changes nothing and decides nothing. A trouble is its kind, place and sides (`harness/troubles.py`): while it stands it is not told again,
+    and when it no longer stands `CARD_CLOSED` is logged (not witnessed), so a later passing is a new one. ONE CARD IS OPEN IN A PLACE AT A TIME: the largest place first, then the longest standing;
+    what waits is told when the open one closes, if it still stands."""
+    cards = tensions_data.called()
+    rows = [t for t in world_q.every_trouble(w, w.tick, kinds=cards) if t.closed_season is None and t.place in w.rungs]
+    standing = {t[:3] for t in rows}
+    busy, told = set(), set()
+    for c in world_q.cards_unclosed(w):
+        key = (c.kind, c.place, c.sides)
+        if key in standing:
+            told.add(key)
+            busy.add(c.place)
+            continue
+        ev = Event(id=H(w.world_seed, w.tick, c.event, CARD_CLOSED), kind=CARD_CLOSED, changes=[], causes=[c.event], emitted_at=w.tick,
+                   observed=(Observation(c.place, f"{tensions_data.TROUBLE_PREDICATE}:{c.kind}", c.sides),))
+        w.log.append(ev)
+        TRACE.event(ev.id, ev.kind, ev.causes)
+    for t in sorted((t for t in rows if world_q.past_line(t, w.tick)), key=lambda t: (-RUNG_KINDS.index(w.rungs[t.place].kind), t.opened_season, w.log.positions[t.opened])):
+        if t[:3] in told or t.place in busy:
+            continue
+        told.add(t[:3])
+        busy.add(t.place)
+        due = world_q.deadline_of(w, t)
+        w.write("card", token, lambda: None, record_kind="Rung", fieldname="card", driver="Event", emits=tensions_data.CARD_CALLED, subject=t.place, causes=[t.opened],
+                observed=(Observation(t.place, f"{tensions_data.TROUBLE_PREDICATE}:{t.kind}", t.sides),
+                          *(() if due is None else (Observation(t.place, f"{tensions_data.TROUBLE_DUE_PREDICATE}:{t.kind}", due),))))
 
 
 def _die(w: "World", token: Token, pid: str, cause: Optional[str] = None) -> None:
@@ -1606,6 +1637,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     w._emitted_by_write.clear()
     # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
     _hardship_crossings(w)
+    # -- A TROUBLE PAST ITS LINE IS TOLD (v19 GATHERINGS), after the hungers above, so one begun this barrier is read; the card's write is witnessed.
+    _trouble_cards(w, token)
+    emitted.extend(w._emitted_by_write)
+    w._emitted_by_write.clear()
     TRACE.step("MATTER", "leave")
     w.frozen = True     # S26.2 -- frozen from END OF MATTER to START OF RESOLVE
     return emitted

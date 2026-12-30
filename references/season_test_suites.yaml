@@ -239,6 +239,7 @@ suites:
     - works_founding
     - sites
   wr:
+    - v19_gatherings
     - held_papers
     - dth1_failed_harvest
     - home_presence_index

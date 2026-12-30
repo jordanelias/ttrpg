@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data.matrix import Step
-from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
+from ..data.tensions import CARD_CALLED, CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
@@ -12998,7 +12998,7 @@ def _practice_credits(w: World) -> dict:
 
 from ..data import affiliations as _aff
 from .person_q import ABOUT_KEYS
-from ..data.rosters import DEARTH_BEGAN, DEARTH_ENDED, HUNGER_BEGAN, HUNGER_ENDED
+from ..data.rosters import CARD_CLOSED, DEARTH_BEGAN, DEARTH_ENDED, HUNGER_BEGAN, HUNGER_ENDED
 from ..data.rosters import ERA_CAPTIVE, ERA_CONDITIONS, ERA_HELD, ERA_TROUBLED, ERA_VACANT, FLOW_STAKE_CLASSES, FOREIGN_FACTION_IDS, RECORD_KIND_KEYS, STRAND_LINK_RULES, STRIFE_KINDS, TROUBLE_KINDS, church_faction
 from ..state.gate import TENURE_CLOSED, under_regency
 from ..state.containment import home_map
@@ -14321,7 +14321,7 @@ _WAR_KINDS = ("civil_war", "foreign_war")
 
 
 # --- Strife decks S1: every kind of trouble (`rosters.yaml: trouble_kinds`), of which `troubles` above reads the era's own ---------------------------------
-# NOTHING IN PLAY READS WHAT FOLLOWS: `harness/troubles.py` prints it, and the strife cards (S3) are its reader to come. A reader takes the World, one reading's memo, the season `now` it is
+# `harness/troubles.py` prints what follows, and `loop/matter.py::_trouble_cards` calls the cards from it (S3). A reader takes the World, one reading's memo, the season `now` it is
 # asked as of (`w.tick` inside a season; the season just closed, after one) and its row's `line`, and gives its `Trouble`s: those standing, and those of the log that have ended. A moment opens
 # and closes with its one Event. None is major. A STATED LIMIT for all: the store is today's, so what a dead person held or swore is read only where an Event names it.
 _FIELD_WON, _FIELD_LOST = (VERB_TABLE["march"].emits_at(b)[0] for b in (WON, LOST))
@@ -14728,17 +14728,51 @@ def _failing_places(w: World, rows: list, now: int) -> list:
     return [ts[least - 1]._replace(kind=FAILING_PLACE, place=town, sides=(), opened_season=line_season(ts[least - 1])) for town, ts in at.items() if len(ts) >= least]
 
 
-def every_trouble(w: World, now: Optional[int] = None) -> list:
-    """EVERY KIND OF TROUBLE, in the log order of its opening: `troubles`' own, each reader's, and those counted over a land or a town. `now`: the season it is read as of, this one by default."""
+def every_trouble(w: World, now: Optional[int] = None, kinds=None) -> list:
+    """EVERY KIND OF TROUBLE, in the log order of its opening: `troubles`' own, each reader's, and those counted over a land or a town. `now`: the season it is read as of, this one by default.
+    `kinds`: only these, and only the readers they need are run; `None` for every kind."""
     now, rd = w.tick if now is None else now, _StrifeReading(w)
+    want = set(TROUBLE_KINDS if kinds is None else kinds)
+    need = set(TROUBLE_KINDS) if FAILING_PLACE in want else want | {TROUBLE_KINDS[k].line["of"] for k in want if "of" in TROUBLE_KINDS[k].line}
     rows = troubles(w)
     for kind, read in TROUBLE_READERS.items():
-        rows += read(w, rd, now, TROUBLE_KINDS[kind].line)
-    rows += _failing_places(w, rows, now)
+        if kind in need:
+            rows += read(w, rd, now, TROUBLE_KINDS[kind].line)
+    if FAILING_PLACE in need:
+        rows += _failing_places(w, rows, now)
     for kind, row in TROUBLE_KINDS.items():
-        if "of" in row.line:
+        if kind in need and "of" in row.line:
             rows += _in_a_land(w, kind, rows, now)
-    return sorted(rows, key=lambda t: w.log.positions[t.opened])
+    return sorted((t for t in rows if t.kind in want), key=lambda t: w.log.positions[t.opened])
+
+
+class CalledCard(NamedTuple):
+    """One card a trouble called: the trouble's kind, place and sides, and the card's Event id."""
+    kind: str
+    place: str
+    sides: tuple
+    event: str
+
+
+def cards_unclosed(w: World) -> list:
+    """THE CALLED CARDS THE LOG HOLDS NO CLOSING FOR, in the order told. A card is closed by the `CARD_CLOSED` Event that names it in `causes` (`loop/matter.py::_trouble_cards`)."""
+    out: dict = {}
+    for _i, e in w.log.of_kinds((CARD_CALLED, CARD_CLOSED)):
+        if e.kind == CARD_CLOSED:
+            out.pop(e.causes[0], None)
+            continue
+        o = e.observed[0]
+        out[e.id] = CalledCard(o.predicate.partition(":")[2], o.subject, o.value, e.id)
+    return list(out.values())
+
+
+def open_cards(w: World) -> list:
+    """THE CARDS STANDING OPEN: called, not closed, and whose trouble still stands (one that ended since the last MATTER is not open)."""
+    cards = cards_unclosed(w)
+    if not cards:
+        return []
+    standing = {t[:3] for t in every_trouble(w, kinds={c.kind for c in cards}) if t.closed_season is None}
+    return [c for c in cards if (c.kind, c.place, c.sides) in standing]
 
 
 def _powers_between(w: World, t: Trouble) -> frozenset:
