@@ -4411,11 +4411,12 @@ PARLIAMENT = "Court Parliament"      # `ED-IN-0353`: the realm has one
 def members_of(w: World, body: str) -> tuple:
     """WHO SITS IN `body` (v17 PAR-1; `ED-IN-0353`, "One parliament."), sorted by id: every living person with the live `hold` on a seat whose own rung is of
     the kind `rosters.yaml: office_bodies.members` names for `body` or a higher one. Derived from the seats on each call, never stored; a seat with no rung
-    sits nowhere. A body with no rule there refuses rather than answering an empty roll."""
+    sits nowhere, nor does a foreign power's official (Altonia is outside the realm, `ED-IN-0609`). A body with no rule there refuses rather than answering an empty roll."""
     TRACE.query("members_of", "resolver")
     require_member(body, _BODY_MEMBERS, f"`office_bodies.members` gives no rule for {body!r}", "rosters.yaml -- office_bodies", law="an empty roll would read as nobody sits")
     floor = RUNG_KINDS.index(_BODY_MEMBERS[body])
-    seats = {oid for oid, off in w.offices.items() if off.rung in w.rungs and RUNG_KINDS.index(w.rungs[off.rung].kind) >= floor}
+    seats = {oid for oid, off in w.offices.items() if off.rung in w.rungs and RUNG_KINDS.index(w.rungs[off.rung].kind) >= floor
+             and (off.faction is None or faction_prop_id(off.faction) not in FOREIGN_FACTION_IDS)}
     return tuple(sorted({t.subject for t in edges_all(w, "hold") if t.live and t.object in seats and t.subject in w.persons}))
 
 
