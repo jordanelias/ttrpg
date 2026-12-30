@@ -464,24 +464,27 @@ def _causing_act(w: Any, causes: list) -> Any:
     return next((w.acts.get(c) for c in causes if w.acts.get(c) is not None), None)
 
 
-def _defence(w: Any, claimants: list, via: Optional[str], rung: str, subject: Optional[str]) -> list:
+def _defence(w: Any, claimants: list, via: Optional[str], rung: str, subject: Optional[str], side_of: Optional[Any] = None) -> list:
     """WHO STANDS AGAINST THE ARMY at `rung` (`world_q.defenders`). Against soldiers, people of name alone are nobody (A1: a person of name is one fighter): a place with no soldiers,
     no guard and no townsfolk is not defended."""
     # nobody holds the walls against his own side: the army's people, and the marching faction's members and the seat's sworn there, are not counted against it
     attacker = seat_faction(w, via) if via is not None else None
     theirs = {p for b in world_q.besiegers(w) for p in world_q.siege_host(w, b.under_way.act)} | set(claimants) | (set(world_q.members(w, attacker)) | set(world_q.seat_people_at(w, via, rung)) if attacker is not None else set())
+    if attacker is not None:        # v19 SIDES: a crowd that sides with the marching faction does not man the walls against it
+        side = side_of or (lambda p: world_q.crowd_side(w, p))
+        theirs |= {p for p in world_q.townsfolk(w, rung) if side(w.persons[p]) == attacker}
     other = [p for p in world_q.defenders(w, rung, subject) if p not in theirs] if subject is not None else []
     if other and world_q.has_soldiers(w, attacker, claimants) and not world_q.has_soldiers(w, subject, other):
         return []
     return other
 
 
-def _opposed(w: Any, claimants: list, via: Optional[str], rung: str, subject: Optional[str]) -> tuple:
+def _opposed(w: Any, claimants: list, via: Optional[str], rung: str, subject: Optional[str], side_of: Optional[Any] = None) -> tuple:
     """`(siege, who stands against the march)`: for a relief (`world_q.relief_of`) the besiegers outside the walls, else `_defence`. The fold and the estimate both ask it."""
     siege = world_q.relief_of(w, seat_faction(w, via), rung) if via is not None else None
     if siege is not None and seat_faction(w, siege.via) == subject:
         return siege, world_q.siege_host(w, siege)
-    return None, _defence(w, claimants, via, rung, subject)
+    return None, _defence(w, claimants, via, rung, subject, side_of)
 
 
 def _tolerated(w: Any, act: Any, rung: str, subject: Optional[str]) -> bool:
@@ -846,7 +849,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant", module=_PROVIDER)
     siege = None
     if believed is None:
-        siege, other = _opposed(w, claimants, via, rung, subject)
+        siege, other = _opposed(w, claimants, via, rung, subject, world_q.side_heard(w, actor))     # v19 SIDES: no odds turn on a side he has not heard
         empty = not other
     else:
         strength = believed.get("strength")

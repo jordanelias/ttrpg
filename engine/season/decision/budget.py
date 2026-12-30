@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Optional
 
-from ..data.days import FIRST_DAY, MET, REPLY, ROAD, SITTING, SMALL, WROTE, Reach, season_days
+from ..data.days import FIRST_DAY, MET, REPLY, ROAD, SITTING, SMALL, TALK, WROTE, Reach, season_days
 from ..data.verbs import aimed_at, reach_of
 from ..state.carriers import Act, Person, View, effort_of
 from ..trace_log import TRACE
@@ -21,8 +21,8 @@ from ..trace_log import TRACE
 
 def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     """S26 / `H-28`: `budget : (Person, View) -> int`, PERSON-SIDE, NO WORLD. Returns SCENE
-    ACTIONS, per Jordan's 2026-09-02 ruling. v17 M.C: asked twice, once for each of the two fives (`k` `scene_budget`: the meetings and fights he may
-    start in a season; `k` `written_budget`: his written pieces), since a wound narrows both alike.
+    ACTIONS, per Jordan's 2026-09-02 ruling. v17 M.C: asked once for each of his counts (`k` `scene_budget`: the meetings and fights he may
+    start in a season; `k` `written_budget`: his written pieces), since a wound narrows both alike (and `k` `small_meetings`, v19 FREE WORDS).
 
     ⚠ IT READS ITS OWN ARGUMENTS, NOT AN INJECTED FIXTURE (a returned fixture is the FIELD S26.3
     forbids). S26 types it with no `World`, and S26.3 says it varies by condition and distance
@@ -80,8 +80,8 @@ def body_band_penalty(p: Person, fx: "Fixtures") -> int:
 
 
 class Allowance(int):
-    """v17 M.C: WHAT A PERSON MAY STILL DO, the answer to `ask_budget()`. It IS the number of meetings and fights he may still start this season, as the budget has always been one
-    number, and carries the rest: `wrote`, the written pieces he has left; `day`, his first free day; `last`, the last day of this stretch, after which nothing begins; `end`, the
+    """v17 M.C: WHAT A PERSON MAY STILL DO, the answer to `ask_budget()`. It IS the number of meetings that cost a scene he may still start this season, as the budget has always been one
+    number, and carries the rest: `wrote`, the written pieces he has left; `talks`, the small meetings (v19 FREE WORDS); `day`, his first free day; `last`, the last day of this stretch, after which nothing begins; `end`, the
     last day of the season, which nothing but long work may run past; `held`, the last day the long work he is in holds him (0: he is in none; past `end` it is the next season's, M.D8),
     all counted over the days he has free, as if those promised (v17 M.D3) were not there; and two questions he may ask, `reach(verb, payload, via)`, how an act would
     reach (`data/days.py::Reach`), and `done(verb, payload, via)`, whether he has done it already this season or been refused it with nothing new heard since. `court`: the place of a sitting he is called to and must set out for now,
@@ -90,13 +90,18 @@ class Allowance(int):
     Person-side: it holds numbers and two bound queries, as `View.odds` does, and no World. A plain number handed to `pack_scenes` reads as `of` has it."""
 
     def __new__(cls, met: int, *, wrote: int, day: int, last: int, end: int, held: int = 0, reach: Optional[Callable[..., Reach]] = None,
-                done: Optional[Callable[..., bool]] = None, court: Optional[str] = None, away: bool = False) -> "Allowance":
+                done: Optional[Callable[..., bool]] = None, court: Optional[str] = None, away: bool = False, talks: Optional[int] = None) -> "Allowance":
         self = super().__new__(cls, met)
         self.wrote, self.day, self.last, self.end, self.held = wrote, day, last, end, held
+        self.talks = int(met) if talks is None else talks       # a hand-built allowance: as many small meetings as scenes
         self.reach = reach or row_reach
         self.court, self.away = court, away
         self.done = done or (lambda verb, payload, via: False)
         return self
+
+    def left(self) -> dict:
+        """What he has left to begin, `{form: n}` by `data/verbs.py::spends_form`."""
+        return {MET: int(self), TALK: self.talks, WROTE: self.wrote}
 
     @classmethod
     def of(cls, n: Any, fx: "Fixtures") -> "Allowance":
