@@ -2967,6 +2967,13 @@ def plea_closed(w: World, rid: str) -> bool:
 _GRANT_GRACE = 2
 
 
+def plea_town(w: World, rid: str) -> Optional[str]:
+    """THE TOWN A PETITION IS ABOUT, or `None`."""
+    rec = w.records.get(rid)
+    return None if rec is None else settlement_at(w, _petition_terms(rec.subject_matter))
+
+
+@kept_while_reading
 def granted_at(w: World) -> dict:
     """`{petition: (the latest season anything of it was granted, the acts that granted)}`, off the log's `plea.granted` Events."""
     out: dict = {}
@@ -2978,6 +2985,7 @@ def granted_at(w: World) -> dict:
     return out
 
 
+@kept_while_reading
 def grant_failed(w: World, rid: str) -> bool:
     """WAS A HUNGER PLEA GRANTED AND ITS CAUSE STILL THERE A SEASON AFTER (Jordan's coordinator, 29 December)? Then the matter is not closed: the town may ask again, and the lord sees it."""
     rec = w.records.get(rid)
@@ -2986,7 +2994,7 @@ def grant_failed(w: World, rid: str) -> bool:
     at = granted_at(w).get(rid)
     if at is None or w.tick < at[0] + _GRANT_GRACE:
         return False
-    town = settlement_at(w, _petition_terms(rec.subject_matter))
+    town = plea_town(w, rid)
     began = _standing_hunger(w, town)
     if began is None:
         if issuer_of(w, rid) not in w._subsistence_shortfall:
@@ -3000,9 +3008,7 @@ def grant_failed(w: World, rid: str) -> bool:
 def _offer_failed_for(w: World, town: str) -> bool:
     """HAS AN OFFER OF PEACE ALREADY BEEN TRIED FOR `town`'S ROAD AND LEFT IT CUT: a plea of the town granted by a `covenant` whose cause stands a season after. The march is what is left."""
     for rid, (_tick, acts_) in granted_at(w).items():
-        rec = w.records.get(rid)
-        if rec is not None and settlement_at(w, _petition_terms(rec.subject_matter)) == town and grant_failed(w, rid) \
-                and any(getattr(w.acts.get(a), "verb", None) == "covenant" for a in acts_):
+        if any(getattr(w.acts.get(a), "verb", None) == "covenant" for a in acts_) and plea_town(w, rid) == town and grant_failed(w, rid):
             return True
     return False
 
@@ -3013,7 +3019,9 @@ def road_enemies(w: World, town: str) -> tuple:
     if mine is None:
         return ()
     foes = {f for f in faction_props(w) if f != mine and at_war(w, mine, f)}
-    return tuple(sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and seat_faction(w, t.object) in foes}))
+    if not foes:
+        return ()
+    return tuple(sorted({t.subject for t in edges_all(w, "hold") if t.kind == "hold" and t.live and t.object in w.offices and seat_faction(w, t.object) in foes}))
 
 
 def _on_docket(w: World, rid: str) -> bool:
@@ -10216,7 +10224,7 @@ def governors_named(w: World, p: Person) -> tuple:
         return ()
     named = [(s, h) for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h in w.persons and h != p.id]
     # v19 PLEA: a lord heard of in a taking AND held is passed over for the lord above, while there is one. A NAMED DEPARTURE from AX-2: the news names the taker too, so the World says which is held
-    named = [x for x in named if not (heard_captive(p.ledger, x[1]) and restrained(w, x[1], DETAIN_KIND))] or named
+    named = [x for x in named if not (restrained(w, x[1], DETAIN_KIND) and heard_captive(p.ledger, x[1]))] or named
     named = [x for x in named if any(t.object == x[0] and t.granted_acts for t in w.seat_holds(x[1]))] or named       # v19 PLEA: a seat granted no act at all can grant nothing
     # ⚠ A DEPARTURE FROM AX-2, NAMED (`04` §A.1): the two filters below read what a seat may truly do, not what the petitioner believes, because the card sends a plea to a lord who CAN grant it
     if p.is_cohort and short_here(w, p) is not None:     # and a short crowd asks first a lord who can grant what its town's hunger calls for

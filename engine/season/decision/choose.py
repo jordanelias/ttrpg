@@ -30,6 +30,7 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 from __future__ import annotations
 
 from bisect import bisect_right
+from dataclasses import replace
 from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
 
@@ -815,20 +816,17 @@ def settle_answers(ranked: list) -> list:
 """
     seen: set = set()
     sides: dict = {}         # v19 PLEA: a petition is granted or refused, never both: the first drawn side stands (further grants of other asks are the same side)
-    offered: set = set()     # one offer of peace a plea: it answers every plea for that road
     kept = []
     for c in ranked:
         plea = (c.operands or {}).get("plea")
         if plea is not None and sides.setdefault(plea, c.verb in ANSWER_VERBS) != (c.verb in ANSWER_VERBS):
             continue
-        if plea is not None and c.verb == "covenant":
-            if plea in offered:
+        # one answer per writ, and one offer of peace per plea (it answers every plea for that road)
+        once = c.subject if c.verb in ANSWER_VERBS else ("peace", plea) if plea is not None and c.verb == "covenant" else None
+        if once:
+            if once in seen:
                 continue
-            offered.add(plea)
-        if c.verb in ANSWER_VERBS and c.subject:
-            if c.subject in seen:
-                continue
-            seen.add(c.subject)
+            seen.add(once)
         kept.append(c)
     if len(kept) == len(ranked):
         return ranked
@@ -1538,13 +1536,15 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
 def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") -> list:
     """A WRITTEN ANSWER OWED TO SOMEONE WHO ASKED IS PACKED BEFORE A PAPER NOBODY ASKED FOR, whatever the scores say between them (29 December; the written cap stands). Only the written
     candidates trade places among themselves: each keeps the position the order gave the writing, the owed ones first. A player's own order (no `leans`) is left as they named it."""
-    asked = [(oid, row) for oid, name in (q.occasions if q is not None else ()) if (row := OCCASION_ANSWERS.get(name)) is not None and row["asking"]]
-    if not asked or getattr(ranked, "leans", None) is None:
+    if q is None or getattr(ranked, "leans", None) is None:
+        return ranked
+    asked = replace(q, occasions=tuple((i, n) for i, n in q.occasions if OCCASION_ANSWERS.get(n, {}).get("asking")))      # only what a person has put to them
+    owes = [i for i, c in enumerate(ranked) if asked.occasions and occasion_of(p, c, asked, fx) and ranked.leans(c)]
+    if not owes:
         return ranked
     allow = Allowance.of(allow, fx)
-    written = [i for i, c in enumerate(ranked) if allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form in (WROTE, DRAFT)]
-    owed = {i for i in written if any(c_verb in row["answered_by"] and oid == (c_sub if row["slot"] == "subject" else ops.get(row["slot"]))
-                                      for c_verb, c_sub, ops in ((ranked[i].verb, ranked[i].subject, ranked[i].operands or {}),) for oid, row in asked) and ranked.leans(ranked[i])}
+    written = [i for i, c in enumerate(ranked) if spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE]
+    owed = set(owes) & set(written)
     if not owed:
         return ranked
     out = Ranked(ranked)

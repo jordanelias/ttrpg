@@ -3698,7 +3698,7 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
     return None if best is None else best.value
 
 
-#: v19 PLEA: the news that a person was taken into custody, and the news that they were let go
+#: The kinds that say somebody was taken.
 TAKING_NEWS = frozenset(("arrest.made", "person.captured", "person.taken"))
 
 

@@ -1096,15 +1096,14 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
         return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
 
     for rid, ask_id, ground, petitioner, seat, targets, orders in pleas:
-        first = len(out)
         targets = tuple(t for t in targets.split(",") if t)
         ask = by_id.get(ask_id)
-        no = {"subject": rid, "plea": rid, **({} if orders else {NO_DEFIANCE: True})}
+        no = {"subject": rid, "plea": rid, PLEADER_KEY: petitioner, **({} if orders else {NO_DEFIANCE: True})}
         if ask is None:
             if may("evade / defy"):
-                out.append(Candidate("evade / defy", rid, {**no, PLEADER_KEY: petitioner}))
+                out.append(Candidate("evade / defy", rid, no))
             continue
-        mark = {"plea": rid, "ask": ask.id}
+        mark = {"plea": rid, "ask": ask.id, PLEADER_KEY: petitioner}
         for verb in ask.acts:
             if not may(verb):
                 continue
@@ -1127,7 +1126,6 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                     if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets):
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
-        out[first:] = [Candidate(c.verb, c.subject, {**c.operands, PLEADER_KEY: petitioner}) for c in out[first:]]
     return out
 
 

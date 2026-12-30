@@ -53,7 +53,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, grant_failed, pleas_held, road_enemies, settlement_at, pleas_answered, besiegers
+from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1100,20 +1100,15 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
         if pleas_answered(w).get(rid) and not grant_failed(w, rid):      # something of it is already granted: a later no takes nothing back
             return out
         return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),)) if e.kind == TERMS_DECLINED else e for e in out]
-    also = []
-    if a.verb == "covenant" and d.get("ask") is not None and d.get(FORM_KEY) in PEACE_FORMS:      # ONE OFFER OF PEACE ANSWERS EVERY PLEA THAT ASKS FOR THAT ROAD (29 December)
-        for other in pleas_held(w, w.persons[a.actor]):
-            said = w.records[other].subject_matter
-            town = settlement_at(w, said.get("terms")) if said.get("terms") in w.rungs else None
-            if other != rid and d["ask"] in (said.get("asks") or ()) and town is not None and d.get("to") in road_enemies(w, town):
-                also.append(other)
-    if a.verb == "covenant" and d.get("ask") is not None:      # a peace grants only when it goes to whoever cuts that town's road
-        said = rec.subject_matter or {}
-        town = settlement_at(w, said.get("terms")) if said.get("terms") in w.rungs else None
-        if town is None or d.get("to") not in road_enemies(w, town):
-            return out
-    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
+    ask, peace = d.get("ask"), a.verb == "covenant"
+
+    def opens(r: str) -> bool:      # a peace grants only when it goes to whoever cuts that town's road
+        town = plea_town(w, r)
+        return town is not None and d.get("to") in road_enemies(w, town)
+
+    if ask is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE) or (peace and not opens(rid)):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out
+    also = [o for o in pleas_held(w, w.persons[a.actor]) if o != rid and ask in (w.records[o].subject_matter.get("asks") or ()) and opens(o)] if peace and d.get(FORM_KEY) in PEACE_FORMS else []      # ONE OFFER OF PEACE ANSWERS EVERY PLEA THAT ASKS FOR THAT ROAD (29 December)
     seen = tuple(Observation(r, PLEA_PREDICATE, d["ask"]) for r in (rid, *also))
     return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, seen, formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
 
