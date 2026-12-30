@@ -2653,6 +2653,25 @@
               "per_mille": 100
             }
           ]
+        },
+        {
+          "id": "card_long_road",
+          "family": "tear",
+          "text": "the road beside the broken ground takes longer than it is, and nobody can say where the days go",
+          "source": "content/02_cards.md 4.3: a leg longer, and nobody is told beforehand [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "territory",
+            "condition": "borders_broken_site"
+          },
+          "learns": "addressee",
+          "effects": [
+            {
+              "kind": "road_days",
+              "legs": 1,
+              "why": "nothing they can name"
+            }
+          ]
         }
       ]
     },
@@ -2729,6 +2748,44 @@
               "kind": "site_share",
               "site": "field",
               "per_mille": 200
+            }
+          ]
+        },
+        {
+          "id": "card_hard_winter",
+          "family": "weather",
+          "text": "snow closes the roads, and journeys here take twice as long",
+          "source": "content/02_cards.md 2.1 (the basis of v19) [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "territory",
+            "condition": "winter"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "road_days",
+              "times": 2,
+              "why": "snow"
+            }
+          ]
+        },
+        {
+          "id": "card_river_up",
+          "family": "weather",
+          "text": "the river is up, and whoever goes through here waits for it",
+          "source": "content/02_cards.md 2.2: a leg longer [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "settlement",
+            "condition": "spring_or_autumn"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "road_days",
+              "legs": 1,
+              "why": "the river"
             }
           ]
         }
@@ -7577,7 +7634,7 @@
         "tension_effects": {
           "source": "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making.",
           "open": false,
-          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `landings_short` (a harbour takes in less this season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
+          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `road_days` (the season's journeys through a place take longer), `landings_short` (a harbour takes in less this season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
             "yield_scale",
@@ -7588,7 +7645,8 @@
             "body_step",
             "garrison_loss",
             "paper_to",
-            "landings_short"
+            "landings_short",
+            "road_days"
           ]
         },
         "card_families": {

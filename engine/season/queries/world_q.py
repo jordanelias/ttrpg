@@ -5059,16 +5059,38 @@ def route(w: World, a: str, b: str) -> Optional[tuple]:
     return tuple(settlement_rung_id(s) for s in path), cost
 
 
-def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller") -> Optional[int]:
+def road_cards(w: World, a: Optional[str], b: str, knower: Optional[str] = None, tick: Optional[int] = None) -> list:
+    """v19 ROADS: `[(card id, its `road_days` effect)]`, each card once: those fallen at `tick` (this season by default) on either end of the road from `a` to `b`, or on a settlement it
+    goes through, or on the land over one. With `knower`, only those whose fall that person has heard of. Read back off the season's card Events (AX-5: nothing is stored)."""
+    tick, fallen = w.tick if tick is None else tick, []
+    for _, e in reversed(w.log.of_kinds(CARD_KINDS)):
+        if e.emitted_at < tick:
+            break
+        if e.emitted_at == tick:
+            fallen += [(o.subject, o.predicate, card.id, args) for o in e.observed if (card := card_of(o.predicate)) is not None
+                       for kind, args in card.effects if kind == "road_days"]
+    if not fallen:
+        return []
+    path = (route(w, a, b) or ((), 0.0))[0] if a is not None else ()
+    touched = {r for end in (a, b, *path) if end is not None for r in ancestry(w, end)}
+    heard = None if knower is None else {(c.subject, c.predicate) for c in w.persons[knower].ledger if c.when == tick}       # last winter's is not this one
+    return sorted({cid: args for place, said, cid, args in fallen if place in touched and (heard is None or (place, said) in heard)}.items())
+
+
+def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller", knower: Optional[str] = None) -> Optional[int]:
     """v17 M.D1: THE DAYS OF THE ROAD FROM RUNG `a` TO RUNG `b` for `kind` (`data/geography.py::days_between`, between the settlements they are in): 0 inside one settlement and
-    `None` where the road is blocked. A rung in no settlement on the map (a territory, a hand-built place), and no place at all, read one leg. A hearth is its settlement."""
+    `None` where the road is blocked. A rung in no settlement on the map (a territory, a hand-built place), and no place at all, read one leg. A hearth is its settlement.
+    v19 ROADS: a season's cards on the road (`road_cards`) multiply the days (the largest `times`) and add their `legs`; with `knower`, only the cards that person has heard of."""
     here, there = settlement_at(w, a), settlement_at(w, b)
     if a == b or (here is not None and here == there):
         return 0
     na, nb = _town(w, a), _town(w, b)
-    if na is None or nb is None:
-        return w.fixtures.get(f"days_per_leg_{kind}")
-    return geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
+    per_leg = w.fixtures.get(f"days_per_leg_{kind}")
+    days = per_leg if na is None or nb is None else geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
+    if days is None:
+        return None
+    cards = [args for _cid, args in road_cards(w, a, b, knower)]
+    return days * max((c.get("times", 1) for c in cards), default=1) + per_leg * sum(c.get("legs", 0) for c in cards)
 
 
 def army_days(w: World, a: Optional[str], b: str) -> Optional[int]:
@@ -5859,7 +5881,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         to = _bound_for(w, p, verb, payload)
-        if to is not None and (days := road_days(w, stands, to)) != 0:
+        if to is not None and (days := road_days(w, stands, to, knower=p.id)) != 0:
             return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
             return Reach(SITTING, 0, other, True, on)
@@ -5868,7 +5890,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             if venue not in courts_opened:
                 called = called_to(w, venue)
                 priced = {*judging_set(w, venue), *waiting_matters(w, venue)}        # v19 COURT: whoever only brought a case is told, and is no part of whether the summons is an order
-                courts_opened[venue] = priced, earliest_sitting(w, p.id, venue, opening(w), called)[0] == w.tick
+                courts_opened[venue] = priced, earliest_sitting(w, p.id, venue, opening(w), called, knower=p.id)[0] == w.tick
             called, calls = courts_opened[venue]
             return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called if pid != p.id))._replace(calls=calls)
         if row is not None and row.how == "sitting" and isinstance(payload, dict) and _is_person_id(w, matter := payload.get("subject")):
@@ -6105,14 +6127,14 @@ def _room_allows(w: World, judge: str, matter: str) -> bool:
     return bool(judges) or any(x is not None and x != judge and in_court(w, x, court) for x in (matter, bringer))
 
 
-def road_to_sitting(w: World, at: Optional[str], venue: Optional[str]) -> tuple:
+def road_to_sitting(w: World, at: Optional[str], venue: Optional[str], knower: Optional[str] = None) -> tuple:
     """`(days, town)`: THE ROAD FROM `at` TO A COURT AT `venue`. A court of a wider place hears whoever stands anywhere in it (`in_court`), and nobody rides to a territory or a duchy itself (`arrival_only`): he goes
     to the nearest of its towns by days, then by id. `days` is `None` where every road is blocked."""
-    roads = [(n, town) for town in _towns_of(w, venue) if (n := road_days(w, at, town)) is not None] if at is not None else []
+    roads = [(n, town) for town in _towns_of(w, venue) if (n := road_days(w, at, town, knower=knower)) is not None] if at is not None else []
     return min(roads, default=(None, venue))
 
 
-def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, called: list) -> tuple:
+def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, called: list, knower: Optional[str] = None) -> tuple:
     """THE EARLIEST LAWFUL DAY of a court `caller` calls at `venue` on `now`: for each one called, the day the summons is with him, then the opening of the next stretch, when he next
     chooses, then his road; the latest of these. Whoever is on a road, held, or at long work somewhere else is called and not waited for. The caller is reckoned as one who has heard."""
     fx, ready = w.fixtures, []
@@ -6122,7 +6144,7 @@ def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, ca
         at = place_of(w, pid) if p is not None else None
         if at is None or in_custody(p.tenures) or (held_in_place(w, pid) and not in_court(w, pid, venue)) or (pid != caller and (u := at_work(w, p)) is not None and not in_court(w, pid, venue)):
             continue
-        rides, goes = road_days(w, here, at, "rider"), 0 if in_court(w, pid, venue) else road_to_sitting(w, at, venue)[0]
+        rides, goes = road_days(w, here, at, "rider", knower=knower), 0 if in_court(w, pid, venue) else road_to_sitting(w, at, venue, knower)[0]
         if rides is None or goes is None:
             continue                                        # no road brings him
         ready.append(day_after(fx, next_opening(fx, day_after(fx, now, rides)), goes))
@@ -6165,7 +6187,7 @@ def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
         elif in_court(w, p.id, venue):
             comes = True
         else:
-            road = road_to_sitting(w, at, venue)[0]
+            road = road_to_sitting(w, at, venue, p.id)[0]
             sets_out = first_free(fx, taken, _last_opening(w, now, road, when), 1) if road is not None else None
             back = min((day for day in taken if day > when), default=None)          # what he has promised already is here, and he must be back for it
             comes = (sets_out is not None and at_work(w, p) is None and day_after(fx, sets_out, road) <= when and not any(sets_out <= day <= when for day in taken)
@@ -6191,7 +6213,7 @@ def leaves_for_court(w: World, p: Person, courts: list) -> Optional[str]:
         venue = w.dates[did]["venue"]
         if p.under_way is not None or in_court(w, p.id, venue):
             continue
-        road, town = road_to_sitting(w, place_of(w, p.id), venue)
+        road, town = road_to_sitting(w, place_of(w, p.id), venue, p.id)
         if _last_opening(w, now, road, when) == now:
             return town
     return None

@@ -46,7 +46,7 @@ CARD_KINDS = (CARD_DRAWN, CARD_SPREAD, CARD_SPELL)
 CARD_PREDICATE = "card"
 #: THE EFFECTS THAT FALL ON A DRAWN CARD'S OWN PLACE, and the kinds of place each can fall on.
 PLACE_EFFECTS = {"store_share": ("settlement", "farming_territory"), "site_share": ("harbour_town", "farming_territory"),
-                 "paper_to": ("seat",), "landings_short": ("harbour_town",), "body_step": ("household", "garrison"),
+                 "paper_to": ("seat",), "landings_short": ("harbour_town",), "road_days": ("territory", "settlement"), "body_step": ("household", "garrison"),
                  "garrison_loss": ("garrison",), "set_spell": ("territory", "farming_territory")}
 #: E01 (DRW-1): THE FAMILIES MATTER DRAWS FROM IN PLAY. `tension` is drawn once at the world's making and `grievance` beside it (K11); neither is drawn here.
 DRAWN_FAMILIES = ("weather", "sickness", "tear", "outside")
@@ -55,12 +55,13 @@ DRAWN_FAMILIES = ("weather", "sickness", "tear", "outside")
 PLACE_SCALES = {"territory": "territory", "farming_territory": "territory", "settlement": "settlement", "harbour_town": "settlement",
                 "garrison": "settlement", "household": "household", "seat": "realm"}
 #: THE CLOSED LIST OF CONDITIONS a card may put on its place, what the v17 cards need and no more; `loop/matter.py::PLACE_CONDITIONS` reads them.
-CONDITIONS = ("not_poor_year", "stores_above_two_seasons", "hungry_and_lived_in", "borders_broken_site", "seat_held_free", "spring", "guest_from_a_sick_place")
+CONDITIONS = ("not_poor_year", "stores_above_two_seasons", "hungry_and_lived_in", "borders_broken_site", "seat_held_free", "spring", "guest_from_a_sick_place", "winter", "spring_or_autumn")
 #: THE KINDS OF PLACE EACH CONDITION CAN HOLD ON; any other pair would always pass or never pass, so it is refused.
 CONDITION_KINDS = {"not_poor_year": ("territory", "farming_territory", "settlement", "harbour_town", "garrison", "household"),
                    "stores_above_two_seasons": ("settlement", "harbour_town", "garrison"), "hungry_and_lived_in": ("household",),
                    "borders_broken_site": ("territory", "farming_territory"), "seat_held_free": ("seat",),
-                   "spring": ("territory", "farming_territory"), "guest_from_a_sick_place": ("household",)}
+                   "spring": ("territory", "farming_territory"), "guest_from_a_sick_place": ("household",),
+                   "winter": ("territory",), "spring_or_autumn": ("settlement",)}
 #: WHO IS TOLD WHICH CARD FELL: `place`, those who stand at the place's own rung and the seats over it; `addressee`, nobody by the card's own announcement (an effect tells him).
 LEARNS = ("place", "addressee")
 #: The kind of place a card names a seat for (an office is no person and no place).
@@ -222,6 +223,12 @@ def _place_effect(cid, kind: str, left: dict, place_kind: str) -> dict:
         return {"store": store, "per_mille": _share(cid, kind, left)}
     if kind == "landings_short":
         return {"per_mille": _share(cid, kind, left)}
+    if kind == "road_days":          # `times:` the days, or `legs:` more; and what a late traveller is told
+        why, times, legs = left.pop("why", None), left.pop("times", None), left.pop("legs", None)
+        n = times if times is not None else legs
+        if not (isinstance(why, str) and why.strip() and (times is None) != (legs is None) and type(n) is int and n >= (2 if times is not None else 1)):
+            _refuse(Unspecified, cid, f"a `road_days` effect has `times:` {times!r}, `legs:` {legs!r}, `why:` {why!r}", "one of `times:` (2 or more) or `legs:` (1 or more), and a `why:`")
+        return {"why": why, **({"times": times} if times is not None else {"legs": legs})}
     if kind == "paper_to":
         terms = left.pop("terms", None)
         if not (isinstance(terms, list) and terms and all(t in SEAT_ROW_BY_ID for t in terms)):

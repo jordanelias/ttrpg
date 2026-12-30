@@ -698,6 +698,8 @@ PLACE_CONDITIONS = {
     "seat_held_free": lambda w, rid, seen: True,     # `_places_for` offers a seat's place only where its holder is live and free
     "spring": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] == "spring",
     "guest_from_a_sick_place": _guest_from_sick,
+    "winter": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] == "winter",
+    "spring_or_autumn": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] in ("spring", "autumn"),
 }
 if set(PLACE_FINDERS) | {tensions_data.SEAT_KIND} != set(tensions_data.PLACE_SCALES) or set(PLACE_CONDITIONS) - {None} != set(tensions_data.CONDITIONS):
     raise Unspecified("the draw's place finders or conditions are not the card loader's", "loop/matter.py", needs="one list of each")
@@ -878,7 +880,7 @@ def _card_paper_to(w: "World", token: Token, place: str, args: dict, cause: str)
 
 #: `data/tensions.py::PLACE_EFFECTS` (`set_spell` and `landings_short` write nothing: `world_q.season_spell` and `world_q.landings_short` read the card's Event back), each through the gate.
 CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss, "paper_to": _card_paper_to}
-_READ_BACK = {"set_spell", "landings_short"}
+_READ_BACK = {"set_spell", "landings_short", "road_days"}
 if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - _READ_BACK:
     raise Unspecified("the draw's effects are not the card loader's", "loop/matter.py", needs="one list of effects")
 

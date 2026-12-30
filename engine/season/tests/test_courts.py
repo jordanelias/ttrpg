@@ -21,7 +21,7 @@ def _town(monkeypatch, legs=3):
     w.rungs[ELSEWHERE] = Rung(ELSEWHERE, "settlement")
     w.add_tenure(Tenure("t_town", ELSEWHERE, "D", "contain", since=0))
 
-    def road(w, a, b, kind="traveller"):
+    def road(w, a, b, kind="traveller", knower=None):
         here, there = world_q.settlement_at(w, a), world_q.settlement_at(w, b)
         return 0 if here == there else legs * w.fixtures.get(f"days_per_leg_{kind}")
     from ..loop import effects_migration

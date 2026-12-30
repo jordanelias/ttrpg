@@ -3260,10 +3260,10 @@ rosters:
       refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
       binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`).
       A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`,
-      `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `landings_short` (a harbour takes in less this
+      `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `road_days` (the season's journeys through a place take longer), `landings_short` (a harbour takes in less this
       season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader,
       a design change and not a table edit.
-    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_share, body_step, garrison_loss, paper_to, landings_short]
+    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_share, body_step, garrison_loss, paper_to, landings_short, road_days]
 
   card_families:
     source: "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck."

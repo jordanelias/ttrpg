@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: workplan v19 ROADS
+        added: 3
+        behaviour: >-
+          A hard winter doubles the season's journeys through its land and a river up adds a leg through its town; what a person is offered counts only the cards they have heard of this season.
       - batch: workplan v19 SITES
         added: 11
         behaviour: >-
