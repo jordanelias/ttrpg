@@ -35,6 +35,10 @@ lanes:
         behaviour: >-
           a person's own want is about one they know and nothing is won at the start; a want lost or given up makes way for the second; it opens their season and not every turn after;
           for and against weigh one act opposite ways; an office's aim ends with the office, and a seat taken is felt toward whoever has it
+      - batch: v19 ALTONIA, no town beyond the border (2026-12-30)
+        added: 1
+        behaviour: >-
+          Nobody marches on the place beyond the border; a march from it meets a pass town first and leaves the town aimed at to be marched on.
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-

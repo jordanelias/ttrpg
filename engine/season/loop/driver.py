@@ -539,7 +539,8 @@ class SeasonDriver:
                         _acted.add(a.id)
                 for a in acts:
                     if a.id in _acted and a.id not in _refused_acts and not put_off(a.payload) and not _may_recur(w, a):       # v17 M.D5: an order put off is still to be answered
-                        _key = opportunity_key(a.verb, subject_of(a), a.payload)
+                        done = w.acts.get(a.id) or a      # ED-IN-0609: a march from beyond the border is stored as the march on the pass, so the town aimed at is still to be marched on
+                        _key = opportunity_key(done.verb, subject_of(done), done.payload)
                         if _key is not None:        # an act that names nothing is never recorded
                             self._realised.setdefault(a.actor, set()).add(_key)
                     elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:

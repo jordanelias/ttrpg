@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, BEYOND_BORDER, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -4531,10 +4531,10 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False, side_o
     RESOLVE before ENCOUNTER, so it could not have read it either. The seat's side is `seat_people_at` (the faction's members and the seat's sworn there), the
     holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`); a seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
     committed to the seat's faction, and `may_seize` over the hold it replaces)."""
-    rung = w.rungs.get(rid)
     mine = seat_faction(w, via)
-    if rung is None or rung.kind not in MARCH_TARGET_KINDS or mine is None:
+    if not is_field_kind(w, rid) or mine is None:
         return None
+    rung = w.rungs[rid]
     holder = holder_faction_of(w, rid)
     if holder == mine or (holder is None and not unheld):
         return None
@@ -5428,7 +5428,7 @@ def uncontrolled(w: World, rung_id: str) -> list[str]:
     TRACE.query("uncontrolled", "resolver")
     return sorted(r for r in _subtree(w, rung_id)
                   if r in w.rungs and w.rungs[r].kind == "territory"
-                  and holder_faction_of(w, r) is None)
+                  and holder_faction_of(w, r) is None and not beyond_border(w, r))
 
 
 def uncontrolled_in_purview(w: World, p: Person) -> tuple:
@@ -5894,7 +5894,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
     `courts` (M.D6): the sittings of this stretch he will be at (`courts_of`): what he does there takes none of his free days, those three being promised already. A summons is an
     order where everyone else it calls is under him, and one written piece otherwise, however many it calls (X6)."""
     stands = containing_rung_of(p)
-    mine = settlement_at(w, stands)
+    mine = gathered(w, stands)
     towns: dict = {}
     courts_opened: dict = {}         # venue -> (whom a court there calls, whether it can sit this season)
     officers = officers_heard_of(w, p)
@@ -5904,7 +5904,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def town(x: str) -> Optional[str]:
         if x not in towns:
-            towns[x] = settlement_at(w, place_of(w, x))
+            towns[x] = gathered(w, place_of(w, x))
         return towns[x]
 
     def strands(verb: str, payload: Any, r: Reach) -> bool:
@@ -6001,12 +6001,17 @@ def callers_heard(w: World, pid: str) -> int:
     return max((at.get(w.rungs[o.rung].kind, 1) for o in seats if o.rung in w.rungs), default=1)
 
 
+def gathered(w: World, place: Optional[str]) -> Optional[str]:
+    """What the people of a place are gathered under: their settlement, or the place itself where it is in none (the place beyond the border, a land an army stands on); `None` for one in no place."""
+    return settlement_at(w, place) or place
+
+
 def stand_together(w: World, a: str, b: str) -> bool:
     """v17 M.D3: do two living persons stand in one settlement? One who died earlier in the stretch, with a meeting still before him, does not."""
     if a not in w.persons or b not in w.persons:
         return False
-    at = home_settlement(w, a)
-    return at is not None and at == home_settlement(w, b)
+    at = gathered(w, place_of(w, a))
+    return at is not None and at == gathered(w, place_of(w, b))
 
 
 def in_the_same_town(w: World, a: str, b: str) -> bool:
@@ -6020,7 +6025,7 @@ def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
     gone = [(who, "dead") for who in (asked, asker) if who not in w.persons]
     if gone or stand_together(w, asker, asked):
         return gone
-    return [(who, "elsewhere") for who in (asked, asker) if home_settlement(w, who) != at]
+    return [(who, "elsewhere") for who in (asked, asker) if gathered(w, place_of(w, who)) != at]
 
 
 def lapse_reads(missing: list) -> tuple:
@@ -7024,6 +7029,8 @@ def casus_ground(w: World, actor: str, faction: str, rung: str) -> Optional[str]
     reader holds, or `None` -- and `None` for every claim while the roster is empty (`CASUS_GROUNDS`), so no claim to a territory is admitted. Read at RESOLVE by
     `loop/predicates.py::_req_utter`; read-only."""
     TRACE.query("casus_ground", "resolver")
+    if beyond_border(w, rung):
+        return None
     return next((g for g in CASUS_GROUNDS if CASUS_GROUND_READERS[g](w, actor, faction, rung)), None)
 
 
@@ -8300,10 +8307,45 @@ def places_named(w: World, p: Person, named: Optional[frozenset] = None) -> tupl
     return tuple(sorted(r for r in cands if r not in under))
 
 
+def beyond_border(w: World, rung_id: Optional[str]) -> bool:
+    """ED-IN-0609: does `rung_id` lie beyond the border (`rosters.yaml: foreign_cast`'s places, and anything under one)? THE ONE TEST that keeps such a place
+    from being marched on, occupied, seized, claimed, found uncontrolled or built upon. It is NOT every rung outside the realm: Schoenland's land is one of those
+    and is not this."""
+    return rung_id is not None and any(r in BEYOND_BORDER for r in (rung_id, *ancestry(w, rung_id)))
+
+
+def gate_for(w: World, via: str, target: str) -> str:
+    """ED-IN-0609: THE PASS AN ARMY FROM BEYOND THE BORDER TAKES TOWARD `target` under the seat `via`: `target` where it is a pass town; else the pass town
+    nobody would hold against that seat (`field_defender`), else the one with fewer men to hold it, then the shorter road on to `target`. A razed pass town is
+    stood for by its land. [ASSUMPTION; Jordan to correct: weakness is the defenders' head-count, not the walls, and is read as it stands, not as heard.]"""
+    gates = [town if town in w.rungs else land for town, land in geo_data.altonian_passes()]
+    if target in gates:
+        return target
+
+    def cost(gate: str) -> tuple:
+        holds = field_defender(w, via, gate)
+        days = road_days(w, gate, target, "army")
+        return (holds is not None, host_men(w, defenders(w, gate, holds), holds) if holds is not None else 0, math.inf if days is None else days, gate)
+
+    return min(gates, key=cost)
+
+
+def through_the_pass(w: World, a: Act) -> Act:
+    """ED-IN-0609: `a`, or, where it is a `march` setting out from beyond the border on a place further in than a pass, the same march on the pass town
+    (`gate_for`): it meets that town first, and marches on from there once it stands in it. Asked once, by RESOLVE, before the act is stored."""
+    if a.verb != "march" or a.actor not in w.persons or not isinstance(a.payload, dict):
+        return a
+    target = subject_of(a)
+    if not is_field_kind(w, target) or not beyond_border(w, march_origin(w, a.actor)):
+        return a
+    gate = gate_for(w, a.via, target)
+    return a if gate == target else replace(a, payload={**a.payload, "subject": gate})
+
+
 def arrival_only(w: World, rung_id) -> bool:
     """ED-IN-0306 phase 5: is `rung_id` a rung only an arriving army is placed at (`rosters.yaml: arrival_only_kinds`)? The one reading of the roster for `_eff_move`'s decline, `Haven`'s stamp and `withdrawal_rung`'s bar."""
     rung = w.rungs.get(rung_id)
-    return rung is not None and rung.kind in ARRIVAL_ONLY_KINDS
+    return rung is not None and rung.kind in ARRIVAL_ONLY_KINDS and not beyond_border(w, rung_id)     # people and letters cross the border
 
 
 def is_hidden(w: World, rung: str) -> bool:
@@ -8336,10 +8378,10 @@ def withheld_from(w: World, p: Person, c: Claim) -> bool:
 
 
 def is_field_kind(w: World, rung: str) -> bool:
-    """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists and is of a `rosters.yaml: march_target_kinds` kind. The reading `field_defender`'s first test and
+    """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists, is of a `rosters.yaml: march_target_kinds` kind and is not beyond the border (ED-IN-0609). The reading `field_defender`'s first test and
     `loop/sides.py::sides_of`'s refusal of a target outside it (H-149) share."""
     r = w.rungs.get(rung)
-    return r is not None and r.kind in MARCH_TARGET_KINDS
+    return r is not None and r.kind in MARCH_TARGET_KINDS and not beyond_border(w, rung)
 
 
 def field_defender(w: World, via: str, rung: str) -> Optional[str]:
