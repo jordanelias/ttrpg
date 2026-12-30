@@ -592,6 +592,8 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     card = world_q.gathering_card(w, a.actor, venue)      # v19 GATHERINGS: a court called on a card hears its trouble, and calls who brought the plea about it
     called, listed = world_q.called_to(w, venue, card), tuple(world_q.waiting_matters(w, venue))      # v19 COURT (D2): the list is drawn when the court is called, and is who it calls
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
+    if card is not None:      # v19 GATHERINGS: whoever calls one is not named a day their own long work holds them on
+        lawful = max(lawful, world_q.free_to_ride(w, a.actor, venue))
     if d.get("day") is not None:
         due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
         if due < lawful or due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
