@@ -380,6 +380,7 @@ def _whose_court():
     _sworn(w, a, seat, lord)
     _hears(w, lord, a)
     _hears(w, lord, other)
+    _hears(w, lord, _holder(w, "off_cardinal_justice"))      # the judge, whom they may tell privately
     _word(w, lord, _holder(w, "off_cardinal_justice"), "open_case", "case.opened", {"subject": a})
     return w, lord, other, lambda: _leave(w, lord, seat)
 
@@ -732,3 +733,19 @@ def test_a_telling_settles_no_office_card():
     assert _play(w, d, Act("t1", king, "tell", payload={"subject": man, "to": hearer, "said": said_of(held, man, w.fixtures)})) == ["news.told"]
     assert any(c.predicate == "news.told" and c.subject == man and c.doer == king for c in held), "the telling is about them"
     assert _card(w, king) == "one_charged", "the matter is still theirs to answer"
+
+
+def test_a_telling_the_card_puts_to_one_person_answers_it_only_said_to_them(monkeypatch, writ_at_success):
+    """"Tell the accused privately": the same telling said to another is ordinary talk, still offered, and no answer. So for each row the card list puts to one person."""
+    w, judge, _s, _cut = _charge_great()
+    _names, q = _office_told(w, judge)
+    p = w.persons[judge]
+    accused = _holder(w, "off_guild_leader")
+    tells = [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "tell" and c.subject == accused]
+    answering = {c.operands["to"] for c in tells if (h := occasion_of(p, c, q, w.fixtures)) and h[1] == "charge_great"}
+    assert answering == {accused}, answering
+    assert {c.operands["to"] for c in tells} - {accused}, "the accused is still talked of to others"
+    for build, hearer in ((_whose_court, lambda w: _holder(w, "off_cardinal_justice")), (lambda: _ordered_against()[:2] + (None, None), lambda w: "p_low"),
+                          (_word_due(monkeypatch), lambda w: DUKE)):
+        w, who = build()[:2]
+        assert Q.private_card(w, w.persons[who], Q.writs_addressed(w, w.persons[who]), Q.terms_in_hand(w, w.persons[who]), tuple(Q._owed(w, w.persons[who])))[3] == (hearer(w),)

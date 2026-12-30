@@ -10078,6 +10078,9 @@
               "kin",
               "friend",
               "sworn"
+            ],
+            "to_named": [
+              "tell"
             ]
           },
           "secret_of_ours": {
@@ -10117,6 +10120,9 @@
               "friend",
               "sworn",
               "bound"
+            ],
+            "to_named": [
+              "tell"
             ]
           },
           "plot_asked": {
@@ -10154,6 +10160,9 @@
               "friend",
               "sworn",
               "bound"
+            ],
+            "to_named": [
+              "tell"
             ]
           },
           "last_order": {
@@ -10202,7 +10211,10 @@
               "sworn",
               "bound"
             ],
-            "once": true
+            "once": true,
+            "to_named": [
+              "tell"
+            ]
           },
           "charge_great": {
             "answered_by": [
@@ -10218,7 +10230,10 @@
               "sworn",
               "bound"
             ],
-            "once": true
+            "once": true,
+            "to_named": [
+              "tell"
+            ]
           },
           "your_blessing": {
             "answered_by": [

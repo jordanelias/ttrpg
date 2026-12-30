@@ -10741,7 +10741,7 @@ def _card_ordered_against(w, p, k):
             continue
         aim = rec.subject_matter.get("terms")
         if aim in k["ties"]:
-            out.append((k["ties"][aim], (rid, aim), ()))
+            out.append((k["ties"][aim], (rid, aim), (), None, (aim,)))      # the one it names is who is warned
     return out
 
 
@@ -10790,10 +10790,11 @@ def _card_two_offers(w, p, k):
     offers = [(rid, w.records[rid].subject_matter.get("terms"), maker) for rid in k["asking"]
               if rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None and maker != p.id and maker in w.persons]     # a forged paper's maker is not its giver
     out = []
+    lords = tuple(h for s in _sworn_seats(w, p) if (h := believed_holder(p, s) or next(iter(holders_named(p.ledger, s)), None)) is not None and h != p.id)      # whom they may tell
     for i, (rx, tx, mx) in enumerate(offers):
         for ry, ty, my in offers[i + 1:]:
             if mx != my and _at_odds(w, p, mx, my, faction_holding(w, mx), faction_holding(w, my)):
-                out.append((_nearest(k["ties"], mx, my), tuple(i for i in (rx, ry, tx, ty) if i), ()))
+                out.append((_nearest(k["ties"], mx, my), tuple(i for i in (rx, ry, tx, ty) if i), (), None, lords))
     return out
 
 
@@ -10833,7 +10834,7 @@ def _card_word_due(w, p, k):
             if other == p.id or other not in w.persons:
                 continue
             if hard or _at_odds(w, p, p.id, other, mine, faction_holding(w, other)):
-                out.append((_nearest(k["ties"], other), (other, place), ()))
+                out.append((_nearest(k["ties"], other), (other, place), (), None, (other,)))      # the one owed is who is told
     return out
 
 
@@ -10983,6 +10984,7 @@ def _card_whose_court(w, p, k):
         if not theirs or not court or theirs == court:
             continue
         classed: tuple = ()
+        judge = () if actor == p.id else (actor or bringer_of(w, x),)      # who the lord tells privately; a judge tells nobody of their own court
         if actor != p.id:
             if mine != theirs:
                 continue
@@ -10990,7 +10992,7 @@ def _card_whose_court(w, p, k):
             if x not in _followers(w, p, k) and not any(ground & set(ancestry(w, r)) for r in whereabouts_named(w, p, (x,))):
                 continue
             classed = (((actor, COMPLAINT_CLASS),) if actor and unfiled_matters(w, p, (actor,)) else ()) + ((x, ACCUSABLE_CLASS),)
-        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()), at))
+        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()), at, judge))
     return out
 
 
@@ -11008,7 +11010,7 @@ def _card_charge_great(w, p, k):
                 or any(f in w.persons and theirs & set(_sworn_seats(w, w.persons[f])) for f in sorted(_filed(p.ledger).kin_and_sworn[1]))):
             continue
         at = min((_at(c) for c in p.ledger if c.subject == rid), default=(w.tick, 0))
-        out.append((_nearest(k["ties"], issuer_of(w, rid), x), (x, rid), ((x, ACCUSABLE_CLASS),), at))
+        out.append((_nearest(k["ties"], issuer_of(w, rid), x), (x, rid), ((x, ACCUSABLE_CLASS),), at, (x,)))      # the accused is who is told privately
     return out
 
 
@@ -11128,7 +11130,7 @@ _OFFICE_CARDS = (("whose_court", _card_whose_court), ("one_charged", _card_one_c
 
 
 def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) -> Optional[tuple]:
-    """THE ONE PRIVATE CARD `p` IS TOLD, `(occasion, plain ids, classed ids)`, or `None`: of every card whose moment is on them and whose row (`occasion_answers`' `tie`) may rest on the tie found,
+    """THE ONE PRIVATE CARD `p` IS TOLD, `(occasion, plain ids, classed ids, whom a `to_named` answer must be said to)`, or `None`: of every card whose moment is on them and whose row (`occasion_answers`' `tie`) may rest on the tie found,
     the nearest tie, then the list's order. THE ONE PLACE the choice is made."""
     if p.is_cohort:
         return None
@@ -11139,21 +11141,23 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
         if c.doer == p.id and c.when >= w.tick - 1:
             act = _act_behind(w, c)
             said = act.payload if act is not None and isinstance(act.payload, dict) else None
-            done.append((c.predicate, act.verb if said is not None else None, said.get("subject") if said is not None else c.subject, (c.when, c.lap)))
+            done.append((c.predicate, act.verb if said is not None else None, said.get("subject") if said is not None else c.subject, (c.when, c.lap), said.get("to") if said is not None else None))
     for order, (name, read) in enumerate((*_OFFICE_CARDS, *_PRIVATE_CARDS)):
         row = OCCASION_ANSWERS.get(name, {})
         allowed = row.get("tie", ())
         answers = frozenset(kind for v in row.get("answered_by", ()) for kind in VERB_TABLE[v].emits) if allowed else frozenset()
-        for tie, ids, classed, *since in (read(w, p, k) if allowed else ()):
-            since = since[0] if since else None                                    # an office card's news: only an act after it answers it (the act that is the news does not)
+        named = row.get("to_named", ())
+        for tie, ids, classed, *rest in (read(w, p, k) if allowed else ()):
+            since = rest[0] if rest else None                                      # an office card's news: only an act after it answers it (the act that is the news does not)
+            hearers = rest[1] if len(rest) > 1 else ()                             # whom the card's row says is told
             courts = {i for i, _c in classed if i in w.rungs and i not in w.persons}      # a court is answered by calling it, by nothing else said of the place
             about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
             office = order < len(_OFFICE_CARDS)      # a telling settles no office card: the matter is still theirs to answer
             if any(kind in answers and not (office and verb == "tell") and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
-                   for kind, verb, subject, at in done):      # answered, or tried: not asked of them again while they remember it
+                   and (verb not in named or to in hearers) for kind, verb, subject, at, to in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
-                best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed)
+                best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed, hearers)
     return None if best is None else best[1]
 
 
@@ -11925,7 +11929,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if card:
         if not out:
             out.append(Question(f"q:need:{card[1][0]}", "need", (), card[1][0]))
-        out[0] = replace(out[0], card=card[1])
+        out[0] = replace(out[0], card=card[1], told_to=card[3])
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
