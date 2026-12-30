@@ -244,6 +244,7 @@ def ancestry(w: "World", rung_id: str) -> list[str]:
 # is containment.RESIDE_KIND`), for `parent_of`'s reason: `state/gate.py::may_levy` asks where a cohort LIVES, and the gate may not import
 # `queries/`. The roster check on the kind stays with `world_q` (it imports the roster); `residence_of`, the aggregate, stays there too.
 RESIDE_KIND = "reside"
+TOWN_KIND = "settlement"      # [canonical: engine/season/rosters.yaml §rung_kinds]
 
 
 def _refuse_two_residences(pid: str, first: str, second: str) -> None:
@@ -264,3 +265,8 @@ def lives_in(p: "Person") -> Optional[str]:
     if len(found) > 1:
         _refuse_two_residences(p.id, found[0], found[1])
     return found[0] if found else None
+
+
+def town_of(w: "World", rung_id: str) -> Optional[str]:
+    """The town at or above a rung, or `None` for a place in none."""
+    return next((r for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == TOWN_KIND), None)

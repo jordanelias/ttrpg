@@ -305,7 +305,7 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
     assert len(cast) >= 6 and all(row["forming"] == row["handed"] > 0 for row in cast), cast
     assert checked == sum(row["handed"] for row in cast) >= 200, checked
     # `sole` is a person offered one candidate, the few of them. `stance` is not the alignment the null flattens: rows of the common set carry
-    # opposite `regard_sign` (`tell` +1, `utter` -1), so what a person holds toward the referent separates them with every alignment cell equal.
+    # opposite `regard_sign` (`retain` +1, `conspire` -1), so what a person holds toward the referent separates them with every alignment cell equal.
     assert seen_null <= {"draw", "tiebreak", "sole", "stance"}, f"under the null a top was attributed to {seen_null}"
     sole = sum(row["deciders"].get("sole", 0) for row in null["rows"])
     assert sole <= checked // 4, (sole, checked)

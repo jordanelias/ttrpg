@@ -59,8 +59,7 @@ Counting acts in one arm shows nothing.
 - **Owns.** `rosters.yaml`: one list of straws in data (the lord's death, an arrest or taking there, a killing or
   wounding by the lord's people, a levy, a torn-ground card, a neighbouring town's refusal being granted, and any of
   these heard from someone else), and the `occasion_answers` rows `last_straw`, `breach`, `spoken_of` and the
-  soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps, and the stamp for "within your strife" narrowed to the
-  person's own lord and town), `::fabric_resented` (it reads the holder a person believes in), `::breaches` (a grant whose paper is
+  soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps), `::fabric_resented` (it reads the holder a person believes in), `::breaches` (a grant whose paper is
   destroyed or revoked, or ended early by its maker, reads as broken).
 - **Added by part 9.** One more row: a friend of someone arrested, wronged or spoken against is prompted to
   speak for them, visit, petition or stay out of it (`BND-031`; a friend is someone they think well of and are
@@ -553,7 +552,7 @@ accusation goes to a court.**
 - **Owns.** `venues.yaml: planned_works`; `loop/effects_information.py::_eff_create_record` as it draws a plan;
   `loop/effects_founding.py` (the raze effect and founding again); `loop/effects_migration.py::_eff_migrate` and
   `queries/world_q.py::has_room` (where the uprooted go).
-- **Waits for.** TRADE (same track); FIELDS.
+- **Waits for.** TRADE (same track); FIELDS. Its plan-drawing part goes first and alone, as PLANS (part 14, `ED-SE-0117`).
 - **Wrong if.** Every town builds the same thing; or a razed town is never lived in again within five years (B7,
   reading 4).
 - **Rests on.** D12 line 6 as corrected (ruling A-55; nothing asks for repair unless its condition changes
