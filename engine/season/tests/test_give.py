@@ -48,6 +48,7 @@ from engine.season.state import gate as G
 from engine.season.state.carriers import Act, Question, Tenure, View
 from engine.season.state.gate import HANDOVER, T_M, Change, NotYours, Subject
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+from engine.season.tests._gov_fixtures import sees_whom_they_know
 
 pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
@@ -364,7 +365,8 @@ def test_the_precondition_refuses_what_is_not_a_give():
 def _give_candidates(w, pid, referents):
     p = w.persons[pid]
     q = Question("q:give", "need", tuple(referents))
-    fx = w.fixtures.sweep("telling_hearers", "known")     # B49.04 flipped the shipped arm: this file reads every person the giver knows
+    sees_whom_they_know(w)                  # this file reads every person the giver knows, so they are all in one company
+    fx = w.fixtures
     return [c for c in opening_set(p, View(pid, [], fx.get("view_k")), q, fx)
             if c.verb == "give"]
 
@@ -399,7 +401,7 @@ def test_a_giver_forms_one_give_per_person_known_and_none_to_himself(monkeypatch
     monkeypatch.setitem(VERB_TABLE, "give", dataclasses.replace(VERB_TABLE["give"], counterparty=""))
     from engine.season.decision import options as _opts
     monkeypatch.setattr(_opts, "known_persons", lambda claims, actor: (actor, RECEIVER))
-    monkeypatch.setattr(_opts, "telling_hearers", lambda claims, actor, fx: (actor, RECEIVER))     # v12 B11.08: `give`'s cell has a `with` conjunct on `to`
+    monkeypatch.setattr(_opts, "present_persons", lambda claims, actor: (actor, RECEIVER))     # v12 B11.08: `give`'s cell has a `with` conjunct on `to`
     got = _give_candidates(w, GIVER, (rid,))
     assert GIVER in {c.operands.get("to") for c in got}, got
     monkeypatch.setitem(VERB_TABLE, "give", dataclasses.replace(VERB_TABLE["give"], counterparty="to"))

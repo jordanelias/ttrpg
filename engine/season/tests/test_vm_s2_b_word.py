@@ -30,6 +30,7 @@ from engine.season.state.carriers import Act, Person, Tenure
 from engine.season.tests.test_sc01_obstacle_ceiling import _module
 
 import pytest
+from engine.season.tests._gov_fixtures import sees_whom_they_know
 
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
@@ -774,13 +775,14 @@ def test_a_hearer_who_told_the_speaker_what_he_now_says_does_not_dissent():
     """`_dissenters_of` reads the contrary against WHAT THE ACT SAYS (`Act.payload["said"]`), not against any other claim the speaker holds on the cell: the speaker holds his own V1 and
     was told V2 by a hearer he knows. Saying V1, that hearer dissents (1); saying V2, the very value he told him, nobody does (0). CONTROL: with no `said` the old reading stands (1)."""
     from engine.season.state.carriers import Claim, Said
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("telling_hearers", "known"))      # the arm that names whom he knows; `seen_since_move` (the shipped arm since B49) names those he saw after his last move
+    w = P.tiny_world(DEFAULT_FIXTURES)
     w.tick = 2
     a, h = "p_low", "p_mid"
     p = w.persons[a]
     p.ledger.append(Claim("c_known", a, h, "seen", True, 1, "firsthand", 100, "own"))
     p.ledger.append(Claim("c_own", a, "Hh", "stores", 1, 1, "firsthand", 100, "own"))
     p.ledger.append(Claim("c_told", a, "Hh", "stores", 2, 2, "told", 100, "own", chain=(h,)))
+    sees_whom_they_know(w)
     said = lambda v: Said("Hh", "stores", v, 100)
     assert sigma._dissenters_of(w, a, "Hh", "utter", said(1)) == 1
     assert sigma._dissenters_of(w, a, "Hh", "utter", said(2)) == 0

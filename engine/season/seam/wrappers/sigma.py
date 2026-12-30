@@ -83,7 +83,7 @@ from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridge
 from ...data.rosters import COVERT_KINDS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import pressed        # B26.01: the one reader of a questioner's press
 from ...queries.person_q import holders_named
-from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
+from ...queries.person_q import present_persons                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
 from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
@@ -1487,7 +1487,7 @@ def _establishment_term(fx: Any, facts: dict) -> dict:
 
 def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str, said: Any = None) -> int:
     """HOW MANY HEARERS PRESENT THE SPEAKER'S OWN LEDGER HOLDS AS BELIEVING THE CONTRARY (B25.06, OBS §2 member 13, S2B §1; F8: his own ledger, nobody else's). For a row
-    that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.telling_hearers`, the one reader of whom a speaker
+    that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.present_persons`, the one reader of whom a speaker
     speaks before; `seen_since_move` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
     the same cell contradicts (same subject and predicate, another value). His ledger alone says what `h` believes, and what he says is his own reading of that cell, so
     a hearer on record for another value is one who holds the contrary. WHERE THE ACT CARRIES WHAT IT SAYS (`said`, `Act.payload["said"]`, fixed at CHOOSE), the contrary is read
@@ -1502,7 +1502,7 @@ def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str, said: 
     about = [c for c in p.ledger if c.subject == subject]
     if not about:
         return 0
-    present = set(telling_hearers(p.ledger, actor, w.fixtures)) - {actor}
+    present = set(present_persons(p.ledger, actor)) - {actor}
     if said is not None:
         return len({c.teller for c in about if c.teller in present and c.predicate == said.predicate and c.value != said.value})
     return len({c.teller for c in about if c.teller in present

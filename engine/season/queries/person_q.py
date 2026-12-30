@@ -4066,8 +4066,6 @@ def vacant_named(ledger, obj) -> bool:
     return not any(p in HOLD_OPEN_KINDS for w, l, p in news if (w, l) == newest)
 
 
-#: THE ARMS OF `Fixtures.telling_hearers` (`rosters.yaml: telling_hearer_arms`): who a teller offers a telling to.
-TELLING_HEARER_ARMS = roster("telling_hearer_arms")
 
 
 def _last_moved(claims, actor):
@@ -4127,15 +4125,6 @@ def present_persons(claims, actor) -> tuple:
     seen = _sightings(claims, moved)
     gone = _absent_since(claims, moved, seen)
     return tuple(x for x in known_persons(claims, actor) if x in seen and x not in gone)
-
-
-def telling_hearers(claims, actor, fx) -> tuple:
-    """THE PERSONS A TELLER OFFERS A TELLING TO, by `Fixtures.telling_hearers` (held to `rosters.yaml: telling_hearer_arms`; an unknown
-    arm raises, `_slant`'s rule): `seen_since_move` (SHIPPED, B49.04) is `present_persons`, `known` (the control) is `known_persons`."""
-    arm = fx.get("telling_hearers")
-    if arm not in TELLING_HEARER_ARMS:
-        raise ValueError(f"telling_hearers {arm!r} is not in rosters.yaml: telling_hearer_arms {sorted(TELLING_HEARER_ARMS)}")
-    return present_persons(claims, actor) if arm == "seen_since_move" else known_persons(claims, actor)
 
 
 
