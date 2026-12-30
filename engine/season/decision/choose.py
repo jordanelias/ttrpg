@@ -1635,6 +1635,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
             continue
+        if r.leaves and any(x.verb == "motion" for sc in scenes for x in sc.acts):
+            continue        # v19 MOTION: having just named a day they set out on no road before they know it; from the next stretch `reach_query` holds the roads to it
         if away and not (r.form == SITTING and not r.days):
             wait(c)
             continue
