@@ -963,10 +963,22 @@ class _Filed:
         return {(c.subject, c.when) for c in self.claims if c.predicate in MARCH_FIELDS and c.value is True}
 
     @functools.cached_property
-    def offers_made(self) -> frozenset:
-        """`(form, terms, addressee)` of every paper these claims say their holder drew up themselves (a content claim of their own doing)."""
-        return frozenset((said.get(FORM_KEY), said.get("terms"), a) for c in self.claims if c.doer == c.holder
-                         for said in (content_said(c),) if said is not None for a in addressees_of(said))
+    def offers_made(self) -> dict:
+        """`{(form, terms, addressee): (when, answered)}` of every paper these claims say their holder drew up themselves (a content claim of their own doing): the newest season it was drawn, and
+        whether a claim since has the addressee answering it (`OFFER_ANSWER_KINDS`, about that paper or its terms)."""
+        said_of = [(c, content_said(c)) for c in self.claims if c.doer == c.holder]
+        answers: dict = {}
+        for c in self.claims:
+            if c.predicate in OFFER_ANSWER_KINDS:
+                key = (c.doer, c.subject)
+                answers[key] = max(answers.get(key, c.when), c.when)
+        out: dict = {}
+        for c, said in said_of:
+            for a in addressees_of(said) if said is not None else ():
+                k = (said.get(FORM_KEY), said.get("terms"), a)
+                if k not in out or c.when >= out[k][0]:
+                    out[k] = (c.when, any(answers.get((a, x), c.when - 1) >= c.when for x in (c.subject, said.get("terms"))))
+        return out
 
     @functools.cached_property
     def kin_and_sworn(self) -> tuple:
@@ -1090,8 +1102,8 @@ def _filed(ledger) -> _Filed:
     return kept
 
 
-def offers_made(p: "Person") -> frozenset:
-    """THE OFFERS `p` KNOWS THEY HAVE MADE, as `(form, terms, addressee)`. Their own ledger, filed once: no scan per candidate. World-free."""
+def offers_made(p: "Person") -> dict:
+    """THE OFFERS `p` KNOWS THEY HAVE MADE, `{(form, terms, addressee): (when, answered)}`. Their own ledger, filed once: no scan per candidate. World-free."""
     return _filed(p.ledger).offers_made
 
 
@@ -3373,6 +3385,8 @@ BY_HAND_KINDS = PAIRED_KINDS | {COMPLIANCE_WITHHELD}      # a paired deed and a 
 #: v19 DECLINE: a no to an offer of terms. Not a refusal of an order: it reaches those there and the maker by post, opens no strife story, is charged as nothing and judged by nobody
 #: (`rosters.yaml: tables.alignment`'s `deed:terms.declined` cells).
 TERMS_DECLINED = "terms.declined"
+# v19 WANTS: what the addressee of an offer may be heard to do that answers it (their word given or lost, the terms refused)
+OFFER_ANSWER_KINDS = frozenset({"commitment.made", "commitment.failed", TERMS_DECLINED, COMPLIANCE_WITHHELD})
 #: v19 PLEA: a lord's grant of an ask, beside the granting act's own kinds. It engages no creed, as a no to an offer does not.
 PLEA_GRANTED = "plea.granted"
 #: v17 M.D5: WORD THAT AN ORDER WAITS. No answer to it, so it is not among them: the order stays open, and left until it runs out it reads as silence (`world_q.order_ignored_by`).
