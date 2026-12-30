@@ -280,7 +280,8 @@ def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim
         formed.extend(claims)
         # the title as he holds it when he forms the claim: a season can hand one over before he does (here the heir confers `off_heir` on the King who released)
         if claims and not any(t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE] for t in p.tenures):
-            untitled.extend(claims)
+            heired = world_q.estates_named(w, p)          # a dead person's lands and papers are claimed by inheritance, with no title (B37p.03)
+            untitled.extend(c for c in claims if c[1] not in heired)
         return out
     monkeypatch.setattr(CH, "opening_set", spy)
     _one_season(w, d)
