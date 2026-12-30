@@ -18,8 +18,8 @@ The proposal: before acting, a person asks **what does this do, to whom, and how
 | **5. The enemy one swore to.** The Duchess of Hafenmark hates the King and is sworn to him | She refuses every order he sends | She still does. An oath does not make an enemy a friend. *(tried)* |
 | **6. The zealous Church.** The Cardinal's people hound the Restoration; the Confessor does nothing | Nothing about the Church changes, ever, and nobody outside it comes to hate it | At the season's end the Church is seen to have hardened, and by whose doing. Next season all its officers feel the pull more. The Restoration hates the Church, not only the Cardinal. *(the first two parts tried, the last expected)* |
 
-**What it costs.** People obey more: refusals fall from 27 in 100 orders to 11. Those that vanish were mostly grudges over a lord's paperwork, not matters of conscience. Until orders say what they ask, which is being built, there is no wicked order
-in the game to refuse. War and plotting carry on as before.
+**What it costs.** People obey more: refusals fall from 27 in 100 orders to 11. Those that vanish were mostly grudges over a lord's paperwork. **None of today's refusals is of a wicked order, because the game never reads what an order asks**; that is being built, and the oath should not
+be switched on before it. A lord who wrongs a sworn follower twice still loses them. War and plotting carry on as before.
 
 **What it does not do.** Nobody yet carries guilt for what they did, or acts from fear or shame. Only five of the 46 named people have any family, so the first row can happen in one household until more of the cast is given kin.
 

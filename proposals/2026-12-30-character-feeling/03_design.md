@@ -246,7 +246,10 @@ Changes A (first three rows), B (the pluses and minuses, not orders), C, and D f
 
 **What it shows against, or does not show.**
 - *Obedience rises.* The refusals that go are those of sworn people with nothing against their lord: 71 of 437, now 5 of 638. Most of the 71 were hatred bred by paperwork. The lord's enemies still refuse, every time.
-  Refusals for a good reason cannot be counted until orders say what they ask.
+  *None of today's refusals is of a wicked order, because the game never reads what an order asks.* Refusals for a good reason cannot be counted until it does.
+- *A sworn person's patience breaks all at once.* By hand, three people sworn to the King and given grievances one after another: he refuses their friendship, and all still obey; he then strips them of a post, and the two who are not fond
+  of him refuse from then on, while the one who is still obeys. That fits "a significant series of events". But it is a cliff: at the present scale a feeling just above nothing obeys always and just below never does. The sometimes in between is missing. The dropped change
+  (section 7) would soften it, and is the reason to look at that setting again.
 - *Principle and office decide fewer first acts*, not more. Lines are the answer for principle. For office, `05_factions.md` offers one.
 - *Nearly half of lies are still about people the liar likes*, chiefly because those are the people one is asked about. Liking no longer causes them; nothing yet makes one lie *for* a friend.
 - *Prompts are untouched.* Sæmund still marches because there is a march to be had. The strife decks and the plan's ANSWERS own that.
