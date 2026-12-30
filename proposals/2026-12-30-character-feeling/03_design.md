@@ -6,8 +6,8 @@
 to whom, and how much are they mine?* Then: *does it bring me nearer what I want?* And: *am I someone who does that?*
 
 The game already asks the first question after a deed is done, and in its debates. It does not ask it when a person chooses.
-Most of what follows is making the choice agree with the judgement, by correcting tables that exist. There are four changes. Three and a half were tried
-outside the game (section 5). Two more were considered and dropped, one because of the trial and one on the critic's advice. The other half of the
+Most of what follows is making the choice agree with the judgement, by correcting tables that exist. There are five changes. A, C, D, E and half of B were tried
+outside the game (section 5, and under E). Two more were considered and dropped, one because of the trial and one on the critic's advice. The other half of the
 proposal, what a great house is to its people and they to it, is `05_factions.md`.
 
 ---
@@ -60,7 +60,7 @@ seat decides, silent at home.
 **What is missing from that list.** *Debt and gratitude* (a tie with a known size, which can be repaid). *Shame* (needs
 eyes on it). *Fear* (beats a want easily and a child rarely). *Body and age* (they decide what one can take on, not how one feels
 about it). The first comes free with the changes below, since a kindness is already remembered. Shame and fear need a person to
-foresee who will see, or who will strike back. That is left out here, and section 7 says so.
+foresee who will see, or who will strike back. Fear for one's own place is change E; the rest is left out, and section 7 says so.
 
 **When two pull apart**, people do not add up and pick the larger. They look for the act that fails everyone a little: delay,
 warn, plead, obey badly, stand aside. The game has these acts already (putting off an order, reading it another way,
@@ -202,6 +202,36 @@ later ruling that a scruple is a drawn tendency, and switched off. It is right i
 draw and is given each person's own list. A line then holds about nine times in ten, and the crossing is recorded, as that rule already does. No
 act is ever taken off a player's list. A line names a kind of act, so it can say "will not forge" but not yet "will not *use* a forged paper" or "will not name a *source*".
 
+**E. What I stand to lose.** *Notice:* a lord whose town starves drops other business and sends grain, because the town is theirs and because their seat is not safe while it starves. How hard they try depends on how much the seat and the house mean to them.
+
+Added on Jordan's ruling of 30 December that strife has an urgency, and that those with seats "are typically compelled to handle it as fast and as well as possible lest their own positions let alone their faction be jeopardized". The strife decks say what is threatened, how
+badly and how soon, which seat must answer, and what would help (agreed with that session). This change says what that is worth to the one who sits there:
+
+> how dear the seat is to them × how urgent it is, as they have been told × how far the act would help, as far as they know
+
+- *How dear.* 10 for a post of one's own, plus what the person thinks of their own house where that is good (already written for its members, from how their character suits it). So King Almud has 15 to lose, the Duchess of Hafenmark 13, and the Duke of Varfell, who is cool toward his own house, 10. The 10 is a guess with a reason: at 3 it did
+  nothing.
+- *How urgent.* From 0 to 1, as they were told it. Someone who has not heard feels nothing.
+- *How far it would help.* An act that ends the trouble counts whole, one that eases it half, one that only answers it a fifth. A sack to a town short of thirty only answers it.
+- It is felt only by the holder of the seat that must answer, and only toward acts that would help. For that person it *takes the place of* the flat worth of the prompt, so nothing is counted twice.
+- Care for the hungry themselves is separate, and is change A: they are people in one's charge.
+
+It is weighed against everything else. A holder whose only remedy is to strip a brother's town is torn (B). One whose only remedy lies over a line of their own mostly will not take it (D), and may lose the seat for it. This is the one piece of fear the design has: fear for one's own place. Fear for one's life, and shame, are
+still left out.
+
+**Tried**, in worlds 0, 1 and 2 for three seasons, for one kind of trouble: hunger in a town on land one holds. (Urgency was a stand-in read from the town's true state; the strife decks do not exist yet.)
+
+| | today's choosing, with changes A to D | with E, a post worth 3 | with E, a post worth 10 |
+|---|---|---|---|
+| Duchess of Hafenmark, who has heard her towns starve | sends nothing | grain rises to about 40th of her 1,000 or more options; sends nothing | grain comes among her first few; she sends it, 5 times in two worlds |
+| Duke of Varfell, the same | sends nothing (about 150th to 360th) | about 45th to 90th; sends nothing | about 30th; sends nothing |
+
+So it speaks, and it tells two holders apart. Three things it does not do. *It does not make the Duke act*: some twenty separate calls to march stand above his town, each worth 12 to anybody. Whether that is a careless lord or too many prompts is for the strife decks to settle, by what they open and close. *It
+did not end the hunger*: the towns were about as short afterwards, since each act eased one town and no more. *It says nothing about haste*: only that the act ranks higher.
+
+**Next, not proposed now:** the danger to the doer. An act that may cost one's body, post or land should be worth less the likelier it is to fail. It is the same reckoning with oneself as the one harmed, and the strife session will say what each act puts at risk; but the game does not yet tell a person their chance of failing apart from their chance of
+success. Until then urgency makes people hurry and nothing makes them hesitate.
+
 ### What it changes in the plan (v19)
 
 | card | change |
@@ -268,6 +298,7 @@ telling, and telling is now neutral, so a warning waits for the private prompts.
 | **B** | love causes lies; no order is ever wicked | "help, harm or neither" | the same order splits a household | corrects a column |
 | **C** | murder costs less than paperwork | "for what he did to mine" | feuds with a cause one can name | feeling and grievance agree |
 | **D** | nobody can be asked for too much | a short list per person | two people in one post differ | fills a rule already built |
+| **E** | a lord sits still while his town starves | "what I stand to lose" | the same trouble moves one lord and not another | takes the place of a flat worth, adds none beside it |
 
 ## 7. Dropped, not built, and what could go wrong
 
@@ -277,7 +308,7 @@ tenth of the present scale, it made principle decide no more first acts (18 of 1
 **Dropped for now: a mark on the doer.** A person who hurts their own or crosses a line should carry it. The game's "scar" could hold it. Untried, and it needs amends to settle it, which the plan builds later. Bring it back
 with the PENALTIES card. Until then nothing a person does against their own changes them, and premise 3 stays half met.
 
-**Not built:** a meter for any emotion; anything that reads belief sentences while the game runs; a friendship system; new pursuits; a look ahead at consequences. **Missed:** fear of what follows, and shame before witnesses. Both
+**Not built:** a meter for any emotion; anything that reads belief sentences while the game runs; a friendship system; new pursuits; a look ahead at consequences. **Missed:** fear for one's life, and shame before witnesses. (Fear for one's place is change E.) Both
 need a person to foresee who will see or strike back. Attitude to risk and how far one looks ahead (`ED-IN-0304`) are ruled and also absent.
 
 **What could go wrong.** *The tie drowns the rest*: it speaks at 6 to 20 where most feelings speak at 1. *Everyone obeys*: watch refusals once orders are read. *A great household becomes untouchable*: a hated brother should still be plotted against, and
@@ -291,4 +322,5 @@ can be, since dislike and deeds are set against the tie.
 | B | the `regard_sign` column of `verb_table.yaml`; `choose.py::_stance_arm` for answers to orders. New minus rows must be checked against the rule in `decision/options.py` that treats them specially; `warrant`, `determine` and `speak` need rereading | the notes defending the old signs | liking still raises lying; an order against one's own child is obeyed |
 | C | `person_q.py::_split_deeds`, weighing harm by the table plus *stored* liking, never by full regard (which would loop); leave `_deed_wrongs` as it is, since the lines for a blood duel and for betrayal are set by it | none | the Queen still thinks well of the King |
 | D | a column in `npcs.yaml`, read by `choose.py::strike_scruples` with `_scruple_strikes`' draw | `refusal_axis`, the refusing pole, the list `refusable` | everybody, or nobody, still does a given thing |
+| E | `choose.py::duty_term`, which already holds what an office adds; it reads the strife named on the question (`Question.occasions`, as the strife decks extend it) and the person's own seats and stance. One number in `data/fixtures.py`. The prompt's flat worth (`occasion_term`) is left off for that holder | the flat worth of a strife prompt, for the holder of the seat that must answer | a holder told their own town starves still ranks relief below routine prompts |
 | judge | `person_q.py::conflict` must pass the fixtures to `tie`, or a judge's marriage is not read | | |

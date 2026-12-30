@@ -100,7 +100,7 @@ shows a knight against his house. The Crown's people hold it against every knigh
 | **G** | **The season's reckoning**, read from the record at the close | "the house has hardened since the spring; here is what did it" |
 | **H** | **A deed through the house falls on the house too** | people come to hate the Church, and not only the Cardinal, and still do when he is dead |
 
-F gives office the voice it lacks in `03_design.md`. H uses the same part of a person's feeling as change C, with the house as the one who did it. **G without F does nothing, and F without G never changes.** H stands alone.
+F gives office a voice on what the house *wants*; change E in `03_design.md` gives it one on what its holder may *lose*. H uses the same part of a person's feeling as change C, with the house as the one who did it. **G without F does nothing, and F without G never changes.** H stands alone.
 
 **Creed as a list of lines a house's people share** (what a knight does not do) is the natural next step, and is held back: it is change D with a list per house, D has to be seen working first, and only the Church and the Restoration have a creed to write it from. Until then creed reaches a person
 as belonging, through what they think of the house.

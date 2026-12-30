@@ -1,4 +1,4 @@
-# Feeling and choice: six people, before and after
+# Feeling and choice: seven cases, before and after
 
 ## Status: PROPOSED, held for your word. Nothing here is built.
 
@@ -17,12 +17,13 @@ changes once a season, by what its people did.
 | **3. The hungry town.** The King orders Kolbrun to levy the town where she lives | The same to her as any town | In a good year she levies it, unhappily. In a famine she almost always refuses. *(by hand)* |
 | **4. The line.** Yrsa Vossen believes violence is the tool of the powerful. There is a war to be joined | Nothing in the game knows she believes it | She stays out. The line is set to hold nine times in ten; when she does cross it, the game records it as that. *(tried: seven people given such lines did those things 115 times without them, 4 times with them)* |
 | **5. The enemy one swore to.** The Duchess of Hafenmark hates the King and is sworn to him | She refuses every order he sends | She still does. An oath does not make an enemy a friend. *(tried)* |
-| **6. The zealous Church.** The Cardinal's people hound the Restoration; the Confessor does nothing | Nothing about the Church changes, ever, and nobody outside it comes to hate it | At the season's end the Church's people, and you, are told it pressed harder than last season, and by whose doing. *(the count was tried; the telling was not)* Next season all its officers feel the pull more. *(whether this shows is not yet known)* The Restoration comes to hate the Church, not only the Cardinal. *(expected)* |
+| **6. The starving town.** Three of the Duchess of Hafenmark's own towns are starving, and she has heard | Sending grain is one item among a thousand, weighed no differently from any other. She sends none | The towns are in her charge, and her seat and house are not safe while they starve. She sends grain, to the towns where it eases most, ahead of nearly everything else. The Duke of Varfell, who cares little for his own house, hears the same of his town and goes marching. *(tried)* Told that the only remedy crosses a line of hers, she mostly would not take it. *(expected)* |
+| **7. The zealous Church.** The Cardinal's people hound the Restoration; the Confessor does nothing | Nothing about the Church changes, ever, and nobody outside it comes to hate it | At the season's end the Church's people, and you, are told it pressed harder than last season, and by whose doing. *(the count was tried; the telling was not)* Next season all its officers feel the pull more. *(whether this shows is not yet known)* The Restoration comes to hate the Church, not only the Cardinal. *(expected)* |
 
 **What it costs.** People obey more: refusals fall from 27 in 100 orders to 11. Those that vanish were mostly grudges over a lord's paperwork. **None of today's refusals is of a wicked order, because the game never reads what an order asks**; that is being built, and the oath should not
 be switched on before it. A lord who wrongs a sworn follower twice usually still loses them: by hand, two of three turned, and the one who was fond of him stayed. War and plotting carry on as before.
 
-**What it does not do.** A house's creed does not yet forbid its people anything; that is held back until personal lines are seen to work. Nobody yet carries guilt for what they did, or acts from fear or shame. Only five of the 46 named people have any family, so the first row can happen in one household until more of the cast is given kin.
+**What it does not do.** A house's creed does not yet forbid its people anything; that is held back until personal lines are seen to work. Fear for one's own place is in (case 6). Nobody yet carries guilt for what they did, fears for their life, or feels shame. And nobody yet hesitates before a dangerous act: urgency makes them hurry, and weighing the danger waits on the game telling a person their chance of failing. Only five of the 46 named people have any family, so the first row can happen in one household until more of the cast is given kin.
 
 ## Two questions only you can answer
 
