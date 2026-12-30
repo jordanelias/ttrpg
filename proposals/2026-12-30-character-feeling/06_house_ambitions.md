@@ -1,8 +1,10 @@
-# Something to aim at: eleven house ambitions, for Jordan to correct
+# Something to aim at: the house ambitions that named nothing
 
-## Status: APPROVED by Jordan, 2026-12-30 ("Yes go ahead ... except Varfell is overturn the caste system against southern Einhir, and it has implict connection with restoration movement"). 1 to 7 and 9 as drafted; 8 as rewritten below; 10 is the Duchess's right to her own seat; 11 stays general. Not yet in the game: it goes in with the houses' reckoning.
+## Status: APPROVED by Jordan, 2026-12-30, with three corrections. Not yet in the game: it goes in with the houses' reckoning.
 
-You approved giving these eleven something to aim at (`ED-IN-0606`). Each names one post, person or town that the game already has. Once it does, what people do to that post, person or town can be seen to serve the ambition or hurt it. The new wordings are invented. No deed here has been tried in play.
+The words: "Yes go ahead", then "except Varfell is overturn the caste system against southern Einhir, and it has implict connection with restoration movement", "Crown is also keep realm united" and "Church is keep Solmund". So 1 to 7 and 9 stand as drafted, 8 is rewritten, 10 is the Duchess's right to her own seat, and 11 and 12 are new, below. How each correction is worked out is the coordinating session's reading, for Jordan to correct.
+
+You approved giving eleven ambitions something to aim at (`ED-IN-0606`). Rows 1 to 10 each name one post, person or place that the game already has. Once one does, what people do to that post, person or town can be seen to serve the ambition or hurt it. The new wordings are invented. No deed here has been tried in play.
 
 For a town, *serving* means sending it goods, building or mending there; *hurting* means levying its stores, sacking it or marching on it.
 
@@ -22,18 +24,23 @@ For a town, *serving* means sending it goods, building or mending there; *hurtin
 
 **Whom one province leaves out.** Southern Einhir live in fifteen towns. Two are here, and are the only ones where they are the main people under another house's rule. They are a minority in three more Crown towns (Feldmark, Erntehof, Spelzdorf). The other ten are all Varfell's own, where the Duke already rules. A deed done to any of those thirteen will not count toward the ambition, though it still moves anyone whose own people they are. An ambition can name only one place today.
 
-## Two that needed you, now answered
+## The three that Jordan settled
 
-**10. Hafenmark: "asserts the dynasty of its constitutional duchy".** The Duchess is written as unmarried, childless and without an heir, and as wanting the Crown. Which is meant?
-- *Her own seat:* "Hafenmark upholds its Duchess's right to rule." Served by swearing to her, hurt by plotting against her. **Recommended:** it keeps to the words "of its duchy", and her designs on the Crown are already her own personal goal.
-- *The throne:* "Hafenmark takes the Crown by right of deed." The whole house then pulls toward unseating the King.
+**10. Hafenmark: "asserts the dynasty of its constitutional duchy".** It means the Duchess's own seat: *Hafenmark upholds its Duchess's right to rule.* Served by swearing to her, hurt by plotting against her. Taking the Crown stays her own personal goal.
 
-**11. Church: "establishes Solmundan Orthodoxy across the peninsula".** Does the Church begin somewhere, or stay general?
-- *Begin at Oastad*, a southern fishing town where the old faith is strongest: "The Church brings Oastad into Solmund's care." This adds a quarrel with Varfell, which wants the town too.
-- *Leave it general.* The Church already has one ambition with a target, against the Restoration's leader. **Recommended:** one fishing town is not the peninsula, and the Church will not be idle without it.
+**11 and 12 aim at kinds of deed, not at a post or a place.** Anyone's deed counts, the house's own people included.
+
+| | ambition | served by | hurt by | no such deed in the game yet |
+|---|---|---|---|---|
+| **11** | **Crown, a second ambition beside 7:** *The Crown keeps the realm united* | forgiving a wrong; pardoning; swearing to the King; granting a just plea; making peace | one house of the realm declaring war on another; a sworn lord breaking with the King; the Crown ignoring a plea or stripping a lord of a post | a duchy or town leaving the realm; a third person reconciling two lords (one can only forgive for oneself) |
+| **12** | **Church, in place of "Solmundan Orthodoxy across the peninsula":** *The Church keeps the peninsula in the faith of Solmund* | tending the hurt and sending alms; building and mending holy places; arguing for the faith | a holy place sacked or damaged; a priest killed or seized; leaving the Church; heresy and blasphemy, once that deed exists (another session is building it) | preaching; an open turning from the faith by someone who holds no place in the Church |
+
+*Crown.* Unity must be able to pull the King toward mercy to a wayward duke as well as toward force, and the King can hurt it himself by wronging his own lords. Both follow from the list: forgiving and pardoning serve it, and nothing in it rewards marching. *(expected; a hand case will show it before it goes in)*
+
+*Church.* Believers may differ on what keeping Solmund asks of them: one tends the sick, another mends a chapel, a third argues. The list says what counts, not which a person must do.
 
 ## One rule to settle in the building
 
-Today the game treats an ambition about a town as finished once someone of that house governs the town. That suits conquest and not care: by it, Gransol would be finished on the first day, and Ehrenfeld only once the Order had taken it from its own King. For these ambitions the town is to be *kept*, so they are never finished. This is settled when the houses' reckoning is built, before any of the town rows goes in.
+Today the game treats an ambition about a town as finished once someone of that house governs the town. That suits conquest and not care: by it, Gransol would be finished on the first day, and Ehrenfeld only once the Order had taken it from its own King. For these ambitions the place is to be *kept*, so they are never finished. This is settled when the houses' reckoning is built, before any of the rows about places goes in.
 
 *How this was checked: one session drafted it from the written cast, map and goals; one critic built the best case for each choice and its runner-up and then attacked both; the findings were applied once. Sources are in `references/npc_registry.yaml`, `engine/season/goals.yaml`, `engine/season/npcs.yaml` and the settlements map.*
