@@ -26,11 +26,12 @@ from typing import Any, Callable, Optional
 # purview and a bench's ground, hence data/rosters, data/arrangements and the stores (layer-
 # conformance B4, disposition 3: §C.2 is the later, more specific row, and is the one taken).
 from ..data.arrangements import ARRANGEMENTS, kinds_of
+from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+    AUTHORITY_BY_FACTION, BAN_KIND, territory_rung_id, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -545,7 +546,7 @@ def seated_on_the_rung_above(w: "World", seat: Office, off: Office) -> bool:
     is. Lives here, not in `loop/predicates.py`, because the gate's T-o clause evaluates it and the
     gate may not import the loop.
 
-    ⚠ THE RULE: GENERAL over every seat and every depth -- no post is read and no rung kind named;
+    ⚠ THE RULE: GENERAL over every seat and every depth -- no post is read; the one rung kind named is `province`, stepped over while nobody sits over it (ED-SE-0112);
     the rung above means the PARENT, not any ancestor, so a King does not reach past an empty duchy
     to a Lord (`test_13d_i_an_empty_parent_refuses_even_a_same_faction_grandparent` pins it); a
     rungless seat has no rung above it, so NOBODY may strip it, nor may a rungless seat strip
@@ -569,6 +570,8 @@ def seat_on_parent_of(w: "World", seat: Office, rung: Optional[str]) -> bool:
     if rung is None or rung not in w.rungs or seat.rung is None:
         return False
     above = parent_of(w, rung)
+    if above is not None and w.rungs[above].kind == "province" and not any(o.rung == above and any(t.live for t in edges_to(w, "hold", i)) for i, o in w.offices.items()):
+        above = parent_of(w, above)          # ED-SE-0112: a province with nobody sitting over it is stepped over, so a duke still dismisses his lords
     return above is not None and seat.rung == above
 
 
@@ -599,12 +602,14 @@ def in_holdings(w: "World", actor: str, rung: Optional[str]) -> bool:
     included."""
     if rung is None or rung not in w.rungs:
         return False
-    return any(t.object == rung and t.live for t in edges_of(w, "hold", actor))
+    land = parent_of(w, rung)
+    place = (rung, land) if town_lands().get(land) == rung else (rung,)          # ED-SE-0112: whoever holds a town's land holds the town
+    return any(t.object in place and t.live for t in edges_of(w, "hold", actor))
 
 
 def holdings_of(w: "World", actor: Optional[str]) -> tuple:
-    """THE ACTOR'S HOLDINGS, sorted by id: every rung a live `hold` Tenure of his names (`in_holdings`' relation,
-    read whole). Over `w.tenures`, the aggregate, so an edge not yet re-homed onto its subject is still his.
+    """THE ACTOR'S HOLDINGS, sorted by id: every rung a live `hold` Tenure of his names (the holds themselves: `in_holdings`
+    also counts a town under a held land). Over `w.tenures`, the aggregate, so an edge not yet re-homed onto its subject is still his.
     `in_holdings` asks one rung of the same relation and stops at the first match; `queries/world_q.py::kit_of` and
     `holdings_to_found` read the set."""
     return tuple(sorted({t.object for t in edges_of(w, "hold", actor) if t.live and t.object in w.rungs}))
@@ -1181,6 +1186,14 @@ def provide_shut_reader(reader: Callable) -> None:
     _shut_reader = reader
 
 
+_occupier: Optional[Callable] = None
+
+
+def provide_occupier(reader: Callable) -> None:
+    global _occupier
+    _occupier = reader
+
+
 def provide_land_holder(reader: Callable) -> None:
     global _land_holder
     _land_holder = reader
@@ -1429,12 +1442,14 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
     own place (`place_of`'s rung limb), so the Rung half passes the rung. K-52: *"purview over the
     object's place"* -- one rule, the object's place read the way the precondition's `purview` stem
     reads it, never a second purview walk. Whether the seat's faction OCCUPIES the rung is the
-    effect's licence (`_eff_seize`), not this predicate's: the gate reads no query."""
+    effect's licence (`_eff_seize`); this predicate asks occupation only for a town's land (`_occupier`)."""
     if not _seat_grants(w, actor, via, SEIZURE_ACT):
         return False
     if holder is None or holder == actor or holder not in w.persons:
         return False
-    return purview_reaches(w, w.offices[via], place if place is not None else home_of(w).get(holder))
+    if purview_reaches(w, w.offices[via], place if place is not None else home_of(w).get(holder)):
+        return True
+    return place is not None and _occupier is not None and _occupier(w, via, place)      # a town's land goes with the town an army occupies
 
 
 def may_muster(w: "World", actor: Optional[str], via: Optional[str],
@@ -1535,6 +1550,12 @@ def commands_a_seated(w: "World", actor: Optional[str], via: Optional[str], pers
     return any(may_dismiss(w, actor, via, w.offices[t.object]) for t in w.seat_holds(person) if t.object != via)
 
 
+def _same_area(w: "World", seat_rung: Optional[str], home: Optional[str]) -> bool:
+    """ED-SE-0112: levies reach as far as they did. A seat on a chief town's territory reaches the people of the other towns of its old area."""
+    area = area_of(seat_rung)
+    return area is not None and seat_rung == territory_rung_id(area) and any(area_of(r) == area for r in ancestry(w, home) if home is not None)
+
+
 def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str], raising: bool = True) -> bool:
     """MAY `actor`, EXERCISING `via`, PUT `cohort`'s PEOPLE UNDER ARMS FOR `faction`'S ARMY? (B21.59, `06_FA_levy_through_the_seat_B`
     edit 1; A-22.) `faction` is the Proposition id. `may_muster`'s shape: `_seat_grants` (he sits in `via`, the grant carries
@@ -1549,7 +1570,7 @@ def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optio
     if not faction or seat_faction(w, via) != faction or not _seat_grants(w, actor, via, MUSTER_ACT):
         return False
     p = w.persons.get(cohort) if cohort else None
-    if p is None or not purview_reaches(w, w.offices[via], lives_in(p)):
+    if p is None or not (purview_reaches(w, w.offices[via], lives_in(p)) or _same_area(w, w.offices[via].rung, lives_in(p))):
         return False
     if raising and _shut_reader is not None and _shut_reader(w, lives_in(p), faction):        # v19 RISING: a risen town raises no soldiers for its lord
         return False

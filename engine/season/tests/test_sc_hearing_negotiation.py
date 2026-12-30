@@ -165,7 +165,6 @@ from ..decision import assemble                                                 
 from ..decision.options import opening_set                                               # noqa: E402
 from ..loop.driver import mint_token                                                     # noqa: E402
 from ..queries.person_q import KNOWN_PERSON_CLAIM                                        # noqa: E402
-from ._commit_helpers import commits_at                                                  # noqa: E402
 from .test_in10_record_operands import _acts, _resolve                                   # noqa: E402
 from .test_in12_covenant import DUKE, OTHER, _commits_formed, _utter, _world as _covenant_world   # noqa: E402
 
@@ -175,7 +174,6 @@ def _reasons(monkeypatch):
     every_reason(monkeypatch)          # v19 FORMS: the negotiation reads a `tribute`; why one would be drawn up is not this file's question
 
 
-TAKING = ("Overwhelming", "Success")              # "at Success or better" (`IS-B2-SC-05` step 2)
 ACCEPTED = SITTING_PREDICATES["accepted"]
 
 
@@ -211,10 +209,9 @@ def _took(w, who: str, pid: str) -> bool:
 
 
 def test_a_computed_covenant_opens_a_negotiation():
-    """GATE (`IS-B2-SC-05`): the Duke's own deliberation forms `covenant`; drafted at Success or better it opens a sitting under the `negotiation` row (`close: consent`, nobody
+    """GATE (`IS-B2-SC-05`): the Duke's own deliberation forms `covenant`; every offer opens a sitting (v19 ROLLS: the drawing up is not rolled) under the `negotiation` row (`close: consent`, nobody
     decides but the parties) between the Duke and the King, written on the act's Event beside the draw; where the King accepts, his own `commit` forms on the terms and, given
-    with the Duke's, puts the covenant in force (`covenant_in_force` above 0). CONTROL: at `sitting_exchanges` 0 the same seeds draw the same band and nothing sits (the single
-    draw B28.09 shipped). FALSIFIER: a taking band with no sitting, a Partial or a Failure that sits, a third man or a judge in the room, or an accepted covenant that cannot
+    with the Duke's, puts the covenant in force (`covenant_in_force` above 0). CONTROL: at `sitting_exchanges` 0 the same seeds offer the same paper and nothing sits. FALSIFIER: an offer with no sitting, a third man or a judge in the room, or an accepted covenant that cannot
     come into force."""
     sat = accepted = in_force = checked = 0
     for seed in COVENANT_SEEDS:
@@ -223,10 +220,8 @@ def test_a_computed_covenant_opens_a_negotiation():
         e = out[0]
         assert (e.kind, e.degree) == (control.kind, control.degree) and world_q.ending_sitting(control) is None, seed
         sitting = world_q.ending_sitting(e)
-        assert (sitting is not None) == (e.degree in TAKING), (seed, e.degree)
+        assert sitting is not None and e.degree is None, (seed, e.kind)
         checked += 1
-        if sitting is None:
-            continue
         sat += 1
         assert world_q.ending_arrangement(e) == "negotiation" and world_q.ending_card(e).decided_by == (), seed
         assert sorted(who for who, _ in sitting.cond) == sorted((DUKE, OTHER)), (seed, sitting.cond)
@@ -238,25 +233,23 @@ def test_a_computed_covenant_opens_a_negotiation():
                 held.until = w.tick
                 w.add_tenure(Tenure(f"carried:{seed}", OTHER, f"rec:{act.id}", "hold", since=w.tick))
             his, = _acts(w, OTHER, _commits_formed(w, pid)[:1])
-            with commits_at():
-                _resolve(w, d, his, Act(id=f"cm_{DUKE}", actor=DUKE, verb="commit", payload={"subject": pid}))
+            _resolve(w, d, his, Act(id=f"cm_{DUKE}", actor=DUKE, verb="commit", payload={"subject": pid}))
             in_force += world_q.covenant_in_force(w, f"rec:{act.id}") > 0
     assert checked == len(COVENANT_SEEDS) and sat >= 1 and accepted >= 1 and in_force == accepted, (checked, sat, accepted, in_force)
 
 
 def test_nobody_negotiates_with_someone_who_is_not_there():
-    """v17 M.D1: the paper is still drawn at its band where the two are apart, but no negotiation is held. CONTROL: `test_a_computed_covenant_opens_a_negotiation`, the same seeds with the two together."""
+    """v17 M.D1: the paper is still drawn up where the two are apart, but no negotiation is held. CONTROL: `test_a_computed_covenant_opens_a_negotiation`, the same seeds with the two together."""
     failures = []
     for apart in ("another town", "on a road"):
-        taken = checked = 0
+        checked = 0
         for seed in COVENANT_SEEDS:
             e = _computed_covenant(seed, apart=apart)[4][0]
             if world_q.ending_sitting(e) is not None:
                 failures.append((apart, seed, e.degree))
-            taken += e.degree in TAKING
             checked += 1
-        if not (checked == len(COVENANT_SEEDS) and taken >= 1):
-            failures.append((apart, checked, taken))
+        if not checked == len(COVENANT_SEEDS):
+            failures.append((apart, checked))
     assert not failures, failures
 
 
@@ -283,16 +276,15 @@ def test_each_party_binds_by_his_own_act_after_acceptance():
             continue
         took += 1
         his, = _acts(w, OTHER, formed[:1])
-        with commits_at():
-            _resolve(w, d, his)
+        _resolve(w, d, his)
         edges = [t for t in w.tenures if t.kind == "commit" and t.object == pid and t.live]
         assert sorted(t.subject for t in edges) == sorted((DUKE, OTHER)) and all(_opener(w, t) == t.subject for t in edges), seed
     assert sat >= 2 and took >= 1 and refused >= 1, (sat, took, refused)
 
 
 def test_a_negotiation_without_acceptance_still_writes_its_record():
-    """A-81 (`IS-B2-SC-05` step 7, moved from B24.31): a covenant drafted at Success or better whose negotiation ends with no accept (the turns run out, or the Duke withdraws)
-    still leaves its write -- the instrument, its `force` the drafting band, and the sitting on the act's Event -- and leaves neither party the terms (no `sitting:accepted`), so
+    """A-81 (`IS-B2-SC-05` step 7, moved from B24.31): a covenant whose negotiation ends with no accept (the turns run out, or the Duke withdraws)
+    still leaves its write -- the instrument, with no `force`, and the sitting on the act's Event -- and leaves neither party the terms (no `sitting:accepted`), so
     it is not in force. FALSIFIER: a held, unaccepted sitting that mints nothing, writes no sitting, or reads in force."""
     seen = 0
     for seed in COVENANT_SEEDS:
@@ -302,6 +294,6 @@ def test_a_negotiation_without_acceptance_still_writes_its_record():
             continue
         seen += 1
         rec = w.records[f"rec:{act.id}"]
-        assert (e.kind, rec.subject_matter["force"], world_q.ending_arrangement(e)) == ("covenant.offered", e.degree, "negotiation"), seed
+        assert (e.kind, rec.subject_matter["force"], world_q.ending_arrangement(e)) == ("covenant.offered", None, "negotiation"), seed
         assert not _took(w, DUKE, pid) and world_q.covenant_in_force(w, rec.id) == 0.0, seed
     assert seen >= 1, seen

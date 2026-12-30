@@ -15,7 +15,6 @@ from ..queries.world_q import WorldReader
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Tenure
 from . import test_cp_t03_09_capture as CAP
-from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture)
 from .test_pc10b_challenge_record import _accept, _challenged
 
 ORDERS = ("form_unit", "assign_troops", "disband_unit", "order_unit")
@@ -75,7 +74,6 @@ def test_forgive_asks_whether_there_is_anything_to_forgive():
     assert _cell(w, act)[0] is True
 
 
-@pytest.mark.usefixtures("challenge_at_success")
 def test_an_answered_challenge_is_refused_before_the_fight(monkeypatch):
     monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read, **kw: True)      # the challenger's dispute is `test_cr87_violence_contexts.py`'s subject
     w, d = _challenged()
