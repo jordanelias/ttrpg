@@ -2931,6 +2931,7 @@ if {v for a in asks() for v in a.acts} | REFUSING_ANSWERS | {"petition"} != set(
                       needs="the two lists alike", law="v19 PLEA -- an ask's act the occasion does not name is worth nothing to answer")
 #: v19 PLEA: what a lord's answer is read off -- the two Event kinds that carry it, and the predicate they observe it under: an ask id granted, or `REFUSED_PLEA`.
 PLEA_PREDICATE, REFUSED_PLEA = "plea", "refused"
+PLEA_WHY = "plea_why"      # why a no was given, told beside it where there is a reason to tell
 PASSED_PLEA = "passed"      # v19 PLEA: sent up to somebody above who can: an answer, and the town hears it
 PETITION_FILED = VERB_TABLE["petition"].emits[0]
 JUDGE_ASK = next(a.id for a in asks() if "open_case" in a.acts)

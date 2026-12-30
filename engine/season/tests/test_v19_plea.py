@@ -359,3 +359,12 @@ def test_a_lord_who_can_give_nothing_sends_the_plea_up_and_the_town_hears(monkey
     g = _answers(w, high, "rec:up")["issue"]
     _run(w, d, Act(id="given", actor=high, verb="issue", via=g.operands["via"], payload=dict(g.operands)))
     assert _heard(w, pid, "rec:up"), "the grant above reaches the town that first asked"
+    other = PLEADERS[1]      # CONTROL: a lord with nothing to give and nobody above says no, and the town is told why
+    lord = _plead(w, d, other, "pet2")
+    with monkeypatch.context() as m:
+        m.setattr(W, "above_who_could", lambda *a: "")
+        m.setattr(W, "open_asks", lambda w_, p_, f=W.open_asks: tuple(r for r in f(w_, p_) if r[0] != "pet2" or not r[1]))      # nothing they could do
+        bare = _answers(w, lord, "pet2")
+    assert set(bare) == {"evade / defy"}, bare
+    _run(w, d, Act(id="bare", actor=lord, verb="evade / defy", payload=dict(bare["evade / defy"].operands)))
+    assert [c.value for c in w.persons[other].ledger if c.subject == "pet2" and c.predicate == W.PLEA_WHY] == ["nothing_to_give"]

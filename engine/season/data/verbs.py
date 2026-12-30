@@ -3736,6 +3736,8 @@ def align(verb: str, axis: str) -> float:
 NO_DEFIANCE = "no_defiance"
 #: v19 PLEA: whose asking a Candidate answers, so their regard is what is weighed. A scoring input, dropped from the act (`decision/choose.py::_payload_of`).
 PLEADER_KEY = "pleader"
+#: v19 PLEA: the mark on a no from a lord who could form no grant and found nobody above who could; the town is told that reason with the no (`loop/resolve.py::_answers_a_plea`).
+NOTHING_TO_GIVE = "nothing_to_give"
 
 
 def leans_as(verb: str, operands) -> str:

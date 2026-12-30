@@ -21,7 +21,7 @@ from typing import Any, Callable, Optional
 from ..data.content import gravity, untried
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, PLEADER_KEY
+from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -1148,7 +1148,8 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     for rid, sent in up.items():      # A LORD WHO CAN GIVE NOTHING SENDS IT UP, AND THAT IS THE ANSWER, NOT A NO
         if not any((c.operands or {}).get("plea") == rid and c.operands.get("ask") for c in out):
             out = [c for c in out if not (c.verb in REFUSING_ANSWERS and c.operands.get("plea") == rid)] + [sent]
-    return out
+    answered = {(c.operands or {}).get("plea") for c in out if (c.operands or {}).get("ask") or c.verb == "petition"}      # the rest are a no with nothing behind it, and say so
+    return [Candidate(c.verb, c.subject, {**c.operands, NOTHING_TO_GIVE: True}) if c.verb in REFUSING_ANSWERS and c.operands.get("plea") not in answered else c for c in out]
 
 
 #: The stake the arranger reckons a rig on (V2 p2 §H's `2 x stake x P(carried) - price`), in the fold's units: one, the unit V2's own grid of rig levels is
