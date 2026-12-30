@@ -32,7 +32,7 @@ from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
-from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
+from ..queries.person_q import DUEL_FOUGHT, HAND_PREDICATE, forgiveness_mark, held_against
 from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung, enrolled_men, free_men, host_men, place_of, relief_of, towns_shut_by
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
@@ -259,7 +259,8 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     yielder = _yielder(res)
     named: tuple = ()
     for pid, band in bands.items():
-        own = () if band == FELLED else own_kinds(row.emits_at(band))
+        declared = own_kinds(row.emits_at(band))
+        own = tuple(k for k in declared if k == DUEL_FOUGHT) if band == FELLED else declared     # v19 DUELS: the fallen too is known to have fought one
         own = tuple(k for k in own if (k != DUEL_YIELDED or pid == yielder) and k not in GROWN_KINDS)
         if bodies[pid] == 0:
             # B14.03: THE FELLED PARTY'S OWN SUBJECT (the first `death_subjects` names; the seats follow) carries the

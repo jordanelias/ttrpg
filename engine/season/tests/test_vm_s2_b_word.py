@@ -293,7 +293,7 @@ def test_a_cohort_that_petitioned_in_its_season_forms_no_second():
     """B25.24 step 2 on the real loop: the short town's season, the populace filing to the reeve through the real chooser; the petition the reeve holds is not offered
     again the season after. Control: the same town where the season withheld the verb (nothing filed) offers it."""
     from engine.season.harness import scarce as S
-    w, _d = _short_town(petitioning=True, withheld=frozenset({"transfer"}))      # PLANTED: the reeve cannot relieve the town in the season it asks, so he holds the plea unanswered
+    w, _d = _short_town(petitioning=True, withheld=frozenset({"transfer", "evade / defy", "issue"}))      # PLANTED: the reeve can neither grant nor refuse in the season it asks, so he holds the plea unanswered
     assert "petition.filed" in [e.kind for e in w.log], "control failed -- the populace filed nothing in its season"
     assert S.HUNGRY in world_q.petitions_held(w, w.persons[S.REEVE])
     assert [c for c in _petitions_formed(w, S.POPULACE) if c.subject == S.HUNGRY and c.operands["to"] == S.REEVE] == [], "a petition the reeve holds was offered again"
@@ -345,8 +345,9 @@ def _first_stage_matured(answered: bool, relief_first: bool = False) -> list:
         relief()
     rid = _file(w, d, S.POPULACE, S.HUNGRY, S.REEVE)
     assert _holds_terms(w, S.REEVE, rid)
-    if answered and not relief_first:
-        relief()
+    if answered and not relief_first:       # v19 PLEA: an answer names the paper; the written no is the reeve's plainest one (a relief names no plea)
+        kinds = [e.kind for e in step(w, d, Act("hand_no", S.REEVE, "evade / defy", payload={"subject": rid, "plea": rid}))]
+        assert kinds == ["terms.declined"], kinds
     w.tick += 1
     events = d.matter(mint_token(w, WriteClass.MATTER), [])
     assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in events), "the petition's first stage did not mature at the next MATTER"

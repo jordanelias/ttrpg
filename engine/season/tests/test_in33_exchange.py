@@ -30,6 +30,7 @@ from engine.season.data.matrix import Step, WriteClass
 from engine.season.data.requires import REQUIRES_OPERANDS, build_typed_requires
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.decision.options import opening_set
+from engine.season.tests._every_reason import every_reason
 from engine.season.harness import probes as P
 from engine.season.loop.effects import EFFECTS
 from engine.season.loop.driver import SeasonDriver, mint_token
@@ -148,13 +149,21 @@ def test_in33_b_the_effect_declines_a_side_that_is_no_rung_when_it_is_called_dir
 
 # (c) FORMATION -----------------------------------------------------------------------------------
 
+def _believes_stocked(w, pid):
+    """v19 TRADE: a trade is offered only from a store he believes holds the goods."""
+    w.persons[pid].ledger.append(Claim(id=f"c_in33_stock_{pid}", holder=pid, subject="Hh", predicate=f"stores:{w.fixtures.get('default_store_kind')}", value=5,
+                                       when=0, source="seen", confidence=1, visibility="own"))
+
+
 def _formed(w, pid, referents):
     # B12c.14: `exchange` is offered to `Market`, so the rungs asked about ride the question as that class (the stamp `world_q.markets_known` makes in play)
     q = Question("q:in33", "need", tuple(referents), classes=tuple(dict.fromkeys((r, "Market") for r in referents if r in w.rungs)))
+    _believes_stocked(w, pid)
     return opening_set(w.persons[pid], View(pid, [], w.fixtures.get("view_k")), q, w.fixtures)
 
 
-def test_in33_c_a_candidate_carries_what_comes_back_from_the_fixtures():
+def test_in33_c_a_candidate_carries_what_comes_back_from_the_fixtures(monkeypatch):
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     w = P.tiny_world()
     got = [c for c in _formed(w, "p_low", ("S",)) if c.verb == VERB]
     assert got, "no `exchange` formed on a rung referent"
@@ -165,10 +174,11 @@ def test_in33_c_a_candidate_carries_what_comes_back_from_the_fixtures():
         assert c.operands["return_kind"] != c.operands["kind"], c.operands
 
 
-def test_in33_c_the_two_new_operands_follow_their_fixtures_not_a_literal():
+def test_in33_c_the_two_new_operands_follow_their_fixtures_not_a_literal(monkeypatch):
     """H-58's declared sweep: `default_return_kind` (salt / coin) and `return_amount`, which reads
     `default_transfer_amount` (H-94, 0 / 1 / 3). The test above compares to the SHIPPED fixtures, which a
     literal in `_derive_operand` equal to the shipped value would also satisfy; swept fixtures do not."""
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     checked = 0
     for kind in ("arms_dagger", "coin"):
         w = P.tiny_world(DEFAULT_FIXTURES.sweep("default_return_kind", kind)
@@ -182,16 +192,18 @@ def test_in33_c_the_two_new_operands_follow_their_fixtures_not_a_literal():
     assert checked >= 2, checked
 
 
-def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_reads_the_ledger():
+def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_reads_the_ledger(monkeypatch):
     """B12c.14 retires the old reading (the question's own `stores:<kind>` claim named `kind`, so a claim naming the return kind formed no `exchange`): the row is `Market`-classed, so a question about a claim
     forms none unless the rung is stamped, and a stamped one reads `kind` and `return_kind` off the ledger (`stock_sourced`). Here the only claim is salt at `S`: salt is what it holds and `Hh` lacks,
     so salt is asked in return; `transfer`, with its referent stamped `Needy`, still forms (control)."""
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     w = P.tiny_world()
     p = w.persons["p_low"]
     back = w.fixtures.get("default_return_kind")
     c = Claim(id="c_in33", holder="p_low", subject="S", predicate=f"stores:{back}", value=5,
               when=0, source="seen", confidence=1, visibility="own")
     p.ledger.append(c)
+    _believes_stocked(w, "p_low")
     q = Question("q:in33k", "claim_landed", ("S",), about="c_in33")
     got = opening_set(p, View("p_low", [], w.fixtures.get("view_k")), q, w.fixtures)
     assert not [x for x in got if x.verb == VERB], [x.operands for x in got if x.verb == VERB]
