@@ -10,9 +10,9 @@ lanes:
     base: 3838
     warrants:
       - batch: v19 MONEY (2026-12-30)
-        added: 4
+        added: 5
         behaviour: >-
-          what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander
+          what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander; over a real season coin changes only by earnings less keep paid
         caller: engine/season/tests/test_money.py
       - batch: v19 small offices (2026-12-30)
         added: 2

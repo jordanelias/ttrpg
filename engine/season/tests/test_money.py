@@ -4,6 +4,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from ..boot.realm import build_realm
+from ..harness import populated
 from ..loop import money as M
 from ..loop.driver import mint_token
 from ..queries import world_q
@@ -81,3 +82,26 @@ def test_the_crown_pays_the_sworn_order_and_a_house_with_towns_pays_its_own():
             for rid, r in w.records.items() if r.kind == "army"}
     assert pays["fac_löwenritter"] == "fac_valorsmark"
     assert pays["fac_varfell"] == "fac_varfell" and pays["fac_hafenmark"] == "fac_hafenmark"
+
+
+def test_over_one_real_season_coin_after_is_coin_before_plus_what_was_earned_less_the_keep_paid(monkeypatch):
+    """Tithe, share and the price of walked food only move coin: what enters the realm is what towns earned, and what leaves it is what armies were paid."""
+    w = build_realm(0)
+    total = lambda: sum(_coin(w, r) for r in w.rungs)
+    earned, paid, before = [], [], total()
+    real_earnings, real_keep = M.earnings, M._keep
+
+    def earnings(w, sub):
+        out = real_earnings(w, sub)
+        earned.append(sum(out[0].values()))
+        return out
+
+    def keep(w, rec, read, owed, given, k):
+        paid.append(given)
+        return real_keep(w, rec, read, owed, given, k)
+
+    monkeypatch.setattr(M, "earnings", earnings)
+    monkeypatch.setattr(M, "_keep", keep)
+    populated.run(1, 0, w=w)
+    assert len(earned) == 1 and earned[0] > 0 and sum(paid) > 0
+    assert total() == before + earned[0] - sum(paid)
