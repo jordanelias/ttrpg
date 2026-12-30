@@ -83,6 +83,15 @@ def test_rally_roll_reads_the_commanders_record_and_the_armour_step():
 _FIELDS = 200
 
 
+def _in_reach(a, b, gap=4.0):
+    """The two armies brought `gap` apart: at four, horse reach a runner and foot cannot fight before one side breaks; foot told to chase catch only whom they touch (one)."""
+    rows = lambda x: [r for u in x.units for r, _c in u.cells_float()]
+    step = min(rows(a)) - max(rows(b)) - gap
+    for u in b.units:
+        u.translate(step, 0)
+    return a, b
+
+
 def _mirror(k, troop_type, instructions=None):
     """One mirror field, the side `k % 2` routed from the first tick: `(ran, loser, winner)` after `run_battle`."""
     from engine.dice_engine import draw
@@ -91,7 +100,7 @@ def _mirror(k, troop_type, instructions=None):
     spec = {'troop_type': troop_type, 'shape': 'Line', 'tier': 3}
     if instructions is not None:
         spec['instructions'] = tuple(instructions)
-    a, b = build_army([dict(spec)], 'A', 'A'), build_army([dict(spec)], 'B', 'B')
+    a, b = _in_reach(build_army([dict(spec)], 'A', 'A'), build_army([dict(spec)], 'B', 'B'), 4.0 if instructions is None else 1.0)
     loser, winner = (a, b) if k % 2 == 0 else (b, a)
     _break_will(loser)
     with rngsource.using(draw.seeded(draw.H2('b19_58', k))):
@@ -193,7 +202,7 @@ def test_rally_and_pursuit_draws_are_keyed_by_purpose():
     from modules.mass_battle.core.contact_draw import pursuit_z
 
     def fight(k, burn):
-        a, b = (build_army([{'troop_type': 'cavalry', 'shape': 'Line', 'tier': 3}], f, f) for f in 'AB')
+        a, b = _in_reach(*(build_army([{'troop_type': 'cavalry', 'shape': 'Line', 'tier': 3}], f, f) for f in 'AB'))
         _break_will((a, b)[k % 2])
         rng = draw.seeded(draw.H2('b19_58_keyed', k))
         for _ in range(burn):

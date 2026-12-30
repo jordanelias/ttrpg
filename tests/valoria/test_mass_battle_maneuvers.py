@@ -110,6 +110,10 @@ def test_hold_order_keeps_horse_in_hand_in_some_fields():
             wing['orders'] = (_hu.Order('enemy_broken', order),)
         a = build_army([wing, {'troop_type': 'heavy_infantry', 'shape': 'Line', 'tier': 3}], 'A', 'A')
         b = build_army([{'troop_type': 'heavy_infantry', 'shape': 'Line', 'tier': 3} for _ in range(2)], 'B', 'B')
+        rows = lambda x: [r for u in x.units for r, _c in u.cells_float()]
+        step = min(rows(a)) - max(rows(b)) - 1.0
+        for u in b.units:
+            u.translate(step, 0)                                # the fronts touch, so the wing has the runners in reach
         b.units[0].set_morale(0.0)
         with rngsource.using(draw.seeded(draw.H2('b19_59', k))), tracing() as tr:
             ran = _orch.run_battle(a, b, max_ticks=3)
