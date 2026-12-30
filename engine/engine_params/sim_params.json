@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 631,
-    "uncited": 508,
+    "total": 636,
+    "uncited": 513,
     "of_which_assumption_grade": 7
   },
-  "count": 631,
+  "count": 636,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 68,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 336,
     "engine.season.realm": 11
   },
   "params": [
@@ -6778,6 +6778,61 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.coin_per_unit_eaten",
+      "name": "coin_per_unit_eaten",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2391`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.keep_per_hundred",
+      "name": "keep_per_hundred",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2392`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.opening_keep_seasons",
+      "name": "opening_keep_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2393`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.tithe_per_mille",
+      "name": "tithe_per_mille",
+      "value": 100,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2394`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.lord_share_per_mille",
+      "name": "lord_share_per_mille",
+      "value": 500,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2395`",
       "citation": null,
       "citation_grade": null
     },

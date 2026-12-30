@@ -9894,6 +9894,61 @@ rows:
     source:    "workplan v17 part 2, SPANS/3"
 
 # block REFUSE
+  - id:        H-2391
+    tier:      1
+    hole:      "HOW MUCH A TOWN EARNS. Coin a town gains for each unit of food its people eat."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.coin_per_unit_eaten` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures coin_per_unit_eaten"
+    sweep:     ['0 (the control: no town earns)', '0.67', '1 (SHIPPED)', '3']
+    unblocks:  "a house that cannot keep its soldiers"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2392
+    tier:      1
+    hole:      "WHAT AN ARMY COSTS. Coins a season that keep a hundred men under arms."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.keep_per_hundred` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures keep_per_hundred"
+    sweep:     ['0 (the control: no keep)', '1 (SHIPPED)', '2']
+    unblocks:  "a house that cannot keep its soldiers"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2393
+    tier:      1
+    hole:      "WHAT A HOUSE STARTS WITH. Seasons of its armies' keep in a ruling house's purse at the start."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.opening_keep_seasons` the one home. READER: `engine/season/loop/money.py` and `boot/realm.py::build_realm`"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures opening_keep_seasons"
+    sweep:     ['0 (the control)', '2 (SHIPPED)', '4']
+    unblocks:  "a house that cannot keep its soldiers"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2394
+    tier:      1
+    hole:      "THE CHURCH'S TITHE, per mille of a town's earnings, in proportion to the townspeople who hold the Church's creed."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.tithe_per_mille` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "100 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures tithe_per_mille"
+    sweep:     ['0 (the control)', '50', '100 (SHIPPED)']
+    unblocks:  "a house that cannot keep its soldiers"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2395
+    tier:      1
+    hole:      "THE RULING HOUSE'S SHARE, per mille of a town's earnings after the tithe; the town keeps the rest."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.lord_share_per_mille` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "500 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures lord_share_per_mille"
+    sweep:     ['0 (the control)', '250', '500 (SHIPPED)']
+    unblocks:  "a house that cannot keep its soldiers"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
   - id:        H-2371
     tier:      1
     hole:      "HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN (v17 REFUSE/4). `Fixtures.unfair_step`, the obstacle one whole unit of unfairness is worth in the term `unfair`: the share of what the trader asks that his goods do not pay for at the other place's own prices. The card says the price decides how hard the other holder is to persuade and names no weight."

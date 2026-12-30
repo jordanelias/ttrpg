@@ -87,6 +87,7 @@ sentences:
   army.assigned: "{who} assigned men to {whom}"
   army.disbanded: "{who} broke up {whom}"
   army.discharged: "{who} sent men of {whom} home"
+  army.unpaid: "{whom} went unpaid"
   army.formed: "{who} formed a unit in {whom}"
   army.ordered: "{who} gave orders to {whom}"
   army.recruited: "{who} raised men for {whom}"

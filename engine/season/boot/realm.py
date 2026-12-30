@@ -38,6 +38,7 @@ from ..data.geography import geography, ruins
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
+from ..loop.money import opening_purses
 from ..data.requires import KNOWN_PERSON_CLAIM
 from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
@@ -2713,4 +2714,5 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     if arm != "off":
         from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.written_armies(w) if arm == "mustered" else army_presets.install(w, organise=False)
+    opening_purses(w)      # v19 MONEY: after the armies, whose keep the purses are counted in
     return w
