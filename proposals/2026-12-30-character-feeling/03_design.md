@@ -180,7 +180,8 @@ they feel about those concerned".
 one's own child is refused.
 
 Every kind of act already carries a plus or a minus. Each is reread by one question: does it help the one it is about, harm them, or neither? Telling, lying,
-writing a record, sending on an errand and asking questions become *neither*. Building becomes a help. Levying stores and resigning become harms.
+writing a record, sending on an errand and asking questions become *neither*. Building becomes a help. Levying stores and resigning become harms. A rising is read against whoever holds the town, as the crowd believes, and not against the town
+itself, which is the crowd's own home.
 
 An answer to an order must read what the order asks, and of whom. The one it falls on counts on both sides: obeying harms them, refusing spares them, as obeying pleases the lord and
 refusing wrongs him. How grave: a death 3, a seizure 2, a wound or hunger 1, anything else a third. **The oath in A must not be switched on before this
@@ -216,21 +217,44 @@ badly and how soon, which seat must answer, and what would help (agreed with tha
 - It is felt only by the holder of the seat that must answer, and only toward acts that would help. For that person it *takes the place of* the flat worth of the prompt, so nothing is counted twice.
 - Care for the hungry themselves is separate, and is change A: they are people in one's charge.
 
-It is weighed against everything else. A holder whose only remedy is to strip a brother's town is torn (B). One whose only remedy lies over a line of their own mostly will not take it (D), and may lose the seat for it. This is the one piece of fear the design has: fear for one's own place. Fear for one's life, and shame, are
-still left out.
+It is weighed against everything else. A holder whose only remedy is to strip a brother's town is torn (B). One whose only remedy lies over a line of their own mostly will not take it (D), and may lose the seat for it. Shame is still left out.
 
 **Tried**, in worlds 0, 1 and 2 for three seasons, for one kind of trouble: hunger in a town on land one holds. (Urgency was a stand-in read from the town's true state; the strife decks do not exist yet.)
 
 | | today's choosing, with changes A to D | with E, a post worth 3 | with E, a post worth 10 |
 |---|---|---|---|
-| Duchess of Hafenmark, who has heard her towns starve | sends nothing | grain rises to about 40th of her 1,000 or more options; sends nothing | grain comes among her first few; she sends it, 5 times in two worlds |
+| Duchess of Hafenmark, who has heard her towns starve | sends nothing | grain rises to about 40th of her 1,000 or more options; sends nothing | grain comes among her first few; she sends it, 9 times in two worlds |
 | Duke of Varfell, the same | sends nothing (about 150th to 360th) | about 45th to 90th; sends nothing | about 30th; sends nothing |
 
-So it speaks, and it tells two holders apart. Three things it does not do. *It does not make the Duke act*: some twenty separate calls to march stand above his town, each worth 12 to anybody. Whether that is a careless lord or too many prompts is for the strife decks to settle, by what they open and close. *It
+So it speaks, and it tells two holders apart. Three things it does not do. *It does not make the Duke act*: some twenty separate calls to march stand above his town. Each is worth 6 to anybody; his town, half urgent and wholly in his power to feed, is worth 5. Whether that is a careless lord or too many prompts is for the strife decks to settle, by what they open and close. *It
 did not end the hunger*: the towns were about as short afterwards, since each act eased one town and no more. *It says nothing about haste*: only that the act ranks higher.
 
-**Next, not proposed now:** the danger to the doer. An act that may cost one's body, post or land should be worth less the likelier it is to fail. It is the same reckoning with oneself as the one harmed, and the strife session will say what each act puts at risk; but the game does not yet tell a person their chance of failing apart from their chance of
-success. Until then urgency makes people hurry and nothing makes them hesitate.
+**What I stand to lose by trying.** *Notice:* the bold and the careful part ways. A timid man with much to lose does not rise against a strong garrison; a stout-hearted one with little to lose does.
+
+Added on the coordinating session's request of 30 December, so that urgency does not make everybody hurry and nobody hesitate. **Checked in the code: today nobody weighs it.** A person's leaning toward a contested act is multiplied by their chance of *any* outcome that changes something
+(`choose.py::odds_weight`, `_writing_bands`), and being beaten and hurt changes something. So a rising that will probably be put down counts as likely to "work", and nothing anywhere counts the wound against it. (For a rising the miscount changes nothing yet, since nothing pulls a crowd toward one: it multiplies a zero. The missing cost is the real fault.) It is change A's and B's question again, with oneself as the one harmed:
+
+> how dear what I would lose is × how likely I think I am to fail × how careful I am
+
+- *How dear.* Oneself counts 5, like one's child, by B's grades: a wound 5, a post or land 10, death 15. That is where the 10 for a post above comes from; a post in a house one loves is dearer by that love, as there. Only what the failed act itself takes is counted, not what an angry lord may do next year.
+- *How likely.* The person's own estimate, which the game already makes from what they know. A failure that only hurts them stops counting toward the act.
+- *How careful.* The game has one trait that fits: Spirit, which Jordan has ruled includes "the capacity to tolerate harm and strain and stress" (`AR-44`). At the lowest Spirit the danger counts half as much again, at the middle as it is, at the highest half. Jordan has also ruled that persons differ in appetite for risk, and left open where that comes from
+  (`ED-IN-0304`). This is the smallest answer; a trait of its own could later take its place. Spirit is drawn at random today for all but a few, so a named character's boldness is written nowhere yet.
+
+It is taken away from whatever pulls toward the act, so a mother may still rush a guard for her child. *For whoever builds it:* an earlier proposal (`proposals/2026-11-12-subsystem-audit-suite/proposals/02_CHAR_what_an_act_risks.md`) has the same shape for fights and marches; this one replaces it.
+
+**Tried**, and it reaches less than it should, because of what the game can tell a person about their chances.
+
+| dangerous act | what the person is told of their chances | what the change does |
+|---|---|---|
+| rising | an answer. In world 0 the towns' crowds each put failure at about 50 to 80 in 100 | *By hand:* two crowds hate their lord alike, at 4. One, of the lowest Spirit, gives itself 79 chances in 100 of being put down, so danger weighs 6 and it stays home. The other, of high Spirit, gives itself 59, so danger weighs 2 and it rises. Today the two are the same |
+| marching | "cannot say", every time it was asked in worlds 0, 1 and 2, usually, by the code's own account, for want of news of the defenders' strength (which reason applied each time was not checked) | nothing: marches were the same with and without it |
+| duel, capture | the chance for the *other* party only, not for oneself | nothing until the fight's own estimate, which plays the whole fight out, also reports the asker's half |
+
+Should "cannot say" count as even odds? Tried, over one season in the three worlds: marches fell from 40 to 22. The strife session counts 33 fields won by the marcher against 6 lost, so even odds would halve the wars on a guess that is mostly wrong. *Proposed: where a person cannot say, nothing is taken off, until news of the enemy is something commanders get.*
+No crowd rose in any of these runs, so the effect on risings is by hand only. A town that rises must first have asked and been ignored a season.
+
+**A fault this turned up in change B, now mended there.** As first written, a rising counted as harm to the town it happens in, which is the crowd's own home; their love of home would have stopped every rising, whatever the danger.
 
 ### What it changes in the plan (v19)
 
@@ -298,7 +322,8 @@ telling, and telling is now neutral, so a warning waits for the private prompts.
 | **B** | love causes lies; no order is ever wicked | "help, harm or neither" | the same order splits a household | corrects a column |
 | **C** | murder costs less than paperwork | "for what he did to mine" | feuds with a cause one can name | feeling and grievance agree |
 | **D** | nobody can be asked for too much | a short list per person | two people in one post differ | fills a rule already built |
-| **E** | a lord sits still while his town starves | "what I stand to lose" | the same trouble moves one lord and not another | takes the place of a flat worth, adds none beside it |
+| **E, sitting still** | a lord sits still while his town starves | "what I stand to lose" | the same trouble moves one lord and not another | takes the place of a flat worth, adds none beside it |
+| **E, trying** | nobody ever hesitates | the same question, of oneself | the bold and the careful differ; weakening a garrison invites a rising | the same grades as B; the game's own estimate of the odds |
 
 ## 7. Dropped, not built, and what could go wrong
 
@@ -308,8 +333,8 @@ tenth of the present scale, it made principle decide no more first acts (18 of 1
 **Dropped for now: a mark on the doer.** A person who hurts their own or crosses a line should carry it. The game's "scar" could hold it. Untried, and it needs amends to settle it, which the plan builds later. Bring it back
 with the PENALTIES card. Until then nothing a person does against their own changes them, and premise 3 stays half met.
 
-**Not built:** a meter for any emotion; anything that reads belief sentences while the game runs; a friendship system; new pursuits; a look ahead at consequences. **Missed:** fear for one's life, and shame before witnesses. (Fear for one's place is change E.) Both
-need a person to foresee who will see or strike back. Attitude to risk and how far one looks ahead (`ED-IN-0304`) are ruled and also absent.
+**Not built:** a meter for any emotion; anything that reads belief sentences while the game runs; a friendship system; new pursuits; a look ahead at consequences. **Missed:** shame before witnesses, and fear of who will strike back afterwards. (Fear for one's place, and of failing, is change E.) Both
+need a person to foresee what others will do. How far ahead one looks (`ED-IN-0304`) is ruled and also absent; appetite for risk is answered only by Spirit, in E.
 
 **What could go wrong.** *The tie drowns the rest*: it speaks at 6 to 20 where most feelings speak at 1. *Everyone obeys*: watch refusals once orders are read. *A great household becomes untouchable*: a hated brother should still be plotted against, and
 can be, since dislike and deeds are set against the tie.
@@ -323,4 +348,5 @@ can be, since dislike and deeds are set against the tie.
 | C | `person_q.py::_split_deeds`, weighing harm by the table plus *stored* liking, never by full regard (which would loop); leave `_deed_wrongs` as it is, since the lines for a blood duel and for betrayal are set by it | none | the Queen still thinks well of the King |
 | D | a column in `npcs.yaml`, read by `choose.py::strike_scruples` with `_scruple_strikes`' draw | `refusal_axis`, the refusing pole, the list `refusable` | everybody, or nobody, still does a given thing |
 | E | `choose.py::duty_term`, which already holds what an office adds; it reads the strife named on the question (`Question.occasions`, as the strife decks extend it) and the person's own seats and stance. One number in `data/fixtures.py`. The prompt's flat worth (`occasion_term`) is left off for that holder | the flat worth of a strife prompt, for the holder of the seat that must answer | a holder told their own town starves still ranks relief below routine prompts |
+| E, trying | `choose.py::duty_term`, beside the price already taken for answering a challenge; the chance through the same `odds` query, asked for the failing band; `_writing_bands` leaves out a band that only hurts the doer. Which band takes what from the doer comes with the strife decks' account of each act. `duty_term` is scaled by `duty_weight`: this addend is not | that band's share in `odds_weight`, for those acts | two crowds of different Spirit and odds score a rising alike |
 | judge | `person_q.py::conflict` must pass the fixtures to `tie`, or a judge's marriage is not read | | |

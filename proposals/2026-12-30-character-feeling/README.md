@@ -7,7 +7,7 @@ ambitions, their house, their office and where they live; what, then, are pursui
 
 | read | for |
 |---|---|
-| `00_FOR_JORDAN.md` | one page: seven cases before and after, the cost, and two questions |
+| `00_FOR_JORDAN.md` | one page: eight cases before and after, the cost, and two questions |
 | `03_design.md` | the person: what they feel, eight hard choices, the words, five changes and what a trial of them showed |
 | `05_factions.md` | the house: what it is to its people, when it has acted, the season's reckoning, three changes and a trial |
 | `01_premise_check.md`, `04_factions_premise_check.md` | what the running game does today, measured |
