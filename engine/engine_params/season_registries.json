@@ -929,6 +929,7 @@
         "send_home",
         "spare_year",
         "judge",
+        "pardon",
         "dismiss"
       ],
       "asks": [
@@ -984,6 +985,15 @@
           "id": "judge",
           "acts": [
             "open_case"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "pardon",
+          "acts": [
+            "pardon"
           ],
           "causes": [],
           "form": null,
@@ -2911,11 +2921,10 @@
           "org": {
             "body": "Riskbreakers"
           },
-          "text": "the Riskbreakers prevent corruption -- whoever a Riskbreaker knows to have distorted the terms of a ruling or destroyed a record",
+          "text": "the Riskbreakers prevent corruption -- whoever a Riskbreaker knows to have destroyed a record",
           "object": {
             "kind": "deed_doers",
             "kinds": [
-              "terms.distorted",
               "record.destroyed"
             ]
           },
@@ -2927,7 +2936,7 @@
             "from": "goal_lowenritter_throne_security",
             "kind": "establishes"
           },
-          "source": "ED-IN-0293 row 3 (8), the user, 2026-10-14: \"riskbreaker goal is to ensure safety of royal family monarch as well as prevent corruption and threats\". Which DEED_KINDS are corruption is the author's: `terms.distorted` (the `construe` verb: a law's or ruling's terms bent) and `record.destroyed` (the `destroy_record` verb: evidence put out of reach); `record.created` is left out because `create_record` emits it beside `forge`, and the claim does not say which. [ASSUMPTION; medium; revert: Jordan names the kinds.]"
+          "source": "ED-IN-0293 row 3 (8), the user, 2026-10-14: \"riskbreaker goal is to ensure safety of royal family monarch as well as prevent corruption and threats\". Which DEED_KINDS are corruption is the author's: `record.destroyed` (the `destroy_record` verb: evidence put out of reach; `construe` rolls nothing since v19 ROLLS and reports no twisted reading); `record.created` is left out because `create_record` emits it beside `forge`, and the claim does not say which. [ASSUMPTION; medium; revert: Jordan names the kinds.]"
         },
         {
           "id": "goal_inquisitors_find_heresy",
@@ -4467,8 +4476,8 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "inheritance",
-          "revocation": null,
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
           "holder": "NPC-020",
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
@@ -4634,8 +4643,8 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "inheritance",
-          "revocation": null,
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
           "holder": "NPC-052",
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
@@ -4696,8 +4705,8 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "inheritance",
-          "revocation": null,
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
           "holder": "NPC-050",
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
@@ -5247,7 +5256,7 @@
           "id": "off_katepano",
           "post": "Katepano",
           "rung": {
-            "settlement": "ALT-1"
+            "territory": "ALT"
           },
           "body": null,
           "faction": "Altonia",
@@ -5266,7 +5275,7 @@
           "id": "off_kommerkiarios",
           "post": "Kommerkiarios",
           "rung": {
-            "settlement": "ALT-1"
+            "territory": "ALT"
           },
           "body": null,
           "faction": "Altonia",
@@ -5535,6 +5544,9 @@
             ],
             "account": [
               "to"
+            ],
+            "army": [
+              "unpaid_read"
             ]
           }
         },
@@ -5640,6 +5652,14 @@
             "matter.docketed"
           ]
         },
+        "offered_once": {
+          "source": "v19 WANTS, the coordinator's ruling: an offer already made is not made again to the same person on the same terms unless something changed",
+          "note": "The verbs whose paper, once drawn up for a person in a form on given terms, is not offered to them again while the maker holds their claim of it (`decision/options.py::_form_fan`); and `conspire`, whose invitation, once turned down, is not put to the same person again for the same plot while the plotter remembers their no (`person_q.turned_down`, ED-IN-0606). [ASSUMPTION; Jordan to correct; revert: an empty list.]",
+          "values": [
+            "covenant",
+            "conspire"
+          ]
+        },
         "challenge_wrongs": {
           "source": "v19 DUELS (card; `ED-SC-0106`; the merged-game reading the coordinator gave: challenges resting on a gift, a decree or a house's own victory)",
           "note": "Whether a kind of deed is a wrong AT ALL is `deed_touches`' `wrong` (every reader of a wrong takes it). This is narrower and is the duel's alone: one may resent, and forgive, an act one merely disapproves, but a fight answers an injury. THE DEEDS A CHALLENGE, AN ENMITY FIGHT AND A SERIOUS WRONG CAN REST ON: those that harm as done -- a body, a liberty, a holding, a paper, a place, a word broken or an order defied. A gift, a decree drawn up, a question asked, a matter moved, an argument or a call-out itself harms nobody, however a person leans on it; what a decree takes reaches them as its own deed (`tenure.revoked`, `rung.seized`). Being stripped of a post is an injury and grounds a yield; only a death or wound to oneself or kin is serious. LEFT OFF because no `deed:` cell weighs them, so they could ground nothing: `arrest.made`, `capture.declared`, `confidence.broken`, `levy.shirked`, `person.captured`, `person.taken`, `place.surrendered`, `riot.made`, `rung.razed`, `site.ravaged`, `site.razed`, `tenure.closed`. Every other reading of a wrong (regard, forgiveness, duty, pleas) is unchanged. [ASSUMPTION; Jordan to correct; revert: drop the filter in `person_q._own_wrongs`]",
@@ -5658,7 +5678,6 @@
             "commitment.ended",
             "compliance.withheld",
             "dispensation.ignored",
-            "terms.distorted",
             "field.won",
             "field.unopposed",
             "army.arrived",
@@ -5667,6 +5686,50 @@
             "fight.declared",
             "tenure.revoked"
           ]
+        },
+        "own_worth": {
+          "source": "ED-IN-0606 (Jordan, 2026-12-30: the design of `proposals/2026-12-30-character-feeling/`, change A)",
+          "note": "WHO IS A PERSON'S OWN, AND HOW MUCH, in steps of feeling (a written liking runs from -5 to 5, a few to 9). Where several apply the largest counts (`person_q.own_worth`). `self` is what a harm to oneself is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.",
+          "values": {
+            "self": 5,
+            "kin": 5,
+            "home": 3,
+            "charge": 2,
+            "friend": 2
+          }
+        },
+        "relief_acts": {
+          "source": "ED-IN-0606 (what one feels for a place weighs on what is done to it; the coordinating session's word, 2026-12-30)",
+          "note": "THE ACTS OF WAR THAT CAN SAVE A PLACE AS WELL AS TAKE IT. Toward one the actor knows another power holds by force or besieges (`person_q.beset`), what they feel for it pulls toward the act and not away.",
+          "values": [
+            "march",
+            "seize",
+            "seize_place"
+          ]
+        },
+        "harm_grades": {
+          "source": "ED-IN-0606 (the same design, changes B and C)",
+          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
+          "ends": [
+            "person.died",
+            "rung.razed"
+          ],
+          "values": {
+            "person.died": 3,
+            "rung.razed": 3,
+            "person.captured": 2,
+            "arrest.made": 2,
+            "rung.seized": 2,
+            "tenure.revoked": 2,
+            "body.changed": 1,
+            "siege.pressed": 1,
+            "site.razed": 1,
+            "site.ravaged": 0.33,
+            "site.damaged": 0.33,
+            "requisition.taken": 0.33,
+            "commitment.ended": 0.33,
+            "bond.refused": 0.33
+          }
         },
         "taken_kinds": {
           "source": "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)",
@@ -6445,25 +6508,7 @@
               "form": "task",
               "armed_by": "task_draw_arm"
             },
-            "marshal": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
             "create_record": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
-            "forgive": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
-            "discharge_troops": {
               "provider": "social_contest",
               "module_entry": "social_contest.roll",
               "form": "task",
@@ -6476,30 +6521,6 @@
               "armed_by": "task_draw_arm"
             },
             "assign_troops": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
-            "disband_unit": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
-            "order_unit": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
-            "commit": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
-            "covenant": {
               "provider": "social_contest",
               "module_entry": "social_contest.roll",
               "form": "task",
@@ -6548,6 +6569,30 @@
             },
             "pardon": {
               "why": "`brute: seat` -- the row's `brute_note:` says what authorises the write (v17 L6, ED-FA-0080)"
+            },
+            "commit": {
+              "why": "v19 ROLLS (ED-IN-0615): giving one's word is the giver's own decision"
+            },
+            "forgive": {
+              "why": "v19 ROLLS (ED-IN-0615): letting a wrong go is the forgiver's own decision; the size of the wrong weighs in the choice"
+            },
+            "construe": {
+              "why": "v19 ROLLS (ED-IN-0615): how one reads a writ one holds is the reader's own decision"
+            },
+            "challenge": {
+              "why": "v19 ROLLS (ED-IN-0615): calling someone out is the challenger's own decision; whether it is laughed off is a rule"
+            },
+            "marshal": {
+              "why": "v19 ROLLS (ED-IN-0615): setting out standing orders for one's own men"
+            },
+            "disband_unit": {
+              "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
+            },
+            "discharge_troops": {
+              "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
+            },
+            "order_unit": {
+              "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
             }
           }
         },
@@ -6643,7 +6688,8 @@
             "hunger_began": "hunger.began",
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
-            "dearth_ended": "dearth.ended"
+            "dearth_ended": "dearth.ended",
+            "army_unpaid": "army.unpaid"
           }
         },
         "capabilities": {
@@ -6831,7 +6877,7 @@
         },
         "obstacle_terms": {
           "source": "B05.14, B05.15, B05.17, B05.21 (`proposals/U5c_SC_one_obstacle_form.md` \u00a71, \u00a72; 29_DICE Item 29-4 step 4; PES-A; `proposals/13_SC_tuning_tables.md` T2-T4): the members the obstacle is composed of, in OBS \u00a72's order",
-          "note": "THE TERMS OF THE SOCIAL ROLL'S OBSTACLE, IN COMPOSITION ORDER (`roll.py::obstacle` sums them, then the document's lane A step, then the ceiling and the floor). `even` -- the pool's even line, `MU_PER_DIE x pool_add` (`sigma_leverage.even_line`); `difficulty` -- the act's own, its level's size (`Fixtures.difficulty_ob`); `opposition` -- the one acted against, `opposed_ob(opposing attribute + skill score, opposition_rate)`, or the untrained score where no person is opposite, and 0 where nobody resists (an empty seat, ORDERS/2; a wrong let go, ED-SC-0097); `standard` -- what the room demands (OBS \u00a72 member 3; B05.21): for an act a bench hears on a docketed matter, the size (`Fixtures.difficulty_ob`) of the `standard:` level of the arrangement row the matter is docketed under; `stakes` -- the weight of what the act would take or impose (member 5): `Fixtures.stakes_ob` of the Tenure kind the act opens (a kind the verb alone opens, or the one the docketed row `disposes:` for a verb that opens several); `rank_gap` -- how far the person acted on or for stands above the actor's exercised seat (member 6; B21.09, landed with its first reader, `establish`): `rank_step x` the `rung_kinds` steps from the rung of the seat `Act.via` names up to the subject's (a rung's own kind; a person's highest held seat's rung), 0 where the subject stands at or below it; `regard` -- the counterparty's hostility to the actor (member 7): `regard_step x clamp(-stance / STANCE_MAX, 0, 1)` over the stance rows he holds toward the actor (`person_q.stance_toward`), for one person counterparty and no audience (its favourable half is leverage, `advantage_sources: favour`); `reception` -- the audience's hostility (OBS \u00a72 member 8; B05.17): a bench that regards the speaker ill raises the obstacle by `reception_gain x |reception|` (`world_q.reception`, the hostile half, for a prize a room hears, 0 where none hears it; its favourable half is leverage, `advantage_sources: favour`); `capability` -- a circumstance that punishes a want, the sum over the `circumstance` rows of `tables: capability_uses` for the act's site whose `when` holds, each its held value times its `gain` (B05.15; no row ships, so it stands at 0); `cross_chain` -- a conferral across chains of seats (OBS \u00a72 member 29; B21.61, `confer`'s): `cross_chain_step x` 1 where the seat the act names and the seat it is exercised through are of different factions (`gate.across_chains`; the seat is read off a prize row saying its act names one, `loop/sides.py::seat_named_by`); `faction_power` -- the power of the holder's faction against the host's (B21.69, `IS-B3-FA-07`, A-105; the act is `revoke`, a reduction of a sitting holder's grant included, or any act whose prize says it names a seat and is opposed by that seat's holder): `faction_power_step x` 1 where the faction the live holder coheres under outweighs the faction of the seat the act is exercised through (the band above 1 of `faction_q.weight` of the one over the other, read as a comparison so a faction with no members divides nothing), and nothing where it is the same faction or the weaker (`sigma.py::_faction_power_of`); `rival_tie` and `opinion_of_faction` -- what ties the man an offer of service is made to elsewhere (B21b.16, CP-T09-07 (a); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to a seat, or a commit to a faction, other than the host's (`sigma.py::_rival_tie_of`), and `tie_step x` the hostile half of his `opinion_of` the host's faction in `[0, 1]` (`_opinion_hostility_of`), read for an act whose effect swears a man to the seat it is exercised through (`_swears_to_exercised_seat`: `retain`); his regard of the actor is the existing `regard` member. `invitee_tie_to_target` and `regard_of_target` -- what binds the man invited to a plot to the man it is against (B21b.18, CP-T09-09 (AM-F-17); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to the plot's target seat, or a commit to that seat's faction (`sigma.py::_tie_to_target_of`), and `regard_step x` the favourable half of his stance toward the target in `[0, 1]` (`_regard_of_target_of`, the clamp unit `regard` reads in); read for an act whose effect opens a `commit` (`_opens_a_commit`: `conspire`), against the plot the plotter holds, and 0 on the act that lays it. The plan's third name for his regard of the plotter is the existing `regard` member, as at `retain`. Every member stands AGAINST the act and is never negative. `even`, `difficulty`, `opposition`, `reception` and `capability` stand in every act's terms (at 0.0 where they weigh nothing); `standard`, `stakes`, `rank_gap`, `regard`, `cross_chain`, `faction_power`, `rival_tie`, `opinion_of_faction`, `invitee_tie_to_target` and `regard_of_target` are listed only where they weigh, so a world whose five are at their control sizes carries the terms it carried before them (the terms are folded into the Event's `ending` and so into the content hash). A member lands with its host function in `sigma.OBSTACLE_TERMS` and no other code; later members are those the verb lanes add (OBS \u00a72's table). `establishment` -- how many men already stand sworn to the seat a joiner offers himself to (OBS \u00a72 member 26; B25.04, S2B \u00a74; the name is the source's): `establishment_step x` one per five men sworn (`world_q.establishment_of`, `sigma.py::_establishment_term`), read for an act whose subject is a seat; not listed at `establishment_step` 0 (the control: \"equal at control\") or under five sworn men. `dissent` -- the hearers present whom the speaker's own ledger holds as believing the contrary of what he says (OBS \u00a72 member 13; B25.06, S2B \u00a71; the name is the source's): `dissent_step x` one per such hearer (`sigma.py::_dissenters_of`, the speaker's own-ledger read, F8: a person his ledger places with him who told him another value of a cell he holds), read for an utterance (a row that mints what it says); not listed at `dissent_step` 0 (the control: \"equal at control\") or where no hearer dissents. B25.16 adds `clarity` and `deference` (host, last; OBS \u00a72 members 24 and 25, S2B \u00a72; the names are the source's [ASSUMPTION; medium; Jordan to correct; revert: the two members, their `bound:` cells, `clarity_step` and `deference_step`]), each read for a reading of a writ's terms (a row whose cell asks `reads_otherwise`, `sigma.py::_construes`) and listed only where it weighs: `clarity` -- terms that leave little room to bend, `clarity_step x` 1 where the writ's terms Proposition has a predicate and a value (`world_q.writ_terms`, `sigma.py::_clarity_of`); `deference` -- the construer holds the issuer above him, `deference_step x` the favourable half of his OWN stance toward the writ's issuer in the clamp unit (`person_q.stance_toward` / `STANCE_MAX`, `world_q.issuer_of`, `sigma.py::_deference_of`). Not listed at a step of 0 (the control: \"equal at control\"). B24p.05: EVERY MEMBER IS BOUND (`bound:` below) to ONE reader, never both and never neither. `host` -- read by its function in `sigma.OBSTACLE_TERMS` (the eight above). `module` -- the proceeding's own, supplied by `modules/social_contest/proceeding.py` (its `TERMS`, B24p.07) as a raw operand and a step on the record the one composer (`roll.py::obstacle`) reads, so there is no second composer: `weary` (the Will his staying power has spent, V2 p2 \u00a7C.2's `weary(V)`), `standing` (the other side's circumstances unless his Reason accounts for them, `gap(V)`), `press` (`press_ob`, on a press only) and `gravity` (the close's and the abridged form's). `data/rosters.py::obstacle_bound` reads the column and refuses a value but these two; `sigma.py` refuses at import a `host` member with no function (and a function with no member) and, at the first call of the module, a `module` member the module's `TERMS` lacks. `standard` stays `host`: inside a proceeding the venue's standard is Grace's `esteem` on the leverage, never an obstacle (B24p.19 omits it for an act on the `proceeds=` path). No leverage source is module-bound. B24.06 adds `answer` (module-bound, last): the hostile weight of an answered exhibit over its answer, `answer_step x max(0, w_target - w_answer)`, on the roll of an `answer` move only (HEAR_B's table; a heavier answer is never a subtraction, A-25, it is the closing draw's `proof_level`). B24.26 adds `first_heard` (module-bound, last; OBS \u00a72 member 11, ADM edit 4): `first_heard_ob` for the answer to an item the room heard FIRST (a `filed` stage's first-heard mark, `Item.first`), the answer move's own roll and the answering `speak`'s (`Input.first_heard`, which the host builder reads off the stages its `answers` name), listed only where it weighs. One reader: the proceeding's `TERMS`; the single-roll host never composes it, the answering `speak` being an act that proceeds. B12c.04 adds `ruin`, `wound` and `watch` (host, last; OBS \u00a72 members 27, 28, 22 [ASSUMPTION; medium; Jordan to correct; revert: the three members and their `bound:` cells]), each listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung). B12c.09 adds `deed_band` (host, last; OBS \u00a72's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS \u00a72 is the one roster of obstacle terms]): how well the deed was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `notice.py::notice`'s obstacle: no act's own roll carries it. A deed done well is noticed less often. B12c.12 adds `distance` (host, last; OBS \u00a72 member 20, U5c C-21; `14_VERBS_MATERIAL_B` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs (`distance_step` ships 0.5, B98.46; 0 is the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move` and `migrate` do not yet name it (H-1343). B28.02 adds `unwelcome` (host, last; OBS \u00a72 member 19, S1-B \u00a71; the name is the source's): how ill the receiver of a tendered document takes its terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0, shipped 0.5). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.] B28.05 adds `grievance` and `scar` (host, last; OBS \u00a72 members 16, 17, S1-D \u00a72; the names are the source's): how hard a wrong is to let go -- `grievance_step x` the size of what the actor holds against the referent, the larger of his grudge and the wrongs his ledger holds, each deed once, `queries/person_q.py::_deed_grievance` read unscarred, and `scar` the same step times what his scars add to that size (the size at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one quantity and never count a deed twice (`sigma.py::_grievance_of`). Read for a row this roster's `own_stance_declines` names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0.5). [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as \"his scar shift against the referent\" and no step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and `grievance_step`.] B38.84 adds `garrison` (host, last; the design B38.51 \u00a71, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `garrison_step`]): the lord's soldiers in the town a riot rises in -- `garrison_step x world_q.soldiers_in(subject)` (0 or 1; walls count for nothing, v19 RISING), read for the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (not where no soldiers stand, nor at `garrison_step` 0). B28.04 adds `backlog` (host, last; OBS \u00a72 member 23, S1-D \u00a71; the name is the source's): how full the docket of the room a petition is carried to already is -- `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it). The same row's `standard` (the arrangement's) and `reception` (the bench's regard for the petitioner) are the members already read, here for the room the carriage names. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `backlog_step`.] B28.08 adds `violated` and `cross_pressure` (host, last two; OBS \u00a72 members 14, 15, S1-D \u00a74; the names are the source's), read for a row this roster's `pledge_sourced` names (`commit`): `violated` -- how far the Proposition he gives his word to leans against his own pursuits, `unwelcome_step x` the hostile half of his valuation of its predicate read as a deed kind (`sigma.py::_violated_of`; ONE STEP with `unwelcome`, the same lean read of a paper's terms and a pledge's); `cross_pressure` -- `cross_pressure_step x` his live commits to Propositions contrary to this one, and it COUNTS NOTHING: no owner of \"two Propositions are contrary\" exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, DEP-NOCARRIER), so the host reads none and the member is never listed; no contrariness rule is invented here. Both listed only where they weigh. [ASSUMPTION; medium; Jordan to correct; revert: the two members, their `bound:` cells, `cross_pressure_step` and `pledge_sourced`.] B28.09 adds `divergence` (host, last; OBS \u00a72 member 18, S1-B \u00a73), read for a row this roster's `terms_drafted` names (`covenant`): how far the terms he draws up lean against the man they bind, `divergence_step x` the hostile half of the counterparty's valuation of the Proposition's predicate read as a deed kind (`sigma.py::_divergence_of`, `_violated_of`'s reading of another man), listed only where it weighs. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell, `divergence_step` and `terms_drafted`.] v17 REFUSE/4 adds `unfair` (host, last), read for a row whose prize is `opposed_by: keeper` (`exchange`): the share of the ask his goods do not pay for at the other place's prices. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unfair_step`.]",
+          "note": "THE TERMS OF THE SOCIAL ROLL'S OBSTACLE, IN COMPOSITION ORDER (`roll.py::obstacle` sums them, then the document's lane A step, then the ceiling and the floor). `even` -- the pool's even line, `MU_PER_DIE x pool_add` (`sigma_leverage.even_line`); `difficulty` -- the act's own, its level's size (`Fixtures.difficulty_ob`); `opposition` -- the one acted against, `opposed_ob(opposing attribute + skill score, opposition_rate)`, or the untrained score where no person is opposite, and 0 where nobody resists (an empty seat, ORDERS/2; a wrong let go, ED-SC-0097); `standard` -- what the room demands (OBS \u00a72 member 3; B05.21): for an act a bench hears on a docketed matter, the size (`Fixtures.difficulty_ob`) of the `standard:` level of the arrangement row the matter is docketed under; `stakes` -- the weight of what the act would take or impose (member 5): `Fixtures.stakes_ob` of the Tenure kind the act opens (a kind the verb alone opens, or the one the docketed row `disposes:` for a verb that opens several); `rank_gap` -- how far the person acted on or for stands above the actor's exercised seat (member 6; B21.09, landed with its first reader, `establish`): `rank_step x` the `rung_kinds` steps from the rung of the seat `Act.via` names up to the subject's (a rung's own kind; a person's highest held seat's rung), 0 where the subject stands at or below it; `regard` -- the counterparty's hostility to the actor (member 7): `regard_step x clamp(-stance / STANCE_MAX, 0, 1)` over the stance rows he holds toward the actor (`person_q.stance_toward`), for one person counterparty and no audience (its favourable half is leverage, `advantage_sources: favour`); `reception` -- the audience's hostility (OBS \u00a72 member 8; B05.17): a bench that regards the speaker ill raises the obstacle by `reception_gain x |reception|` (`world_q.reception`, the hostile half, for a prize a room hears, 0 where none hears it; its favourable half is leverage, `advantage_sources: favour`); `capability` -- a circumstance that punishes a want, the sum over the `circumstance` rows of `tables: capability_uses` for the act's site whose `when` holds, each its held value times its `gain` (B05.15; no row ships, so it stands at 0); `cross_chain` -- a conferral across chains of seats (OBS \u00a72 member 29; B21.61, `confer`'s): `cross_chain_step x` 1 where the seat the act names and the seat it is exercised through are of different factions (`gate.across_chains`; the seat is read off a prize row saying its act names one, `loop/sides.py::seat_named_by`); `faction_power` -- the power of the holder's faction against the host's (B21.69, `IS-B3-FA-07`, A-105; the act is `revoke`, a reduction of a sitting holder's grant included, or any act whose prize says it names a seat and is opposed by that seat's holder): `faction_power_step x` 1 where the faction the live holder coheres under outweighs the faction of the seat the act is exercised through (the band above 1 of `faction_q.weight` of the one over the other, read as a comparison so a faction with no members divides nothing), and nothing where it is the same faction or the weaker (`sigma.py::_faction_power_of`); `rival_tie` and `opinion_of_faction` -- what ties the man an offer of service is made to elsewhere (B21b.16, CP-T09-07 (a); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to a seat, or a commit to a faction, other than the host's (`sigma.py::_rival_tie_of`), and `tie_step x` the hostile half of his `opinion_of` the host's faction in `[0, 1]` (`_opinion_hostility_of`), read for an act whose effect swears a man to the seat it is exercised through (`_swears_to_exercised_seat`: `retain`); his regard of the actor is the existing `regard` member. `invitee_tie_to_target` and `regard_of_target` -- what binds the man invited to a plot to the man it is against (B21b.18, CP-T09-09 (AM-F-17); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to the plot's target seat, or a commit to that seat's faction (`sigma.py::_tie_to_target_of`), and `regard_step x` the favourable half of his stance toward the target in `[0, 1]` (`_regard_of_target_of`, the clamp unit `regard` reads in); read for an act whose effect opens a `commit` (`_opens_a_commit`: `conspire`), against the plot the plotter holds, and 0 on the act that lays it. The plan's third name for his regard of the plotter is the existing `regard` member, as at `retain`. Every member stands AGAINST the act and is never negative. `even`, `difficulty`, `opposition`, `reception` and `capability` stand in every act's terms (at 0.0 where they weigh nothing); `standard`, `stakes`, `rank_gap`, `regard`, `cross_chain`, `faction_power`, `rival_tie`, `opinion_of_faction`, `invitee_tie_to_target` and `regard_of_target` are listed only where they weigh, so a world whose five are at their control sizes carries the terms it carried before them (the terms are folded into the Event's `ending` and so into the content hash). A member lands with its host function in `sigma.OBSTACLE_TERMS` and no other code; later members are those the verb lanes add (OBS \u00a72's table). `establishment` -- how many men already stand sworn to the seat a joiner offers himself to (OBS \u00a72 member 26; B25.04, S2B \u00a74; the name is the source's): `establishment_step x` one per five men sworn (`world_q.establishment_of`, `sigma.py::_establishment_term`), read for an act whose subject is a seat; not listed at `establishment_step` 0 (the control: \"equal at control\") or under five sworn men. `dissent` -- the hearers present whom the speaker's own ledger holds as believing the contrary of what he says (OBS \u00a72 member 13; B25.06, S2B \u00a71; the name is the source's): `dissent_step x` one per such hearer (`sigma.py::_dissenters_of`, the speaker's own-ledger read, F8: a person his ledger places with him who told him another value of a cell he holds), read for an utterance (a row that mints what it says); not listed at `dissent_step` 0 (the control: \"equal at control\") or where no hearer dissents. B24p.05: EVERY MEMBER IS BOUND (`bound:` below) to ONE reader, never both and never neither. `host` -- read by its function in `sigma.OBSTACLE_TERMS` (the eight above). `module` -- the proceeding's own, supplied by `modules/social_contest/proceeding.py` (its `TERMS`, B24p.07) as a raw operand and a step on the record the one composer (`roll.py::obstacle`) reads, so there is no second composer: `weary` (the Will his staying power has spent, V2 p2 \u00a7C.2's `weary(V)`), `standing` (the other side's circumstances unless his Reason accounts for them, `gap(V)`), `press` (`press_ob`, on a press only) and `gravity` (the close's and the abridged form's). `data/rosters.py::obstacle_bound` reads the column and refuses a value but these two; `sigma.py` refuses at import a `host` member with no function (and a function with no member) and, at the first call of the module, a `module` member the module's `TERMS` lacks. `standard` stays `host`: inside a proceeding the venue's standard is Grace's `esteem` on the leverage, never an obstacle (B24p.19 omits it for an act on the `proceeds=` path). No leverage source is module-bound. B24.06 adds `answer` (module-bound, last): the hostile weight of an answered exhibit over its answer, `answer_step x max(0, w_target - w_answer)`, on the roll of an `answer` move only (HEAR_B's table; a heavier answer is never a subtraction, A-25, it is the closing draw's `proof_level`). B24.26 adds `first_heard` (module-bound, last; OBS \u00a72 member 11, ADM edit 4): `first_heard_ob` for the answer to an item the room heard FIRST (a `filed` stage's first-heard mark, `Item.first`), the answer move's own roll and the answering `speak`'s (`Input.first_heard`, which the host builder reads off the stages its `answers` name), listed only where it weighs. One reader: the proceeding's `TERMS`; the single-roll host never composes it, the answering `speak` being an act that proceeds. B12c.04 adds `ruin`, `wound` and `watch` (host, last; OBS \u00a72 members 27, 28, 22 [ASSUMPTION; medium; Jordan to correct; revert: the three members and their `bound:` cells]), each listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung). B12c.09 adds `deed_band` (host, last; OBS \u00a72's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS \u00a72 is the one roster of obstacle terms]): how well the deed was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `notice.py::notice`'s obstacle: no act's own roll carries it. A deed done well is noticed less often. B12c.12 adds `distance` (host, last; OBS \u00a72 member 20, U5c C-21; `14_VERBS_MATERIAL_B` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs (`distance_step` ships 0.5, B98.46; 0 is the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move` and `migrate` do not yet name it (H-1343). B28.02 adds `unwelcome` (host, last; OBS \u00a72 member 19, S1-B \u00a71; the name is the source's): how ill the receiver of a tendered document takes its terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0, shipped 0.5). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.] B38.84 adds `garrison` (host, last; the design B38.51 \u00a71, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `garrison_step`]): the lord's soldiers in the town a riot rises in -- `garrison_step x world_q.soldiers_in(subject)` (0 or 1; walls count for nothing, v19 RISING), read for the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (not where no soldiers stand, nor at `garrison_step` 0). B28.04 adds `backlog` (host, last; OBS \u00a72 member 23, S1-D \u00a71; the name is the source's): how full the docket of the room a petition is carried to already is -- `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it). The same row's `standard` (the arrangement's) and `reception` (the bench's regard for the petitioner) are the members already read, here for the room the carriage names. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `backlog_step`.] B28.08 adds `violated` (host; OBS \u00a72 member 14), read for an obedience to a writ (`sigma.py::_obeys_a_writ`): `unwelcome_step x` the lean of the writ against the complier. v17 REFUSE/4 adds `unfair` (host, last), read for a row whose prize is `opposed_by: keeper` (`exchange`): the share of the ask his goods do not pay for at the other place's prices. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unfair_step`.]",
           "ordered": true,
           "values": [
             "even",
@@ -6862,16 +6908,10 @@
             "distance",
             "establishment",
             "dissent",
-            "clarity",
-            "deference",
             "unwelcome",
-            "grievance",
-            "scar",
             "garrison",
             "backlog",
             "violated",
-            "cross_pressure",
-            "divergence",
             "unfair"
           ],
           "bound": {
@@ -6903,16 +6943,10 @@
             "watch": "host",
             "deed_band": "host",
             "distance": "host",
-            "clarity": "host",
-            "deference": "host",
             "unwelcome": "host",
-            "grievance": "host",
-            "scar": "host",
             "garrison": "host",
             "backlog": "host",
             "violated": "host",
-            "cross_pressure": "host",
-            "divergence": "host",
             "unfair": "host"
           }
         },
@@ -7558,14 +7592,11 @@
         "foreign_cast": {
           "source": "v9 IN-36 (#457 D4, answered RS-21 item 4 [medium; Jordan to correct]: one foreign faction, two seats, in `references/npc_registry.yaml`), read by `harness/populated.py::build_realm(foreign=)` through `data/rosters.py::FOREIGN_CAST`.",
           "row": "IN-36",
-          "note": "WHAT THIS IS. The factions whose persons and places `build_realm(foreign=True)` seats and `foreign=False` (the control arm; the shipped default is `True` since ED-IN-0310) leaves out of the world: a faction named here has no Proposition, no member, no seat, no goal and no rung in the control arm, so that arm is byte-identical to the realm before the empire existed. A foreign faction is still a `factions` member in BOTH arms (`names_index.yaml: token_class: faction` is its owner), which is what puts it in `data/rosters.py::FACTION_BY_PROP` and lets `cast.faction_of` resolve its cast rows with no edit. \u26a0 `Schoenland` IS NOT HERE AND IS FOREIGN ALL THE SAME: its persons and its T16 root are already in the realm as built (`build_realm` keeps T16 out of the realm by giving it no parent), so a switch on it would move a world that does not need to move. This block is the factions whose WHOLE existence is new, and it is not a roster of every foreign faction. WHAT A ROW SAYS. `territory` is the foreign ROOT RUNG, a `territory` with no `contain` edge into `r_valoria` -- never a `realm`, so `endings_reached`'s victory selector (every territory under a `realm` rung) and `populated.census`'s `uncontrolled_in_realm` do not count it; the BORDER is that absence. `settlement` is the one place its persons live, under the root. Crossing the border is a `march`'s arrival leg (`loop/effects_migration.py::_relocate`), so nothing here is a path. \u26a0 NOT BUILT, AND NOT THIS ROW'S: a scheduled arrival (#457 `:145-155`), perception channels at the border, the Schoenland trade demand (FA-01, which needs IN-33's `exchange`). [ASSUMPTION; medium; Jordan to correct] The codes are the author's, and a place has a code and no name because a `Rung` carries no name (`state/carriers.py`): canon names Altonia's chokepoint only as T3's `Lowenskyst Fortress` (`venues.yaml`), not a homeland place. `ALT` is the empire's frontier territory and `ALT-1` its staging post, the settlement the Katepano and the Kommerkiarios seat at. Revert: Jordan names the homeland places. OPTIONAL KEY (B12b.20): a `settlement:` entry may carry `stores: {matter kind: whole number >= 1}`, which the builder seeds as that rung's `Rung.stores` (a counterparty stock for `exchange` once CR-49 names another rung). Shipped absent, so no hash moves; a misspelt key or an unregistered kind refuses at load (`data/rosters.py`).",
+          "note": "WHAT THIS IS. The factions whose persons and places `build_realm(foreign=True)` seats and `foreign=False` (the control arm; the shipped default is `True` since ED-IN-0310) leaves out of the world: a faction named here has no Proposition, no member, no seat, no goal and no rung in the control arm, so that arm is byte-identical to the realm before the empire existed. A foreign faction is still a `factions` member in BOTH arms (`names_index.yaml: token_class: faction` is its owner), which is what puts it in `data/rosters.py::FACTION_BY_PROP` and lets `cast.faction_of` resolve its cast rows with no edit. \u26a0 `Schoenland` IS NOT HERE AND IS FOREIGN ALL THE SAME: its persons and its T16 root are already in the realm as built (`build_realm` keeps T16 out of the realm by giving it no parent), so a switch on it would move a world that does not need to move. This block is the factions whose WHOLE existence is new, and it is not a roster of every foreign faction. WHAT A ROW SAYS. `territory` is the ONE PLACE BEYOND THE BORDER (ED-IN-0609: the Empire has no town here), a `territory` with no `contain` edge into `r_valoria`, never a `realm`. Its persons stand in it and its seats are anchored there; nothing sits under it. It is nobody's to march on, hold, claim, besiege or found in (`queries/world_q.py::beyond_border`, asked where each of those is asked), and an army leaving it enters by a pass (`valoria_geography_v30.yaml: altonian_passes`; `world_q.through_the_pass`). \u26a0 NOT BUILT, AND NOT THIS ROW'S: a scheduled arrival (#457 `:145-155`), perception channels at the border, the Schoenland trade demand (FA-01, which needs IN-33's `exchange`). [ASSUMPTION; medium; Jordan to correct] The codes are the author's, and a place has a code and no name because a `Rung` carries no name (`state/carriers.py`): canon names Altonia's chokepoint only as T3's `Lowenskyst Fortress` (`venues.yaml`), not a homeland place. `ALT` is that one place. Revert: Jordan names the homeland places.",
           "by_faction": {
             "Altonia": {
               "territory": {
                 "code": "ALT"
-              },
-              "settlement": {
-                "code": "ALT-1"
               }
             }
           }
@@ -7964,8 +7995,8 @@
           ]
         },
         "writ_answers": {
-          "source": "B28.03 (S1-B \u00a72; v16 R04.c3's card: \"the distant issuer's ledger holds the answer\"): an order is obeyed or refused by a draw, and the man who issued it learns which.",
-          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one neither drawn (`draw` clause) nor contested. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
+          "source": "B28.03 (S1-B \u00a72; v16 R04.c3's card: \"the distant issuer's ledger holds the answer\"): an order is obeyed or refused, and the man who issued it learns which.",
+          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act answers with (`world_q.answers_a_writ`), never a precondition refusal, through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
           "values": [
             "comply",
             "evade / defy",
@@ -7973,15 +8004,15 @@
           ]
         },
         "pledge_sourced": {
-          "source": "B28.08 (S1-D \u00a74; A-81, Folded line (4)): a word is given to a Proposition by a draw, and its band is the strength of the commitment.",
-          "note": "THE VERBS THAT GIVE ONE'S WORD TO A PROPOSITION -- a list. Two reads, one concept (the pledge is made to a Proposition and the Proposition may name another person): (1) the host (`seam/wrappers/sigma.py::_pledges`) prices the act at the Proposition's lean against his own pursuits (`violated`; `cross_pressure` reads nothing, no contrariness owner); (2) WITNESS (`loop/witness.py`) deposits the lost draw's Event to the person the Proposition's `value` names, where he is present, so the asker learns he was refused (A-81: *\"a Failure whose Proposition names another person as its `value` also deposits to that person where present\"*). ONE LOADER, `data/verbs.py::PLEDGE_SOURCED`, refused at import for a verb the table lacks, a row that is no `graded_tasks` task, or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and `commit` is priced at `plain` alone and a refusal reaches only those who notice it.]",
+          "source": "B28.08 (S1-D \u00a74): giving one's word to a Proposition; v19 ROLLS (ED-IN-0615): done once chosen.",
+          "note": "THE VERBS THAT GIVE ONE'S WORD TO A PROPOSITION -- a list, read by `queries/world_q.py` (an offer's yes, and whom it goes back to). ONE LOADER, `data/verbs.py::PLEDGE_SOURCED`, refused at import for a verb the table lacks.",
           "values": [
             "commit"
           ]
         },
         "terms_drafted": {
-          "source": "B28.09 (S1-B \u00a73; A-21, A-81): a covenant's terms are drawn up by a draw, and the draw is priced at what the terms ask of the man they bind.",
-          "note": "THE VERBS THAT DRAW UP TERMS FOR ANOTHER MAN TO BE BOUND BY -- a list. One read (`seam/wrappers/sigma.py::_drafts_terms`): the host prices the act at the terms' lean against the counterparty (`divergence`, OBS \u00a72 member 18) and at the counterparty's regard for the maker (`regard`, the member every person-opposed row carries; read here against the act's `to`, because the roll's subject is the Proposition). ONE LOADER, `data/verbs.py::TERMS_DRAFTED`, refused at import for a verb the table lacks, a row that is no `graded_tasks` task, or one that names no `counterparty`. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B \u00a73 reads `divergence` and `regard` \"from the maker's own claims\" and no reader of one man's belief of another's pursuits exists, so the counterparty's own are read; revert: `values: []`, and `covenant` is priced at `routine` alone.]",
+          "source": "B28.09 (S1-B \u00a73): a covenant is terms drawn up to bind another man; v19 ROLLS (ED-IN-0615): the drawing up is not rolled.",
+          "note": "THE VERBS THAT DRAW UP TERMS FOR ANOTHER MAN TO BE BOUND BY -- a list. ONE LOADER, `data/verbs.py::TERMS_DRAFTED`, refused at import for a verb the table lacks or a row that names no `counterparty`.",
           "values": [
             "covenant"
           ]
@@ -8248,7 +8279,7 @@
         },
         "stance_polarities": {
           "source": "v9 IN-18 `G2` (telling workplan \u00a75, `ED-IN-0282`): *\"polarity in \u00a7F2 term 2\"* -- the score's regard term read by the ROLE the regarded party plays in the act, with `declared` against `legacy` as the falsifier's two arms.",
-          "note": "THE ARMS OF `Fixtures.stance_polarity` (`H-194`), read by `decision/choose.py::stance_term` (its `_stance_arm`), score term 2. `legacy` is the pre-G2 term, `+ stance_toward(p, c.subject)` for every row -- the CONTROL (shipped until CR-16): an act against a disliked opponent then scores LOWER, the sign \u00a7F2's term never distinguished. `declared` reads `regard(p, c.subject)` (G1's, so its judged and told halves enter at their own gains) and NEGATES it where the subject is the act's OPPONENT (`decision/options.py::subject_is_opponent`: the row contests and its second side is its subject, `VerbRow.opponent_operand()`), so fighting the disliked scores higher. A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it (`transfer.made` on a changed rung, under `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER: an Office subject reads the first holder his own ledger names other than himself, and a Record row declaring `counterparty: to` reads its `to` operand (`choose.stance_referent`, v14 B49.03 and .06); a Rung subject's holder is unread, no ledger holding a `held_by` claim (M0g, `H-195`). `regard` is the midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from what the sign adds. `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`) in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).",
+          "note": "THE ARMS OF `Fixtures.stance_polarity` (`H-194`), read by `decision/choose.py::stance_term` (its `_stance_arm`), score term 2. `legacy` is the pre-G2 term, `+ stance_toward(p, c.subject)` for every row -- the CONTROL (shipped until CR-16): an act against a disliked opponent then scores LOWER, the sign \u00a7F2's term never distinguished. `declared` reads `regard(p, c.subject)` (G1's, so its judged and told halves enter at their own gains) and NEGATES it where the subject is the act's OPPONENT (`decision/options.py::subject_is_opponent`: the row contests and its second side is its subject, `VerbRow.opponent_operand()`), so fighting the disliked scores higher. A Rung subject reads what the place is to them (ED-IN-0606); at live gains it reads the deed claims held about it too (`transfer.made` on a changed rung, under `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER: an Office subject reads the first holder his own ledger names other than himself, and a Record row declaring `counterparty: to` reads its `to` operand (`choose.stance_referent`, v14 B49.03 and .06); a Rung subject's holder is unread, no ledger holding a `held_by` claim (M0g, `H-195`). `regard` is the midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from what the sign adds. `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`) in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).",
           "values": [
             "legacy",
             "regard",
@@ -8690,16 +8721,7 @@
               "off_princess",
               "off_duchess_hafenmark",
               "off_duke_varfell"
-            ],
-            "off_lord_terr_T1": [
-              "off_heir",
-              "off_widow_regent",
-              "off_princess",
-              "off_duchess_hafenmark",
-              "off_duke_varfell"
-            ],
-            "off_lord_terr_T8": "off_duchess_hafenmark",
-            "off_lord_terr_T12": "off_duke_varfell"
+            ]
           }
         },
         "continuation_ties": {
@@ -9350,7 +9372,7 @@
         },
         "deed_touches": {
           "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
-          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `town`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
           "values": [
             "tenure.opened",
             "tenure.revoked",
@@ -9363,7 +9385,6 @@
             "tend.failed",
             "duel.yielded",
             "exchange.declined",
-            "forgive.failed",
             "stance.moved",
             "watcher.seen",
             "conclusion.reached",
@@ -9372,7 +9393,15 @@
             "raze.resisted",
             "field.lost",
             "march.declared",
-            "survey.failed"
+            "plot.declined",
+            "survey.failed",
+            "rung.razed",
+            "site.razed",
+            "site.ravaged",
+            "site.damaged",
+            "requisition.taken",
+            "siege.pressed",
+            "person.captured"
           ],
           "rows": {
             "tenure.opened": {
@@ -9441,10 +9470,11 @@
               "patient": false,
               "wrong": false
             },
-            "forgive.failed": {
+            "plot.declined": {
               "doer": "actor",
-              "touched": "of_subject",
+              "touched": "to",
               "weigh": "none",
+              "patient": false,
               "wrong": false
             },
             "stance.moved": {
@@ -9495,12 +9525,47 @@
               "touched": "of_subject",
               "weigh": "none",
               "wrong": false
+            },
+            "rung.razed": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
+            },
+            "site.razed": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
+            },
+            "site.ravaged": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
+            },
+            "site.damaged": {
+              "doer": "actor",
+              "touched": "town",
+              "weigh": "none"
+            },
+            "requisition.taken": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
+            },
+            "siege.pressed": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
+            },
+            "person.captured": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
             }
           }
         },
         "contest_marks": {
           "source": "v19 OWN DEED card: losing an argument, a duel, a case or a vote leaves a mark on what the loser thinks of the winner.",
-          "note": "BY EVENT KIND: WHO WON AND WHO LOST (`epistemic._role`'s roles). The loser alone is deposited `(winner, bested, True)`, `touched` himself, and `person_q._split_deeds` adds `mark.steps` for each to his regard of the winner; forgiveness lessens it as it does any wrong. It is regard only: a mark is no wrong, so it grounds no dispute. A SITTING IS THE ONE VOTE THE GAME HAS (`determine`): convicted, the accused loses to whoever keeps the case file; dismissed, the keeper loses to the accused. [ASSUMPTION; Jordan to correct: the size, and that a yielded duel is the loser's (a wound already counts against the man who dealt it); revert: delete the row.]",
+          "note": "BY EVENT KIND: WHO WON AND WHO LOST (`epistemic._role`'s roles). The loser alone is deposited `(winner, bested, True)`, `touched` himself, and `person_q.deeds_judged_steps` adds `mark.steps`, once however many, to his regard of the winner; forgiveness lessens it as it does any wrong. It is regard only: a mark is no wrong, so it grounds no dispute. A SITTING IS THE ONE VOTE THE GAME HAS (`determine`): convicted, the accused loses to whoever keeps the case file; dismissed, the keeper loses to the accused. [ASSUMPTION; Jordan to correct: the size, and that a yielded duel is the loser's (a wound already counts against the man who dealt it); revert: delete the row.]",
           "values": [
             "argument.won",
             "argument.lost",
@@ -9694,6 +9759,408 @@
             "hunger"
           ]
         },
+        "trouble_kinds": {
+          "source": "Strife decks, card S1 (`proposals/2026-12-30-strife-decks/33_build_order.md`, 3.1; the states and their lines are its `30_deck_states.md`): every kind of trouble the game reads, and the kind of strife (deck) each belongs to. Read by `data/rosters.py::TROUBLE_KINDS`; the reader of each is a row of `queries/world_q.py::TROUBLE_READERS`, held to this list at import.",
+          "cite": "ED-WR-0126; ED-WR-0127",
+          "note": "`values` are the nine DECKS. One row a kind: `deck`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose plea and what part of a body's health the kind is about. NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn ground or a broken grant. [ASSUMPTION; Jordan to correct: every line]",
+          "values": [
+            "hunger",
+            "succession",
+            "dues",
+            "governance",
+            "foreign_rule",
+            "faith",
+            "rank",
+            "soldiers",
+            "persecution"
+          ],
+          "kinds": {
+            "hunger": {
+              "deck": "hunger",
+              "card": "The empty granary",
+              "clock": "recall_suspicion",
+              "line": {
+                "stood": 0
+              }
+            },
+            "dearth": {
+              "deck": "hunger",
+              "card": null,
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "hungry_land": {
+              "deck": "hunger",
+              "card": "The hungry province",
+              "clock": "recall_suspicion",
+              "line": {
+                "of": "hunger",
+                "over": [
+                  "territory",
+                  "duchy"
+                ],
+                "share": [
+                  0,
+                  1
+                ],
+                "least": 2
+              }
+            },
+            "hungry_realm": {
+              "deck": "hunger",
+              "card": "The realm goes short",
+              "clock": null,
+              "line": {
+                "of": "hunger",
+                "over": [
+                  "realm"
+                ],
+                "share": [
+                  1,
+                  6
+                ],
+                "least": 2
+              }
+            },
+            "lean_harvest": {
+              "deck": "hunger",
+              "card": "The lean year",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "kept_from_food": {
+              "deck": "hunger",
+              "card": "Whose granary is full",
+              "clock": "recall_suspicion",
+              "line": {
+                "stood": 1
+              }
+            },
+            "fever": {
+              "deck": "hunger",
+              "card": "The fever town",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "fever_carried": {
+              "deck": "hunger",
+              "card": "The fever road",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "failing_holder": {
+              "deck": "succession",
+              "card": "The holder is failing",
+              "clock": null,
+              "line": {
+                "stood": 0,
+                "below": [
+                  1,
+                  2
+                ]
+              }
+            },
+            "empty_chair": {
+              "deck": "succession",
+              "card": "The vacant chair",
+              "clock": 0,
+              "line": {
+                "stood": 0
+              }
+            },
+            "disputed_chair": {
+              "deck": "succession",
+              "card": "Two claimants",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "child_in_chair": {
+              "deck": "succession",
+              "card": "A child in the chair",
+              "clock": null,
+              "line": {
+                "stood": 1
+              }
+            },
+            "seats_unfilled": {
+              "deck": "succession",
+              "card": "Seats unfilled",
+              "clock": null,
+              "line": {
+                "of": "empty_chair",
+                "over": [
+                  "territory",
+                  "duchy"
+                ],
+                "share": [
+                  1,
+                  2
+                ],
+                "least": 2
+              }
+            },
+            "contested": {
+              "deck": "succession",
+              "card": "Two claimants",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "uneven_levy": {
+              "deck": "dues",
+              "card": "The uneven levy",
+              "clock": null,
+              "line": {
+                "many": 2,
+                "within": 4
+              }
+            },
+            "dues_refused": {
+              "deck": "dues",
+              "card": "The writ defied",
+              "clock": null,
+              "line": {
+                "stood": 1
+              }
+            },
+            "dues_withheld": {
+              "deck": "dues",
+              "card": "The dues withheld",
+              "clock": null,
+              "line": {
+                "of": "dues_refused",
+                "over": [
+                  "territory",
+                  "duchy"
+                ],
+                "share": [
+                  1,
+                  2
+                ],
+                "least": 2
+              }
+            },
+            "plea_unanswered": {
+              "deck": "governance",
+              "card": "Petitioners at the gate",
+              "clock": "recall_suspicion",
+              "line": {
+                "stood": 2
+              }
+            },
+            "land_unheard": {
+              "deck": "governance",
+              "card": "The province unheard",
+              "clock": "recall_suspicion",
+              "line": {
+                "of": "plea_unanswered",
+                "over": [
+                  "territory",
+                  "duchy"
+                ],
+                "share": [
+                  1,
+                  2
+                ],
+                "least": 2
+              }
+            },
+            "case_waiting": {
+              "deck": "governance",
+              "card": "The assize",
+              "clock": "docket_lapse",
+              "line": {
+                "stood": 2
+              }
+            },
+            "seat_unobeyed": {
+              "deck": "governance",
+              "card": "The writ defied",
+              "clock": null,
+              "line": {
+                "within": 4,
+                "least": 2
+              }
+            },
+            "oath_given_back": {
+              "deck": "governance",
+              "card": "The oath given back",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "blood": {
+              "deck": "governance",
+              "card": "Blood between two houses",
+              "clock": null,
+              "line": {
+                "stood": 2
+              }
+            },
+            "failing_place": {
+              "deck": "governance",
+              "card": "The failing town",
+              "clock": null,
+              "line": {
+                "stood": 0,
+                "least": 3
+              }
+            },
+            "occupation": {
+              "deck": "foreign_rule",
+              "card": "Under another's banner",
+              "clock": 0,
+              "line": {
+                "stood": 0
+              }
+            },
+            "land_held": {
+              "deck": "foreign_rule",
+              "card": "A province held",
+              "clock": null,
+              "line": {
+                "of": "occupation",
+                "over": [
+                  "territory",
+                  "duchy"
+                ],
+                "share": [
+                  1,
+                  2
+                ],
+                "least": 2
+              }
+            },
+            "not_given_up": {
+              "deck": "foreign_rule",
+              "card": "The town not given up",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "fields_lost": {
+              "deck": "foreign_rule",
+              "card": "The council of war",
+              "clock": null,
+              "line": {
+                "many": 2,
+                "within": 4
+              }
+            },
+            "war_gone_quiet": {
+              "deck": "foreign_rule",
+              "card": "Terms sought",
+              "clock": null,
+              "line": {
+                "stood": 2
+              }
+            },
+            "still_held": {
+              "deck": "foreign_rule",
+              "card": "The prisoners of the war",
+              "clock": null,
+              "line": {
+                "stood": 1
+              }
+            },
+            "civil_war": {
+              "deck": "foreign_rule",
+              "card": null,
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "foreign_war": {
+              "deck": "foreign_rule",
+              "card": null,
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "church_took": {
+              "deck": "faith",
+              "card": "The Church takes ground",
+              "clock": null,
+              "line": {
+                "stood": 0
+              }
+            },
+            "church_asks": {
+              "deck": "faith",
+              "card": "The Church asks for ground",
+              "clock": null,
+              "line": {
+                "stood": 1
+              }
+            },
+            "risen": {
+              "deck": "rank",
+              "card": "The town in arms",
+              "clock": "recall_suspicion",
+              "line": {
+                "stood": 0
+              }
+            },
+            "land_risen": {
+              "deck": "rank",
+              "card": "The province in arms",
+              "clock": null,
+              "line": {
+                "of": "risen",
+                "over": [
+                  "territory",
+                  "duchy"
+                ],
+                "share": [
+                  1,
+                  2
+                ],
+                "least": 2
+              }
+            },
+            "lower_plea": {
+              "deck": "rank",
+              "card": "The plea of those held lower",
+              "clock": "recall_suspicion",
+              "line": {
+                "stood": 2,
+                "asker": "southern_einhir"
+              }
+            },
+            "fed_short_abroad": {
+              "deck": "soldiers",
+              "card": "The long muster",
+              "clock": null,
+              "line": {
+                "stood": 2
+              }
+            },
+            "sentenced": {
+              "deck": "persecution",
+              "card": "The banned",
+              "clock": null,
+              "line": {
+                "many": 3,
+                "within": 4
+              }
+            }
+          }
+        },
         "strand_link_rules": {
           "source": "v16 B38.62 (`30_WR_C_strands_open_grow_join_conclude`, \"Instructions to code\" commit 1a step 2): which rule links a move to a strand. Read by `data/rosters.py::STRAND_LINK_RULES`; refused outside it where read (`queries/world_q.py::link_rule`).",
           "cite": "ED-WR-0067",
@@ -9872,6 +10339,32 @@
             }
           }
         },
+        "straws": {
+          "kinds": {
+            "person.died": [
+              "lord",
+              "hand"
+            ],
+            "body.changed": [
+              "hand"
+            ],
+            "arrest.made": [
+              "there"
+            ],
+            "person.captured": [
+              "there"
+            ],
+            "person.taken": [
+              "there"
+            ],
+            "requisition.taken": [
+              "there"
+            ],
+            "plea.granted": [
+              "neighbour"
+            ]
+          }
+        },
         "occasion_answers": {
           "estate": {
             "answered_by": [
@@ -9914,6 +10407,7 @@
               "discharge_troops",
               "issue",
               "open_case",
+              "pardon",
               "revoke",
               "evade / defy"
             ],
@@ -10034,6 +10528,31 @@
             ],
             "steps": 2.0
           },
+          "spoken_of": {
+            "answered_by": [
+              "interview",
+              "open_case"
+            ]
+          },
+          "spoken_answer": {
+            "answered_by": [
+              "tell"
+            ],
+            "slot": "to"
+          },
+          "last_straw": {
+            "answered_by": [
+              "petition",
+              "conspire",
+              "riot"
+            ]
+          },
+          "breach": {
+            "answered_by": [
+              "petition"
+            ],
+            "slot": "to"
+          },
           "field": {
             "answered_by": [
               "march"
@@ -10070,6 +10589,14 @@
             "answered_by": [
               "revoke"
             ]
+          },
+          "supplanted": {
+            "answered_by": [
+              "petition",
+              "conspire",
+              "challenge"
+            ],
+            "steps": 0
           },
           "carried": {
             "answered_by": [
@@ -10156,6 +10683,18 @@
               "move",
               "tell",
               "march"
+            ],
+            "tie": [
+              "kin",
+              "friend"
+            ]
+          },
+          "friend": {
+            "answered_by": [
+              "speak",
+              "petition",
+              "move",
+              "tell"
             ],
             "tie": [
               "kin",
@@ -11168,24 +11707,7 @@
           "row": "H-66",
           "default_cell": 0.0,
           "uncelled": {
-            "recruit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "form_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "assign_troops": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "order_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "disband_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "discharge_troops": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "covenant": "v9 IN-12 step 7: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (the plan's CLAUDE.md \u00a70 note on IN-08's cells), and #453 \u00a79.2 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so `corpus_run`'s RANKING counts no covenant Candidate as a tie or a discrimination. Revert: the seven cells, IN-08's method.",
-            "argue": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (`covenant`'s reason, above), and #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Its second emission, `pursuit.moved`, reads the authored `deed:pursuit.moved` cells (held at 0.0), not these. Revert: the seven cells, IN-08's method.",
-            "interrogate": "v10 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.1 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an interrogation and the four `confession.*` kinds judge as no deed. Revert: the seven cells, IN-08's method.",
-            "arrest": "v9 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.1 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an arrest and `arrest.made` judges as no deed. Revert: the seven cells, IN-08's method.",
-            "capture": "v10 CP-T03-09: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and `capture` is `fight`'s fold with a different ending, not a new lean. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a capture and `person.captured` judges as no deed (a wound beside it is still `fight`'s `body.changed`). Revert: the seven cells, IN-08's method.",
-            "pardon": "v9 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.1 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the seven cells, IN-08's method.",
-            "raze": "v9 IN-12 step 11: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.2 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a razing and `rung.razed` judges as no deed. Revert: the seven cells, IN-08's method.",
-            "marshal": "v11 CP-T04-02: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a standing order is a document written before the field, whose moral weight is the field's. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an order marshalled and `order.marshaled` judges as no deed. Revert: the seven cells, IN-08's method.",
-            "surrender": "v11 CP-T04-07: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a place yielded on terms is a moral weight the field would have carried (the stormed town's `fight`/`march` cells). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a surrender and `place.surrendered` judges as no deed. Revert: the seven cells, IN-08's method.",
-            "tell": "No cell on any axis BY DESIGN: testimony's moral weight is in WHAT is told (a claim), which no verb x axis cell can carry, and telling is driven by regard (the telling workplan's G1), not by pursuit (the retired pursuit-cells draft's \u00a73.6, \u00a77.4; G-1, [medium; Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled axis, so a `tell` is neither a tie nor a discrimination there.",
-            "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method.",
-            "riot": "B38.84 (B38.51 \u00a73): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and `evade / defy` on their other scores alone. Revert: the seven cells, IN-08's method."
+            "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method."
           },
           "choices": {
             "retreat_at": {
@@ -11211,6 +11733,23 @@
           "note": "\u26a0 THESE WEIGHTS ARE ARGUED, NOT SOURCED, AND THE ROW IS WHAT MAKES THAT LAWFUL. PLAN `W5`: the table is \"**registered as its own `assumption` row** \u2026 **the table is a row before it is a formula**.\" \u00a7G's discipline is DECLARE \u00b7 DEFAULT \u00b7 SWEEP, and all three are discharged \u2014 `H-66` is the declaration, this is the default, and `sweep: [declared, uniform, sign_only]` is the sweep. Each cell carries its grade and one-line reason: `carried` (an old-table cell moved to the new axis with its reason, sign per `axis_roster.scale`), `derived` (direction read off the verb row's text or an old reason re-homed, magnitude the draft's) and `reasoned` (the six extension verbs, placed by the same method in IN-08's cells commit). A reason is not a citation. \u26a0 `selfish_selfless` CARRIES NO NON-NULL CELL, BY DESIGN (draft \u00a73.4): the per-candidate fact \"for whom\" is single-owned by `verb_table.yaml`'s `beneficiary:` column (ED-IN-0261: *\"the selfish axis score supplies the disposition, the column supplies the per-candidate fact\"*); a cell here would be a second copy of that column. Its row is all `null`, so the density rule still sees every verb considered on it. \u26a0 EXCEPT `fight` AND `accept` (v11 CR-87, ED-IN-0340, RULED: *\"almost every pursuit-conviction profile finds it unwanted\"*): their cell is a COST OF VIOLENCE, -0.3 on every axis, this one included, not a reading of who benefits [ASSUMPTION; medium; Jordan to correct; revert: `fight` null here and on four more axes (+0.3 on `deontological_instrumental`), and `accept`'s own cells]. \u26a0 IT MUST NOT BE A ZERO MATRIX and `--check` enforces it. PLAN \u00a7W5's guardrail: \"a zero matrix makes convictions inert, which is the dead-carrier defect #353 `:739-744` names, and it would pass every test while meaning nothing\". `default_cell: 0.0` is the SPARSE default for an unlisted pair, which is a different thing from an all-zero table: the loader raises if every listed cell is also zero. \u26a0 `uniform` IS THE CONTROL, not a third opinion. Every cell equal makes `\u03a3_axis conviction \u00b7 alignment` constant across verbs, so convictions cannot discriminate at all. A verdict that does NOT move between `declared` and `uniform` is a verdict the table was never deciding. VERB KEYS ARE VERB-TABLE KEYS, spelled exactly as `verb_table.yaml` spells them (`evade / defy`, `fight`). The loader raises on a key naming no verb, so a rename over there cannot leave a silently dead cell over here. The draft's `kill`/`wound` cells are moot: they are not verbs (Jordan, RS-5; ED-IN-0288).",
           "cells": {
             "hierarchical_equal": {
+              "argue": null,
+              "arrest": -0.4,
+              "covenant": null,
+              "capture": null,
+              "marshal": -0.5,
+              "surrender": null,
+              "pardon": null,
+              "raze": null,
+              "riot": 0.5,
+              "tell": null,
+              "interrogate": null,
+              "recruit": -0.3,
+              "form_unit": -0.3,
+              "assign_troops": -0.4,
+              "order_unit": -0.5,
+              "disband_unit": null,
+              "discharge_troops": null,
               "restore": null,
               "determine": -1.0,
               "deed:matter.undetermined": 0.0,
@@ -11289,6 +11828,23 @@
               "accept": -0.3
             },
             "precedent_substantive": {
+              "argue": null,
+              "arrest": null,
+              "covenant": null,
+              "capture": null,
+              "marshal": null,
+              "surrender": null,
+              "pardon": null,
+              "raze": null,
+              "riot": null,
+              "tell": null,
+              "interrogate": null,
+              "recruit": null,
+              "form_unit": null,
+              "assign_troops": null,
+              "order_unit": null,
+              "disband_unit": null,
+              "discharge_troops": null,
               "restore": -0.2,
               "seize": null,
               "seize_place": null,
@@ -11361,6 +11917,23 @@
               "accept": -0.3
             },
             "partisan_equitable": {
+              "argue": null,
+              "arrest": null,
+              "covenant": null,
+              "capture": null,
+              "marshal": null,
+              "surrender": null,
+              "pardon": null,
+              "raze": null,
+              "riot": null,
+              "tell": null,
+              "interrogate": null,
+              "recruit": null,
+              "form_unit": null,
+              "assign_troops": null,
+              "order_unit": null,
+              "disband_unit": null,
+              "discharge_troops": 0.3,
               "restore": null,
               "seize": null,
               "seize_place": null,
@@ -11411,7 +11984,7 @@
               "revoke": null,
               "speak": null,
               "succeed": null,
-              "examine": null,
+              "examine": 0.3,
               "thread_read": null,
               "conceal": -0.3,
               "sabotage": -0.4,
@@ -11431,6 +12004,23 @@
               "deed:duel.fought": 0.0
             },
             "selfish_selfless": {
+              "argue": null,
+              "arrest": null,
+              "covenant": null,
+              "capture": null,
+              "marshal": null,
+              "surrender": null,
+              "pardon": null,
+              "raze": null,
+              "riot": null,
+              "tell": null,
+              "interrogate": null,
+              "recruit": null,
+              "form_unit": null,
+              "assign_troops": null,
+              "order_unit": null,
+              "disband_unit": null,
+              "discharge_troops": null,
               "restore": null,
               "seize": null,
               "seize_place": null,
@@ -11452,7 +12042,6 @@
               "build": null,
               "give": null,
               "forgive": 0.6,
-              "deed:forgive.failed": 0.0,
               "issue": null,
               "warrant": null,
               "fight": -0.3,
@@ -11492,6 +12081,23 @@
               "deed:duel.fought": 0.0
             },
             "rigid_flexible": {
+              "argue": null,
+              "arrest": null,
+              "covenant": null,
+              "capture": null,
+              "marshal": null,
+              "surrender": null,
+              "pardon": 0.5,
+              "raze": null,
+              "riot": null,
+              "tell": null,
+              "interrogate": null,
+              "recruit": null,
+              "form_unit": null,
+              "assign_troops": null,
+              "order_unit": null,
+              "disband_unit": 0.3,
+              "discharge_troops": null,
               "restore": null,
               "deed:commitment.ended": 0.4,
               "deed:duel.yielded": 0.4,
@@ -11558,6 +12164,23 @@
               "challenge": null
             },
             "grandiose_humble": {
+              "argue": null,
+              "arrest": null,
+              "covenant": null,
+              "capture": null,
+              "marshal": null,
+              "surrender": 0.4,
+              "pardon": null,
+              "raze": null,
+              "riot": null,
+              "tell": -0.2,
+              "interrogate": null,
+              "recruit": null,
+              "form_unit": null,
+              "assign_troops": null,
+              "order_unit": null,
+              "disband_unit": null,
+              "discharge_troops": null,
               "restore": null,
               "seize": null,
               "seize_place": null,
@@ -11585,9 +12208,8 @@
               "survey": 0.2,
               "give": null,
               "forgive": 0.5,
-              "deed:forgive.failed": 0.0,
               "migrate": null,
-              "carry": null,
+              "carry": 0.3,
               "commit": null,
               "comply": null,
               "confer": null,
@@ -11627,6 +12249,23 @@
               "work": null
             },
             "deontological_instrumental": {
+              "argue": null,
+              "arrest": null,
+              "covenant": -0.4,
+              "capture": 0.3,
+              "marshal": null,
+              "surrender": null,
+              "pardon": null,
+              "raze": 0.6,
+              "riot": null,
+              "tell": null,
+              "interrogate": 0.5,
+              "recruit": null,
+              "form_unit": null,
+              "assign_troops": null,
+              "order_unit": null,
+              "disband_unit": null,
+              "discharge_troops": null,
               "restore": null,
               "deed:commitment.ended": 0.8,
               "seize": null,
@@ -11665,7 +12304,6 @@
               "give": -0.2,
               "deed:give.declined": 0.0,
               "forgive": -0.3,
-              "deed:forgive.failed": 0.0,
               "march": 0.4,
               "deed:person.taken": 0.0,
               "declare": 0.3,
@@ -11702,7 +12340,7 @@
               "speak": null,
               "succeed": null,
               "examine": null,
-              "thread_read": null
+              "thread_read": 0.3
             }
           }
         },
@@ -13193,6 +13831,8 @@
         {
           "verb": "carry",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "difficulty": "plain",
           "difficulty_note": "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`). B28.04 (S1-D \u00a71): `plain` PLUS the room's own terms -- `standard` (the level of the arrangement row `world_q.petition_venue` names, `sigma.py::_standard_term`), `reception` (the bench's regard for the petitioner, `world_q.reception` over `judging_set` at the venue) and `backlog` (`Fixtures.backlog_step` x the matters already before the venue, `world_q.venue_backlog`), each read for a verb `rosters.yaml: petition_carried` names and each listed only where it weighs (`standard` at `plain` and `backlog_step` at 0, the controls, list none).",
           "capability": "none",
@@ -13470,20 +14110,18 @@
         },
         {
           "verb": "commit",
+          "weighs_lean": true,
+          "weighs_lean_note": "v19 ROLLS (ED-IN-0615): a word given to what the giver leans against was the harder drawn; with no die it weighs in the choice (`person_q.word_against`, `Fixtures.lean_cost_step`; `decision/choose.py::score_terms`).",
           "public": false,
           "stratum": "social",
           "eligibility": [
             "own"
           ],
           "beneficiary": "actor",
-          "difficulty": "plain",
-          "difficulty_note": "v19 REGARD: A YES TO AN OFFER IS NOT DRAWN (`world_q.accepts_offer`), so what follows is read only for a word given unasked. B28.08 (S1-D \u00a74): `plain`, PLUS the obstacle's `violated` term (OBS member 14; `seam/wrappers/sigma.py::_violated_of`, read for a row `rosters.yaml: pledge_sourced` names): how far the Proposition's predicate, read as a deed kind, leans against his own pursuits -- the more the word given goes against what he holds, the harder to give it -- weighed at `unwelcome_step` (one step for the terms of a paper and the terms of a pledge, the same lean). `cross_pressure` (OBS member 15, `Fixtures.cross_pressure_step` x his live commits to Propositions contrary to this one) is a member of the roster and counts NOTHING: no reader of contrary Propositions exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, DEP-NOCARRIER), and none is invented here.",
-          "capability": "none",
-          "capability_note": "no skill for keeping one's word is defined (S1-D \u00a74): the untrained `pool_default` rolls (`seam/wrappers/pool.py::faculty`); a skill for it is CHAR's to author.",
           "governing": [
             "attr.spirit.will"
           ],
-          "governing_note": "B28.08 (S1-D \u00a74): a commitment is DRAWN and its band is its strength -- `Tenure.degree`, read through `Fixtures.degree_weight` -- so the row leaves B05.25's `brute: own` for the task kind, whole, in one commit (B21.14's precedent). [ASSUMPTION; medium; Jordan to correct at BA1.13 and by ED-SC-0055 -- basis: `2026-11-13-verb-governing-attributes.md` Q2 (`:361`), 'Spirit for a commitment'; 'the ability to stay true to yourself' (AR-44). J-10 is unanswered: shipped on the plan's assumption that `commit` rolls. revert: `brute: own` with its note ('his own pledge: the row writes only his own `Tenure.since`'), no `difficulty:`, `capability:`, `governing:`, the keyed `emits_on_refusal:`, and `commit` back in `rosters.yaml: bookkeeping_verbs` out of `graded_tasks`; `degree_weight` then reads 1.0 for every commit.]",
+          "governing_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown.",
           "referent_class": "Proposition",
           "referent_class_note": "v10 REM-23 (B10-05, AM-A-08; M19 taken, [ASSUMPTION; medium; Jordan to correct]): FORMED ONLY ON A `Proposition`-CLASSED REFERENT -- the plain referent of the question he answers that is a Proposition (`queries/world_q.py::own_referents_of_class`, REM-21's term, stamps it through `_stamped`; `decision/options.py::opening_set` then forms on the classed ids alone, IN-53 D1's partition), so `subject` binds a Proposition and never a person, a Site, a Record or a rung. The class removes wrong-kind formations only: this row's cell, its eligibility and who may commit are unchanged, and it does NOT answer IN-57's own-act screen (ED-IN-0296 (3)); B10-09's CR-10 does that. No `commit` is formed on a goal Proposition (`data/goals.py::goal`): a person's own goals are not among the referents a question carries. v11 CR-28: `queries/world_q.py::propositions_heard` stamps the Propositions a person's own ledger names through a claim not of his own act, so `commit` forms on a cause another uttered; `rosters.yaml: held_edge_declines` declines it on one he already holds (`tests/test_cr28_propositions_heard.py`, through the real fold). REVERT: delete this column.",
           "requires": "the Proposition exists (immutable, \u00a714), and a commit to a rostered faction's Proposition is a joining the faction answers: the actor is already a member, or the faction has none, or an admission stands (B21.63)",
@@ -13506,7 +14144,7 @@
             "Tenure.since",
             "Tenure.until"
           ],
-          "writes_note": "B28.08 (S1-D \u00a74): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES \u00a71 item 4). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`).",
+          "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. The actor's own `commit` edge opens with no band (`Tenure.degree` `None`, weighing 1.0).",
           "emits": [
             "commitment.made",
             "peace.accepted"
@@ -13515,16 +14153,12 @@
             "write": [
               "commitment.refused"
             ],
-            "draw": [
-              "commitment.failed"
-            ],
             "sequence": [
               "commitment.refused"
             ]
           },
-          "draw_note": "B28.08 (S1-D \u00a74; A-81): the `draw` clause's Event reports a LOST DRAW -- he could not give his word -- not a refusal, so it writes nothing (no edge opens) and WITNESS deposits it to those present AND to the person the Proposition's `value` names where he is present (`rosters.yaml: pledge_sourced`, `loop/witness.py`: the asker learns he was refused). [ASSUMPTION: the kind -- S1-D names `commitment.refused`; that kind is this row's precondition and `write` refusal, and B07.10's rule is that a task row's refusal kind carries no band (`tests/test_task_draw.py`'s `banded_refusals`), so a lost draw takes the task rows' own `<verb>.failed` (`carry.failed`, `forgive.failed`). revert: `commitment.refused` here.]",
           "grade": "ruled",
-          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (\u00a714 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and no admission of him stands (B21.63). B28.08: a lost draw is no refusal (`draw`, above).",
+          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (\u00a714 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and no admission of him stands (B21.63).",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
         },
         {
@@ -13771,6 +14405,8 @@
         {
           "verb": "convene",
           "public": true,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:convene"
@@ -13810,14 +14446,7 @@
           "eligibility_note": "v9 IN-12 step 7 (#453 \u00a79.2, the `covenant` row): `remit:issue` THROUGH A SEAT ONLY -- an `own` alternative would let anyone mint a treaty (#453 K-14). `issue`'s act, because the instrument IS a dispensation (K-54): a covenant is the seat's writ addressed ACROSS purview rather than down it, so the issuing grant licenses it and no new remit act is coined (`rosters.yaml: remit_acts` is closed). [ASSUMPTION; medium; Jordan to correct; revert: a `remit:` act of its own, which the closed roster would have to admit.]",
           "beneficiary": "to",
           "difficulty": "routine",
-          "difficulty_note": "B28.09 (S1-B \u00a73): `routine`, PLUS the obstacle's `divergence` term (OBS member 18; `seam/wrappers/sigma.py::_divergence_of`, read for a row `rosters.yaml: terms_drafted` names): how far the Proposition's predicate, read as a deed kind, leans against the counterparty's own pursuits -- the more the terms go against the man they bind, the harder they are to draw up -- weighed at `divergence_step` (control 0, shipped 0.5); and the `regard` member, the counterparty's stance toward the maker, read of the act's `to` (the roll's subject is the Proposition, so the one reader is asked of the man the terms bind). [ASSUMPTION; medium; Jordan to correct; revert: `brute: seat` with its note, below, and no route.]",
-          "capability": "none",
-          "capability_note": "`brokerage` (S1-B \u00a73) has no definition row (U1 \u00a75): the untrained `pool_default` rolls (`seam/wrappers/pool.py::faculty`); a skill for it is CHAR's to author. [ASSUMPTION; medium; Jordan to correct; revert: the row with no `capability:`.]",
-          "governing": [
-            "attr.social.grace",
-            "attr.social.charisma"
-          ],
-          "governing_note": "B28.09 (S1-B \u00a73): the drafting is DRAWN, so the row leaves B05.25's `brute: seat` for the task kind, whole, in one commit (B21.14's precedent), and leaves `rosters.yaml: contest_owed`. [ASSUMPTION; medium; Jordan to correct at BA1.13 and by ED-SC-0055 -- basis: `2026-11-05-verb-attribute-map.md:148` (covenant: Grace, Presence; 'ceremony and conduct'). J-10 is unanswered: shipped on the plan's assumption that `covenant` rolls. revert: `brute: seat` with its note ('`remit:issue`; acceptance is the counterparty's own act'), no `difficulty:`, `capability:`, `governing:`, the keyed `emits_on_refusal:`, `covenant` back in `rosters.yaml: contest_owed` out of `graded_tasks` and `terms_drafted`.]",
+          "difficulty_note": "v19 ROLLS: the level of the NEGOTIATION the offer opens (`sigma.py::_rite_of`); drawing the paper up is not rolled.",
           "beneficiary_note": "THE COUNTERPARTY, who the instrument is FOR -- the `to` operand the typed cell binds (`give`'s and `petition`'s reading of a document handed to its addressee). `subject` is the Proposition, which acts for nobody.",
           "referent_class": "Proposition",
           "referent_class_note": "S1-A (`proposals/2026-11-12-subsystem-audit-suite/proposals/14_VERBS_SOCIAL1_A_formation.md`): the terms are an uttered Proposition (the cell's second conjunct), so the row forms only on one -- `argue`'s and `commit`'s class, REM-28's precedent for `convene`. MEASURED before: `aperture 2 0` 10 of 10 refused `exists:Proposition=0`. [ASSUMPTION; medium; Jordan to correct; revert: drop both keys.]",
@@ -13842,14 +14471,14 @@
             "row": "negotiation",
             "form": "full"
           },
-          "proceeds_note": "B28.13 (`IS-B2-SC-05` steps 2, 3): A DRAFTED COVENANT OPENS A NEGOTIATION. The drafting draw stays the act's draw (the `graded_tasks` route, B28.09), so this is the one row whose `proceeds:` names the sitting that FOLLOWS its draw rather than the dice it is drawn by (`VerbRow.sits_after_draw`; `dealt_by_sitting` is the other reading, and the pool reader and the believed odds take it). At Success or better, with `Fixtures sitting_exchanges` on, `loop/resolve.py::_sat` sits the maker (the bearer, his terms the matter) and the `to` (the other side) under the `negotiation` row through the one proceeding entry (`seam/contest.py::sit`), on the act's own `sitting:<act id>` stream: `close: consent`, nobody adjudicates. The counterparty's accept is his own `concede` (B24.30); it leaves each party a `sitting:accepted` claim naming the terms (`loop/witness.py::_sitting_claims`), the operand his own `commit` forms on (`world_q.propositions_heard`), and the engine forms no act for either (R-23, R-29). A sitting nobody accepted still leaves its write (A-81): the instrument is minted at the taking band, and the sitting rides the act's Event (`ending`) into the room's ledgers; nothing is wound onto the instrument's `stages`, because the `negotiation` rite lists no `present` move, so its exchange list (`queries/inputs.py::exchanges`) is always empty. [ASSUMPTION; medium; Jordan to correct; revert: delete this cell, and a covenant is the single draw B28.09 shipped -- basis: the step-(1) prize with `step: ENCOUNTER` needs a `contests:` prize, which the loader refuses beside the task route, so the sitting is held inside the act's own resolution at RESOLVE; the engagement read is B28.18's]",
+          "proceeds_note": "A DRAWN-UP COVENANT OPENS A NEGOTIATION: the row names no prize, so every offer that is admitted sits the maker and `to` under the `negotiation` row (`loop/resolve.py::_sitting`), while `Fixtures sitting_exchanges` is on and both are in one town. The sitting's dice are its own.",
           "counterparty_note": "THE OTHER SEAT'S HOLDER IS THE SECOND SIDE (#453 \u00a79.2, *'counterparty `to` (the other seat's holder)'*), and a covenant with oneself is the `Tenure(X,X)` fiat `ED-IN-0210` ruling 1 names: declined person-side (`opening_set`) and refused by the fold's `counterparty` clause for a hand-built act (`loop/resolve.py::_admits`), `issue`'s and `petition`'s precedent.",
           "writes": [
             "Record.exists",
             "Record.stages",
             "Tenure.since"
           ],
-          "writes_note": "B28.09 (S1-B \u00a73): THE INSTRUMENT'S `force` IS THE DRAFTING DRAW'S BAND (`loop/effects_information.py::_eff_covenant`, `issue`'s key, `rosters.yaml: record_kinds.dispensation`, which B21.56 added), read by `queries/world_q.py::covenant_in_force`; the row's flat `writes:` and `emits:` stand (a task row's, VRES \u00a71 item 4) and a lost draw writes nothing. BEFORE B28.09: v9 IN-12 step 7: `loop/effects_information.py::_eff_covenant` MINTS A `dispensation` through `_mint_document`, the one mint `issue` shares -- `terms` the act's `subject` (the Proposition), `to` the counterparty (`rosters.yaml: record_kinds`' `read_from`), drawn up at the exercised seat's rung (`_seat_rung`), with the maker's `hold`. NO NEW RECORD KIND (#453 K-11, K-54): a covenant is a dispensation distinguished by what its `terms` names. `Record.stages` is the TERM (#453: *'`Record.stages` as the term (matures at MAT)'*), wound by the mint (`_declared_stages`, `H-80`'s default for a computed act); the pair is check-only, as on `open_case`, whose case file is minted the same way. THE COUNTERPARTY LEARNS THE TERMS BY HOLDING THE RECORD (#453 K-54) OR, FOR A FORM NOT `in_person` (`instruments.yaml`), BY ITS TEXT IN THE POST (v19 DELIVERED): the mint holds only the maker, no channel carries a `social` mint, so the instrument is handed on by `give` (the maker's next act in the meeting where the other side stands there: `choose.py::pack_scenes`, v19 AGREEMENTS); and the addressee's acceptance is his own `commit`, formed from the held dispensation (`rosters.yaml: terms_sourced`). ITS READER IS `queries/world_q.py::covenant_in_force` (B28.09); `loop/effects_economy.py::_renewals` reads `oblige` edges only and `queries/world_q.py::mustered` faction members only, so neither tribute nor allied sides read a covenant yet (named, not edited here). No `war` kind (war is a Proposition, K-29); no `truce` (K-32); `proclaim` deferred (K-50); no `debt` kind (deferred with its `seize` reader, K-14). BONDS/2 (v17): `Tenure.since` is the maker's own `commit` to the terms, opened in the same write (none where he holds a live one, or the terms are a war or a faction's creed).",
+          "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. `_eff_covenant` mints the `dispensation` with no `force` (read as `Success`, `world_q.covenant_in_force`) and binds its maker.",
           "emits": [
             "covenant.offered"
           ],
@@ -13864,15 +14493,11 @@
             "write": [
               "covenant.refused"
             ],
-            "draw": [
-              "covenant.failed"
-            ],
             "sequence": [
               "covenant.refused"
             ]
           },
-          "draw_note": "B28.09 (S1-B \u00a73; A-81): the `draw` clause's Event reports a LOST DRAW -- the terms would not hold -- not a refusal, so it writes nothing (no Record is minted) and WITNESS deposits it to those present. [ASSUMPTION: the kind -- S1-B names `covenant.refused` (reason `terms would not hold`); that kind is this row's precondition and `write` refusal, and B07.10's rule is that a task row's refusal kind carries no band (`tests/test_task_draw.py`'s `banded_refusals`), so a lost draw takes the task rows' own `<verb>.failed` (`carry.failed`, `commitment.failed`). revert: `covenant.refused` here.]",
-          "refusal_note": "v9 IN-12 step 7, #453 \u00a79.2: *'refusal `covenant.refused`'* -- one kind for the precondition and the write (B28.09: a lost draw is `covenant.failed`, `draw_note`), `transfer`'s shape for a `remit:`-eligible row: the counterparty is no person, the subject is no Proposition, the counterparty is the maker (the fold's `counterparty` clause), or the mint moved nothing.",
+          "refusal_note": "One kind for the precondition and the write: the counterparty is no person or is the maker, the subject is no Proposition, or the mint moved nothing.",
           "grade": "assumption",
           "grade_note": "an argued addition (#453 \u00a710.4 step 7): the matrix rows `(Record, exists)` and `(Record, stages)` and the `dispensation` kind are the tree's; the row, its `remit:issue` eligibility and the dropped purview conjunct are v9 IN-12's, on #453 `:1418-1420` and `:1755-1791`.",
           "source": "v9 IN-12 step 7 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.2 `:1755-1791`, K-54 `:3104-3119`"
@@ -13880,6 +14505,8 @@
         {
           "verb": "create_record",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
@@ -14194,6 +14821,8 @@
         {
           "verb": "dispatch",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:dispatch"
@@ -14225,6 +14854,8 @@
         {
           "verb": "establish",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:confer"
@@ -14628,6 +15259,8 @@
         {
           "verb": "lie",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "difficulty": "routine",
           "stratum": "social",
           "capability": "none",
@@ -14714,20 +15347,18 @@
         },
         {
           "verb": "forgive",
+          "weighs_wrong": true,
+          "weighs_wrong_note": "v19 ROLLS (ED-IN-0615, ED-SC-0097): no die is thrown, so how large a wrong the actor holds against the subject weighs in the choice instead (`person_q.wrong_size`, `Fixtures.wrong_cost_step`; `decision/choose.py::score_terms`).",
           "public": false,
           "stratum": "social",
           "eligibility": [
             "own"
           ],
           "beneficiary": "subject",
-          "difficulty": "plain",
-          "difficulty_note": "ED-SC-0097 (Jordan, 2026-12-26: 'yes, forgive small wrongs more often than not'): `plain`, and the one forgiven brings no opposition (`sigma.py::contest_input`), so what makes a forgiveness hard is first the wrong itself. [ASSUMPTION; Jordan to correct: the level and the opposition dropped, as the means; revert: `routine`.] B28.05 (S1-D \u00a72): PLUS the obstacle's `grievance` and `scar` terms (OBS members 16, 17; `seam/wrappers/sigma.py::_grievance_of`, read for a row `rosters.yaml: own_stance_declines` names): the larger the wrong he holds, and the more his scars sharpen it, the harder it is to let go. Both are listed where they weigh (`Fixtures.grievance_step`: control 0, shipped 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0.5).",
-          "capability": "none",
-          "capability_note": "no skill for letting go is defined (S1-D \u00a72): the untrained `pool_default` rolls (`seam/wrappers/pool.py::faculty`); a skill for it is CHAR's to author.",
           "governing": [
             "attr.social.grace"
           ],
-          "governing_note": "B28.05 (S1-D \u00a72): forgiveness is DRAWN, so the row leaves B05.25's `brute: own` for the task kind, whole, in one commit (B21.14's precedent). [ASSUMPTION; medium; Jordan to correct at BA1.13 and by ED-SC-0055 -- basis: `2026-11-13-verb-governing-attributes.md` Q2 (`:361`), 'Grace for a forgiveness'; letting a wrong go is composure under a grievance (Grace, ED-IN-0328). J-10 is unanswered: shipped on the plan's assumption that `forgive` rolls. revert: `brute: own` with its note ('his own stance rows'), no `difficulty:`, `capability:`, `governing:`, the flat `emits_on_refusal:`, and `forgive` back in `rosters.yaml: bookkeeping_verbs` out of `graded_tasks`.]",
+          "governing_note": "v19 ROLLS (ED-IN-0615): forgiveness is the forgiver's own decision and is not rolled. `governing:` stays (B05.25's kind (b), inert here): letting a wrong go is composure under a grievance (Grace, ED-IN-0328).",
           "regard_sign": 0,
           "regard_sign_note": "B28.05 (v14 D-23; COMBAT-026, o1 B4) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `forgive` forms only on a grudge (`rosters.yaml: own_stance_declines`), so the grudge must not also price it -- under the default (+1, the row is not opposed to its subject) a man's dislike of the one he would forgive scored every candidate down, at most -2.0, by construction, and none was ever chosen. At 0 the stance arm reads nothing, and temperament (`tables.alignment`'s `forgive` cells) decides whether a man lets a wrong go.",
           "beneficiary_note": "v9 IN-12 step 13 (#453 \u00a79.4: *'beneficiary `subject`'*): THE ONE FORGIVEN -- the referent the forgiver stops holding his rows against. Structural only: a faction's Proposition or a person, whoever the rows named.",
@@ -14743,7 +15374,7 @@
           "writes": [
             "Person.stance"
           ],
-          "writes_note": "B28.05 (S1-D \u00a72): THE MARK. `loop/effects_combat.py::_eff_forgive` keeps each of the actor's rows against `subject` (`held_against`) at the band's factor of its weight (`Fixtures.forgive_factor_by_band`: 0 at Overwhelming and Success, so the row goes; 0.5 at Partial, so it halves) and appends the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)` -- a row every reader of length >= 3 reads as 0 x 0, which `queries/person_q.py::forgiven_since` alone reads, so the deeds of `subject` he held before it count at `factor` (`attributed_deeds`' `mark`, read by `deeds_judged`, `holds_dispute` and `world_q.reception`). A band names the factor; a lost draw writes nothing (the `draw` clause). BEFORE B28.05: v9 IN-12 step 13 (#453 \u00a79.4; K-41, K-49): `loop/effects_combat.py::_eff_forgive` REMOVES THE ACTOR'S OWN `Person.stance` ROWS NAMING `subject` WITH A VALENCE BELOW ZERO (`queries/person_q.py::held_against`, the one reader) and nothing else -- his positive rows toward the same referent and every row toward any other referent stay. A stance row carries no kind, so the write ends EVERY negative row toward the referent: a field's grudge (`_eff_march`'s `(winner faction, -1.0, field_grudge_weight)`), the morale row `_eff_march` writes toward the loser's own faction, a seeded disloyalty (K-49: *'to forgive is to stop holding a thing against someone, whatever it was'*). The matrix row admits RES and already has a producer (`march`), so no `unproduced:` declaration is touched. No fade (#453 R-9 (a), adopted by the plan): a grudge ends by its holder's act, never by MATTER.",
+          "writes_note": "v19 ROLLS: `loop/effects_combat.py::_eff_forgive` removes each of the actor's rows against `subject` (`held_against`) and appends the forgiveness mark (`person_q.forgiveness_mark`), which `forgiven_since` reads.",
           "emits": [
             "stance.moved"
           ],
@@ -14755,14 +15386,10 @@
             "write": [
               "forgive.refused"
             ],
-            "draw": [
-              "forgive.failed"
-            ],
             "sequence": [
               "forgive.refused"
             ]
           },
-          "draw_note": "B28.05 (S1-D \u00a72; A-81): the `draw` clause's Event reports a LOST DRAW -- he could not let it go (S1-D's reason) -- not a refusal, so it writes nothing and WITNESS deposits it to those present, the actor among them, as any Event. [ASSUMPTION: the kind -- S1-D names `forgive.refused`; that kind is this row's `write` refusal, and B07.10's rule is that a task row's refusal kind carries no band (`tests/test_task_draw.py`'s `banded_refusals`), so a lost draw takes the task rows' own `<verb>.failed` (`tend.failed`, `conceal.failed`). revert: `forgive.refused` here.] \u26a0 `forgive.failed` is a DEED kind, and an Event that wrote nothing deposits its claim about what the act named (`epistemic.py::claim_subjects`), the one he could not forgive; with no cell of its own it would be judged at this row's cells as a deed OF HIS (`data/verbs.py::align_kind`'s fallback), so `rosters.yaml: alignment` holds `deed:forgive.failed` at 0.0 wherever this row is celled: a forgiveness that did not take is no one's deed in any judgement of it (`world_q.proofs` still counts it, H-216).",
           "refusal_note": "#453 \u00a79.4: *'refusal flat, `forgive.refused` (no negative row -> `NO_CHANGE`)'*: the actor holds no row and no wrong against the referent (B28.05: `held_against`, `holds_dispute`), or is no person, or the band names no factor. The cell refuses the first (`wrong`, REFUSE/2), the effect's decline the rest (`write`), and a scene's earlier interaction short of its band (`sequence`).",
           "grade": "assumption",
           "grade_note": "an argued addition (#453 \u00a710.4 step 13): the matrix row `(Person, stance)` is the tree's; the row, its reach (K-49) and the own-state decline are v9 IN-12's, on #453 \u00a79.4 `:1970-2047`, K-41 `:2942-2949`, K-49 `:2998-3009`, R-9 (a) `:3348-3353`.",
@@ -14771,6 +15398,8 @@
         {
           "verb": "found",
           "public": false,
+          "regard_sign": 1,
+          "regard_sign_note": "ED-IN-0606: it helps the one it is about.",
           "difficulty": "demanding",
           "difficulty_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c); was `plain`, B07.01's default [ASSUMPTION; medium; Jordan to correct; revert: `plain`]): `demanding`, the source's level for raising a place.",
           "capability": "none",
@@ -14868,6 +15497,8 @@
         {
           "verb": "build",
           "public": false,
+          "regard_sign": 1,
+          "regard_sign_note": "ED-IN-0606: it helps the one it is about.",
           "difficulty": "demanding",
           "difficulty_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c); was `plain`, B07.01's default [ASSUMPTION; medium; Jordan to correct; revert: `plain`]): `demanding`, the source's level for raising a fabric.",
           "capability": "none",
@@ -15071,6 +15702,8 @@
         {
           "verb": "issue",
           "public": true,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:issue"
@@ -15174,6 +15807,8 @@
         {
           "verb": "warrant",
           "public": true,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: it harms the one it is about.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:issue"
@@ -15473,6 +16108,10 @@
         },
         {
           "verb": "challenge",
+          "emits_failed": [
+            "challenge.failed"
+          ],
+          "emits_failed_note": "v19 ROLLS: the kinds of `emits:` that say the act came to nothing (the room laughed): never told as his own news and no joining (`person_q`), as a Failure band's kinds are.",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -15483,13 +16122,6 @@
             "attr.social.charisma",
             "attr.spirit.will"
           ],
-          "opposed_attribute": "attr.spirit.will",
-          "governing_note": "B28.06 (S1-D \u00a73): the issue is DRAWN, so the row leaves B05.25's `brute: counterparty` for the efficacy kind, whole, in one commit (B21.14's precedent). [ASSUMPTION; medium; Jordan to correct at BA1.13 and by ED-SC-0055 -- basis: `2026-11-05-verb-attribute-map.md:54` gives \u2014; a call-out that cannot be laughed off is social impact (Presence) and not backing down (Spirit, AR-44); the challenged answers with his own Spirit, the `a standing` precedent. J-10 is unanswered: shipped on the plan's assumption that `challenge` rolls. revert: `brute: counterparty` with its note ('a declaration (a `challenge` Record); the answer is the other man's `accept`'), no `contests:`, `difficulty:`, `capability:`, `opposed_attribute:`, flat `writes:`/`emits:`, and `challenge` back in `rosters.yaml: contest_owed`.]",
-          "contests": "a standing",
-          "contests_note": "B28.06 (S1-D \u00a73, shape (b)) [ASSUMPTION: the prize -- basis: VRES \u00a72's rule, one prize row per (who hears, when fought); `give`'s and `interview`'s prize, no new prize, no new provider]: the challenged may laugh the call off, so the issue is rolled by the social contest module against him (`counterparty: subject`, the opponent operand). Pool `argue` (below); obstacle (SC-OB form) `plain` + `opposition` (his `argue` score and Will, `sigma.py::_opposing`) + `rank_gap` (member 6, `rank_step` x how far his seats stand above the challenger's exercised seat, `sigma.py::_rank_gap_of`, read for every social roll) + `regard` (member 7, his hostile stance toward the challenger). THE WITNESSES' FAVOURABLE REGARD OF THE CHALLENGER IS THE `favour` LEVERAGE SOURCE (C3-C10, A-25; OBS \u00a73): the persons present where he calls the man out are asked how they receive him (`world_q.reception`, `sigma.py::_witnesses_of`, for a row whose effect mints a challenge), levels for the roller and never an obstacle subtraction; their hostile half is the obstacle's `reception` member, as for every room that hears an act. RANKING is the choice score (`tables.alignment`'s `challenge` cells and his stance toward the challenged, the grievance being that stance); the stakes are a choice (`rosters.yaml: choice_sourced`), never a score term (C3-L10). J-10 is unanswered (ED-SC-0055): shipped on the plan's assumption that `challenge` rolls; the named revert is the brute row.",
-          "difficulty": "plain",
-          "capability": "argue",
-          "capability_note": "B28.06 (S1-D \"Exact edits\" 2: *`verb_capability` `challenge: argue`*, written as the row's own cell since B04.04). [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill.]",
           "beneficiary_note": "`fight`'s column and reason (the retired pursuit-cells draft's \u00a73.4: *`challenge`: `actor`*): the challenger stands to gain by the contest he calls for, and the challenged is the one put to the question.",
           "referent_class": "Disputant",
           "referent_class_note": "B11 lane A (the duel chain's reach; REM-28's precedent, which classed `convene`): FORMED ONLY ON A `Disputant`-CLASSED REFERENT -- a man beside the challenger whom the challenger holds a dispute with (`queries/world_q.py::disputes_held`, over `person_q.holds_dispute`, the one owner the cell's `dispute` stem reads; stamped by `questions_for`). The grievance is the occasion, `Detainee`'s and `Enemy`'s shape: the question a man answers almost never names the man he holds the wrong against. The cell's three conjuncts stay for a hand-built act. [ASSUMPTION; medium; Jordan to correct; revert: `referent_class: Person` and `challenge: [dispute]` in `violence_contexts`.]",
@@ -15526,45 +16158,20 @@
           "requires_typed_note": "B11 lane A ADDED THE LAST TWO CONJUNCTS, `fight`'s and `accept`'s v10 CP-T03-01 `individual` on both parties, in their spelling: a challenge opens a duel that `accept` bars a cohort from on either side (`individual` of `to` and of `actor`), so a cohort's challenge, or one to a cohort, could never be answered. `disputes_held` stamps no cohort and stamps none for a cohort, so formation never meets them; the cell is for a hand-built act. [ASSUMPTION; medium; Jordan to correct; revert: drop the two conjuncts.] \u26a0 v11 CR-87 (ED-IN-0337, ED-IN-0336: a duel settles a dispute) ADDED THE THIRD CONJUNCT, `relation` of `subject`, `dispute` (`data/requires.py`; `queries/person_q.py::holds_dispute`): the challenger holds a deed claim of the challenged that his own `deeds_judged` scores against him, read off his own ledger in the fold. WORLD-ONLY, so he forms the Candidate on anyone he knows and the fold refuses a challenge with no wrong behind it (`challenge.refused`). CR-88 re-points it to `grievance_against`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct.] `fight`'s cell, for `fight`'s reason: you cannot call out someone who is not there. `exists:Person` is answered by the reader today, and since v9 IN-59 (a) (RS-26) so is the second conjunct, `relation` of `subject`, `with` (`give`'s co-location carrier, WORLD-ONLY: the challenger forms the Candidate on whom he knows of and the fold refuses a challenged who is not where he is, `challenge.refused`) [ASSUMPTION; medium; Jordan to correct; revert: the single `existence` cell]. Nothing narrower is invented (`G4`). The SELF-challenge is the `counterparty:` column's, below.",
           "counterparty": "subject",
           "counterparty_note": "THE CHALLENGED IS THE SECOND SIDE, AND A MAN DOES NOT CHALLENGE HIMSELF. `determine`'s and `oblige`'s shape (`counterparty: subject`): `decision/options.py::opening_set` forms no Candidate whose counterparty is the person, and the fold's `counterparty` clause (`loop/resolve.py::_admits`) refuses a hand-built one.",
-          "writes": {
-            "Overwhelming": [
-              "Record.exists"
-            ],
-            "Success": [
-              "Record.exists"
-            ],
-            "Partial": [
-              "Record.exists"
-            ],
-            "Failure": [
-              "Record.exists"
-            ]
-          },
-          "writes_note": "B28.06 (S1-D \u00a73): DEGREE-KEYED. Every band mints the Record, its `force` the band the issue reached (`rosters.yaml: record_kinds.challenge`, the writ's key and spelling, `_eff_issue`'s: the band label, whose ladder ordinal `DEGREE_ORDINAL` is S1-D's 3 / 2 / 1, and Failure's 0). WAR/1: a challenge spoken face to face STANDS WHATEVER THE DICE SAY -- at Failure the room laughs, and refusing it costs nothing (`world_q.challenge_declined_by`). A second challenge of the same person by the same challenger is declined while one is open (`world_q.challenge_open`). A computed challenge now names its `stakes` (`rosters.yaml: choice_sourced`, one Candidate per `challenge_terms` member), so none is formed with `stakes: None`. The mint winds the Record's clock (`_declared_stages`), whose ripening is when the answer window is read (`world_q.challenge_declined_by`). BEFORE B28.06: v10 PC-10b (RS-25; H-240 route (1)): A CHALLENGE IS A STANDING `Record` OF KIND `challenge` (`rosters.yaml: record_kinds`), minted into the challenger's hand by `loop/effects_information.py::_eff_challenge` through `_mint_document`, the one mint: `terms` the challenged (the act's `subject`), `to` the same person as its addressee, `stakes` the term the duel is fought under (`challenge_terms`; absent on a computed challenge, which carries no payload, so its duel is fought under `duel_terms`' `accept` line, `blood`, v11 CR-87), `challenger` the actor. It is the carrier `accept` reads (`names:to`, `names:actor`). The `(Record, exists)` matrix row is the tree's. [ASSUMPTION; medium; Jordan to correct; revert: `writes: []` and `accept` reads no Record.] THE CHALLENGED ANSWERS IT BECAUSE HE HEARD IT SPOKEN (WAR/1, `world_q.served_at`) or was handed the paper by a `give`; no mint into an addressee's hand (ED-IN-0292 (1), RULED NO).",
-          "emits": {
-            "Overwhelming": [
-              "challenge.issued",
-              "challenge.declined"
-            ],
-            "Success": [
-              "challenge.issued",
-              "challenge.declined"
-            ],
-            "Partial": [
-              "challenge.issued",
-              "challenge.declined"
-            ],
-            "Failure": [
-              "challenge.failed",
-              "challenge.issued"
-            ]
-          },
-          "emits_note": "B28.06 (S1-D \u00a73; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns its band's first kind alone (`challenge.issued`, or `challenge.failed` at Failure; the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells.",
-          "draw_note": "B28.06 (S1-D \u00a73; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason). v19 DUELS: only for a reason the room can name (`_laughed_off`); else a Failure lands as `challenge.issued` at `force: Partial`. A laughed-off one cannot be accepted, and still mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]",
+          "writes": [
+            "Record.exists"
+          ],
+          "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. Every call-out mints the Record; one the room or the rank laughs off (`_laughed_off`) is written `force: Failure` and earns `challenge.failed`, any other `challenge.issued` with no `force`.",
+          "emits": [
+            "challenge.issued",
+            "challenge.failed",
+            "challenge.declined"
+          ],
+          "emits_note": "`challenge.declined` is no Event of the fold: it is read at WITNESS off the Record's `term.matured` (`world_q.challenge_declined_by`).",
           "emits_on_refusal": [
             "challenge.refused"
           ],
-          "refusal_note": "FLAT: one kind for every failable clause (B28.06: still flat -- the cell's conjuncts are unnamed, and a contested row may key one kind; B08.02's `sequence` is a keyed row's clause). Refusal conditions: the challenged is no living person, or is not where the challenger is (the cell's two conjuncts), or -- for a hand-built act only, a computed one never being formed -- he is the challenger (the fold's `counterparty` clause), or the mint moved nothing (the write clause, v10 PC-10b).",
+          "refusal_note": "One kind for every failable clause: the challenged is no living person, is not where the challenger is, is the challenger, or the mint moved nothing.",
           "grade": "assumption",
           "grade_note": "the VERB is ruled (ED-IN-0261: *fight, challenge, accept are* verbs); its row -- the cell, writing nothing, the kinds -- is IN-08's reading, graded as `found` and `survey` are.",
           "source": "ED-IN-0261 (2026-09-20; as narrowed 2026-10-06); the verb pair is ruled there, and the pursuit-basis worksheet that first listed it is forked (`FORK:f672c8414`), its values owned by `references/descriptor_registry.yaml` (`pursuit_roster`, `axis_roster`) and `engine/season/rosters.yaml`"
@@ -15681,6 +16288,8 @@
         {
           "verb": "requisition",
           "public": false,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: it harms the one it is about.",
           "difficulty": "plain",
           "difficulty_note": "v19 LEVY [ASSUMPTION; Jordan to correct]: `plain` again, half of B12c.13's recorded revert (the stake stays 0.5) -- at `routine`, in two-season runs of two worlds, a town resisted 24 of 30 and 24 of 34 quarter-levies. The row's earlier reasoning: B12c.13 (`14_VERBS_MATERIAL_B` \u00a74: `routine`, PLUS two terms of the obstacle) [ASSUMPTION; medium; Jordan to correct; revert: `plain`, and `stakes_ob.requisition` 0]: `stakes` -- `Fixtures stakes_ob`'s `requisition` per third of the stock the asker knows the larder holds that the act asks (`world_q.stock_thirds_asked`, carried by `seam/wrappers/sigma.py::_read_social_roll` as `stake_thirds`); and `regard` -- `regard_step` x the hostile half of the stance toward the actor of THE ONE COHORT whose `reside` edge is the requisitioned rung (`sigma.py::_residents_regard`, `person_q.stance_toward`; absent where none or several reside there). Read by the draw only (`task_draw_arm` `on`).",
           "capability": "none",
@@ -15766,6 +16375,8 @@
         {
           "verb": "march",
           "public": true,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: war done to a place harms it; it helps one that another power has taken or besieges (`rosters.yaml: relief_acts`).",
           "stratum": "contested_physical",
           "capability": "none",
           "capability_note": "undeclared at authoring; every person rolls the untrained default. The field's skill enters at the `field` site, on the commander's record (`27_MB_A`).",
@@ -15865,10 +16476,6 @@
         {
           "verb": "marshal",
           "public": false,
-          "difficulty": "plain",
-          "difficulty_note": "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).",
-          "capability": "none",
-          "capability_note": "B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `marshal`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:dispatch"
@@ -15908,14 +16515,10 @@
             "write": [
               "marshal.refused"
             ],
-            "draw": [
-              "marshal.failed"
-            ],
             "sequence": [
               "marshal.refused"
             ]
           },
-          "draw_note": "B07.01 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- emitted at the Failure band once `task_draw_arm` is `on` (B07.05), with no typed write; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "refusal_note": "KEYED PER CLAUSE, `seize`'s shape. `marshal.unauthorized` -- the SEAT, at `authority`: none exercised grants `dispatch`, or its purview does not reach the subject's place. `marshal.refused` -- the WORLD, at `write`: the effect declined (a hand-built act naming a `role` outside `order_roles` or a `retreat_at` outside `order_retreat_at` is refused before anything is written, a caller defect) or the mint moved nothing.",
           "grade": "assumption",
           "grade_note": "an argued addition (v11 CP-T04-02, AM-C-09): the matrix row `(Record, exists)` is the tree's; the verb, its `remit:dispatch` eligibility, the three-key kind and the `role_allowed` bypass (the `role` ranges over the module's whole `ROLE_SPEC`, `H-361`) are this item's, on the user's ruling to build it as the entry writes it.",
@@ -15924,6 +16527,8 @@
         {
           "verb": "surrender",
           "public": false,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: it gives the place away.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:dispatch"
@@ -16087,6 +16692,8 @@
         {
           "verb": "move",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "contests": "a task",
           "contests_note": "B22.08 (14-VM-A Edit 1, Edit 4; VRES \u00a71 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, the flat three pairs and the route row]): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells. what a band does is the row's `writes_note` (v17 M.D1). The route row is gone from `graded_tasks` (a route beside `contests:` is refused at load); the draw is the prize's. `routine` alone; the `distance` member is not wired for a journey (H-1343); `winter`, `body_below_first_band` and `destination_occupied` are not yet named and weigh 0.",
           "difficulty": "routine",
@@ -16106,8 +16713,6 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "referent_class": "Haven",
           "referent_class_note": "S-R04.c6.01 part 2 (H-1347 [ASSUMPTION; medium; Jordan to correct; revert: `referent_class: Rung` and drop the `haven` term in `queries/world_q.py::questions_for`]): THE CLASS IS `Rung` LESS THE KINDS ONLY AN ARRIVAL PLACES A PERSON AT (`rosters.yaml: arrival_only_kinds`, ED-IN-0306) -- `queries/world_q.py::havens_among`, at the stamper that forms the class, keyed by that roster and never this verb's name. Measured before (`aperture 2 0`, seed 0, two seasons): 126 of 169 `move` attempts were formed onto a territory and declined in `_eff_move`; the formation was laxer than the admission. The same places are ALSO still stamped `Rung`, so `convene`, `seize` and the rest form as they did, and `march` (a `Field`) still forms on a territory. The sources are the ones below, unchanged. B12b.12 (H-545; `16_PESSIMIST_WR_A` \"The falsifier\": the chooser formed no cross-border `move` that arrived; [ASSUMPTION; medium; Jordan to correct; revert: delete this column]): THE DESTINATION CHANNEL, `migrate`'s. FORMED ONLY ON A `Rung`-CLASSED REFERENT -- the places the question he answers stamps as `Rung` (`queries/world_q.py::places_named`: told of and not lived under; `larders_in_purview`; `holdings_to_found`), `to` binding it through the unchanged referent rule (`decision/options.py::_derive_operand`). MEASURED before (`build_realm(0)`, two seasons): every formed `move` bound `to` to a plain referent -- a person id, a Proposition, a Record, or the settlement the mover already lives in -- so each ended in the `path` refusal, the effect's same-place decline (H-140) or a lost `draw`, and no `travel.moved` was logged. The class removes those wrong-kind formations only: the cell, eligibility and refusals are unchanged. It does not make journeys happen: what moves a person to travel was the open half of H-545, closed when a journey took its days (v17 M.D1). 14-VM-A (B22.06): `migrate`'s class. FORMED ONLY ON A PLACE: `places_named` (told of, not lived under), `home_when_away` (his own `reside` object when his live `contain` is elsewhere) and `whereabouts_named` (the rung his own ledger's newest `at` claim gives for a Person the question names). Not on a person, a Record or the rung he stands on (H-329). REVERT: delete this column and the two stamp terms.",
-          "regard_sign": 1,
-          "regard_sign_note": "B22.08 close (`oblige`'s reason, B25 close): the subject of a journey is the place gone to, not an opponent, so liking it pulls toward going. The loader's default reads `-1` for a row done against its subject (`opposed_to_subject`), and B22.08 made the row a draw with no counterparty (`contests: a task`), which turned a liked place into a push away from it (before the prize the default read `+1`; at seed 0 after one season 1,100 person-rung pairs read a non-zero regard): authored `1`, as `oblige` authors it. [ASSUMPTION; medium; Jordan to correct; revert: delete the cell.]",
           "requires": "a contain path exists, and the actor may enter the destination",
           "requires_typed": {
             "all": [
@@ -16473,21 +17078,17 @@
         {
           "verb": "construe",
           "public": false,
-          "difficulty": "routine",
-          "difficulty_note": "B25.16 (S2B \u00a72) [ASSUMPTION; medium; Jordan to correct; revert: delete with `contests:`]: `routine`, `tell`'s and `utter`'s level; S2B names no level. What makes the terms harder to bend is the obstacle's `clarity` and `deference` members (OBS members 24, 25), not the level.",
-          "capability": "argue",
-          "capability_note": "B25.16 (S2B \u00a72: *`rosters.yaml: verb_capability`: `construe: \"argue\"`*, the row's own `capability:` cell since B04.04). [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill.]",
           "stratum": "social",
           "eligibility": [
             "own"
           ],
           "beneficiary": "actor",
-          "regard_sign_note": "ED-FA-0059: no cell, so the loader fills -1 (the row contests its subject): liking who he believes holds the issuing seat now pulls him from construing, as from defiance.",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-FA-0059: liking who he believes holds the issuing seat pulls him from construing, as from defiance.",
           "governing": [
             "attr.mind.acuity"
           ],
-          "opposed_attribute": "attr.spirit.will",
-          "governing_note": "B25.16 (S2B \u00a72: whether a reading takes is drawn, the standing rule; the row was `brute: own` while it rolled nothing, B05.25) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: no source names `construe`'s attribute; reading an instrument to one's own advantage is wit, so Acuity leads it. The loader asks an `opposed_attribute:` of every row contested on a `pool` prize (`utter`'s Will, the sibling `a standing`/`a proposition` acts'); no person reads it here, since nobody stands opposite a writ (the composer's stand-in). revert: `brute: own` with its note, and no `governing:`/`opposed_attribute:`.]",
+          "governing_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown.",
           "requires": "the writ is a dispensation, the construer holds a claim of it, and he reads its terms otherwise (its terms are a Proposition on whose cell his own ledger holds another value); and the writ is addressed to him, he has not answered it and its last stage has not matured",
           "referent_class": "Record.dispensation",
           "referent_named": true,
@@ -16521,54 +17122,29 @@
             ]
           },
           "requires_typed_note": "B25.16 (S2B \u00a72: *steps 1-2 are asked again in the row's predicate before the draw, so a refused act costs no draw*) [ASSUMPTION; medium; Jordan to correct; revert: drop the third conjunct and the stem]: A THIRD CONJUNCT, `reads_otherwise` -- `relation` (form 5) of `subject` (the writ) and the actor, one new stem (`data/requires.py`), answered by `queries/world_q.py::construal`, the one owner of steps 1-2 that `_eff_construe` asks again: the writ's terms name a Proposition and the actor's own ledger's newest claim on its cell holds another value. A row may hold a typed cell or a predicate, never both, so the steps are a typed conjunct here, not a predicate (B25.28's `untied`, `case_file`'s shape). WORLD-ONLY (`WORLD_ONLY_STEMS`): the terms' value is the writ's, which his ledger need not hold, so a holder who agrees forms the Candidate and the fold refuses it before the draw (`construal.impossible`). The conjunct is not NAMED: a named `own_ledger` conjunct would make the row one that `mints_what_it_says` (`data/rosters.py`) and so an utterance opposed by the room, which a reading of a writ is not; the refusal stays the row's one flat kind.  ||  v10 REM-2B restores v9 IN-09's typing (`19b`) ON A DECLARED READING [ASSUMPTION; medium; Jordan to correct]. \u00a7E3 `:432` \u2014 *as `comply` \u2014 \u26a0 **emitter- or receiver-side is `absent`, D18***. #453 places construal WITNESS-side (`proposals/2026-10-03-verb-coverage-and-gap-fill.md:504`, *'not an act: the content deposit already reads per holder'*); Jordan kept it as a verb (J-2), so it is built as an act whose one effect is THE CONSTRUER'S OWN READING OF A WRIT HE HOLDS -- RECEIVER-side, the side Jordan's 2026-09-02 refraction ruling names (*'the PREMISES AND RATIONALE, minted per receiver'*), which answers `D18` by a reading, not a ruling. So `comply`'s cell VERBATIM (existence of `subject` kind `dispensation`; `own_ledger` of `subject`), no operand coined. THERE IS NO `relation` `held_by` CONJUNCT (*the construer HOLDS the writ, not merely heard of it*): a Record row whose cell asks `held_by` is a HOLDING row (`data/verbs.py::HOLDING_RECORD_KINDS`, REM-25), so that conjunct would move `dispensation` into the set `records_held_for_holding_rows` stamps for every holder, issuer and custodian included -- widening `comply`'s, `evade / defy`'s, `carry`'s, `found`'s and `build`'s formation past the addressee test and breaking the split's rule that a kind is in exactly one set. The holding is therefore carried by the formation (`referent_class` above), and the fold, like `comply`'s, admits a reader of the terms who does not hold the writ (a hand-built act). REVERT: Jordan states `construe` is witness-side only; the row returns to `requires_typed: none` and R-05 counts it witness-side.",
-          "contests": "a proposition",
-          "contests_note": "B25.16 (S2B \u00a72; the standing rule, `AUDIT_BRIEF.md`, Jordan 2026-11-12: whether a reading takes could go either way; A-27: the construal is toward his own interest): the prize `a proposition` (`rosters.yaml: contest_subsystems.prizes`, `argue`'s and `interrogate`'s; no new prize, no new provider), rolled by the social contest module on the draw key every contested roll takes (`roll:<prize>:<act id>`, A-30; S2B's separate `construe.proposition` key would be the one verb's own draw, B25.04's and B25.06's reading). NOBODY STANDS OPPOSITE: the subject is a writ, no person, so the composer's stand-in opposes (`opposed_ob(pool_default)`, `seam/wrappers/sigma.py::_opposite_of`), and the terms weigh through two obstacle members read for a row whose cell asks `reads_otherwise` (`sigma.py::_construes`): `clarity` (OBS member 24, `clarity_step`) and `deference` (member 25, `deference_step`). The writ is unchanged at every band. [ASSUMPTION; medium; Jordan to correct; revert: delete with the banded `writes:`/`emits:`, and the row is `brute: own` again.]",
-          "writes": {
-            "Overwhelming": [
-              "Proposition.exists"
-            ],
-            "Success": [
-              "Proposition.exists"
-            ],
-            "Partial": [
-              "Proposition.exists"
-            ],
-            "Failure": []
-          },
-          "emits": {
-            "Overwhelming": [
-              "terms.construed",
-              "construal.credited",
-              "scruple.overridden"
-            ],
-            "Success": [
-              "terms.construed",
-              "scruple.overridden"
-            ],
-            "Partial": [
-              "terms.construed",
-              "terms.distorted",
-              "scruple.overridden"
-            ],
-            "Failure": [
-              "construal.failed",
-              "scruple.overridden"
-            ]
-          },
-          "emits_note": "B25.16 (S2B \u00a72; A-81: `construal.failed` is a witnessed deed): `terms.construed` where the reading takes (Overwhelming, Success, Partial) and `construal.credited` beside it at Overwhelming; `terms.distorted` keeps its name and moves to Partial, where the witnesses hold the reading as a twist of the terms; `construal.failed` at Failure, which mints nothing. `scruple.overridden` on every band (B10.24, `tell`'s shape: declared on every row `rosters.yaml: pursuit_axes.refusable` lists, and the loader refuses a refusable row that emits it in no band; kept only where the fold finds the act's scruple overridden, `loop/resolve.py::_scruple_overridden`). [ASSUMPTION; medium; Jordan to correct; revert: `emits: [terms.distorted, scruple.overridden]`.]",
+          "writes": [
+            "Proposition.exists"
+          ],
+          "emits": [
+            "terms.construed",
+            "scruple.overridden"
+          ],
+          "emits_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. `terms.construed` where the reading is minted; `scruple.overridden` as on every row `rosters.yaml: pursuit_axes.refusable` lists.",
           "emits_on_refusal": [
             "construal.impossible"
           ],
-          "naming_note": "`construe` is the ordinary legal-administrative word for reading an instrument (`CLAUDE.md` \u00a74 -- coin nothing a plain word already covers), so the triple is **comply / evade|defy / construe**. Jordan, 2026-09-18, on the earlier name `refract`: *\"refract is the wrong word to use for whatever it is tho\"*, then *\"construe\"*. His 2026-09-02 ruling was already reaching for it (`hole_register.yaml`, the refraction row): *\"people's actions are objectively the case but the meaning of those actions are subject to interpretation - signified vs signifier\"*. `refraction` SURVIVES AS THE PHENOMENON, deliberately: the same ruling holds that what is distorted is *\"the PREMISES AND RATIONALE, minted per receiver as a Claim\"*, receiver-side, and the premise is refracted BY the act of construing. So `terms.distorted` is unchanged, and the refusal follows the sibling convention: `comply` -> `compliance.impossible`, so `construe` -> `construal.impossible`.",
+          "naming_note": "`construe` is the ordinary legal-administrative word for reading an instrument (`CLAUDE.md` \u00a74 -- coin nothing a plain word already covers), so the triple is **comply / evade|defy / construe**. Jordan, 2026-09-18, on the earlier name `refract`: *\"refract is the wrong word to use for whatever it is tho\"*, then *\"construe\"*. His 2026-09-02 ruling was already reaching for it (`hole_register.yaml`, the refraction row): *\"people's actions are objectively the case but the meaning of those actions are subject to interpretation - signified vs signifier\"*. `refraction` SURVIVES AS THE PHENOMENON, deliberately: the same ruling holds that what is distorted is *\"the PREMISES AND RATIONALE, minted per receiver as a Claim\"*, receiver-side, and the premise is refracted BY the act of construing. The refusal follows the sibling convention: `comply` -> `compliance.impossible`, so `construe` -> `construal.impossible`.",
           "grade": "assumption",
           "grade_note": "v10 REM-2B (v9 IN-09): `absent` -> `assumption`. `D18` (emitter- or receiver-side) is answered by a DECLARED reading (receiver-side, the holder's own reading), not by a ruling; see `requires_typed_note:`.",
-          "writes_note": "B25.16 (S2B \u00a72): THE CONSTRUER ATTEMPTS A `HOLDS` READING OF THE TERMS' SUBJECT AND PREDICATE WITH HIS OWN HELD VALUE; THE DRAW DECIDES WHETHER IT TAKES; THE WRIT IS UNCHANGED. `loop/effects_information.py::_eff_construe` mints `Proposition(prop:<act id>, HOLDS, terms.subject, terms.predicate, his value)` and his maker's `hold` on it through `_mint_utterance` (the one mint) at Overwhelming, Success and Partial; Failure writes nothing. So two holders of one writ hold two readings of it (H-36's falsifier, receiver-side: the premise is minted per receiver, the emission never distorted). [ASSUMPTION; medium; Jordan to correct; revert: `writes: []`, the row emission-only as v10 REM-2B left it.]",
+          "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. `loop/effects_information.py::_eff_construe` mints the construer's own reading; the writ is unchanged.",
           "refusal_note": "\u00a7E2 -- 'failure emits, never raises'. Refusal condition (`construal.impossible`, the row's one kind, before any draw): the subject is no dispensation, the construer holds no claim of it, or he does not read its terms otherwise (`reads_otherwise`: they name no Proposition, he holds no claim on its cell, or his value is theirs); or, at the fold, `_eff_construe` declines (the same reading asked again, an id already minted).",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
         },
         {
           "verb": "release",
           "public": false,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: it harms the one it is about.",
           "stratum": "binding_decision",
           "eligibility": [
             "own"
@@ -17232,6 +17808,8 @@
         {
           "verb": "riot",
           "public": true,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: it is done against whoever the crowd believes holds the town (`decision/choose.py::stance_referent`), never against the town, which is their home.",
           "public_note": "B38.84 [ASSUMPTION]: a riot is done to be seen; those present learn it without a draw (`notice.py::notice`).",
           "difficulty": "demanding",
           "difficulty_note": "B38.84 (B38.51 \u00a71) [ASSUMPTION; CALIBRATE; revert: `plain`]: `sabotage`'s level, PLUS the obstacle's `garrison` term (OBS, B38.84): `Fixtures.garrison_step` x `world_q.soldiers_in` of the subject rung (`seam/wrappers/sigma.py::contest_input`, read for a row offered to `Restive`), so a town the lord's soldiers hold is harder to rise in.",
@@ -17294,9 +17872,9 @@
         },
         {
           "verb": "seize",
-          "regard_sign": -1,
-          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is taken from whoever holds it (its subject is a Record or a settlement), so a grudge toward the subject's id raises the act where that id carries regard; the default read +1.",
           "public": false,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`).",
           "stratum": "uncontested_material",
           "difficulty": "routine",
           "difficulty_note": "v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76): `routine`, the obstacle the row names, plus the opposition: the subject is a paper, no person, so `seam/wrappers/sigma.py::_opposite_of` hands the roll the composer's stand-in (`opposed_ob(pool_default)`, D-U1-02). The source's opposition is the HOLDER's skill score through `opposed_ob` (A-79); reading the holder opposite a Record subject is `sigma.py`'s, outside this row's keys, and is NOT BUILT [ASSUMPTION; medium; Jordan to correct].",
@@ -17376,6 +17954,8 @@
         {
           "verb": "seize_place",
           "public": false,
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`).",
           "difficulty": "routine",
           "difficulty_note": "B23.04 (MAT-D \u00a76): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_occupied_row_writes(verb, \"Tenure.since\")`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]",
           "capability": "none",
@@ -17456,6 +18036,8 @@
         {
           "verb": "speak",
           "public": true,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: which side they take is settled at the sitting, so what they feel for the one tried says nothing here.",
           "difficulty": "routine",
           "stratum": "social",
           "capability": "copying",
@@ -17741,6 +18323,8 @@
         {
           "verb": "tell",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "difficulty": "routine",
           "stratum": "social",
           "capability": "argue",
@@ -17821,6 +18405,8 @@
         {
           "verb": "examine",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "difficulty": "routine",
           "stratum": "contested_physical",
           "capability": "inquiry",
@@ -17892,6 +18478,8 @@
         {
           "verb": "interview",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "difficulty": "routine",
           "difficulty_note": "B25.14 (S2C \u00a73) [ASSUMPTION; medium; Jordan to correct; revert: delete with `contests:`]: `routine`, the inquiries' level and `tell`'s; S2C names no level.",
           "stratum": "social",
@@ -18061,6 +18649,8 @@
         {
           "verb": "research",
           "public": false,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "difficulty": "routine",
           "stratum": "uncontested_material",
           "capability": "inquiry",
@@ -18564,7 +19154,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18635,7 +19225,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18712,7 +19302,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18773,10 +19363,6 @@
         {
           "verb": "disband_unit",
           "public": false,
-          "difficulty": "routine",
-          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
-          "capability": "command",
-          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
@@ -18789,7 +19375,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18817,7 +19403,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_disband_unit` removes units through `armyrecord.apply` (`disband`): the doctrine's step is every unit under the rout floor; the men return to the pool, or on a Partial half of them (rounded up) and the rest are sent home, the count riding the Event as Observation `discharged`. A failed draw writes nothing and emits `unit.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_disband_unit` removes units through `armyrecord.apply` (`disband`): the doctrine's step is every unit under the rout floor; the men return to the pool. v19 ROLLS: no die and no band; the whole step is done.",
           "emits": [
             "army.disbanded"
           ],
@@ -18836,12 +19422,8 @@
             ],
             "sequence": [
               "disband_unit.refused"
-            ],
-            "draw": [
-              "unit.balked"
             ]
           },
-          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
           "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
           "refusal_note": "KEYED PER CLAUSE. `disband_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, a doctrine step with no unit under strength).",
@@ -18850,10 +19432,6 @@
         {
           "verb": "discharge_troops",
           "public": false,
-          "difficulty": "routine",
-          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
-          "capability": "command",
-          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "remit:dispatch"
@@ -18867,7 +19445,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18889,7 +19467,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, its count the band's share rounded up (v17 ARMY/2); none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`. v19 ROLLS: no die and no band. A payload naming `cohort`, `troop_type` and `count` is one spoken command, the whole count; none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.discharged"
           ],
@@ -18908,12 +19486,8 @@
             ],
             "sequence": [
               "discharge_troops.refused"
-            ],
-            "draw": [
-              "discharge.balked"
             ]
           },
-          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
           "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
           "refusal_note": "KEYED PER CLAUSE, `recruit`'s. `discharge_troops.unauthorized` -- no seat granting `dispatch` is exercised. `discharge_troops.refused` -- the subject is no army or the actor does not hold it, or at `write` the effect declined (a count over what is trained and unassigned, a cohort the seat may not levy, a doctrine step with no surplus).",
@@ -18922,10 +19496,6 @@
         {
           "verb": "order_unit",
           "public": false,
-          "difficulty": "routine",
-          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
-          "capability": "command",
-          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
@@ -18938,7 +19508,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02). Whether the order is obeyed in the field is the field's own obedience draw on `command` (A-59 (1)).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
-          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), which `form_unit` and `assign_troops` draw on his `command` and the rest apply undrawn; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
           "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
@@ -18966,7 +19536,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets one field of a unit, the first ordered one that differs. Where the commander has a unit to drill (`world_q.unit_to_drill`, `ED-IN-0627`) the act that names nothing is that season's drill instead, one step (`armyrecord.drill`), and a failed draw is a season with none. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants. v19 ROLLS: no die and no band; every field is set. Where the commander has a unit to drill (`world_q.unit_to_drill`, `ED-IN-0627`) the act that names nothing is that season's drill instead, one step (`armyrecord.drill`).",
           "emits": [
             "army.ordered"
           ],
@@ -18985,12 +19555,8 @@
             ],
             "sequence": [
               "order_unit.refused"
-            ],
-            "draw": [
-              "order.unheeded"
             ]
           },
-          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
           "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
           "refusal_note": "KEYED PER CLAUSE. `order_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, a role, posture, targeting, fall-back, post, officer or strategy outside its roster, a doctrine step with nothing off doctrine).",
@@ -19088,6 +19654,8 @@
         {
           "verb": "utter",
           "public": true,
+          "regard_sign": 0,
+          "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "difficulty": "routine",
           "difficulty_note": "B25.06 (S2B \u00a71) [ASSUMPTION; medium; Jordan to correct; revert: delete with `contests:`]: `routine`, `tell`'s level, the sibling `a standing` act that puts a word to others; S2B names no level.",
           "capability": "copying",
@@ -19690,7 +20258,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "DR-1",
-          "emits": "`stores.changed`"
+          "emits": "`stores.changed` \u00b7 `purse.changed`"
         },
         {
           "kind": "Rung",

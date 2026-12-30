@@ -129,7 +129,7 @@ from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
 from engine.substrate.descriptors import PURSUITS
 
-from ..data.rosters import OCCASION_ANSWERS
+from ..data.rosters import OCCASION_ANSWERS, OWN_WORTH
 from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
 from ..data.geography import capitals
@@ -251,6 +251,7 @@ class Telling(NamedTuple):
     forms: dict
     stakes: dict
     reasons: dict
+    feelings: dict
     occasions: dict
     pursuits: dict
     weights: dict
@@ -259,7 +260,7 @@ class Telling(NamedTuple):
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "pursuits", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "feelings", "occasions", "pursuits", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -336,6 +337,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
+    strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed"}))
     strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS))
     if strays:
         _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions` or `pursuits` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion or a pursuit")
@@ -933,6 +935,34 @@ def _about_of(e) -> Optional[str]:
     return e.observed[0].subject if e.observed else None
 
 
+def _seen_by(seen_index: dict, pid: str, ledger) -> tuple:
+    """`pid`'s own sightings (`_seen_index`), built once a telling."""
+    seen = seen_index.get(pid)
+    if seen is None:
+        seen = seen_index[pid] = _seen_index(ledger)
+    return seen
+
+
+def _claim_told(words, c, seen) -> str:
+    """A held claim in words, with the hand its holder saw or was told of."""
+    return words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or "", c.touched)
+
+
+def straw_lines(words, w, p, q, decided: list, ids: tuple, seen_index: Optional[dict] = None) -> list:
+    """v19 STRAWS: what an act decided by a last straw is told with -- the last thing heard and what it was piled on, from `Question.straws` and the actor's own ledger. `[]` where no straw decided it, or a claim is no longer held."""
+    hit = next((s for s in q.straws if s[0] in ids), None)
+    if p is None or hit is None or not {"occasion:last_straw", "occasion:petition_refused"} & set(decided):
+        return []
+    seen = _seen_by({} if seen_index is None else seen_index, p.id, p.ledger)
+
+    def told(claim_id):
+        c = next((c for c in p.ledger if c.id == claim_id), None)
+        return None if c is None else _claim_told(words, c, seen)
+    last = told(hit[1])
+    before = "a plea of theirs that was not granted" if hit[2] in w.records else told(hit[2])
+    return [] if last is None or before is None else [f"after hearing that {last}", f"on top of {before}"]
+
+
 def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = None, cards: Optional[dict] = None, unspoken: Optional[list] = None) -> list:
     """THE CHRONICLE: the lines of every season `w` has run. An ITEM is one act with its Events, or one Event no act caused. A season's items with a weight are told largest
     first (a fall at the seat of a land first of all), `per_season` of them; an item many others answered weighs more. Under each, what led to it (its prompt, two steps back,
@@ -1017,6 +1047,10 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
         return f"{place} was in want" if a.verb in ("petition", "dispatch") else ""
 
     def led_by(k) -> list:
+        a = items[k][0]
+        q = None if a is None or not a.decided else getattr(w.acts.scene_of(a.id), "occasion", None)
+        if q is not None and (straw := straw_lines(words, w, w.persons.get(a.actor), q, a.decided.split("+"), (subject_of(a), (a.payload or {}).get("rise")), seen_index)):
+            return straw
         out, seen, at = [], {k}, k
         while len(out) < 2:
             p, e = prompt_of(at)
@@ -1044,10 +1078,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             c = next((c for c in ledger if c.id == q.about), None)
             if c is None or (str(c.predicate) not in t.sentences and str(c.predicate).partition(":")[0] not in PROMPT_STEMS):
                 return []       # a claim that only says a thing exists, or was seen, prompts nothing a reader can follow
-            seen = seen_index.get(a.actor)
-            if seen is None:
-                seen = seen_index[a.actor] = _seen_index(ledger)
-            return [f"after hearing that {words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or '', c.touched)}"]
+            return [f"after hearing that {_claim_told(words, c, _seen_by(seen_index, a.actor, ledger))}"]
         if q.source == "need" and q.about in w.propositions:
             return [f"in pursuit of {words.proposition(q.about)}"]
         return []
@@ -1064,6 +1095,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
                     said.append(t.occasions[name])
             elif term == "pursuit" and name:
                 said.append(t.pursuits[name])
+            elif term == "stance" and name:
+                said.append(t.feelings[name])
             elif term in t.reasons:
                 said.append(t.reasons[term])
         return ("because " + ", and because ".join(said)) if said else ""

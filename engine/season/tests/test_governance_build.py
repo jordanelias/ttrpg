@@ -35,7 +35,6 @@ from ..data.cast import faction_leader
 from ..boot.realm import build_realm
 from ..loop import predicates as _preds
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..loop.predicates import in_holdings, office_described_by
 from ..queries import world_q
 from ..harness import probes as P
@@ -74,11 +73,10 @@ def test_lb1_commit_opens_a_tenure_and_q4_then_sees_it():
     w.propositions["prop_want"] = Proposition("prop_want", "OUGHT", "p_mid", "wants a raise",
                                               None, 0)
     d = SeasonDriver(w)
-    with commits_at():                                   # B28.08: `commit` is drawn; the test is of the edge it opens, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS),
-                        [Act(id="c_lb1", actor="p_mid", verb="commit",
-                             payload={"subject": "prop_want"})],
-                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS),
+                    [Act(id="c_lb1", actor="p_mid", verb="commit",
+                         payload={"subject": "prop_want"})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["commitment.made"], (
         f"commit on a live Proposition did not report a clean success: {[e.kind for e in out]}")
     nt = next((t for t in w.tenures if t.kind == "commit" and t.object == "prop_want"), None)
@@ -2387,19 +2385,13 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     # B12a.99: the shipped realm is `ground` since B12a.54 (a harbour or a seam in some settlements, a `field` in others, none in the rest); the census this test derives is the
     # `uniform` arm's (one of each producing kind in every settlement), so the world is pinned to it (the arm is named in `SITE_ENDOWMENT["uniform"]` below).
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
-    # ED-IN-0310: the Altonian settlement (`foreign_cast`) sits outside every realm rung and the realm mint gives it no Site of any kind (MEASURED
-    # at seed 0, asserted below as a control), so it is not counted here. Schoenland's settlement is outside the realm too and IS minted its Sites,
-    # in both arms, so it stays in the count: this excludes the Altonian town by name, not "everything outside the realm".
-    from ..data.rosters import FOREIGN_CAST
     from ..boot.realm import _slug
-    alt = {f"set_{_slug(p['settlement']['code'])}" for p in FOREIGN_CAST.values()}
     from ..data.geography import geography, town_of             # MAP-1: nor an `unpeopled` ruin, which is given nothing
     ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
     # v19 PROVINCES: the census is by the map's entries, thirty-seven peopled, seventeen of them places (`community` rungs) under their towns, their producing ground still their own.
     settlements = [w.rungs[f"set_{_slug(sid)}"] for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins]
-    towns = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt | ruins]
+    towns = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in ruins]
     assert len(settlements) == 37 and len(towns) == 20 and {r.id for r in towns} == {f"set_{_slug(town_of(sid))}" for sid in geography()["settlements"]} - ruins
-    outside = [r for r in w.rungs.values() if r.id in alt]
     # B12a.51: the producing Sites a realm mints are its `endowment_mode`'s list (`uniform`, shipped: `harbour`, `seam`), not every `SITE_YIELD` kind (`field` is the `ground` arm's).
     producing = [k for k in SITE_ENDOWMENT["uniform"] if SITE_YIELD[k]]
     assert settlements and producing, "fixture: no settlement or no producing kind"
@@ -2410,8 +2402,6 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
                     if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
     assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
     assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(sid)}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its own"
-    assert len(outside) == 1, "control: the Altonian settlement is seated by default (ED-IN-0310)"
-    assert not [x for x in w.sites.values() if x.id.startswith(outside[0].id)], "the Altonian settlement was minted Sites"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
     assert len(garrisons) == len(settlements), (
         f"{len(garrisons)} garrison Sites for {len(settlements)} settlements -- not one each")

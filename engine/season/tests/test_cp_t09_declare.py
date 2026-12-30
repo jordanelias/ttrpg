@@ -14,7 +14,6 @@ from engine.season.data.matrix import WriteClass
 from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import seat_of
 from engine.season.loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q as Q
 from engine.season.state import gate
 from engine.season.state.carriers import Act, Claim, Event, Tenure
@@ -23,7 +22,7 @@ from engine.season.harness import probes as P
 
 from .test_in53_vacancy_need import _formed
 import pytest
-from ._seat_at_success import covenant_at_success, give_at_success, seat_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
+from ._seat_at_success import give_at_success, seat_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
 pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
@@ -31,8 +30,7 @@ OWN, TARGET = "fac_valorsmark", "fac_guilds"
 
 
 def _fold(w, d, *acts):
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     return out
 
@@ -267,7 +265,6 @@ def _seated(w, faction, exclude=()):
                         and gate.seat_faction(w, t.object) == faction for t in w.persons[p].tenures))
 
 
-@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about what its holder is offered
 def test_an_ally_holding_the_crowns_covenant_on_w_commits_and_is_offered_enemy_towns():
     """(1): a seat-holder of a third faction holding a covenant on W minted by a party's seat forms `commit` to W, folds it, and is then at war on the maker's
     side: `side_in` reads the issuing seat's faction and CP-T09-02 (c) offers him the enemy's towns his purview reaches. The fixture is the one the realm's seats
@@ -402,6 +399,17 @@ def test_the_declarer_has_fields_in_his_own_war():
         assert Q.at_war(world, var, crown)
         assert Q.war_fields(world, world.persons[bystander]) == (), "a third faction's seat read fields in a war it has no covenant on"
     assert Q.war_fields(w, w.persons[duke]) == tuple(towns), "the declarer's own war has not every enemy town for a field"
+    foe = w.persons[_seated(w, crown)]                                     # ED-WR-0124: the side declared on, whom nobody has told yet
+    assert Q.war_fields(w, foe) == (), "a war they have heard nothing of offered them a march"
+    war = next(x.id for x in w.propositions.values() if x.mood == Q.WAR_MOOD and {x.subject, x.value} == {var, crown})
+    foe.ledger.append(Claim("c_news", foe.id, war, "war.declared", True, w.tick, "told", 80, "own"))
+    assert Q.war_fields(w, foe), "told of the war, they are offered no march in it"
+    heir = next(p for p in sorted(Q.members(w, var)) if p != duke and not any(t.kind == "hold" and t.live for t in w.persons[p].tenures))
+    for t in [t for t in w.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w.offices and gate.MUSTER_ACT in t.granted_acts]:
+        t.until = w.tick                                                    # the declaring seat passes to someone nobody has told of the war
+        w.add_tenure(Tenure(f"t_heir_{t.object}", heir, t.object, "hold", w.tick, payload=t.payload))
+    w.discard_caches()
+    assert Q.war_fields(w, w.persons[heir]) == tuple(towns), "the heir of the seat the war was declared through is offered no march in it"
     reached = tuple(towns[0] for t in w2.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w2.offices
                     and gate.MUSTER_ACT in t.granted_acts and gate.purview_reaches(w2, w2.offices[t.object], towns[0]))
     assert Q.war_fields(w2, w2.persons[duke]) == tuple(dict.fromkeys(reached)), "the claim branch's targets moved off the claimed rung its purview reaches"

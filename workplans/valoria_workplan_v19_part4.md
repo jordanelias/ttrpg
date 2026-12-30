@@ -59,8 +59,7 @@ Counting acts in one arm shows nothing.
 - **Owns.** `rosters.yaml`: one list of straws in data (the lord's death, an arrest or taking there, a killing or
   wounding by the lord's people, a levy, a torn-ground card, a neighbouring town's refusal being granted, and any of
   these heard from someone else), and the `occasion_answers` rows `last_straw`, `breach`, `spoken_of` and the
-  soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps, and the stamp for "within your strife" narrowed to the
-  person's own lord and town), `::fabric_resented` (it reads the holder a person believes in), `::breaches` (a grant whose paper is
+  soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps), `::fabric_resented` (it reads the holder a person believes in), `::breaches` (a grant whose paper is
   destroyed or revoked, or ended early by its maker, reads as broken).
 - **Added by part 9.** One more row: a friend of someone arrested, wronged or spoken against is prompted to
   speak for them, visit, petition or stay out of it (`BND-031`; a friend is someone they think well of and are

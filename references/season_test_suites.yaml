@@ -211,6 +211,7 @@ suites:
     - vm_s2_d_tie
     - withheld_inquiry_rows
   se:
+    - money
     - cr08_census_weight
     - creed_divide
     - sides
@@ -316,6 +317,7 @@ suites:
     - corpus_run_seasons_cap
     - cr69_chains
     - v19_words
+    - v19_straws
     - earns_contract
     - event_kind_roster
     - fold_gate_refusal

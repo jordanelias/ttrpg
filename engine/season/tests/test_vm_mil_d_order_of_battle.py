@@ -113,10 +113,9 @@ def _bands_of(w, rid, verb, prepared, reps=200, **payload):
     return seen
 
 
-def test_each_of_the_four_has_four_bands():
-    """One act of each of the four on the Duke's army, 200 acts each from one record: all four bands occur for each, a Failure writes nothing and says why in its own kind, and the record after each band is
-    `armyrecord`'s table (a formed levy is as raised at every band, a Partial `assign` moves half of what waits, a Partial `disband` leaves the pool half of the unit's men and discharges the rest, a Partial `order`
-    sets the posture and leaves the standing orders)."""
+def test_each_of_the_two_drill_verbs_has_four_bands():
+    """`form_unit` and `assign_troops`, the two that draw (drill): 200 acts each from one record on the Duke's army: all four bands occur for each, a Failure writes nothing and says why in its own
+    kind, and the record after each band is `armyrecord`'s table (a formed levy is as raised at every band, a Partial `assign` moves half of what waits)."""
     w, rid = _army()
     cohort, empty = "cohort_set_s_026", _rec(w, rid)
     # form: 100 levy trained, no unit
@@ -132,20 +131,6 @@ def test_each_of_the_four_has_four_bands():
     waiting = lambda r: sum(n for _c, _t, n in r["trained"])
     assert {k for k, _r, _o in seen["Failure"]} == {"assign.balked"}
     assert ({waiting(r) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]}, {waiting(r) for _k, r, _o in seen["Partial"]}, {waiting(r) for _k, r, _o in seen["Failure"]}) == ({0}, {30}, {60})
-    # disband: a unit of 50 men, none waiting
-    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(empty, cohort, "levy", 50), "scrap", "levy"), "scrap", cohort, 50)
-    seen = _bands_of(w, rid, "disband_unit", base)
-    assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"} and {k for k, _r, _o in seen["Failure"]} == {"unit.balked"}
-    assert {waiting(r) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]} == {50} and {waiting(r) for _k, r, _o in seen["Partial"]} == {25}
-    assert {dict(o).get("army:discharged") for _k, _r, o in seen["Partial"]} == {25}, "the half sent home rides the Event"
-    # order: a heavy foot unit on `refuse_to_chase`, posture hold and no standing order, off its row on both
-    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised({**empty, "doctrine": "refuse_to_chase"}, cohort, "heavy_infantry", 400), "wall", "heavy_infantry"), "wall", cohort, 400)
-    base = _armyrecord().order(base, "wall", posture="hold")
-    seen = _bands_of(w, rid, "order_unit", base)
-    assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"} and {k for k, _r, _o in seen["Failure"]} == {"order.unheeded"}
-    row = lambda r: (r["units"][0]["posture"], r["units"][0]["standing_orders"] != ())
-    assert {row(r) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]} == {(None, True)}
-    assert {row(r) for _k, r, _o in seen["Partial"]} == {(None, False)}, "a Partial sets the posture and leaves the standing orders"
 
 
 @pytest.mark.flat_fold
@@ -274,26 +259,3 @@ def test_what_a_commander_fears_is_a_power_he_dislikes_beside_his_own_land_or_a_
     mind["beside"] = False
     monkeypatch.setattr(world_q, "_wars_known", lambda *_a: ("a war",))
     assert world_q.unfriendly_near(w, duke, crown)
-
-
-def test_a_better_commander_drills_more_surely_and_a_failed_season_adds_nothing(monkeypatch):
-    """200 orders to drill from one record by a commander of `command` 5 and by one of none: he of the skill drills them more often, by more than three standard errors; where the order fails the unit is as it was,
-    and he does not try again that season."""
-    w, rid, base = _ready_to_drill(monkeypatch)
-    share = {}
-    for skill in (0, 5):
-        w.persons[DUKE].capability = {**w.persons[DUKE].capability, "command": skill}
-        drilled = failed = 0
-        for _ in range(200):
-            w.records[rid].subject_matter, w.tick = base, w.tick + 1            # a season each
-            out = [e.kind for e in _step(w, rid, "order_unit")]
-            step = _rec(w, rid)["units"][0].get("drill", 0) - base["units"][0]["drill"]
-            assert (out, step) in ((["army.ordered"], 1), (["order.unheeded"], 0)), (out, step)
-            drilled += step
-            if not step and not failed:
-                failed += 1
-                assert world_q.armies_to_drill(w, w.persons[DUKE]) == (), "a failed season is spent too"
-        assert failed, "vacuous: no order failed"
-        share[skill] = drilled / 200
-    se = sum(s * (1 - s) / 200 for s in share.values()) ** 0.5
-    assert share[5] - share[0] > 3 * se > 0, share

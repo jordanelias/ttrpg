@@ -88,6 +88,7 @@ sentences:
   army.assigned: "{who} assigned men to {whom}"
   army.disbanded: "{who} broke up {whom}"
   army.discharged: "{who} sent men of {whom} home"
+  army.unpaid: "{whom} went unpaid"
   army.formed: "{who} formed a unit in {whom}"
   army.ordered: "{who} gave orders to {whom}"
   army.recruited: "{who} raised men for {whom}"
@@ -123,7 +124,6 @@ sentences:
   claim.deposited: "word of {whom} reached someone"
   coherence.changed: "{whom} was changed by what they saw"
   commitment.ended: "{who} stopped standing by {whom}"
-  commitment.failed: "{who} could not bring themselves to promise {whom}"
   commitment.made: "{who} gave their word on {whom}"
   commitment.refused: "{who} would not be bound over {whom}"
   compliance.deferred: "{who} sent word that {whom} must wait"
@@ -154,13 +154,10 @@ sentences:
   confession.partial: "{whom} admitted part of it to {who}"
   confession.withheld: "{whom} would not confess to {who}"
   confidence.broken: "{who} passed on what was told in confidence about {whom}"
-  construal.credited: "{who}'s reading of {whom} was accepted"
-  construal.failed: "{who} failed to make {whom} read their way"
   construal.impossible: "{who} found no other way to read {whom}"
   contest.undecided: "{who} and {whom} fought and neither won"
   convene.refused: "{who} could not call a sitting on {whom}"
   conviction.moved: "{whom} came to see things differently"
-  covenant.failed: "{who} failed to draw up terms for {whom}"
   covenant.offered: "{who} offered terms concerning {whom}"
   covenant.refused: "{who} could not offer terms concerning {whom}"
   cover.assumed: "{who} took a false name"
@@ -177,7 +174,6 @@ sentences:
   determine.declared: "{who} began to hear the matter of {whom}"
   determine.refused: "{who} could not judge the matter of {whom}"
   disband_unit.refused: "{who} could not break up {whom}"
-  discharge.balked: "the men would not be discharged from {whom}"
   discharge_troops.refused: "{who} could not send home the men of {whom}"
   discharge_troops.unauthorized: "{who} had no right to send home the men of {whom}"
   dispatch.refused: "{who} could not send {whom} on the errand"
@@ -220,7 +216,6 @@ sentences:
   finding.none: "{who} looked into {whom} and found nothing"
   forge.failed: "{who} botched a forgery touching {whom}"
   forge.refused: "{who} could not forge {whom}"
-  forgive.failed: "{who} could not bring themselves to forgive {whom}"
   forgive.refused: "{who} was in no position to forgive {whom}"
   form_unit.refused: "{who} could not form a unit in {whom}"
   found.failed: "{who} failed to found {whom}"
@@ -242,7 +237,6 @@ sentences:
   levy.shirked: "the levy on {whom} went unpaid"
   march.declared: "{who} began a march on {whom}"
   march.refused: "{who} could not march on {whom}"
-  marshal.failed: "{who} failed to set out standing orders for {whom}"
   marshal.refused: "{who} could not marshal {whom}"
   marshal.unauthorized: "{who} had no right to marshal {whom}"
   matter.advanced: "{who} spoke and moved the matter of {whom} forward"
@@ -262,7 +256,6 @@ sentences:
   office.unrecognised: "nobody recognised {who}'s setting up of {whom}"
   order.given: "{who} gave {whom} an order"
   order.marshaled: "{who} laid down standing orders for {whom}"
-  order.unheeded: "the standing order at {whom} was not heeded"
   order_unit.refused: "{who} could not give orders to {whom}"
   pardon.refused: "{who} could not pardon {whom}"
   peace.accepted: "{who} accepted peace over {whom}"
@@ -348,6 +341,7 @@ sentences:
   stance.moved: "{who}'s feeling about {whom} changed"
   standing.band_crossed: "{whom} rose or fell in standing"
   stores.changed: "the stores at {whom} rose or fell"
+  purse.changed: "the purse at {whom} rose or fell"
   succession.claimed: "{who} claimed {whom} by inheritance"
   succession.contested: "{who}'s claim to inherit {whom} was contested"
   succession.refused: "{who} could not claim {whom}"
@@ -365,7 +359,6 @@ sentences:
   term.matured: "a term fell due on {whom}"
   term.renewed: "{who} renewed the term on {whom}"
   terms.construed: "{who} put their own reading on {whom}"
-  terms.distorted: "{who} twisted the meaning of {whom}"
   thread_read.failed: "{who} could not read the thread of {whom}"
   tie.refused: "{who} could not befriend {whom}"
   train.refused: "{who} could not train in {whom}"
@@ -379,7 +372,6 @@ sentences:
   travel.ordered: "{who} was ordered on the road to {whom}"
   travel.set_out: "{who} set out for {whom}"
   travel.turned_back: "{who} turned back from the road to {whom}"
-  unit.balked: "a unit of {whom} would not move"
   unit.unformed: "a unit of {whom} fell apart"
   utter.refused: "{who} could not speak out about {whom}"
   utterance.empty: "{who} spoke and said nothing about {whom}"
@@ -444,6 +436,14 @@ reasons:
   aim: "it served what they are after"
   duty: "their office asked it of them"
 
+# What lay at the bottom of a feeling, where it was no plain liking (`decision/choose.py::felt_for`; `rosters.yaml: own_worth`).
+feelings:
+  kin: "it was for one of their own family"
+  home: "it was for their own home"
+  charge: "that place was in their charge"
+  friend: "it was for a friend"
+  harmed: "of what that one had done to them or theirs"
+
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
 occasions:
   ripe: "a holder could be called to account"
@@ -472,6 +472,12 @@ occasions:
   accused: "someone stood accused before them"
   complaint: "they knew of a place in want"
   aggrieved: "they had been wronged"
+  supplanted: "another held the seat that had been theirs"
+  spoken_of: "they had heard they were spoken against"
+  spoken_answer: "they had an answer for the one who said it"
+  last_straw: "it was one thing too many on top of what they already held"
+  breach: "what had been granted them was broken"
+  friend: "one they cared for had been taken, hurt or spoken against"
   field: "the war gave them somewhere to march"
   occupation: "their men stood in a place that was not yet theirs"
   lead: "there was a wrong whose doer they did not know"
@@ -535,6 +541,7 @@ weights:
   site.razed: 55
   rung.ceded: 55
   hunger.began: 50
+  army.unpaid: 50
   dearth.began: 50
   card.drawn: 50
   tenure.opened: 45
@@ -584,13 +591,10 @@ unattributed:
   motion.lapsed: "a motion against {whom} came to nothing"
   approach.deferred: "{whom} was put off"
   appointment.resisted: "an appointment to {whom} was resisted"
-  commitment.failed: "a promise concerning {whom} was not given"
   commitment.refused: "a promise concerning {whom} was not allowed"
-  covenant.failed: "terms concerning {whom} could not be drawn up"
   covenant.offered: "{whom} was offered"
   date.scheduled: "a day was set for {whom}"
   duty.probation: "someone was taken on trial at {whom}"
-  forgive.failed: "{whom} was not forgiven"
   give.declined: "a gift of {whom} was declined"
   interview.refused: "questions could not be put to {whom}"
   interview.declined: "{whom} would not answer questions"

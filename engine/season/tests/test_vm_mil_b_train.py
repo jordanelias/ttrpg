@@ -40,7 +40,7 @@ def test_a_lesson_has_four_bands():
     seen: dict = {}
     for n in range(200):
         w, e, cap = _lesson(n)
-        seen.setdefault(e.degree, []).append((e.kind, cap.get(KIND), faculty(w, w.persons["p_other"], KIND_VERB)))
+        seen.setdefault(e.degree, []).append((e.kind, cap.get(KIND), faculty(w, w.persons["p_other"], "examine")))
     assert set(seen) == set(BANDS), {b: len(v) for b, v in seen.items()}
     pool_default = DEFAULT_POOL
     for band in UPPER:
@@ -63,7 +63,7 @@ def test_a_better_teacher_raises_more_often():
 
 
 def test_a_new_rank_widens_the_next_pool():
-    """(iv) A learner who gained a rank in `argue` from a lesson rolls a pool one larger in his next `argue` (`pool.faculty`: a first rank adds a die); and a lesson that only PRACTISED (Partial) leaves
+    """(iv) A learner who gained a rank in `inquiry` from a lesson rolls a pool one larger in his next `examine` (`pool.faculty`: a first rank adds a die); and a lesson that only PRACTISED (Partial) leaves
     him readier -- the Event `training.practised` is a good result `practice` counts, in the skill carried, for the learner, once its season has closed. GAME-STATE, lane in_season.
     FALSIFIER: `training.practised` left out of `practice`'s kinds -> the Partial learner's pool after the season closes equals his pool before."""
     seen_up = seen_partial = 0
@@ -72,16 +72,16 @@ def test_a_new_rank_widens_the_next_pool():
         w.tick = n % 7
         w.fixtures = w.fixtures.sweep("practice_step", 1)   # one good result per die (shipped 2), so ONE practised lesson is read in the pool
         pupil = w.persons["p_other"]
-        before = faculty(w, pupil, KIND_VERB)
+        before = faculty(w, pupil, "examine")
         d = SeasonDriver(w)
-        (e,) = step(w, d, Act(id=f"tr_{n}", actor="p_low", verb="train", payload={"subject": "p_other", "kind": KIND}))
+        (e,) = step(w, d, Act(id=f"tr_{n}", actor="p_low", verb="train", payload={"subject": "p_other", "kind": "inquiry"}))
         if e.degree in UPPER:
             seen_up += 1
-            assert faculty(w, pupil, KIND_VERB) == before + 1, (n, before, faculty(w, pupil, KIND_VERB))
+            assert faculty(w, pupil, "examine") == before + 1, (n, before, faculty(w, pupil, "examine"))
         elif e.degree == "Partial":
             seen_partial += 1
             w.tick += 1                                   # the lesson's season has closed: `practice` reads the closed past
-            assert faculty(w, pupil, KIND_VERB) > before, (n, before, faculty(w, pupil, KIND_VERB))
+            assert faculty(w, pupil, "examine") > before, (n, before, faculty(w, pupil, "examine"))
     assert seen_up and seen_partial, (seen_up, seen_partial)
 
 
@@ -127,6 +127,5 @@ def test_the_teacher_believes_the_odds_his_lesson_is_dealt():
     assert got[0] != got[5], got
 
 
-# `argue` is the skill; `argue` the verb proceeds and is never pooled (`pool.governing_score`), so the pool a pupil would roll in his next argument is read through `construe`, the verb whose `capability` is `argue` and which is pooled.
-KIND_VERB = "construe"
+# `argue` is the skill; `argue` the verb proceeds and is never pooled (`pool.governing_score`), and v19 ROLLS left no pooled verb that names it, so a pooled rank is read on `inquiry` (`examine`).
 DEFAULT_POOL = int(P.tiny_world().fixtures.get("pool_default"))

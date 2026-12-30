@@ -455,7 +455,7 @@ rows:
     class:   "MATTER/ACTS"
     social:  "false"
     by:      "DR-1"
-    emits:   "`stores.changed`"
+    emits:   "`stores.changed` · `purse.changed`"
   - kind:    "Rung"
     field:   "yield"
     steps:   [MAT]

@@ -7,8 +7,50 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3828
+    base: 3818
     warrants:
+      - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
+        added: 2
+        behaviour: >-
+          a town is offered only from away, to one with none who is not barred; a dead queen who was duchess leaves each house its own town
+      - batch: v19 DEPUTIES (2026-12-30)
+        added: 1
+        behaviour: >-
+          a duke hands a town's lord seat to a deputy and takes it back; a dead duke's own seat goes with the duchy claim
+      - batch: v19 MONEY (2026-12-30)
+        added: 5
+        behaviour: >-
+          what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander; over a real season coin changes only by earnings less keep paid
+        caller: engine/season/tests/test_money.py
+      - batch: v19 strife decks, the troubles read and what cuts a town off (2026-12-30)
+        added: 4
+        behaviour: >-
+          a trouble is past its line only when the world has passed it, is over what caused it, and is known to
+          whoever has heard of it; what cuts a town off names who does it and where
+      - batch: v19 straws, pardon pleas and closed matters (2026-12-30)
+        added: 5
+        behaviour: >-
+          a friend's plea for pardon is not docketed against the man; word about the one who did it touches no town; a released friend and a fed town (lord living or dead) are not raised again
+      - batch: v19 straws, review faults (2026-12-30)
+        added: 5
+        behaviour: >-
+          a really dead lord is still the straw's lord; a plea refused then granted is no old matter and a refusal is not told as silence; a burnt grant is broken to its grantee while its term runs; an officer's own arrest claim touches no town; a friend's plea asks only a pardon of one who can give it
+      - batch: v19 straws, the friend and sabotage (2026-12-30)
+        added: 9
+        behaviour: >-
+          a friend of one taken, wounded or spoken against is prompted and a stranger is not; a friend's plea for pardon reaches the holder and the pardon answers it; sabotage is offered only to one who resents the believed holder; a sabotage does not tell the town whose hand
+      - batch: v19 straws, last straw (2026-12-30)
+        added: 6
+        behaviour: >-
+          an unanswered plea and fresh word of an arrest prompt together and neither alone; a lied arrest works; the grievance is not paid twice; the chronicle tells the last thing and what it was piled on
+      - batch: v19 straws, broken grant (2026-12-30)
+        added: 3
+        behaviour: >-
+          a town that saw its grant broken, or heard its lord destroyed the paper, may refuse at once; a kept grant and an unheard levy move nobody
+      - batch: v19 straws, spoken of (2026-12-30)
+        added: 2
+        behaviour: >-
+          a telling the person talked about counts against the teller offers them an answer and a meeting with the teller; praise and a bystander are not prompted
       - batch: v19 small offices (2026-12-30)
         added: 2
         behaviour: >-
@@ -17,6 +59,24 @@ lanes:
         added: 1
         behaviour: >-
           who has named a day sets out on no road that cannot bring them back to it
+      - batch: ED-IN-0606, who is mine and what a deed does (2026-12-30)
+        added: 15
+        behaviour: >-
+          a parent does not plot against their child as against a stranger, and mourns one dead however late the news; one's own town is fed first and shunned in war unless war saves it, though a stronger reason may
+          outweigh that; a town under a land one holds is one's charge; a wrong is held once against its doer, by the one it was done to; a crowd rises against its lord and not its home; governing a place is no reason to settle there; a town of one's own that was taken is won back; one who turned a plot down is not asked into it again
+      - batch: v19 WANTS, an offer is not made twice (2026-12-30)
+        added: 1
+        behaviour: >-
+          a covenant already drawn up for a person, on the same terms in the same form, is not offered them again
+      - batch: v19 WANTS (2026-12-28)
+        added: 5
+        behaviour: >-
+          a person's own want is about one they know and nothing is won at the start; a want lost or given up makes way for the second; it opens their season and not every turn after;
+          for and against weigh one act opposite ways; an office's aim ends with the office, and a seat taken is felt toward whoever has it
+      - batch: v19 ALTONIA, no town beyond the border (2026-12-30)
+        added: 1
+        behaviour: >-
+          Nobody marches on the place beyond the border; a march from it meets a pass town first and leaves the town aimed at to be marched on.
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-
@@ -312,7 +372,7 @@ lanes:
       - batch: workplan v19 DRILL (`ED-IN-0627`, 2026-12-30)
         added: 2
         behaviour: >-
-          A commander who fears a neighbour spends a season drilling a unit, and his men do not march in it; a better commander drills more surely. What a commander fears is a power he dislikes beside his land, or a war.
+          A commander who fears a neighbour spends a season drilling a unit, and his men do not march in it. What a commander fears is a power he dislikes beside his land, or a war.
   engine:
     base: 1017
     warrants: []

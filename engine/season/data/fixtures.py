@@ -660,6 +660,16 @@ DEFAULT_FIXTURES = Fixtures(
     # `()` is the control and SHIPS: no card is drawn.
     # [JUSTIFIED: engine/season/hole_register.yaml H-550 -- `site: Fixtures tension_goals`; a drawn world-gen term, injected empty, the cards (`tensions.yaml`) carry the rows]
     tension_goals=(),                 # `H-550`, `()` (control, SHIPPED) / the drawn card's goal rows
+    # WANTS (workplan v19 part 3, the card `### WANTS`): EACH PERSON'S OWN WANT (`data/goals.py::Want`), written in `npcs.yaml` and injected by `build_realm`, as
+    # `tension_goals` is; `()` is the control (nobody holds a want of their own). [ASSUMPTION; Jordan to correct: the rows, per the card]
+    own_wants=(),                     # `H-2421`
+    # WANTS: what already made an aim met when the world was made (`world_q.seed_met`), so it is never "won". Read by the life scenario's ending.
+    # [ASSUMPTION; Jordan to correct: per the card, an aim counts only if it became true in play]
+    met_at_build=frozenset(),
+    # WANTS: WHAT A PERSON'S OWN WANT IS WORTH to an act toward whom or what it is about, on the occasion ladder (`decision/choose.py::want_term`): above the
+    # call of office, below a wrong just done to them. No document gives the number. Swept 0 (control) / 1.5 (SHIPPED) / 4.5.
+    # [ASSUMPTION; Jordan to correct: the card `### WANTS` gives the order alone]
+    want_steps=1.5,                   # `H-2421` # [CALIBRATED-DEBT: H-2421, no document gives the number; Jordan to correct]
     # ⚠ `W8` / `H-11`. #353 §10.4 makes `MatterKind` open and V2 gives the draw's SHAPE -- *from
     # the containing rung's stores, scaled by weight* -- and no weights. Registry row, not literal.
     subsistence_weight=SUBSISTENCE_WEIGHTS,
@@ -1186,7 +1196,7 @@ DEFAULT_FIXTURES = Fixtures(
     # Jordan's ruling of 2026-10-09 (B-E): *"Gains are improvements and therefore ship."* [ASSUMPTION;
     # medium; Jordan to correct; revert: set both back to 0.0 (the control)] -- the ruling ships the
     # gain and names no magnitude. A live gain can move the realm (`teller_weight`'s `relation` reads
-    # regard; seed 0 measured unmoved, H-192). At 0 `regard` reads no ledger and is the stored half exactly. Separate from
+    # regard; seed 0 measured unmoved, H-192). At 0 `regard` weighs no deed. (What a deed HARMED is weighed whole wherever the gain is not 0, ED-IN-0606.) Separate from
     # `regard_gain` (`H-179`): see `regard`'s docstring.
     # [JUSTIFIED: engine/season/hole_register.yaml H-192 -- the judged half's gain; no document gives how much a witnessed deed moves regard, so it is injected and swept 0 / 0.5 / 1.0; shipped live at 0.5 per Jordan's 2026-10-09 ruling]
     judged_gain=0.5,                   # `H-192`, swept 0 (control) / 0.5 (SHIPPED) / 1.0
@@ -1565,22 +1575,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; content; Jordan to correct; revert: 0 is the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-955 (B25.06) -- site: Fixtures dissent_step; S2B §1 gives one step per dissenting hearer and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
     dissent_step=0.25,                 # B25.06, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
-    # B25.16 (S2B §2, OBS §2 member 24, OBS §4 step 6+). HOW MUCH PLAIN TERMS WEIGH AGAINST A CONSTRUAL TAKING, in obstacle: the term `clarity` is `clarity_step x` 1 where
-    # the writ's terms Proposition has a predicate and a value (`sigma.py::_clarity_of`), read for a reading of a writ (`sigma.py::_construes`). `0` is the CONTROL ("equal at
-    # control"): the term reads nothing and is not listed. SHIPS NONZERO (Jordan, 2026-12-07: "don't ship at 0 weighting for stuff"), read once on the gate's own scene
-    # (`test_vm_s2_b_word._writ_world`: the copyist's real draw, 200 world seeds): the share of readings that take (Overwhelming, Success, Partial) is 0.38 / 0.33 / 0.27 /
-    # 0.20 at 0 / 0.25 / 0.5 / 1.0, the direction OBS gives. Over seeds 0-9 alone NO value deals all four bands (no Overwhelming at the control, and a term that only raises
-    # the obstacle cannot add one), so 0.25 is the smallest swept nonzero value and the four-band line is the orchestrator's to settle.
-    # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-955 (B25.16) -- site: Fixtures clarity_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
-    clarity_step=0.25,                 # B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
-    # B25.16 (S2B §2, OBS §2 member 25, OBS §4 step 6+). HOW MUCH A CONSTRUER'S DEFERENCE TO THE ISSUER WEIGHS AGAINST HIS READING TAKING, in obstacle: the term `deference`
-    # is `deference_step x` his favourable stance toward the writ's issuer in the clamp unit (`sigma.py::_deference_of`), read for a reading of a writ. `0` is the CONTROL.
-    # SHIPS NONZERO (the same ruling), read once on the gate's scene (the copyist's stance toward the Duke 3 x 3, 0.36 of `STANCE_MAX`; 200 world seeds): taken 0.38 / 0.36 /
-    # 0.33 / 0.30 at 0 / 0.25 / 0.5 / 1.0, the direction OBS gives; over seeds 0-9 no value deals all four bands (as `clarity_step`'s). Both at 0.25: taken 0.30.
-    # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-955 (B25.16) -- site: Fixtures deference_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
-    deference_step=0.25,               # B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
     # B25.06 (S2B §1: "fixture `utter_content: off` is the control: ignore both, today's behaviour"). WHETHER `_eff_utter` MINTS WHAT THE ACT SAYS: `on` takes the
     # Proposition's subject, predicate and value from the act's `said` and its mood from the act's `mood`; `off` ignores both and mints the defaults it minted before
     # (`OUGHT`, the act's subject, `''`, `None`). ⚠ THE ARM COVERS THE MINT ONLY: the row's draw and its typed cell are not behind it (a verb row is not a fixture).
@@ -2164,47 +2158,46 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; content; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     unwelcome_step=0.5,               # `H-1261`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
-    # B28.05 (S1-D §2, "Exact edits" 3; OBS §2 members 16, 17). HOW HARD A WRONG IS TO LET GO, in obstacle: the terms `grievance` and `scar` are `grievance_step x` the size of
-    # what the forgiver holds against the referent (the larger of his grudge and the wrongs his ledger holds, each deed once, `person_q._deed_grievance`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
-    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.5` is SHIPPED, the largest step of the sweep at which the heaviest grudge seen in play (4.0) keeps the 80 % bound at the smallest pool that met it (7), so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
-    # [ASSUMPTION; content; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
-    grievance_step=0.5,               # `H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
-    # B28.05 (S1-D §2, "Exact edits" 3). HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND: the factor the FORGIVENESS MARK carries (`loop/effects_combat.py::_eff_forgive`), at which
-    # the deeds of the forgiven he held before it count (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and to which each of his rows against him is kept (0 removes it).
-    # A factor on one field, not a share table (`task_fraction` is the share of an amount); Failure is the draw's (`task_share` 0 folds to `forgive.failed` before the effect), so it
-    # carries no factor, and a band the table names none for declines. THE CONTROL is 0 at the three winning bands (every forgiveness whole, the effect before B28.05); shipped at the source's
-    # `{Overwhelming 0, Success 0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1263 -- site: Fixtures forgive_factor_by_band, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, Partial 0 / 0.5 / 1]
-    forgive_factor_by_band={"Overwhelming": 0.0, "Success": 0.0, "Partial": 0.5},   # `H-1263`, swept Partial 0 (the control) / 0.5 (SHIPPED) / 1
+    # v19 ROLLS (ED-IN-0615, ED-SC-0097; was B28.05's obstacle step). HOW MUCH A WRONG WEIGHS AGAINST CHOOSING TO LET IT GO, in score per stance step: the score of an act whose row
+    # `weighs_wrong` (`forgive`) is lowered by `wrong_cost_step x person_q.wrong_size` (`decision/choose.py::score_terms`). `0` is the CONTROL. The yardstick is the packer's: past the first thing he does, he does only what scores above 0 (`decision/choose.py::pack_scenes`). [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures wrong_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.05 / 0.1 (SHIPPED)]
+    wrong_cost_step=0.1,              # `H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)
+    # v19 ROLLS (ED-IN-0615; was B28.08's `violated` obstacle term on a pledge). HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT, in score per unit of
+    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
+    lean_cost_step=0.1,               # `H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
     # B28.04 (S1-D §1, "Exact edits" 3; OBS §2 member 23's fixture). HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION, in obstacle: the term `backlog` is `backlog_step x` the count of matters already before the room the petition
     # is carried to (`world_q.venue_backlog`; `sigma.py::_backlog_term`, read for a row `rosters.yaml: petition_carried` names), so a crowded court is harder to get a hearing at. `0` is the CONTROL (the term reads
     # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1264 -- site: Fixtures backlog_step, graded `assumption`; S1-D names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     backlog_step=0.5,                 # `H-1264`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
-    # B28.08 (S1-D §4, "Exact edits" 3; OBS §2 member 15's fixture). HOW MUCH A CONTRARY PLEDGE WEIGHS AGAINST A NEW ONE, in obstacle: the term `cross_pressure` is `cross_pressure_step x` the
-    # count of his live commits to Propositions contrary to the one he gives his word to. NO OWNER OF "TWO PROPOSITIONS ARE CONTRARY" EXISTS (`BLOCKED: a carrier is owed -- SC: the test that two
-    # Propositions are contrary`, `V12_STRUCTURE_part2.md` §5.7, DEP-NOCARRIER), so the host reads a count of none and the term is never listed, whatever this reads; the step is the term's
-    # one dial, `0` its CONTROL, `0.5` the middle of its sweep SHIPPED (CLAUDE.md §0.2) so the term weighs the day the count has an owner. [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures cross_pressure_step, graded `assumption`; S1-D names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
-    cross_pressure_step=0.5,          # `H-1265`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B28.08 (S1-D §4, "Exact edits" 3). HOW STRONG A COMMITMENT IS, BY THE BAND IT WAS GIVEN AT: the weight `queries/world_q.py::commit_weight` reads off a `commit` edge's `Tenure.degree`, which
     # `faction_q.weight` multiplies a member's weight by (a man who gave his word at Overwhelming counts for half again, at Partial for half). A `commit` with `degree` `None` (seeded, pre-change) weighs 1.0,
     # as does a band the table names no weight for. A weight per band on one field, not a share (`task_fraction`). THE CONTROL is `1.0` at every band (a commitment's band moves nothing); shipped at the
     # source's `{Overwhelming 1.5, Success 1.0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1266 -- site: Fixtures degree_weight, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, every band 1.0 / the proposal / Partial 0.25]
     degree_weight={"Overwhelming": 1.5, "Success": 1.0, "Partial": 0.5},   # `H-1266`, swept every band 1 (the control) / the proposal (SHIPPED) / Partial 0.25
-    # B28.09 (S1-B §3, "Exact edits" 2; OBS §2 member 18's fixture). HOW MUCH THE TERMS OF A COVENANT LEANING AGAINST THE MAN THEY BIND WEIGH AGAINST ITS DRAWING-UP, in obstacle: the term `divergence` is `divergence_step x` the hostile half of the
-    # counterparty's valuation of the Proposition's predicate read as a deed kind (`seam/wrappers/sigma.py::_divergence_of`), listed only where it weighs. The source reads it as the MAKER's belief of that lean and no reader of one man's
-    # belief of another's pursuits exists, so the counterparty's own pursuits are read. THE CONTROL is `0` (the term is never listed); shipped at `0.5`, the middle of the sweep (CLAUDE.md §0.2: nothing ships inert), as `violated`'s sibling `unwelcome_step`.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1267 -- site: Fixtures divergence_step, graded `assumption`; S1-B names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
-    divergence_step=0.5,              # `H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # v17 REFUSE/4 (VD 07, `exchange`). HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN, in obstacle: the term `unfair` is `unfair_step x` the share of what the trader asks that his goods do not pay for at
     # the other place's own prices (`sigma.py::_unfair_of`, in [0, 1)). `1.0` ships: asking for something in return for nothing is one whole step. `0` is THE CONTROL (never listed).
     # [ASSUMPTION; content; Jordan to correct; revert: 0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2371 -- site: Fixtures unfair_step, graded `assumption`; the card names the price and no weight, so it ships at 1 and is swept 0 / 0.5 / 1 / 2]
     unfair_step=1.0,                  # `H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2
+    # v19 MONEY (`loop/money.py`). The coin a town earns, per mille of the units its people eat, the coin a season that keeps a hundred men, the seasons of its armies' keep a ruling house starts with, the
+    # Church's tithe of a town's earnings in proportion to its creed, and the ruling house's share of what is left. Each is the coordinator's trial figure, to be re-run. [ASSUMPTION; Jordan to correct.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2391 -- site: Fixtures coin_per_mille_eaten, graded `assumption`]
+    coin_per_mille_eaten=667,          # `H-2391`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2392 -- site: Fixtures keep_per_hundred, graded `assumption`]
+    keep_per_hundred=1,                # `H-2392`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2393 -- site: Fixtures opening_keep_seasons, graded `assumption`]
+    opening_keep_seasons=2,            # `H-2393`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2394 -- site: Fixtures tithe_per_mille, graded `assumption`]
+    tithe_per_mille=100,               # `H-2394`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2395 -- site: Fixtures lord_share_per_mille, graded `assumption`]
+    lord_share_per_mille=500,          # `H-2395`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2396 -- site: Fixtures unpaid_seasons_to_leave, graded `assumption`]
+    unpaid_seasons_to_leave=2,         # `H-2396`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2397 -- site: Fixtures coin_per_unit_walked, graded `assumption`]
+    coin_per_unit_walked=1,            # `H-2397`
     # B28.06 (S1-D §3, "Exact edits" 3). HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED, in ticks (seasons) after its service (`world_q.served_at`):
     # `loop/effects_information.py::_eff_give` winds the challenge's answer stage that far past its service, `world_q.challenge_declined_by` reads it when MATTER ripens a
     # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]

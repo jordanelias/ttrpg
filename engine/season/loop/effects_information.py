@@ -65,7 +65,7 @@ from ..queries.world_q import (
     spoken_to,
     in_the_same_town, maker_of, residence_of, settlement_at,
     refused_this_season,
-    petition_asks,                                          # v19 PLEA
+    petition_asks, pleads_for,                                          # v19 PLEA
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -436,17 +436,16 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     the weaker commitment's weight); its consumers (tribute through `_renewals`, allied sides through
     `mustered`) are named and not yet wired (#453 §10.4 step 7).
 
-    B28.09 (S1-B §3): THE DRAFTING IS DRAWN (`rosters.yaml: graded_tasks`), AND THE BAND IS THE INSTRUMENT'S `force` -- written as `issue` writes it (`_eff_issue`), the key B21.56 added. A lost draw
-    folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success.
+    v19 ROLLS: THE DRAFTING IS NOT DRAWN, so the instrument is written with no `force`, which `covenant_in_force` reads as Success.
 
     BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
-    unless he already holds a live one, the terms are a war, or they are a faction's creed. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
+    unless he already holds a live one, the terms are a war, or they are a faction's creed. His word carries no band."""
     terms = _operand(a, "subject")
     form, on_a_war, creed = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD, is_faction_proposition(terms, w.propositions[terms])
     # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
     if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
         return NO_CHANGE
-    made = _mint_dispensation(w, a, None if res is None else res.degree)
+    made = _mint_dispensation(w, a, None)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
     if made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war or creed:
@@ -487,7 +486,7 @@ def _eff_conceal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
 
 def _laughed_off(w: "World", a: "Act", who: str) -> "str | None":
-    """v19 DUELS: WHY A CALL-OUT WHOSE DRAW FAILED IS LAUGHED OFF, or `None` where nothing lets the room laugh. `room`: those present receive the challenged better than the challenger
+    """v19 DUELS: WHY A CALL-OUT IS LAUGHED OFF, or `None` where nothing lets the room laugh. `room`: those present receive the challenged better than the challenger
     (`world_q.reception`). `rank`: the challenged stands above the challenger's seat, which shields them from a small wrong only -- over a serious one the room must side with them too.
     [ASSUMPTION; Jordan to correct]"""
     seen = _witnesses_of(w, a.actor, who)
@@ -515,16 +514,14 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     act's caller defect, as `duel_terms_of` refuses a roster term the engine does not name. `challenge_terms` is
     held equal to the engine's `DUEL_TERMS` by a test, never imported here.
 
-    B28.06 (S1-D §3): THE ISSUE IS DRAWN (`contests: "a standing"`, against the challenged). Every band mints, and the band is written into the content as
-    `force` (`FORCE_KEY`, the writ's key and spelling, `_eff_issue`'s), `None` for an undrawn fold. A computed challenge now carries its `stakes`
-    (`rosters.yaml: choice_sourced`). The mint earns its band's first kind (`challenge.issued`, or `challenge.failed`): `challenge.declined` is read at WITNESS when a stage of the Record
-    ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`) and the answer stage its service winds
-    (`_eff_give`, `world_q.ANSWER_STAGE`), as `petition.ignored` is.
+    v19 ROLLS: THE CALL-OUT IS NOT DRAWN. Where `_laughed_off` names a reason it is written `force: Failure` (`FORCE_KEY`, the writ's key) and the mint earns
+    `challenge.failed`; otherwise `force` is `None` and it earns `challenge.issued`. A computed challenge carries its `stakes` (`rosters.yaml: choice_sourced`).
+    `challenge.declined` is read at WITNESS when a stage of the Record ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds
+    (`_declared_stages`) and the answer stage its service winds (`_eff_give`, `world_q.ANSWER_STAGE`), as `petition.ignored` is.
 
-    WAR/1: SPOKEN FACE TO FACE IT STANDS WHATEVER THE DICE SAY. The row's cell asks the challenged be where the challenger is, so this body runs at Failure
-    too: the Record is minted with that `force`, the mint earns `challenge.failed` (the room laughs), and refusing it costs nothing
-    (`challenge_declined_by`). Hearing it serves it (`served_at`); the ripening that reads it declined is one of the mint's own default stages
-    (`record_stages_default` x `record_stage_term` covers every swept `challenge_answer_ticks`). A SECOND CHALLENGE OF THE SAME PERSON BY THE
+    WAR/1: SPOKEN FACE TO FACE IT STANDS EVEN WHERE IT IS LAUGHED OFF. The row's cell asks the challenged be where the challenger is: the Record is minted all the
+    same, and refusing it costs nothing (`challenge_declined_by`). Hearing it serves it (`served_at`); the ripening that reads it declined is one of the mint's own
+    default stages (`record_stages_default` x `record_stage_term` covers every swept `challenge_answer_ticks`). A SECOND CHALLENGE OF THE SAME PERSON BY THE
     SAME CHALLENGER IS DECLINED while the first is open (`challenge_stands`).
 
     B28.38 (v14 D-23; c_feud BS-8): THE RECORD NAMES ITS GROUNDS -- `grounds` (`GROUNDS_KEY`), the challenger's deed-claim ids his dispute with the
@@ -544,7 +541,7 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     content = {key: _operand(a, src) for key, src in read_from.items()
                if key in RECORD_KIND_KEYS[CHALLENGE_KIND]}
     content.update({RECORD_CONTENT.get("addressee"): _operand(a, "subject"),
-                    STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None if res is None else res.degree})
+                    STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None})
     who = _operand(a, "subject")
     if challenge_stands(w, a.actor, who):
         return NO_CHANGE
@@ -552,14 +549,11 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     content[GROUNDS_KEY] = [] if p is None else list(dispute_grounds(
         p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
         fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))     # B51.08: faded, as the `dispute` stem that admits it reads it
-    band = DEGREE_LABEL[Degree.SUCCESS] if res is None else res.degree
-    content[LAUGHED_KEY] = None
-    if band == DEGREE_LABEL[Degree.FAILURE]:
-        content[LAUGHED_KEY] = _laughed_off(w, a, who)
-        if content[LAUGHED_KEY] is None:        # v19 DUELS: nothing the room can name, so it lands, barely
-            content[FORCE_KEY] = DEGREE_LABEL[Degree.PARTIAL]
-    failed, landed = VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[Degree.FAILURE])[:2]
-    earns = VERB_TABLE["challenge"].emits_at(band)[0] if band != DEGREE_LABEL[Degree.FAILURE] else failed if content[LAUGHED_KEY] else landed
+    content[LAUGHED_KEY] = _laughed_off(w, a, who)      # v19 ROLLS: no die -- a call-out the room or the rank shields them from is laughed off
+    if content[LAUGHED_KEY]:
+        content[FORCE_KEY] = DEGREE_LABEL[Degree.FAILURE]
+    landed, failed = VERB_TABLE["challenge"].emits[:2]
+    earns = failed if content[LAUGHED_KEY] else landed
     return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=earns)
 
 
@@ -1507,7 +1501,7 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         # AND, AGAINST A MAN, THE WRONG THE ASKER HOLDS (`person_q.listed_wrong`, the newest an offence lists), its chain closed with the asker as an account's is: told to whoever reads the paper, proved by nothing
         # ONLY A WRONG ITS READER CAN CHARGE ON BEING TOLD: a deed claimed of both its ends (a killing, a taking) is charged by one who saw the hand (`charge_offence`), which no paper gives
         held = None
-        if content.get("terms") in w.persons:
+        if content.get("terms") in w.persons and not pleads_for(w, filer, content.get("terms")):      # v19 STRAWS: a friend's plea carries no complaint of the friend
             unseen = PAIRED_KINDS | PERSON_SUBJECT_KINDS
             held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:
@@ -2138,14 +2132,13 @@ def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, p
 
 @effect_for("construe")
 def _eff_construe(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v12 B25.16 (S2B §2): A READING OF AN ORDER, DRAWN. Writes `(Proposition, exists)` at Overwhelming, Success and Partial (the fold calls no effect at Failure,
-    whose `writes_at` is empty). Typed in: the act's `subject`, a writ (`Record.dispensation`). The construer attempts a `HOLDS` reading of the writ's terms' subject
-    and predicate with his own held value; the draw decided that it takes; THE WRIT IS UNCHANGED (H-36: what refracts is the premise, minted per receiver, never the
-    emission). Steps 1-2 are `world_q.construal`'s, the one owner, which the row's `reads_otherwise` conjunct asked before the draw: here it is asked again of the
+    """v12 B25.16 (S2B §2): A READING OF AN ORDER, made once chosen. Writes `(Proposition, exists)`. Typed in: the act's `subject`, a writ (`Record.dispensation`). The construer attempts a `HOLDS` reading of the writ's terms' subject
+    and predicate with his own held value; it takes; THE WRIT IS UNCHANGED (H-36: what refracts is the premise, minted per receiver, never the
+    emission). Steps 1-2 are `world_q.construal`'s, the one owner, which the row's `reads_otherwise` conjunct asked first: here it is asked again of the
     fold's world, and where the terms name no Proposition or his value is now theirs the act is declined (`NO_CHANGE` -> `construal.impossible`). Step 3: the reading
     is minted through `_mint_utterance`, the one mint of a Proposition and its maker's `hold` (`_eff_utter`'s and `_eff_declare`'s; S2B's `_mint_proposition` would
     be a second owner), as `prop:<act id>` in `HOLDS_MOOD`; an id already minted is declined (immutable, §14). Out: `Change` naming the Proposition, whose receipt
-    earns the band's kinds. [ASSUMPTION; medium; Jordan to correct; revert: delete this effect and the row's banded `writes:`.]"""
+    earns the row's kind. [ASSUMPTION; medium; Jordan to correct; revert: delete this effect and the row's `writes:`.]"""
     read = construal(w, a.actor, _operand(a, "subject"))
     pid = f"prop:{a.id}"
     if read is None or pid in w.propositions:
@@ -2327,10 +2320,9 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     B21b.11: `_commit_edge` is the one construction of THIS row's edge, `"commit"` a literal inside it, so `_eff_declare` shares it and the walk still reads
     `commit`'s openers (`declare` joins them).
 
-    B28.08 (S1-D §4): THE WORD IS DRAWN AND ITS BAND IS ITS STRENGTH. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `commitment.failed`
-    before this effect, `loop/resolve.py::_fold`, and opens no edge); the edge carries it as `Tenure.degree` (`determine`'s `_disposal` fills the same field), which
-    `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
-    (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
+    v19 ROLLS: THE WORD IS NOT DRAWN, so the edge opens with `degree` `None`, which `queries/world_q.py::commit_weight` weighs 1.0; a band on `res` (a fold by hand) is still
+    carried as `Tenure.degree` (`determine`'s `_disposal` fills the same field). How far he leans against the Proposition weighs in whether he chooses to give it
+    (`decision/choose.py::score_terms`). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
     older = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
     # BONDS/4 (v17, change 17): HIS ANSWER TO A PEACE IN HIS HAND IS TO STOP, NOT TO JOIN. His own live commits to that war close and none opens (`at_war` reads any live

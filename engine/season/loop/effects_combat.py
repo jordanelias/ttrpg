@@ -1387,27 +1387,20 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     DECLINES (`NO_CHANGE` -> `forgive.refused`): an actor who is no person; nothing held against the
     referent (#453: *'no negative row -> `NO_CHANGE`'*).
 
-    B28.05 (S1-D §2): THE DRAWN MARK. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `forgive.failed` before
-    this effect, `loop/resolve.py::_fold`). The band names a FACTOR (`Fixtures.forgive_factor_by_band`): each of his rows against `subject` is kept
-    at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)` is appended (`(when, lap)`: the landing order of his newest deed of `subject`), which
-    `queries/person_q.py::forgiven_since` reads so the deeds of `subject` he held before it count at the factor (`deeds_judged`, `holds_dispute`,
-    `world_q.reception`). Something to forgive is now a row against him OR a wrong (`holds_dispute`, at the World's fixtures, as
-    `rosters.yaml: own_stance_declines` reads it), and a band the table names no factor for declines. An act with no band (the arm `off`, a fold
-    by hand) forgives whole, at 0 and leaves the mark all the same [ASSUMPTION: whole is the effect before B28.05; revert: decline it]. Every write is his own field."""
+    v19 ROLLS: THE FORGIVENESS IS WHOLE AND IS NOT DRAWN. Each of his rows against `subject` is removed and the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)`,
+    factor 0, is appended (`(when, lap)`: the landing order of his newest deed of `subject`), which `queries/person_q.py::forgiven_since` reads so the deeds of `subject`
+    he held before it no longer count (`deeds_judged`, `holds_dispute`, `world_q.reception`). Something to forgive is a row against him OR a wrong (`holds_dispute`, at
+    the World's fixtures, as `rosters.yaml: own_stance_declines` reads it). How large a wrong he holds weighs in whether he CHOOSES it (`decision/choose.py::score_terms`,
+    `person_q.wrong_size`). Every write is his own field."""
     p = w.persons.get(a.actor)
     who = _operand(a, "subject")
     if p is None or who is None:
         return NO_CHANGE
-    fx = w.fixtures
     against = held_against(p, who)
     if not holds_against(w, p, who):
         return NO_CHANGE
-    factor = 0.0 if res is None else fx.get("forgive_factor_by_band").get(res.degree)
-    if factor is None:
-        return NO_CHANGE
-    kept = [row if row not in against else (row[0], row[1], float(row[2]) * factor, *row[3:])
-            for row in p.stance if factor or row not in against]       # in place, so the rows keep their order
-    kept.append(forgiveness_mark(p, who, factor, w.tick))      # its reach is the landing order of what he holds now (`person_q.forgiveness_mark`)
+    kept = [row for row in p.stance if row not in against]       # the rows he keeps, in order
+    kept.append(forgiveness_mark(p, who, 0.0, w.tick))      # its reach is the landing order of what he holds now (`person_q.forgiveness_mark`)
 
     def perform() -> None:
         p.stance = kept
