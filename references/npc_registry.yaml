@@ -53,7 +53,7 @@ schema:
   # adds the ties the people's own writing states; silence is no key.
   # `kin:` (B37p.01) is a list of `{to: <registry case id>, as: <a `engine/season/rosters.yaml: kin_roles` member>}`, read by `engine/season/data/cast.py::kin_of`, which
   # RAISES on an unknown id, a role outside the roster, the row's own id and a repeated `to`. Authored on the side that holds it (a spouse is two rows). At build `boot/realm.py`
-  # opens a `kin` Tenure (holder -> `to`, the role as its payload). Authored ONLY where the row's own text states the tie; silence is no key.
+  # opens a `kin` Tenure (holder -> `to`, the role as its payload). Authored where the row's own text states the tie, or where it is invented and marked so (ED-FA-0126); silence is no key.
   # `unaware:` (B10.64, A-34) is a list of keys the person does not know of himself, each a member of `engine/season/data/rosters.py::SELF_BELIEVED` (`engine/season/rosters.yaml:
   # self_believed` and the pursuit roster) that the row itself holds (a pursuit in `convictions:`, the gift in `ts:`), read by `engine/season/data/cast.py::unaware_of`, which RAISES
   # on any other key. A marked key is read from the person's own `self:<key>` claim and not from the field (`queries/person_q.py::knows_self`). NPC-004 and NPC-012
@@ -125,6 +125,8 @@ characters:
     role: Practitioner / Succession Fallback
     lifepath: 3-VA1  # this row's own text: notes "Vaynard's intelligence operative", Varfell -> 3-VA1 Intelligence Operative (maps to no capability key)
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-041, as: spouse}  # the two keep it from Duke Vaynard
     age: null  # [GAP]
     birthplace: Western fjords (near southern Einhir communities in Varfell territory)
     territory: null
@@ -211,6 +213,8 @@ characters:
     role: Field Inquisitor (deployed at AP ≥ 3)
     lifepath: 3-CH5  # this row's own text: role "Field Inquisitor", goal "Investigate heresy", "investigative instinct" -> 3-CH5 Church Investigator (starred Inquisitorial Method, "+1D Investigation targeting heresy") (holds inquiry)
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-087, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -256,6 +260,8 @@ characters:
     role: TS Riskbreaker (Covert)
     lifepath: 3-LO3  # this row's own text: role "Riskbreaker" -> 3-LO3 Riskbreaker (maps to no capability key)
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-036, as: parent}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -297,6 +303,8 @@ characters:
     faction: Löwenritter
     role: Officer (Lions' Table)
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-007, as: spouse}
     age: null  # [GAP]
     birthplace: Halvardshelm
     territory: null
@@ -338,6 +346,9 @@ characters:
     faction: Guilds
     role: Guilds Representative
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-034, as: sibling}
+      - {to: NPC-006, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -376,6 +387,8 @@ characters:
     faction: Crown (Ministry)
     role: Ministry Bureaucrat (Chief Parliamentary Clerk)
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-085, as: child}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -415,6 +428,8 @@ characters:
     faction: Crown
     role: Crown Minister (Lord Steward)
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-084, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -454,6 +469,8 @@ characters:
     faction: Independent (Virke syndicate — Niflhel DISSOLVED)
     role: Syndicate Broker
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-039, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -893,6 +910,8 @@ characters:
     faction: "Church (dual-loyalty: Crown Inner Circle agent for Himlensendt)"
     role: Archbishop's Representative / Father
     status: canonical  # verified per faction_canon_v30 (ED-634 naming pending)
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-007, as: sibling}
     title: Father
     age: null  # [GAP]
     birthplace: null  # [GAP]
@@ -935,6 +954,8 @@ characters:
     faction: Crown (Inner Circle) / Löwenritter Liaison
     role: Royal Guard Captain
     status: canonical  # verified per faction_canon_v30 (ED-634 naming pending)
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-071, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -976,6 +997,8 @@ characters:
     faction: Crown (Inner Circle)
     role: Royal Marshal
     status: canonical  # verified per faction_canon_v30 (ED-634 naming pending)
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-005, as: child}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -1017,6 +1040,8 @@ characters:
     faction: Crown (Inner Circle)
     role: Lord Treasurer
     status: canonical  # verified per faction_canon_v30 (ED-634 naming pending)
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-072, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -1063,6 +1088,8 @@ characters:
     faction: Church
     role: Cardinal Justice (oversees Inquisition)
     status: canonical  # verified per faction_canon_v30 §Church
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-073, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -1103,6 +1130,8 @@ characters:
     faction: Church
     role: Cardinal (Temperance candidate)
     status: canonical  # verified per faction_canon_v30 §Church
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-010, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -1145,6 +1174,8 @@ characters:
     faction: Church
     role: Cardinal (Fortitude candidate)
     status: canonical  # verified per faction_canon_v30 §Church
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-074, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -1187,6 +1218,8 @@ characters:
     faction: Restoration Movement
     role: RM Visible Leadership (alongside Yrsa Vossen)
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-002, as: spouse}  # the two keep it from Duke Vaynard
     age: null  # [GAP]
     birthplace: null  # [GAP]
     territory: null
@@ -1355,6 +1388,8 @@ characters:
     faction: Hafenmark (Inner Council)
     role: Legal Advisor to Baralta
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-035, as: spouse}
     stats: {acuity: 5, focus: 4}
     capabilities: {law: 5, argue: 3}
     certainty: 5
@@ -1392,6 +1427,8 @@ characters:
     faction: Hafenmark (Inner Council)
     role: Military Commander
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-037, as: spouse}
     stats: {endurance: 4, charisma: 4}
     capabilities: {arms: 5, command: 3}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     certainty: 4
@@ -1429,6 +1466,9 @@ characters:
     faction: Varfell (Jarl Council)
     role: Senior Jarl of the Western Highlands
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-080, as: child}
+      - {to: NPC-038, as: sibling}
     certainty: 3
     resonant_style: Consequence
     convictions:
@@ -1462,6 +1502,8 @@ characters:
     faction: Varfell (Jarl Council)
     role: Skald-Chief
     status: canonical
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-040, as: sibling}
     stats: {charisma: 5}
     capabilities:
       argue: 3  # [ASSUMPTION: IS-A-11 draft, uncorrected]
@@ -1538,6 +1580,8 @@ characters:
     role: Riskbreaker (doctrine-following — foil to Torsvald)
     lifepath: 3-LO3  # this row's own text: role "Riskbreaker" -> 3-LO3 Riskbreaker (maps to no capability key)
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-073, as: parent}
     stats: {agility: 5}
     capabilities: {arms: 5}
     ts: 0
@@ -1575,6 +1619,8 @@ characters:
     faction: Hafenmark (Inner Council)  # seat #4 (the unquoted `#4)` had eaten the paren)
     role: Commune Representative (Banneret)
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-086, as: spouse}
     stats: {charisma: 4}
     capabilities: {argue: 3, arms: 3}
     resonant_style: Consequence
@@ -1608,6 +1654,8 @@ characters:
     faction: Varfell (Jarl Council)  # seat #5 (the unquoted `#5)` had eaten the paren)
     role: Military Jarl
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-083, as: sibling}
     stats: {strength: 4}
     capabilities: {arms: 5, command: 3}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     resonant_style: Solidarity
@@ -1642,6 +1690,8 @@ characters:
     faction: Crown
     role: Governor of Ehrenfeld (T14)
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-082, as: sibling}
     stats: {acuity: 4, focus: 4}
     capabilities: {law: 3}
     territory: T14 (Ehrenfeld)
@@ -1676,6 +1726,8 @@ characters:
     faction: Guilds
     role: Zunftmeisterin (Guildmaster Council)
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-009, as: spouse}
     stats: {charisma: 4}
     capabilities: {argue: 3}
     resonant_style: Solidarity
@@ -1712,6 +1764,8 @@ characters:
     faction: Guilds
     role: Guild Advocate (legal representative at Crown court)
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-008, as: parent}
     stats: {acuity: 5, charisma: 4}
     capabilities: {law: 5, argue: 5}
     resonant_style: Evidence
@@ -1746,6 +1800,8 @@ characters:
     faction: Guilds
     role: Guild Surveyor (mapping maritime Forgetting boundary)
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-081, as: spouse}
     stats: {perception: 5, focus: 4}
     capabilities: {inquiry: 5}
     resonant_style: Evidence
@@ -1780,6 +1836,8 @@ characters:
     faction: Restoration Movement
     role: Buditel (hedge school teacher)
     status: proposed
+    kin:  # INVENTED (ED-FA-0126) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
+      - {to: NPC-004, as: sibling}
     stats: {acuity: 4, charisma: 4}
     capabilities: {argue: 3}
     resonant_style: Solidarity

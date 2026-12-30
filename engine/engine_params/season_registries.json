@@ -20203,6 +20203,12 @@
           "role": "Practitioner / Succession Fallback",
           "lifepath": "3-VA1",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-041",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": "Western fjords (near southern Einhir communities in Varfell territory)",
           "territory": null,
@@ -20416,6 +20422,12 @@
           "role": "Field Inquisitor (deployed at AP \u2265 3)",
           "lifepath": "3-CH5",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-087",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -20535,6 +20547,12 @@
           "role": "TS Riskbreaker (Covert)",
           "lifepath": "3-LO3",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-036",
+              "as": "parent"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -20643,6 +20661,12 @@
           "faction": "L\u00f6wenritter",
           "role": "Officer (Lions' Table)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-007",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": "Halvardshelm",
           "territory": null,
@@ -20752,6 +20776,16 @@
           "faction": "Guilds",
           "role": "Guilds Representative",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-034",
+              "as": "sibling"
+            },
+            {
+              "to": "NPC-006",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -20850,6 +20884,12 @@
           "faction": "Crown (Ministry)",
           "role": "Ministry Bureaucrat (Chief Parliamentary Clerk)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-085",
+              "as": "child"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -20952,6 +20992,12 @@
           "faction": "Crown",
           "role": "Crown Minister (Lord Steward)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-084",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -21054,6 +21100,12 @@
           "faction": "Independent (Virke syndicate \u2014 Niflhel DISSOLVED)",
           "role": "Syndicate Broker",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-039",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -22163,6 +22215,12 @@
           "faction": "Church (dual-loyalty: Crown Inner Circle agent for Himlensendt)",
           "role": "Archbishop's Representative / Father",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-007",
+              "as": "sibling"
+            }
+          ],
           "title": "Father",
           "age": null,
           "birthplace": null,
@@ -22271,6 +22329,12 @@
           "faction": "Crown (Inner Circle) / L\u00f6wenritter Liaison",
           "role": "Royal Guard Captain",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-071",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -22377,6 +22441,12 @@
           "faction": "Crown (Inner Circle)",
           "role": "Royal Marshal",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-005",
+              "as": "child"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -22483,6 +22553,12 @@
           "faction": "Crown (Inner Circle)",
           "role": "Lord Treasurer",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-072",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -22581,6 +22657,12 @@
           "faction": "Church",
           "role": "Cardinal Justice (oversees Inquisition)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-073",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -22682,6 +22764,12 @@
           "faction": "Church",
           "role": "Cardinal (Temperance candidate)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-010",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -22778,6 +22866,12 @@
           "faction": "Church",
           "role": "Cardinal (Fortitude candidate)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-074",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -22871,6 +22965,12 @@
           "faction": "Restoration Movement",
           "role": "RM Visible Leadership (alongside Yrsa Vossen)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-002",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -23316,6 +23416,12 @@
           "faction": "Hafenmark (Inner Council)",
           "role": "Legal Advisor to Baralta",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-035",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "acuity": 5,
             "focus": 4
@@ -23419,6 +23525,12 @@
           "faction": "Hafenmark (Inner Council)",
           "role": "Military Commander",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-037",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "endurance": 4,
             "charisma": 4
@@ -23522,6 +23634,16 @@
           "faction": "Varfell (Jarl Council)",
           "role": "Senior Jarl of the Western Highlands",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-080",
+              "as": "child"
+            },
+            {
+              "to": "NPC-038",
+              "as": "sibling"
+            }
+          ],
           "certainty": 3,
           "resonant_style": "Consequence",
           "convictions": {
@@ -23608,6 +23730,12 @@
           "faction": "Varfell (Jarl Council)",
           "role": "Skald-Chief",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-040",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "charisma": 5
           },
@@ -23797,6 +23925,12 @@
           "role": "Riskbreaker (doctrine-following \u2014 foil to Torsvald)",
           "lifepath": "3-LO3",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-073",
+              "as": "parent"
+            }
+          ],
           "stats": {
             "agility": 5
           },
@@ -23895,6 +24029,12 @@
           "faction": "Hafenmark (Inner Council)",
           "role": "Commune Representative (Banneret)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-086",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "charisma": 4
           },
@@ -23984,6 +24124,12 @@
           "faction": "Varfell (Jarl Council)",
           "role": "Military Jarl",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-083",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "strength": 4
           },
@@ -24076,6 +24222,12 @@
           "faction": "Crown",
           "role": "Governor of Ehrenfeld (T14)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-082",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "acuity": 4,
             "focus": 4
@@ -24166,6 +24318,12 @@
           "faction": "Guilds",
           "role": "Zunftmeisterin (Guildmaster Council)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-009",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "charisma": 4
           },
@@ -24265,6 +24423,12 @@
           "faction": "Guilds",
           "role": "Guild Advocate (legal representative at Crown court)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-008",
+              "as": "parent"
+            }
+          ],
           "stats": {
             "acuity": 5,
             "charisma": 4
@@ -24358,6 +24522,12 @@
           "faction": "Guilds",
           "role": "Guild Surveyor (mapping maritime Forgetting boundary)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-081",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "perception": 5,
             "focus": 4
@@ -24450,6 +24620,12 @@
           "faction": "Restoration Movement",
           "role": "Buditel (hedge school teacher)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-004",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "acuity": 4,
             "charisma": 4
