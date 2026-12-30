@@ -43,11 +43,11 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
-from ..queries.world_q import (
+from ..queries.world_q import (asker_of, 
     reception,
     covenant_asks,
     _warrant_custody_seat,
-    occupying_faction, place_seizable_by, hold_rung,
+    may_take_in_person, occupying_faction, place_seizable_by, hold_rung,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD, war_called,
@@ -1503,7 +1503,9 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:
             content = {**content, ACCOUNT_SAID_KEY: held[0]._replace(chain=tuple(held[0].chain) + (a.actor,))._asdict()}
-        cause, wanted = petition_asks(w, content.get("terms"), to, filer, carried=held is not None)
+        below = w.records.get((a.payload or {}).get("plea"))      # v19 PLEA: a paper sent up keeps the cause of the one below it
+        asker = filer if below is None else w.persons.get(asker_of(w, below.id), filer)      # and is asked on behalf of whoever first asked
+        cause, wanted = petition_asks(w, content.get("terms"), to, asker, carried=held is not None, sent=None if below is None else (below.subject_matter or {}).get("cause"))
         content = {**content, **({"cause": cause} if cause else {}), **({"asks": list(wanted)} if wanted else {})}
     return _mint_document(w, a, "petition", content, _operand(a, "from"), earns=VERB_TABLE[a.verb].emits[0])
 
@@ -1874,7 +1876,7 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     one on a hearth), but at the effect it licenses on OCCUPATION, not on the warrant. No computed source
     of such a warrant has been measured -- a named residue, not a wiring gap in this effect."""
     mine = occupying_faction(w, a.via, rid, unheld=True)
-    if mine is None:
+    if mine is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     # The title written is the ACTOR'S OWN hold, and a hold coheres under the faction its holder is
     # committed to (`faction_holding`; `None` for no commit or two): an actor not committed to the seat's
@@ -1905,7 +1907,7 @@ def _eff_seize_place(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     rid = _operand(a, "subject")
     if res is None or res.degree != DEGREE_LABEL[Degree.PARTIAL]:
         return _seize_rung(w, a, rid)
-    if place_seizable_by(w, a.via, rid) is None:
+    if place_seizable_by(w, a.via, rid) is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     falls = [(s, n) for s in garrison_sites(w, rid) if (n := _fall(w, s, res)) > 0]
     if not falls:

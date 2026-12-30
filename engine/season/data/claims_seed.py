@@ -103,6 +103,18 @@ def claims() -> tuple:
     return _CACHE
 
 
+_HISTORY: Optional[frozenset] = None
+
+
+def history_predicates() -> frozenset:
+    """The predicates `claims/histories.yaml` seeds: what is remembered and may be told two ways. Read once and kept."""
+    global _HISTORY
+    if _HISTORY is None:
+        _HISTORY = frozenset(row["predicate"] for path, doc in read_fragments(CLAIMS_DIR, {"claims": list}) if str(path).endswith("histories.yaml")
+                             for row in doc.get("claims") or [] if "predicate" in row)
+    return _HISTORY
+
+
 def load() -> tuple:
     """`data.load_all`'s handle on this loader."""
     return claims()

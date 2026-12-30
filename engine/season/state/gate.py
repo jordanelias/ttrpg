@@ -1443,7 +1443,7 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
     object's place"* -- one rule, the object's place read the way the precondition's `purview` stem
     reads it, never a second purview walk. Whether the seat's faction OCCUPIES the rung is the
     effect's licence (`_eff_seize`); this predicate asks occupation only for a town's land (`_occupier`)."""
-    if not _seat_grants(w, actor, via, SEIZURE_ACT):
+    if not (_seat_grants(w, actor, via, SEIZURE_ACT) or place in w.rungs and w.rungs[place].kind in MARCH_TARGET_KINDS and _seat_grants(w, actor, via, MUSTER_ACT)):      # v19 SEIZURES: a marching seat takes a place a march arrives at; never a paper
         return False
     if holder is None or holder == actor or holder not in w.persons:
         return False

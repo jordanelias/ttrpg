@@ -22,8 +22,8 @@ from ..data.content import gravity, untried
 from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import DOCKET_PETITION
-from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
@@ -282,6 +282,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
+    thought: dict = {}                  # and how well they think of each person a paper could lie about, read once: the fan asks it of every paper
     spent = None                        # FORGERY: `person_q.forgery_spent`, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `telling_hearers`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
@@ -896,7 +897,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     other = next((h for h in shown_to if h != against), None)
-                    if other is None or regard(p, against, fx) >= 0:
+                    if other is None:
+                        continue
+                    if against not in thought:
+                        thought[against] = regard(p, against, fx)
+                    if thought[against] >= 0:
                         continue
                     if spent is None:
                         spent = forgery_spent(p)
@@ -1043,6 +1048,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**cand_ops, TOPIC_OPERAND: _derive_operand(p, TOPIC_OPERAND, q, subject, fx)}
                     if subject in sent:
                         cand_ops = {**cand_ops, ISSUER_SEAT_KEY: sent[subject]}
+                        # v19 PLEA: a no to an offer from one who does not stand over him is no defiance. An order sent through a seat (a string here) is only ever written to one the seat
+                        # commands (`world_q.commands`), so whoever sent it could order him; an offer names its maker (`(maker, paper, predicate)`, a fourth element where they could)
+                        if verb in REFUSING_ANSWERS and isinstance(sent[subject], tuple) and len(sent[subject]) == 3:
+                            cand_ops = {**cand_ops, NO_DEFIANCE: True}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
@@ -1101,19 +1110,22 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     answer grants anything (an act he would have done anyway does not). The no is a written `evade / defy` on the paper (v19 DECLINE's shape). A grant is the ask's act (`asks.yaml`): an
     `issue` drawn to the petitioner over the town, a `dispatch` of each man he reads as commanded to mend it, or one of his own `march`, peace, discharge, case or removal on the matter, named
     for the plea. Silence is neither. His own seats, ledger and the question's own stamps; no World."""
-    by_id, out = {a.id: a for a in asks()}, []
+    by_id, out, up = {a.id: a for a in asks()}, [], {}
 
     def may(verb: str) -> bool:
         return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
 
-    for rid, ask_id, ground, petitioner, seat, targets in pleas:
+    for rid, ask_id, ground, petitioner, seat, targets, orders in pleas:
         targets = tuple(t for t in targets.split(",") if t)
         ask = by_id.get(ask_id)
+        no = {"subject": rid, "plea": rid, PLEADER_KEY: petitioner, **({} if orders else {NO_DEFIANCE: True})}
         if ask is None:
             if may("evade / defy"):
-                out.append(Candidate("evade / defy", rid, {"subject": rid, "plea": rid}))
+                out.append(Candidate("evade / defy", rid, no))
+            if targets and may("petition") and (here := containing_rung_of(p)) is not None:      # v19 PLEA: whom it may be sent up to; offered below only where they can give nothing themselves
+                up[rid] = Candidate("petition", targets[1], {"subject": targets[1], "to": targets[0], "from": here, "plea": rid, PLEADER_KEY: petitioner})
             continue
-        mark = {"plea": rid, "ask": ask.id}
+        mark = {"plea": rid, "ask": ask.id, PLEADER_KEY: petitioner}
         for verb in ask.acts:
             if not may(verb):
                 continue
@@ -1136,10 +1148,14 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                     ops = c.operands or {}
                     if c.verb != verb or "plea" in ops:
                         continue
-                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
+                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and (ops.get(FORM_KEY) not in PEACE_FORMS or ops.get("to") not in targets or c.subject not in targets):
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
-    return out
+    for rid, sent in up.items():      # A LORD WHO CAN GIVE NOTHING SENDS IT UP, AND THAT IS THE ANSWER, NOT A NO
+        if not any((c.operands or {}).get("plea") == rid and c.operands.get("ask") for c in out):
+            out = [c for c in out if not (c.verb in REFUSING_ANSWERS and c.operands.get("plea") == rid)] + [sent]
+    answered = {(c.operands or {}).get("plea") for c in out if (c.operands or {}).get("ask") or c.verb == "petition"}      # the rest are a no with nothing behind it, and say so
+    return [Candidate(c.verb, c.subject, {**c.operands, NOTHING_TO_GIVE: True}) if c.verb in REFUSING_ANSWERS and c.operands.get("plea") not in answered else c for c in out]
 
 
 #: The stake the arranger reckons a rig on (V2 p2 §H's `2 x stake x P(carried) - price`), in the fold's units: one, the unit V2's own grid of rig levels is
@@ -1508,7 +1524,7 @@ BENCH_STEM = "bench"      # the `requires` stem `determine` asks of the seat exe
 
 def exercisable_seats(p: Person, row: "Optional[VerbRow]") -> tuple:
     """EVERY SEAT THE ACT OF `row` CAN BE EXERCISED THROUGH, in the person's own Tenure order -- the
-    live `hold`s granting the act of the `remit:` alternative that admitted the verb
+    live `hold`s granting any act the row's `remit:` alternatives name
     (`_admitted_through`), distinct by seat. `()` for an act exercised as oneself (an `own` or
     `hold` alternative admitted it, or nothing did) and for `row is None`; one seat for nearly
     everyone. `exercised_seat` is the first; `opening_set` forms a Candidate per seat when there are
@@ -1552,8 +1568,8 @@ def _granting_holds(p: Person, act: str, need_treasury: bool = False) -> tuple:
 def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
     """`(admitted, seats)`: `person_side_eligible`'s walk over the row's DISJUNCTION, once, for both
     of its readers -- the FIRST alternative that admits decides, and `seats` are the offices it
-    admitted through (`()` unless that alternative was `remit:`; every seat granting the act, in
-    Tenure order). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
+    admitted through (`()` unless that alternative was `remit:`; every seat granting any act the row's
+    `remit:` alternatives name, the first act's seats first). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
     traced, so the trace records each decline once.
     The declines are held and traced only when NO alternative admits, so a person a later
     alternative admits leaves no note that the verb declined."""
@@ -1610,6 +1626,9 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
                                  and "from" in row.requires_typed.operands())
             seats = _granting_holds(p, arg, need_treasury) if arg and not placeholder else ()
             if seats:
+                # a row naming two remit acts is admitted through every seat that grants either, not only the first act's (v19 SIEGES: `seize_place`)
+                seats = tuple(dict.fromkeys(seats + tuple(x for other in row.eligibility if other.partition(":")[0].strip() == "remit"
+                                                          for x in _granting_holds(p, other.partition(":")[2].strip(), need_treasury))))
                 return (True, seats)
             if not trace:
                 continue
@@ -2318,7 +2337,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, seat)
+    return _amount_of_share(p, row, _fed_postures(p, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, seat), fx, seat)
 
 
 class _Offer:
@@ -2329,6 +2348,7 @@ class _Offer:
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
+        self.station = own_station(p)      # once: the homage reason asks it of every addressee
         self.heads = (frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
                       if HEAD_SEATS and HEAD_SEATS[0] in self.seats else frozenset())      # ACCORD (v17): only the highest head has lands to bind
 
@@ -2343,7 +2363,7 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
     if subject in FACTION_BY_PROP and (faction_named(o.p.ledger, to) not in (None, subject)
                                        or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
         return False
-    return to is not None and to not in o.ours and named_station(o.p.ledger, to) < own_station(o.p)
+    return to is not None and to not in o.ours and named_station(o.p.ledger, to) < o.station
 
 
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
@@ -2473,6 +2493,16 @@ def _known_want(p: Person, place, kind: str) -> int:
 
 
 _LEVY_TAKEN = VERB_TABLE["requisition"].emits[0]     # what one who sees a levy made holds about the two stores it touched
+
+
+def _fed_postures(p: Person, bags: list, fx: "Fixtures", seat: Optional[str]) -> list:
+    """v19 SIEGES: NOBODY SITS DOWN BEFORE WALLS WHO KNOWS THE STORE CANNOT FEED HIM. The besiegers eat from the marching seat's store (`treasury_of`); where his newest news says it holds nothing past what it is
+    already asked (`_spare`), `besiege` is no choice of his: he storms, or does not march. No news of it, no bar. [ASSUMPTION; Jordan to correct]"""
+    if not any(b.get(MARCH_POSTURE_KEY) == BESIEGE for b in bags):
+        return bags
+    treasury = treasury_of(p, seat if seat is not None else "")
+    heard = _spare(p, treasury, fx.get("default_store_kind")) if treasury is not None else None
+    return bags if heard is None or heard[1] > 0 else [b for b in bags if b.get(MARCH_POSTURE_KEY) != BESIEGE]
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:

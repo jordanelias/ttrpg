@@ -13,6 +13,14 @@ lanes:
         added: 1
         behaviour: >-
           the world's goods are the same after a sending is over, sent back, taken on the road or its sender or receiver dead, and over two later delivery checks
+      - batch: v19 PLEA, an offer answers a road (2026-12-30)
+        added: 9
+        behaviour: >-
+          a lord heard to be held is pleaded past; one offer of peace answers every plea it was made for; a grant that failed leaves the plea open
+      - batch: workplan v19 OFFICE CARDS (2026-12-30)
+        added: 23
+        behaviour: >-
+          each office card is told to the holder of the post now, not to a bystander and not once the post is left, and at least two answers form; an answer is read by what the act was about and is taken once
   engine:
     base: 1017
     warrants: []
