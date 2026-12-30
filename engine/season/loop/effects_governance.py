@@ -26,7 +26,7 @@ from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, in_custody, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
+from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, carried_seats, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -236,6 +236,8 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # (c_succ BS-6 (b), H-195) is not built. [ASSUMPTION; medium; Jordan to correct; revert: drop `rivals`.]
     # v19 SUCCESSION (CRT-002): WHAT THE DEAD HOLDER HELD GOES WITH THE SEAT (lands, the title deed, the house's army), in the same write and for the same term.
     dead = {d for d in (last_dead_holder(w, s) for s in seats) if d is not None}
+    opened += [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)      # v19 DEPUTIES: the dead duke's own lord seat
+               for d in sorted(dead) for s in carried_seats(w, d) if s not in seats and not restrained(w, a.actor, BAN_KIND, at=w.offices[s].rung)]
     opened += [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), a.actor, o, "hold", w.tick, term=term)
                for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if (o in w.rungs or o in w.records) and hold_force(w, o) is None]     # a burned paper is in neither
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles

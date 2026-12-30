@@ -906,6 +906,32 @@ def post_army(w: "World", off: Office, besides: Optional[Tenure] = None) -> tupl
                  and not any(t.kind == "hold" and t.object == o and t.live and (besides is None or t.subject != besides.subject) for t in w.tenures))
 
 
+def lord_seat(w: "World", off: Office) -> bool:
+    """IS `off` THE LORD'S SEAT OF ONE TOWN AND ITS LAND (a territory rung)?"""
+    return off.post == "Lord" and off.rung in w.rungs and w.rungs[off.rung].kind == "territory"
+
+
+def holds_a_town(w: "World", pid: Optional[str]) -> bool:
+    """DOES `pid` ALREADY SIT AS THE LORD OF A TOWN? v19 DEPUTIES: such a person is given no other town's seat to keep."""
+    return any(t.kind == "hold" and t.live and t.subject == pid and t.object in w.offices and lord_seat(w, w.offices[t.object]) for t in w.tenures)
+
+
+def carried_seats(w: "World", dead: str) -> tuple:
+    """v19 DEPUTIES: THE LORD SEATS THAT GO WITH `dead`'s HEAD SEAT: those they died holding, still empty. A seat they had handed to a deputy is the deputy's and goes nowhere.
+    [ASSUMPTION; medium; Jordan to correct]"""
+    held = w.estates[dead]["objects"] if dead in w.estates else ()
+    if not any(o in HEAD_SEATS for o in held):
+        return ()
+    return tuple(o for o in held if o in w.offices and lord_seat(w, w.offices[o]) and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures))
+
+
+def waits_on_claim(w: "World", off: Office) -> bool:
+    """v19 DEPUTIES: IS `off` A DEAD DUKE'S OWN LORD SEAT WHOSE HEAD SEAT STILL STANDS EMPTY? No seat confers it then: the claim carries it."""
+    if not w.estates or (dead := last_dead_holder(w, off.id)) is None or off.id not in carried_seats(w, dead):
+        return False
+    return any(o in HEAD_SEATS and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures) for o in w.estates[dead]["objects"])
+
+
 def regency_ends(w: "World", actor: str) -> Optional[int]:
     """THE TICK `actor`'s CLAIM RUNS TO WHEN IT IS A REGENCY: `actor` holds a title whose row names it regent for another (`offices.yaml: regent_for`) and a living
     holder of that other title is under the age of majority; the tick that child comes of age. `None` for no regency."""
@@ -2016,6 +2042,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
             if off is not None and h.kind == "hold" and h.live and h.subject == t.subject and h.since == w.tick \
                     and t.object in post_army(w, off, besides=h) and may_fill(w, actor, via, off):
                 return CONFERRAL
+    # v19 DEPUTIES: THE DEAD DUKE'S OWN LORD SEAT, opened by whoever takes a head seat of theirs in this same write (`_eff_succeed`).
+    if opened and seat is not None and owner == actor and may_sit(w, t.subject) and lord_seat(w, seat) and w.estates:
+        dead = last_dead_holder(w, seat.id, besides=t)
+        if dead is not None and any(h.kind == "hold" and h.live and h.subject == actor and h.since == w.tick and h.object in HEAD_SEATS
+                                    and h.object in w.estates[dead]["objects"] for h in w.tenures):
+            return CLAIM
     if seat is None:
         return None
     if closed and may_revoke(w, actor, via, seat):
