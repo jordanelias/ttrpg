@@ -3,7 +3,7 @@
 ## Status: PROPOSED. Deliverable A of `00_BRIEF.md` (Jordan's ruling 7). Design only; nothing is built by it. Lane WR.
 
 The inventory it draws on is in three files: `20_states_people_houses_offices.md`, `21_states_settlements_logistics.md`,
-`22_states_factions_armies_church_powers.md`. How a state becomes a card, and a card a strife, is in `31_framework.md`.
+`22_states_factions_armies_church_powers.md`. How a state becomes a card, and a card a strife, is in `31_framework.md`; so are each deck's gauge, clock and road, summed up in the last table but one of this file.
 
 **How to read the tables.** Each row is one state, numbered by its deck's letter. *Can it be read?*: **held** (the record has it),
 **worked out** (a reading over the record; no new store), **coming** (an adopted card or a branch builds it, named), **missing**.
@@ -13,6 +13,8 @@ card counts it over three worlds before it is set.
 
 **The runs behind "measured".** Three worlds (seeds 0, 1 and 2), eight seasons each, everyone acting, on this branch, made for this
 file on 30 December. Three worlds show what can move and how often it did here; they are not a forecast.
+Two later counts are used where named: **eight recorded worlds** of eight seasons (the gauge count of 30 December, by script, no new run),
+and the 24 world-seasons of `40_threat_risk_urgency.md`. In both, a lord's guard, which is stored as a crowd, is left out of "townspeople".
 
 ---
 
@@ -21,7 +23,7 @@ file on 30 December. Three worlds show what can move and how often it did here; 
 | measured, three worlds, eight seasons | what follows |
 |---|---|
 | The realm held 5 to 16 seasons of its need in grain at every count, while up to 9 of 37 towns had most or all of their need unmet. 40 hungers began. All 40 give the same cause, "cut off by war" | Hunger here is where the grain is, not how much there is. No line on the realm's total stores would ever be crossed |
-| Those hungers lasted: 21 one season, 16 two, 1 three, 2 four (counting to the end of the run where they still stood) | Lasting tells hungers apart: half go past one season. So how long is always said in the card, and it is the line for the lesser kind (A2) |
+| Those hungers lasted: 21 one season, 16 two, 1 three, 2 four (counting to the end of the run where they still stood) | Lasting tells hungers apart: half go past one season. So how long is always said in the card |
 | Dearth, as the game defines it (half the towns hungry), never came; the worst season was 9 of 37 | Its card would never be played as planned |
 | The Church's influence rose almost 5 a season in all three worlds, whatever anyone did: 28 at the start, 64 to 67 at the eighth count | Its bands come round like dates. They cannot be thresholds (the plan suspected this: part 10, section 6) |
 | The realm's turmoil figure stood at its ceiling of 10 from the first season | It says nothing |
@@ -32,7 +34,7 @@ file on 30 December. Three worlds show what can move and how often it did here; 
 | Lower seats did fall empty. The lordship of Rendstad stood empty from the second season to the eighth in world 1; three other provinces' lordships for a season in the other two worlds | The empty chair is a real line, below the throne |
 | In world 0 the Chief Parliamentary Clerk's post stood empty from the second season to the eighth, and nothing told anyone | The slow card of succession had its case, and no card |
 | Auerheim, Königsbrück and Valorsplatz were each levied in two seasons running in world 0, and Himmelenger or a Crown town twice within a year in the other two | "Levied twice in a year" happens, and is uncommon: a good line |
-| A town whose crowds mostly held a wrong against one lord over them: 9 times in the three worlds (1, 4 and 4), at most two towns at once, for one to five seasons. Against the King in six of the nine. At half that weight, 13 times | "The town has turned against its lord" can be read, is uncommon, and mostly differs between worlds: a good line. One caution: the capital turned on the King in the first season of two worlds, and at half the weight in all three. If that holds in a full count, that one is a date and is left out. (A second run of the same three worlds, on 30 December) |
+| A town whose townspeople mostly held a wrong against one lord over them, at half the weight the game calls *aggrieved*: 15 spells in 10 towns over eight worlds, one to six seasons long, at most two towns at once, never the same town and season in more than two worlds. At the full weight: 5 spells. (Eight recorded worlds; lords' guards left out) | "The town has turned against its lord" can be read, is uncommon, and differs between worlds: a good line, set at half the weight as a guess |
 | Nine bans stood at the end, none from a Church court. Seven came from the King's ducal seat in seasons when it was dismissing officers, for which a ban is the ordinary rule | A ban is not yet a sign of persecution; deck I must not read it as one |
 
 **Two rules that follow, for every deck.**
@@ -50,24 +52,23 @@ complaint is more often about *who* (an official, a hoarder) than about the weat
 
 | | the state, as a player would say it | rung | can it be read? | line | plays | |
 |---|---|---|---|---|---|---|
-| A1 | This town has nothing to eat | town | held: hunger's beginning and end, with its cause | happened, where over half the need is unmet (measured: that is nearly every hunger) | *The empty granary* or *Bread at the gate*, either one, by the plan's own rule | chosen |
-| A2 | This town has gone short a long while | town | held | stood 2, where under half the need is unmet | the same two cards | chosen; the slow way into the same trouble. A hunger plays one card, never a second for having lasted: the plan allows no automatic graver card |
+| A1 | This town has nothing to eat | town | held: hunger's beginning and end, with its cause | happened: hunger begins | *The empty granary* or *Bread at the gate*, either one, by the plan's own rule | chosen. A hunger plays one card, never a second for having lasted; the card gives the season its clock runs out |
 | A3 | Several of one lord's towns are hungry | province, or one holder | worked out: a count | many: 2 towns of a province, or 3 under one holder (guess; measured: hungry towns come in neighbours, as all three of Halvarshelm's did in every world) | *The hungry province* | chosen |
 | A4 | One town in six is hungry | realm | worked out: a count | many: a sixth of the towns (guess; reached in two of three worlds) | *The realm goes short* | chosen. **The game's own "dearth" is left as it is**: it bars an ending of the game, so its line must not be moved to suit a card |
 | A5 | The harvest is in, and this land has not a year's food within reach | province | worked out: a reading exists and only births use it (measured once a world, after the first harvest: five towns, two and one, all in Hafenmark's lands) | happened, at harvest, for any town of the province (guess) | *The lean year*, with a new sentence and moved from the realm to the province | chosen: the warning before hunger |
-| A6 | They starve while the next barn is full | two towns | worked out: hunger, and another holder's store within reach above two seasons' need | stood 1 | *Whose granary is full* | chosen. It makes somebody answerable, which is how hunger becomes a quarrel |
+| A6 | They starve while the next barn is full | two towns | worked out: hunger, and a store within reach above two seasons' need. Since a short town eats any store it is not cut off from (`ED-SE-0098`), this state means the town is cut off | stood 1 | *Whose granary is full* | chosen, reread: the card names who cuts the road, and not the barn's holder. It makes somebody answerable, which is how hunger becomes a quarrel |
 | A7 | There is fever in the town | town | held: the sickness card that was drawn | happened | *The fever town* | chosen. The planned "two seasons" is dropped: nothing records a sickness as standing |
 | A8 | It went down the road with a guest | two towns | held on `main` since 30 December (SITES, #1025); not on the branch this was counted on | many: a second town within two seasons | *The fever road* | counted here as waiting; can go with the first cards |
 | A9 | The broken ground is worse | town, province | held, and coming with TORN GROUND | happened | *The spreading ruin* | waits for TORN GROUND |
 | A10 | The town is emptying | town | worked out: hands now against hands at the founding | below half (guess; not seen: heads moved between 153 and 161 of 156) | one reason in *The failing town* | reserve |
 
-**Rejected.** *The realm has not grain for the year*: cannot be crossed (section 1). *Stores falling season by season* and *the price of
+**Rejected.** *The realm has not grain for the year*: cannot be crossed (section 1). *A lesser hunger's own line* (two seasons, under half the need unmet; it was A2): passed 7 times in eight worlds against 81 for A1 (gauge count), so hunger plays its card when it begins and its clock says how hard it is. *Stores falling season by season* and *the price of
 bread*: stores are overwritten and nobody buys at a price; hunger's beginning and end already say it. *The cause of the hunger*, *how long it has lasted* and
 *that it is the second in two years*: reasons in the card's sentence, read from the record, and not states of their own. *Seasons of food on hand in the town*: a third of towns stand under two seasons in every
 season, fed from above. *Refugees* and *an outbreak that spreads and ends*: absent, and not needed; people leaving and fevers drawn are events.
 
 **Each rung.** Person: a death from want passes to deck B. Crowd: its plea about the hunger, left unanswered, plays *Petitioners at the gate* as this deck's card, and its riot *The town in arms*.
-House and office: who holds the full barn, and who may send or levy. Town and province: nearly everything. Duchy: its store is often the full
+House and office: who cuts the road, and who can grant the town's remedy (`ED-SE-0109`). Town and province: nearly everything. Duchy: its store is often the full
 barn. Realm: A4. Abroad: the late ship, when SITES lands.
 **Missing, and its cost.** An army cannot eat the town it sits in. So hunger meets war only by cut roads.
 
@@ -83,7 +84,7 @@ Claiming, regency and estates are built (SUCCESSION, merged); posts told to thos
 | | the state | rung | can it be read? | line | plays | |
 |---|---|---|---|---|---|---|
 | B1 | The holder is failing | person, office | worked out: the holder's health passing its middle mark | happened. The sentence says who is named to follow, that the heir is a child, or that nobody is | *The holder is failing* (already on the card list, told in private to the few it concerns) | chosen: this deck's warning |
-| B2 | The chair is empty | office | worked out: a seat that had a holder and has none, by death, laying down, dismissal or capture | stood 1 | *The vacant chair*, saying how it was emptied, and whether anybody living has a title to it | chosen. Posts never yet filled are left out |
+| B2 | The chair is empty | office | worked out: a seat that had a holder and has none, by death, laying down, dismissal or capture | happened: played at once, because the first valid claim takes the chair within the season | *The vacant chair*, saying how it was emptied, and whether anybody living has a title to it | chosen. Posts never yet filled are left out |
 | B3 | Two people claim it | office | worked out: a claim refused because another was quicker; or a holder put out by dismissal or capture who still lives, and another in the chair | happened | *Two claimants*; *By blood or by deed* where one is kin and the other is not | chosen. TROUBLES adds the reading |
 | B4 | A child holds it, and nobody is named to govern | office | worked out | stood 1 (guess) | *A child in the chair* | chosen |
 | B5 | Most of a province's seats are empty | province, house | worked out: a count | many: more than half, and at least 2 | *Seats unfilled* | chosen |
@@ -97,7 +98,7 @@ by an existing rule. *The beaten claimant still holds land*: it becomes deck D w
 **The three openings Jordan named.** *Death*: held. *Resignation*: a post can be laid down, though nobody did in the
 one run checked for it (world 0, two seasons); it opens B2 if nobody follows. *Coup*: there is no such act. What the game can read is a seat emptied by dismissal or capture and then
 held by another, and that plays B3 while the ousted holder lives.
-**A gap, said plainly:** a chair filled in the season it fell empty, with nobody ousted and nobody refused, is told as news and plays no public card. B7 is what remains of it.
+**A gap now closed:** a chair filled in the season it fell empty used to play no public card, since the card waited a season. It is now played when the chair empties.
 **Two things TROUBLES must mend.** The game's present reader of a disputed throne can never find one: the first valid claim takes the seat, and every later claim is refused. B3 therefore reads the refused claim.
 It must also tell a claim refused for being late from one refused for want of any title.
 **Factions.** A house is a side here and owns the chair; only its people are offered anything. The Crown passes by title. Hafenmark and Varfell:
@@ -147,12 +148,12 @@ It ends in writing, or in penalties on the place.
 | D9 | They ask for one officer to go | office | held: a plea may ask it | a reason on D1 | *The officer they want gone* | chosen as a reason |
 | D10 | Three different troubles stand here | town, province | a count of kinds, each past its own line | many: 3 | *The failing town*, *The failing province* | chosen, as planned |
 | D11 | The lord has dismissed officer after officer | office | held: dismissals (measured: the King's ducal seat dismissed six in five seasons in world 1) | many: 3 in four seasons (guess) | none says it. Each dismissal already opens B2 | reserve |
-| D13 | The town has turned against its lord | town, against whoever sits over it, its province, its duchy or the realm | worked out: the crowds of the town, by heads, whose own memory holds a wrong against the same lord, at the weight the game already calls *aggrieved* | many: more than half the town's heads (measured: 9 times in three worlds). Read at the season's end, like hunger; it falls back when fewer than half hold even half that weight | **new: *The town turns*** | chosen: this deck's warning, and the one state that rests on what people hold (J-4) |
+| D13 | The town has turned against its lord | town, against whoever sits over it, its province, its duchy or the realm | worked out: the townspeople of the town, by heads, whose own memory holds a wrong against the same lord. **Never a lord's guard, never a named person** | many: more than half the town's heads, at half the weight the game calls *aggrieved* (a guess, to be recounted; measured: 15 spells in 10 towns over eight worlds). Read at the season's end, like hunger; it falls back when that no longer holds | **new: *The town turns*** | chosen: this deck's warning card, and the one state that rests on what people hold (J-4) |
 | D12 | A pact between two lords or houses was broken | two people or houses | coming with PACTS; today nothing records the day an agreement is broken | happened | none; *The charter broken* reads as a grant and not a pact | waits for PACTS |
 
 **The town turns (D13).** The card is the moment the feeling becomes known: "Erzbach has turned against the Duchess. It has not forgiven what was done there in spring." It names the deed most of them hold against that lord. Looked to: the lord (answer it, make
-good, dismiss the officer who did it, offer terms) and the town (say what it wants). Nobody else learns of it before the news reaches them, so nobody is moved by a trouble unheard (`ED-WR-0124`). **One person's private grievance plays nothing**, and no named person is ever counted: only crowds,
-who stand for a town's people. In 21 of the 37 towns there is one crowd, so there "more than half" is that crowd. It offers no rising (J-6). Where the wrong is a levy it is deck C's card, and where those who hold it are held lower by birth, deck G's.
+good, dismiss the officer who did it, offer terms) and the town (say what it wants). Nobody else learns of it before the news reaches them, so nobody is moved by a trouble unheard (`ED-WR-0124`). **One person's private grievance plays nothing**, and no named person is ever counted: only townspeople,
+never the lord's own guard. Within two seasons of a town turning, a plea followed in 42 in 100 against 15 elsewhere, a refusal in 50 against 27, a riot in none (12 spells: few). It offers no rising (J-6). Where the wrong is a levy it is deck C's card, and where those who hold it are held lower by birth, deck G's.
 
 **Rejected.** *Orders that merely ran out*: the ordinary case. *The realm's bench has decided nothing*: the reading behind it is a stand-in.
 *Forged papers, turmoil*: too common, or stuck.
@@ -168,7 +169,7 @@ occasion is one local act: a flogging, a hanging, a levy. No foreign army exists
 
 | | the state | rung | can it be read? | line | plays | |
 |---|---|---|---|---|---|---|
-| E1 | Another lord's soldiers sit in the town | town | held | stood 1 (measured: 38 of 56 occupations lasted that long) | *Under another's banner* | chosen |
+| E1 | Another lord's soldiers sit in the town | town | held | happened: played when the soldiers arrive (9 of 16 takings came in that same season; `40_`, counted) | *Under another's banner* | chosen |
 | E2 | They took grain and hurt somebody | town | not checked: whether an occupier can levy the town it sits in | happened, both | *What the garrison did* | waits: nothing makes soldiers eat where they stand |
 | E3 | Most of the province is held | province | a count | many: more than half, and at least 2 | *A province held* | chosen |
 | E4 | The town was taken and never given up | town | held (the taking); TROUBLES adds the rest | happened | *The town not given up* | chosen (4 to 6 takings a world) |
@@ -263,7 +264,7 @@ Grauwald's people since spring." Looked to: the court that sentenced them (pardo
 
 ## Three states of a house, held in reserve
 
-Another session, on `claude/character-feeling`, is proposing what a faction is and which readings of it change at a season's end. Jordan has not seen it. Three of them would serve these decks:
+The adopted design of what a house is to its people (`proposals/2026-12-30-character-feeling/05_factions.md`, `ED-IN-0606`) gives readings of a house that change at a season's end. Nothing of it is built. Three would serve these decks:
 
 | the state | deck | what it would do |
 |---|---|---|
@@ -271,7 +272,7 @@ Another session, on `claude/character-feeling`, is proposing what a faction is a
 | A house's deeds have been at odds with its own creed or stated aim two seasons running | D, or F over a creed | its leaders are asked to hold to it or to say the new thing |
 | What a season cost a house's own people, whoever did it | E, H | a second reason for *Terms sought*: weary of the war, beside a war gone quiet |
 
-No card here waits for them.
+No card here waits for them. The third, *borne*, is how a strife's cost climbs to a house (`31_framework.md`, 6.2).
 
 ## Every faction against every deck
 
@@ -293,7 +294,7 @@ No card here waits for them.
 
 | | used by | or why not |
 |---|---|---|
-| stores in the town | A1, A2 | |
+| stores in the town | A1 | |
 | stores above it: province, duchy, realm | A5, A6 | their totals are no line |
 | harvest and weather | A5; the reason in A1 | |
 | land, works, harbours, damage | the cause given in A1; F1 for holy places | nothing but torn ground wears by itself |
@@ -305,10 +306,26 @@ No card here waits for them.
 | walls and garrisons | E1, E8 | |
 | order: riots, refusals, courts | G1, D4, D5 | |
 
+## The gauge, the clock and the road, deck by deck
+
+In words only; the counts and the lines of code are in `31_framework.md`, sections 4 and 6.
+
+| deck | what its gauge can say | its clock | the road by which neglect reaches the one who must answer |
+|---|---|---|---|
+| A hunger | *likely*, with the town named to its lords | the crowd that asked and was ignored may rise next season; its health falls to the floor where it thins | the superior is asked about the holder who could have granted the town's remedy and did not; the post |
+| B succession | nothing; its warning card, in private | the first valid claim takes the chair this season | the chair, for those with a title; nothing for whoever may fill it |
+| C dues | a sign only | the order's last day; three seasons of not obeying | the refuser's post, as today |
+| D governance | *likely*, named "pleas left unanswered" | a case lapses in four seasons; the superior's count of three | the superior is asked about the holder; the post |
+| E foreign rule | signs; *likely* only if marked weak | soldiers in a town mostly take it the season they come | the land |
+| F religion | a sign only: too few | none | the land, by arms |
+| G rank | a sign only: too few | none for the lord | the risen town's service (branch `v19-rising`) |
+| H soldiers | nothing | a date, until pay exists | the service |
+| I persecution | nothing | none | none |
+
 ## Count
 
 Chosen, and readable now or by TROUBLES' own work: A 7, B 6, C 3, D 8, E 6, F 2, G 3, H 1, I 0: **36**, beside reasons that only change a card's sentence.
-Waiting on a named card or supply: A 2, B 1, C 2, D 2, E 1, F 1, G 1, H 2, I 3: **15**. New cards: **two**.
-This was counted before SITES (#1025) merged on 30 December. On `main` A8 can now be read, which makes it 37 and 14.
+Waiting on a named card or supply: A 1, B 1, C 2, D 2, E 1, F 1, G 1, H 2, I 3: **14**. New cards: **two**.
+(A8, the fever road, can be read on `main` since SITES merged on 30 December and is counted as chosen. The lesser hunger's own line is cut.)
 
-**Not checked.** What refuses a crowd that wants to leave (G6). Whether an occupier can levy the town it sits in (E2). How often soldiers abroad go short (H1). Every line marked *guess*. The three worlds share one map and one cast, so they differ less than real play will.
+**Not checked.** What refuses a crowd that wants to leave (G6). Whether an occupier can levy the town it sits in (E2). How often soldiers abroad go short (H1). Every line marked *guess*. The worlds share one map and one cast, so they differ less than real play will.
