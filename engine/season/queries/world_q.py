@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data.matrix import Step
-from ..data.tensions import CARD_SPELL
+from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
@@ -2727,12 +2727,26 @@ def larder_input(w: World) -> LarderInput:
 
       * `eaters` are every person `home_of` houses, in sorted id order, cohort or not -- the module
         applies the exemption and the carrier supplies `is_cohort` (`Person.is_cohort`, S9).
-      * a ladder is `ancestry(home)` cut at the first id that is not a rung (`ancestry` itself
+      * a ladder is `ancestry(home)`, each town followed by its common stores (`common_stores`), cut at the first id that is not a rung (`ancestry` itself
         returns `[id]` for an unknown id); one per cohort eater's home.
       * `stores` is each ladder rung's `Rung.stores` in its own order (`None` read as empty).
     No weights registered projects no eaters and calls no `home_of`, so the trace is MATTER's
     `if weights:`."""
     return _larder_parts(w)[0]
+
+
+def common_stores(w: World, homes: dict) -> dict:
+    """SITES (v19; a hall or a granary feeds its town): `{town rung: (rung, ...)}`, the rungs under each town that hold stores, that nobody lives at or under and no person holds --
+    a hall, a granary. They are the town's to eat from, after its own store; a household's food stays its own, whether its people are at home or on the road
+    (`residence_of`; `homes`, where he stands, for a person of no fixed abode), and so does a house someone holds and nobody lives in yet. Someone standing in a hall
+    does not make it his. A person's rung is never one. Sorted by id."""
+    lived = {r for h in {**homes, **residence_of(w)}.values() for r in ancestry(w, h)}
+    out: dict = {}
+    for rid, rung in sorted(w.rungs.items()):
+        if (rung.stores and rung.kind != "person" and rid not in lived and (town := settlement_at(w, rid)) not in (None, rid)
+                and ((h := hold_force(w, rid)) is None or h.subject not in w.persons)):
+            out.setdefault(town, []).append(rid)
+    return out
 
 
 def _larder_parts(w: World) -> tuple:
@@ -2751,8 +2765,9 @@ def _larder_parts(w: World) -> tuple:
     for pid in sorted(homes):
         person = w.persons[pid]
         eaters.append(Eater(pid, homes[pid], max(0, person.weight - abroad.get(pid, (0, None))[0]), person.is_cohort))
+    common = common_stores(w, homes)
     for home in sorted({h for pid, h in homes.items() if w.persons[pid].is_cohort}):
-        chain = tuple(ancestry(w, home))
+        chain = tuple(x for r in ancestry(w, home) for x in (r, *common.get(r, ())))     # a town's common stores are on its chain: theirs running dry is the town's shortage
         ladder = []
         for rid in chain:
             if rid not in w.rungs:
@@ -2777,7 +2792,7 @@ def _larder_parts(w: World) -> tuple:
             if at is None:                                       # a home in no town: its ancestry is all it has
                 own.append((home, ladder))
                 continue
-            own.append((home, ladder[:at + 1]))
+            own.append((home, ladder[:at + 1 + len(common.get(ladder[at], ()))]))          # the town's own store, then its common ones
             lands = reach.get(ladder[at], ladder[at + 1:])         # a town the map does not hold has only the stores above it
             if lands is None:                                    # the town itself is cut off, from the stores above it too
                 continue
@@ -2828,9 +2843,9 @@ def _beyond_towns(w: World) -> dict:
     return out
 
 
-#: Why a town goes hungry, `hunger_cause`'s answers: food war keeps from it, a harbour broken, a harvest that failed, hands short at its sites, or more mouths than the land in reach feeds.
+#: Why a town goes hungry, `hunger_cause`'s answers: food war keeps from it, a harbour broken, a harvest that failed, a late ship, hands short at its sites, or more mouths than the land in reach feeds.
 HUNGER_CAUSE = "hunger_cause"          # the predicate `hunger.began` carries it under
-CUT_OFF, HARVEST_FAILED, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "more mouths than food"
+CUT_OFF, HARVEST_FAILED, SHIP_MISSING, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "the ship did not come", "more mouths than food"
 HARBOUR_BROKEN, SHORT_OF_HANDS = "a harbour broken", "short of hands"     # v19 PLEA: each has an ask of its own (`asks.yaml`)
 _HARBOUR_KIND = "harbour"
 
@@ -2838,7 +2853,7 @@ _HARBOUR_KIND = "harbour"
 def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
     """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
     it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
-    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`; v19 PLEA adds `HARBOUR_BROKEN` (asked before the harvest) and `SHORT_OF_HANDS` (before too many mouths). `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`; v19 SITES adds `SHIP_MISSING` (where what a late ship did not land would), after the harvest; v19 PLEA adds `HARBOUR_BROKEN` (asked before the harvest) and `SHORT_OF_HANDS` (before too many mouths). `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
     short = {k for k in want if want[k] > got.get(k, 0)}
     if not short:
@@ -2878,10 +2893,27 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
                 lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
     if any(lost.get(k, 0) >= missing[k] for k in short):
         return HARVEST_FAILED
+    shut = shut_rungs(w)
+    unlanded: dict = {}
+    # A grown kind lands at the harvest, so it is a ship late THEN that leaves the town short now; anything else lands every season.
+    for tick, grown in ((w.tick, False), (at, True)):
+        late = {} if tick is None else landings_short(w, tick)
+        for x in late:
+            site = w.sites[x]
+            if site.rung not in fed_by:
+                continue
+            for k, base in (SITE_YIELD.get(site.kind) or {}).items():
+                if (k in GROWN_KINDS) is not grown:
+                    continue
+                factor = season_factor_of(w, enclosing_province(w, site.rung), tick) if grown else 1
+                factor = 0 if grown and site.rung in shut else factor      # what `produce` would have brought in
+                unlanded[k] = unlanded.get(k, 0) + base * max(0, site.condition) / scale * hands.get(site.rung, 1) * factor * late[x] / 1000     # [JUSTIFIED: the per-mille unit]
+    if any(unlanded.get(k, 0) >= missing[k] for k in short):
+        return SHIP_MISSING
     return SHORT_OF_HANDS if any(idle.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
-HUNGER_CAUSES = frozenset((CUT_OFF, HARBOUR_BROKEN, HARVEST_FAILED, SHORT_OF_HANDS, TOO_MANY_MOUTHS))
+HUNGER_CAUSES = frozenset((CUT_OFF, HARBOUR_BROKEN, HARVEST_FAILED, SHIP_MISSING, SHORT_OF_HANDS, TOO_MANY_MOUTHS))
 if not {c for a in asks() for c in a.causes} <= HUNGER_CAUSES:
     raise Unspecified(f"`asks.yaml` names a cause of hunger nothing writes: {sorted({c for a in asks() for c in a.causes} - HUNGER_CAUSES)}", "asks.yaml",
                       needs="causes of `queries/world_q.py::hunger_cause`", law="v19 PLEA -- an ask for a cause that never occurs is never asked")
@@ -3018,6 +3050,22 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     return tuple(out)
 
 
+def landings_short(w: World, tick: Optional[int] = None) -> dict:
+    """v19 SITES: `{harbour site id: per mille}` that brings in less at `tick` (this season by default) -- read back off that season's card Events (AX-5: nothing about a card is stored)."""
+    tick, out = w.tick if tick is None else tick, {}
+    for _, e in reversed(w.log.of_kinds(CARD_KINDS)):
+        if e.emitted_at > tick:
+            continue
+        if e.emitted_at < tick:
+            break
+        for o in e.observed:
+            for kind, args in getattr(card_of(o.predicate), "effects", ()):
+                if kind == "landings_short":
+                    here = _subtree(w, o.subject)
+                    out.update({s.id: args["per_mille"] for s in w.sites.values() if s.kind == "harbour" and s.rung in here})
+    return out
+
+
 def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = ()) -> ProduceInput:
     """THE PROJECTION `settlements.produce` reads (v9 IN-07 E3): the `SITE_YIELD` table, every Site
     (sorted by id) with its kind, own `rung` and `condition`, and the stores as they stand of every
@@ -3028,13 +3076,13 @@ def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = 
     draw of the season, v10 CL-EVENTS (1)), handed through, and so is `labour` (`labour_ratios`).
     A TOWN SHUT IN BY A SIEGE REAPS NOTHING GROWN: its fields lie outside the walls, so every rung under it reads a factor of 0 while the siege stands. Without it a town
     with a harvest of its own never goes hungry and no siege takes it. [ASSUMPTION; Jordan to correct; revert: hand `factor` through]
-    Read-only; it writes and traces nothing."""
-    shut = shut_rungs(w)
+    A HARBOUR A LATE SHIP LEFT SHORT (`landings_short`) reads that much lower this season, itself unharmed. Read-only; it writes and traces nothing."""
+    shut, short = shut_rungs(w), landings_short(w)
     factor = tuple((rid, 0 if rid in shut else f) for rid, f in factor)
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
         scale, factor,
-        tuple((s.id, s.kind, s.rung, s.condition) for s in sorted(w.sites.values(), key=lambda x: x.id)),
+        tuple((s.id, s.kind, s.rung, s.condition * (1000 - short.get(s.id, 0)) // 1000) for s in sorted(w.sites.values(), key=lambda x: x.id)),     # [JUSTIFIED: 1000 is the per-mille unit `per_mille` is stated in]
         tuple((rid, tuple((w.rungs[rid].stores or {}).items())) for rid in _site_rungs(w)),
         larder_after, GROWN_KINDS, labour)
 
