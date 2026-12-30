@@ -1095,7 +1095,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # v19 SENTENCE: A COMPLAINT BETWEEN PEOPLE UPHELD OPENS NO SERVICE -- the judge orders the one complained of to go to the complainant's town and answer there. Going is obeying it, read from
     # their being there (`world_q.order_ignored_by`); no goods change hands. [ASSUMPTION; Jordan to correct.]
     town = _complainants_town(w, party) if kind == UNDECLARED_DISPOSAL and made is None else None
-    if town is not None:
+    if town is not None:      # a complaint: no service, whether or not its maker stands in any town
         made = _mint_document(w, a, "dispensation", {"terms": party, "to": party, "at": town, FORCE_KEY: degree, AMENDS_KEY: True}, _seat_rung(w, a))
         if not made.subjects:
             return NO_CHANGE
@@ -1158,14 +1158,15 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
 
 def _complainants_town(w: "World", party: str) -> Optional[str]:
-    """THE TOWN OF WHOEVER COMPLAINED OF `party`, where the matter before the bench is a petition about that person (not one naming a seat, and no charge): where its maker answers to, else where the
-    paper rose from. `None` for every other matter."""
+    """THE TOWN OF WHOEVER COMPLAINED OF `party`, where the matter before the bench is a petition about that person (not one naming a seat, and no case opened on it): where its maker answers to, else where the
+    paper rose from (or that ground itself where it lies in no town). `None` for every other matter."""
     for item in docketed(w, party):
         rid = item.get(DOCKET_PETITION)
         said = w.records[rid].subject_matter if rid in w.records else None
         who = maker_of(w, rid)
-        if isinstance(said, dict) and said.get("terms") == party and who != party and charged_offence(w, party) is None:
-            return settlement_at(w, ground_of(w, who) if who in w.persons else said.get("from"))
+        if item.get(DOCKET_CASE) is None and isinstance(said, dict) and said.get("terms") == party and who != party:      # a case opened on it is a case, not a complaint
+            at = ground_of(w, who) if who in w.persons else None
+            return (at and settlement_at(w, at)) or settlement_at(w, said.get("from")) or at or said.get("from")
     return None
 
 
