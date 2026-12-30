@@ -89,6 +89,11 @@ def test_a_vote_goes_with_the_town():
     w.add_tenure(Tenure("t_taken", DUCHESS, "terr_T4", "hold", since=0))
     assert Q.town_votes(w)[HOLDARS_TOWN] == (DUCHESS, None, True) and HOLDAR not in Q.members_of(w)
     w = build_realm(0)
+    _end(w, DUKE, "terr_T4")
+    _end(w, HOLDAR, "off_lord_terr_T4")
+    w.add_tenure(Tenure("t_squire", "p_npc_008", "terr_T4", "hold", since=0))
+    assert Q.town_votes(w)[HOLDARS_TOWN] == ("p_npc_008", "p_npc_008", False), "one who holds a town and wears no crown votes in person"
+    w = build_realm(0)
     _kill(w, DUKE)
     w.discard_caches()
     assert Q.town_votes(w)[HOLDARS_TOWN] == (None, HOLDAR, False) and Q.town_votes(w)["set_s_031"][1] is None, "a dead holder's lords vote on, and the paper dies with its drawer"

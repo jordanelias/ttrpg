@@ -49,7 +49,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
-    HEAD_SEATS, PARLIAMENT_SITTING, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
+    PARLIAMENT_SITTING, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
@@ -4266,10 +4266,11 @@ def names_voter(w: World, rid: str) -> Optional[tuple]:
 @kept_while_reading
 def town_votes(w: World) -> dict:
     """WHO VOTES FOR EACH TOWN OF THE DUCHIES, `{town: (its holder or None, the voter or None, are they the holder's to name)}`: one vote a town, cast by whoever sits as its lord (`gate.lord_seat`, the nearest above it) for the side that holds
-    it. A town its holder keeps themselves, one with no lord seated, and one taken from its lord's side are the holder's, who does not vote in person: whoever their newest paper names does
+    it. A town with no such lord is its holder's: one who is no king, queen, duke or duchess votes in person (a lesser noble or a churchman who holds a town); those do not, and whoever their newest paper names does
     (`names_voter`). A paper is read only while its drawer holds the town; one whose person is dead, or holds the land themselves, names nobody. [ASSUMPTION; Jordan to correct: a lord votes for
     every town on his land until each town has land of its own]"""
     lords = {off.rung: off.id for off in w.offices.values() if lord_seat(w, off)}
+    crowned = {t.subject for off in w.offices.values() if RUNG_KINDS.index(TITLE_DOMAINS.get(off.post, RUNG_KINDS[0])) >= RUNG_KINDS.index(DUCHY_KIND) and (t := hold_force(w, off.id)) is not None}
     papers = {(p[0], p[1]): p[2] for rid in w.records if (p := names_voter(w, rid)) is not None}      # in the order they were made: the newest is kept
     out = {}
     for town in sorted(r for r, g in w.rungs.items() if g.kind == SETTLEMENT_KIND):
@@ -4278,9 +4279,10 @@ def town_votes(w: World) -> dict:
             continue
         head, seat = vote_holder(w, town), next((lords[r] for r in over if r in lords), None)      # a holder dead and not yet followed: their lords vote on
         lord = hold_force(w, seat) if seat is not None and (head is None or seat_faction(w, seat) == faction_holding(w, head)) else None
-        named = lord is None or lord.subject == head
-        voter = papers.get((head, town)) if named else lord.subject
-        out[town] = head, voter if voter in w.persons and voter != head and not w.persons[voter].is_cohort else None, named
+        own = lord is None or lord.subject == head
+        named = own and (head is None or head in crowned)
+        voter = papers.get((head, town)) if named else head if own else lord.subject
+        out[town] = head, voter if voter in w.persons and not (named and voter == head) and not w.persons[voter].is_cohort else None, named
     return out
 
 
@@ -12140,7 +12142,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v19 MOTION: THE HOLDERS HE MAY BE OFFERED A MOTION AGAINST (`motions_open`), as `Ripe` -- `motion` forms on it.
     held_terms.append(("ripe", tuple((h, RIPE_CLASS) for h in motions_open(w, p, opening(w)))))
     # v19 PARLIAMENT: THE TOWNS A HEAD HOLDS WHOSE VOTE THEY HAVE NAMED TO NOBODY THEY TRUST (`towns_unvoiced`), as `Unvoiced` -- `issue` forms on them too (`rosters.yaml: class_sourced`).
-    held_terms.append(("unvoiced", tuple((t, UNVOICED_CLASS) for t in (towns_unvoiced(w, p.id) if any(t.object in HEAD_SEATS for t in w.seat_holds(p.id)) else ()))))
+    held_terms.append(("unvoiced", tuple((t, UNVOICED_CLASS) for t in (towns_unvoiced(w, p.id)))))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held or (errand_rows and out):
         first = added[0] if added else held[0][0]
