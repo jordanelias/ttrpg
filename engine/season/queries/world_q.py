@@ -10745,8 +10745,8 @@ def petitions_held(w: World, p: Person) -> tuple:
 
 
 def open_asks(w: World, p: Person) -> tuple:
-    """`((petition, ask id or "", ground, petitioner, seat), ...)` for each petition he holds unanswered (v19 PLEA): one row with no ask (the written no) and one for each ask not yet granted, the answers
-    `decision/options.py::_plea_answers` offers him. The ground is the town the matter lies in, else the matter itself."""
+    """`((petition, ask id or "", ground, petitioner, seat, targets, shut), ...)` for each petition he holds unanswered (v19 PLEA): one row with no ask (the written no) and one for each ask not yet granted, the answers
+    `decision/options.py::_plea_answers` offers him. `shut` is the men a `dispatch` grant may not send, their side against the seat (`_against_of`). The ground is the town the matter lies in, else the matter itself."""
     got, out = pleas_answered(w), []
     for rid in pleas_held(w, p):
         terms = _petition_terms(w.records[rid].subject_matter)
@@ -10765,7 +10765,11 @@ def open_asks(w: World, p: Person) -> tuple:
                     targets = tuple(sorted(s.rung for s in w.sites.values() if s.kind == _HARBOUR_KIND and s.condition < w.fixtures.get("condition_scale") and settlement_at(w, s.rung) in fed_by))
                 elif "discharge_troops" in acts_of:
                     targets = papers_held(w, p, {"army"})
-                out.append((rid, ask_id, ground, filer, seat, ",".join(targets)))
+                shut: list = []
+                if "dispatch" in acts_of and seat:
+                    against = _against_of(w, p, seat)
+                    shut = [m for m in sorted(commanded_read(p, seat)) if against(m)]
+                out.append((rid, ask_id, ground, filer, seat, ",".join(targets), ",".join(shut)))
     return tuple(out)
 
 
@@ -10808,9 +10812,30 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     if is_amends(rec):      # amends are made by being there in the order's time, never by a word that one obeys; a town that stands no longer can be gone to by nobody
         return None if order_destination(w, rid) is None or _made_amends(w, addressee, rec) else (issuer, addressee)
-    if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger):
+    if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger) or deed_seen(w, addressee, rec):
         return None
     return issuer, addressee
+
+
+#: ORDERS: the deeds an order is judged by, and its kind.
+ORDER_DEEDS = {"site.restored": "mend", "army.recruited": "muster"}
+
+
+def deed_seen(w: World, man: str, rec) -> bool:
+    """ORDERS: HAS `man` DONE WHAT THE ORDER `rec` ASKS, whatever he said: for `hold` and `attend` he stood there in its time (`_made_amends`' reading); for `mend` and `muster` an Event of the deed,
+    of an act of his, logged from the season it was given until its time ran out (a mend: a site at the place it names). [ASSUMPTION; Jordan to correct: seasons are the grain]"""
+    order, at = rec.subject_matter.get("order"), rec.subject_matter.get("at")
+    if order in ("hold", "attend"):
+        return _made_amends(w, man, rec)
+    since = made_at(w, rec.id)
+    by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick + 1)
+    for _, e in w.log.of_kinds(tuple(k for k, o in ORDER_DEEDS.items() if o == order)):
+        act = next((a for c in e.causes if (a := w.acts.get(c)) is not None), None)
+        if act is None or act.actor != man or not since <= e.emitted_at < by:
+            continue
+        if order != "mend" or (site := w.sites.get(subject_of(act))) is not None and site.rung == at:
+            return True
+    return False
 
 
 def is_amends(rec) -> bool:
@@ -14612,11 +14637,6 @@ def keep_strife(w: World) -> None:
     w.cache_at_barrier("strife", lambda: (strife_in_force(w),))
 
 
-def errands(w: World, p: Person) -> tuple:
-    """v17 OFFER/4: `((man, place), ...)`, sorted -- the men `p` has an errand for and the place each is for (`_errand_rows`, less the seat)."""
-    return tuple(row[:2] for row in _errand_rows(w, p)[0])
-
-
 def _dispatch_seats(w: World, p: Person) -> list:
     """THE SEATS `p` HOLDS WHOSE GRANT CARRIES `dispatch`: whom he may order by (`_muster_seats`' shape)."""
     return [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
@@ -14633,12 +14653,15 @@ def _my_orders(w: World, p: Person, order: Optional[str] = None, also: Optional[
 
 
 def _sieges_heard(w: World, p: Person) -> dict:
-    """`{town: the season the longest-standing siege shutting it began}`, for each town a siege shuts that `p` has heard of (the town, or its besieger)."""
-    heard = {c.subject for c in p.ledger if c.predicate in BESIEGED_KINDS}
+    """`{town: the season the longest-standing siege shutting it began}`, for each town a siege shuts that `p` has heard of (the town, or its besieger) since that siege began: older news is of another."""
+    heard: dict = {}          # `{subject: the newest season he heard it besieged or besieging}`
+    for c in p.ledger:
+        if c.predicate in BESIEGED_KINDS:
+            heard[c.subject] = max(c.when, heard.get(c.subject, c.when))
     sieged: dict = {}
     for b in besiegers(w):
         for t in towns_shut_by(w, subject_of(b.under_way.act)):
-            if t in heard or b.id in heard:
+            if max(heard.get(t, -1), heard.get(b.id, -1)) >= b.under_way.begun[0]:
                 sieged[t] = min(sieged.get(t, b.under_way.begun[0]), b.under_way.begun[0])
     return sieged
 
@@ -14665,7 +14688,7 @@ def _relief_rows(w: World, p: Person, seats: list, sieged: dict, armies: list) -
 
 def _muster_rows(w: World, p: Person, seats: list) -> list:
     """ORDERS: `(commander, seat)` -- the men who hold an army whom a seat commands (and `p` reads as commanded) and who can raise men for it (`army_state`'s `muster_room`, through a seat of the army's house that
-    grants `recruit`: `gate.may_wage`), where the seat's house is in a live war (`_seat_wars`) or `p` has heard a town of the house or of the army is under siege (`_relief_rows`). A man `p` has already ordered to muster and not had answered drops out. Muster is calling men together, no march. Resolver-side and read-only."""
+    grants `recruit`: `gate.may_wage`), where the seat's house is in a live war (`_seat_wars`) or `p` has heard a town of the house or of the army is under siege (`_relief_rows`). A man `p` has already ordered to muster and not had answered drops out, as does one who complied and has not yet raised (`deed_seen`), until the order's time runs out. Muster is calling men together, no march. Resolver-side and read-only."""
     sieged = _sieges_heard(w, p) if seats else {}
     war = {s for s in seats if next(_seat_wars(w, p, w.offices[s]), None) is not None}
     if not war and not sieged:
@@ -14674,7 +14697,9 @@ def _muster_rows(w: World, p: Person, seats: list) -> list:
     relief = {(man, s) for man, _, s in _relief_rows(w, p, seats, sieged, armies)}
     if not war and not relief:
         return []
-    standing = {man for _rid, rec in _my_orders(w, p, "muster") for man in addressees_of(rec.subject_matter)}
+    complied = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_GIVEN}
+    pledged = lambda rid, rec: rid in complied and not _lapsed(w, rec) and not any(deed_seen(w, man, rec) for man in addressees_of(rec.subject_matter))
+    standing = {man for _rid, rec in _my_orders(w, p, "muster", pledged) for man in addressees_of(rec.subject_matter)}
     out = []
     for s in seats:
         mine, against = commanded_read(p, s), _against_of(w, p, s)
@@ -14720,7 +14745,7 @@ def order_stands(w: World, a) -> bool:
     if d.get("plea"):          # a petition granted (`_plea_answers`): the ask is still open, by this seat, and this is its deed and its place
         by_id = {x.id: x for x in asks()}
         return any(rid == d["plea"] and ask == d.get("ask") and seat == a.via and by_id[ask].deed == deed and dest in (tuple(t for t in targets.split(",") if t) or (ground,))
-                   for rid, ask, ground, _by, seat, targets in open_asks(w, p) if ask)
+                   for rid, ask, ground, _by, seat, targets, _shut in open_asks(w, p) if ask) and not (a.via and _against_of(w, p, a.via)(man))
     if kind == "muster":
         return (man, a.via) in _muster_rows(w, p, [a.via])
     if kind == "hold":

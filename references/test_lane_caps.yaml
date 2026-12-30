@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 ORDERS, obeying, mending and lapse (2026-12-30)
+        added: 5
+        behaviour: >-
+          a deed done without a word is obedience; a complied muster is not repeated until men are raised; a giver who holds the town knows a partly mended site is still worn; a refused or lapsed order reports no later deed; a granted petition sends no man against the seat
       - batch: v19 ORDERS, review faults (2026-12-30)
         added: 8
         behaviour: >-

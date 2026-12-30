@@ -192,7 +192,7 @@ def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set
             ops = {**ops, "dest": place, "deed": deed}
     if (man, seat) in holds:
         return {**ops, "deed": _HOLD_ORDER, "dest": holds[man, seat]}
-    if (man, seat) in musters and ops.get("deed") != _HOLD_ORDER:
+    if (man, seat) in musters:
         return {**{k: v for k, v in ops.items() if k != "dest"}, "deed": _MUSTER_ORDER}
     return ops
 
@@ -1110,7 +1110,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     def may(verb: str) -> bool:
         return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
 
-    for rid, ask_id, ground, petitioner, seat, targets in pleas:
+    for rid, ask_id, ground, petitioner, seat, targets, shut in pleas:
         targets = tuple(t for t in targets.split(",") if t)
         ask = by_id.get(ask_id)
         if ask is None:
@@ -1124,7 +1124,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
             if verb == "issue" and petitioner and seat:
                 out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
             elif verb == "dispatch" and seat:
-                out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}) for dest in targets or (ground,))
+                out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id, *shut.split(",")}) for dest in targets or (ground,))
             elif verb == "open_case":
                 # JUDGING A CASE ANOTHER BRINGS IS THE OFFICE'S DUTY (`ED-SC-0105`), so it asks no dispute of the judge's own: the charge is the newest listed wrong he holds against the man, the paper's among them
                 held = listed_wrong(p.ledger, ground)

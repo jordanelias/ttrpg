@@ -57,7 +57,7 @@ from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_pla
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said, subject_of
@@ -110,10 +110,18 @@ DELIVERY_CHANNEL = "document_key"
 require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_CHANNEL!r} is not a `witness_channels` member",
                "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
-ORDER_DEEDS = {"site.restored": "mend", "army.recruited": "muster"}       # ORDERS: the deeds an order is judged by, and its kind
 ORDER_HELD = "order.held"       # ORDERS: the claim of a `hold` obeyed, read a season on (no Event: nothing happened)
 ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival a `comply` that sends is judged by, the Event `move` writes on the day he comes
 
+
+def _orders_done_by(w, act, kind: str) -> list:
+    """ORDERS `mend`, `muster`: `(id, Record)` for each order of `kind` to `act`'s actor that his deed answers to (a mend: at the site's rung), less those he refused."""
+    site = w.sites.get(subject_of(act)) if kind == "mend" else None
+    if kind == "mend" and site is None:
+        return []
+    refused = {x.subject for x in w.persons[act.actor].ledger if x.doer == act.actor and x.predicate == COMPLIANCE_WITHHELD} if act.actor in w.persons else set()
+    return [(rid, rec) for rid, rec in sorted(w.records.items()) if rec.kind == "dispensation" and rec.subject_matter.get("order") == kind and rid not in refused
+            and (kind != "mend" or rec.subject_matter.get("at") == site.rung) and addressed_to(rec.subject_matter, act.actor)]
 
 
 def addressee_reads(rec, pid: str, verb) -> bool:
@@ -1041,13 +1049,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # ORDERS `mend`, `muster`: WHO SENT HIM SEES THE DEED, as with an arrival: the work mended at the place, the men raised.
         for e in events:
             act = self.act_of.get(e.id)
-            kind = None if act is None else ORDER_DEEDS.get(e.kind)
+            kind = None if act is None else world_q.ORDER_DEEDS.get(e.kind)
             if kind is None:
                 continue
-            site = w.sites.get(subject_of(act)) if kind == "mend" else None
-            for rid, rec in (() if kind == "mend" and site is None else sorted((rid, rec) for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == kind)):
-                content = rec.subject_matter
-                if (kind != "mend" or content.get("at") == site.rung) and addressed_to(content, act.actor):
+            for rid, rec in _orders_done_by(w, act, kind):
+                if not world_q._lapsed(w, rec):
                     issuer = world_q.issuer_of(w, rid)
                     if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                         admitted.add((issuer, e.id))
@@ -1154,6 +1160,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 observed=notice_trail.get((p.id, e.id), ()))
         TRACE.claim(p.id, e.id, c.source)
         deposits += 1
+        # ORDERS `mend`: WHO SENT HIM LEARNS THE DEED AND, THE SITE NOT WHOLE, THAT IT IS STILL WORN: news of the mending alone would supersede what he knew (`world_q._fabric_claims_of`).
+        site = w.sites.get(c.subject) if c.predicate == "site.restored" else None
+        if site is not None and site.condition < world_q.ceiling(w, site) and (act := self.act_of.get(e.id)) is not None and any(
+                world_q.issuer_of(w, rid) == p.id for rid, _rec in _orders_done_by(w, act, "mend")):
+            _deposit(p, replace(c, id=H(w.world_seed, w.tick, p.id, f"still:{e.id}:{c.subject}"), predicate=world_q.SITE_WORN_PREDICATE, value=site.condition, doer=None), e, also, found)
     # B11 close (Phase 3, F-A4): THE CELLS THIS CALL'S ENDINGS WRITE, per person -- a same-call READ of one (an earlier Event's gating `exists:Person` at 1) is not deposited, so
     # the ending is the ONE same-call claim on the cell. Both at one `when`, `LedgerReader._best` keeps the first appended on a tie and `_believed_gone` the last, so a read
     # deposited beside the ending made the two readers of one cell disagree (the witness read the victim alive and believed him gone).
@@ -1843,12 +1854,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
     # ORDERS `hold`: A SEASON ON, THE MAN TOLD TO HOLD A PLACE IS STILL SEEN THERE, and who sent him learns it. Once per writ. A man gone by then is told of by nothing here (lapse is the second landing).
     for rid, rec in sorted((rid, rec) for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "hold"):
-        if world_q.made_at(w, rid) != w.tick - 1:
+        if self.lap or world_q.made_at(w, rid) != w.tick - 1:      # judged once, at the first stretch of the next season
             continue
         issuer, to = world_q.issuer_of(w, rid), addressees_of(rec.subject_matter)
         man = to[0] if to else None
         p = w.persons.get(issuer)
         if p is None or man not in w.persons or world_q.place_of(w, man) != rec.subject_matter.get("at") or any(x.subject == rid and x.predicate == ORDER_HELD for x in p.ledger):
+            continue
+        if not any(x.subject == rid and content_kind(x) == rec.kind for x in w.persons[man].ledger):     # the order never reached him: standing there is not holding it
             continue
         if any(x.subject == rid and x.doer == man and x.predicate == COMPLIANCE_WITHHELD for x in w.persons[man].ledger):     # he refused it: standing there is not holding it
             continue

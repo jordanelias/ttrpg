@@ -38,6 +38,11 @@ def _world():
     return w, d
 
 
+def _errands(w, p):
+    """`(man, place)` for each errand `p` has (`_errand_rows`, less the seat)."""
+    return tuple(row[:2] for row in world_q._errand_rows(w, p)[0])
+
+
 def _witnessed(w, d, out):
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
 
@@ -169,7 +174,7 @@ def test_no_errand_sends_a_man_to_a_town_for_a_shortfall_or_a_siege():
     duke.ledger.append(Claim("c_short", DUKE, "Hh", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
     duke.ledger.append(Claim("c_salt", DUKE, "Hh", "shortfall:salt", 3, 0, "firsthand", 100, "own"))
     assert world_q.places_in_need(short, duke) == ("Hh",), "CONTROL: he has heard of the need"
-    assert world_q.errands(short, duke) == ()
+    assert _errands(short, duke) == ()
     assert not [n for q in world_q.questions_for(short, duke) for _, n in q.occasions if n == "errand"]
     assert not [c for c in _offered(short, DUKE) if c.subject == MAN and c.operands.get("dest")]
 
@@ -181,7 +186,7 @@ def test_no_errand_sends_a_man_to_a_town_for_a_shortfall_or_a_siege():
     king = w.persons[KING]
     orders = lambda: [c.operands for c in _offered(w, KING) if c.subject == MARSHAL]
     assert orders() and all(o.get("deed") == "muster" and "dest" not in o for o in orders()), orders()
-    assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "a siege is no errand to the town"
+    assert (MARSHAL, CROWN_TOWN) not in _errands(w, king), "a siege is no errand to the town"
     _witnessed(w, d, _resolve(w, d, Act(id="mu1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "deed": "muster"})))
     assert not orders(), "and no journey is offered once he is told to muster"
 
@@ -192,21 +197,21 @@ def test_no_errand_sends_a_man_to_a_town_for_a_shortfall_or_a_siege():
     duke.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
     duke.ledger.append(Claim("c_worn", DUKE, "works_d", world_q.SITE_WORN_PREDICATE, 40, 0, "firsthand", 100, "own"))
     orders = lambda: [c.operands for c in _offered(w, DUKE) if c.subject == MAN]
-    assert (MAN, "Hh") in world_q.errands(w, duke)
+    assert (MAN, "Hh") in _errands(w, duke)
     assert orders() and all(o.get("dest") == "Hh" and o.get("deed") == "mend" for o in orders()), orders()
     _dispatch(w, d, dest="Hh", deed="mend")
-    assert (MAN, "Hh") not in world_q.errands(w, duke), "the same pair is not ordered twice while the first stands"
+    assert (MAN, "Hh") not in _errands(w, duke), "the same pair is not ordered twice while the first stands"
     assert not orders(), "and no bare order to him either"
     for t in duke.tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
         if t.kind == "hold" and t.object == "rec:d1":
             t.until = w.tick
-    assert (MAN, "Hh") not in world_q.errands(w, duke), "an order handed to the man still stands"
+    assert (MAN, "Hh") not in _errands(w, duke), "an order handed to the man still stands"
     for t in w.persons[MAN].tenures:
         if t.live and t.kind in ("contain", "reside"):
             t.object = "Hh"
     w.discard_caches()
     _answer(w, d, "comply", "rec:d1")
-    assert (MAN, "Hh") not in world_q.errands(w, duke), "and a man already there is not sent again"
+    assert (MAN, "Hh") not in _errands(w, duke), "and a man already there is not sent again"
 
 
 def test_a_sworn_man_who_obeys_has_answered():
@@ -283,6 +288,7 @@ def test_a_man_in_a_besieged_town_is_told_to_hold_it_and_a_season_on_is_seen_the
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert not held(), "the season it was given"
     w.tick += 1
+    d.lap = 0                     # a new season opens at its first stretch
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert held()
 
