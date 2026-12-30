@@ -302,8 +302,8 @@ def test_an_upheld_complaint_orders_the_accused_to_the_complainants_town(monkeyp
             continue
         (rid, order), = orders
         assert order.subject_matter["at"] == "S" and order.subject_matter["to"] == [PARTY]
-        assert PARTY in _claims_of_ruling(w, "p_low") or "p_low" not in [p for p in w.persons if _claims_of_ruling(w, p)], "whoever hears of the ruling hears whom it was on"
         d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log))      # the order reaches the one it is made to
+        assert PARTY in _claims_of_ruling(w, DUKE), "whoever hears of the ruling hears whom it was on"
         for due in sorted(s[0] for s in order.stages):
             w.tick = due
             d.matter(mint_token(w, WriteClass.MATTER), [])      # its stages ripen

@@ -1094,8 +1094,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             return NO_CHANGE
     # v19 SENTENCE: A COMPLAINT BETWEEN PEOPLE UPHELD OPENS NO SERVICE -- the judge orders the one complained of to go to the complainant's town and answer there. Going is obeying it, read from
     # their being there (`world_q.order_ignored_by`); no goods change hands. [ASSUMPTION; Jordan to correct.]
-    town = _complainants_town(w, party) if kind == UNDECLARED_DISPOSAL and made is None else None
-    if town is not None:      # a complaint: no service, whether or not its maker stands in any town
+    town = _complainants_town(w, party) if kind == UNDECLARED_DISPOSAL else None
+    if town is not None:
         made = _mint_document(w, a, "dispensation", {"terms": party, "to": party, "at": town, FORCE_KEY: degree, AMENDS_KEY: True}, _seat_rung(w, a))
         if not made.subjects:
             return NO_CHANGE
@@ -1166,7 +1166,7 @@ def _complainants_town(w: "World", party: str) -> Optional[str]:
         who = maker_of(w, rid)
         if item.get(DOCKET_CASE) is None and isinstance(said, dict) and said.get("terms") == party and who != party:      # a case opened on it is a case, not a complaint
             at = ground_of(w, who) if who in w.persons else None
-            return (at and settlement_at(w, at)) or settlement_at(w, said.get("from")) or at or said.get("from")
+            return settlement_at(w, at) or settlement_at(w, said.get("from")) or at or said.get("from")
     return None
 
 

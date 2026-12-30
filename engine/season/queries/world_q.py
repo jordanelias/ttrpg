@@ -742,10 +742,11 @@ def true_paper(w: World, ref) -> bool:
     a deed the world seeded with no Event reads as untrue]"""
     if not isinstance(ref, Said):
         return not any(e.kind in FALSIFYING_KINDS for _, e in w.log.naming((ref,)))
-    if ref.predicate == COMPLIANCE_WITHHELD and (amends := w.records.get(ref.subject)) is not None and _is_amends(amends):
-        return order_ignored_by(w, ref.subject) is not None      # only their not having been there says so, whatever they answered
-    if ref.predicate == COMPLIANCE_WITHHELD and order_ignored_by(w, ref.subject) is not None:      # silence about an order leaves no Event of the kind
-        return True
+    if ref.predicate == COMPLIANCE_WITHHELD:
+        if order_ignored_by(w, ref.subject) is not None:      # silence about an order leaves no Event of the kind
+            return True
+        if (rec := w.records.get(ref.subject)) is not None and is_amends(rec):
+            return False      # only their not having been there says so, whatever they answered
     for _, e in w.log.of_kinds((ref.predicate,)):
         if any(c.subject == ref.subject for c in e.changes):
             return True
@@ -7433,9 +7434,8 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
             continue
         tried.add(rec.id)
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
-        if _is_amends(rec) and _made_amends(w, p.id, rec):
-            continue        # they have been where it sent them: there is nothing left to answer
-        if seat is not None and (_is_amends(rec) or commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id)):     # the bench that ruled may order them
+        # amends: the bench that ruled may order them, and once they have been where it sent them there is nothing left to answer
+        if seat is not None and (not _made_amends(w, p.id, rec) if is_amends(rec) else commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id)):
             out.add(rec.id)
     # ED-FA-0059: nor a lapsed writ -- `comply` and `evade / defy` ask `stage_open`, so it could never be answered and would be offered for ever. A challenge closes by its own read.
     return tuple(sorted(rid for rid in out - answered_writs(p) if (challenge_open(w, w.records[rid], p.id) if w.records[rid].kind == CHALLENGE_KIND else
@@ -10290,18 +10290,18 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     issuer, addressee = issuer_of(w, rid), to[0]
     q = w.persons.get(addressee)
-    if issuer is None or issuer == addressee or q is None or not (_is_amends(rec) or commands(w, issuer, issuing_seat(w, rid), addressee)):
+    if issuer is None or issuer == addressee or q is None or not (is_amends(rec) or commands(w, issuer, issuing_seat(w, rid), addressee)):
         return None
     if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
         return None
-    if _is_amends(rec):      # amends are made by being there in the order's time, never by a word that one obeys; a town that stands no longer can be gone to by nobody
+    if is_amends(rec):      # amends are made by being there in the order's time, never by a word that one obeys; a town that stands no longer can be gone to by nobody
         return None if order_destination(w, rid) is None or _made_amends(w, addressee, rec) else (issuer, addressee)
     if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger):
         return None
     return issuer, addressee
 
 
-def _is_amends(rec) -> bool:
+def is_amends(rec) -> bool:
     """IS `rec` THE ORDER AN UPHELD COMPLAINT GIVES."""
     return isinstance(rec.subject_matter, dict) and bool(rec.subject_matter.get(AMENDS_KEY))
 
@@ -10309,8 +10309,7 @@ def _is_amends(rec) -> bool:
 def _made_amends(w: World, pid: str, rec) -> bool:
     """HAS `pid` STOOD IN THE TOWN THE ORDER `rec` NAMES AFTER IT WAS GIVEN AND BEFORE ITS TIME RAN OUT, read off their `contain` edges, live and closed: an edge still open after the season of the
     order, opened no later than its last stage. [ASSUMPTION; Jordan to correct: seasons are the grain, so a visit begun and ended in the season of the ruling is not counted.]"""
-    first = w.first_event_naming(rec.id)
-    since = first.emitted_at if first is not None else w.tick
+    since = made_at(w, rec.id)
     by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick)
     town = rec.subject_matter.get("at")
     return any((t.until is None or t.until > since) and t.since <= by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
