@@ -110,7 +110,7 @@ npcs:
 - case: NPC-008
   name: Peder Almstedt
   age_years: 51   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Ministry Bureaucrat
-  lines: [forge, conspire, seize, "evade / defy"]   # [ASSUMPTION; Jordan to correct] "A bad outcome of process ought to be reformed through process and never bypassed"
+  lines: [forge, conspire, seize]   # [ASSUMPTION; Jordan to correct] "A bad outcome of process ought to be reformed through process and never bypassed"
   institution: Parliament
   home: b_s_018_hall
   concerns: NPC-050
@@ -202,7 +202,7 @@ npcs:
 - case: NPC-003
   name: Yrsa Vossen
   age_years: 52   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Leader
-  lines: [fight, march, raze, sabotage, capture, riot]   # [ASSUMPTION; Jordan to correct] "Violence is the tool of the powerful and the movement wins through community"
+  lines: [fight, accept, march, raze, sabotage, capture, riot]   # [ASSUMPTION; Jordan to correct] "Violence is the tool of the powerful and the movement wins through community"
   institution: null
   home: b_s_004_market
   concerns: NPC-032

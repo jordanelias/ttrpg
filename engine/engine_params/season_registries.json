@@ -15857,7 +15857,8 @@
           },
           "emits": {
             "Declared": [
-              "accept.declared"
+              "accept.declared",
+              "scruple.overridden"
             ],
             "Felled": [
               "person.died",

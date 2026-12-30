@@ -1653,7 +1653,7 @@ verbs:
       Wounded:      ["Person.body", "Person.capability", "Person.body_ceiling", "Person.stance", "Record.stages"]
       Untouched:    []
     emits:
-      Declared:    ["accept.declared"]
+      Declared:    ["accept.declared", "scruple.overridden"]
       Felled:      ["person.died", "tenure.closed", "body.changed", "duel.fought", "capability.raised"]
       Wounded:     ["body.changed", "duel.yielded", "duel.fought", "capability.raised"]
       Untouched:   ["contest.undecided"]

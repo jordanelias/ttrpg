@@ -140,7 +140,7 @@ def seat(rows: Sequence[CreationRow], person_id: Optional[str], space: Callable[
 
 @dataclass(frozen=True)
 class DevelopmentSheet:
-    """What the player sees for his person at one deliberation. `candidates` is `make_ranker`'s order --
+    """What the player sees for his person at one deliberation. `candidates` is `make_ranker`'s order, then the `held` --
     the shipped policy's ranking over his own candidate set -- shown, never imposed; `budget` is his
     season remainder (`ask_budget()`). The own-field copies are the inputs `make_chooser` admits
     (`pursuits`, `stance`, `conviction`, `scar`) plus `body` and `capability`, and (B04.13) `attributes`, `thread_sensitivity`, `heritage` and `tenures` (his live edges as
@@ -172,6 +172,7 @@ class DevelopmentSheet:
     withheld: tuple = ()         # v19 PAGE: what that walk declined on his own state, `(verb, subject, unmet)`
     ruled_out: tuple = ()        # v19 OFFERS: what it ruled out on what he believes, `(verb, subject, the clause that stops it)`
     lines: tuple = ()            # `ED-IN-0606` D: the acts that are lines of theirs (`Person.lines`); nothing is ever left off `candidates` for one
+    held: int = 0                # how many of `candidates`, the last, a line of theirs struck: what they would not do of themselves
 
 
 def holdings_pairs(tenures: Sequence[Any]) -> tuple:
@@ -232,16 +233,16 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                                  decisiveness(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")), at,
                                  tuple(tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)) for c in cands),
                                  tuple(d for d in declined if verbs is None or d[0] in verbs),
-                                 tuple(d for d in ruled if verbs is None or d[0] in verbs), p.lines)
+                                 tuple(d for d in ruled if verbs is None or d[0] in verbs), p.lines, len(held))
         chosen = [int(i) for i in pick(sheet)]
         if len(set(chosen)) != len(chosen) or any(not 0 <= i < len(cands) for i in chosen):
             raise Forbidden(f"{p.id}'s pick {chosen} is not a selection from the {len(cands)} candidates "
                             f"his opening set formed", "IN-47 rule 1", law=_LAW)
-        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it IS the ranker's order, with all it carries (`Ranked`: `leans`, and `decide`, which
+        # v17 M.C: to take the ranking whole, in its order (`take_ranked`: every row but what a line of theirs held), is to let the shipped policy decide, so it IS the ranker's order, with all it carries (`Ranked`: `leans`, and `decide`, which
         # `World.booked` carries over a season's end). Anything he picks out himself is what he means to do and is asked nothing; it keeps only what the ranker's strike kept
         # (`Ranked.forgone_of`, B10.24), so a Scene it packs names what their own lines struck, and what it crosses, as the automated chooser's does, and `decide` stays off (a pick is no
-        # sampled order). Taken whole, the offer is the person's own to decide, so what a line of theirs held stays undone; a player who means to cross one picks it.
-        if chosen == list(range(len(cands))):
+        # sampled order).
+        if chosen == list(range(len(ranked))):
             picked = ranked
         else:
             picked = Ranked(cands[i] for i in chosen)
@@ -252,8 +253,8 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
 
 def take_ranked(sheet: DevelopmentSheet) -> range:
     """The pick that takes the shipped ranking whole -- the development space's CONTROL: seated with it,
-    the player's person decides exactly as `make_chooser` would (same scenes, same `content_hash`)."""
-    return range(len(sheet.candidates))
+    the player's person decides exactly as `make_chooser` would (same scenes, same `content_hash`): what a line of theirs holds is not in it."""
+    return range(len(sheet.candidates) - sheet.held)
 
 
 # ---------------------------------------------------------------------------------------------------

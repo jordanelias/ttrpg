@@ -661,7 +661,7 @@ def _authored_age(row: dict) -> "int | None":
 def _authored_lines(row: dict) -> tuple:
     """`npcs.yaml`'s `lines` for one roster row, `()` where it authors none. Refused here, naming the row: what is not a list of distinct verbs of the table, and a
     verb whose row cannot emit `scruple.overridden` (crossing that line would leave no Event)."""
-    lines = row.get("lines") or ()
+    lines = row.get("lines", ())
     if not isinstance(lines, (list, tuple)) or len(set(map(str, lines))) != len(lines) or any(
             v not in VERB_TABLE or SCRUPLE_OVERRIDDEN not in VERB_TABLE[v].emits for v in map(str, lines)):
         raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has lines {lines!r}", "ED-IN-0606",

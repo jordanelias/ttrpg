@@ -17,7 +17,7 @@ reason; see `__init__.py`.
 
 ⚠ **`ALIGNMENT` IS NOT BOUND HERE OR IN `options.py`: ITS ONE BINDING IS `data.verbs.ALIGNMENT`**,
 where `align` is defined (telling workplan T2). The `H-66` sweep rebinds it there and `choose`'s
-score and `options.refuses` both reach it through `align`. A stale `decision.choose.ALIGNMENT` or
+score reaches it through `align`. A stale `decision.choose.ALIGNMENT` or
 `decision.options.ALIGNMENT` read fails loudly rather than rebinding a copy nothing reads.
 
 ⚠ **`belief_contradicts` IS NOT RE-EXPORTED FROM `__init__.py`**: a rebound value re-exported is
@@ -850,16 +850,19 @@ def settle_answers(ranked: list) -> list:
     return out
 
 
-def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
+def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> str:
     """v17 M.D3: WHAT `p` SAYS TO SOMEONE WHO COMES TO THEM TO DO `act`: `NO` where doing it with that person scores below zero for `p`, else `YES`.
 
     It is the ranking they already have and no second one: `score_terms` of the same act as if `p` had proposed it to the one asking, with the regard term read toward the one asking.
     So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
-    nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number]."""
+    nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number].
+    An act that is a line of their own is refused as they would refuse to do it (`strike_scruples`, on `draw`): one who will not plot is not drawn into another's plot (ED-IN-0606 D)."""
     asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
     c, memo = Candidate(act.verb, asked.pop("subject", None), asked), deliberation_memo(p, fx)
+    if not strike_scruples(p, [c], fx, draw, lambda _c: 0.0)[0]:
+        return NO
     memo[_ANSWERING] = True
     terms = score_terms(p, c, fx, memo)
     gain, share = stance_scalers(fx)
@@ -1454,7 +1457,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
 
     v10 REM-30 (IN-47): split out of `make_chooser` unchanged, so the automated chooser and the player's
     development space (`decision/sheet.py::development_space`) read ONE candidate set in ONE order: the
-    player's sheet offers exactly this list, and a player who takes it whole is the automated chooser
+    player's sheet offers this list, then what their own lines struck, and a player who takes the list whole is the automated chooser
     (the space's control). `[]` when the View carries no question. Person-side only, as `make_chooser`.
     `watch` is `make_chooser`'s observer hook (B09.13); the sheet watches its own ranking (`decision/sheet.py::development_space`)."""
     def rank(p: Person, v: View) -> list:

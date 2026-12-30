@@ -25,7 +25,7 @@ ROWS (JSONL, one object per line, `kind` first):
     acquaintance claim written at build by CR-81 is recognised by membership in `w._acquaintances`, the ids
     `seed_acquaintances` returned), the candidate table (verb, subject, `to`, one field per `choose.TERM_NAMES` term, score,
     softmax probability of being sampled first at `choice_temperature`, score rank, sampled rank, chosen),
-    the deciding term, the refusal gate's reading, and the relation facts toward every PERSON a chosen act
+    the deciding term, and the relation facts toward every PERSON a chosen act
     names as `subject` or `to`.
   * `act` -- every act in the act store (`w.acts`, ATTEMPTED: `corpus_run.attempts`' set) naming another
     person as `subject` or `to`: its id and scene, the verb, both persons, whether the verb is HOSTILE
@@ -55,7 +55,7 @@ RELATION FACTS (`relation`), each read through the owner the tree has, at decisi
     membership itself is the owner's answer]).
 
 WHAT THE LOG CANNOT SHOW: (1) the candidates `opening_set` DECLINED to form (eligibility, the counterparty
-rule, `own_stance_declines`, `held_edge_declines`, the dormant refusal gate) -- only what it formed; (2) why
+rule, `own_stance_declines`, `held_edge_declines`) -- only what it formed; (2) why
 the fold refused beyond the refusal Event's kind and its `observed` reads (a `REQUIRES_PREDICATES` verb reads
 through a hand-written predicate that records nothing, `Event.observed`'s own comment); (3) contested acts'
 opposing side's choice; (4) acts the chooser queued that a later re-deliberation replaced (they are in the

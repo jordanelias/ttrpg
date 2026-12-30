@@ -15,7 +15,7 @@ from ..gaps import Forbidden, Unspecified
 from ..harness import probes as P
 from ..harness.play_surface import deliberation_lines
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.carriers import Candidate, Person, Question, Record, Tenure, View, interior_of, subject_of
+from ..state.carriers import Act, Candidate, Person, Question, Record, Tenure, View, interior_of, subject_of
 from ..state.ids import draw_factory
 
 
@@ -77,6 +77,38 @@ def test_a_player_may_cross_their_own_characters_line():
         assert [a.id for sc in sheet_of(seed, take_ranked) for a in sc.acts] == [a.id for sc in alone for a in sc.acts], seed
         held += verb not in {a.verb for sc in alone for a in sc.acts}
     assert held >= 8, held
+
+
+def test_a_player_may_cross_the_only_act_there_is():
+    """Where a line struck everything, the offer is one marked act: left alone nothing is done, and picked it is done and carries the crossing."""
+    w = P.tiny_world()
+    p = w.persons["p_mid"]
+    w.records["rec_writ"] = Record("rec_writ", "S", "text")
+    w.add_tenure(Tenure("t_writ", p.id, "rec_writ", "hold", since=0))
+    v = View(p.id, [], w.fixtures.get("view_k"), Question("q:line", "need", ("rec_writ",)))
+    p.lines = ("release",)
+
+    def took(seed, pick):
+        seen = []
+        scenes = development_space(w.fixtures, lambda a, b, c: f"{a}:{b}:{c}", lambda sheet: (seen.append(sheet), pick(sheet))[1], verbs=frozenset(p.lines),
+                                   draw=draw_factory(seed, lambda: 0))(interior_of(p, w.tick, 0), v, None, lambda: 5)
+        return seen[0], [(a.verb, sc.forgone) for sc in scenes for a in sc.acts]
+    seed = next(s for s in range(40) if (sheet := took(s, take_ranked)[0]).held == len(sheet.candidates) == 1)
+    assert took(seed, take_ranked)[1] == []
+    assert took(seed, lambda sheet: [0])[1] == [("release", (("release", "rec_writ", 1.0),))]
+
+
+def test_one_who_will_not_plot_is_mostly_not_drawn_into_anothers():
+    """Asked into a plot against somebody they are glad to see fall, by one they like, the Duchess says no about nine times in ten for her line's sake; without it she says yes."""
+    w = build_realm(0)
+    duchess, asker, target = w.persons["p_npc_050"], "p_npc_080", "p_npc_020"
+    duchess.stance = [r for r in duchess.stance if r[0] not in (asker, target)] + [(asker, 1, 5), (target, -1, 5)]
+    act = Act("a_ask", asker, "conspire", payload={"subject": target, "to": duchess.id})
+    said = lambda s: _choose.answer_request(duchess, View(duchess.id, [], 1, None), act, w.fixtures, draw_factory(s, lambda: 0))
+    noes = sum(said(s) == _choose.NO for s in range(200))
+    assert 165 <= noes <= 195, noes
+    duchess.lines = ()
+    assert {said(s) for s in range(20)} == {_choose.YES}
 
 
 @pytest.mark.stretches(2)
