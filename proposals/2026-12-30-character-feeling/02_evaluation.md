@@ -37,7 +37,7 @@ memory rather than the truth. The faults are in what is read.
 3. **Deeds are judged by kind and counted by the dozen.** Hence the hated paperwork and the barely noticed murder.
 4. **The voices are on different scales.** A prompt of 9 cannot be argued with by a principle of 0.04. The setting that
    would bring feeling and prompts down to the size of principle exists (`stance_scale`), was meant for exactly this, and ships at the
-   value that does nothing.
+   value that does nothing. (Turning it was tried and is *not* proposed; see the design, section 7.)
 5. **Nobody has a line, and nobody carries anything.** See the premise check.
 
 **A sixth, about words.** A pursuit reaches a choice only as a taste for certain kinds of act. That works for some
@@ -76,7 +76,7 @@ line has been put to that session: its lean belongs in what is offered and to wh
 | Choices follow inclination and are drawn, never optimal (`ED-IN-0577`) | **yes** in form; but the draw is so small beside feelings that it rarely matters where a feeling speaks |
 | Holding to duty "is a refusal to take certain actions" (`ED-IN-0261`); later, a scruple is a drawn tendency and a threshold may open a draw but never decide (its November row) | **no**: switched off, and wrong if switched on |
 | Acting against someone needs more than temperament (`ED-FA-0121`) | **mostly**: 64 of 1,343 hostile acts did not. But the feeling supplied is often manufactured |
-| An office brings a duty to its aims, and a major betrayal should take "a significant series of events/opinions/circumstances" (`ED-IN-0335`, `0338`) | **no**: the call of office is 0.02 to 0.04, and Kolbrun turns on her King within weeks over routine business |
+| An office brings a duty to its aims, and a major betrayal should take "a significant series of events/opinions/circumstances" (`ED-IN-0335`, `0338`) | **no**: the call of office is 0.02 to 0.04, and in two worlds of three Kolbrun turns on her King within a season over routine business (in the third she warms to him, for the same sort of reason) |
 | Feeling toward a lord affects obedience, "but ensure consequences for not obeying" (`ED-FA-0059`) | **half**: feeling decides it wholly; nobody obeyed an order from someone they disliked (0 of 74) |
 | Leaving a house does not carry the land (`ED-FA-0122`) | not tested here; it is built on the JOINING branch |
 | Nobody is moved by a trouble they have not heard of (`ED-WR-0124`) | **yes** for what was tested: feelings read only the person's own memory. A branch removes a remaining case |
