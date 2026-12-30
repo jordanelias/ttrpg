@@ -2242,6 +2242,7 @@ def _derive_kind_verb() -> tuple:
 
 
 KIND_VERB, EMITTED_KINDS = _derive_kind_verb()
+SEAT_CONTESTS = frozenset(v for v, row in VERB_TABLE.items() if row.contests == VERB_TABLE["confer"].contests)      # the acts contested for a seat (`pack_scenes`: one a seat a stretch)
 VOTE_KINDS = frozenset(VERB_TABLE["vote"].emits)      # v19 MOTION: a vote is owed to the one it is against (`epistemic.py::told_of`)
 (_, _, MOTION_FAILED_KIND) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
 check_clock_kinds(EMITTED_KINDS)     # B21d.02: a clock feeder of a kind no verb row emits is refused here, where the kinds are known (`rosters` may not import this module)

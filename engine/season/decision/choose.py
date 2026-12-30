@@ -43,7 +43,7 @@ from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT,
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
+    CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
     counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
@@ -1545,6 +1545,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
         for each such day, and what else he would do waits until it ends, and is packed last (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
 
+    One seat is offered, taken or claimed once a stretch: what came of it he hears before the next, and a second name for a seat already filled would be refused (v19 small offices; `confer.held`).
+    [ASSUMPTION; medium; Jordan to correct; revert: drop the `SEAT_CONTESTS` test.]
+
     A thing that would begin after the stretch's last day waits for the next stretch, where he is asked again; anything but long work that would run past the season's end is not begun.
     An order he would obey and cannot begin in the stretch he PUTS OFF (M.D5): it stays in his hands, and its giver hears once that it waits.
     What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
@@ -1610,6 +1613,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
 
+    standing: dict = {}                  # `house_standing`'s memo
+
     def wait(c: "Candidate") -> None:
         """v17 M.D5: `c` cannot be begun in this stretch. Where it is an order he would obey, he sends word back that it waits, the first time: the same act marked `PUT_OFF`, which takes no
         day, and which goes before he does. Of anything else nothing is said."""
@@ -1630,6 +1635,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         payload, seat = _payload_of(c), seat_of(p, c)
         offer = (c.operands or {}).get(ISSUER_SEAT_KEY)
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
+        if leans is not None and c.verb in SEAT_CONTESTS:
+            chance = (c.verb, c.subject)      # one name a seat, whoever it is (`opportunity_key` counts each conferee apart)
+            if (to := (c.operands or {}).get("to")) and house_standing(p, to, standing) == IN_ARMS_STANDING:
+                continue                      # v19 small offices: of his own motion he offers no post to one in arms against his house; a player may name them
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)

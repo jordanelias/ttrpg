@@ -897,6 +897,15 @@ def last_dead_holder(w: "World", seat: str, besides: Optional[Tenure] = None) ->
     return last[1]
 
 
+def post_army(w: "World", off: Office, besides: Optional[Tenure] = None) -> tuple:
+    """THE ARMY PAPERS THAT WAIT ON THE POST `off`: those its last holder died holding, where `off` is a muster seat not yet taken since (`last_dead_holder`), each
+    still in nobody's hand. `()` for every other seat."""
+    if MUSTER_ACT not in off.remit_acts or not w.estates or (dead := last_dead_holder(w, off.id, besides)) is None:
+        return ()
+    return tuple(o for o in w.estates[dead]["objects"] if o in w.records and w.records[o].kind == "army"
+                 and not any(t.kind == "hold" and t.object == o and t.live and (besides is None or t.subject != besides.subject) for t in w.tenures))
+
+
 def regency_ends(w: "World", actor: str) -> Optional[int]:
     """THE TICK `actor`'s CLAIM RUNS TO WHEN IT IS A REGENCY: `actor` holds a title whose row names it regent for another (`offices.yaml: regent_for`) and a living
     holder of that other title is under the age of majority; the tick that child comes of age. `None` for no regency."""
@@ -1988,6 +1997,14 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # `if seat is None`: a `ban` is not a seat-`hold`, so `seat` is `None` here.
     if opened and t.kind == BAN_KIND and via is not None and t.object == via and owner in revoked:
         return T_O
+    # v19 small offices: A DEAD COMMANDER'S ARMY GOES WITH THE POST. The paper opened on the man just seated on a muster seat whose holder died holding it
+    # (`post_army`), by the seat that filled it. [ASSUMPTION; medium; Jordan to correct; revert: drop this arm and `_eff_confer`'s.]
+    if opened and t.kind == "hold" and seat is None:
+        for h in w.tenures:
+            off = w.offices.get(h.object)
+            if off is not None and h.kind == "hold" and h.live and h.subject == t.subject and h.since == w.tick \
+                    and t.object in post_army(w, off, besides=h) and may_fill(w, actor, via, off):
+                return CONFERRAL
     if seat is None:
         return None
     if closed and may_revoke(w, actor, via, seat):

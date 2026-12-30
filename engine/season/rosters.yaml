@@ -4179,7 +4179,7 @@ rosters:
       scored below the best candidate. `oblige` shares the columns and is not listed: a
       man asking service of another is not acting against him. Refused at import for a verb the table lacks or one
       whose second side is not its subject. [ASSUMPTION; medium; Jordan to correct; revert: `[]`.]
-    values: [challenge]
+    values: [challenge, open_case]
 
   violent_prizes:
     source: >-
@@ -4797,6 +4797,10 @@ rosters:
     values:
       off_king: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
       off_duke_valorsmark: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
+      # v19 small offices: a duke's own territory seat passes with the duchy. The Crown's (T1) goes in the throne's own claim; the other two are claimed by whoever holds the duchy.
+      off_lord_terr_T1: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
+      off_lord_terr_T8: off_duchess_hafenmark
+      off_lord_terr_T12: off_duke_varfell
       # v19 SUCCESSION: a faction's other head seat needs no row: its claimants are the house's officers (`state/gate.py::claim_titles`).
 
   continuation_ties:
