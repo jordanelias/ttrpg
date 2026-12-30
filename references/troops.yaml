@@ -176,10 +176,13 @@ fatigue:
   carry: 'off'                 # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
   carry_laps: 0
 
-# B22.24 (`27_MB_A`'s `unsteady` step): `raw_discipline_step` is the Discipline a RAW unit is built without, whole points, floored at 1. A unit is raw when `armyrecord`'s unit row says so: newly formed on a Partial, or swollen past its drill
-# by a Partial assignment (`armyrecord.step`'s band table). `orderofbattle._spec_for` is the one reader. [ASSUMPTION; medium; Jordan to correct; revert: 0, which builds a raw unit as any other]
+# DRILL (`ED-IN-0627`; `proposals/2026-12-30-places-and-orders/02_what_lords_order.md` section 5). A unit's `drill` is a whole number added to the discipline of its kind, never below 1 (`orderofbattle._spec_for`, the one reader): `lowest` raw, 0 as
+# raised, `highest` trained. A newly formed unit starts at `lowest`; a kind already at discipline 1, the levy, at 0, for it can go no lower. A season's drill, or a battle fought, adds one step (`armyrecord.drill`), once a season however many of
+# either; when one man in `new_one_in` is new since then, it drops one. [ASSUMPTION; Jordan to correct: one step a season even where the unit both drilled and fought; the figures; revert: `lowest` and `highest` 0]
 drill:
-  raw_discipline_step: 1
+  lowest: -1
+  highest: 1
+  new_one_in: 3
 
 # B22.04 (`27_MB_E` 27E-3): what a battle's losses become on a unit row, and how they come back. `recuperation` is `off` (today's loop: the body alone carries a loss, the control) or `on`
 # (`loop/effects_combat.py::_eff_march` writes each part's loss by kind on the army row, `armyrecord.lose`, the cohort's body cut by the dead alone, and `world_q.army_strength` reads the

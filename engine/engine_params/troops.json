@@ -550,7 +550,9 @@
     "carry_laps": 0
   },
   "drill": {
-    "raw_discipline_step": 1
+    "lowest": -1,
+    "highest": 1,
+    "new_one_in": 3
   },
   "deployment": {
     "cell_troops": 50,

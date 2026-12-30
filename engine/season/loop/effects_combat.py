@@ -810,7 +810,7 @@ def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, fac
                     losses.append((cohort, *counts))
             if weight <= 0:
                 continue
-            args = {"name": sf["name"], "losses": tuple(losses), "tick": w.tick, "last_field": (w.tick, tired / weight)}
+            args = {"name": sf["name"], "losses": tuple(losses), "tick": w.tick, "last_field": (w.tick, tired / weight), "fought": True}
             record = command(ArmyCommand(record, "lose", args))
         if record != w.records[rid].subject_matter:
             rows.append((rid, record, tuple(Observation(rid, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)))

@@ -115,7 +115,7 @@ def _bands_of(w, rid, verb, prepared, reps=200, **payload):
 
 def test_each_of_the_four_has_four_bands():
     """One act of each of the four on the Duke's army, 200 acts each from one record: all four bands occur for each, a Failure writes nothing and says why in its own kind, and the record after each band is
-    `armyrecord`'s table (a Partial `form` is raw, a Partial `assign` moves half of what waits, a Partial `disband` leaves the pool half of the unit's men and discharges the rest, a Partial `order`
+    `armyrecord`'s table (a formed levy is as raised at every band, a Partial `assign` moves half of what waits, a Partial `disband` leaves the pool half of the unit's men and discharges the rest, a Partial `order`
     sets the posture and leaves the standing orders)."""
     w, rid = _army()
     cohort, empty = "cohort_set_s_026", _rec(w, rid)
@@ -124,8 +124,7 @@ def test_each_of_the_four_has_four_bands():
     seen = _bands_of(w, rid, "form_unit", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}, set(seen)
     assert {k for k, _r, _o in seen["Failure"]} == {"unit.unformed"} and all(r == base for _k, r, _o in seen["Failure"]), "a failed draw writes nothing"
-    assert {tuple(sf.get("raw", False) for sf in r["units"]) for _k, r, _o in seen["Partial"]} == {(True,)}
-    assert {tuple(sf.get("raw", False) for sf in r["units"]) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]} == {(False,)}
+    assert {tuple(sf.get("drill", 0) for sf in r["units"]) for b in ("Partial", "Success", "Overwhelming") for _k, r, _o in seen[b]} == {(0,)}
     # assign: a unit of 100 and 60 more waiting
     base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(empty, cohort, "levy", 160), "screen", "levy"), "screen", cohort, 100)
     seen = _bands_of(w, rid, "assign_troops", base)
@@ -149,8 +148,8 @@ def test_each_of_the_four_has_four_bands():
     assert {row(r) for _k, r, _o in seen["Partial"]} == {(None, False)}, "a Partial sets the posture and leaves the standing orders"
 
 
-def test_a_better_commander_makes_more_steady_bodies():
-    """Two commanders in one army, `command` 5 and none, 200 `form_unit` acts each on one record of trained men: the share of units formed drilled (not raw) is higher for the one with the skill, by more than three
+def test_a_better_commander_forms_more_units():
+    """Two commanders in one army, `command` 5 and none, 200 `form_unit` acts each on one record of trained men: the share of acts that form a unit is higher for the one with the skill, by more than three
     standard errors of the difference."""
     w, rid = _army()
     base = _armyrecord().raised(_rec(w, rid), "cohort_set_s_026", "levy", 100)
@@ -159,7 +158,7 @@ def test_a_better_commander_makes_more_steady_bodies():
         w.persons[DUKE].capability = {**w.persons[DUKE].capability, "command": skill}
         seen = _bands_of(w, rid, "form_unit", base)
         formed = [r for b in ("Overwhelming", "Success", "Partial") for _k, r, _o in seen.get(b, ())]
-        steady[skill] = (sum(1 for r in formed if not r["units"][0].get("raw")) / 200, len(formed))
+        steady[skill] = (len(formed) / 200, len(formed))
     (p0, n0), (p5, n5) = steady[0], steady[5]
     se = (p0 * (1 - p0) / 200 + p5 * (1 - p5) / 200) ** 0.5
     assert p5 - p0 > 3 * se > 0, steady
@@ -168,13 +167,13 @@ def test_a_better_commander_makes_more_steady_bodies():
 @pytest.mark.flat_fold
 def test_an_npc_raised_army_has_an_order_of_battle():
     """An army raised by the doctrine's one step (recruit, which forms and assigns: the order step has nothing to do), none of them spoken, is an order of battle the field reads (`_order_of_battle`): units with the men the steps put in them,
-    steady (no raw), and with the Duke riding with the army."""
+    as new men are (levies, who start as raised), and with the Duke riding with the army."""
     w, rid = _army()
     assert _step(w, rid, "recruit")[0].kind == "army.recruited"          # one act raises, forms and assigns (v19 ARMIES)
     assert not _rec(w, rid)["trained"]
     oob = MB._order_of_battle(w, VARFELL, [DUKE])
     assert oob is not None and oob.units and sum(u.troops for u in oob.units) == sum(n for sf in _rec(w, rid)["units"] for _c, n in sf["assigned"]) > 0
-    assert not any(u.raw for u in oob.units), "a unit formed at Success is drilled"
+    assert all(u.drill == (0 if u.troop_type == "levy" else -1) for u in oob.units), "newly raised men are not yet drilled"
 
 
 def test_a_marshals_order_is_read_for_the_place_marched_on():
