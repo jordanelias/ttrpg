@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 straws, the friend and sabotage (2026-12-30)
+        added: 9
+        behaviour: >-
+          a friend of one taken, wounded or spoken against is prompted and a stranger is not; a friend's plea for pardon reaches the holder and the pardon answers it; sabotage is offered only to one who resents the believed holder; a sabotage does not tell the town whose hand
       - batch: v19 straws, last straw (2026-12-30)
         added: 6
         behaviour: >-

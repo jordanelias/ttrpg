@@ -1,4 +1,4 @@
-"""v19 STRAWS, part 1: SPOKEN OF, part 2: BROKEN GRANT, and part 3: LAST STRAW. The person talked about hears it, and is prompted to answer the teller only where the telling counts against that teller.
+"""v19 STRAWS, part 1: SPOKEN OF, part 2: BROKEN GRANT, part 3: LAST STRAW, and part 4: THE FRIEND AND SABOTAGE. The person talked about hears it, and is prompted to answer the teller only where the telling counts against that teller.
 
 Observed: a real `tell` in a room; the person talked about is stamped with the teller and offered an answer and a meeting; praise stamps nothing; the man
 who was told, and is not the subject, is not stamped.
@@ -17,7 +17,8 @@ from ..harness import chronicle as C
 from ..loop.driver import SeasonDriver
 from ..queries import person_q as P
 from ..queries import world_q as W
-from ..state.carriers import Act, Claim, Said
+from ..epistemic import Seen
+from ..state.carriers import Act, Claim, Said, Tenure
 from .test_v19_plea import PLEADERS, _answers, _plead, _run
 from .test_v19_rising import _answers_rise
 
@@ -219,3 +220,112 @@ def test_the_chronicle_tells_the_last_thing_and_what_it_was_piled_on():
     lines = C.straw_lines(C.Words(w, C.telling(), {}), w, w.persons[pid], q, "occasion:last_straw".split("+"), (lord,))
     assert len(lines) == 2 and lines[0].startswith("after hearing that ") and lines[1].startswith("on top of "), lines
     assert C.straw_lines(C.Words(w, C.telling(), {}), w, w.persons[pid], q, ["stance"], (lord,)) == []
+
+
+def _cast():
+    """World 0: a bench holder who may pardon, and two named people with him in the room (the friend and the man)."""
+    w = build_realm(0)
+    for sid in sorted(w.offices):
+        held = W.hold_force(w, sid)
+        if held is None or held.subject not in w.persons or "determine" not in held.granted_acts:
+            continue
+        here = W.containing_rung_of(w.persons[held.subject])
+        others = sorted(x for x, p in w.persons.items() if x != held.subject and not p.is_cohort and W.containing_rung_of(p) == here)
+        if len(others) >= 2:
+            return w, held.subject, sid, others[0], others[1]
+    raise AssertionError("no bench holder with two people beside him")
+
+
+def _cared(tie: bool = True, regard: bool = True, news: str = "arrest.made"):
+    """`friend` holds (by `tie`, `regard`) a man of whom he has heard `news`; the man is held on the holder's bench when the news is the arrest."""
+    w, lord, seat, friend, man = _cast()
+    p = w.persons[friend]
+    p.ledger[:] = [c for c in p.ledger if c.subject != man]
+    p.stance[:] = [r for r in p.stance if r[0] != man]
+    if tie:
+        w.add_tenure(Tenure("t_tie", friend, man, "tie", since=w.tick))
+    if regard:
+        p.stance.append((man, 3, 3))
+    p.ledger.append(Claim("c_seat", friend, seat, P.HELD_BY_PREDICATE, lord, w.tick, "firsthand", 100, "own", 1))
+    if news == "arrest.made":
+        w.add_tenure(Tenure("t_held", man, seat, "detain", since=w.tick))
+        p.ledger.append(Claim("c_news", friend, man, news, True, w.tick, "told_by", 100, "own", 1, chain=(man,)))
+    w.discard_caches()
+    return w, lord, seat, friend, man
+
+
+def _friended(w, who):
+    return {i for q in W.questions_for(w, w.persons[who]) for i, n in q.occasions if n == "friend"}
+
+
+@pytest.mark.parametrize("tie, regard, told", [(True, True, True), (False, True, False), (True, False, False)], ids=["friend", "stranger", "tied_but_no_regard"])
+def test_only_a_friend_of_the_arrested_is_prompted(tie, regard, told):
+    w, _lord, _seat, friend, man = _cared(tie, regard)
+    assert (man in _friended(w, friend)) is told
+
+
+def test_a_friends_plea_for_pardon_reaches_the_holder_and_the_pardon_answers_it():
+    w, lord, seat, friend, man = _cared()
+    d = SeasonDriver(w)
+    asks = [c for c in _offered(w, friend) if c.verb == "petition" and c.subject == man]
+    assert asks and {c.operands.get("to") for c in asks} == {lord}, "to whoever holds the prisoner"
+    assert _run(w, d, Act(id="ask", actor=friend, verb="petition", payload={**asks[0].operands, "record": "pet_f"})) == ["petition.filed"]
+    assert w.records["pet_f"].subject_matter["asks"] == ["pardon"]
+    given = _answers(w, lord, "pet_f")["pardon"]
+    kinds = _run(w, d, Act(id="pardon", actor=lord, verb="pardon", via=seat, payload=dict(given.operands)))
+    assert given.operands["via"] == seat and "detention.ended" in kinds and "plea.granted" in kinds, kinds
+    assert not any(t.kind == "detain" and t.live for t in w.persons[man].tenures)
+
+
+@pytest.mark.parametrize("told, chain", [("body.changed", ()), ("spoken", ("x",))], ids=["wronged", "spoken_against"])
+def test_a_friend_of_one_wronged_or_spoken_against_is_prompted(told, chain):
+    w, _lord, _seat, friend, man = _cared(news="none")
+    assert man not in _friended(w, friend), "nothing heard yet"
+    p = w.persons[friend]
+    other = sorted(x for x in w.persons if x not in (friend, man))[0]
+    if told == "body.changed":
+        p.ledger.append(Claim("c_hurt", friend, man, told, True, w.tick, "firsthand", 100, "own", 1))
+        p.ledger.append(Claim("c_saw", friend, man, P.SEEN_PREDICATE, Seen(who=other, stratum="contested_physical"), w.tick, "firsthand", 100, "own", 1))
+    else:
+        axes = P.projected_axes(p)
+        kind = sorted(k for k in EMITTED_KINDS if k not in P.PAIRED_KINDS and P._lean(axes, k) < 0)[0]
+        p.ledger.append(Claim("c_ill", friend, man, kind, True, w.tick, "told_by", 100, "own", 1, chain=(other,)))
+    w.discard_caches()
+    assert man in _friended(w, friend)
+
+
+def _ground():
+    """World 0: a named person standing where a Site stands, and a man his ledger says holds that ground."""
+    w = build_realm(0)
+    for sid, site in sorted(w.sites.items()):
+        here = sorted(x for x, p in w.persons.items() if not p.is_cohort and W.place_of(w, x) == site.rung)
+        if len(here) >= 2:
+            who, holder = here[0], here[1]
+            p = w.persons[who]
+            p.stance[:] = [r for r in p.stance if r[0] != holder]
+            p.ledger[:] = [c for c in p.ledger if not (c.predicate in (P.HELD_BY_PREDICATE, "tenure.opened") or c.subject == holder)]
+            p.ledger.append(Claim("c_ground", who, site.rung, P.HELD_BY_PREDICATE, holder, w.tick, "firsthand", 100, "own", 1))
+            w.discard_caches()
+            return w, who, holder
+    raise AssertionError("no site with two people")
+
+
+@pytest.mark.parametrize("resents", [True, False])
+def test_sabotage_is_offered_to_one_who_resents_the_believed_holder_alone(resents):
+    w, who, holder = _ground()
+    if resents:
+        w.persons[who].stance.append((holder, -3, 3))
+        w.discard_caches()
+    assert any(c.verb == "sabotage" for c in _offered(w, who)) is resents
+
+
+def test_a_sabotage_does_not_tell_the_settlement_who_did_it():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    doer, sid = "p_npc_005", "s_s_001_court_dwelling"
+    rung = w.sites[sid].rung
+    before = {x: len(p.ledger) for x, p in w.persons.items()}
+    assert "site.damaged" in _run(w, d, Act(id="s", actor=doer, verb="sabotage", payload={"subject": sid, "site": sid}))
+    away = {x: p.ledger[before[x]:] for x, p in w.persons.items() if W.place_of(w, x) != rung and len(p.ledger) > before[x]}
+    assert any(c.subject == sid and c.predicate == "site.damaged" for cs in away.values() for c in cs), "the town still hears the damage"
+    assert not [(x, c.predicate) for x, cs in away.items() for c in cs if doer in (c.subject, c.doer, c.value) or doer in c.chain]

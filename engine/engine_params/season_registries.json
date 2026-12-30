@@ -929,6 +929,7 @@
         "send_home",
         "spare_year",
         "judge",
+        "pardon",
         "dismiss"
       ],
       "asks": [
@@ -984,6 +985,15 @@
           "id": "judge",
           "acts": [
             "open_case"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "pardon",
+          "acts": [
+            "pardon"
           ],
           "causes": [],
           "form": null,
@@ -9935,6 +9945,7 @@
               "discharge_troops",
               "issue",
               "open_case",
+              "pardon",
               "revoke",
               "evade / defy"
             ],
@@ -10196,6 +10207,18 @@
               "move",
               "tell",
               "march"
+            ],
+            "tie": [
+              "kin",
+              "friend"
+            ]
+          },
+          "friend": {
+            "answered_by": [
+              "speak",
+              "petition",
+              "move",
+              "tell"
             ],
             "tie": [
               "kin",
