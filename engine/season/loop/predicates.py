@@ -244,18 +244,6 @@ def _req_motion(w: "World", a: "Act") -> bool:
     return True
 
 
-@requires_predicate("vote")
-def _req_vote(w: "World", a: "Act") -> bool:
-    """v19 MOTION: the motion falls today against the man named, the actor is there, has not voted on it, and `side` is his (`world_q.motion_side`)."""
-    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
-    d = w.dates.get(did)
-    if not (d and d.get("motion") and a.actor in w.persons and d["against"] == subject_of(a) and (d["due_at"], due_day(d)) == (w.tick, a.day)
-            and a.actor not in d.get("votes", {}) and world_q.motion_present(w, a.actor, did)
-            and world_q.motion_side(w, a.actor, did) == a.payload.get("side")):
-        return _refuse("vote", f"{a.actor} has no such vote on {did!r}")
-    return True
-
-
 @requires_predicate("succeed", clauses=("operand", "banned", "claim"))
 def _req_succeed(w: "World", a: "Act") -> Answer:
     """v10 IN-61 (RS-27): THE HEIR'S CLAIM -- *admitted iff the throne has no live `hold` and the actor

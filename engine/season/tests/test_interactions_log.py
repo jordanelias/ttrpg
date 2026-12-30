@@ -142,9 +142,9 @@ def test_the_re_read_table_is_the_choosers(season_one):
     # the acts nobody chose: a guard's `capture` of whoever was stopped on the way to their victim (`loop/encounter.py::_access`), so only of someone so stopped
     stopped = {d.act_of[e.id].actor for e in w.log if e.kind == "fight.stopped" and e.id in d.act_of}
     unchosen = [r for r in rows if r["kind"] == "act" and r["deliberation"] is None]
-    # v19 MOTION: and what the calendar puts on the floor on a motion's day (`loop/calendar.py::_motions`): a vote, or the count, only against the holder a day was named for
+    # v19 MOTION: and what the calendar puts on the floor on a motion's day (`loop/calendar.py::_motions`): the count, only against the holder a day was named for
     moved_against = {dt["against"] for dt in w.dates.values() if "motion" in dt}
-    assert all(r["target"] in (moved_against if r["verb"] in ("vote", "motion") else stopped if r["verb"] == GUARD_VERB else ()) for r in unchosen)
+    assert all(r["target"] in (moved_against if r["verb"] == "motion" else stopped if r["verb"] == GUARD_VERB else ()) for r in unchosen)
     acts = [r for r in rows if r["kind"] == "act" and r["deliberation"] is not None]
     assert acts
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them

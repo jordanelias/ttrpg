@@ -168,7 +168,8 @@ it, including one the chain currently states as a coordinate law.
 ⚠ **AMENDED 2026-12-24 (v17 DRW-1; the ruling it rests on is cited on that pull request): THE FOURTH MOTION.** Weather, sickness, tears in
 the substrate and the doings of powers outside the peninsula fall as cards drawn at MATTER (`loop/matter.py::draw_cards`, one row of the write
 matrix per thing a card may change). **A drawn event never acts on peninsular society**: it changes only a physical or outside fact, never a
-stance, a seat, a tenure or a count of strife, and it never chooses or acts for a person. Below, "three" is the list as it stood before this.
+stance, a seat, a tenure or a count of strife, and it never chooses or acts for a person. One exception (card SITES, ED-IN-0604): a card may place an outside power's own
+paper with that power's own envoy, and changes nothing else about a tenure. Below, "three" is the list as it stood before this.
 
 **Why it is axiomatic, and why it is stated as a LIST rather than as a prohibition.** ⚠ **This is a
 correction to how the chain states it.** The chain's L5 reads *"every clock … was set by a nameable

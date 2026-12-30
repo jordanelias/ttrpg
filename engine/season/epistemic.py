@@ -46,9 +46,9 @@ from .data.matrix import MATRIX
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import MOTION_FAILED_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -170,6 +170,9 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
     # `anchor_of` (`state/attribution.py`) separates the two senses an Event's subject could carry: an
     # act-caused Event anchors on its ACTOR, a MATTER write on the THING WRITTEN, and a reader does not
     # have to infer which it received from whether the id happens to name a person.
+    if e.kind in VOTE_KINDS:      # v19 MOTION: a side's Event is about everyone who took that side, read off the motion's own Date
+        side = "for" if e.kind == VOTE_FOR_KIND else "against"
+        return [x for c in e.changes for x, s in w.dates.get(c.subject, {}).get("votes", {}).items() if s == side]
     if anchor is None:
         anchor = anchor_of(w, e)
     out = [] if rule == "per_change" else [anchor]
@@ -811,7 +814,7 @@ def _ch_reach(w: "World", e, pid) -> bool:
     if reach is None:
         return False
     homes = w.places_on(e) or cache.home_index(w)
-    at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
+    at, here = _town_news_place(w, e) or world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
     if here is None:
         return False
     if at is not None and _within(w, reach, at, here):
@@ -940,7 +943,7 @@ def told_of(w: "World", e) -> frozenset:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
         out = _lords_of(w, place, e.emitted_at, act.actor, side)
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
-        out = {causing_act(w, e).sent_to}
+        out = {causing_act(w, e).payload.get("subject")}
     else:
         return frozenset()
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
@@ -1039,6 +1042,18 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
     """The reach `kind` has for the `reach` channel: `EVENT_REACH`'s, else `STRIFE_REACH`'s while `Fixtures.strife_reach` is on (B51.12:
     a strife opener is told in the settlement where it happened). With the switch off a strife opener has no reach here, as before the row."""
     return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
+
+
+def _town_news_place(w: "World", e: "Event") -> Optional[str]:
+    """SITES: the rung the Site a town-news Event (`rosters.yaml: town_news`) is about stands on, or `None` for any other Event."""
+    if e.kind not in TOWN_NEWS_KINDS:
+        return None
+    return next((w.sites[c.subject].rung for c in e.changes if c.subject in w.sites), None)
+
+
+def town_news(w: "World", e: "Event", pid: str) -> bool:
+    """SITES: IS `e` NEWS OF `pid`'S OWN TOWN? One who misses the notice draw of such an Event still has it, as news and not as something seen."""
+    return e.kind in TOWN_NEWS_KINDS and _ch_reach(w, e, pid)
 
 
 def realm_news(kind: str) -> bool:
@@ -1196,6 +1211,11 @@ def changes_only_held_claims(w: "World", e: "Event", held: frozenset, mode: str)
     return all(c.subject and c.subject in held for c in e.changes)
 
 
+def arrived_paper(e: "Event") -> bool:
+    """v19 SITES: is `e` a paper from outside the realm reaching its holder (`(Record, received)`, `loop/matter.py::_card_paper_to`)?"""
+    return any(getattr(c, "field", None) == "received" for c in e.changes)
+
+
 def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     """Who witnesses this Event, under the fan-out mode `H-33` declares -- as `(person, channel)`
     pairs, ONE channel per person, in `everyone`'s order.
@@ -1230,6 +1250,9 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     dispatching on the literal string `"firsthand"` here is also deliberate, not an omission: naming
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
+    if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
+        rec = w.records.get(e.changes[0].subject)       # to whom it arrived (its rung), whoever holds it by the time the day is witnessed
+        return [(p, "document_key") for p in everyone if rec is not None and p == rec.rung]
     live = live_channels(mode)
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]
