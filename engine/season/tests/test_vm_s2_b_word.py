@@ -619,23 +619,14 @@ def _construe_draws(w, d, act):
     return [e.kind for e in out], n[0]
 
 
-def _band_of(kinds):
-    """The band a drawn `construe` reached, read off its Events (the row's band-keyed `emits:`)."""
-    for band, mark in (("Overwhelming", "construal.credited"), ("Partial", "terms.distorted"), ("Failure", "construal.failed"), ("Success", "terms.construed")):
-        if mark in kinds:
-            return band
-    return None
-
-
 def test_construe_two_holders_two_readings():
-    """Gate §2 (H-36's falsifier): at a planted Success the copyist holds his own reading of the writ's terms (a `HOLDS` Proposition on the terms' cell with his value)
-    and the clerk the writ's, so the two holders of one writ hold different readings, and the writ's terms are unchanged; at a planted Partial the witnesses present hold
-    `terms.distorted` of the reading; at a planted Failure no Proposition is minted (`construal.failed`); the clerk, who agrees with the terms, is refused
-    `construal.impossible` with no draw. Over seeds 0-199 (amended from 0-9 at the build) at the shipped odds the copyist's real draw reaches all four bands. CONTROL: before any act both read the writ's
-    value."""
+    """Gate §2 (H-36's falsifier; v19 ROLLS: a reading is not drawn): the copyist holds his own reading of the writ's terms (a `HOLDS` Proposition on the terms' cell with his
+    value) and the clerk the writ's, so the two holders of one writ hold different readings, and the writ's terms are unchanged; the clerk, who agrees with the terms, is
+    refused `construal.impossible` with no draw. CONTROL: before any act both read the writ's value."""
     w, d = _writ_world()
     assert _readings(w) == {CONSTRUER: WRIT_VALUE, AGREER: WRIT_VALUE}, "control failed -- a holder held a reading before any act"
-    assert _fold_at(w, d, _construe(CONSTRUER, "cn_s"), "Success") == ["terms.construed"]
+    kinds, draws = _construe_draws(w, d, _construe(CONSTRUER, "cn_s"))
+    assert kinds == ["terms.construed"] and draws == 0, (kinds, draws)
     prop = w.propositions["prop:cn_s"]
     assert (prop.mood, prop.subject, prop.predicate, prop.value) == ("HOLDS", *TERMS_CELL, OWN_VALUE), prop
     assert _readings(w) == {CONSTRUER: OWN_VALUE, AGREER: WRIT_VALUE}, _readings(w)
@@ -643,48 +634,10 @@ def test_construe_two_holders_two_readings():
     kinds, draws = _construe_draws(w, d, _construe(AGREER, "cn_agree"))
     assert kinds == ["construal.impossible"] and draws == 0, (kinds, draws)
 
-    w, d = _writ_world()
-    assert _fold_at(w, d, _construe(CONSTRUER, "cn_p"), "Partial") == ["terms.construed", "terms.distorted"]
-    assert "prop:cn_p" in w.propositions, "a Partial minted no reading"
-    checked = 0
-    for pid in (AGREER, BYSTANDER):
-        assert any(c.subject == "prop:cn_p" and c.predicate == "terms.distorted" for c in w.persons[pid].ledger), f"{pid} witnessed no distortion of the reading"
-        checked += 1
-    assert checked == 2
-
-    w, d = _writ_world()
-    before = set(w.propositions)
-    assert _fold_at(w, d, _construe(CONSTRUER, "cn_f"), "Failure") == ["construal.failed"]
-    assert set(w.propositions) == before, "a planted Failure minted a Proposition"
-
-    # the draw's obstacle: nobody stands opposite a writ (the stand-in), and the plain terms and the copyist's deference to the Duke weigh at their shipped steps
-    # (OBS members 24, 25); at both steps 0 (the control) neither is listed and the obstacle is lower
-    def obstacle(fx):
-        w, _d = _writ_world(1, fx)
-        inp = sigma.contest_input(w, [CONSTRUER], verb="construe", subject=WRIT_ID)
-        ob, terms = _module().obstacle(inp)
-        return inp.opposition, ob, dict(terms)
-    cs, ds = DEFAULT_FIXTURES.get("clarity_step"), DEFAULT_FIXTURES.get("deference_step")
-    assert cs > 0 and ds > 0, "a B25.16 dial ships at its control"
-    opp, ob, terms = obstacle(DEFAULT_FIXTURES)
-    assert opp is None and terms["clarity"] == cs and abs(terms["deference"] - ds * DEFERENCE_ROW[1] * DEFERENCE_ROW[2] / sigma.STANCE_MAX) < 1e-9, terms
-    _o, ob0, terms0 = obstacle(DEFAULT_FIXTURES.sweep("clarity_step", 0.0).sweep("deference_step", 0.0))
-    assert "clarity" not in terms0 and "deference" not in terms0 and ob0 < ob, (ob0, ob, terms0)
-
-    bands = set()
-    # GATE §2 AMENDED at the build (B25.16, measured): "over seeds 0-9 all four bands occur" cannot hold at ANY dial value: the copyist's real draw (pool 8, obstacle 4) deals
-    # Overwhelming about one time in twenty (10 of 200 seeds at both dials 0) and seeds 0-9 never deal one, so the degeneracy it guards (a band that NEVER occurs) is read over 200 seeds.
-    for seed in range(200):
-        w, d = _writ_world(seed)
-        kinds, draws = _construe_draws(w, d, _construe(CONSTRUER, "cn_draw"))
-        assert draws >= 1 and _band_of(kinds) is not None, (seed, kinds, draws)
-        bands.add(_band_of(kinds))
-    assert bands == {"Overwhelming", "Success", "Partial", "Failure"}, sorted(bands)
-
 
 def test_a_construer_who_agrees_forms_none():
-    """The falsifier §2: a construer whose value equals the terms forms no reading -- the clerk's `construe` is refused `construal.impossible` before the draw (0 RNGs), the
-    `reads_otherwise` read False on the Event, and no Proposition is minted. CONTROL: the copyist, on the same writ, reaches the draw."""
+    """The falsifier §2: a construer whose value equals the terms forms no reading -- the clerk's `construe` is refused `construal.impossible`, the
+    `reads_otherwise` read False on the Event, and no Proposition is minted. CONTROL: the copyist, on the same writ, construes it."""
     w, d = _writ_world()
     before = set(w.propositions)
     kinds, draws = _construe_draws(w, d, _construe(AGREER, "cn_agree"))
@@ -694,7 +647,7 @@ def test_a_construer_who_agrees_forms_none():
     assert set(w.propositions) == before, "an agreeing construer minted a reading"
     w, d = _writ_world()
     kinds, draws = _construe_draws(w, d, _construe(CONSTRUER, "cn_ctrl"))
-    assert draws >= 1 and "construal.impossible" not in kinds, ("control failed -- the copyist, who reads it otherwise, was refused", kinds, draws)
+    assert kinds == ["terms.construed"] and draws == 0, ("control failed -- the copyist, who reads it otherwise, was refused", kinds, draws)
 
 
 # v12 B25.17 (IS-B2-SC-07 step 1): A CONSTRUAL IS CITABLE BESIDE THE TERMS. A hand-built sitting on `build_hearing`: the accuser holds a writ (a `dispensation` whose terms are a

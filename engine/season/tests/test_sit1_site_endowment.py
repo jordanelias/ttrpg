@@ -43,7 +43,7 @@ def test_an_overridden_settlement_is_given_other_sites_than_its_territory_row():
 
 
 def test_the_three_ruins_are_given_their_ground_and_only_locked_ground_does_not_wear():
-    w = build_realm(0)
+    w = build_realm(0, wound=False)      # the ground's own wear: the strain from the south wears locked ground too
     rates = w.fixtures.get("wear_per_season")
     seen = {sid: [s.kind for s in w.sites.values() if s.rung == settlement_rung_id(sid)] for sid in ("S-101", "S-102", "S-103")}
     assert seen == {"S-101": ["locked_ground"], "S-102": ["snapped_ground"], "S-103": ["oscillating_ground"]}

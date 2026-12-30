@@ -50,13 +50,10 @@ B28.38 (v14 D-23; c_feud BS-8) -- THE CHALLENGE RECORD NAMES ITS GROUNDS.
 from __future__ import annotations
 
 import dataclasses
-import importlib
 
 import pytest
 
-from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
-from engine.dice_engine.sigma_leverage import record_odds
-from engine.substrate import composition
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ._every_reason import every_reason
 from ..data.matrix import Step, WriteClass
@@ -69,16 +66,14 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..loop import effects_information
 from ..seam import Resolution
-from ..seam.wrappers import sigma
 from ..state.carriers import Act, Candidate, Claim, Question, is_clock_stage
 from ._gov_fixtures import see
 from .test_in10_record_operands import _resolve
 from .test_in12_covenant import DUKE, OTHER, _world
+from ..state.carriers import Proposition, Tenure
 
 WRONG = "record.forged"                       # a deed a man of `doctrine` condemns (`test_cr88_duty_of_office._WRONGS`)
-MORE_WRONGS = ("plot.laid", "requisition.taken", "conceal.failed")      # three more he condemns: one deed told again is one wrong, so four wrongs are four deeds
 BANDS = {d: DEGREE_LABEL[d] for d in (Degree.OVERWHELMING, Degree.SUCCESS, Degree.PARTIAL, Degree.FAILURE)}
-ENDING = {BANDS[Degree.OVERWHELMING], BANDS[Degree.SUCCESS]}
 
 
 def _deed(p, n: int, when: int, wrong: str = WRONG) -> None:
@@ -109,41 +104,25 @@ def _forgive(w, d, key="b28_f"):
     return out
 
 
-def test_forgive_resolves_at_three_bands_and_ending_bands_clear_the_dispute():
-    bands, checked = set(), 0
-    for seed in range(20):
-        w, d = _scene(seed)
-        p = w.persons[DUKE]
-        assert person_q.holds_dispute(p, OTHER) and not person_q.held_against(p, OTHER), "fixture: a dispute and no stance row"
-        assert _forms(w), "no `forgive` formed on a dispute held"
-        judged = person_q.deeds_judged(p, OTHER)[0]
-        out = _forgive(w, d)
-        band = out[0].degree
-        assert band in BANDS.values(), (seed, [(e.kind, e.degree) for e in out])
-        bands.add(band)
-        if band in ENDING:
-            assert not person_q.holds_dispute(p, OTHER), (seed, band, "the mark is not read")
-            assert not _forms(w), (seed, band, "a forgiven wrong still forms a forgiveness")
-            assert person_q.forgiven_since(p, OTHER) == (((w.tick, 0), 0.0),), (seed, band)
-        elif band == BANDS[Degree.PARTIAL]:
-            assert person_q.deeds_judged(p, OTHER)[0] == judged * 0.5, (seed, judged, person_q.deeds_judged(p, OTHER))
-        else:
-            assert [e.kind for e in out] == ["forgive.failed"], (seed, [e.kind for e in out])
-            assert person_q.deeds_judged(p, OTHER)[0] == judged and person_q.holds_dispute(p, OTHER), seed
-            assert person_q.forgiven_since(p, OTHER) == (), seed
-        # A LATER DEED is no deed forgiven: done after the mark, it is judged in full -- in a later lap of the SAME season too (the mark's reach is the landing
-        # order `(when, lap)` of what he held, not the season tick alone).
-        if band in ENDING:
-            _deed(p, 2, w.tick)
-            p.ledger[-1] = dataclasses.replace(p.ledger[-1], lap=1)
-            assert person_q.holds_dispute(p, OTHER), (seed, band, "a wrong done later in the same season was forgiven")
-            p.ledger.pop()
-        _deed(p, 1, w.tick + 1)
-        assert person_q.holds_dispute(p, OTHER), (seed, band, "a deed after the mark was forgiven too")
-        checked += 1
-    assert checked >= 20
-    assert len(bands) >= 3, bands
-    assert BANDS[Degree.PARTIAL] in bands, (bands, "the halving assertion above never ran")
+def test_a_chosen_forgiveness_is_done_and_clears_the_dispute():
+    """v19 ROLLS (ED-IN-0615): no die. The mark is left, no `forgive` forms again, and a later deed is a wrong again."""
+    w, d = _scene()
+    p = w.persons[DUKE]
+    assert person_q.holds_dispute(p, OTHER) and not person_q.held_against(p, OTHER), "fixture: a dispute and no stance row"
+    assert _forms(w), "no `forgive` formed on a dispute held"
+    out = _forgive(w, d)
+    assert [(e.kind, e.degree) for e in out] == [("stance.moved", None)]
+    assert not person_q.holds_dispute(p, OTHER), "the mark is not read"
+    assert not _forms(w), "a forgiven wrong still forms a forgiveness"
+    assert person_q.forgiven_since(p, OTHER) == (((w.tick, 0), 0.0),)
+    # A LATER DEED is no deed forgiven: done after the mark, it is judged in full -- in a later lap of the SAME season too (the mark's reach is the landing
+    # order `(when, lap)` of what he held, not the season tick alone).
+    _deed(p, 2, w.tick)
+    p.ledger[-1] = dataclasses.replace(p.ledger[-1], lap=1)
+    assert person_q.holds_dispute(p, OTHER), "a wrong done later in the same season was forgiven"
+    p.ledger.pop()
+    _deed(p, 1, w.tick + 1)
+    assert person_q.holds_dispute(p, OTHER), "a deed after the mark was forgiven too"
     # NEVER HIMSELF: a wrong of his own in his own ledger is no grudge to let go (`opening_set` offers every person as a referent, himself too).
     w, d = _scene()
     p = w.persons[DUKE]
@@ -175,60 +154,50 @@ def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
     assert person_q.forgiven_since(other, DUKE) == ()
 
 
-def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
-    """S1-D's falsifier on the SHIPPED step: the Failure count over 60 seeds rises from one wrong held to four (a band distribution that does not move when
-    `grievance` moves is the failure); the control, `grievance_step` 0, reads the same count at both sizes."""
-    def failures(deeds, step=None):
-        n = 0
-        for seed in range(60):
-            w, d = _scene(seed)
-            if step is not None:
-                w.fixtures = w.fixtures.sweep("grievance_step", step)
-            for i in range(1, deeds):
-                _deed(w.persons[DUKE], i, w.tick, MORE_WRONGS[i - 1])
-            n += _forgive(w, d)[0].degree == BANDS[Degree.FAILURE]
-        return n
-    assert failures(4) > failures(1), "the grudge's size moved nothing"
-    assert failures(4, 0.0) == failures(1, 0.0), "the control must not move with the size"
-
-
-def test_a_small_wrong_is_forgiven_more_often_than_not_and_a_heavy_one_less(monkeypatch):
-    """ED-SC-0097 (Jordan, 2026-12-26: "yes, forgive small wrongs more often than not"). The input the real fold builds, read at the pools that met a forgiveness in play
-    (7 to 12): a deed that weighs half a stance step, the size the small ones seen in play reach, loses less than half the draws at each; a grudge of 4.0, the heaviest seen, loses more of them, and
-    no more than the 80 % bound of H-1262. Then the same by drawing. A forgiveness in part (Partial) is a forgiveness."""
-    roll = importlib.import_module(composition.require("social_contest.roll").__module__)
-    frame, rolled = sigma._frame, []
-    monkeypatch.setattr(sigma, "_frame", lambda *a, **k: rolled.append(frame(*a, **k)) or rolled[-1])
-    def forgiven(size, seed):
-        w, d = _scene(seed)
-        p = w.persons[DUKE]
-        if size < 1:                                                    # as in play: a small wrong is a deed held at half confidence, a heavy one a grudge
-            p.ledger = [dataclasses.replace(c, confidence=50) if c.predicate == WRONG else c for c in p.ledger]
-        else:
-            p.stance = [(OTHER, -1.0, size)]
-        return _forgive(w, d, "b28_s")[0].degree != BANDS[Degree.FAILURE]
-    drawn = {size: sum(forgiven(size, seed) for seed in range(120)) for size in (0.5, 4.0)}
-    assert len(rolled) == 240 and drawn[4.0] < drawn[0.5] and drawn[0.5] > 60, drawn
-    small, heavy = rolled[0], rolled[-1]
-    assert 0.4 < dict((n, raw) for n, raw, _ in small.obstacle_operands)["grievance"] < 0.6, small.obstacle_operands
-    for pool in (7, 8, 9, 10, 11, 12):
-        lost = [record_odds(pool, roll.obstacle(dataclasses.replace(inp, pool=float(pool)))[0], roll.leverage(inp))[0] for inp in (small, heavy)]
-        assert lost[0] < 0.5 and lost[0] < lost[1] <= 0.8, (pool, lost)
-
-
-def test_a_wrong_by_a_man_of_high_seat_is_no_harder_to_let_go(monkeypatch):
-    """LAND/2: a grudge let go is done to no one, so the seat of the man forgiven does not weigh. CONTROL: a challenge to the same man lists his rank."""
-    rolled = {}
-    frame = sigma._frame
-    monkeypatch.setattr(sigma, "_frame", lambda *a, **k: rolled.setdefault("inp", frame(*a, **k)))
-    monkeypatch.setattr(sigma, "_rank_gap_of", lambda w, via, subject: 4 if subject == OTHER else 0)
-    def terms(verb, **more):
-        rolled.clear()
+def test_a_small_wrong_is_forgiven_and_a_grave_one_is_not_through_the_packer():
+    """ED-SC-0097 under ED-IN-0615: the size of the wrong weighs in the CHOICE. The packer takes, past the first thing he does, only what scores above 0, so here the
+    Duke's `forgive` (packed behind the word he would rather say) is done for a grudge of 0.5 and left undone for one of 4.0; at `wrong_cost_step` 0 both are done."""
+    def done(size, step=None):
         w, d = _scene()
-        _resolve(w, d, Act(id="b28_r", actor=DUKE, verb=verb, payload={"subject": OTHER, **more}))
-        return {name for name, *_ in rolled["inp"].obstacle_operands}
-    assert "rank_gap" in terms("challenge", stakes="blood"), "control: the rank of the man acted on weighs"
-    assert "grievance" in terms("forgive") and "rank_gap" not in terms("forgive")
+        w.fixtures = w.fixtures.sweep("choice_temperature", 0)
+        if step is not None:
+            w.fixtures = w.fixtures.sweep("wrong_cost_step", step)
+        p = w.persons[DUKE]
+        p.pursuits = {"doctrine": 3}
+        p.stance = [(OTHER, -1.0, size)]
+        p.ledger[:] = [c for c in p.ledger if c.predicate != WRONG]
+        q = Question("q:b28.05", "claim_landed", (OTHER,), None)
+        ranked = CH.make_ranker(w.fixtures)(p, assemble(p, q, 12))
+        assert ranked[0].verb != "forgive", "fixture: something else is what he would do first"
+        scenes = CH.pack_scenes(p, ranked, 5, w.fixtures, lambda *a: ":".join(a), occasion=q)
+        return any(a.verb == "forgive" for sc in scenes for a in sc.acts)
+    assert done(0.5) and not done(4.0)
+    assert done(0.5, 0.0) and done(4.0, 0.0), "the control: the size moves no choice"
+
+
+def test_a_word_against_his_own_lean_is_chosen_the_less():
+    """v19 ROLLS: `commit`'s row `weighs_lean`. The question the world puts carries what each Proposition says (`Question.sworn`), and a word to one he leans against
+    scores lower than a word to one that is no deed; at `lean_cost_step` 0 the two score the same."""
+    def stance(predicate, step=None):
+        w, d = _world()
+        if step is not None:
+            w.fixtures = w.fixtures.sweep("lean_cost_step", step)
+        p = w.persons[DUKE]
+        p.pursuits = {"doctrine": 5}
+        w.propositions["prop:b28"] = Proposition("prop:b28", "OUGHT", OTHER, predicate, None, w.tick)
+        p.ledger.append(Claim("c_heard", DUKE, "prop:b28", "seen", True, w.tick, "firsthand", 100, "own"))
+        (c, q), *_ = [(c, q) for q in world_q.questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)
+                      if c.verb == "commit" and c.subject == "prop:b28"]
+        return CH.score_terms(p, c, w.fixtures, CH.deliberation_memo(p, w.fixtures), None, q)[1]
+    assert stance("plot.laid") < stance("keeps the peace")
+    assert stance("plot.laid", 0.0) == stance("keeps the peace", 0.0)
+
+
+def test_a_call_out_laughed_off_is_no_news_of_his_own():
+    """v19 ROLLS: `challenge`'s row `emits_failed`. The man laughed at never tells it; another who saw it may."""
+    def claim(holder, doer):
+        return Claim("c_lf", holder, OTHER, "challenge.failed", True, 0, "firsthand", 100, "own", doer=doer)
+    assert not person_q.is_news(claim(DUKE, DUKE)) and person_q.is_news(claim("p_low", None))
 
 
 # ======================================================================================
@@ -330,95 +299,6 @@ def test_no_room_declines_with_carry_refused(monkeypatch):
 
 
 # ======================================================================================
-# B28.08 (S1-D §4) -- `commit` is a draw: the band is the strength of the word given
-# ======================================================================================
-from ..queries import faction_q                                   # noqa: E402
-from ..state.carriers import Proposition, Tenure                  # noqa: E402
-
-
-def _pledge(w, pid: str, value=None, predicate: str = "keeps the peace") -> str:
-    """A Proposition nobody has been drawn to give his word to yet: mood OUGHT, about the Duke, its `value` the person (or none) it names."""
-    w.propositions[pid] = Proposition(pid, "OUGHT", DUKE, predicate, value, w.tick)
-    return pid
-
-
-def _commit_to(w, d, pid: str, key: str = "b28_k"):
-    out = _resolve(w, d, Act(id=key, actor=DUKE, verb="commit", payload={"subject": pid}))
-    d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    return out
-
-
-def _commits(w, pid: str) -> list:
-    return [t for t in w.persons[DUKE].tenures if t.kind == "commit" and t.object == pid]
-
-
-def test_commit_tenures_carry_two_or_more_degrees_and_a_refusal_is_emitted():
-    """S1-D "Gate" bullet 3: the Duke gives his word to a Proposition over 20 seeds. The word is drawn: the edge it opens carries the band as `Tenure.degree` at the three bands that
-    take (two or more distinct), and a lost draw opens no edge and emits the draw's kind, `commitment.failed` (the row's `draw` clause; `commitment.refused` stays its precondition's)."""
-    degrees, failed, checked = set(), 0, 0
-    for seed in range(20):
-        w, d = _world()
-        w.world_seed = seed
-        out = _commit_to(w, d, _pledge(w, "prop:b28"))
-        edges = _commits(w, "prop:b28")
-        kinds = [e.kind for e in out]
-        if kinds == ["commitment.made"]:
-            (edge,) = edges
-            assert edge.degree == out[0].degree and edge.degree in BANDS.values() and edge.degree != BANDS[Degree.FAILURE], (seed, edge.degree, out[0].degree)
-            degrees.add(edge.degree)
-        else:
-            assert kinds == ["commitment.failed"] and not edges, (seed, kinds, edges)
-            failed += 1
-        checked += 1
-    assert checked == 20 and failed >= 1, failed
-    assert len(degrees) >= 2, degrees
-
-
-def test_a_refused_commit_naming_another_reaches_him_where_present():
-    """A-81: a lost pledge whose Proposition's `value` names another person is deposited to him where he is present (the notice draw cannot drop him); named and elsewhere, he is
-    not reached. Over 20 seeds, in every seed the Duke's word is refused the King (who stands with him at `S`) holds the claim of it, and `p_low` (elsewhere) holds none."""
-    reached, checked = 0, 0
-    for seed in range(20):
-        w, d = _world()
-        w.world_seed = seed
-        near = _commit_to(w, d, _pledge(w, "prop:near", OTHER), "b28_k")
-        w2, d2 = _world()
-        w2.world_seed = seed
-        far = _commit_to(w2, d2, _pledge(w2, "prop:far", "p_low"), "b28_k")
-        assert [e.kind for e in near] == [e.kind for e in far], (seed, "the same draw on the same seed")
-        if [e.kind for e in near] != ["commitment.failed"]:
-            continue
-        heard = [c for c in w.persons[OTHER].ledger if c.predicate == "commitment.failed" and c.subject == "prop:near"]
-        assert heard, (seed, "the man the Proposition names, present, was not told")
-        assert not [c for c in w2.persons["p_low"].ledger if c.predicate == "commitment.failed"], (seed, "a man elsewhere was told")
-        reached += 1
-        checked += 1
-    assert checked >= 3 and reached == checked, (checked, reached)
-
-
-def test_a_seeded_commit_with_no_degree_weighs_one():
-    """`world_q.commit_weight` reads `Fixtures.degree_weight` at `Tenure.degree`: an edge with none (seeded, pre-change) weighs 1.0, Overwhelming 1.5, Success 1.0, Partial 0.5; and `faction_q.weight`
-    multiplies each member by it, so a faction of two seeded members reads the plain sum and the Duke's Overwhelming word counts half again; at the control (every band 1.0) the sum is plain."""
-    w, d = _world()
-    w.propositions["f:b28"] = Proposition("f:b28", "OUGHT", "f:b28", "is a faction of this world", True, w.tick)
-    for who in (DUKE, OTHER):
-        w.add_tenure(Tenure(f"commit:{who}", who, "f:b28", "commit", 0))
-    plain = faction_q.weight(w, "f:b28")
-    assert plain > 0 and plain == w.persons[DUKE].weight + w.persons[OTHER].weight, "seeded edges (degree None) weigh one each"
-    edge = next(t for t in w.persons[DUKE].tenures if t.object == "f:b28")
-    weighed = {}
-    for band, weight in (("Overwhelming", 1.5), ("Success", 1.0), ("Partial", 0.5)):
-        edge.degree = band
-        weighed[band] = faction_q.weight(w, "f:b28")
-        assert world_q.commit_weight(w, edge) == weight, band
-        assert weighed[band] == plain + (weight - 1.0) * w.persons[DUKE].weight, (band, weighed[band])
-    assert len(set(weighed.values())) == 3, weighed
-    edge.degree = "Overwhelming"
-    w.fixtures = w.fixtures.sweep("degree_weight", {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0})
-    assert faction_q.weight(w, "f:b28") == plain, "the control: every band weighs one"
-
-
-# ======================================================================================
 # B28.06 -- THE CHALLENGE
 # ======================================================================================
 
@@ -446,36 +326,33 @@ def _ripen(w, d):
     return out
 
 
-def test_challenges_carry_two_or_more_force_values_and_a_stakes(monkeypatch):
+def test_a_call_out_lands_unless_it_is_laughed_off_and_carries_its_stakes(monkeypatch):
     every_reason(monkeypatch)          # v19 FORMS: every term has its reason here; which a challenger would name is `test_accord.py`'s
-    monkeypatch.setattr(effects_information, "_laughed_off", lambda *a: "room")     # v19 DUELS: the room has its reason; when it has none is `test_v19_duels.py`'s
     w = _scene()[0]
     see(w, DUKE, OTHER, w.tick)      # `challenge`'s `with` cell: the King, whom the Duke knows, is offered only once the Duke has seen him
     stakes = sorted(c.operands.get("stakes") for c in _challenges(w))
     assert stakes == sorted(CHALLENGE_TERMS), stakes          # one Candidate per term, none with `stakes: None`
-    forces, checked = set(), 0
-    for seed in range(20):
-        w, d = _scene(seed)
-        term = CHALLENGE_TERMS[seed % len(CHALLENGE_TERMS)]
-        out = _act(w, d, "challenge", {"subject": OTHER, "stakes": term}, "b28_c")
-        band, rec = out[0].degree, w.records.get("rec:b28_c")
-        # WAR/1: a call-out made face to face stands at every band; only the kind the room hears differs
-        assert [e.kind for e in out] == ["challenge.failed" if band == BANDS[Degree.FAILURE] else "challenge.issued"], (seed, [e.kind for e in out])
-        assert rec.subject_matter["stakes"] == term and rec.subject_matter["force"] == band, (seed, rec.subject_matter)
-        forces.add(band)
-        checked += 1
-    assert checked >= 20
-    assert BANDS[Degree.FAILURE] in forces and len(forces - {BANDS[Degree.FAILURE]}) >= 2, forces
+    # v19 ROLLS: no die; WAR/1: a call-out made face to face stands whether or not the room laughs, only the kind it hears differs
+    checked = 0
+    for why, kind, force in (("room", "challenge.failed", BANDS[Degree.FAILURE]), (None, "challenge.issued", None)):
+        monkeypatch.setattr(effects_information, "_laughed_off", lambda *a: why)     # v19 DUELS: when the room has a reason is `test_v19_duels.py`'s
+        for term in CHALLENGE_TERMS:
+            w, d = _scene()
+            out = _act(w, d, "challenge", {"subject": OTHER, "stakes": term}, "b28_c")
+            rec = w.records["rec:b28_c"]
+            assert [e.kind for e in out] == [kind], (why, [e.kind for e in out])
+            assert rec.subject_matter["stakes"] == term and rec.subject_matter["force"] == force, rec.subject_matter
+            checked += 1
+    assert checked == 2 * len(CHALLENGE_TERMS)
 
 
 @pytest.fixture
 def challenge_at(monkeypatch):
-    """Pins the band of a `challenge` (`pinned["band"]`; the question here is what follows the issue, not its draw), and of any other verb the test
-    keys by name (`pinned["give"]`: a hand-over that takes); every other contest is drawn as shipped."""
+    """Pins the band of a contested verb the test keys by name (`pinned["give"]`: a hand-over that takes); every other contest is drawn as shipped."""
     drawn, pinned = SeasonDriver._contest, {}
 
     def at_band(self, w, token, a, contests, contest_max_depth, host=None):
-        band = pinned["band"] if a.verb == "challenge" else pinned.get(a.verb)
+        band = pinned.get(a.verb)
         if band is not None:
             return self._fold(w, token, a, Resolution(band, {}))
         return drawn(self, w, token, a, contests, contest_max_depth, host)
@@ -485,12 +362,10 @@ def challenge_at(monkeypatch):
 
 
 def test_an_unaccepted_served_challenge_reads_declined_after_its_due_tick_with_no_matter_write(challenge_at):
-    issued = [BANDS[Degree.OVERWHELMING], BANDS[Degree.SUCCESS], BANDS[Degree.PARTIAL]]
     full = _scene()[0].fixtures.get("confidence_default")
     declined_seeds = accepted_seeds = checked = 0
     for seed in range(20):
         w, d = _scene(seed)
-        challenge_at["band"] = band = issued[seed % 3]
         rid = "rec:b28_c"
         _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_c")
         _act(w, d, "give", {"subject": rid, "to": OTHER}, "b28_g")            # drawn: a refused tender is service all the same
@@ -516,10 +391,9 @@ def test_an_unaccepted_served_challenge_reads_declined_after_its_due_tick_with_n
             assert not person_q.holds_dispute(duke, OTHER), seed
             accepted_seeds += 1
         else:
-            share = round(full * DEGREE_ORDINAL[next(d for d in Degree if DEGREE_LABEL[d] == band)] / DEGREE_ORDINAL[Degree.OVERWHELMING])
-            assert [(c.subject, c.confidence) for c in held[DUKE]] == [(OTHER, share)], (seed, band, held)
-            assert [(c.subject, c.confidence, c.doer) for c in held[OTHER]] == [(OTHER, share, OTHER)], (seed, band, held)
-            assert person_q.holds_dispute(duke, OTHER) and _forms(w), (seed, band, "the decline left the challenger no grievance")
+            assert [(c.subject, c.confidence) for c in held[DUKE]] == [(OTHER, full)], (seed, held)
+            assert [(c.subject, c.confidence, c.doer) for c in held[OTHER]] == [(OTHER, full, OTHER)], (seed, held)
+            assert person_q.holds_dispute(duke, OTHER) and _forms(w), (seed, "the decline left the challenger no grievance")
             assert not holds_own_document(holder, CHALLENGE_KIND), (seed, holder.id, "a declined challenge he holds is still live")
             later = _ripen(w, d)                                              # the second stage ripens: one decline per challenge
             assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in later), (seed, "no second ripening was read")
@@ -533,7 +407,7 @@ def test_a_challenge_served_after_its_mint_stages_ripened_still_reads_declined_a
     # B28.06 step 3: the hand-over that serves a challenge winds its answer stage, `(served tick + challenge_answer_ticks, answer, the give)`, so a
     # challenge served after every stage its mint wound has ripened is still read at its due tick. CONTROL: the same late service with the King's own
     # `accept` of it in his ledger deposits nothing.
-    challenge_at["band"] = challenge_at["give"] = BANDS[Degree.SUCCESS]
+    challenge_at["give"] = BANDS[Degree.SUCCESS]
     full = _scene()[0].fixtures.get("confidence_default")
     checked = 0
     for accepted in (False, True):
@@ -598,8 +472,7 @@ def _marks(w) -> dict:
     return {pid: [row for row in p.stance if person_q._is_mark(row)] for pid, p in w.persons.items() if any(person_q._is_mark(row) for row in p.stance)}
 
 
-def test_a_decided_duel_closes_the_dispute_both_ways(challenge_at):
-    challenge_at["band"] = BANDS[Degree.SUCCESS]
+def test_a_decided_duel_closes_the_dispute_both_ways():
     decided = undecided = checked = 0
     for seed in range(DUELS):
         w, d = _feud(seed)
@@ -671,7 +544,7 @@ def _accept_released(w, d, rid):
 def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
     # Two arms: the King hears of a challenge the Duke still holds, and (`serve`) the Duke hands him the paper by a real `give` first, so the King
     # HOLDS what he fights -- `writs_addressed`' paper clause, the second route `accept` forms by, must not offer it again either.
-    challenge_at["band"] = challenge_at["give"] = BANDS[Degree.SUCCESS]
+    challenge_at["give"] = BANDS[Degree.SUCCESS]
     checked = 0
     for serve in (False, True):
         w, d = _feud(0)
@@ -698,8 +571,7 @@ def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
 # B28.38 -- THE CHALLENGE RECORD NAMES ITS GROUNDS
 # ======================================================================================
 
-def test_a_challenge_record_names_the_deeds_it_answers_as_its_grounds(challenge_at, monkeypatch):
-    challenge_at["band"] = BANDS[Degree.SUCCESS]
+def test_a_challenge_record_names_the_deeds_it_answers_as_its_grounds(monkeypatch):
     w, d = _scene()
     duke = w.persons[DUKE]
     # the same deed told to him again (one triple, one ground), and a deed of another man's (no ground against the King)

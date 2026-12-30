@@ -107,7 +107,7 @@ def test_seize_is_a_resolvable_celled_verb_that_opens_hold():
     # Record-typed existence the Rung half cannot pass; 'Record or Rung' is no grammar form).
     assert row.writes == ("Tenure.until", "Tenure.since")
     # RE-PINNED AT v12 B26.11: the row is drawn (`contests: "a task"`); the taking bands carry both halves' kinds, the others `seize.resisted`.
-    assert row.emits_at("Success") == ("record.seized", "rung.seized") and row.emits == ("record.seized", "rung.seized", "seize.resisted")
+    assert row.emits_at("Success") == ("record.seized", "rung.seized", "scruple.overridden") and row.deeds == ("record.seized", "rung.seized", "seize.resisted")
     assert set(row.refusals_by_clause) == {"eligibility", "authority", "write", "sequence"}   # B08.02: every keyed row keys `sequence`
     assert "seize" in resolvable_verbs()
     assert "seize" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]

@@ -35,7 +35,8 @@ def test_a_card_removed_shuffled_or_its_drawing_swapped_changes_the_world_and_is
 def test_a_lesson_learned_moves_the_next_chance_and_the_same_success_twice_moves_none():
     w = build_realm(0)
     actor, bystander = sorted(p for p in w.persons if w.persons[p].weight == 1)[:2]
-    lesson = Act(id="measure-lesson", actor=actor, verb="train", payload={"subject": actor, "kind": "argue"})
+    # v19 ROLLS: the lesson is in `arms`; a first lesson in `argue` moved only `challenge`'s odds, and no die is thrown for one now.
+    lesson = Act(id="measure-lesson", actor=actor, verb="train", payload={"subject": actor, "kind": "arms"})
     got = arms.act_effect(w, lesson, 1, (actor, None, bystander))
     assert got["landed"], got
     assert got["control_points"] == 0 and got["control_offers"] == 0 and got["control_hash_equal"]

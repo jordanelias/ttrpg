@@ -100,22 +100,6 @@ def test_a_levy_has_four_bands():
     assert seen == {"Overwhelming": {60}, "Success": {60}, "Partial": {30}, "Failure": {0}}, seen
 
 
-def test_a_named_discharge_is_scaled_by_its_band():
-    """W5 (v17 ARMY/2): a spoken discharge of 100 sends home 100 at a whole success, 50 at a Partial and nobody at a Failure, as the unnamed step is scaled. THE FALSIFIER: the named form passing
-    its `count` unscaled sends 100 home at a Partial."""
-    w, rid = _duke_with_army()
-    cohort = _cohort(w)
-    with undrawn(w):
-        assert "army.recruited" in _fold(w, Act(id="dc_r", actor=DUKE, verb="recruit", payload={"subject": rid, "cohort": cohort, "troop_type": "levy", "count": 200}, via=DUKE_SEAT))
-    base, seen = w.records[rid].subject_matter, {}
-    for i in range(200):
-        out = _folded(w, Act(id=f"dc{i}", actor=DUKE, verb="discharge_troops", payload={"subject": rid, "cohort": cohort, "troop_type": "levy", "count": 100}, via=DUKE_SEAT))
-        (e,) = [e for e in out if e.kind in ("army.discharged", "discharge.balked")]
-        seen.setdefault(e.degree, set()).add(200 - sum(n for _c, _t, n in w.records[rid].subject_matter["trained"]))
-        w.records[rid].subject_matter = base
-    assert seen == {"Overwhelming": {100}, "Success": {100}, "Partial": {50}, "Failure": {0}}, seen
-
-
 def test_a_half_success_on_an_order_keeps_the_first_field_that_differs():
     """W5 (v17 ARMY/2): a Partial `order_unit` sets the first ordered field that differs from the unit's row, so an order that changes only the standing order is not refused. THE FALSIFIER: a Partial
     that keeps role and posture alone leaves nothing to do and refuses it."""
