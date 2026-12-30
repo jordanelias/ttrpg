@@ -69,6 +69,7 @@ from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound o
 from .clock import clock_fold                # B21d.02: the one fold of a clock
 from .clock import sittings_failed_of        # B21d.03: the breaking point's count
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
+from ..gaps import Forbidden
 from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
 from ..trace_log import TRACE
