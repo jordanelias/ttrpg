@@ -44,14 +44,14 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_of, FALSIFYING_KINDS,
+from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
-    FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
+    FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
@@ -162,7 +162,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
-from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
+from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
 # TO A SEAT. `purview_reaches`' oblige clause asks it, and the gate may not import this module, so
 # its one body lives in `state/gate.py`; `world_q.sworn_to is gate.sworn_to`. `establishment_of`
@@ -2232,13 +2232,13 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it); a works in no town is served by any town of its territory.
     A rung in no territory of the geography file (a duchy, the realm, a hand-built world) is not asked. One line a player can read."""
     levels = geo_data.material_levels()
-    here = territory_id_of(enclosing_province(w, rung_id))
+    here = geo_data.area_of(enclosing_territory(w, rung_id))
     if here not in levels or levels[here][material] != "none":
         return None
     town = settlement_at(w, rung_id)
-    towns = [town] if town is not None else _towns_of(w, enclosing_province(w, rung_id))
+    towns = [town] if town is not None else _towns_of(w, enclosing_territory(w, rung_id))
     reach = _beyond_towns(w)
-    if any(levels.get(territory_id_of(enclosing_province(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
+    if any(levels.get(geo_data.area_of(enclosing_territory(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
         return None
     return f"no {material} here, and no open road to any"
 
@@ -2253,8 +2253,8 @@ def material_map(w: World, pid: str) -> Optional[str]:
     had; `None` for a man in no town or no mapped territory. WHO READS WHAT (`04` §C.11, `AX-2`): the holder of the town or of its territory is told off the reading `build`
     asks (`without_material`, open roads and war, now); anyone else only off what the map itself holds, a territory's own iron."""
     town = home_settlement(w, pid)
-    land = None if town is None else enclosing_province(w, town)
-    levels = geo_data.material_levels().get(territory_id_of(land))
+    land = None if town is None else enclosing_territory(w, town)
+    levels = geo_data.material_levels().get(geo_data.area_of(land))
     if levels is None:
         return None
     words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
@@ -2366,7 +2366,8 @@ def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int
     `season_factor_draw` at `()` (the control: nothing is drawn). THE ONE OWNER of the draw `season_factor_of` reads its factor by. The draw is keyed
     `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves, and it is one draw on the one ladder read as three kinds
     (`data/rosters.py::WEATHER_OF_BAND`). Refuses a swept arm that is no year. `tick` (default `w.tick`) recomputes a
-    PAST season's draw from its key: nothing is recorded during the run."""
+    PAST season's draw from its key: nothing is recorded during the run. ED-SE-0112: one weather to a province -- a town's territory reads its province's (`enclosing_province`)."""
+    territory = enclosing_province(w, territory) or territory
     at = w.tick if tick is None else tick
     table = w.fixtures.get("season_factor_draw")
     check_season_weather(table, w.fixtures.get("season_spell_draw"))      # a swept arm is refused where it is read (the load reads the shipped one)
@@ -2410,7 +2411,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
     draw of that past season, recomputed from its key (the territory's scale is today's: the fixture is not time-keyed)."""
     base = w.fixtures.get("season_factor")
     band = season_band_of(w, territory, tick)       # `None` at the control: nothing drawn, the bare constant
-    scale = territory_yield_scale_of(w, territory)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
+    scale = territory_yield_scale_of(w, area_rung(w, territory) or territory)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
     return base * (1 if band is None else SEASON_BAND_FACTORS[band]) * season_term(w, "yield", tick) * scale
 
 
@@ -2428,7 +2429,7 @@ def town_reading(w: World, rung_id: str) -> dict:
             out[kind] = ("short", _short_cause(w, rung_id, prov, kind, draw))
         else:
             out[kind] = ("surplus" if stock >= len(SEASONS_OF_YEAR) * want and stock > 0 else "enough", "")
-    levels = geo_data.material_levels().get(territory_id_of(prov), {})
+    levels = geo_data.material_levels().get(geo_data.area_of(enclosing_territory(w, rung_id)), {})
     for material in MATERIALS:
         why = without_material(w, rung_id, material)
         out[material] = ("short", why) if why else ("surplus" if levels.get(material) == "lots" else "enough", "")
@@ -2519,7 +2520,7 @@ def season_factors_by_rung(w: World) -> tuple:
     by_territory: dict = {}
     out = []
     for rid in rungs:
-        territory = enclosing_province(w, rid)
+        territory = enclosing_territory(w, rid)
         if territory not in by_territory:
             by_territory[territory] = season_factor_of(w, territory)
         out.append((rid, by_territory[territory]))
@@ -2819,12 +2820,12 @@ def _larder_parts(w: World) -> tuple:
 def _beyond_towns(w: World) -> dict:
     """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
     (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF; a town the map does not hold is
-    absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct]: a field was fought or a siege pressed in its
-    territory this season or the last, or an army of another faction marched in, holds it (`troubles`' `occupation`) and stands there: one that has marched off shuts nothing while it is on the road (v17 M.D1). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
+    absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct; narrowed by ED-SE-0113]: a field was fought on its
+    land this season, or last season where an enemy host still stands, or a siege is pressed, or a host marched in holds it (`troubles`' `occupation`, `host_stands`): one that has marched off shuts nothing while it is on the road (v17 M.D1). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
     whose holder its own is at war with, nor from a store only such factions' seats keep."""
     near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs and w.rungs[r].kind == HUNGER_KIND}
     fought = _war_territories(w, tuple(VERB_TABLE["march"].emits_at(band)[0] for band in (WON, LOST, DRAWN)))     # a siege shuts its own towns, below
-    taken = {t.place for t in troubles(w) if t.kind == "occupation" and t.closed is None and mustered(w, t.place, t.sides[0])} if w.log.of_kinds((ARMY_ARRIVED_KIND,)) else set()
+    taken = {t.place for t in troubles(w) if t.kind == "occupation" and t.closed is None and host_stands(w, t.place, t.sides[0])} if w.log.of_kinds((ARMY_ARRIVED_KIND,)) else set()
     taken |= {town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))}      # a siege shuts its towns for as long as it stands
     shut = {c for c, r in rung_of.items() if enclosing_territory(w, r) in fought or taken.intersection(ancestry(w, r))}
     side: dict = {}
@@ -2899,7 +2900,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
-                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
+                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, enclosing_territory(w, s.rung), at))
     if any(lost.get(k, 0) >= missing[k] for k in short):
         return HARVEST_FAILED
     shut = shut_rungs(w)
@@ -2914,7 +2915,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
             for k, base in (SITE_YIELD.get(site.kind) or {}).items():
                 if (k in GROWN_KINDS) is not grown:
                     continue
-                factor = season_factor_of(w, enclosing_province(w, site.rung), tick) if grown else 1
+                factor = season_factor_of(w, enclosing_territory(w, site.rung), tick) if grown else 1
                 factor = 0 if grown and site.rung in shut else factor      # what `produce` would have brought in
                 unlanded[k] = unlanded.get(k, 0) + base * max(0, site.condition) / scale * hands.get(site.rung, 1) * factor * late[x] / 1000     # [JUSTIFIED: the per-mille unit]
     if any(unlanded.get(k, 0) >= missing[k] for k in short):
@@ -5046,11 +5047,33 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
 
 
 def enclosing_province(w: World, rung_id: Optional[str]) -> Optional[str]:
-    """v19 PROVINCES part 1: THE PROVINCE `rung_id` LIES IN -- the land that is ONE for wood and iron, the endowment of fields, borders, temperament, the season's weather and cards, word of
-    hunger between sister towns and the march limit. `enclosing_territory` is THE TOWN'S OWN LAND: what is held, seized, occupied, cut off in war or counted for victory. TODAY THE TWO ARE ONE RUNG
-    (a `territory`), so this is that walk; part 3 puts a `province` rung over the towns' territories and this reader climbs to it,
-    answering the land's own territory where no province lies over it (Himmelenger)."""
+    """v19 PROVINCES: THE PROVINCE `rung_id` LIES IN, its `province` rung (itself included), answering the land's own territory where no province lies over it (Himmelenger) and
+    `None` where there is no land. It is ONE for the season's weather and cards, word of hunger between sister towns and the march limit. `enclosing_territory` is THE TOWN'S OWN
+    LAND: what is held, seized, occupied, cut off in war or counted for victory. What an old map area states (wood, iron, borders, temperament, a card's scale) is read by `area_rung`."""
+    for r in ancestry(w, rung_id) if rung_id else ():
+        rung = w.rungs.get(r)
+        if rung is not None and rung.kind == "province":
+            return r
     return enclosing_territory(w, rung_id)
+
+
+def area_rung(w: World, rung_id: Optional[str]) -> Optional[str]:
+    """The territory rung that stands for the OLD AREA `rung_id`'s land is in (the chief town's, whose code is the area's: `data/geography.py::area_of`), which borders and a
+    card's scale are keyed on; `None` where it lies in no territory."""
+    land = enclosing_territory(w, rung_id)
+    return None if land is None else territory_rung_id(geo_data.area_of(land))
+
+
+def march_place(w: World, rung_id: str) -> str:
+    """ONE MARCH TARGET TO A PLACE: a territory that is one town's land is marched on at the town; any other rung as it is."""
+    town = geo_data.town_lands().get(rung_id)
+    return town if town in w.rungs else rung_id
+
+
+def hold_rung(w: World, rung_id: str) -> str:
+    """ONE HOLD TO A PLACE: the rung a `hold` on `rung_id` is written on -- a town's territory where the two are one place (`geography.town_lands`), else `rung_id`."""
+    above = parent_of(w, rung_id)
+    return above if geo_data.town_lands().get(above) == rung_id else rung_id
 
 
 def _town(w: World, rung_id: Optional[str]) -> Optional[str]:
@@ -5136,8 +5159,21 @@ def army_days(w: World, a: Optional[str], b: str, knower: Optional[str] = None, 
     return min((n for n, _x, _y in army_roads(w, a, b, knower, tick)), default=None)
 
 
+def host_stands(w: World, rung_id: str, faction: str) -> bool:
+    """Do soldiers `faction` marched in stand on `rung_id`, as many as the smallest body the army module musters as a unit (`UNIT_ROUT_FLOOR`)? Fewer shut no road."""
+    here = [p for p in _present_in(w, _subtree(w, rung_id)) if not held_in_place(w, p)]
+    soldiers = _soldiers_at(w, rung_id, here, faction)
+    return bool(soldiers) and host_men(w, soldiers, faction) >= _module_of_role(ARMY_ORDER).UNIT_ROUT_FLOOR
+
+
+def enemy_stands(w: World, rung_id: str) -> bool:
+    """Is there a host on `rung_id` (`host_stands`) of a faction that does not hold it?"""
+    holder = holder_faction_of(w, rung_id)
+    return any(f != holder and host_stands(w, rung_id, f) for f in sorted(faction_props(w)))
+
+
 def _war_territories(w: World, kinds: tuple) -> frozenset:
-    """THE TERRITORIES A FIELD WAS FOUGHT IN THIS TICK OR THE LAST: the territory enclosing where each Event of `kinds` was placed (`event_place`).
+    """THE TOWNS' LANDS A FIELD SHUTS (ED-SE-0113): a field fought this season, and last season's where an enemy host still stands (`enemy_stands`): the territory enclosing where each Event of `kinds` was placed (`event_place`).
     `w.log` is monotone in `emitted_at`, so the walk stops at the first Event older than the tick before this one."""
     out = set()
     for _, e in reversed(w.log.of_kinds(kinds)):
@@ -5145,7 +5181,7 @@ def _war_territories(w: World, kinds: tuple) -> frozenset:
             break
         act = causing_act(w, e)          # a march's field is where it marched ON (its `subject`), and `event_place` answers where the marcher stands
         territory = enclosing_territory(w, subject_of(act) if act is not None and act.verb == "march" else event_place(w, e))
-        if territory is not None:
+        if territory is not None and (e.emitted_at == w.tick or enemy_stands(w, territory)):
             out.add(territory)
     return frozenset(out)
 
@@ -5234,51 +5270,21 @@ def sovereign_fraction(w: World, rung_id: str) -> tuple[float, int]:
 
 
 def provinces_of(w: World, rung_id: str) -> dict:
-    """`{faction Proposition id: [territory ids]}` — the provinces that EXIST right now.
+    """`{faction Proposition id: [province rung ids]}` -- the provinces beneath `rung_id` that one faction holds WHOLE (ED-SE-0112).
 
-    ⭐ `systems/settlements/reference/scale_hierarchy_v1.md` §2, **RATIFIED, direct Jordan ruling
-    2026-07-13**: *"Provinces are only formed if the same faction holds the constituent
-    territories … territories are the fixed geographic units; a province is an emergent aggregation
-    that exists only while its constituent territories share a common faction holder."* It replaces
-    PP-726 §2.3's fracturing state-machine: *"A province isn't a container that sometimes breaks —
-    it's a name for 'these territories, right now, cohering under one faction.'"*
-
-    ⚠⚠ SO A PROVINCE IS A QUERY AND NOT A RUNG, AND THAT IS THE RULING ARRIVING AT THE SAME PLACE
-    §22 DOES FROM THE OTHER SIDE. §22.1's reason for giving every aggregate to Nobody — *"if the
-    aggregate is a function it cannot go stale, and it cannot be initialised and then forgotten"* —
-    is exactly what an existence-conditional province needs: the moment a territory changes hands
-    the province it was part of stops existing, and nothing has to be told. `province` stays a
-    declared `rung_kind` (the ladder names it, and `contain_ascends` permits `territory -> duchy`
-    directly), and `boot/realm.py` builds none.
-
-    ⚠ NO MINIMUM SIZE IS IMPOSED, BECAUSE CANON STATES NONE. A single territory held alone comes
-    back as a group of one. Jordan's title note — a Count governs ONE province, a Lord may govern
-    several territories *"that have not been assembled into a province"* — implies a threshold
-    exists without giving it, so the caller decides and this does not invent one.
-
-    ⚠ LIVE `hold` EDGES ONLY, like every aggregate here (§22.4 clause 3).
-
-    ⚠⚠ THE ROOT RUNG IS NOT IN ITS OWN SUBTREE HERE, AND IT IS IN `sovereign_fraction`'s. Both
-    docstrings say "the subtree" and they mean different sets -- `descendants(w, rung_id)` versus
-    `[rung_id, *descendants(...)]` -- so `provinces_of(w, 'terr_T1')` is `{}` while
-    `sovereign_fraction(w, 'terr_T1')` is `(1.0, 33)` for the same held territory.
-
-    THE REASON IS WHAT EACH QUESTION IS ABOUT. Sovereignty is a property OF the rung asked about,
-    so its own holder belongs in its own answer. A province is an aggregation of the territories
-    BENEATH one, so the rung asked about is the aggregating rung and not a member."""
+    A province is a fixed list of towns (`valoria_geography_v30.yaml: provinces`), built as a `province` rung over their territories. It belongs to a faction only while that
+    faction holds EVERY one of them; lose one and it is nobody's, the others still held. No hold is ever written on the province itself, and nothing is stored (L3): a town
+    changing hands breaks it and its return makes it whole. A province rung asked about is not in its own answer."""
     TRACE.query("provinces_of", "resolver")
-    here = {r for r in descendants(w, rung_id)
-            if r in w.rungs and w.rungs[r].kind == "territory"}
-    holder_of: dict[str, str] = {}
-    for t in w.tenures:
-        if t.kind != "hold" or not t.live or t.object not in here:
-            continue
-        fac = faction_holding(w, t.subject)
-        if fac is not None:
-            holder_of[t.object] = fac
     out: dict = {}
-    for terr, holder in sorted(holder_of.items()):
-        out.setdefault(holder, []).append(terr)
+    for prov in sorted(r for r in descendants(w, rung_id) if r in w.rungs and w.rungs[r].kind == "province"):
+        holders = set()
+        for land in descendants(w, prov):
+            if w.rungs[land].kind == "territory":
+                t = governing_hold(w, land)
+                holders.add(None if t is None else faction_holding(w, t.subject))
+        if len(holders) == 1 and (holder := holders.pop()) is not None:
+            out.setdefault(holder, []).append(prov)
     return out
 
 
@@ -5355,6 +5361,13 @@ def holder_faction_of(w: World, rung_id: str) -> Optional[str]:
     return faction_holding(w, t.subject) if t is not None else None
 
 
+def _occupies_land(w: World, via: str, land: str) -> bool:
+    """Does the seat's faction occupy the town whose land `land` is? Occupation licenses taking that land (ED-SE-0112: a town and its land are one hold)."""
+    town, faction = geo_data.town_lands().get(land), seat_faction(w, via)
+    return town in w.rungs and faction is not None and occupies(w, town, faction)
+
+
+provide_occupier(_occupies_land)
 provide_land_holder(holder_faction_of)      # REA-1: the gate asks whose land an accused stands on and may not import this module
 provide_quarrel_reader(strongest_wrong)     # v19 AFTERMATH: likewise the death cascade, whose quarrel the dead leave
 
@@ -5448,7 +5461,7 @@ def uncontrolled_in_purview(w: World, p: Person) -> tuple:
         faction = seat_faction(w, s.id)
         if faction is None or s.rung is None:
             continue
-        out.update(r for r in uncontrolled(w, s.rung) if purview_reaches(w, s, r) and mustered(w, r, faction))
+        out.update(march_place(w, r) for r in uncontrolled(w, s.rung) if purview_reaches(w, s, r) and mustered(w, r, faction))
     return tuple(sorted(out))
 
 
@@ -6954,7 +6967,8 @@ def casus_ground(w: World, actor: str, faction: str, rung: str) -> Optional[str]
     reader holds, or `None` -- and `None` for every claim while the roster is empty (`CASUS_GROUNDS`), so no claim to a territory is admitted. Read at RESOLVE by
     `loop/predicates.py::_req_utter`; read-only."""
     TRACE.query("casus_ground", "resolver")
-    return next((g for g in CASUS_GROUNDS if CASUS_GROUND_READERS[g](w, actor, faction, rung)), None)
+    lands = dict.fromkeys((rung, hold_rung(w, rung)))          # a town and its land are one place to claim
+    return next((g for g in CASUS_GROUNDS if any(CASUS_GROUND_READERS[g](w, actor, faction, x) for x in lands)), None)
 
 
 # v12 B21d.02 (CR-89 commit (1); ED-IN-0343): THE CLOCKS, read world-side. A clock is a row (`data/rosters.py::clocks`) plus one fold
@@ -8259,10 +8273,10 @@ def withheld_from(w: World, p: Person, c: Claim) -> bool:
 
 
 def is_field_kind(w: World, rung: str) -> bool:
-    """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists and is of a `rosters.yaml: march_target_kinds` kind. The reading `field_defender`'s first test and
+    """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists, is of a `rosters.yaml: march_target_kinds` kind and is not a town's land (`march_place`). The reading `field_defender`'s first test and
     `loop/sides.py::sides_of`'s refusal of a target outside it (H-149) share."""
     r = w.rungs.get(rung)
-    return r is not None and r.kind in MARCH_TARGET_KINDS
+    return r is not None and r.kind in MARCH_TARGET_KINDS and march_place(w, rung) == rung
 
 
 def field_defender(w: World, via: str, rung: str) -> Optional[str]:
@@ -8306,7 +8320,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     if p.id in {b.id for b in besiegers(w)}:      # he is not offered the siege he is already pressing
         own = subject_of(p.under_way.act)
         out -= {own, *towns_shut_by(w, own)}
-    return tuple(sorted(out))
+    return tuple(sorted({march_place(w, r) for r in out}))
 
 
 def fronts_known(w: World, p: Person) -> tuple:
@@ -8367,9 +8381,10 @@ def _occasion_claim(w: World, p: Person, r: str, defender: str, ctx: dict) -> bo
         ctx["titles"] = {t.object for t in w.seat_holds(p.id)}
         ctx["mine"] = faction_holding(w, p.id)
     titles = ctx["titles"]
-    if titles and any(set(claim_titles(w, o)) & titles for o, _ in seats_on(w, r, holder_faction_of(w, r))):
+    lands = dict.fromkeys((r, hold_rung(w, r)))          # a town and its land are one place to claim
+    if titles and any(set(claim_titles(w, o)) & titles for x in lands for o, _ in seats_on(w, x, holder_faction_of(w, x))):
         return True
-    rungs = {r, *(x for x in descendants(w, r) if w.rungs.get(x) is not None and w.rungs[x].kind in MARCH_TARGET_KINDS)}
+    rungs = {*lands, *(x for x in descendants(w, r) if w.rungs.get(x) is not None and w.rungs[x].kind in MARCH_TARGET_KINDS)}
     lost = {t.id for t in p.tenures if t.kind == "hold" and not t.live and t.object in w.offices
             and w.offices[t.object].rung in rungs and w.offices[t.object].revocation == "holder_of_rung"}
     if lost:
@@ -8379,8 +8394,8 @@ def _occasion_claim(w: World, p: Person, r: str, defender: str, ctx: dict) -> bo
                 if a is not None and a.actor != p.id and a.verb in ("seize", "seize_place", "revoke"):
                     return True
     mine = ctx["mine"]
-    claim = w.propositions.get(claim_id(mine, r)) if mine is not None else None
-    if claim is None or claim.mood != CLAIM_MOOD:
+    claim = next((c for x in lands if (c := w.propositions.get(claim_id(mine, x))) is not None and c.mood == CLAIM_MOOD), None) if mine is not None else None
+    if claim is None:
         return False
     if "head" not in ctx:
         ctx["head"] = head(w, mine)
@@ -8422,7 +8437,7 @@ def field_occasions(w: World, p: Person, named: Optional[frozenset] = None) -> d
     if not seats:
         return {}
     ctx, out = {}, {}   # each occasion reader memoises its own per-asker reads here (`foes`, `titles`/`mine`/`head`, `regard`)
-    for r in places_named(w, p, named):
+    for r in dict.fromkeys(march_place(w, x) for x in places_named(w, p, named)):
         defenders = list(dict.fromkeys(d for v in seats if (d := field_defender(w, v, r)) is not None))
         occasion = next((o for o in MARCH_OCCASIONS if any(MARCH_OCCASION_READERS[o](w, p, r, d, ctx) for d in defenders)), None) if defenders else None
         if occasion is not None:
@@ -8446,11 +8461,12 @@ def withdrawal_rung(w: World, target: str, pid: str, home: Optional[str], entera
         return enterable and arrival_only(w, rung)
     for rung in chain[chain.index(target) + 1:]:
         t = governing_hold(w, rung)
-        if t is None or t.object not in w.rungs or faction_holding(w, t.subject) != fac:
-            continue
-        if not barred(t.object):
+        held = t is not None and t.object in w.rungs and faction_holding(w, t.subject) == fac
+        if held and not barred(t.object):
             return t.object
-        town = next((r for r in sorted(descendants(w, t.object)) if r in w.rungs and w.rungs[r].kind in MARCH_TARGET_KINDS and not barred(r)
+        if not held and w.rungs[rung].kind != "province":          # no hold is on a province: a beaten man may still go to a sister town of his side
+            continue
+        town = next((r for r in sorted(descendants(w, t.object if held else rung)) if r in w.rungs and w.rungs[r].kind in MARCH_TARGET_KINDS and not barred(r)
                      and target not in ancestry(w, r) and holder_faction_of(w, r) == fac), None)
         if town is not None:
             return town
@@ -10677,7 +10693,7 @@ def open_asks(w: World, p: Person) -> tuple:
                 seat = next((x for x in (granting_seat(w, p.id, v, filer, terms, rid) for v in acts_of) if x), "")
                 targets = ()      # what an ask's act may be aimed at: the ground a march would open, the armies a discharge would send home
                 if "march" in acts_of and ground in w.rungs:
-                    targets = tuple(r for r in ancestry(w, ground) if w.rungs[r].kind in (HUNGER_KIND, "territory"))
+                    targets = tuple(r for r in ancestry(w, ground) if is_field_kind(w, r))
                 elif "dispatch" in acts_of and ground in w.rungs:      # the broken harbour itself, which may lie in another town the hungry one draws on
                     fed_by = {ground, *(_beyond_towns(w).get(ground) or ())}
                     targets = tuple(sorted(s.rung for s in w.sites.values() if s.kind == _HARBOUR_KIND and s.condition < w.fixtures.get("condition_scale") and settlement_at(w, s.rung) in fed_by))

@@ -81,7 +81,6 @@ def test_a_town_attacked_is_cut_off_beside_full_farms_and_says_so(monkeypatch):
     assert world_q._beyond_towns(w)[FIELD] is None and world_q._beyond_towns(w)[home]
     for kind in world_q.demanded(w, FIELD):
         w.rungs[FIELD].stores[kind] = 0
-    w.tick += 1
     assert _starving(w).get(FIELD) == world_q.CUT_OFF
     assert all(world_q.enclosing_territory(w, r) == ground for r in _starving(w))
     body = {p: w.persons[p].body for p, at in world_q.home_of(w).items() if at == FIELD and w.persons[p].is_cohort}
@@ -90,7 +89,7 @@ def test_a_town_attacked_is_cut_off_beside_full_farms_and_says_so(monkeypatch):
     assert body and all(w.persons[p].body < was for p, was in body.items()), "a town cut off lost nothing by it"
     assert all(o.subject == FIELD for e in w.log for o in e.observed if str(o.predicate).startswith("shortfall:") and e.kind == "body.changed"), "short at a store that is full"
     assert f"hunger: {FIELD} (cut off by war)" in [x.name for x in report(w).of("strife")], "the report of the realm's troubles does not say why"
-    assert world_q._beyond_towns(w)[FIELD], "the fighting is over and the roads are still shut"
+    assert world_q._beyond_towns(w)[FIELD], "the beaten host went home and the roads are still shut"
 
 
 def test_no_food_reaches_a_town_from_land_its_holder_is_at_war_with():

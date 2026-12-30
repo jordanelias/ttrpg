@@ -26,6 +26,7 @@ from typing import Any, Callable, Optional
 # purview and a bench's ground, hence data/rosters, data/arrangements and the stores (layer-
 # conformance B4, disposition 3: §C.2 is the later, more specific row, and is the one taken).
 from ..data.arrangements import ARRANGEMENTS, kinds_of
+from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
@@ -569,6 +570,8 @@ def seat_on_parent_of(w: "World", seat: Office, rung: Optional[str]) -> bool:
     if rung is None or rung not in w.rungs or seat.rung is None:
         return False
     above = parent_of(w, rung)
+    if above is not None and w.rungs[above].kind == "province" and not any(o.rung == above and any(t.live for t in edges_to(w, "hold", i)) for i, o in w.offices.items()):
+        above = parent_of(w, above)          # ED-SE-0112: a province with nobody sitting over it is stepped over, so a duke still dismisses his lords
     return above is not None and seat.rung == above
 
 
@@ -599,7 +602,9 @@ def in_holdings(w: "World", actor: str, rung: Optional[str]) -> bool:
     included."""
     if rung is None or rung not in w.rungs:
         return False
-    return any(t.object == rung and t.live for t in edges_of(w, "hold", actor))
+    land = parent_of(w, rung)
+    place = (rung, land) if town_lands().get(land) == rung else (rung,)          # ED-SE-0112: whoever holds a town's land holds the town
+    return any(t.object in place and t.live for t in edges_of(w, "hold", actor))
 
 
 def holdings_of(w: "World", actor: Optional[str]) -> tuple:
@@ -1145,6 +1150,14 @@ def provide_shut_reader(reader: Callable) -> None:
     _shut_reader = reader
 
 
+_occupier: Optional[Callable] = None
+
+
+def provide_occupier(reader: Callable) -> None:
+    global _occupier
+    _occupier = reader
+
+
 def provide_land_holder(reader: Callable) -> None:
     global _land_holder
     _land_holder = reader
@@ -1398,7 +1411,9 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
         return False
     if holder is None or holder == actor or holder not in w.persons:
         return False
-    return purview_reaches(w, w.offices[via], place if place is not None else home_of(w).get(holder))
+    if purview_reaches(w, w.offices[via], place if place is not None else home_of(w).get(holder)):
+        return True
+    return place is not None and _occupier is not None and _occupier(w, via, place)      # a town's land goes with the town an army occupies
 
 
 def may_muster(w: "World", actor: Optional[str], via: Optional[str],
@@ -1499,6 +1514,12 @@ def commands_a_seated(w: "World", actor: Optional[str], via: Optional[str], pers
     return any(may_dismiss(w, actor, via, w.offices[t.object]) for t in w.seat_holds(person) if t.object != via)
 
 
+def _same_area(w: "World", seat_rung: Optional[str], home: Optional[str]) -> bool:
+    """ED-SE-0112: levies reach as far as they did. A seat on a territory reaches the people of the other towns of its old area."""
+    area = area_of(seat_rung)
+    return area is not None and any(area_of(r) == area for r in ancestry(w, home) if home is not None)
+
+
 def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str], raising: bool = True) -> bool:
     """MAY `actor`, EXERCISING `via`, PUT `cohort`'s PEOPLE UNDER ARMS FOR `faction`'S ARMY? (B21.59, `06_FA_levy_through_the_seat_B`
     edit 1; A-22.) `faction` is the Proposition id. `may_muster`'s shape: `_seat_grants` (he sits in `via`, the grant carries
@@ -1513,7 +1534,7 @@ def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optio
     if not faction or seat_faction(w, via) != faction or not _seat_grants(w, actor, via, MUSTER_ACT):
         return False
     p = w.persons.get(cohort) if cohort else None
-    if p is None or not purview_reaches(w, w.offices[via], lives_in(p)):
+    if p is None or not (purview_reaches(w, w.offices[via], lives_in(p)) or _same_area(w, w.offices[via].rung, lives_in(p))):
         return False
     if raising and _shut_reader is not None and _shut_reader(w, lives_in(p), faction):        # v19 RISING: a risen town raises no soldiers for its lord
         return False

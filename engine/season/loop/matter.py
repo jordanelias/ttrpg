@@ -222,7 +222,7 @@ def _broken_near(w: "World") -> tuple:
     `A-40`'s one reading of *who is beside a hole in the fabric*: the pull (`_lattice_strain`, B12a.63) and the break's draw (`_rupture_rows`, B12a.64)
     both read it here, so the two cannot disagree about which Sites are strained. A Site with no territory above it has no neighbour."""
     borders = adjacent_territories()
-    where = {sid: world_q.enclosing_province(w, w.sites[sid].rung) for sid in sorted(w.sites)}
+    where = {sid: world_q.area_rung(w, w.sites[sid].rung) for sid in sorted(w.sites)}
     by_terr: dict = {}
     for sid, t in where.items():
         if t is not None:
@@ -243,7 +243,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     id: the extra wear this season}`, which the wear loop below adds to the Site's kind's rate. ONE
     RULE, NO SOURCE AND NO SCALAR: ONLY A BROKEN SITE PULLS (A-40; `16_PESSIMIST_WR_B` edit 1). A Site
     with a BROKEN Site (condition 0, a hole in the fabric) in its own territory or a bordering one
-    (`world_q.enclosing_province`, `data/geography.py::adjacent_territories`) loses
+    (`world_q.area_rung`, `data/geography.py::adjacent_territories`) loses
     `lattice_coupling / condition_scale` of its condition, the whole of it being the gap down to 0.
     Strain flows from what is broken, so it has a source and a direction and stops when the source is
     mended; ordinary uneven wear propagates nothing, and a realm with nothing broken couples nothing.
@@ -613,6 +613,10 @@ def _holding_a_site(w: "World", site_kind: str, rung_kind: str, standing: bool =
                    for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind})
 
 
+def _provinces_over(w: "World", lands: list) -> list:
+    return sorted({world_q.enclosing_province(w, r) for r in lands})
+
+
 def _of_the_realm(w: "World", rungs: list) -> list:
     """v19 DRAW: the rungs that stand in the realm. A foreign root and what it holds is no place for a card to fall: nobody of the realm would meet it. A world built with
     no realm rung at all (a hand-made one) has no foreign ground, and every rung stands."""
@@ -623,8 +627,8 @@ def _of_the_realm(w: "World", rungs: list) -> list:
 
 #: `data/tensions.py::PLACE_SCALES`' kinds, each found in the world, foreign ground left out; `seat` is the holder's place and reads its card (`_places_for`).
 _FOUND = {
-    "territory": lambda w: _rungs_of(w, "territory"),
-    "farming_territory": lambda w: _holding_a_site(w, "field", "territory"),
+    "territory": lambda w: _provinces_over(w, _rungs_of(w, "territory")),          # a card on the land falls on the whole province, or on a land no province lies over
+    "farming_territory": lambda w: _provinces_over(w, _holding_a_site(w, "field", "territory")),
     "settlement": lambda w: _rungs_of(w, "settlement"),
     "harbour_town": lambda w: _holding_a_site(w, "harbour", "settlement", standing=True),
     "garrison": lambda w: [s for s in _rungs_of(w, "settlement") if _guard_cohorts(w, s)],   # men, not walls [ASSUMPTION; Jordan to correct]
@@ -668,8 +672,9 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     """A territory next to one with TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`, the Southernmost's). A works not yet raised is not torn ground."""
-    near = adjacent_territories().get(world_q.enclosing_province(w, rid), frozenset())
-    return any(GROUND_HARMS.get(s.kind) and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
+    lands = [r for r in (rid, *descendants(w, rid)) if r in w.rungs and w.rungs[r].kind == "territory"]
+    near = {n for r in lands for n in adjacent_territories().get(world_q.area_rung(w, r), ())}
+    return any(GROUND_HARMS.get(s.kind) and world_q.area_rung(w, s.rung) in near for s in w.sites.values())
 
 
 def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:

@@ -184,7 +184,7 @@ def terrain_row_for_territory(tid, fort_level=0, river_crossing=False, *, geogra
     `geography` (plan position `31c`): the parsed geography file, REQUIRED -- this module opens no file;
     the season's caller passes the input record's (`MassBattleInput.geography`, the host's one read).
     Read, never written."""
-    province = geography.get('provinces', {}).get(tid)
+    province = geography.get('areas', {}).get(tid)
     if province is None:
         return OPEN_FLAT
     if fort_level > 0:
@@ -251,7 +251,7 @@ def river_crossed(origin, tid, *, geography):
     `geography`: the parsed file, REQUIRED, as `terrain_row_for_territory` takes it."""
     if origin is None or tid is None or origin == tid:
         return False
-    provinces = geography.get('provinces', {})
+    provinces = geography.get('areas', {})
     a = (provinces.get(origin) or {}).get('anchor')
     b = (provinces.get(tid) or {}).get('anchor')
     if a is None or b is None:

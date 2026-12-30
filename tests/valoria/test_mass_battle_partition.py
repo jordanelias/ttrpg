@@ -206,4 +206,4 @@ def _walled_territories():
     if _GEO is None:
         with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
             _GEO = yaml.safe_load(f)
-    return sorted(_GEO['provinces'])
+    return sorted(_GEO['areas'])

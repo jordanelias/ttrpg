@@ -469,8 +469,8 @@ rosters:
       from_unrest: settlement
       duel.yielded: settlement
       duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
-      card.spread: territory     # a card on a territory is news to everyone in it
-      card.spell: territory      # and so is the year's turning poor
+      card.spread: province      # a card on a province (or a land no province lies over) is news to everyone in it
+      card.spell: province       # and so is the year's turning poor
       # v19 RISING: A TOWN THAT WILL NOT ANSWER, AND A RIOT WON OR PUT DOWN, GO BY THE ROADS to every town, the lord's among them: nobody is moved by a trouble they have not heard of (ED-WR-0124)
       # [ASSUMPTION; medium; Jordan to correct; revert: delete these three rows]
       town.refused: realm
@@ -1535,6 +1535,8 @@ rosters:
       read, matching `world_q.density`'s existing composition rather than a new one. #353 names no
       other march target and this roster invented none; a member is added the moment a kind is ruled, as
       `territory` was. `subtree_occupation_kinds` below says how each is occupied.
+      ED-SE-0112: a territory that is ONE TOWN and its land is not marched on -- its town is, and the hold stays on the territory (`world_q.march_place`,
+      `hold_rung`). One march target and one hold to a place.
     values: [settlement, territory]
 
   march_occasions:
@@ -1569,7 +1571,7 @@ rosters:
       `move` or a `migrate` that could seat a person at a territory would let one member of a faction walk onto a
       defended territory and seize it with no field. Both decline a destination of these kinds; a won or unopposed
       `march` is the only act that writes presence there (`_eff_march`'s relocation).
-    values: [territory]
+    values: [territory, province]
 
   casus_grounds:
     source: "v12 B21b.13 (CR-91 (1), A-103, ED-IN-0317). The GROUNDS on which a person may utter a claim to a territory: a `utter` of mood `CLAIM` (`queries/world_q.py::CLAIM_MOOD`), `claim:<faction>:<rung>`."
@@ -2773,7 +2775,7 @@ rosters:
     source: "ED-SE-0105 (Jordan): a territory has lots of wood or iron, enough, or none. Nothing is mined or counted."
     open: false
     note: >-
-      THE TWO MATERIALS AND THE THREE LEVELS each `provinces:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row
+      THE TWO MATERIALS AND THE THREE LEVELS each `areas:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row
       lacks one or names another). `lots` is a surplus others reach by an open road; `some` is enough for the territory itself (`queries/world_q.py::without_material`).
     values: [none, some, lots]
 
@@ -5638,18 +5640,15 @@ rosters:
         under: one_faction
         source: >-
           GD-1 (`canon/04_game_design_constraints.md`): *"Peninsular Sovereignty is the sole victory
-          condition ... control all 15 territories"*.
+          condition ... control all nineteen towns"*.
         assumption_note: >-
           GD-1's `no major trouble standing` (amended 2026-12-26, ED-IN-0561) is `world_q._settled`, `sustained 2 consecutive
           seasons` is `Fixtures era_quiet_seasons`, and `treaties counting` the accord (`world_q.bound_to`).
-          [ASSUMPTION; medium; Jordan to correct] Every SETTLED territory under a `realm`
-          rung counts (`settled: true`: a `settlement` rung among its descendants), not a fixed 15;
-          `terr_T15`, which has none, and the foreign root (`terr_T16`, Schoenland's, kept out of the
-          realm by `build_realm`) are not asked for. A structural predicate, no territory id named.
+          Every SETTLED territory under a `realm` rung counts (`settled: true`: a peopled `settlement` among its descendants), which is GD-1's nineteen towns, each a
+          town and its land (ED-SE-0112); a ruins' land and the foreign root are not asked for. A structural predicate, no territory id named.
           A consumer that treats `victory: true` as the game's end must carry this caveat itself --
-          the row counts settled territories and not GD-1's fixed 15, and nothing in the loop
+          the row counts settled territories, and nothing in the loop
           halts on it (`SeasonDriver.season` only reports `endings`; `harness/scenarios.py::realm_ending` ends a played run on it).
-          Revert: Jordan says the fixed 15 are meant.
       theocracy:
         victory: false
         holds: {post: King}

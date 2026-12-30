@@ -10369,32 +10369,21 @@ def test_the_populated_world_has_a_governance_ladder_and_scarce_seats():
         "`in_holdings` is false for every person over every rung, so `revocation: \"holdings\"` "
         "is unsatisfiable on a world that runs (item 16)")
 
-    # A PROVINCE IS COMPUTED, NEVER BUILT (`scale_hierarchy_v1.md` §2, RATIFIED).
-    assert not [r for r in w.rungs.values() if r.kind == "province"], (
-        "a `province` rung was built. §2 makes a province an EMERGENT AGGREGATION that exists only "
-        "while its territories share a holder — a stored one goes stale the moment land changes "
-        "hands, which is the §22.1 defect the ruling independently arrives at")
+    # A PROVINCE IS A RUNG NOBODY HOLDS (ED-SE-0112): it belongs to a faction only while that faction holds all its towns, computed each time.
+    provs = [r.id for r in w.rungs.values() if r.kind == "province"]
+    assert len(provs) == 7 and not [t for t in w.tenures if t.kind == "hold" and t.object in provs], "a hold on a province"
     pv = provinces_of(w, "r_valoria")
-    assert pv, "no province is computed over the realm, so no faction coheres anywhere"
-    assert all(t in w.rungs and w.rungs[t].kind == "territory" for ts in pv.values() for t in ts), (
-        "a computed province contains something that is not a territory")
-    assert all(f in w.propositions for f in pv), (
-        "a province is keyed on something that is not a faction Proposition — §2 groups territories "
-        "by their common FACTION holder")
-    # It must also be able to SPLIT. Re-holding one of a faction's territories under another banner
-    # has to break the aggregation, or the Query is reporting containment rather than coherence.
+    assert pv and all(p in provs for ps in pv.values() for p in ps) and all(f in w.propositions for f in pv)
     victim = max(pv.items(), key=lambda kv: len(kv[1]))
     other = next(f for f in pv if f != victim[0])
-    before = len(provinces_of(w, "r_valoria")[victim[0]])
-    for t in w.tenures:
-        if t.kind == "hold" and t.live and t.object == victim[1][0]:
-            t.subject = other
-            break
+    land = next(r for r in w.rungs if w.rungs[r].kind == "territory" and victim[1][0] in ancestry(w, r))
+    mine = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == land)
+    theirs = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.rungs and t.object not in (land,)
+                  and any(t.object in ancestry(w, r) for r in w.rungs if w.rungs[r].kind == "territory" and pv[other][0] in ancestry(w, r)))
+    mine.subject = theirs
     after = provinces_of(w, "r_valoria")
-    assert len(after[victim[0]]) == before - 1, (
-        "moving one territory to another holder did not shrink the province it left. §2's province "
-        "is existence-conditional on a COMMON holder; a Query that does not track that is reading "
-        "the containment tree")
+    assert victim[1][0] not in after.get(victim[0], []), "one town lost and the province is still held whole"
+    assert len(after.get(victim[0], [])) == len(victim[1]) - 1
 
     # AND AN UNHELD TERRITORY IS REPORTED, NOT ASSIGNED. `Uncontrolled` is the geography's own value
     # for a territory nobody holds; it must reach `undetermined_count` rather than a plausible owner.

@@ -23,8 +23,8 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
-from .geography import geography, ruins
-from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, WORKS_NEEDS, roster, roster_list, roster_map, table
+from .geography import area_of, geography, ruins
+from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, WORKS_NEEDS, roster, roster_list, roster_map, table, territory_rung_id
 
 class Fixtures:
     """S42.2.1: never invent a constant. Inject it, declare it a harness fixture at
@@ -212,10 +212,10 @@ def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
     bare = ruins()         # MAP-1: a ruin needs no `ground` row; SIT-1 (b): it is given an override row or nothing
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if sid not in bare}
+    settled = {sid: area_of(territory_rung_id(row["territory"])) for sid, row in (geography().get("settlements") or {}).items() if sid not in bare}
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
-                                 set(geography().get("provinces") or {}), bare)
+                                 set(geography().get("areas") or {}), bare)
 
 
 def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, provinces: set, ruins: frozenset = frozenset()) -> dict:
@@ -240,7 +240,7 @@ def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, 
     if set(ground) - provinces:
         raise Forbidden(
             f"site_endowment.ground names territor(ies) the map does not carry: {sorted(set(ground) - provinces)}", "rosters.yaml",
-            needs="a territory code of `valoria_geography_v30.yaml: provinces`, or drop the row",
+            needs="an area code of `valoria_geography_v30.yaml: areas`, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a place nobody declared")
     if set(override) - set(settled) - ruins:
         raise Forbidden(

@@ -968,6 +968,8 @@ def _within(w: "World", reach: str, at: str, here: str) -> bool:
         return here == at
     chain = ancestry(w, at)
     rung = next((r for r in chain if getattr(w.rungs.get(r), "kind", None) == reach), None)
+    if reach == "province":
+        rung = world_q.enclosing_province(w, at)          # a land no province lies over is its own
     if rung is None:
         at_kind = getattr(w.rungs.get(at), "kind", None)
         if at_kind in RUNG_KINDS and RUNG_KINDS.index(reach) > RUNG_KINDS.index(at_kind):

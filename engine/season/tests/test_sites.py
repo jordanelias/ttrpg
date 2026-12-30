@@ -133,7 +133,7 @@ def test_the_wrong_crop_grows_beside_torn_ground_and_not_beside_a_building_begun
     card = next(c for c in tensions.deck() if c.id == "card_crop_wrong")
     lands = lambda: {Q.enclosing_province(w, p) for p in matter._places_for(w, card, {})}
     before = lands()
-    assert before == {"terr_T6"}
+    assert before == {"prov_P3", "prov_P7"}          # the provinces with a field that border the torn ground (Stillhelm's, Oastad's)
     for s in w.sites.values():
         if s.kind == "field":
             s.condition = 0                                      # a ruin that is not torn ground

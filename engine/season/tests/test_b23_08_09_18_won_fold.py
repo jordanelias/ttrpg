@@ -155,7 +155,7 @@ def test_seize_after_won_passes_land_and_anchored_seats(monkeypatch):
     assert FIELD in _formed(w, MARCHER)
     seat_hold = next(t for t in w.tenures if t.kind == "hold" and t.object == TOWN_SEAT and t.until is None)
     assert _seize(w) == ["rung.seized"]
-    assert world_q.hold_force(w, FIELD).subject == MARCHER and world_q.holder_faction_of(w, FIELD) == CROWN
+    assert world_q.governing_hold(w, FIELD).subject == MARCHER and world_q.holder_faction_of(w, FIELD) == CROWN
     assert seat_hold.until == w.tick, "the town's seat did not close with it"
 
     _patch_lost(monkeypatch)
