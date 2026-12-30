@@ -47,7 +47,7 @@ from ..data.verbs import (
     counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import LEAVING_HOME, RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -70,7 +70,6 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
-from ..state.containment import lives_in
 from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -287,12 +286,11 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         return r
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
-    # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and to settle elsewhere is to leave home, whatever land one governs there.
+    # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
     if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject):
         return r
     if HOME_CHANGED in row.emits:
-        home = lives_in(p)
-        r = r - own_worth(p, subject) - (LEAVING_HOME * own_by(p, home)[1] if home is not None else 0.0)
+        r -= own_worth(p, subject)
     return row.regard_sign * r
 
 

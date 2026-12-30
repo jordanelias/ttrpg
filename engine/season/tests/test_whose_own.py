@@ -75,11 +75,12 @@ def test_love_of_ones_town_is_a_weight_and_no_bar_to_marching_on_it(realm):
     assert 0 < score("set_s_014") < score("set_s_036")
 
 
-def test_to_settle_elsewhere_is_to_leave_home_whatever_one_governs_there(realm):
+def test_that_one_governs_a_place_is_no_reason_to_settle_there(realm):
+    """The Duchess's own seat and a town she has no part in draw her alike; the control: what is done to her seat otherwise reads that it is hers."""
     w, by = realm
-    kolbrun, duchess = by["Kolbrun Thale"], by["Inge Baralta"]
-    assert _stance(w, kolbrun, "migrate", "set_s_036") < 0
-    assert _stance(w, duchess, "migrate", "set_s_023") == _stance(w, duchess, "migrate", "set_s_031") < 0
+    duchess = by["Inge Baralta"]
+    assert _stance(w, duchess, "migrate", "set_s_023") == _stance(w, duchess, "migrate", "set_s_031")
+    assert PQ.own_worth(duchess, "set_s_023") > PQ.own_worth(duchess, "set_s_031") == 0
 
 
 def test_a_town_under_a_land_one_holds_is_in_ones_charge(realm):

@@ -5682,9 +5682,6 @@
             "home": 3,
             "charge": 2,
             "friend": 2
-          },
-          "leaving": {
-            "home": 0.33
           }
         },
         "relief_acts": {

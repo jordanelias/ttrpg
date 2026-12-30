@@ -528,7 +528,6 @@ rosters:
       WHO IS A PERSON'S OWN, AND HOW MUCH, in steps of feeling (a written liking runs from -5 to 5, a few to 9). Where several apply the largest counts (`person_q.own_worth`). `self` is what a harm to oneself
       is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.
     values: {self: 5, kin: 5, home: 3, charge: 2, friend: 2}
-    leaving: {home: 0.33}          # to settle elsewhere is a lesser harm to one's home (`harm_grades`' third): how much of its worth is held against going
 
   relief_acts:
     source: "ED-IN-0606 (what one feels for a place weighs on what is done to it; the coordinating session's word, 2026-12-30)"
