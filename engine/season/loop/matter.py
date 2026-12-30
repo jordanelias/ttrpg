@@ -466,16 +466,21 @@ def _trouble_cards(w: "World", token: Token) -> None:
     `CARD_CALLED` Event at its place, caused by the Event that opened it, whose Observations name the place, the kind, the sides and, where its time runs out, the season. It is a gate write, so it
     reaches WITNESS and travels as news of the realm does; it changes nothing and decides nothing. A trouble is its kind, place and sides (`harness/troubles.py`): while it stands it is not told again,
     and when it no longer stands `CARD_CLOSED` is logged (not witnessed), so a later passing is a new one. ONE CARD IS OPEN IN A PLACE AT A TIME: the largest place first, then the longest standing;
-    what waits is told when the open one closes, if it still stands. NO MORE THAN `Fixtures cards_open_limit` stand open in the realm, taken in the same order."""
+    what waits is told when the open one closes, if it still stands. NO MORE THAN `Fixtures cards_open_limit` stand open in the realm, taken in the same order.
+    AN OPEN CARD LEFT UNANSWERED a season after it was told (`world_q.card_unanswered`) is logged once, `CARD_UNANSWERED`, naming who left it; WITNESS gives that memory to those it concerned."""
     cards = tensions_data.called()
     rows = [t for t in world_q.every_trouble(w, w.tick, kinds=cards) if t.closed_season is None and t.place in w.rungs]
     standing = {t[:3] for t in rows}
     busy, told = set(), set()
+    judged = {e.causes[0] for _i, e in w.log.of_kinds((tensions_data.CARD_UNANSWERED,))}
     for c in world_q.cards_unclosed(w):
         key = (c.kind, c.place, c.sides)
         if key in standing:
             told.add(key)
             busy.add(c.place)
+            if c.event not in judged and (lord := world_q.card_unanswered(w, c)) is not None:
+                w.write("card", token, lambda: None, record_kind="Rung", fieldname="card", driver="Event", emits=tensions_data.CARD_UNANSWERED, subject=c.place, causes=[c.event],
+                        observed=(Observation(c.place, f"{tensions_data.TROUBLE_UNANSWERED_PREDICATE}:{c.kind}", lord),))
             continue
         ev = Event(id=H(w.world_seed, w.tick, c.event, CARD_CLOSED), kind=CARD_CLOSED, changes=[], causes=[c.event], emitted_at=w.tick,
                    observed=(Observation(c.place, f"{tensions_data.TROUBLE_PREDICATE}:{c.kind}", c.sides),))

@@ -32,6 +32,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
 from ..data.rosters import COVERT_KINDS
+from ..data.tensions import CARD_UNANSWERED
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
@@ -1147,6 +1148,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
         h = hold_force(w, rec.id)
         if h is not None:
             neglected[e.id] = (h.subject, lord)
+    # v19 GATHERINGS (C): `{Event id: (the card, who left it unanswered, whom it concerned)}` for each `card.unanswered` delivered here, a late one by rider too.
+    unanswered = {}
+    for e in {e.id: e for _p, e, _c in fan}.values():
+        if e.kind == CARD_UNANSWERED:
+            card, lord = world_q.called_card(w.log.by_id(e.causes[0])), e.observed[0].value
+            unanswered[e.id] = (card, lord, world_q.card_concerned(w, card) - {lord})
     # B38.05 (`20_NARRATIVE_C` edit 2): WHO HOLDS THE SEAT OR RUNG AN EVENT'S `hold` CHANGE OPENED OR CLOSED, per Event, read once before the parallel map (it reads `w.tenures`). `{}` at
     # `deposit_holder off` (the control): nothing below deposits a holder.
     held_news = {eid: news for eid, (_held, news) in holders.items()}
@@ -1529,6 +1536,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # addressee (`neglected`, above), at this channel's source, so neglect is remembered as a deed is and fades as no stored value does.
         if neglected.get(e.id, (None,))[0] == pid and only is None:
             ic = Claim(H(w.world_seed, w.tick, pid, f"ignored:{e.id}"), pid, neglected[e.id][1], world_q.PETITION_IGNORED_KIND, True,
+                       w.tick, src, conf, "own", e.day)
+            if refracting:
+                ic = _refract(ic, p, channel, gain, fx=cfx)
+            _deposit(p, ic, e)
+        # v19 GATHERINGS (C): WHOM THE CARD CONCERNED, HAVING HEARD IT, REMEMBERS THAT ITS HOLDER LEFT IT: the neglected petition's own deed, judged and faded as that is.
+        card, lord, concerned = unanswered.get(e.id, (None, None, ()))
+        if pid in concerned and only is None and world_q.card_heard(w, p, card):
+            ic = Claim(H(w.world_seed, w.tick, pid, f"unanswered:{e.id}"), pid, lord, world_q.PETITION_IGNORED_KIND, True,
                        w.tick, src, conf, "own", e.day)
             if refracting:
                 ic = _refract(ic, p, channel, gain, fx=cfx)

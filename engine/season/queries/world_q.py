@@ -14771,9 +14771,14 @@ def cards_unclosed(w: World) -> list:
         if e.kind == CARD_CLOSED:
             out.pop(e.causes[0], None)
             continue
-        o = e.observed[0]
-        out[e.id] = CalledCard(o.predicate.partition(":")[2], o.subject, o.value, e.id)
+        out[e.id] = called_card(e)
     return list(out.values())
+
+
+def called_card(e) -> CalledCard:
+    """The card a `CARD_CALLED` Event told."""
+    o = e.observed[0]
+    return CalledCard(o.predicate.partition(":")[2], o.subject, o.value, e.id)
 
 
 def _open_memo(w: World) -> tuple:
@@ -14881,6 +14886,50 @@ def gathering_of(w: World, actor: str, thing: str, name: str) -> Optional[str]:
         return None
     _t, _day, did, d = max(mine, key=lambda x: x[:3])
     return w.last_emission_of(SCHEDULED_KIND, (d.get("adjourned_from") or (did,))[-1], written=True)
+
+
+# -- v19 GATHERINGS (C): WHAT A GATHERING DECIDED, AND WHO REMEMBERS THAT NOTHING WAS -------------------------------------------------------------------
+def gathering_events(w: World, card: str) -> frozenset:
+    """The `date.scheduled` Events of the gatherings called on the card `card` (an adjourned court keeps its first): what an act answering there cites."""
+    return frozenset(w.last_emission_of(SCHEDULED_KIND, (d.get("adjourned_from") or (did,))[-1], written=True) for did, d in w.dates.items() if d.get("card") == card)
+
+
+def is_decision(events: list, gathered: frozenset) -> bool:
+    """IS ONE ACT, WHOSE OWN EVENTS `events` ARE, A DECISION AT THE GATHERING `gathered`: it cites it, and was not only turned away. A refusal GIVEN to someone who asked is an answer, and so a decision."""
+    return any(gathered & set(e.causes) for e in events) and not all(e.kind.endswith((".refused", ".unauthorized", ".unlicensed")) for e in events)
+
+
+def card_decided(w: World, c: CalledCard, holder: str) -> bool:
+    """Has `holder`, or whoever called a gathering on the card `c`, decided anything at it (`is_decision`)."""
+    gathered = gathering_events(w, c.event)
+    if not gathered:
+        return False
+    deciders = {holder} | {d.get("caller") for d in w.dates.values() if d.get("card") == c.event}
+    since, acts = w.log.by_id(c.event).emitted_at, {}
+    for e in reversed(w.log):
+        if e.emitted_at < since:
+            break
+        if e.causes and (a := w.acts.get(e.causes[0])) is not None and a.actor in deciders:
+            acts.setdefault(a.id, []).append(e)
+    return any(is_decision(es, gathered) for es in acts.values())
+
+
+def card_unanswered(w: World, c: CalledCard) -> Optional[str]:
+    """WHO IS TO BE HELD TO HAVE LEFT THE CARD `c` UNANSWERED, or `None`: it was told before this season; the one whose seat must answer it has heard it; and either they called no gathering on it, or
+    every one they called is over and nothing was decided there (`card_decided`)."""
+    if w.log.by_id(c.event).emitted_at >= w.tick:
+        return None
+    seat, holder = card_seat(w, c)
+    if seat is None or holder not in w.persons or not card_heard(w, w.persons[holder], c):
+        return None
+    if any(d.get("card") == c.event and not court_over(w, did, (w.tick, FIRST_DAY)) for did, d in w.dates.items()):
+        return None
+    return None if card_decided(w, c, holder) else holder
+
+
+def card_concerned(w: World, c: CalledCard) -> frozenset:
+    """WHOM THE CARD `c` CONCERNS: whoever lives in its place, and whoever brought the plea about its trouble (`card_askers`)."""
+    return frozenset(card_askers(w, c)) | {pid for pid, home in home_of(w).items() if pid in w.persons and c.place in ancestry(w, home)}
 
 
 def gathering_stamps(w: World, p: Person) -> tuple:

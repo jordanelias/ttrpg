@@ -49,6 +49,8 @@ CARD_PREDICATE = "card"
 #: when the trouble ends. `TROUBLE_PREDICATE:<kind>` is the claim its hearers take, its value the trouble's sides; `TROUBLE_DUE_PREDICATE:<kind>` the season its time runs out, where it has one.
 CALLED_FAMILIES = ("strife",)
 CARD_CALLED = "card.called"
+#: v19 GATHERINGS (C): the card was left unanswered. `TROUBLE_UNANSWERED_PREDICATE:<kind>` is the claim its hearers take, its value who left it.
+CARD_UNANSWERED, TROUBLE_UNANSWERED_PREDICATE = "card.unanswered", "trouble_unanswered"
 TROUBLE_PREDICATE, TROUBLE_DUE_PREDICATE = "trouble", "trouble_due"
 #: THE EFFECTS THAT FALL ON A DRAWN CARD'S OWN PLACE, and the kinds of place each can fall on.
 PLACE_EFFECTS = {"store_share": ("settlement", "farming_territory"), "site_share": ("harbour_town", "farming_territory"),

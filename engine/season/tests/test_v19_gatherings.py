@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data.days import stretch_days
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
 from ..state.carriers import Act, Scene
@@ -130,3 +130,51 @@ def test_an_act_that_answers_at_the_gathering_cites_it():
     act = Act("a_answer", holder, "confer", via=seat, payload={"subject": chair, "to": holder}, scene="s_answer")
     w.acts.add_scene(Scene("s_answer", holder, [act], occasion=q))
     assert d._occasion_ids(w, act) == [called[0].id]
+
+
+def _remembers(w, holder) -> set:
+    return {p.id for p in w.persons.values() if any(c.predicate == W.PETITION_IGNORED_KIND and c.subject == holder for c in p.ledger)}
+
+
+def _a_season_on(w, d) -> list:
+    """The next season's MATTER, then WITNESS of what it hands on: the `card.unanswered` Events of it."""
+    w.tick += 1
+    out = _matter(w, d)
+    w.tick -= 1
+    _carry(w, d, out)
+    return [e for e in out if e.kind == "card.unanswered"]
+
+
+def test_a_card_nobody_calls_is_held_against_its_holder_once_by_those_it_concerned():
+    w, d, card, seat, holder, out = _emptied()
+    _carry(w, d, out)
+    assert not [e for e in _matter(w, d) if e.kind == "card.unanswered"] and not _remembers(w, holder), "the season it was told is the holder's to answer in"
+    w.tick -= 1
+    deaf = next(p for p in sorted(W.card_concerned(w, card) - {holder}) if W.card_heard(w, w.persons[p], card))
+    w.persons[deaf].ledger[:] = [c for c in w.persons[deaf].ledger if c.predicate != "trouble:empty_chair"]
+    (left,) = _a_season_on(w, d)
+    got = _remembers(w, holder)
+    assert got and got <= W.card_concerned(w, card) - {holder, deaf}, "only those it concerned, and only who had heard of it"
+    assert left.causes == [card.event] and not _a_season_on(w, d), "once a card"
+
+
+def test_a_gathering_that_decides_nothing_is_held_the_same_and_one_that_decides_is_not():
+    for decides in (False, True):
+        w, d, card, seat, holder, out = _emptied()
+        _carry(w, d, out)
+        before = len(w.log)
+        _do(w, "convene", holder, via=seat, payload={"subject": card.place})
+        called = [e for e in list(w.log)[before:] if e.kind == W.SCHEDULED_KIND]
+        (did,) = w.dates
+        w.tick = w.dates[did]["due_at"]
+        w.dates[did]["due_day"], w.dates[did]["fired"] = 1, True
+        _carry(w, d, called)
+        if decides:
+            chair = card.sides[0]
+            (q,) = [q for q in W.questions_for(w, w.persons[holder]) if (chair, "gathering_chair") in q.occasions]
+            act = Act("a_answer", holder, "confer", via="off_king", payload={"subject": chair, "to": holder}, scene="s_answer")      # the holder here is the King
+            w.acts.add_scene(Scene("s_answer", holder, [act], occasion=q))
+            w.step, w.frozen = Step.RESOLVE, False
+            d.happen(d.resolve(mint_token(w, WriteClass.ACTS), [act], 2))
+            assert W.card_decided(w, card, holder), "premise: an act cited the gathering"
+        assert bool(_a_season_on(w, d)) is not decides and bool(_remembers(w, holder)) is not decides

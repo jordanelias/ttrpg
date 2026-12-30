@@ -524,6 +524,7 @@ entries:
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
   event.card.called: {canonical: "word of a trouble went out", category: event_kind, enforce: warn}
   event.card.closed: {canonical: "a told trouble ended", category: event_kind, enforce: warn}
+  event.card.unanswered: {canonical: "a told trouble was left unanswered", category: event_kind, enforce: warn}
   event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
   event.card.spell: {canonical: "the year turned poor", category: event_kind, enforce: warn}
   event.card.spread: {canonical: "an event befell a territory", category: event_kind, enforce: warn}

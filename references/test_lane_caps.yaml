@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 gatherings, memory of neglect (2026-12-30)
+        added: 2
+        behaviour: >-
+          a heard card left uncalled for a season, or called on and decided nothing, is held once against its holder by those it concerned who heard it; a gathering that decides something is not
       - batch: v19 gatherings, the gathering (2026-12-30)
         added: 2
         behaviour: >-

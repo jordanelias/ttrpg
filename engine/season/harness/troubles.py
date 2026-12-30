@@ -97,13 +97,13 @@ def answers_of(w, now: int, cards: list) -> list:
     out = []
     for c in cards:
         holders, dates = looked_to(w, c), [d for d in w.dates.values() if d.get("card") == c.event]
-        gathered = {w.last_emission_of(world_q.SCHEDULED_KIND, (d.get("adjourned_from") or (d["id"],))[-1], written=True) for d in dates}
+        gathered = world_q.gathering_events(w, c.event) if dates else frozenset()
         asked = {x for d in dates for x in d["called"]}
         for aid, es in events.items():
             a = w.acts.get(aid)
             if a.actor not in holders or not about(w, a, c) or all(e.kind.endswith(_REFUSED) for e in es):
                 continue
-            cites = any(gathered & set(e.causes) for e in es)
+            cites = bool(dates) and world_q.is_decision(es, gathered)
             paper = w.records.get((a.payload or {}).get("subject")) if a.verb == "evade / defy" else None
             out.append((c, a, cites, paper is not None and paper.kind == "petition" and world_q.issuer_of(w, (a.payload or {}).get("subject")) in asked))
     return out

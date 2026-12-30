@@ -109,6 +109,7 @@ sentences:
   capture.refused: "{who} could not go after {whom}"
   card.called: "word went out of an open matter at {whom}"
   card.closed: "the matter at {whom} was open no longer"
+  card.unanswered: "nothing was decided of the open matter at {whom}"
   card.drawn: "something befell {whom}"
   card.spell: "a season's weather settled on {whom}"
   card.spread: "the trouble spread to {whom}"
@@ -552,6 +553,7 @@ weights:
   dearth.began: 50
   card.called: 50
   card.closed: 30
+  card.unanswered: 50
   card.drawn: 50
   tenure.opened: 45
   tenure.closed: 45
