@@ -220,7 +220,7 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
         if 0 < left < world_q.army_floor() <= world_q.army_men(base):       # a peace target under the least an army holds does not cut it below that [ASSUMPTION; Jordan to correct]
             return short_of(a, "the army would be left too small to be one")
         return _apply(w, a, "discharge", facts, "army.discharged", res)
-    if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"]):
+    if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"], raising=False):
         return NO_CHANGE
     args = _payload(a, "cohort", "troop_type", "count")
     if isinstance(args.get("count"), int):               # v17 ARMY/2: the named number is the band's share of it, as the doctrine's step is, rounded up

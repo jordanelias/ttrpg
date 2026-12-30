@@ -69,9 +69,15 @@ def test_a_town_asks_is_refused_and_refuses_and_its_lord_is_shut_out_until_they_
     _run(w, d, Act(id="rise", actor=pid, verb="evade / defy", payload=dict(_answers_rise(w, pid).operands)))
     assert W.shut_to(w, town, faction) and not W.shut_to(w, town, next(f for f in (W.faction_holding(w, p) for p in w.persons) if f not in (None, faction))), "no other faction is shut out"
 
-    ask = w.records["pet0"].subject_matter["asks"][0]
-    w.log.append(Event(id="granted", kind="plea.granted", changes=[], causes=[ROOT], emitted_at=w.tick, observed=(Observation("pet0", W.PLEA_PREDICATE, ask),)))
+    # the lord takes the no back: the order that grants it is not blocked by the closed doors
+    give = _answers(w, lord, "pet0")["issue"]
+    assert not any(W.commands(w, lord, s, pid) for s in seats), "the order that answers them is the one exception"
+    assert "plea.granted" in _run(w, d, Act(id="yes", actor=lord, verb="issue", via=give.operands["via"], payload=dict(give.operands)))
     assert not W.risen(w, town), "granting what it asked ends the rising"
+    # and that old grant answers no later wrong
+    w.log.append(Event(id="riot2", kind="town.refused", changes=[], causes=[ROOT], emitted_at=w.tick + 9, observed=(Observation(town, W.ROSE_PREDICATE, "pet0"),)))
+    w.tick += 9
+    assert W.risen(w, town)
 
 
 def _answers_rise(w, pid):

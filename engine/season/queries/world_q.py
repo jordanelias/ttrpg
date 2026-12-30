@@ -4831,7 +4831,7 @@ def defenders(w: World, rung: str, faction: str) -> list[str]:
     out += [t.subject for t in w.tenures
             if t.kind == "oblige" and t.live and t.sworn and t.subject in present and t.subject in w.persons and t.object in w.offices
             and seat_faction(w, t.object) == faction and not held_in_place(w, t.subject)]
-    if holder_faction_of(w, rung) == faction:
+    if holder_faction_of(w, rung) == faction and not shut_to(w, rung, faction):      # v19 RISING: a risen town does not man its walls for its lord
         out += townsfolk(w, rung)
     return list(dict.fromkeys(out))
 
@@ -5662,7 +5662,7 @@ def establishment_of(w: World, office_id: str) -> list[str]:
     return list(dict.fromkeys(t.subject for t in sworn_to(w, office_id) if t.subject in w.persons))      # v19 COURT: once, though an oath and a sentence may both stand
 
 
-def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str) -> bool:
+def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str, plea: Optional[str] = None) -> bool:
     """THE COMMAND BASIS: WHOM A SEAT MAY ORDER (A-22). May `actor`, exercising `via`, order `person_id`?
     Read-only; three classes, one disjunct each, every one composed on the relation that already owns it:
 
@@ -5685,7 +5685,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
     if via not in w.offices:
         return False
     seat = w.offices[via]
-    if person_id in w.persons and shut_to(w, place_of(w, person_id), seat_faction(w, via)):      # v19 RISING: a risen town's people take no orders
+    if person_id in w.persons and shut_to(w, home_of(w).get(person_id), seat_faction(w, via)) and not (      # v19 RISING: a risen town's people take no orders,
+            plea in w.records and w.records[plea].kind == PETITION_RECORD_KIND and issuer_of(w, plea) == person_id and addressed_to(w.records[plea].subject_matter, actor)):      # but the order that grants what they asked (`plea`) is never blocked
         return False
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
@@ -10056,17 +10057,22 @@ def _hungry_now(w: World, town: str) -> bool:
     return _standing_hunger(w, town) is not None or hunger(w, town)[0] == HUNGER_STARVING
 
 
+def _petition_town(w: World, rec) -> Optional[str]:
+    """The town a petition is about, `None` where it is about a person or no place."""
+    terms = _petition_terms(rec.subject_matter)
+    return settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None
+
+
 def risen(w: World, town: Optional[str]) -> bool:
     """IS `town` IN A RISING THAT HAS NOT ENDED (v19 RISING)? Read from the log, stored nowhere. It ends when what it rose over is granted (the ask answering the cause of a petition about the town,
     answered since the rising) or has been gone two seasons (the town fed now, and two seasons past its last `hunger.ended`, or past the rising where none is logged)."""
     rose = _risings(w, town) if town is not None else None
     if rose is None:
         return False
-    granted = pleas_answered(w)
-    for rid, rec in w.records.items():
-        if rec.kind == PETITION_RECORD_KIND and settlement_at(w, _petition_terms(rec.subject_matter)) == town:
-            first = next(iter((rec.subject_matter or {}).get("asks") or ()), None)
-            if first in granted.get(rid, ()) and (made_at(w, rid) or 0) <= w.tick:
+    for _i, e in w.log.of_kinds((PLEA_GRANTED,)):      # only a grant since this rising: an older one answered an older wrong
+        for o in e.observed if e.emitted_at >= rose.emitted_at else ():
+            rec = w.records.get(o.subject)
+            if rec is not None and rec.kind == PETITION_RECORD_KIND and _petition_town(w, rec) == town and o.value == next(iter((rec.subject_matter or {}).get("asks") or ()), None):
                 return False
     mine = [(e.kind, e.emitted_at) for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)) if e.observed[0].subject == town]
     before = [kind for kind, at in mine if at < rose.emitted_at]
@@ -10077,6 +10083,8 @@ def risen(w: World, town: Optional[str]) -> bool:
         if kind == HUNGER_BEGAN and gone is not None and at - gone >= 2:
             return False      # it was over before this hunger: a new one needs a new rising
         gone = at if kind == HUNGER_ENDED else None
+    if mine and mine[-1][0] == HUNGER_ENDED and gone is not None and gone >= rose.emitted_at and w.tick - gone >= 2:
+        return False      # fed two seasons on the log: a shortage not yet logged is a new one
     return _hungry_now(w, town) or w.tick - (rose.emitted_at if gone is None else gone) < 2      # fed now with no ending logged: the two seasons run from the rising
 
 
@@ -10094,8 +10102,8 @@ def soldiers_in(w: World, rung: Optional[str]) -> bool:
         return False
     for _i, e in w.log.of_kinds((ARMY_ARRIVED_KIND, "travel.moved")):
         act = causing_act(w, e) if e.emitted_at >= stood else None
-        if act is not None and act.verb in ("march", "dispatch") and isinstance(act.payload, dict):
-            there = act.payload.get("subject") if act.verb == "march" else act.payload.get("dest")
+        if act is not None and act.verb in ("march", "comply") and isinstance(act.payload, dict):      # posted: a `dispatch` moves nobody, the man's `comply` does
+            there = act.payload.get("subject") if act.verb == "march" else order_destination(w, act.payload.get("subject"))
             if settlement_at(w, there) == town and (act.actor == commander or act.payload.get("subject") == commander):
                 return True
     return False
@@ -10116,8 +10124,7 @@ def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
     rec = w.records.get(rid)
     if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid or plea_closed(w, rid) and REFUSED_PLEA not in pleas_answered(w).get(rid, ()):
         return None
-    terms = _petition_terms(rec.subject_matter)
-    town = settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None
+    town = _petition_town(w, rec) if pid in w.persons and w.persons[pid].is_cohort else None      # a town's people, not an officer's own request
     if town is None or risen(w, town) or _fed_since(w, rid, rec) and not _hungry_now(w, town):      # no rising over a hunger that is over, refused or not
         return None
     left = (made := made_at(w, rid)) is not None and made < w.tick and petition_ignored_by(w, rid) is not None      # unanswered a season
@@ -10138,7 +10145,7 @@ def shut_heard(w: World, p: Person) -> tuple:
         rec = w.records.get(c.subject)
         petition = rec is not None and rec.kind == PETITION_RECORD_KIND
         town = settlement_at(w, _petition_terms(rec.subject_matter) if petition else c.subject)
-        if town is None or holder_faction_of(w, town) != faction or not risen(w, town):
+        if town is None or holder_faction_of(w, town) != faction or not risen(w, town) or c.when < _risings(w, town).emitted_at:
             continue
         heard[town] = (town, tuple((rec.subject_matter or {}).get("asks") or ()) if petition else heard.get(town, (town, (), 0))[1], c.when)
     return tuple(heard[t] for t in sorted(heard)) if faction is not None else ()
@@ -10220,12 +10227,12 @@ def _recorded_cause(w: World, town: Optional[str]) -> Optional[str]:
     return None if began is None else next((o.value for o in began.observed if o.predicate == HUNGER_CAUSE), None)
 
 
-def granting_seat(w: World, lord: str, verb: str, petitioner: str, ground: str) -> Optional[str]:
+def granting_seat(w: World, lord: str, verb: str, petitioner: str, ground: str, plea: Optional[str] = None) -> Optional[str]:
     """THE SEAT OF `lord` THROUGH WHICH HE COULD DO `verb` FOR A PLEA (v19 PLEA), or `None`: one he holds whose grant carries the verb's `remit:` and, for an `issue` (which names the
     petitioner as its executor), that commands them, else whose purview reaches `ground` (a person complained of: where they stand)."""
     place = place_of(w, ground) if ground in w.persons else ground
     for t in w.seat_holds(lord):
-        if t.object in w.offices and _remit_acts_of(VERB_TABLE[verb]) & set(t.granted_acts) and (commands(w, lord, t.object, petitioner) if verb == "issue" else purview_reaches(w, w.offices[t.object], place)):
+        if t.object in w.offices and _remit_acts_of(VERB_TABLE[verb]) & set(t.granted_acts) and (commands(w, lord, t.object, petitioner, plea) if verb == "issue" else purview_reaches(w, w.offices[t.object], place)):
             return t.object
     return None
 
@@ -10325,9 +10332,17 @@ def pleas_held(w: World, p: Person) -> tuple:
     out = set()
     for c in p.ledger:
         terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND else None
-        if terms is not None and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, [c]):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
+        if terms is not None and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and (not _answered(w, [c]) or _may_yet_grant(w, c.subject)):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
             out.add(c.subject)
     return tuple(sorted(out))
+
+
+def _may_yet_grant(w: World, rid: str) -> bool:
+    """A refused petition whose town has since refused its lord: the no can still be taken back (v19 RISING)."""
+    got = pleas_answered(w).get(rid, ())
+    rec = w.records[rid]
+    town = _petition_town(w, rec)
+    return REFUSED_PLEA in got and next(iter((rec.subject_matter or {}).get("asks") or ()), None) not in got and risen(w, town) if town is not None else False
 
 
 def petitions_held(w: World, p: Person) -> tuple:
@@ -10347,7 +10362,7 @@ def open_asks(w: World, p: Person) -> tuple:
         for ask_id in (*no, *(w.records[rid].subject_matter.get("asks") or ())):
             if ask_id not in got.get(rid, ()):
                 acts_of = next((a.acts for a in asks() if a.id == ask_id), ())
-                seat = next((x for x in (granting_seat(w, p.id, v, filer, terms) for v in acts_of) if x), "")
+                seat = next((x for x in (granting_seat(w, p.id, v, filer, terms, rid) for v in acts_of) if x), "")
                 targets = ()      # what an ask's act may be aimed at: the ground a march would open, the armies a discharge would send home
                 if "march" in acts_of and ground in w.rungs:
                     targets = tuple(r for r in ancestry(w, ground) if w.rungs[r].kind in (HUNGER_KIND, "territory"))
@@ -11636,10 +11651,10 @@ class WorldReader:
     predicates -- the strings `Observation` derives from the seven forms -- not verbs, entities or
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
-    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None):
+    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None):
         # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
         # B50.02: `via` is the seat the act is exercised through, the `consent` stem's two-seat clause (`consented`); `None` for an act through no seat and for a reader built with no act
-        self._w, self._actor, self._waived, self._via, self._verb = w, actor, waived, via, verb
+        self._w, self._actor, self._waived, self._via, self._verb, self._plea = w, actor, waived, via, verb, plea
 
     def _ancestry(self, start: str) -> list:
         return ancestry(self._w, start)
@@ -11947,7 +11962,7 @@ class WorldReader:
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
             # seat that does not exist or a subject that is no person (`ID-5`). WORLD-ONLY (`data/requires.py`).
-            return UNKNOWN if arg not in w.offices or subject not in w.persons else commands(w, self._actor, arg, subject)
+            return UNKNOWN if arg not in w.offices or subject not in w.persons else commands(w, self._actor, arg, subject, self._plea)
         if stem == "bench":
             # `may_determine`, the `determination` basis whole: the seat is a judging seat the ACTOR
             # sits in, and its bench's ground holds the subject's home. Actor-relative through

@@ -13,7 +13,7 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from ..queries.world_q import soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
+from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
 from ..state.carriers import Term
 from ..state.containment import descendants          # R01.motion/1 close: a riot at a seat wears a Site AT OR BENEATH its place (the built realm's seats sit on territories, its Sites on hearths and settlements)
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
@@ -257,6 +257,8 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     Two no-ops are visible to the gate: a transfer of `amount` 0, and a transfer from a rung TO
     ITSELF (the decrement and the increment land on one store and cancel). Each moves nothing and
     is `transfer.refused`."""
+    if shut_to(w, _operand(a, "from"), seat_faction(w, a.via)):      # v19 RISING: nothing is taken from a risen town
+        return NO_CHANGE
     # `from`/`to`/`kind`/`amount` are `_operand` reads: defaulting them (`""`, `""`, `"grain"`, `1`)
     # would make an operand-less `transfer` a WELL-FORMED act about a granary nobody named (§0.05's
     # literal-in-a-body). Their two open values are fixtures with a register row and a sweep (`H-94`).

@@ -1496,7 +1496,7 @@ def commands_a_seated(w: "World", actor: Optional[str], via: Optional[str], pers
     return any(may_dismiss(w, actor, via, w.offices[t.object]) for t in w.seat_holds(person) if t.object != via)
 
 
-def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str]) -> bool:
+def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str], raising: bool = True) -> bool:
     """MAY `actor`, EXERCISING `via`, PUT `cohort`'s PEOPLE UNDER ARMS FOR `faction`'S ARMY? (B21.59, `06_FA_levy_through_the_seat_B`
     edit 1; A-22.) `faction` is the Proposition id. `may_muster`'s shape: `_seat_grants` (he sits in `via`, the grant carries
     `MUSTER_ACT`, he is not in custody); `seat_faction(via) == faction`; `purview_reaches(via's seat, the rung the cohort LIVES
@@ -1512,7 +1512,7 @@ def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optio
     p = w.persons.get(cohort) if cohort else None
     if p is None or not purview_reaches(w, w.offices[via], lives_in(p)):
         return False
-    if _shut_reader is not None and _shut_reader(w, lives_in(p), faction):        # v19 RISING: a risen town raises no soldiers for its lord
+    if raising and _shut_reader is not None and _shut_reader(w, lives_in(p), faction):        # v19 RISING: a risen town raises no soldiers for its lord
         return False
     return not w.seat_holds(cohort) or commands_a_seated(w, actor, via, cohort)
 
