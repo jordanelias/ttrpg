@@ -2453,7 +2453,7 @@ MARCH_POSTURE_KEY = "posture"
 # per-mille in 1..1000 (a share of nothing, or of more than the stock, is no choice of a share).
 AMOUNT_SHARES = roster("amount_shares", ordered=True)
 AMOUNT_SHARE_KEY = "amount_share"
-if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int(s) <= 1000) for s in AMOUNT_SHARES):
+if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int(s) <= 1000) for s in AMOUNT_SHARES):      # [canonical: engine/season/rosters.yaml §amount_shares, per-mille: 1000 is the whole stock]
     raise Unspecified(
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
