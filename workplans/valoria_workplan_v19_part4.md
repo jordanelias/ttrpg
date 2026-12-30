@@ -571,7 +571,7 @@ accusation goes to a court.**
 | `rival_gain` | `data/fixtures.py` | **on**, at the smallest value at which a planted rivalry changes one first choice in MEASURE's reading; otherwise **deleted** | Jordan, 7 December: "don't ship at 0 weighting for stuff" |
 | `ORDER_OBEY` | `modules/mass_battle/config.py` | on or deleted by the same test | |
 | `fatigue.carry` | `references/troops.yaml` | **on**, by ROAD AND HOME | decision A5 |
-| the scruple (`refusal_axis`) | `decision/options.py::scruple` | **on**, with its number set so that a refusal on principle is seen in three worlds | a ruled trait ("he will not lie"); requirement R-06 asks for it |
+| the scruple (`refusal_axis`) | `decision/options.py::scruple` | **out of this card**: replaced by the personal line of `ED-IN-0606`, whose build deletes the setting | a ruled trait ("he will not lie"); requirement R-06 asks for it |
 | besieging | `rosters.yaml: march_postures`; the `Invested` band of `march` | **on**, once TOWN WALLS has landed, so that a town can be invested and surrender can succeed | it is written and off, so surrender is offered constantly and never works |
 | `field_provisioning` | `data/fixtures.py` | **deleted**, by SUPPLY | decision A7 |
 | `larder_walk`'s unused arm | `data/fixtures.py` | deleted | ED-SE-0097 and 0098 superseded it |
@@ -582,7 +582,7 @@ accusation goes to a court.**
 
 | setting | as shipped | this plan's answer |
 |---|---|---|
-| `sworn_bond` | 0.0 | a weight: on at the smallest value that changes one first choice, else deleted |
+| `sworn_bond` | 0.0 | **out of this card**: the oath is weighed by `ED-IN-0606`'s build, which deletes or re-uses it |
 | `scruple_temperature` | 0.0 | on, with the scruple |
 | `self_told_floor` | 0.0 | on or deleted by TELLING's reading |
 | `tension_goals` | empty | on: the drawn quarrel's goal rows, with FIRST QUARRELS |
