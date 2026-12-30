@@ -1506,7 +1506,7 @@
       "skill": 2,
       "discipline": 3,
       "morale": 4,
-      "strength": 3.34,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1515,7 +1515,7 @@
       "depth": 2,
       "primary": "lucerne_hammer",
       "secondary": null,
-      "armour": "medium",
+      "armour": "light",
       "roles": [
         "Push",
         "Hold"
