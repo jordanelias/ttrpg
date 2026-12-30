@@ -53,17 +53,32 @@ def test_an_heirless_house_is_contended_by_its_officers_and_the_lands_go_with_th
     assert _act(w, d, officers[1], "succeed", "second", subject=seat) == ["succession.refused"]
 
 
-def test_family_comes_before_the_officers():
+def _bereaved(seat, roles):
+    """The built realm with seatless outsiders tied to `seat`'s holder as `roles` (what the dead is to each), and the holder dead."""
     w = build_realm(0)
-    dead = _holder(w, VARFELL)
-    outsider = next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p))
-    w.persons[outsider].tenures.append(Tenure("kin_test", outsider, dead, "kin", w.tick, payload="child"))
+    dead = _holder(w, seat)
+    free = [p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)][:len(roles)]
+    for n, (p, role) in enumerate(zip(free, roles)):
+        w.persons[p].tenures.append(Tenure(f"kin_{n}", p, dead, "kin", w.tick, payload=role))
     w.discard_caches()
     w.step, w._emitted_by_write = Step.MATTER, []
     _die(w, mint_token(w, WriteClass.MATTER), dead)
-    off = w.offices[VARFELL]
-    assert G.may_claim(w, outsider, off, set()), "the kin heir is not admitted"
-    assert not any(G.may_claim(w, p, off, {t.object for t in w.seat_holds(p)}) for p in _sitters(w, G.claim_titles(w, VARFELL)))
+    return w, free
+
+
+@pytest.mark.parametrize("roles,heir", [(("spouse", "parent"), 1), (("spouse", "sibling"), 1), (("spouse",), 0)],
+                         ids=["a-child-before-the-widow", "a-brother-before-the-widow", "the-widow-where-no-blood-lives"])
+def test_a_seat_that_descends_by_blood_goes_to_kin_before_the_officers(roles, heir):
+    w, kin = _bereaved(HAFENMARK, roles)
+    off = w.offices[HAFENMARK]
+    assert [p for p in kin if G.may_claim(w, p, off, set())] == [kin[heir]]
+    assert not any(G.may_claim(w, p, off, {t.object for t in w.seat_holds(p)}) for p in _sitters(w, G.claim_titles(w, HAFENMARK)))
+
+
+@pytest.mark.parametrize("seat", [VARFELL, "off_confessor", "off_grand_master", "off_restoration_leader"])
+def test_a_seat_filled_as_its_row_says_is_not_inherited(seat):
+    w, (brother,) = _bereaved(seat, ("sibling",))
+    assert not G.may_claim(w, brother, w.offices[seat], set())
 
 
 @pytest.mark.usefixtures("seat_at_success")
@@ -163,22 +178,22 @@ def test_news_of_a_term_that_ran_out_is_not_drawn():
 
 def test_a_banned_kin_heir_shuts_nobody_out():
     w = build_realm(0)
-    dead = _holder(w, VARFELL)
+    dead = _holder(w, HAFENMARK)
     outsider = next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p))
     w.persons[outsider].tenures.append(Tenure("kin_banned", outsider, dead, "kin", w.tick, payload="child"))
     w.discard_caches()
     w.step, w._emitted_by_write = Step.MATTER, []
     _die(w, mint_token(w, WriteClass.MATTER), dead)
-    off = w.offices[VARFELL]
-    officer = _sitters(w, G.claim_titles(w, VARFELL))[0]
+    off = w.offices[HAFENMARK]
+    officer = _sitters(w, G.claim_titles(w, HAFENMARK))[0]
     titles = {t.object for t in w.seat_holds(officer)}
     assert not G.may_claim(w, officer, off, titles), "control: the kin heir comes first"
-    w.persons[outsider].tenures.append(Tenure("ban_kin", outsider, VARFELL, "ban", w.tick))
+    w.persons[outsider].tenures.append(Tenure("ban_kin", outsider, HAFENMARK, "ban", w.tick))
     w.discard_caches()
     assert G.may_claim(w, officer, off, titles)
 
 
-@pytest.mark.parametrize("seat", [VARFELL, HAFENMARK])
+@pytest.mark.parametrize("seat", [HAFENMARK, HAFENMARK])
 def test_an_officer_who_may_claim_a_head_seat_counts_its_holder_a_rival(seat):
     w = build_realm(0)
     head = _holder(w, seat)

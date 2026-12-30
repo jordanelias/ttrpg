@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 CAST, who may claim a head seat by blood (ED-FA-0125)
+        added: 6
+        behaviour: >-
+          a child or brother claims a seat that descends by blood before the widow, who claims it where no blood lives; a churchman's or mastership seat is not inherited
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-

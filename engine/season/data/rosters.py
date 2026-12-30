@@ -2044,6 +2044,10 @@ KIN_ROLES = roster("kin_roles")
 # his own `kin` edge naming the dead man (`state/gate.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
 ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
 ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
+SEAT_HEIR_ORDER = roster("seat_heir_order", ordered=True)
+if set(SEAT_HEIR_ORDER) != set(ESTATE_HEIR_ORDER):
+    raise Unspecified("`rosters.yaml: seat_heir_order` names other roles than `estate_heir_order`", "rosters.yaml",
+                      needs=f"an order of {sorted(ESTATE_HEIR_ORDER)}", law="ED-FA-0125 -- one family, two orders")
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
     raise Unspecified(f"`rosters.yaml: estate_heir_order` names {sorted(set(ESTATE_HEIR_ORDER) - KIN_ROLES)!r}, no `kin_roles` member", "rosters.yaml",
                       needs=f"members of {sorted(KIN_ROLES)}", law="B37p.03 -- the heir's precedence is read off a kin edge's role")

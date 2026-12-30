@@ -4470,6 +4470,14 @@ rosters:
       and it names the dead man's role, not his own.]
     values: [spouse, parent, sibling, child]
 
+  seat_heir_order:
+    source: >-
+      ED-FA-0125: for a seat that descends by blood, the dead holder's child, sibling and parent come before their widow or widower.
+    note: >-
+      ORDERED, `estate_heir_order`'s sense (what the dead is to the heir). Read by `state/gate.py::may_claim` for a seat whose `conferral:` is `inheritance`; land and
+      goods keep `estate_heir_order`. [ASSUMPTION; medium; Jordan to correct.]
+    values: [parent, sibling, child, spouse]
+
   relation_grounds:
     source: >-
       B10.62 (`IS-B2-CHAR-03`): the six edge types of the archived relational-graph design, as plain words (CHAR addendum B).

@@ -8328,6 +8328,16 @@
             "child"
           ]
         },
+        "seat_heir_order": {
+          "source": "ED-FA-0125: for a seat that descends by blood, the dead holder's child, sibling and parent come before their widow or widower.",
+          "note": "ORDERED, `estate_heir_order`'s sense (what the dead is to the heir). Read by `state/gate.py::may_claim` for a seat whose `conferral:` is `inheritance`; land and goods keep `estate_heir_order`. [ASSUMPTION; medium; Jordan to correct.]",
+          "values": [
+            "parent",
+            "sibling",
+            "child",
+            "spouse"
+          ]
+        },
         "relation_grounds": {
           "source": "B10.62 (`IS-B2-CHAR-03`): the six edge types of the archived relational-graph design, as plain words (CHAR addendum B).",
           "note": "THE GROUNDS A CAST ROW'S `relations:` ENTRY MAY NAME, read by `data/cast.py::relations_of`, which refuses any other. A ground is what another person is to the holder, and it is the predicate suffix of the `bond:<ground>` claim `boot/realm.py::seed_relations` deposits in the holder's own ledger (`queries/person_q.py::BOND_STEM`); no ELIGIBILITY reads a ground (kin is none); `queries/person_q.py::_bond`'s kin arm reads `bond:kin` as a weight on a judge's grievance (B42.12, `kin_bond`, H-942, at control). [ASSUMPTION: the six names and their closed set -- basis: the design's six edge types; Jordan to correct.]",
