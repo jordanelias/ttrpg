@@ -40,6 +40,7 @@ from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
+from ..data.rosters import GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
@@ -6640,7 +6641,7 @@ def aim_state(w: World, p: Person, prop) -> str:
         want = _goals.want(prop.id, w.fixtures)
         return "open" if want is None else want_state(p, want)
     rule = roster_map("goal_object_kinds", "aim").get(goal.object["kind"])
-    if rule is None or not _aim_rule(rule)(w, goal):
+    if rule is None or goal.deeds is not None and not GOAL_DEEDS[goal.deeds].get("ends") or not _aim_rule(rule)(w, goal):      # ED-IN-0606: a place to be KEPT is never finished with
         return "open"
     governing = governing_hold(w, goal.object["rung"])
     if governing is None:

@@ -30,7 +30,7 @@ from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, pre
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (COHORT_PREFIX, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -895,13 +895,13 @@ def seed_acquaintances(w: World, pairs) -> list:
 
 
 def goal_named_seats(w: World) -> dict:
-    """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` lists, read off the Proposition
+    """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` is AGAINST the holder of (ED-IN-0606: whoever a house is for, its king or its heir, is public; whom one is against, a person may not have heard of), read off the Proposition
     `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`). The goals
     are the world's own (`goals_data.world_rows(w.fixtures)`, B47.08): a drawn Tension's seat is goal-named in the world that drew it."""
     named: dict = {}
     for g in goals_data.world_rows(w.fixtures):
         prop = w.propositions.get(g.id)
-        if g.object["kind"] == "seat_holders" and prop is not None:
+        if g.object["kind"] == "seat_holders" and prop is not None and g.stance == -1:
             for seat in prop.scope or ():
                 named.setdefault(seat, set()).add(g.id)
     return {seat: frozenset(gids) for seat, gids in named.items()}
@@ -1766,7 +1766,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     w.fixtures = with_tension(w.fixtures, tension)
 
     # -- the canonical layers -------------------------------------------------
-    realm = "r_valoria"
+    realm = REALM_RUNG
     w.rungs[realm] = Rung(realm, "realm")
     # THE ANCHOR INDEX (`resolve_anchor`'s one input), filled at each mint site below -- the only
     # places the key that tells a kind's rungs apart is in hand: the realm is the one (`true`), a

@@ -9,6 +9,12 @@ lanes:
   season_loop:
     base: 3830
     warrants:
+      - batch: ED-IN-0606, ED-IN-0611, what a house wants (2026-12-30)
+        added: 11
+        behaviour: >-
+          a king is drawn to forgive a duke and not to march, and to strip or war on a loyal one counts against it, unless they broke faith first and are unforgiven; an aim weighs double on a post-holder and not on another
+          house, nor on one only sworn to it; the three houses resent the Church's power together and each other's crown apart; bread to an Einhir town is no revival; a place to be kept is never finished with; who was king
+          when he was killed is remembered
       - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
         added: 2
         behaviour: >-

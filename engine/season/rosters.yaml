@@ -2971,6 +2971,7 @@ rosters:
       "Church of Solmund": off_confessor
       "Löwenritter": off_grand_master
       "Restoration Movement": off_restoration_leader
+      "Wardens": off_warden_chief      # ED-IN-0611
     # B21.63 (`16_PESSIMIST_FA_B` edit 3): THE EXCEPTIONS to the default "two different factions are incompatible" -- `faction name:
     # [faction names]`, a pair listed in either direction may be held by one person. The RULE is `data/rosters.py::factions_compatible`
     # (stated once, in code); this key carries no rule and ships EMPTY: no pair is authored compatible. Read by `queries/world_q.py::admitted_to`,
@@ -3059,6 +3060,7 @@ rosters:
       "Hafenmark": "NPC-050"                # Inge Baralta
       "Varfell": "NPC-052"                  # Magnus Vaynard
       "Restoration Movement": "NPC-003"     # Yrsa Vossen
+      "Wardens": "NPC-001"                  # Edeyja (ED-IN-0611)
       "Löwenritter": "NPC-070"              # Lisbeth Ehrenwall
       # v9 IN-36 (#457 D4, RS-21 item 4). [ASSUMPTION; medium; Jordan to correct] The empire's head is the
       # Katepano (frontier governor), the one registry row whose own arc sentence was *"Decides whether
@@ -3286,32 +3288,49 @@ rosters:
       (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
     values: [tension, grievance, weather, sickness, tear, outside]
 
-  thrust_axes:
-    source: "CL-THRUST B2.1 (`proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` §2.1; B10-05) -- what a goal row's optional `axis:` may name: the lines a thrust runs along, each with its opposite pole where it has one."
-    open: false
+  political_axes:
+    source: "ED-IN-0607, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/07_axes.md`, the table"
     note: >-
-      THE CLOSED SET A GOAL ROW'S `axis:` IS CHECKED AGAINST, read by `data/goals.py` (the ONE loader
-      of `engine/season/goals.yaml`), which refuses an `axis:` off `values:`. The first ten `values:`
-      are the user's list of thrust axes; the user called the list "not exhaustive", so the roster is
-      closed but editable, and a new axis is a data edit. `opposes:` pairs an axis with the opposite
-      pole a row on the other side would carry; it is read by the same loader, which refuses a pole
-      that is not a `values:` member. The four poles that are not among the ten
-      (`reveal_thread_truth`, `uphold_church`, `uphold_caste`, `altonian_ascendancy`) ARE members
-      here, so a row on either side can be tagged.
-      [ASSUMPTION; medium; Jordan to correct -- the ten axes and the `opposes:` pairs are the design's
-      first reading (TL §2.1), and that the four opposite poles are members is its own assumption.
-      Revert: Jordan names the axes; delete or add a `values:` member and its `opposes:` entry.]
-    values: [suppress_einhir_revival, hide_thread_truth, overthrow_church, overthrow_caste,
-             purge_altonia, political_authority, faction_standing, community_benevolence,
-             heal_calamity, revive_einhir,
-             reveal_thread_truth, uphold_church, uphold_caste, altonian_ascendancy]
-    opposes:
-      suppress_einhir_revival: revive_einhir
-      revive_einhir: suppress_einhir_revival
-      hide_thread_truth: reveal_thread_truth
-      overthrow_church: uphold_church
-      overthrow_caste: uphold_caste
-      purge_altonia: altonian_ascendancy
+      THE QUARRELS OF THE REALM, AND THE SIDE EACH BODY TAKES. A goal's `axis:` says which it lies on and which side it advances (`data/goals.py` refuses any other); a member of a body with a side there takes what
+      serves or hurts it as for them or against them (`person_q._cause`), more where the body's side is strong. No row, no feeling. On `throne` each house stands for itself: what helps one is against the others,
+      and what hurts one is no help to them; `nobody` is against whoever is raised to it. LEFT OUT until an ambition lies on them, since nothing would read them: Einhir politics against Altonian influence, and Einhir
+      against Altonians as peoples. [ASSUMPTION; Jordan to correct: a side the table gives no strength for is mild; the Löwenritter's sovereign is Valorsmark's; the Wardens are against any throne]
+    values: [faith, caste, empire, throne, church_power]
+    bodies:
+      "Valorsmark":           {faith: {church: mild},    caste: {keep: mild}, empire: {valoria: strong}, throne: {Valorsmark: strong}, church_power: {against: strong}}
+      "Hafenmark":            {faith: {church: strong},  caste: {keep: mild}, empire: {valoria: strong}, throne: {Hafenmark: strong},  church_power: {against: strong}}
+      "Varfell":              {faith: {einhir: mild},    caste: {end: mild},  empire: {valoria: strong}, throne: {Varfell: strong},    church_power: {against: strong}}
+      "Church of Solmund":    {faith: {church: strong},  church_power: {for: strong}}
+      "Restoration Movement": {faith: {einhir: strong},  caste: {end: mild},  empire: {valoria: strong}, church_power: {against: strong}}
+      "Wardens":              {faith: {einhir: strong},  caste: {end: mild},  throne: {nobody: mild}}
+      "Löwenritter":          {empire: {valoria: mild},  throne: {Valorsmark: strong}, church_power: {against: strong}}
+      "Altonia":              {empire: {altonia: strong}, throne: {nobody: strong}, church_power: {for: mild}}
+
+  goal_deeds:
+    source: "ED-IN-0606, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/06_house_ambitions.md`, `07_axes.md`"
+    note: >-
+      THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows.
+      `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and
+      hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between
+      one of them and the King; `to_head` lists kinds that count only toward the head of
+      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had
+      hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.]
+      The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one.
+      NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place
+      sacked, damaged or raised (each names its town and not the building).
+    values: [rule, against, safe, shelter, keep, mend, take, unity, orthodoxy]
+    rows:
+      rule:       {serves: [duty.taken, detention.ended], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
+      against:    {serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # no blow struck at them: to curb a rival is not to kill one
+      safe:       {serves: [detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
+      shelter:    {serves: [body.tended, detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
+      keep:       {serves: [transfer.made, site.built, site.restored], hurts: [requisition.taken, rung.razed, site.razed, site.ravaged, site.damaged], arms: [army.arrived, siege.pressed, rung.seized]}
+      mend:       {serves: [site.built, site.restored], hurts: [requisition.taken, rung.razed, site.razed, site.ravaged, site.damaged], arms: [army.arrived, siege.pressed, rung.seized]}
+      take:       {serves: [], hurts: [], arms: [army.arrived, siege.pressed, rung.seized], ends: true}
+      unity:      {any: realm, serves: [stance.moved, duty.taken, detention.ended], hurts: [war.declared, commitment.ended, tenure.closed, petition.ignored, tenure.revoked], to_head: [duty.taken, tenure.closed]}
+      orthodoxy:  {any: own, serves: [commitment.made, site.restored], hurts: [commitment.ended, person.died, person.captured, arrest.made]}
+    houses: ["Valorsmark", "Hafenmark", "Varfell", "Löwenritter"]
+    holy: [worship]
 
   goal_stage_terms:
     source: "CL-THRUST B2.2 (`proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` §2.2, `stage.term`; B10-05) -- the horizons a `goal_stages` stage may name, nearest first."
@@ -5051,6 +5070,7 @@ rosters:
       "Varfell": polity
       "Löwenritter": polity
       "Restoration Movement": polity
+      "Wardens": none
       "Church of Solmund": church
       "Guilds": guild
       "Altonia": polity
@@ -5395,8 +5415,20 @@ rosters:
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, exchange.declined, forgive.failed, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
-             raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured]
+             raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended]
     rows:
+      # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
+      army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
+      transfer.made:       {by: transfer, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
+      site.built:          {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
+      site.restored:       {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
+      duty.taken:          {by: oblige, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
+      commitment.made:     {by: commit, doer: actor, touched: house, weigh: none, patient: false, wrong: false}
+      case.opened:         {doer: actor, touched: subject, weigh: none, patient: false}
+      challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
+      plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
+      detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
       tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}
