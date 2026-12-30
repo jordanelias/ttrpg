@@ -102,7 +102,7 @@ def test_a_holder_of_a_shared_faction_is_aggrieved_only_past_the_betrayal_band()
     _news(a, "p_low", HEAD_SEAT[f])         # a holder of F's head seat: the faction A shares by seat
     _news(a, "p_other", HEAD_SEAT[g])       # a holder of G's: a faction A holds no seat of
     for who in ("p_low", "p_other"):
-        for n, kind in enumerate(_WRONGS[:2]):      # two wrongs read about 1.8, between the bar and the band (all three read past it)
+        for n, kind in enumerate(_WRONGS[:2]):      # two wrongs read about 1.25, between the bar and the band (all three read 2.08, past it)
             a.ledger.append(Claim(f"c_{who}_{n}", a.id, who, kind, True, 0, "firsthand", DEFAULT_FIXTURES.get("confidence_default"), "own", 0))
     fx = DEFAULT_FIXTURES
     band = fx.get("betrayal_band")

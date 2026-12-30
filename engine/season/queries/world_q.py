@@ -8026,7 +8026,7 @@ def held_record_ids(w: World, p: Person) -> set:
 
 def papers_held(w: World, p: Person, kinds) -> tuple:
     """THE RECORDS ON `p`'S OWN LIVE `hold` EDGES WHOSE KIND IS IN `kinds`, sorted by id (v12 B26.09, `14_VERBS_MATERIAL_D` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`,
-    the `Paper` class and `forge`'s `referent_class`]). Stamped by `questions_for` over `rosters.yaml: forgeable_kinds` as `Paper` (`data/verbs.py::PAPER_CLASS`, no collection, `Market`'s shape): `forge`
+    the `Paper` class and `forge`'s `referent_class`]). Stamped by `questions_for` over `rosters.yaml: forgeable_kinds` as `Paper` (`data/verbs.py::PAPER_CLASS`, no collection): `forge`
     alone declares it, so a held writ, sheet, account or case file is a thing he may copy and no other row forms on it (the Record is NOT also stamped `Record`: a held writ is `comply`'s only by
     `writs_held`'s addressee test). A STANDING OCCASION: resolver-side and read-only, his own edges and the store for the kinds; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
     return tuple(sorted(rid for rid in held_record_ids(w, p) if w.records[rid].kind in kinds))
@@ -9794,11 +9794,9 @@ def places_in_need(w: World, p: Person) -> tuple:
     return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
 
 
-def _giving_rungs(w: World, p: Person, held: Optional[list] = None) -> set:
+def _giving_rungs(w: World, p: Person, held: list) -> set:
     """THE RUNGS `p` WOULD GIVE FROM (B12c.12, `places_in_need`'s reading; one body): where he stands (`place_of`) and the rung of each live seat he holds (`Tenure.seat_rung`, a seat's
-    treasury) -- `person_q.containing_rung_of` and `decision/options.py::treasury_of`, which `queries/` may not import. `held` is his live `hold` tenures where the caller has them."""
-    if held is None:
-        held = [t for t in p.tenures if t.kind == "hold" and t.live]
+    treasury) -- `person_q.containing_rung_of` and `decision/options.py::treasury_of`, which `queries/` may not import. `held` is his live `hold` tenures."""
     giving = {t.seat_rung for t in held if t.seat_rung}
     here = place_of(w, p.id)
     if here is not None:

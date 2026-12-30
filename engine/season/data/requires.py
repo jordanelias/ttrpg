@@ -131,7 +131,7 @@ SHORTFALL_SOURCED_OPERANDS = roster("shortfall_sourced_operands")
 _check_operand_subset(frozenset(SHORTFALL_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS),
                            "shortfall_sourced_operands")
 SHORTFALL_PREDICATE = roster_map("shortfall_sourced_operands", "claim").get("predicate")
-# The stem of a claim of a store level, `(rung, "stores:<kind>", units)`: a `requires` stem, the belief the `stores` form reads. ONE OWNER of the spelling for its Python readers.
+# The stem of a claim of a store level, `(rung, "stores:<kind>", units)`: a `requires` stem, the belief the `stores` form reads. `decision/options.py` and `queries/world_q.py` build and match that claim's predicate with it; where they test the form's own name they spell "stores" themselves.
 STOCK_PREDICATE = "stores"
 NEED_PREDICATE = "need"    # v19 SUPPLY: `need:<kind>` beside `stores:<kind>` on the stock report (`loop/matter.py::_need`), read by `decision/options.py::_amount_of_share`
 # Telling workplan `T4` (`ED-IN-0282`). The operand names a person answers with SOMEBODY THEY KNOW,
