@@ -2816,6 +2816,7 @@ def _larder_parts(w: World) -> tuple:
             tuple(chains))
 
 
+@kept_while_reading
 def _beyond_towns(w: World) -> dict:
     """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
     (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF; a town the map does not hold is
@@ -8143,23 +8144,26 @@ def works_unmade(w: World, p: Person) -> tuple:
 
 
 def works_under_way(w: World, town: str) -> list:
-    """v19 PLANS: `[(works id, plan)]`, the live works planned in `town` whose made thing is not yet standing: no rung or Site of its id, or a Site still at 0."""
+    """v19 PLANS: `[(works id, plan)]`, what is being raised in `town`: a `plannable` works planned there, held by whoever's hold governs the town, whose Site is not there, stands at 0, or
+    cannot yet be raised to full (`ceiling`: its terms have not all ripened). One who has lost the town holds up nothing."""
+    ruler = governing_hold(w, town)
     out = []
     for rid in sorted(w.records):
         rec = w.records[rid]
         plan, at = works_target(rec.kind, rec.subject_matter)
-        if plan is None or hold_force(w, rid) is None or settlement_at(w, at) != town:
+        held = hold_force(w, rid) if plan in PLANNABLE and ruler is not None and settlement_at(w, at) == town else None
+        if held is None or held.subject != ruler.subject:
             continue
-        made = made_id(rec, plan)
-        if made not in w.rungs and (made not in w.sites or w.sites[made].condition <= 0):
+        site = w.sites.get(made_id(rec, plan))
+        if site is None or site.condition <= 0 or ceiling(w, site) < w.fixtures.get("condition_scale"):
             out.append((rid, plan))
     return out
 
 
 def town_missing(w: World, town: str) -> tuple:
-    """v19 PLANS: the `plannable` kinds `town` has no standing Site of, and could get the materials for."""
+    """v19 PLANS: the `plannable` kinds `town` has no standing Site of."""
     stands = {s.kind for s in w.sites.values() if s.condition > 0 and settlement_at(w, s.rung) == town}
-    return tuple(k for k in PLANNABLE if k not in stands and not any(without_material(w, town, m) for m in WORKS_NEEDS[k]))
+    return tuple(k for k in PLANNABLE if k not in stands)
 
 
 @kept_while_reading
@@ -8174,7 +8178,8 @@ def towns_governed(w: World) -> dict:
 
 def plans_open(w: World, p: Person) -> tuple:
     """v19 PLANS: `((town, kind), ...)`, what `p` may have a plan drawn for: each building missing from a town they govern, where nothing is being raised there already (one at a time)."""
-    return tuple((town, k) for town in towns_governed(w).get(p.id, ()) if not works_under_way(w, town) for k in town_missing(w, town))
+    return tuple((town, k) for town in towns_governed(w).get(p.id, ()) if not works_under_way(w, town) for k in town_missing(w, town)
+                 if not works_for(w, town, k) and not any(without_material(w, town, m) for m in WORKS_NEEDS[k]))
 
 
 def works_question(w: World, p: Person, rid: str) -> Question:
@@ -12162,12 +12167,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # (Jordan, 2026-12-24) THE COMMON PEOPLE'S NEED, NAMED ONLY, as `lead`: no classed referent, and the id is the person's own, so no candidate's subject matches it and it adds no
         # worth. `rosters.yaml: occasion_answers`' `uprooted` row (`cohorts_only`) has a cohort form `migrate` only on a question that names it.
         out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
-    # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
     if plans := plans_open(w, p):
         if not out:
             out.append(Question(f"q:need:{plans[0][0]}", "need", (), plans[0][0]))
         out[0] = _stamped(replace(out[0], plans=plans), (), w, named=tuple((t, "unbuilt") for t in dict.fromkeys(t for t, _k in plans)))
+    # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     if out and (offered := peace_offered(w, p)):
         out[0] = _stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered))
     if out and (lead := leads_named(p)):

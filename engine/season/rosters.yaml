@@ -5537,8 +5537,8 @@ rosters:
     values: [lowers, raises, begun]
     lists:
       lowers: [condition.worn, condition.band_crossed, site.damaged, site.ravaged]
-      raises: [site.restored, site.worked]
-      begun:  [site.built]
+      raises: [site.restored]
+      begun:  [site.built, site.worked]      # v19 PLANS: a fabric worked once is still to be finished
 
   foreign_factions:
     source: >-
