@@ -8264,11 +8264,7 @@ def works_question(w: World, p: Person, rid: str) -> Question:
     own = [c for c in p.ledger if c.subject == rid and content_said(c) is not None]
     if not own:
         return Question(f"q:need:{rid}", "need", (rid,), rid)
-    # v19 PLANS: A BUILDING PLAN JUST DRAWN COMES FIRST until it is started, the season it is drawn and the next: it was on its holder's question in 13 of 360 deliberations without this. [ASSUMPTION; Jordan to correct]
-    rec = w.records[rid]
-    plan = works_target(rec.kind, rec.subject_matter)[0]
-    fresh = plan in PLANNABLE and made_id(rec, plan) not in w.sites and max(c.when for c in own) >= w.tick - 1
-    return Question(f"q:works:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id, mandatory=fresh)
+    return Question(f"q:works:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id)
 
 
 def works_sites(w: World, p: Person) -> tuple:
