@@ -58,9 +58,10 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 | The company will not march | H | D, E | contest | waits for ORDERS (H3) |
 
 **New: *The banned*** (home I, opening; it waits, for no court in the runs came near it): three of one town, or of one descent, sentenced by one court in a year; or an officer of the realm under a Church sentence.
+**New: *The town turns*** (home D, also C and G; signs): most of a town's crowds hold a wrong against the same lord (D13). It gives deck D the warning it lacked.
 **Borrowed: *The holder is failing***, an office card already on the list, is deck B's *signs*. *The heir comes of age* and *It went to someone else*, also on the list, are played by its states too.
 
-The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new one.
+The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1, and one new card each for D and I.
 **C and H stay at two each on purpose.** They wanted states more than cards. Both now have their own opening, and MONEY brings the rest.
 
 **Where the first placement in the brief was corrected:** *The ruling nobody keeps* moves from D to I. Every other home is as the brief had it. *The uneven levy* opens deck C.
@@ -75,7 +76,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new
 
 | item | |
 |---|---|
-| section 0: a tilt adds to a named reason to act, and takes nothing away | **kept**, and narrowed: this design adds no worth at all |
+| section 0: a tilt adds to a named reason to act, and takes nothing away | **kept**, and narrowed: this design sets one weight, for offices, taken from the plan (`31_framework.md`, 5.2a) |
 | section 0: the table of scales (event, story, arc, strife) | kept |
 | 1.1: the one table of troubles | kept; each kind gains its deck, its line and its card |
 | 1.1: "a trouble is a move of the study not yet answered" | kept |
@@ -89,7 +90,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new
 | 1.4, rules 1 to 8 | kept. A trouble plays one card, and never a graver one for being ignored |
 | TROUBLES, STRIFE DECK, DENSITY | changed; line by line in `33_build_order.md` |
 | CLOSINGS, CHRONICLE | kept |
-| RETELLING | kept; two arms added |
+| RETELLING | kept; four arms added |
 | ANSWERS | kept. Its three orders (a trouble, one's own want, what was just done to me) are now the other session's to price |
 | 5.1: the written chains, refused | kept |
 | part 4, STRAWS | kept. The first draft's added straw (hearing that others under the same lord have asked or refused) is worth its one line |
@@ -140,13 +141,13 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new
 | item | |
 |---|---|
 | J-1 (what law allows), J-2 (lapse), J-3 (offices and seats receive strife), J-5 (gates are context) | kept |
-| J-4 (a weighted sum of held states) | **narrowed**: what is summed is public deeds. Jordan to confirm |
+| J-4 (a weighted sum of held states) | **kept**, in one form: most of a town's crowds against one lord (D13) |
 | J-6 | kept |
 | R-1, R-3, R-4, R-10: a person's own grievance, its bar, its fading, what an act cites | kept; they feed D1 and C3 through the plea |
 | R-15, R-16: the aggrieved gathering | superseded. Built, never fired, deleted at `e42b2df33` (that commit is not in this clone; read from the brief). Not rebuilt: `31_framework.md`, section 10 |
 | R-15b: the lord's defiance | superseded by D5, D1 and G1 in the lord's own cards |
 | R-8, court and strife; R-5 to R-7, R-12 to R-14, R-17 to R-27 | not touched |
-| the permission in Layer 1 for the deleted gathering | should be struck; it has no function (`architecture/holonic_ARCHITECTURE.md`, section 22.4, clause 4) |
+| the permission in Layer 1 for the deleted gathering | **changed**, not struck: one town's crowds in place of everybody under a seat, and two events allowed (`architecture/holonic_ARCHITECTURE.md`, section 22.4, clause 4) |
 
 ### 2.6 The first draft of 30 December (`10_first_draft_branching.md`)
 

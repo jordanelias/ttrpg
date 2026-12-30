@@ -32,6 +32,7 @@ file on 30 December. Three worlds show what can move and how often it did here; 
 | Lower seats did fall empty. The lordship of Rendstad stood empty from the second season to the eighth in world 1; three other provinces' lordships for a season in the other two worlds | The empty chair is a real line, below the throne |
 | In world 0 the Chief Parliamentary Clerk's post stood empty from the second season to the eighth, and nothing told anyone | The slow card of succession had its case, and no card |
 | Auerheim, Königsbrück and Valorsplatz were each levied in two seasons running in world 0, and Himmelenger or a Crown town twice within a year in the other two | "Levied twice in a year" happens, and is uncommon: a good line |
+| A town whose crowds mostly held a wrong against one lord over them: 9 times in the three worlds (1, 4 and 4), at most two towns at once, for one to five seasons. Against the King in six of the nine. At half that weight, 13 times | "The town has turned against its lord" can be read, is uncommon, and mostly differs between worlds: a good line. One caution: the capital turned on the King in the first season of two worlds, and at half the weight in all three. If that holds in a full count, that one is a date and is left out. (A second run of the same three worlds, on 30 December) |
 | Nine bans stood at the end, none from a Church court. Seven came from the King's ducal seat in seasons when it was dismissing officers, for which a ban is the ordinary rule | A ban is not yet a sign of persecution; deck I must not read it as one |
 
 **Two rules that follow, for every deck.**
@@ -146,7 +147,12 @@ It ends in writing, or in penalties on the place.
 | D9 | They ask for one officer to go | office | held: a plea may ask it | a reason on D1 | *The officer they want gone* | chosen as a reason |
 | D10 | Three different troubles stand here | town, province | a count of kinds, each past its own line | many: 3 | *The failing town*, *The failing province* | chosen, as planned |
 | D11 | The lord has dismissed officer after officer | office | held: dismissals (measured: the King's ducal seat dismissed six in five seasons in world 1) | many: 3 in four seasons (guess) | none says it. Each dismissal already opens B2 | reserve |
+| D13 | The town has turned against its lord | town, against whoever sits over it, its province, its duchy or the realm | worked out: the crowds of the town, by heads, whose own memory holds a wrong against the same lord, at the weight the game already calls *aggrieved* | many: more than half the town's heads (measured: 9 times in three worlds). Read at the season's end, like hunger; it falls back when fewer than half hold even half that weight | **new: *The town turns*** | chosen: this deck's warning, and the one state that rests on what people hold (J-4) |
 | D12 | A pact between two lords or houses was broken | two people or houses | coming with PACTS; today nothing records the day an agreement is broken | happened | none; *The charter broken* reads as a grant and not a pact | waits for PACTS |
+
+**The town turns (D13).** The card is the moment the feeling becomes known: "Erzbach has turned against the Duchess. It has not forgiven what was done there in spring." It names the deed most of them hold against that lord. Looked to: the lord (answer it, make
+good, dismiss the officer who did it, offer terms) and the town (say what it wants). Nobody else learns of it before the news reaches them, so nobody is moved by a trouble unheard (`ED-WR-0124`). **One person's private grievance plays nothing**, and no named person is ever counted: only crowds,
+who stand for a town's people. In 21 of the 37 towns there is one crowd, so there "more than half" is that crowd. It offers no rising (J-6). Where the wrong is a levy it is deck C's card, and where those who hold it are held lower by birth, deck G's.
 
 **Rejected.** *Orders that merely ran out*: the ordinary case. *The realm's bench has decided nothing*: the reading behind it is a stand-in.
 *Forged papers, turmoil*: too common, or stuck.
@@ -250,7 +256,7 @@ city over discipline. The study has four cases here and says nothing about them 
 
 **Rejected.** *A census of the impure, forced conversion*: absent. *Exile, and neighbours who shelter the exiled*: ruled in (`ED-WR-0121`) and not built; it is the natural second card.
 **This deck cannot be played today.** All three of its states wait. It is kept, as Jordan has asked, with its place ready.
-**Why one new card.** No card of the 44 speaks of people sentenced for what they are or hold. *The banned* is told as: "The Inquisitor has sentenced three of
+**Why a new card here.** No card of the 44 speaks of people sentenced for what they are or hold. *The banned* is told as: "The Inquisitor has sentenced three of
 Grauwald's people since spring." Looked to: the court that sentenced them (pardon, hear again, hold to it) and their lord and kin (ask for them, offer terms).
 
 ---
@@ -301,8 +307,8 @@ No card here waits for them.
 
 ## Count
 
-Chosen, and readable now or by TROUBLES' own work: A 7, B 6, C 3, D 7, E 6, F 2, G 3, H 1, I 0: **35**, beside reasons that only change a card's sentence.
-Waiting on a named card or supply: A 2, B 1, C 2, D 2, E 1, F 1, G 1, H 2, I 3: **15**. New cards: **one**.
-This was counted before SITES (#1025) merged on 30 December. On `main` A8 can now be read, which makes it 36 and 14.
+Chosen, and readable now or by TROUBLES' own work: A 7, B 6, C 3, D 8, E 6, F 2, G 3, H 1, I 0: **36**, beside reasons that only change a card's sentence.
+Waiting on a named card or supply: A 2, B 1, C 2, D 2, E 1, F 1, G 1, H 2, I 3: **15**. New cards: **two**.
+This was counted before SITES (#1025) merged on 30 December. On `main` A8 can now be read, which makes it 37 and 14.
 
 **Not checked.** What refuses a crowd that wants to leave (G6). Whether an occupier can levy the town it sits in (E2). How often soldiers abroad go short (H1). Every line marked *guess*. The three worlds share one map and one cast, so they differ less than real play will.

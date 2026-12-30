@@ -39,12 +39,12 @@ One place for each. The middle column is the only home; nothing is copied.
 |---|---|---|
 | a state and its line | the kind's row of the plan's one trouble table (`world_q.troubles`, card TROUBLES) | what opens it, what closes it, **its deck, its line, its card** (three new fields) |
 | a card | `deck/strife.yaml` (card STRIFE DECK) | place-size, sentence, question, reason sentences, **its stage** (one new field) |
-| a deck | `rosters.yaml`, nine new rows | its name; the private and office cards that are parts in it; the act it adds for those near; what it has been known to turn into |
-| who may answer, and by what acts | `rosters.yaml: occasion_answers` | the plan's rows for holder and side; **one new row** for those near |
+| a deck | `rosters.yaml`, nine new rows | its name; the private and office cards that are parts in it; the act it adds for those near; the rights of office that are parts in it; what it has been known to turn into |
+| who may answer, and by what acts | `rosters.yaml: occasion_answers` | the plan's rows for holder and side; **two new rows**: those near, and offices |
 | an open strife; its position; what a trouble is over; who is near | nowhere: worked out when asked | |
 | how much any of it weighs with a person | not here: the session on how people feel and choose | |
 
-So the framework adds five small things to the plan: four fields, nine short rows, one answer row, one tie (*home*), and one reading (*over*).
+So the framework adds five small things to the plan: four fields, nine short rows, two answer rows, one tie (*home*), and one reading (*over*).
 It takes one thing away: the plan's separate rules for density and for three troubles at once become one shape of line.
 
 ---
@@ -142,13 +142,42 @@ No act that presses a quarrel is among the plain parts, so they cannot lean towa
 fought. Belonging to a house at war is not enough: a quarter to a third of named people do. While such a card stands, the towns it counts play no new card of that kind (the plan's rule); cards already played stand.
 **Crowds get nothing new**: hunger, a wrong, being uprooted and a refused plea already prompt them.
 
-**Offices.** A seat is asked in two ways: as the one looked to, by the plan's own rule, and by the thirteen office cards, every one of which is now a part in some deck. This design adds no third way. Whether that is lean enough for offices is for Jordan to say.
+### 5.2a Offices: a seat's own business about the strife comes first
+
+Jordan's words are "characters and offices", so an office leans too. The smallest lean that is one:
+
+**While a strife is open, whatever a seat could already take up that is about that strife comes before its other business.** A treasurer with a full store in reach of a hungry town has that store put before them ahead of other levies.
+A judge has the disputed claim ahead of other cases. A duke has the empty post in the failing province ahead of the other empty posts.
+
+| deck | the rights of office that are parts in it |
+|---|---|
+| A hunger | levy grain, from the fullest store in reach and never from the hungry town; send an officer or stores |
+| B succession | fill the seat; call the hearing; judge the claims |
+| C dues | hear the plea; judge the case; offer terms |
+| D governance | hear the plea; judge; dismiss the officer complained of; offer terms |
+| E strangers | offer terms; send an officer; send soldiers home |
+| F faith | call the hearing; judge; offer terms |
+| G rank | hear the plea; judge; pardon |
+| H soldiers | send them home; send an officer or stores |
+| I persecution | judge again; pardon |
+
+- **It adds no power and takes nothing away.** The seat must have the right, the matter must be within its reach, and it must be one the seat could take up today: a plea before it, an empty post it may fill, a store it may levy, somebody it holds. **A seat with no such matter gets nothing**, and so does a holder who has not heard.
+- **One seat for each right.** The nearest one that has it: the province's before the duchy's, the duchy's before the realm's. Those looked to have the card's own question instead. Marching, seizing and raising troops are on no list.
+- **It goes with the seat**, and is lost with it. The tie is *charge*.
+- **How it is first.** People do not take their business in order; each thing is weighed. So first means weightier: the matter is weighed as *a trouble*, on the scale the plan's ANSWERS card already has (6, where ordinary business has 4.5), **in place of** its ordinary weight and never on top of it.
+  Pardons, dismissals, offers of terms and discharges have no such weight today, so for them the lean is largest. Hearings and judgments already stand at 6, so for judges **it changes only what is told first**. The number is the plan's and holds until the other session prices *charge*.
+- **No chance, obstacle or draw is touched.**
+
+**How it is counted.** An office's part counts as a part: one for each person, in one strife, and inside the same limit of one named person in ten. If the limit is passed, *home* goes first, then *sworn*, and offices last, since Jordan named them.
+In the second run of the three worlds, looking only at hungers and occupations, 4 to 20 of 46 named people held a seat with a right on the list, over the place, and nearly all had heard of the place. **Taking only the nearest seat for each right leaves 2 to 8, most often 4 or 5.** That is an upper bound: it does not ask whether there was a matter
+to take up, and leaves in those looked to. It also leaves out seven decks. So offices alone could fill the limit, and the count must be taken again before this is merged.
+The thirteen office cards stay as they are, parts in their decks.
 
 ### 5.3 What "a lean" is, and what it is not
 
 It is what is offered, to whom, and by what tie. Once a person has heard, the town, the person or the hearing is *in front of them*, and acts can be formed upon it that
 could not be formed before. Nothing is taken away. No draw, obstacle or chance is touched (`ED-IN-0352`, ruling 3).
-**We set no weight.** By agreement with the session on how people feel and choose (30 December), a card names the tie, and that side says how much a tie is worth. Until it does, the common worth stands.
+**But for offices, we set no weight.** By agreement with the session on how people feel and choose (30 December), a card names the tie, and that side says how much a tie is worth. Until it does, the common worth stands.
 
 **A limit in the code.** Telling, giving, forgiving and releasing cannot today be formed on what a card puts before someone; the private-cards branch mends that.
 Asking, sending, offering terms and calling a hearing can, and they are all the near row uses.
@@ -241,13 +270,15 @@ no public card would have been, and nothing would have leaned against so quiet a
 | `ED-WR-0122` | **Amended.** A trouble still opens only on an event, but the event may be a slow state passing its line, or the same thing happening again at one place (a second levy in a year, a court's third sentence); a single new burden, or a single sentence on an ordinary person, still plays nothing. |
 | `ED-WR-0124` | **Kept.** Every offer rests on the person's own knowledge of the played card, and ends when they learn it is over. |
 | `ED-IN-0352`, ruling 3 | **Kept.** The lean is what is offered, to whom, when, and by what tie. |
-| J-4 (a sum of people's own states may trigger strife) | **Narrowed.** What is summed is what was done in public: hungers, levies, refusals, pleas, sentences, risings. |
+| J-4 (a sum of people's own states may trigger strife) | **Kept**, in one form: when most of a town's crowds hold a wrong against the same lord, *The town turns* is played (D13). Every other line counts what was done in public. |
 | J-6 (never favour revolt) | **Kept.** And a card after which risings come oftener than after its stand-in is withdrawn. |
 
-**Private grievance: recommended that it call no card.** Three grounds. The summed grievance was built once, never passed its bar in three worlds, and was deleted.
-Counting named people's feelings would publish what nobody in the world could know, against the spirit of `ED-WR-0124`; `ED-WR-0117` (3) forbids adding up private conviction outright.
-And it is not needed: a grievance already prompts its holder to a plea, and the plea is counted. **What that costs:** a lord whom everyone quietly hates faces nothing until somebody acts.
-In our runs 4, 4 and 0 of some 54 crowds held a wrong of that weight against anyone at the eighth season, so the cost looks small today.
+**What people hold against a lord.** An earlier form of this page recommended that it never play a card. That was wrong: it narrowed a ruling, and on a count that did not ask the right question. The summed grievance built in December counted everybody under a seat, up to a whole realm; it never passed its bar and was
+deleted. Counted **town by town** it passes, and not often: 9 times in three worlds, at most two towns at once (`30_deck_states.md`, section 1).
+
+- **Only crowds are counted.** `ED-WR-0117` (3) bars adding up private convictions and lets a town's crowds be counted; that reading of it is marked as an assumption in the ledger. A named person's grievance still prompts only that person, to a plea.
+- **The card is how it becomes known**, so `ED-WR-0124` is met by the card itself.
+- **Layer 1 needs its text changed, not struck.** The exception made in December (`architecture/holonic_ARCHITECTURE.md`, section 22.4, clause 4) allows one such sum, over everybody under a seat, and forbids it to write an event. It would allow one, over the crowds of one town, that writes one event when it passes its line and one when it falls back. The words are in the pull request.
 
 ---
 
@@ -266,6 +297,8 @@ that is a warning: **a deck's grouping may help a player to understand and still
 
 ## 12. Unsure of
 
+- How many offices will have a part, once every deck is counted and only seats with a matter to take up are asked (section 5.2a).
+- What turns a town. The count shows that it happens, not which deeds did it. If one kind of deed does nearly all of it, *The town turns* is that deed's card under another name.
 - Whether what a trouble is over can usually be read. It rests on acts recording what prompted them (card WORDS).
 - Whether "one season sooner" feeds on itself: more cards, more acts, more cards. One card in a place at a time is the brake; the run has an arm without it.
 - Whether a person near a strife often holds two cards of one tie. If hardly ever, the deck's list is a description and orders nothing.
