@@ -432,14 +432,11 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
     (`rosters.yaml: terms_sourced`, `decision/options.py::opening_set`). The instrument is in force
-    when both holders are committed: `queries/world_q.py::covenant_in_force` reads it (its `force` times
-    the weaker commitment's weight); its consumers (tribute through `_renewals`, allied sides through
+    when both holders are committed: `queries/world_q.py::covenant_in_force` reads it; its consumers (tribute through `_renewals`, allied sides through
     `mustered`) are named and not yet wired (#453 §10.4 step 7).
 
-    v19 ROLLS: THE DRAFTING IS NOT DRAWN, so the instrument is written with no `force`, which `covenant_in_force` reads as Success.
-
     BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
-    unless he already holds a live one, the terms are a war, or they are a faction's creed. His word carries no band."""
+    unless he already holds a live one, the terms are a war, or they are a faction's creed."""
     terms = _operand(a, "subject")
     form, on_a_war, creed = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD, is_faction_proposition(terms, w.propositions[terms])
     # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
@@ -2172,12 +2169,11 @@ def _holds_peace(w: "World", actor: str, war: str) -> bool:
     return False
 
 
-def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Optional[str] = None) -> Tenure:
+def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str) -> Tenure:
     """THE `commit` EDGE an act opens, salted on the object and the act (`_eff_commit`'s docstring says why): the one construction `_eff_commit` and
     `_eff_declare` (the declarer's own commit, so a war is never 'of one') share. ⚠ `"commit"` IS A LITERAL HERE: the opener walk
-    (`data/verbs.py::_derive_openers_from_effects`) reads the kind off it through every helper a registered effect calls. B28.08: `degree` is the band the word was given at
-    (`Tenure.degree`, read by `world_q.commit_weight`); `None` for a commit no draw gave (`declare`'s, `conspire`'s: an edge written with the act that mints its Proposition, or a plot's own)."""
-    return Tenure(H(w.world_seed, w.tick, actor, f"commit:{prop_id}:{act_id}"), actor, prop_id, "commit", since=w.tick, degree=degree)
+    (`data/verbs.py::_derive_openers_from_effects`) reads the kind off it through every helper a registered effect calls."""
+    return Tenure(H(w.world_seed, w.tick, actor, f"commit:{prop_id}:{act_id}"), actor, prop_id, "commit", since=w.tick)
 
 
 def _paper_unanswered(w: "World", actor: str, terms: str, words: list) -> bool:
@@ -2320,8 +2316,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     B21b.11: `_commit_edge` is the one construction of THIS row's edge, `"commit"` a literal inside it, so `_eff_declare` shares it and the walk still reads
     `commit`'s openers (`declare` joins them).
 
-    v19 ROLLS: THE WORD IS NOT DRAWN, so the edge opens with `degree` `None`, which `queries/world_q.py::commit_weight` weighs 1.0; a band on `res` (a fold by hand) is still
-    carried as `Tenure.degree` (`determine`'s `_disposal` fills the same field). How far he leans against the Proposition weighs in whether he chooses to give it
+    v19 ROLLS: THE WORD IS NOT DRAWN and has no strength: it is given or it is not. How far he leans against the Proposition weighs in whether he chooses to give it
     (`decision/choose.py::score_terms`). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
     older = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
@@ -2336,10 +2331,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         return NO_CHANGE
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
-    # A MEMBERSHIP RENEWED IS NOT RE-GRADED (v19 AGREEMENTS): a word given again on a house's creed keeps the band of the word it replaces, so renewing moves neither who heads the house
-    # (`world_q.head` takes the last graded word) nor the member's weight in it.
-    renewed = older and is_faction_proposition(prop_id, w.propositions[prop_id])
-    nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if res is None else res.degree)
+    nt = _commit_edge(w, a.actor, prop_id, a.id)
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]

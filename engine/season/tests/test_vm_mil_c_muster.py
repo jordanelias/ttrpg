@@ -113,23 +113,20 @@ def _formed_on(w, who, rid) -> set:
 
 
 @pytest.mark.flat_fold
-def test_a_commander_at_strength_does_not_call_the_levy_again():
-    """The doctrine's step raises the army to its target, and the Event says so (`muster_room:<actor>` False): his ledger holds it, and he forms no `recruit` on that army again, where a commander who never
-    read it forms it and the fold refuses it. THE FALSIFIER, planted: the Observation dropped from the Event before WITNESS, and the Duke forms `recruit` and is refused on `muster_room`'s ground
-    (the module has nothing to raise) in the next season."""
-    for dropped in (False, True):
-        w, rid = _duke_with_army()
-        d = SeasonDriver(w)
-        assert "recruit" in _formed_on(w, DUKE, rid), "control: a commander who has read nothing is offered the levy"
-        out = _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))
-        assert [e.kind for e in out] == ["army.recruited"] and _armyrecord().by_type(w.records[rid].subject_matter), "the step raised men"
-        if dropped:
-            out = [replace(e, observed=tuple(o for o in e.observed if not o.predicate.startswith("muster_room"))) for e in out]
-        _witnessed(w, d, out)
-        w.tick += 1
-        assert ("recruit" in _formed_on(w, DUKE, rid)) is dropped, (dropped, _formed_on(w, DUKE, rid))
-        again = _folded(w, Act(id="lv2", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))
-        assert [e.kind for e in again] == ["recruit.refused"], "the fold refuses what the step has nothing to do for"
+def test_a_commander_is_offered_only_the_orders_his_army_has_something_for():
+    """A commander knows what men he has: with an empty army he is offered the levy and no other order; with trained men waiting and no unit, forming one; with the unit formed, putting them in it; with an army at
+    strength and in order, none, whatever he has read of it. Falsifier: an order offered that the fold then refuses for want of anything to do (forming and assigning were, every season)."""
+    w, rid = _duke_with_army()
+    assert _formed_on(w, DUKE, rid) == {"recruit"}
+    cohort = _cohort(w)
+    _folded(w, Act(id="s1", actor=DUKE, verb="recruit", payload={"subject": rid, "cohort": cohort, "troop_type": "levy", "count": 100}, via=DUKE_SEAT))
+    for verb, kind in (("form_unit", "army.formed"), ("assign_troops", "army.assigned")):
+        assert _formed_on(w, DUKE, rid) - {"recruit"} == {verb}
+        assert [e.kind for e in _folded(w, Act(id=verb, actor=DUKE, verb=verb, payload={"subject": rid}, via=None))] == [kind]
+    assert _formed_on(w, DUKE, rid) <= {"recruit"}, "no man waits and no unit is wanted"
+    w.records[rid].subject_matter = _armyrecord().new(VARFELL)
+    assert [e.kind for e in _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))] == ["army.recruited"]
+    assert "recruit" not in _formed_on(w, DUKE, rid), "raised to its strength, though he has read nothing of it"
 
 
 # ------------------------------------------------------------------------------------------------ B22.22: the roll outlives its holder

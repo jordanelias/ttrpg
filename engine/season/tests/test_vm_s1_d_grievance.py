@@ -70,6 +70,7 @@ from ..state.carriers import Act, Candidate, Claim, Question, is_clock_stage
 from ._gov_fixtures import see
 from .test_in10_record_operands import _resolve
 from .test_in12_covenant import DUKE, OTHER, _world
+from ..state.carriers import Proposition, Tenure
 
 WRONG = "record.forged"                       # a deed a man of `doctrine` condemns (`test_cr88_duty_of_office._WRONGS`)
 BANDS = {d: DEGREE_LABEL[d] for d in (Degree.OVERWHELMING, Degree.SUCCESS, Degree.PARTIAL, Degree.FAILURE)}
@@ -295,35 +296,6 @@ def test_no_room_declines_with_carry_refused(monkeypatch):
         assert [e.kind for e in out] == ["carry.refused"], (band, [e.kind for e in out])
         assert not w.docket and not [st for st in w.records[PETITION].stages if st[1] == "declined"], (band, w.docket, w.records[PETITION].stages)
         monkeypatch.undo()
-
-
-# ======================================================================================
-# B28.08 (S1-D §4) -- `commit` is a draw: the band is the strength of the word given
-# ======================================================================================
-from ..queries import faction_q                                   # noqa: E402
-from ..state.carriers import Proposition, Tenure                  # noqa: E402
-
-
-def test_a_seeded_commit_with_no_degree_weighs_one():
-    """`world_q.commit_weight` reads `Fixtures.degree_weight` at `Tenure.degree`: an edge with none (seeded, pre-change) weighs 1.0, Overwhelming 1.5, Success 1.0, Partial 0.5; and `faction_q.weight`
-    multiplies each member by it, so a faction of two seeded members reads the plain sum and the Duke's Overwhelming word counts half again; at the control (every band 1.0) the sum is plain."""
-    w, d = _world()
-    w.propositions["f:b28"] = Proposition("f:b28", "OUGHT", "f:b28", "is a faction of this world", True, w.tick)
-    for who in (DUKE, OTHER):
-        w.add_tenure(Tenure(f"commit:{who}", who, "f:b28", "commit", 0))
-    plain = faction_q.weight(w, "f:b28")
-    assert plain > 0 and plain == w.persons[DUKE].weight + w.persons[OTHER].weight, "seeded edges (degree None) weigh one each"
-    edge = next(t for t in w.persons[DUKE].tenures if t.object == "f:b28")
-    weighed = {}
-    for band, weight in (("Overwhelming", 1.5), ("Success", 1.0), ("Partial", 0.5)):
-        edge.degree = band
-        weighed[band] = faction_q.weight(w, "f:b28")
-        assert world_q.commit_weight(w, edge) == weight, band
-        assert weighed[band] == plain + (weight - 1.0) * w.persons[DUKE].weight, (band, weighed[band])
-    assert len(set(weighed.values())) == 3, weighed
-    edge.degree = "Overwhelming"
-    w.fixtures = w.fixtures.sweep("degree_weight", {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0})
-    assert faction_q.weight(w, "f:b28") == plain, "the control: every band weighs one"
 
 
 # ======================================================================================
