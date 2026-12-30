@@ -819,7 +819,7 @@ AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld compla
 WHERE_REFUSED = "stands_at"
 #: ARREST: ALL A PRISONER IS STILL OFFERED, AND ALL THEY STILL DO OF WHAT THEY CHOSE BEFORE THE ARREST -- what is said to whoever comes, and what is settled in their own mind. No court, writ, office,
 #: work or road. [ASSUMPTION; Jordan to correct: which acts custody leaves a person]
-CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe"})
+CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe", "tend"})      # `tend`: a prisoner may still dress their own hurts
 #: The journeys that refuse a prisoner themselves, in their own words (`travel.blocked`): left to do so.
 CUSTODY_REFUSED_BY_ROW = frozenset({"move", "migrate"})
 

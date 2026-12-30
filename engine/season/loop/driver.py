@@ -390,8 +390,8 @@ class SeasonDriver:
             if restrained(w, wanted, DETAIN_KIND):
                 continue                # already taken: there is nobody to arrest and nothing new to tell
             # through the seat that may take them, and failing that any seat of theirs: a person gone elsewhere is then refused as not there, not as beyond the officer's authority
-            seats = [t.object for t in w.seat_holds(a.actor)]
-            seat = min(seats, key=lambda s: (not may_warrant(w, a.actor, s, wanted), WARRANT_ACT not in w.offices[s].remit_acts, s), default=None)
+            seats = {t.object: t.granted_acts for t in w.seat_holds(a.actor)}
+            seat = min(seats, key=lambda s: (not may_warrant(w, a.actor, s, wanted), WARRANT_ACT not in seats[s], s), default=None)
             where = world_q.place_of(w, wanted) if wanted in w.persons else None
             done = [("arrest", {"subject": wanted}, seat)]
             if where is not None and where != world_q.place_of(w, a.actor) and world_q.settlement_at(w, where) == town:

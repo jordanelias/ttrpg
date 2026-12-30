@@ -65,10 +65,10 @@ def test_nobody_is_wanted_who_is_the_sovereign_or_already_held():
 def test_a_prisoner_is_offered_no_court_speech_no_own_business_and_no_road():
     w = _world()
     before = {c.verb for c in _offers(w, JUDGE)}
-    assert before - {"tell", "lie", "forgive", "construe"}, "control: a free man forms other acts"
+    assert before - {"tell", "lie", "forgive", "construe", "tend"}, "control: a free man forms other acts"
     w.add_tenure(Tenure("t_det", JUDGE, CAPTAIN, "detain", since=0))
     held = {c.verb for c in _offers(w, JUDGE)}
-    assert held <= {"tell", "lie", "forgive", "construe"}, held
+    assert held <= {"tell", "lie", "forgive", "construe", "tend"}, held
 
 
 def test_a_confession_is_of_the_prisoners_own_doing_never_of_what_they_heard():
