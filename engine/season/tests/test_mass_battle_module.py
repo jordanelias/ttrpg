@@ -689,11 +689,11 @@ def test_the_wrapper_calls_the_entry_once(monkeypatch):
 
 
 def test_a_bout_1_decision_equals_the_one_bout_run():
-    """GAME STATE · lane mass_battle. Gate 5's last clause: a field decided in bout 1 (a side routed or conceded) is field-for-field
-    equal at `max_bouts` 6 to the one-bout run -- no draw, no lull and no later bout touches it."""
+    """GAME STATE · lane mass_battle. Gate 5's last clause: a field decided in bout 1 (a side routed or conceded) is won by the
+    same side, in as many bouts, at `max_bouts` 6 as in the one-bout run, and the loser keeps no more: a longer day changes nothing but how long the beaten are chased."""
     from engine.season.seam.ladder import field_degree
     from engine.season.queries.inputs import FieldOutcome
-    entry, checked, decided = _entry(), 0, 0
+    entry, checked, decided, longer = _entry(), 0, 0, 0
     for weights in ((3.0, 3.0), (3.0, 1.0), (1.0, 3.0), (6.0, 1.0)):
         for seed in range(40):
             inp = _headcount_record(weights)
@@ -703,8 +703,12 @@ def test_a_bout_1_decision_equals_the_one_bout_run():
             checked += 1
             if field_degree(one) != "Drawn":
                 decided += 1
-                assert six == one, (weights, seed, one, six)
+                assert field_degree(six) == field_degree(one) and six.bouts == one.bouts, (weights, seed, one, six)
+                beaten = 'defender' if field_degree(one) == 'Won' else 'attacker'
+                assert getattr(six, beaten).share <= getattr(one, beaten).share, (weights, seed, one, six)
+                longer += getattr(six, beaten).share < getattr(one, beaten).share
     assert checked == 160 and decided >= 10, f"vacuous: {decided} of {checked} fields were decided in bout 1"
+    assert longer > 0, "a longer day never let the chase take more"
 
 
 def test_max_bouts_lowers_the_drawn_share(monkeypatch):

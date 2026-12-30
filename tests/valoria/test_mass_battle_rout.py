@@ -4,6 +4,8 @@
 (`registry.is_mounted`) or it carries the `pursue` instruction. `Army.speed` is not read.
 """
 
+import math
+
 import pytest
 
 import modules.mass_battle.hierarchy.units as _hu
@@ -81,6 +83,11 @@ def test_rally_roll_reads_the_commanders_record_and_the_armour_step():
 # the default commander (`COMMAND_DEFAULT`), so each routed side rolls its rally.
 
 _FIELDS = 200
+
+
+def _gap(a, b):
+    """The distance between the nearest two places of the two bodies."""
+    return min(math.dist(p, q) for p in a.cells_float() for q in b.cells_float())
 
 
 def _in_reach(a, b, gap=4.0):
@@ -370,8 +377,8 @@ def test_chase_casualties_are_the_contact_draw_under_the_pursuit_row(monkeypatch
 # ─── ED-MB-0170: a chase is a move, and it ends when there is nothing left to follow ──────────────────────────────────────────────────────────
 
 def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
-    """`ED-MB-0170`: a unit that chases follows a body that flees; with that body gone it is free to chase another; a unit slower than the runner does
-    not set out. Before the fix the chaser stood still and stayed bound to its first runner for the rest of the bout. Game state: the units' positions
+    """`ED-MB-0170`: horse close on foot who run; with that body gone they are free to chase another; foot weighed down by what they carry fall behind foot who run, fresh or spent, and foot
+    who are not keep up only while they have strength; a unit slower than the runner does not set out. Before the fix the chaser stood still and stayed bound to its first runner for the rest of the bout. Game state: the units' positions
     after `chase_step` and the commit of the tick. Falsifier: a chaser that does not move, or one still bound to a runner with no men. Lane: mass_battle."""
     from engine.dice_engine import draw
     from modules.mass_battle import rngsource
@@ -397,13 +404,33 @@ def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
 
     with rngsource.using(draw.seeded(draw.H2('ed_mb_0170', 0))):
         first.routed = True
+        apart = gap = _gap(chaser, first)
         for tick in (1, 2, 3):
             moved, fled = chase(first, tick)
-            assert fled * first.advance_dir < 0 and moved == pytest.approx(fled), (tick, moved, fled)
+            assert fled * first.advance_dir < 0 and _gap(chaser, first) <= gap + 1e-6 and moved * fled > 0, (tick, moved, fled)
+            gap = _gap(chaser, first)
+        assert gap < apart - 1.0, ('horse close on foot who run', apart, gap)
         first.cell_troops = {c: 0.0 for c in first.cell_troops}
         second.routed = True
+        apart = _gap(chaser, second)
         moved, fled = chase(second, 4)
-        assert fled * second.advance_dir < 0 and moved == pytest.approx(fled), ('a new runner', moved, fled)
+        assert fled * second.advance_dir < 0 and _gap(chaser, second) < apart, ('a new runner', moved, fled)
+
+        def opened(troop_type, spent):
+            """How far foot told to chase, touching foot who run, are left behind in three ticks."""
+            ours, theirs = _in_reach(army('A', {'troop_type': troop_type, 'instructions': ('pursue',)}), army('B', {'troop_type': 'light_infantry'}), 1.0)
+            (us,), (them,), kept = ours.units, theirs.units, {}
+            them.routed, before = True, _gap(us, them)
+            for b in ours.col_grid if spent else ():
+                b.stamina = 0.0
+            for tick in (1, 2, 3):
+                us.target_atom = them
+                chase_step(ours, theirs, tick, kept)
+                resolve_toi_and_commit(ours.units, theirs.units)
+            return _gap(us, them) - before
+        for spent in (False, True):
+            assert opened('armoured_foot', spent) > 0.1, 'loaded foot fall behind'
+        assert opened('light_infantry', False) == pytest.approx(0.0, abs=1e-6) and opened('light_infantry', True) > 0.1, 'foot who carry little keep up while they have strength'
 
         foot, horse = army('A', {'troop_type': 'heavy_infantry', 'instructions': ('pursue',)}), army('B', {'troop_type': 'cavalry'})
         horse.units[0].routed = True
