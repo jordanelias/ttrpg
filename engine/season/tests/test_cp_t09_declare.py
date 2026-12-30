@@ -402,6 +402,11 @@ def test_the_declarer_has_fields_in_his_own_war():
         assert Q.at_war(world, var, crown)
         assert Q.war_fields(world, world.persons[bystander]) == (), "a third faction's seat read fields in a war it has no covenant on"
     assert Q.war_fields(w, w.persons[duke]) == tuple(towns), "the declarer's own war has not every enemy town for a field"
+    foe = w.persons[_seated(w, crown)]                                     # ED-WR-0124: the side declared on, whom nobody has told yet
+    assert Q.war_fields(w, foe) == (), "a war they have heard nothing of offered them a march"
+    war = next(x.id for x in w.propositions.values() if x.mood == Q.WAR_MOOD and {x.subject, x.value} == {var, crown})
+    foe.ledger.append(Claim("c_news", foe.id, war, "war.declared", True, w.tick, "told", 80, "own"))
+    assert Q.war_fields(w, foe), "told of the war, they are offered no march in it"
     reached = tuple(towns[0] for t in w2.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w2.offices
                     and gate.MUSTER_ACT in t.granted_acts and gate.purview_reaches(w2, w2.offices[t.object], towns[0]))
     assert Q.war_fields(w2, w2.persons[duke]) == tuple(dict.fromkeys(reached)), "the claim branch's targets moved off the claimed rung its purview reaches"
