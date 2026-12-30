@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 straws, pardon pleas and closed matters (2026-12-30)
+        added: 5
+        behaviour: >-
+          a friend's plea for pardon is not docketed against the man; word about the one who did it touches no town; a released friend and a fed town (lord living or dead) are not raised again
       - batch: v19 straws, review faults (2026-12-30)
         added: 5
         behaviour: >-

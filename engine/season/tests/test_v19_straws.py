@@ -11,12 +11,13 @@ from dataclasses import replace
 import pytest
 
 from ..boot.realm import build_realm
+from ..data.matrix import WriteClass
 from ..data.rosters import ACCOUNT_SAID_KEY, OCCASION_ANSWERS
 from ..decision.choose import occasion_of
 from ..data.verbs import EMITTED_KINDS
 from ..decision.options import View, opening_set
 from ..harness import chronicle as C
-from ..loop.driver import SeasonDriver
+from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q as P
 from ..queries import world_q as W
 from ..epistemic import Seen
@@ -423,3 +424,63 @@ def test_a_friends_plea_asks_only_a_pardon_of_one_who_can_give_it_and_complains_
     p.ledger[:] = [c for c in p.ledger if c.subject != "pet_f" and c.id != "c_news"] + [Claim("c_news2", friend, man, "arrest.made", True, w.tick, "told_by", 100, "own", 1, chain=(man,))]
     w.discard_caches()
     assert W._pardon_to_ask(w, p, man) == (), "not offered to one who cannot free him"
+
+
+def test_a_friends_plea_for_pardon_is_no_charge_to_docket():
+    w, lord, _seat, friend, man = _cared()
+    d = SeasonDriver(w)
+    plea = next(c for c in _offered(w, friend) if c.verb == "petition" and c.subject == man)
+    assert _run(w, d, Act(id="ask", actor=friend, verb="petition", payload={**plea.operands, "record": "pet_f"})) == ["petition.filed"]
+    assert w.records["pet_f"].subject_matter["asks"] == ["pardon"] and w.records["pet_f"].subject_matter["to"] == [lord]
+    n = len(w.log)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    assert not [e for e in w.log[n:] if e.kind == "matter.docketed" and e.subject == "pet_f"] and not W.docket_holds(w, man, "pet_f"), "the friend's plea does not try the man"
+
+
+def test_word_about_the_one_who_did_it_touches_no_town_and_recruiting_is_no_straw(monkeypatch):
+    w, pid, lord = _straw_world(True, False)
+    town = W.settlement_at(w, W.containing_rung_of(w.persons[pid]))
+    duke = sorted(x for x, q in w.persons.items() if x not in (pid, lord) and W.settlement_at(w, W.containing_rung_of(q)) == town)[0]
+    w.persons[pid].ledger.append(Claim("levy1", pid, duke, "requisition.taken", True, w.tick, "firsthand", 100, "own", 1))
+    w.discard_caches()
+    assert lord in _strawed(w, pid), "the control: word that befell someone of the town"
+    monkeypatch.setattr(W, "_act_behind", lambda _w, c: Act(id="a", actor=duke, verb="requisition", payload={"subject": "elsewhere"}) if c.id == "levy1" else None)
+    w.discard_caches()
+    assert lord not in _strawed(w, pid), "the claim is about the one who levied another town"
+    assert "army.recruited" not in W.STRAWS, "its claims name the army paper, never a person or place"
+
+
+def test_a_released_friend_is_not_pleaded_for_again():
+    w, _lord, _seat, friend, man = _cared()
+    d = SeasonDriver(w)
+    plea = next(c for c in _offered(w, friend) if c.verb == "petition" and c.subject == man)
+    assert _run(w, d, Act(id="ask", actor=friend, verb="petition", payload={**plea.operands, "record": "pet_f"})) == ["petition.filed"]
+    w.tick += 2
+    town = W.settlement_at(w, W.containing_rung_of(w.persons[friend]))
+    other = sorted(x for x, q in w.persons.items() if x not in (friend, man, _lord) and W.settlement_at(w, W.containing_rung_of(q)) == town)[0]
+    w.persons[friend].ledger.append(Claim("straw1", friend, other, "arrest.made", True, w.tick, "firsthand", 100, "own", 1))
+    w.discard_caches()
+    assert ("petition", man) in _straw_weighed(w, friend), "still held: raised again"
+    w.persons[man].tenures[:] = [t for t in w.persons[man].tenures if t.kind != "detain"]
+    w.discard_caches()
+    assert _lord in _strawed(w, friend) and ("petition", man) not in _straw_weighed(w, friend)
+
+
+@pytest.mark.parametrize("dead", [False, True], ids=["living_lord", "dead_lord"])
+def test_a_plea_of_hunger_is_not_raised_again_once_the_town_is_fed(dead):
+    w, pid, lord = _straw_world(True, not dead)
+    matter = w.records["pet0"].subject_matter["terms"]
+    if dead:
+        del w.persons[lord]
+        w.persons[pid].ledger.append(Claim("died1", pid, lord, P.PERSON_DIED, True, w.tick, "told_by", 100, "own", 1, chain=(pid,)))
+        w.discard_caches()
+    def raised():
+        return any(x == o == "pet0" for q in W.questions_for(w, w.persons[pid]) for x, _s, o in q.straws)
+    assert raised(), "hungry still"
+    if not dead:      # a written no: still the old matter against the lord, and the matter itself closed
+        offers = _answers(w, lord, "pet0")
+        _run(w, SeasonDriver(w), Act(id="no", actor=lord, verb="evade / defy", payload=dict(offers["evade / defy"].operands)))
+    w._subsistence_shortfall.clear()
+    w.discard_caches()
+    assert W.plea_closed(w, "pet0")
+    assert not raised(), "the matter is over"

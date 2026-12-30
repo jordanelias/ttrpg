@@ -10679,7 +10679,7 @@ def strawed(w: World, p: Person, floor: tuple) -> tuple:
                 return True
             if "hand" in how and c.id in done and c.subject not in hands:
                 return True
-            if "there" in how and town is not None and town_of(c.subject) == town and not (c.predicate in _TAKEN_WORDS and (a := _act_behind(w, c)) is not None and a.actor == c.subject):      # the officer's claim is not the one it befell
+            if "there" in how and town is not None and town_of(c.subject) == town and not ((a := _act_behind(w, c)) is not None and a.actor == c.subject):      # the claim about the one who did it is not about whom it befell
                 return True
             rec = w.records.get(c.subject) if "neighbour" in how else None
             if rec is not None and rec.kind == PETITION_RECORD_KIND:
@@ -10690,6 +10690,15 @@ def strawed(w: World, p: Person, floor: tuple) -> tuple:
         if hit is not None:
             out.append((lord, hit.id, old))
     return tuple(out)
+
+
+def _still_stands(w: World, rid: str) -> bool:
+    """IS THERE STILL A MATTER TO RAISE AGAIN IN THE PETITION `rid` (v19 STRAWS): not closed (`plea_closed`, which a dead lord's silence does not ask), and a man a pardon was asked for is still held."""
+    if plea_closed(w, rid):
+        return False
+    said = w.records[rid].subject_matter
+    man = w.persons.get(_petition_terms(said))
+    return "pardon" not in (said.get("asks") or ()) or man is not None and _detention_seat(man) is not None
 
 
 def unrest_governors(w: World, p: Person) -> tuple:
@@ -12234,7 +12243,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v19 STRAWS, LAST STRAW: the lord as a matter to petition and a man to plot against, and the town to rise at where `riot` already forms (`riot_place`).
     place = riot_place(w, p)
     rising = place if straws else None
-    asked_again = tuple((m, s, o) for _x, s, o in straws if o in w.records and (m := _petition_terms(w.records[o].subject_matter)) in w.rungs)      # the matter of the unanswered plea, raised again though `unfiled_matters` holds it
+    asked_again = tuple((m, s, o) for _x, s, o in straws if o in w.records and (m := _petition_terms(w.records[o].subject_matter)) in w.rungs and _still_stands(w, o))      # the matter of the unanswered plea, raised again though `unfiled_matters` holds it
     strawed_at = straws + asked_again + (((rising, *straws[0][1:]),) if rising is not None else ())
     held_terms.append(("last_straw", (*((x, COMPLAINT_CLASS) for x, _s, _o in straws if x in w.persons), *((x, TARGET_CLASS) for x, _s, _o in straws if x in w.persons and may_plot_against(w, p, x)), *((m, COMPLAINT_CLASS) for m, _s, _o in asked_again),
                                       *(((rising, RESTIVE_CLASS),) if rising is not None else ()))))
