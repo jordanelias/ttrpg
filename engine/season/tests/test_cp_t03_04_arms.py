@@ -184,7 +184,8 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     # Selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 27, with WAR/1's `gate.may_declare` undone]
     # v19 RE-PICK, seed 0 -> 2 (a challenge needs a wrong done to the challenger or theirs, so there are fewer duels: 50 -> 21 over seeds 0-11 as shipped): this body at seeds 0-11 holds at 2, 4 and 7-11; the first is taken.
     # v19 MOTION RE-PICK, seed 2 -> 4 (main's duels, trade and free words met the calendar's votes and at 2 no minted holder exists): this body at seeds 0-11, `PYTHONHASHSEED=0`, run once and not kept, holds at 4-9 and 11; the first is taken. [ASSUMPTION; medium; Jordan to correct; revert: seed 2 on the parent tree].
-    w = build_realm(4)  # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
+    # v19 PARLIAMENT RE-PICK, seed 4 -> 5 (two of the realm's posts have other holders, so the season runs otherwise): this body at seeds 0-7, `PYTHONHASHSEED=0`, run once and not kept, holds at 5, 6 and 7; the first is taken. [ASSUMPTION; medium; Jordan to correct]
+    w = build_realm(5)  # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
     # BA1.99 re-point (BA1.01 authors `arms` 3 or 5 on 11 persons, so "nobody holds one at the build" is no longer the world): the rolls read
     # the untrained score alone for every person who authors none, and the authored holders read their own score (each raised by `_grown` at
     # most up to the value they hold after the season); a roll reads no other pool or Ob.
@@ -341,7 +342,8 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     # R04.c2d/2 RE-SWEEP, seed 2 -> 10 (B37.16 moved four homes: this body at seeds 0-15, `PYTHONHASHSEED=0`, run once and not kept: holds at 10 and 14, a growth by `accept`; the first is taken) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 on the parent tree].
     # v19 RE-PICK, seed 10 -> 2 (the same cause): this body at seeds 0-11 holds at 2, 7, 9 and 11; the first is taken.
     # v19 MOTION RE-PICK, seed 2 -> 4 (the stream moved: seed 2's growths are now all `train`): this body at seeds 0-11, `PYTHONHASHSEED=0`, run once and not kept, holds at 4, 5, 6, 7 and 11; the first is taken. [ASSUMPTION; medium; Jordan to correct; revert: seed 2 on the parent tree].
-    w = build_realm(4)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
+    # v19 PARLIAMENT RE-PICK, seed 4 -> 5 (two of the realm's posts have other holders, so the season runs otherwise): this body at seeds 0-7, `PYTHONHASHSEED=0`, run once and not kept, holds at 5, 6 and 7; the first is taken. [ASSUMPTION; medium; Jordan to correct]
+    w = build_realm(5)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
     run(1, 2, w=w)
