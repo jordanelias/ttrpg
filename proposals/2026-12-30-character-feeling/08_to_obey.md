@@ -105,7 +105,7 @@ A threat nobody carries out stops working, because people judge it by what they 
 - banish them;
 - pull down their keep, for a lord who holds one.
 
-**Today none of this happens.** Over three worlds and three seasons, 10 real orders and 59 favours were refused. Nobody lost a post, their freedom, land or money for it. After the 10 refused orders, the lord got a case opened against 2 of the refusers; other tries at a case or an arrest were turned away (why was not traced). And 8 of the 10 were later sent a favour by the same lord. So the grounds have to be there too: refusing a lawful order of one's own lord is itself grounds for a case, an arrest or a dismissal, and a lord does not go on showering gifts on someone who has just refused them.
+**Today none of this happens.** Over three worlds and three seasons, 15 real orders and 91 favours were refused. No refuser was seen to lose a post, their freedom, land or money for it. After the 15 refused orders, the lord got a case opened against 3 of the refusers and a warrant out against 1; most tries at either were turned away, and the one arrest tried failed (why was not traced). And 9 of the 15 were later named in a new paper by the same lord. So the grounds have to be there too: refusing a lawful order of one's own lord is itself grounds for a case, an arrest or a dismissal, and a lord does not go on showering gifts on someone who has just refused them.
 
 Each is an act the game has already. No new act, no meter. Who may do which follows who holds the power now: a duke cannot be dismissed by a neighbour, and is very hard to jail in their own seat.
 
