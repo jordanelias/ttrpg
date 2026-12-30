@@ -30,7 +30,7 @@ from ..queries.world_q import (HUNGER_KIND, townspeople, RESIDE_KIND, WORKS_KIND
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -44,7 +44,7 @@ from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes)
-from ..state.gate import heads_parish, NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
+from ..state.gate import heads_parish, is_parish, NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
@@ -1011,7 +1011,7 @@ def seat_shrines(w: World) -> None:
     for town in sorted(r for r, g in w.rungs.items() if g.kind == HUNGER_KIND):
         if any(old in stands_for(p, "stands") for p in townspeople(w, town)):
             sid = f"s_{town}_shrine"
-            w.sites[sid] = Site(sid, town, "shrine", condition=w.fixtures.get("condition_scale"))
+            w.sites[sid] = Site(sid, town, SHRINE_KIND, condition=w.fixtures.get("condition_scale"))
 
 
 def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> list:
@@ -1070,7 +1070,7 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
         off = w.offices[seat]
         for pid, seats in held.items():
             # a seat above it (`purview_reaches`, `may_fill`'s own walk), or a claim to it by a title they hold (`may_claim`)
-            if any(purview_reaches(w, w.offices[v], off.rung) or heads_parish(w, v, off) for v in seats) or may_claim(w, pid, off, seats):
+            if any(heads_parish(w, v, off) if is_parish(off) else purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
                 tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
     return written
 

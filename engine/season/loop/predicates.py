@@ -43,7 +43,7 @@ from ..trace_log import TRACE
 # here and the gate there cannot disagree (`CLAUDE.md` §8) -- and a `monkeypatch` of this module's
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import is_parish
-from ..state.containment import ancestry
+from ..state.containment import ancestry, lives_in
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
     CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
     may_claim, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
@@ -176,7 +176,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who is a cohort, not an individual")
-    home = world_q.residence_of(w).get(conferee) if is_parish(off) else None
+    home = lives_in(w.persons[conferee]) if is_parish(off) else None
     if is_parish(off) and (home is None or off.rung not in ancestry(w, home)):
         # v19 PARISH: A PRIEST IS A LOCAL -- whoever is raised to a territory's post lives in that territory
         return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a priest's post on somebody who does not live in that territory")

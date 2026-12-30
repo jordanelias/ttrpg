@@ -133,6 +133,7 @@ duchy_reserve_share: 0.5
 # strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, its `issue` remit and that a priest is a local]
 parish:
   church:     worship
+  shrine:     shrine
   post:       "Parish Priest"
   faction:    "Church of Solmund"
   remit_acts: [issue]

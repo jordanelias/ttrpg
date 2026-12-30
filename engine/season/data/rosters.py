@@ -521,7 +521,8 @@ _OFFICES_DOC = _load_offices()
 # two rows (`off_king`, `off_duke_valorsmark`) -- `OFFICES_BY_HOLDER` below deliberately is not
 # that reader.
 OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
-PARISH = dict(_OFFICES_DOC["parish"])      # v19 PARISH: the one post per territory with a church (`boot/realm.py::parish_rows`)
+PARISH = dict(_OFFICES_DOC["parish"])      # v19 PARISH: the priest post, the site kind it follows and the old faith's
+SHRINE_KIND = PARISH["shrine"]       # v19 HOLY PLACES: the site kind of an old-faith shrine
 TITHE_PROP = PARISH["questions"]["tithe"]["id"]      # v19 PARISH: what a tithe agreement gives one's word to
 TORN_PROP = PARISH["questions"]["torn"]["id"]        # v19 PARISH: the torn ground as a question
 DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v19 OFFICIALS: `boot/realm.py::seed_stores`

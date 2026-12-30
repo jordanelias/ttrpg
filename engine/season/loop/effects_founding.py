@@ -16,8 +16,8 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.requires import Observation
 from ..data.rosters import RUNG_KINDS, SITE_KINDS, WORKS_NEEDS
 from ..queries.person_q import stands_for
-from ..data.rosters import old_faith
-from ..queries.world_q import holds_ground, settlement_at, townspeople, LACKS_STEM, PRICED_STEM, beyond_border, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
+from ..data.rosters import SHRINE_KIND, old_faith
+from ..queries.world_q import _holds_town_or_land, settlement_at, townspeople, LACKS_STEM, PRICED_STEM, beyond_border, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject
 from ..state.ids import H
@@ -321,10 +321,10 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 
 def _shrine_of(w: "World", a: "Act"):
-    """v19 HOLY PLACES: the shrine the act names, on ground its actor holds (`world_q.holds_ground`), else `None` with the reason on the refusal."""
+    """v19 HOLY PLACES: the shrine the act names, on ground its actor holds (`world_q._holds_town_or_land`), else `None` with the reason on the refusal."""
     s = w.sites.get(_operand(a, "subject"))
     town = None if s is None else settlement_at(w, s.rung)
-    return (s, town) if s is not None and s.kind == "shrine" and town is not None and holds_ground(w, a.actor, town) else (None, None)
+    return (s, town) if s is not None and s.kind == SHRINE_KIND and town is not None and _holds_town_or_land(w, a.actor, town) else (None, None)
 
 
 def _faithful_hold_it(w: "World", a: "Act", town: str) -> list:

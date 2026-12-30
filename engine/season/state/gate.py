@@ -1131,7 +1131,9 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         officers = set(claim_titles(w, off.id))
         if any(t.kind == "hold" and t.live and t.object in officers for t in w.tenures):
             return False
-    return purview_reaches(w, w.offices[via], off.rung) or heads_parish(w, via, off)
+    if is_parish(off):
+        return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
+    return purview_reaches(w, w.offices[via], off.rung)
 
 
 def is_parish(off: Office) -> bool:
@@ -1140,8 +1142,8 @@ def is_parish(off: Office) -> bool:
 
 
 def heads_parish(w: "World", via: str, off: Office) -> bool:
-    """v19 PARISH: THE CHURCH'S HEAD FILLS THE CHURCH'S OWN PRIEST POSTS WHEREVER THEY STAND. His seat's ground is the one territory, so purview alone would leave every other parish
-    with no man who may fill it; it is his institution's post, not another lord's ground."""
+    """v19 PARISH: THE CHURCH'S HEAD, AND ONLY HE, FILLS THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. His seat's ground is the one territory, so purview alone would leave every
+    other parish with no man who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
     return is_parish(off) and via == HEAD_SEAT.get(off.faction)
 
 

@@ -15,7 +15,7 @@ from ..decision.questions import assemble
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q as pq
 from ..queries import world_q as q
-from ..state.carriers import Act
+from ..state.carriers import Act, Claim
 
 _HEAD = "off_confessor"
 
@@ -129,6 +129,32 @@ def test_a_sermon_moves_one_crowd_one_step_never_a_whole_town():
     assert crowd.conviction[old] < 4
 
 
+def test_two_sermons_won_the_same_day_move_one_crowd_of_a_town():
+    w, d = _world()
+    town = _towns(w, 2)[0]
+    priest = _holder(w, "off_cardinal_fortitude")
+    _move(w, priest, town)
+    faith = church_creed()
+    crowds = q.townspeople(w, town)[:2]
+    for c in crowds:
+        c.conviction = {**c.conviction, faith: 1}
+    w.tick = 1
+    out = _fold(w, d, *[Act(f"w{i}", priest, "argue", payload={"subject": church_faction(), "to": crowds[i % 2].id}) for i in range(40)])   # one RESOLVE: the log extends after all of them
+    won = {c.subject for e in out if e.kind == "argument.won" for c in e.changes}
+    assert won == {c.id for c in crowds}, "both crowds were won over that day"
+    assert sorted(c.conviction[faith] for c in crowds) == [1, 2]
+
+
+def test_only_the_churchs_head_fills_a_priests_post():
+    w = build_realm(0)
+    head = _holder(w, _HEAD)
+    king = _holder(w, "off_king")
+    posts = {o for o in w.offices if o.startswith("off_priest_")}
+    assert posts <= set(q.vacancies(w, w.persons[head])) and not posts & set(q.vacancies(w, w.persons[king]))
+    from ..state.gate import may_fill
+    assert not any(may_fill(w, king, "off_king", w.offices[p]) for p in posts) and all(may_fill(w, head, _HEAD, w.offices[p]) for p in posts)
+
+
 def test_a_town_of_one_crowd_and_a_layman_move_no_faith():
     w, d = _world()
     priest = _holder(w, "off_cardinal_fortitude")
@@ -143,7 +169,7 @@ def test_a_town_of_one_crowd_and_a_layman_move_no_faith():
     _move(w, layman, town2)
     crowd2 = q.townspeople(w, town2)[0]
     crowd2.conviction = {**crowd2.conviction, church_creed(): 1}
-    _sermons(w, d, layman, crowd2.id, 30, "l")
+    assert _sermons(w, d, layman, crowd2.id, 30, "l") > 0, "the layman won, so it is who he is that moved nothing"
     assert crowd2.conviction[church_creed()] == 1
 
 
@@ -158,17 +184,25 @@ def test_only_the_church_tends_a_towns_crowd():
     crowd.body = 100
     outs = [_fold(w, d, Act(f"n{i}", layman, "tend", payload={"subject": crowd.id})) for i in range(6)]
     assert crowd.body == 100 and not any(e.kind == "body.tended" for o in outs for e in o)
+    layman_p = w.persons[layman]
+    layman_p.ledger.append(Claim("c_hurt", layman, crowd.id, "body", 100, 0, "firsthand", 100, "own"))
+    assert crowd.id not in q.wounded_with(w, layman_p), "a layman is not offered a tend that would always be refused"
+    assert crowd.id in q.wounded_with(w, w.persons[priest])
     for i in range(12):
         _fold(w, d, Act(f"p{i}", priest, "tend", payload={"subject": crowd.id}))
     assert crowd.body > 100
+    for site in w.sites.values():                    # a church in ruins is no church
+        if site.kind == "worship":
+            site.condition = 0
+    assert q.flock(w, priest) == ()
 
 
 def test_the_holder_of_the_ground_shuts_and_pulls_down_a_shrine_and_answers_for_it():
     w, d = _world()
     shrine = next(s for s in w.sites.values() if s.kind == "shrine")
     town = shrine.rung
-    holder = next(x for x in sorted(w.persons) if q.holds_ground(w, x, town))
-    other = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and not q.holds_ground(w, x, town))
+    holder = next(x for x in sorted(w.persons) if q._holds_town_or_land(w, x, town))
+    other = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and not q._holds_town_or_land(w, x, town))
     faithful = [p for p in q.townspeople(w, town) if old_faith() in q.stands_for(p, "stands")]
     assert faithful and not any(s[0] == holder for p in faithful for s in p.stance)
     out = _fold(w, d, Act("h0", other, "pull_down", payload={"subject": shrine.id}))
@@ -181,15 +215,32 @@ def test_the_holder_of_the_ground_shuts_and_pulls_down_a_shrine_and_answers_for_
     assert shrine.id not in w.sites and "shrine.pulled_down" in [e.kind for e in out]
 
 
-def test_a_shrine_is_offered_only_to_a_holder_whose_creed_stands_against_it():
-    w = build_realm(0)
-    shrine = next(s for s in w.sites.values() if s.kind == "shrine")
-    holder = next(w.persons[x] for x in sorted(w.persons) if q.holds_ground(w, x, shrine.rung))
-    holder.conviction = {**holder.conviction, old_faith(): 0}
-    assert shrine.id in q.shrines_held(w, holder)
-    holder.conviction = {**holder.conviction, old_faith(): 5}
-    assert q.shrines_held(w, holder) == ()
+def _offered(w, who, verb, sid):
+    """Is `verb` on `sid` offered to `who` on any question of theirs."""
+    p = w.persons[who]
+    return any(c.verb == verb and c.operands.get("subject") == sid or c.verb == verb and c.operands.get("site") == sid
+               for h in q.questions_for(w, p) for c in opening_set(p, assemble(p, h, w.fixtures.get("ledger_cap")), h, w.fixtures))
 
+
+def test_a_shrine_is_shut_or_pulled_down_only_by_a_holder_against_it_and_mended_by_any_holder():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    shrine = next(s for s in w.sites.values() if s.kind == "shrine")
+    holder = next(x for x in sorted(w.persons) if q._holds_town_or_land(w, x, shrine.rung))
+    stands = w.persons[holder]
+    held = lambda: {s for s, _open in q.shrines_held(w, stands)}
+    stands.conviction = {**stands.conviction, old_faith(): 0}
+    assert shrine.id in held()
+    _move(w, holder, shrine.rung)
+    w.tick = 1
+    assert _offered(w, holder, "shut", shrine.id) and not _offered(w, holder, "restore", shrine.id)
+    stands.conviction = {**stands.conviction, old_faith(): 5}
+    assert not _offered(w, holder, "shut", shrine.id)
+    shrine.condition = 99
+    assert _offered(w, holder, "restore", shrine.id), "any holder may mend a shut shrine"
+    for i in range(12):
+        _fold(w, d, Act(f"m{i}", holder, "restore", payload={"site": shrine.id, "subject": shrine.id}))
+    assert q.shrine_open(w, shrine.rung), "a shut shrine reopens"
 
 def _offer(w, d, head, lord):
     """The head draws up a tithe for `lord` until the drafting takes; the paper's id."""

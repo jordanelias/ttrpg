@@ -4181,6 +4181,7 @@
       "duchy_reserve_share": 0.5,
       "parish": {
         "church": "worship",
+        "shrine": "shrine",
         "post": "Parish Priest",
         "faction": "Church of Solmund",
         "remit_acts": [

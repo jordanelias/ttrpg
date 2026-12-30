@@ -35,7 +35,7 @@ from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
-from ..data.rosters import PARISH, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
+from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -2267,14 +2267,21 @@ def material_map(w: World, pid: str) -> Optional[str]:
     return "map: " + " · ".join(words)
 
 
+def _of_the_town(p: Optional[Person]) -> bool:
+    """A crowd of one descent: never a named person, never a guard."""
+    return p is not None and p.is_cohort and p.heritage is not None
+
+
+@kept_while_reading
 def townspeople(w: World, town: str) -> list:
-    """The crowds of one descent that live in `town`: never a named person, never a guard. The one reading of who its townspeople are."""
-    return [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+    """The crowds of one descent that live in `town`. The one reading of who its townspeople are."""
+    return [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and _of_the_town(p := w.persons.get(pid))]
 
 
+@kept_while_reading
 def church_in(w: World, town: str) -> bool:
-    """v19 HOLY PLACES: does a church stand in `town` -- a Site of the priest post's kind (`offices.yaml: parish.church`) there."""
-    return any(s.kind == PARISH["church"] and settlement_at(w, s.rung) == town for s in w.sites.values())
+    """v19 HOLY PLACES: does a church stand in `town` -- a Site of the priest post's kind (`offices.yaml: parish.church`) there, not one in ruins."""
+    return any(s.kind == PARISH["church"] and s.condition > 0 and settlement_at(w, s.rung) == town for s in w.sites.values())
 
 
 #: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
@@ -2350,28 +2357,24 @@ def flock(w: World, pid: str) -> tuple:
 
 
 def is_townspeople(w: World, pid: str) -> bool:
-    """v19 HOLY PLACES: a crowd of one descent (`townspeople`'s own test), never a named person or a guard."""
-    p = w.persons.get(pid)
-    return p is not None and p.is_cohort and p.heritage is not None
-
-
-def holds_ground(w: World, pid: str, town: str) -> bool:
-    """v19 HOLY PLACES: does `pid` hold `town`, or the territory it lies in."""
-    return _holds_town_or_land(w, pid, town)
+    """v19 HOLY PLACES: is `pid` a crowd of one descent."""
+    return _of_the_town(w.persons.get(pid))
 
 
 def shrines_held(w: World, p: Person) -> tuple:
-    """v19 HOLY PLACES: THE SHRINES OF THE OLD FAITH ON GROUND `p` HOLDS, offered to one whose own creed stands against that faith: what he may shut or pull down. Asked only of a
-    man who holds a seat or land."""
-    if not any(t.kind == "hold" and t.live for t in p.tenures) or conviction_stand(p, old_faith()) >= 0:
+    """v19 HOLY PLACES: `((shrine id, is it open), ...)` for the shrines of the old faith on ground `p` holds (the town or its territory)."""
+    held = holdings_of(w, p.id)
+    if not held:
         return ()
-    return tuple(s.id for s in w.sites.values() if s.kind == "shrine" and holds_ground(w, p.id, settlement_at(w, s.rung)))
+    floor = w.fixtures.get("band_floors")[SHRINE_KIND]["open"]
+    return tuple((s.id, s.condition >= floor) for s in w.sites.values()
+                 if s.kind == SHRINE_KIND and ((town := settlement_at(w, s.rung)) in held or enclosing_territory(w, town) in held))
 
 
 def shrine_open(w: World, town: str) -> bool:
     """v19 HOLY PLACES: does a shrine of the old faith stand OPEN in `town` (at or above its `open` floor)."""
-    floor = w.fixtures.get("band_floors")["shrine"]["open"]
-    return any(s.kind == "shrine" and s.condition >= floor and settlement_at(w, s.rung) == town for s in w.sites.values())
+    floor = w.fixtures.get("band_floors")[SHRINE_KIND]["open"]
+    return any(s.kind == SHRINE_KIND and s.condition >= floor and settlement_at(w, s.rung) == town for s in w.sites.values())
 
 
 def heard_for(w: World, p: Person) -> tuple:
@@ -10034,7 +10037,8 @@ def wounded_with(w: World, p: Person) -> tuple:
     hurt (it was `Person` before, and each of them formed on him). Resolver-side and read-only. `()` for a whole man who
     holds no belief of a wounded body beside him."""
     out = [p.id] if p.body < p.body_ceiling and not is_townspeople(w, p.id) else []      # v19 HOLY PLACES: a town's crowd does not tend itself (`flock` below)
-    out += [c for c in flock(w, p.id) if w.persons[c].body < w.persons[c].body_ceiling]     # v19 HOLY PLACES: the town's sick, to the man who may tend them
+    tends = flock(w, p.id)
+    out += [c for c in tends if w.persons[c].body < w.persons[c].body_ceiling]     # v19 HOLY PLACES: the town's sick, to the man who may tend them
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         if c.predicate != BODY_STEM or c.subject == p.id or not isinstance(c.value, (int, float)):
@@ -10050,7 +10054,7 @@ def wounded_with(w: World, p: Person) -> tuple:
     if here is None:
         return tuple(out)
     out += [q for q in sorted(newest)
-            if newest[q][1] < scale and q in w.persons and place_of(w, q, homes) == here]
+            if newest[q][1] < scale and q in w.persons and place_of(w, q, homes) == here and not is_townspeople(w, q)]      # v19: a town's crowd is offered to the church's man alone (above)
     return tuple(out)
 
 
@@ -12678,7 +12682,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     hearings = hearings_before(w, p, parties_before(w, p, sittings))
     held_terms.append(("party", tuple((m, PARTY_CLASS) for m in dict.fromkeys(m for m, _seat, _paper in hearings))))
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
-    held_terms.append(("shrine", tuple((s, SHRINE_CLASS) for s in shrines_held(w, p))))     # v19 HOLY PLACES: what `shut` and `pull_down` form on
+    shrines = shrines_held(w, p)     # v19 HOLY PLACES: a holder against the old faith may shut or pull down; any holder may mend a shut one (`restore`, which forms on `Worn`)
+    held_terms.append(("shrine", tuple((s, SHRINE_CLASS) for s, _open in shrines) if shrines and conviction_stand(p, old_faith()) < 0 else ()))
+    held_terms.append(("fabric", tuple((s, WORN_CLASS) for s, is_open in shrines if not is_open)))
     occasions = pulpit(w, p.id)      # v19 HOLY PLACES, PARISH: what a church's man has occasion to speak on, or its head to ask for
     held_terms.append(("pulpit", tuple((q, "Proposition") for q, _ids, spoken in occasions if spoken and q != TORN_PROP)))
     held_terms.append(("torn", tuple((q, "Proposition") for q, _ids, _s in occasions if q == TORN_PROP)))

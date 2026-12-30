@@ -30,7 +30,7 @@ from ..data.rosters import is_faction_proposition
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR
 from ..data.rosters import church_creed, church_faction, old_faith      # v19 HOLY PLACES: a sermon
 from ..queries.person_q import conviction_stand
-from ..queries.world_q import flock, home_settlement, shrine_open, townspeople
+from ..queries.world_q import flock, home_settlement, shrine_open
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, REQUIRES_OPERANDS, Observation
@@ -1423,7 +1423,7 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             for who, new in moves.items():
                 w.persons[who].pursuits = new
             if preached is not None:
-                hearer.conviction = preached
+                _convert(w, a, hearer, preached)
         return Change(_argued_subjects(a, res, tuple(moves), hearer.id if preached is not None else None), perform_each)
     who, moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
     if moved is None and preached is None:
@@ -1433,8 +1433,14 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         if moved is not None:
             who.pursuits = moved
         if preached is not None:
-            hearer.conviction = preached
+            _convert(w, a, hearer, preached)
     return Change(_argued_subjects(a, res, () if moved is None else (who.id,), hearer.id if preached is not None else None), perform)
+
+
+def _convert(w: "World", a: "Act", hearer, held: dict) -> None:
+    """The sermon lands: the crowd's faith, and the town marked for the season."""
+    hearer.conviction = held
+    w._faith_moved.add((w.tick, home_settlement(w, a.actor)))
 
 
 def _argued_subjects(a: "Act", res, moved: tuple, converted: "Optional[str]") -> tuple:
@@ -1457,11 +1463,13 @@ def _sermon(w: "World", a: "Act", res, hearer) -> "Optional[dict]":
     falls, unless its shrine in the town stands open. Never a whole town at once: a town with one crowd is not moved, and a town is moved at most once a season.
     [ASSUMPTION; Jordan to correct: each of the three limits]"""
     pay = getattr(a, "payload", None)
-    if res.degree not in (_OVERWHELMING, _SUCCESS) or not isinstance(pay, dict) or pay.get("subject") != church_faction() or hearer.id not in flock(w, a.actor):
+    if res.degree not in (_OVERWHELMING, _SUCCESS) or not isinstance(pay, dict) or pay.get("subject") != church_faction():
         return None
-    town = home_settlement(w, hearer.id)
-    crowds = townspeople(w, town)
-    if len(crowds) < 2 or _preached_this_season(w, {p.id for p in crowds}):
+    crowds = flock(w, a.actor)
+    if hearer.id not in crowds:
+        return None
+    town = home_settlement(w, a.actor)      # the speaker's own town: `flock` is its townspeople
+    if len(crowds) < 2 or (w.tick, town) in w._faith_moved or _preached_this_season(w, crowds):
         return None
     faith, old = church_creed(), old_faith()
     held = dict(hearer.conviction or {})
@@ -1474,14 +1482,9 @@ def _sermon(w: "World", a: "Act", res, hearer) -> "Optional[dict]":
     return held
 
 
-def _preached_this_season(w: "World", crowds: set) -> bool:
-    """Has any of `crowds` had its faith moved this season -- read back over this season's Events alone."""
-    for e in reversed(w.log):
-        if e.emitted_at < w.tick:
-            return False
-        if e.kind == FAITH_MOVED and any(c.subject in crowds for c in e.changes):
-            return True
-    return False
+def _preached_this_season(w: "World", crowds: tuple) -> bool:
+    """Has any of `crowds` had its faith moved on an earlier day of this season -- read off the log's `faith.moved` Events alone."""
+    return any(e.emitted_at == w.tick and any(c.subject in crowds for c in e.changes) for _i, e in w.log.of_kinds((FAITH_MOVED,)))
 
 
 def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]" = None) -> "tuple[Optional[Person], Optional[dict]]":
