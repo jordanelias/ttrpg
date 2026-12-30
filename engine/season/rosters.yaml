@@ -470,8 +470,8 @@ rosters:
       from_unrest: settlement
       duel.yielded: settlement
       duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
-      card.spread: territory     # a card on a territory is news to everyone in it
-      card.spell: territory      # and so is the year's turning poor
+      card.spread: province      # a card on a province (or a land no province lies over) is news to everyone in it
+      card.spell: province       # and so is the year's turning poor
       # v19 RISING: A TOWN THAT WILL NOT ANSWER, AND A RIOT WON OR PUT DOWN, GO BY THE ROADS to every town, the lord's among them: nobody is moved by a trouble they have not heard of (ED-WR-0124)
       # [ASSUMPTION; medium; Jordan to correct; revert: delete these three rows]
       town.refused: realm
@@ -666,27 +666,6 @@ rosters:
       Owned in code by descriptors.py's `axis_roster` leaf.
     open: true
     forbidden: [exposure]
-    # CR-21 (M14), H-146's repair: WHICH POLE OF AN AXIS A PERSON REFUSES THROUGH, as a sign on the axis's own
-    # scale (`axis_roster.scale`: -1 the first-named pole, +1 the second). Read by `data/rosters.py::refusing_pole`,
-    # asked, through `decision/options.py::scruple`, by the ranker's strike (`decision/choose.py::make_ranker`, B10.24). Only the ruled axis is authored (ED-IN-0261, Jordan: deontology is a
-    # REFUSAL, "it's a refusal to take certain actions"): the deontological pole, the first-named, refuses. An axis
-    # absent here REFUSES at the gate rather than defaulting. The gate is armed nowhere (`Fixtures refusal_axis`
-    # ships unset; arming it is H-146's remaining position). [ASSUMPTION; medium; Jordan to correct; revert: restore the
-    # hardcoded `>` in `decision/options.py::refuses`, drop the `refusing_pole(axis)` call in `refusal_tolerance` and the
-    # import-time `_refusing_poles()` call in `data/rosters.py`, THEN delete this key (deleted alone it makes
-    # `roster_map` raise at import, and every import of `engine.season` fails).]
-    refusing_pole:
-      deontological_instrumental: -1
-    # B10.21 (16_PESSIMIST_CHAR_C item 1): THE "CERTAIN ACTIONS" ED-IN-0261 GATES, per axis. A verb not listed is never
-    # refused, whatever its cell on the axis. Read by `data/rosters.py::refusable`, asked by `decision/options.py::refuses`;
-    # an axis with a refusing pole authors its list here or the gate refuses (never defaults). Checked at load
-    # (`data/rosters.py::check_refusable`, run at the foot of `data/verbs.py`): a verb off `verb_table.yaml`, or one with
-    # a zero cell on its axis, is refused -- a scruple can only forbid an act the axis engages.
-    # [ASSUMPTION; medium; Jordan to correct: content. `destroy_record`, `sabotage`, `conceal`, `raze`, `seize` join when
-    # they carry a cell on this axis (16_PESSIMIST_CHAR_B, step 2). Revert: delete this key AND the `refusable(axis)` call
-    # in `decision/options.py::refuses` and the `check_refusable()` call at the foot of `data/verbs.py` together.]
-    refusable:
-      deontological_instrumental: [forge, lie, "evade / defy", construe]
     note: >-
       ⚠⚠ **SEVEN BIPOLAR AXES (`ED-IN-0261`).** Convictions (now pursuits) and axes are different
       index sets: the roster above holds the fifteen pursuits, this row holds the seven axes, and
@@ -1564,6 +1543,8 @@ rosters:
       read, matching `world_q.density`'s existing composition rather than a new one. #353 names no
       other march target and this roster invented none; a member is added the moment a kind is ruled, as
       `territory` was. `subtree_occupation_kinds` below says how each is occupied.
+      ED-SE-0112: a territory that is ONE TOWN and its land is not marched on -- its town is, and the hold stays on the territory (`world_q.march_place`,
+      `hold_rung`). One march target and one hold to a place.
     values: [settlement, territory]
 
   march_occasions:
@@ -1598,7 +1579,7 @@ rosters:
       `move` or a `migrate` that could seat a person at a territory would let one member of a faction walk onto a
       defended territory and seize it with no field. Both decline a destination of these kinds; a won or unopposed
       `march` is the only act that writes presence there (`_eff_march`'s relocation).
-    values: [territory]
+    values: [territory, province]
 
   casus_grounds:
     source: "v12 B21b.13 (CR-91 (1), A-103, ED-IN-0317). The GROUNDS on which a person may utter a claim to a territory: a `utter` of mood `CLAIM` (`queries/world_q.py::CLAIM_MOOD`), `claim:<faction>:<rung>`."
@@ -1848,7 +1829,6 @@ rosters:
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       restore:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       forge:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -1883,6 +1863,7 @@ rosters:
       # `create_record` left this class at B26.07 (`14_VERBS_MATERIAL_D` §2): whether a paper comes out right is drawn (`graded_tasks`), and a row is exactly one class.
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
+      transfer:         {why: "v19 TRANSFER: what may be sent arrives, taking the road's days; only what is on the road holds it or takes it, and nothing is rolled"}
       motion:           {why: "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -2260,10 +2241,6 @@ rosters:
       was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where
       it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `notice.py::notice`'s obstacle: no act's own roll carries it. A deed done
       well is noticed less often.
-      B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
-      a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
-      (`distance_step` ships 0.5, B98.46; 0 is the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move`
-      and `migrate` do not yet name it (H-1343).
       B28.02 adds `unwelcome` (host, last; OBS §2 member 19, S1-B §1; the name is the source's): how ill the receiver of a tendered document takes its
       terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`,
       read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0,
@@ -2280,7 +2257,7 @@ rosters:
       v17 REFUSE/4 adds `unfair` (host, last), read for a row whose prize is `opposed_by: keeper` (`exchange`): the share of the ask his goods do not pay for at the other place's prices. [ASSUMPTION; medium; Jordan to
       correct; revert: the member, its `bound:` cell and `unfair_step`.]
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, unwelcome, garrison, backlog, violated, unfair]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, establishment, dissent, unwelcome, garrison, backlog, violated, unfair]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2311,7 +2288,6 @@ rosters:
       wound: host
       watch: host
       deed_band: host
-      distance: host
       unwelcome: host
       garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the lord's soldiers in the town a riot rises in, `garrison_step x world_q.soldiers_in(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
       backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
@@ -2769,7 +2745,7 @@ rosters:
     source: "ED-SE-0105 (Jordan): a territory has lots of wood or iron, enough, or none. Nothing is mined or counted."
     open: false
     note: >-
-      THE TWO MATERIALS AND THE THREE LEVELS each `provinces:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row
+      THE TWO MATERIALS AND THE THREE LEVELS each `areas:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row
       lacks one or names another). `lots` is a surplus others reach by an open road; `some` is enough for the territory itself (`queries/world_q.py::without_material`).
     values: [none, some, lots]
 
@@ -5512,7 +5488,7 @@ rosters:
               plot.laid, plot.joined]    # B21s.04: the two plot kinds, the one of the eight emitted kinds `joins` takes (a mover; neither concludes, OP and SP end no case)
       never: [argument.lost, argument.won, commitment.ended, commitment.made, date.scheduled, duty.declined, duty.probation, duty.refused,
               duty.taken, duty.lapsed, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered,
-              war.declared, person.captured, person.taken, place.surrendered, order.marshaled, siege.pressed, field.drawn, tenure.revoked]
+              war.declared, transfer.sent, transfer.taken, transfer.returned, person.captured, person.taken, place.surrendered, order.marshaled, siege.pressed, field.drawn, tenure.revoked]
               # B21s.04: the other six of the eight, read by the instrument and no strand's move. [ASSUMPTION; Jordan to correct; revert: move one to `joins`.] ⚠ `war.declared`, `place.surrendered`,
               # `person.captured`, `siege.pressed` and `field.drawn` map only to codes that end a case (OW and XA; SB; CA; WN), so `joins` would put each in `concludes` (`test_strife_kinds.py`'s derivation) and a declaration of war would end a strand, and the realm's era with it
       concludes: [army.arrived, petition.carried, covenant.offered, matter.determined, dispensation.issued,
@@ -5700,18 +5676,15 @@ rosters:
         under: one_faction
         source: >-
           GD-1 (`canon/04_game_design_constraints.md`): *"Peninsular Sovereignty is the sole victory
-          condition ... control all 15 territories"*.
+          condition ... control all nineteen towns"*.
         assumption_note: >-
           GD-1's `no major trouble standing` (amended 2026-12-26, ED-IN-0561) is `world_q._settled`, `sustained 2 consecutive
           seasons` is `Fixtures era_quiet_seasons`, and `treaties counting` the accord (`world_q.bound_to`).
-          [ASSUMPTION; medium; Jordan to correct] Every SETTLED territory under a `realm`
-          rung counts (`settled: true`: a `settlement` rung among its descendants), not a fixed 15;
-          `terr_T15`, which has none, and the foreign root (`terr_T16`, Schoenland's, kept out of the
-          realm by `build_realm`) are not asked for. A structural predicate, no territory id named.
+          Every SETTLED territory under a `realm` rung counts (`settled: true`: a peopled `settlement` among its descendants), which is GD-1's nineteen towns, each a
+          town and its land (ED-SE-0112); a ruins' land and the foreign root are not asked for. A structural predicate, no territory id named.
           A consumer that treats `victory: true` as the game's end must carry this caveat itself --
-          the row counts settled territories and not GD-1's fixed 15, and nothing in the loop
+          the row counts settled territories, and nothing in the loop
           halts on it (`SeasonDriver.season` only reports `endings`; `harness/scenarios.py::realm_ending` ends a played run on it).
-          Revert: Jordan says the fixed 15 are meant.
       theocracy:
         victory: false
         holds: {post: King}
@@ -5923,6 +5896,13 @@ rosters:
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
+    # v19 TORN GROUND: two prompts, each at the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the rows and their terms]
+    instructed:       {answered_by: [tell, conceal]}
+    ruin:             {answered_by: [examine, tell]}
+    ruin_preached:    {answered_by: [utter]}      # named to one who holds a Church office
+    dearth:           {answered_by: [transfer, petition]}
+    dearth_away:      {answered_by: [exchange]}
+    dearth_leave:     {answered_by: [migrate], cohorts_only: true}    # `questions_for` names it to no cohort: the common people do not move before they are hungry (Jordan, 2026-12-24)
     uncounted:   {answered_by: [petition]}
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

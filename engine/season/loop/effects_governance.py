@@ -15,8 +15,9 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
+from ..data.rosters import BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, AMOUNT_SHARE_KEY
 from ..data.days import FIRST_DAY, day_after, season_days
+from ..data.requires import Observation
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
@@ -31,6 +32,7 @@ from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CL
 from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung, house_left
+from .matter import _need
 from ..queries.world_q import faction_props
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
@@ -46,6 +48,10 @@ def _provisional(res: "Resolution | None") -> bool:
 # --- THE GOVERNANCE SLICE'S EFFECTS. `dispatch` DOES NOT MOVE A PERSON, IT TELLS ONE, and whether he goes is his own act
 # (`L1` in one row, A-24): B21.57's `_eff_dispatch` below deposits the order as a document the man may answer, and his `comply`
 # (`effects_migration.py::_eff_comply`) is what relocates him.
+
+# v19 ROADS: what a caller is told whose named day their own reckoning of the roads allows and the court's does not.
+TOO_SOON = "the day was set too soon for the journey, as the court reckons it"
+
 
 @effect_for("dispatch")
 def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
@@ -606,14 +612,17 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
     if d.get("day") is not None:
         due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
-        if due < lawful or due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
+        if due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
             return NO_CHANGE
+        if due < lawful:      # v19 ROADS: a day the caller's own reckoning allows was set too soon by the court's: say so
+            return short_of(a, TOO_SOON) if due >= world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor) else NO_CHANGE
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
         due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
         if named is not None and due[0] != int(named):
-            return NO_CHANGE
+            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)))
+            return short_of(a, TOO_SOON) if own[0] == int(named) else NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
     scheduled, voided = VERB_TABLE[a.verb].emits
     unmarked = unvoided_refusals(w, venue)
@@ -822,7 +831,15 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
         return short_of(a, "the town has risen and gives its lord nothing")
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
+    # THE STORE'S OWN BOOK (ruled by the coordinator, v19): whoever levies into a store reads it first, and takes no more than it is still short of -- another officer of the same store may have levied since he heard.
+    if isinstance(amount, int) and isinstance(a.payload, dict) and AMOUNT_SHARE_KEY in a.payload:      # a levy a person formed for a want carries the share he chose
+        short = _need(w, dst.id, kind) - (dst.stores or {}).get(kind, 0)
+        if short <= 0:
+            return short_of(a, "the store holds all that is asked of it")
+        amount = min(amount, short)
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
-    return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id)),
+    # WHAT THE TREASURY NOW HOLDS rides the taking to the officer who made it (an act's reads are its actor's), so he wants that much less [ASSUMPTION; Jordan to correct].
+    held = Observation(dst.id, f"stores:{kind}", (dst.stores or {}).get(kind, 0) + amount)
+    return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id, observed=(held,))),
                   lambda: _shift(src, dst, kind, amount))

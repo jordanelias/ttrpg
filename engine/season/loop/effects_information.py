@@ -49,7 +49,7 @@ from ..queries.world_q import (
     reception,
     covenant_asks,
     _warrant_custody_seat,
-    occupying_faction, place_seizable_by,
+    occupying_faction, place_seizable_by, hold_rung,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD, war_called,
@@ -1761,7 +1761,7 @@ def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
 # then Rung), read off the table so neither kind is spelt here. B26.11: the row is band-keyed (`give`'s shape, B28.02), and
 # the Overwhelming band is the one whose taking names the holder's other papers (`_eff_seize`).
 _SEIZE_TAKES, _SEIZE_CLEAN = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
-_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)
+_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)[:2]
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,
@@ -1839,8 +1839,8 @@ def _eff_seize(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     """v9 IN-13 (#453 §10.4 step 8), `seize`'S RUNG HALF: the actor opens a `hold` on an OCCUPIED
-    SETTLEMENT, and whatever `hold` it already carries closes -- one town changing hands without its
-    territory (#453 §9.1: a hold on the settlement itself shadows a territory hold in
+    SETTLEMENT, and whatever `hold` it already carries closes -- the town's one hold, written on its land where the two are one place (`world_q.hold_rung`)
+    (#453 §9.1: a hold on the settlement itself shadows a territory hold in
     `holder_faction_of`'s walk). The ROW is keyed as IN-12 step 6; the halves split HERE, on
     what the subject is (a Record, or not), and share the gate's `seizure` basis for the closure and
     `T-m` for the opening.
@@ -1884,11 +1884,13 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     # revert: drop the decline].
     if faction_holding(w, a.actor) != mine:
         return NO_CHANGE
-    held = hold_force(w, rid)
+    land = hold_rung(w, rid)          # a town is taken with its land, on the one hold the place has
+    held = hold_force(w, land)
     if held is not None and (held.subject == a.actor
-                             or not may_seize(w, a.actor, a.via, held.subject, rid)):
+                             or not may_seize(w, a.actor, a.via, held.subject, land)):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SEIZED_RUNG, seats=seats_on(w, rid, holder_faction_of(w, rid)))
+    seats = tuple(x for r in dict.fromkeys((land, rid)) for x in seats_on(w, r, holder_faction_of(w, land)))          # the town's seats and the land's
+    return _take_hold(w, a, land, held, _SEIZED_RUNG, seats=seats)
 
 
 # B23.04: the kind a resisted seizure earns, `seize_place`'s Partial band read off its row (never spelt here).
@@ -1953,13 +1955,14 @@ def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     rfac = faction_holding(w, receiver)
     if receiver not in w.persons or rfac is None or rfac == holder or receiver == a.actor:
         return NO_CHANGE
-    if not may_cede(w, a.actor, a.via, rid, to=receiver, holder_faction=holder):
+    land = hold_rung(w, rid)
+    if not may_cede(w, a.actor, a.via, land, to=receiver, holder_faction=holder):
         return NO_CHANGE
-    held = hold_force(w, rid)
+    held = hold_force(w, land)
     if held is not None and held.subject != a.actor and not may_cede(
-            w, a.actor, a.via, rid, yielder=held.subject, holder_faction=holder):
+            w, a.actor, a.via, land, yielder=held.subject, holder_faction=holder):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SURRENDERED, to=receiver)
+    return _take_hold(w, a, land, held, _SURRENDERED, to=receiver)
 
 
 @effect_for("arrest")

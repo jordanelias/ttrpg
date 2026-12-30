@@ -148,7 +148,7 @@ def test_in09_each_row_is_typed_resolvable_classed_and_emission_only():
             assert row.writes == (), f"{verb}: declares writes {row.writes} -- not emission-only"
             assert verb not in EFFECTS, f"{verb}: an effect the fold never calls (`ID-13`)"
         assert (row.referent_class, row.referent_named) == ("Record.dispensation", True)      # B25.15: the qualified class, the kind its cell asks
-        # B10.24: `evade / defy` and `construe` also declare `scruple.overridden` (the refusable rows, kept only where the fold finds the act's scruple overridden)
+        # B10.24: `evade / defy` and `construe` also declare `scruple.overridden` (rows a line may name, kept only where the act crosses one)
         # v17 M.D5: `comply` also declares `compliance.deferred`, word that the order waits, which is no answer
         assert ("compliance.deferred" in row.emits) == (verb == "comply")
         emitted = tuple(k for k in row.emits if k not in ("scruple.overridden", "travel.ordered", "compliance.deferred", "terms.declined"))      # v19 DECLINE: the same row's answer to an offer of terms

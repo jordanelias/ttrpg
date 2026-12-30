@@ -6,19 +6,20 @@ out of the seat's rung, to the place the vassal stands, for what the seat pays h
 nothing; a vassal at the seat's own rung forms nothing. CONTROL: with `upkeep_lead` None (shipped) no question forms and the oath's news reaches nobody through the widened clause.
 The clause's widening: the holder of the seat an oath names is deposited the oath (`inferred`); a holder of another seat is not.
 
-A band is planted (`Success`, the whole delivery): what a drawn payment delivers is `transfer`'s own test, not this file's.
+The oath's band is planted (`Success`) and the road at no days: what goods do on a road is `transfer`'s own test, not this file's.
 """
 
 from __future__ import annotations
 
 import pytest
 
+from ..loop import resolve as _resolve_mod
+from ..harness.flat_fold import goods_arrive_at_once
 from ..boot.realm import place_person
 from ..data import rosters
 from ..data.matrix import WriteClass
 from ..decision.options import opening_set
 from ..harness import scarce as S
-from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.carriers import Act, Claim, View
@@ -35,8 +36,9 @@ NOW = 3                         # three seasons on: `oblige_term` 4 ends the nex
 
 @pytest.fixture(autouse=True)
 def _isolated(monkeypatch):
-    """A payment arrives whole (band planted `Success`) and grain does not spoil (`store_spoil`'s control), so the treasury is what the test set."""
+    """The oath takes (band planted `Success`), a payment arrives at once and grain does not spoil (`store_spoil`'s control), so the treasury is what the test set."""
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    goods_arrive_at_once(monkeypatch)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
 
 
