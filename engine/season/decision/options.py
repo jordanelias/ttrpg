@@ -22,7 +22,7 @@ from ..data.content import gravity
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION
-from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
@@ -2496,9 +2496,11 @@ def _known_want(p: Person, place, kind: str) -> int:
 def _fed_postures(p: Person, bags: list, fx: "Fixtures", seat: Optional[str]) -> list:
     """v19 SIEGES: NOBODY SITS DOWN BEFORE WALLS WHO KNOWS THE STORE CANNOT FEED HIM. The besiegers eat from the marching seat's store (`treasury_of`); where his newest news says it holds nothing past what it is
     already asked (`_spare`), `besiege` is no choice of his: he storms, or does not march. No news of it, no bar. [ASSUMPTION; Jordan to correct]"""
+    if not any(b.get(MARCH_POSTURE_KEY) == BESIEGE for b in bags):
+        return bags
     treasury = treasury_of(p, seat if seat is not None else "")
     heard = _spare(p, treasury, fx.get("default_store_kind")) if treasury is not None else None
-    return bags if heard is None or heard > 0 else [b for b in bags if b.get("posture") != BESIEGE]
+    return bags if heard is None or heard > 0 else [b for b in bags if b.get(MARCH_POSTURE_KEY) != BESIEGE]
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:

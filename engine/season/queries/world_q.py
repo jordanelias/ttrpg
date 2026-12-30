@@ -4567,16 +4567,20 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False, side_o
 
 
 def may_take_in_person(w: World, via: str, actor: str, rid: str) -> bool:
-    """MAY `actor`, THROUGH `via`, BE THE ONE WHO TAKES `rid` (v19 SIEGES AND SEIZURES)? Taking a town needs him there, or soldiers sworn to his seat (`establishment_of`) whom a march brought there. While the commander
-    who marched in on it for his side is still there, it is his to take and nobody else's. [ASSUMPTION; Jordan to correct: "soldiers of theirs" are the seat's sworn; the commander's claim lasts while he stays]"""
+    """MAY `actor`, THROUGH `via`, BE THE ONE WHO TAKES `rid` (v19 SIEGES AND SEIZURES)? Taking a town needs him there, or men sworn to his seat whom a march brought there. While a commander who marched in on it for
+    his side within the last season's length of days is still there AND could take it himself (he sits in that seat, holds to that side, and the seat reaches the place), it is his to take and nobody else's.
+    [ASSUMPTION; Jordan to correct: "soldiers of theirs" are the seat's sworn; a commander who cannot take it bars nobody]"""
     faction, held = seat_faction(w, via), governing_hold(w, rid)
     # a town held only THROUGH a territory his side occupies is taken from that territory too: those standing on the land itself (not in another of its towns) are there for it
     land = {held.object} if held is not None and held.object != rid and occupies(w, held.object, faction) else set()
     present = {p for p in _present_in(w, _subtree(w, rid) | land) if not held_in_place(w, p)}
-    commanders = {m.actor for band in (WON, UNOPPOSED) for m, place in _march_acts_lately(w, band) if place in {rid, *land} and m.actor in present and seat_faction(w, m.via) == faction}
+    commanders = {m.actor for band in (WON, UNOPPOSED) for m, place in _march_acts_lately(w, band)
+                  if place in {rid, *land} and m.actor in present and seat_faction(w, m.via) == faction and faction_holding(w, m.actor) == faction
+                  and any(t.object == m.via for t in w.seat_holds(m.actor)) and place_seizable_by(w, m.via, rid) is not None}
     if commanders:
         return actor in commanders
-    return actor in present or bool(_soldiers_at(w, rid, [p for p in establishment_of(w, via) if p in present], faction))
+    sworn = [t.subject for t in sworn_to(w, via) if t.sworn and t.subject in present]
+    return actor in present or any(_soldiers_at(w, at, sworn, faction) for at in (rid, *land))
 
 
 def place_seizable_by(w: World, via: str, rid: str, side_of: Optional[Callable] = None) -> Optional[str]:
@@ -11358,7 +11362,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
-    held_terms.append(("haven", tuple((r, HAVEN_CLASS) for r in havens_among(w, added, known))))
+    sitting = p.id in {b.id for b in besiegers(w)}      # v19 SIEGES: a man before the walls is offered no road away from them but a relief (`fields_in_reach`): no going, no march on a lost town
+    held_terms.append(("haven", () if sitting else tuple((r, HAVEN_CLASS) for r in havens_among(w, added, known))))
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
     held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
@@ -11394,7 +11399,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     aggrieved = unfiled_matters(w, p, aggrieved_at(w, p))
     # v19 AFTERMATH: WHAT CAN BE DONE ABOUT IT. A lost town is a ground to march on and a complaint to carry to one's lord; who took it, or killed one's own, is a man to accuse, call out or plot against.
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
-    held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
+    held_terms.append(("fallen", tuple((r, c) for r in lost for c in ((COMPLAINT_CLASS,) if sitting else (FIELD_CLASS, COMPLAINT_CLASS)))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS)))))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS

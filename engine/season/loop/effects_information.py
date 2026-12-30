@@ -1892,7 +1892,7 @@ def _eff_seize_place(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     rid = _operand(a, "subject")
     if res is None or res.degree != DEGREE_LABEL[Degree.PARTIAL]:
         return _seize_rung(w, a, rid)
-    if place_seizable_by(w, a.via, rid) is None:
+    if place_seizable_by(w, a.via, rid) is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     falls = [(s, n) for s in garrison_sites(w, rid) if (n := _fall(w, s, res)) > 0]
     if not falls:

@@ -48,8 +48,8 @@ def _field_factor(w, town):
     return dict(world_q.produce_input(w, w.fixtures.get("condition_scale"), ((town, 1.0),), ()).factor)[town]
 
 
-def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
-    """game-state. The army outnumbers the walls: the town is cut off, reaps nothing from the fields outside and the walls are not worn. Nothing is asked of its holder until a season has passed; then, hungry, she
+def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_once_its_store_is_gone():
+    """game-state. The army outnumbers the walls: the town is cut off, reaps nothing from the fields outside and the walls are not worn. While it has grain nothing is asked of its holder until a season has passed; hungry, she
     may give it up, and the siege is over."""
     w, d = _world()
     walls = [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)]
@@ -84,7 +84,7 @@ def test_a_colleagues_march_leaves_the_besieger_before_the_walls():
     _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     assert [p.id for p in world_q.besiegers(w)] == [KING]
     assert KING not in world_q.marching_host(w, "p_npc_036", "off_royal_marshal")
-    assert HAF_TOWN not in world_q.fields_in_reach(w, w.persons[KING])
+    assert world_q.fields_in_reach(w, w.persons[KING]) == ()      # v19 SIEGES: and no other place either, having no town of his own to relieve
 
 
 def test_peace_ends_a_siege_once_the_besieger_has_heard_of_it():
