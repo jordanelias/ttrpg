@@ -4466,7 +4466,7 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "appointed",
+          "conferral": "inheritance",
           "revocation": null,
           "holder": "NPC-020",
           "obligees": [],
@@ -4633,7 +4633,7 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "appointed",
+          "conferral": "inheritance",
           "revocation": null,
           "holder": "NPC-052",
           "obligees": [],
@@ -4695,7 +4695,7 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "appointed",
+          "conferral": "inheritance",
           "revocation": null,
           "holder": "NPC-050",
           "obligees": [],
@@ -5177,7 +5177,10 @@
           "conferral": "appointed",
           "revocation": null,
           "holder": "NPC-070",
-          "obligees": [],
+          "obligees": [
+            "NPC-005",
+            "NPC-080"
+          ],
           "source": "systems/world/reference/worldbuilding_v30.md:109",
           "note": "[NEW]. The one draft seat that constructs against today's rosters unmodified (`Lions' Table` is live). Rung authored: the L\u00f6wenritter hold no territory of their own; T1 is the capital. The draft's own note flags the holder's first name (\"Lisbeth\") as untiered -- only the case id transfers, not `holder_name`."
         },
@@ -8655,7 +8658,16 @@
               "off_princess",
               "off_duchess_hafenmark",
               "off_duke_varfell"
-            ]
+            ],
+            "off_lord_terr_T1": [
+              "off_heir",
+              "off_widow_regent",
+              "off_princess",
+              "off_duchess_hafenmark",
+              "off_duke_varfell"
+            ],
+            "off_lord_terr_T8": "off_duchess_hafenmark",
+            "off_lord_terr_T12": "off_duke_varfell"
           }
         },
         "continuation_ties": {
