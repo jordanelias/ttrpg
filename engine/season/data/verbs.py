@@ -273,6 +273,10 @@ class VerbRow:
     regard_sign: Optional[int] = None
     # v19 ROLLS (ED-SC-0097): the size of the wrong the actor holds against the act's `subject` weighs against choosing it (`decision/choose.py::score_terms`).
     weighs_wrong: bool = False
+    # v19 ROLLS: the actor's lean against the predicate of the Proposition the act names weighs against choosing it (`decision/choose.py::score_terms`).
+    weighs_lean: bool = False
+    # v19 ROLLS: the members of a flat `emits:` that say the act came to nothing -- what a `Failure` band's own kinds say on a rolled row (`failed_kinds`).
+    emits_failed: tuple = ()
     # B11.65 (`18_DETERMINISM_notice_is_a_draw` edit 1): IS THE ROW'S DEED DONE TO BE SEEN -- one that those present learn without a draw,
     # as a public act in ordinary speech is one done openly. A boolean, REQUIRED ON EVERY ROW and never derived from the verb's name: the
     # loader refuses a row that omits it or writes a non-boolean (a string, an integer, a null). Read by `notice.py::notice` (B11.66): a `public`
@@ -317,6 +321,10 @@ class VerbRow:
     days: object = None
     small: bool = False
     scene: bool = False      # v19 FREE WORDS: doing it costs one of the five (`reach:`, an optional mark)
+
+    def failed_kinds(self) -> tuple:
+        """THE KINDS OF THIS ROW THAT SAY THE ACT CAME TO NOTHING WITHOUT BEING REFUSED: a degree-keyed row's `Failure` kinds, and a flat row's `emits_failed:`."""
+        return (*self.emits_by_degree.get("Failure", ()), *self.emits_failed)
 
     def dealt_by_sitting(self) -> bool:
         """B24p.19: THE ACT'S DICE ARE ITS SITTING'S -- the row proceeds. Asked by the pool reader (`seam/wrappers/pool.py::governing_score`), the believed odds
@@ -1150,6 +1158,8 @@ def _load_verb_table() -> dict:
                       difficulty=str(r["difficulty"]).strip() if r.get("difficulty") else None,
                       regard_sign=r.get("regard_sign"),
                       weighs_wrong=bool(r.get("weighs_wrong")),
+                      weighs_lean=bool(r.get("weighs_lean")),
+                      emits_failed=tuple(r.get("emits_failed") or ()),
                       public=r["public"],
                       borrows=tuple(r.get("borrows") or ()),
                       proceeds=_proceeds_entries(name, r.get("proceeds")),
@@ -1639,6 +1649,8 @@ def _load_verb_table() -> dict:
                     "whole at every refusal, so a kind would be published for a clause that did not "
                     "fail. 04 §B.13 #4 (F7), the flat half -- key `emits_on_refusal:` by clause, "
                     "declare ONE kind (`data/rosters.py::PERSON_DEMANDED` is the one the fold keeps only when earned).")
+        if not set(row.emits_failed) <= set(row.emits):
+            raise SystemExit(f"verb_table.yaml: {name!r} declares `emits_failed: {list(row.emits_failed)}` with a kind its `emits:` does not list.")
         out[name] = row
     # -----------------------------------------------------------------------
     # LOADER INVARIANT 6 (`04_CODE_ARCHITECTURE.md` PART D row 15, MECHANICAL at load):

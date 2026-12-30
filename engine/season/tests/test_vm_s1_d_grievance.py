@@ -153,21 +153,50 @@ def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
     assert person_q.forgiven_since(other, DUKE) == ()
 
 
-def test_a_bigger_wrong_is_chosen_to_be_let_go_the_less_and_only_while_the_step_is_on():
-    """ED-SC-0097 under ED-IN-0615: the size of the wrong weighs in the CHOICE. The `forgive` Candidate scores lower for a grudge of 4.0 than for one of 0.5; at
-    `wrong_cost_step` 0 the two score the same."""
-    def score(size, step=None):
+def test_a_small_wrong_is_forgiven_and_a_grave_one_is_not_through_the_packer():
+    """ED-SC-0097 under ED-IN-0615: the size of the wrong weighs in the CHOICE. The packer takes, past the first thing he does, only what scores above 0, so here the
+    Duke's `forgive` (packed behind the word he would rather say) is done for a grudge of 0.5 and left undone for one of 4.0; at `wrong_cost_step` 0 both are done."""
+    def done(size, step=None):
         w, d = _scene()
+        w.fixtures = w.fixtures.sweep("choice_temperature", 0)
         if step is not None:
             w.fixtures = w.fixtures.sweep("wrong_cost_step", step)
         p = w.persons[DUKE]
+        p.pursuits = {"doctrine": 3}
         p.stance = [(OTHER, -1.0, size)]
         p.ledger[:] = [c for c in p.ledger if c.predicate != WRONG]
         q = Question("q:b28.05", "claim_landed", (OTHER,), None)
-        (c,) = [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "forgive" and c.subject == OTHER]
+        ranked = CH.make_ranker(w.fixtures)(p, assemble(p, q, 12))
+        assert ranked[0].verb != "forgive", "fixture: something else is what he would do first"
+        scenes = CH.pack_scenes(p, ranked, 5, w.fixtures, lambda *a: ":".join(a), occasion=q)
+        return any(a.verb == "forgive" for sc in scenes for a in sc.acts)
+    assert done(0.5) and not done(4.0)
+    assert done(0.5, 0.0) and done(4.0, 0.0), "the control: the size moves no choice"
+
+
+def test_a_word_against_his_own_lean_is_chosen_the_less():
+    """v19 ROLLS: `commit`'s row `weighs_lean`. The question the world puts carries what each Proposition says (`Question.sworn`), and a word to one he leans against
+    scores lower than a word to one that is no deed; at `lean_cost_step` 0 the two score the same."""
+    def stance(predicate, step=None):
+        w, d = _world()
+        if step is not None:
+            w.fixtures = w.fixtures.sweep("lean_cost_step", step)
+        p = w.persons[DUKE]
+        p.pursuits = {"doctrine": 5}
+        w.propositions["prop:b28"] = Proposition("prop:b28", "OUGHT", OTHER, predicate, None, w.tick)
+        p.ledger.append(Claim("c_heard", DUKE, "prop:b28", "seen", True, w.tick, "firsthand", 100, "own"))
+        (c, q), *_ = [(c, q) for q in world_q.questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)
+                      if c.verb == "commit" and c.subject == "prop:b28"]
         return CH.score_terms(p, c, w.fixtures, CH.deliberation_memo(p, w.fixtures), None, q)[1]
-    assert score(4.0) < score(0.5) < 0.0
-    assert score(4.0, 0.0) == score(0.5, 0.0) == 0.0
+    assert stance("plot.laid") < stance("keeps the peace")
+    assert stance("plot.laid", 0.0) == stance("keeps the peace", 0.0)
+
+
+def test_a_call_out_laughed_off_is_no_news_of_his_own():
+    """v19 ROLLS: `challenge`'s row `emits_failed`. The man laughed at never tells it; another who saw it may."""
+    def claim(holder, doer):
+        return Claim("c_lf", holder, OTHER, "challenge.failed", True, 0, "firsthand", 100, "own", doer=doer)
+    assert not person_q.is_news(claim(DUKE, DUKE)) and person_q.is_news(claim("p_low", None))
 
 
 # ======================================================================================

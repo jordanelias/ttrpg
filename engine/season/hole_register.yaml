@@ -7452,7 +7452,7 @@ rows:
     tier:      1
     hole:      "WHETHER THE ATTENDEES AT A SITTING SPEND EXCHANGES -- `sitting_exchanges`, a SWITCH read as 0 or 1 (HEAR_B edit 10): at 0 a sitting holds no exchanges beyond what is filed; at 1 each attendee spends his own act's `effort` as the turns he prepares. No document gives a count."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.sitting_exchanges` the one home. READERS: `seam/wrappers/sigma.py::_rite_of` (B24.10), which gives a bench's sitting no turns at 0, and `loop/resolve.py::_sat` (B28.13), which holds no sitting after a drafted covenant at 0 (the act stays its single draw); B24.37 set the shipped value"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.sitting_exchanges` the one home. READERS: `seam/wrappers/sigma.py::_rite_of` (B24.10), which gives a bench's sitting no turns at 0, and `loop/resolve.py::_sitting` (B28.13), which holds no sitting after a drawn-up covenant at 0; B24.37 set the shipped value"
     grade:     "assumption"
     default:   "1 -- THE ATTENDEES' EFFORT, SHIPPED at B24.37 [ASSUMPTION; Jordan to correct; revert: 0]: each attendee spends his own act's `effort` (HEAR_B: 'the attendees' effort'; `person_q.effort_of`, B24p.06), so the setting is a switch read as 0 or 1 (1 is the lowest value that is the switch on). 0 is the control (B24.07), under which no sitting spends an exchange"
     site:      "Fixtures sitting_exchanges, read by `sigma._rite_of` (B24.10): a bench's sitting (a row whose close is `bench` or `declared`, full form) has turns (0, 0) at 0"
@@ -7998,12 +7998,12 @@ rows:
 
   - id:        H-949
     tier:      1
-    hole:      "PHASE 1 PREMISE-CHECK OF B25.15-.17 AND B25.23-.28 (REALM SEEDS 0-2, TWO SEASONS, HAND-BUILT WORLDS), THE PLACES THE BUILT ELEMENT DOES LESS THAN ITS SENTENCE. (1) `construe` is offered to addressed holders who agree with the terms (formation cannot see `reads_otherwise`): seed 1, 3 of 3 formers read 0 of their writs otherwise, so every offer would draw `construal.impossible`; attempted 0 at all three seeds. The reading itself is not drawn (what is drawn is whether it takes: .38 at dials 0, n = 200); no construal records 'follows the plain terms'. (2) No chooser path cites a held construal (4 `speak` candidates in a sitting, 0 carry it): `citable` is admitted-at-filing only, as B25.17's note says. (3) The `construe` fold has no addressee or paper gate: a hand-built non-addressee executes it (`construal.failed`); formation alone limits it. (4) `clarity_step` multiplies a 0/1 flag (`sigma.py::_clarity_of`), a constant +0.25 on the obstacle for every writ with a value, not a degree. (5) An ignored petition is held for ever (4 further MATTERs: still held, `complaints_held` empty), one lord is ever named and the fold admits a far lord's petition: formation enforces one lord, the fold does not. (6) `tie` is still offered to a partner already tied (the fold refuses it before the draw, 0 draws; the `already` refusal reads 0 in the realm). (7) B25.23: 3 of 5 realm petitioners ignored read no change (approval cancelled to 0, not inverted: H-953 holds the choice). (8) `/code-review` at the close: the believer's estimate (`believed_input`) still leaves out the obstacle terms B25 adds (`establishment`, `dissent`, `clarity`, `deference`), so a joiner's shown odds on a crowded seat exceed the dealt ones (the opposition by the named holder is now read, B25 close); and a founder's creed `utter` is not offered on an `asked` question (`utter_mood_by_source` has no `asked` row, noted in `rosters.yaml`). Each is observed, none is a defect of a built position's own gate."
+    hole:      "PHASE 1 PREMISE-CHECK OF B25.15-.17 AND B25.23-.28 (REALM SEEDS 0-2, TWO SEASONS, HAND-BUILT WORLDS), THE PLACES THE BUILT ELEMENT DOES LESS THAN ITS SENTENCE. (1) `construe` is offered to addressed holders who agree with the terms (formation cannot see `reads_otherwise`): seed 1, 3 of 3 formers read 0 of their writs otherwise, so every offer would be refused `construal.impossible`; attempted 0 at all three seeds. Since v19 ROLLS nothing about a reading is drawn: an admitted one is done; no construal records 'follows the plain terms'. (2) No chooser path cites a held construal (4 `speak` candidates in a sitting, 0 carry it): `citable` is admitted-at-filing only, as B25.17's note says. (3) The `construe` fold has no addressee or paper gate: a hand-built non-addressee executes it (`terms.construed`); formation alone limits it. (4) retired with the construal's draw (v19 ROLLS). (5) An ignored petition is held for ever (4 further MATTERs: still held, `complaints_held` empty), one lord is ever named and the fold admits a far lord's petition: formation enforces one lord, the fold does not. (6) `tie` is still offered to a partner already tied (the fold refuses it before the draw, 0 draws; the `already` refusal reads 0 in the realm). (7) B25.23: 3 of 5 realm petitioners ignored read no change (approval cancelled to 0, not inverted: H-953 holds the choice). (8) `/code-review` at the close: the believer's estimate (`believed_input`) still leaves out the obstacle terms B25 adds (`establishment`, `dissent`), so a joiner's shown odds on a crowded seat exceed the dealt ones (the opposition by the named holder is now read, B25 close); and a founder's creed `utter` is not offered on an `asked` question (`utter_mood_by_source` has no `asked` row, noted in `rosters.yaml`). Each is observed, none is a defect of a built position's own gate."
     kind:      "WIRING"
     owner:     "B27 (the construal's deposit and its `speak` cite, B25.17's left-over), B26 (the approach to the questioned), B98 (the crowd and horizon reads); (1) and (6) are formation reads for the batch that wires `reads_otherwise` and `untied` into `opening_set`; (7) is H-953's"
     grade:     "measured"
     default:   "as built"
-    site:      "`engine/season/decision/options.py` (`construe`'s and `tie`'s formation); `engine/season/seam/wrappers/sigma.py::_clarity_of`; `engine/season/queries/world_q.py` (`construal`, `complaints_held`)"
+    site:      "`engine/season/decision/options.py` (`construe`'s and `tie`'s formation); `engine/season/queries/world_q.py` (`construal`, `complaints_held`)"
     sweep:     ["realm seeds 0-2, two seasons, `aperture.instrumented_season`; hand-built `_writ_world`, `_sitting_with_a_construal`, `_short_town`, `tiny_world`"]
     unblocks:  "R-07 (a statement others can carry): a construal that is formed, drawn between plain and otherwise, and cited; a petitioner with a second move"
     cite:      "two read-only premise-check reports of the B25 close (2026-12-12; the readings are the checkers' own, predictions written before the notes, one first grep of each printed the notes early); H-953, H-947, H-948. [T0.03: H-947 left the register as closed; see git history]"
@@ -9032,11 +9032,24 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.wrong_cost_step` the one home. READER: `engine/season/decision/choose.py::score_terms`, the size read by `queries/person_q.py::wrong_size`"
     grade:     "assumption"
-    default:   "0.05 -- SHIPPED [ASSUMPTION; Jordan to correct; revert: 0, the control]: a small wrong (0.5 step) costs the choice 0.025, the heaviest grudge seen in play (4.0) 0.2, against a choice temperature of 0.1"
+    default:   "0.1 -- SHIPPED [ASSUMPTION; Jordan to correct; revert: 0, the control]. YARDSTICK: past the first thing he does, the packer takes only a candidate that scores above 0, so a forgiveness is left undone once 0.1 x the wrong exceeds what else speaks for it (0.05 at a 0.5 wrong, 0.4 at a 4.0 grudge)"
     site:      "Fixtures wrong_cost_step, read by `decision/choose.py::score_terms` for a candidate whose row `weighs_wrong`; at 0 the size of the wrong moves no choice"
-    sweep:     ["0 (the control)", "0.05 (SHIPPED)", "0.1"]
+    sweep:     ["0 (the control)", "0.05", "0.1 (SHIPPED)"]
     unblocks:  "a great wrong being harder to forgive than a small one now that forgiving rolls no die"
     cite:      "ED-IN-0615, ED-SC-0097; B28.05 (S1-D §2) for the size of a wrong"
+    source:    "v19 ROLLS"
+
+  - id:        H-1265
+    tier:      1
+    hole:      "HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT. `Fixtures.lean_cost_step`, the score one unit of hostile lean on the Proposition's predicate takes off an act whose verb row `weighs_lean` (`commit`). No document gives a value. v19 ROLLS (ED-IN-0615) removed the draw on which the lean raised the obstacle."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.lean_cost_step` the one home. READER: `engine/season/decision/choose.py::score_terms`, the lean read by `queries/person_q.py::word_against`"
+    grade:     "assumption"
+    default:   "0.1 -- SHIPPED, forgiving's step [ASSUMPTION; Jordan to correct; revert: 0, the control]"
+    site:      "Fixtures lean_cost_step, read by `decision/choose.py::score_terms` for a candidate whose row `weighs_lean`; an offer whose paper's form is known is weighed by `terms_worth` instead, and not twice"
+    sweep:     ["0 (the control)", "0.1 (SHIPPED)", "0.2"]
+    unblocks:  "a word against what a person holds being given less readily than one that goes with it"
+    cite:      "ED-IN-0615; B28.08 (S1-D §4)"
     source:    "v19 ROLLS"
 
   - id:        H-1324

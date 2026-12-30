@@ -2321,10 +2321,9 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     B21b.11: `_commit_edge` is the one construction of THIS row's edge, `"commit"` a literal inside it, so `_eff_declare` shares it and the walk still reads
     `commit`'s openers (`declare` joins them).
 
-    B28.08 (S1-D §4): THE WORD IS DRAWN AND ITS BAND IS ITS STRENGTH. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `commitment.failed`
-    before this effect, `loop/resolve.py::_fold`, and opens no edge); the edge carries it as `Tenure.degree` (`determine`'s `_disposal` fills the same field), which
-    `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
-    (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
+    v19 ROLLS: THE WORD IS NOT DRAWN, so the edge opens with `degree` `None`, which `queries/world_q.py::commit_weight` weighs 1.0; a band on `res` (a fold by hand) is still
+    carried as `Tenure.degree` (`determine`'s `_disposal` fills the same field). How far he leans against the Proposition weighs in whether he chooses to give it
+    (`decision/choose.py::score_terms`). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
     older = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
     # BONDS/4 (v17, change 17): HIS ANSWER TO A PEACE IN HIS HAND IS TO STOP, NOT TO JOIN. His own live commits to that war close and none opens (`at_war` reads any live

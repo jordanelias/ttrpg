@@ -468,6 +468,7 @@ entries:
   event.army.formed: {canonical: "unit formed", category: event_kind, enforce: warn}
   event.army.ordered: {canonical: "unit ordered", category: event_kind, enforce: warn}
   event.army.recruited: {canonical: "troops recruited", category: event_kind, enforce: warn}
+  event.assign.balked: {canonical: "assignment balked", category: event_kind, enforce: warn}
   event.dearth.began: {canonical: "dearth began", category: event_kind, enforce: warn}
   event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
   event.hunger.began: {canonical: "hunger began", category: event_kind, enforce: warn}
@@ -476,6 +477,7 @@ entries:
   event.motion.failed: {canonical: "motion failed", category: event_kind, enforce: warn}
   event.motion.lapsed: {canonical: "motion not counted", category: event_kind, enforce: warn}
   event.motion.refused: {canonical: "motion refused", category: event_kind, enforce: warn}
+  event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}
   event.arrest.made: {canonical: "arrest made", category: event_kind, enforce: warn}
   event.arrest.refused: {canonical: "arrest refused", category: event_kind, enforce: warn}
   event.arrest.resisted: {canonical: "arrest resisted", category: event_kind, enforce: warn}

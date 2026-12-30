@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 627,
-    "uncited": 504,
+    "total": 628,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 627,
+  "count": 628,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 69,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 326,
+    "engine.season.settings": 327,
     "engine.season.realm": 11
   },
   "params": [
@@ -6688,11 +6688,22 @@
     {
       "key": "engine.season.settings.wrong_cost_step",
       "name": "wrong_cost_step",
-      "value": 0.05,
+      "value": 0.1,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1262`, swept 0 (control) / 0.05 (SHIPPED) / 0.1",
+      "note": "`H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.lean_cost_step",
+      "name": "lean_cost_step",
+      "value": 0.1,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2",
       "citation": null,
       "citation_grade": null
     },

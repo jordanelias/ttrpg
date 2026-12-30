@@ -1259,7 +1259,7 @@ def deed_subjects(ledger) -> dict:
 
 #: `BND-018`: THE KINDS OF AN ACT THAT CAME TO NOTHING -- emitted on a refusal, or only on a Failure (an oath declined, a friendship refused). Turning a thing down is no joining.
 _FAILED_KINDS = frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.emits_on_refusal) | (
-    frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.emits_by_degree.get("Failure", ()))
+    frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.failed_kinds())
     - frozenset(k for r in _verbs.VERB_TABLE.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks))
 
 
@@ -1663,6 +1663,18 @@ def terms_worth(p: Person, content, predicate) -> float:
     given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
     against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
     return given - asked - against
+
+
+def word_against(p: Person, predicate, offer) -> float:
+    """HOW FAR `p` LEANS AGAINST THE PROPOSITION HE WOULD GIVE HIS WORD TO (B28.08, S1-D §4; v19 ROLLS: read by the choice of an act whose row `weighs_lean`): the hostile half
+    of `_lean` on its `predicate` read as a deed kind, by his own projected pursuits; `0.0` for a predicate that is no deed kind or one he leans toward. `offer` is the
+    candidate's `ISSUER_SEAT_KEY` operand: where he holds the paper's content and its form is known, `terms_worth` has already counted this lean in the stance term, so it
+    is `0.0` here."""
+    if isinstance(offer, tuple) and len(offer) == 3:
+        said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
+        if INSTRUMENTS.get((said or {}).get(FORM_KEY)) is not None:
+            return 0.0
+    return max(0.0, -_lean(projected_axes(p), predicate)) if isinstance(predicate, str) else 0.0
 
 
 class RegardParts(NamedTuple):
@@ -3003,7 +3015,7 @@ def _load_never_news(spec: dict, verb_table) -> tuple:
     predicates = set(spec["kinds"])
     if spec["refused"]:
         predicates.update(k for r in verb_table.values() for k in r.emits_on_refusal)
-    failed = {k for r in verb_table.values() for k in r.emits_by_degree.get("Failure", ())} if spec["own_failed"] else set()
+    failed = {k for r in verb_table.values() for k in r.failed_kinds()} if spec["own_failed"] else set()
     failed -= {k for r in verb_table.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks}
     return frozenset(predicates), frozenset(spec["stems"]), frozenset(failed)
 

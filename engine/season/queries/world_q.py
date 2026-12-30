@@ -12139,7 +12139,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if card:
         pairs = tuple((i, card[0]) for i in (*card[1], *(i for i, _c in card[2])))
         out[0] = replace(out[0], occasions=tuple(dict.fromkeys(pairs + out[0].occasions)))
-    return out
+    # v19 ROLLS: AND WHAT EACH PROPOSITION ASKED ABOUT SAYS (`Question.sworn`), so a word against his own lean weighs in the choice of it.
+    return [replace(q, sworn=said) if (said := tuple((i, w.propositions[i].predicate) for i in dict.fromkeys((*q.referents, *(i for i, _ in q.classes))) if i in w.propositions)) else q for q in out]
 
 
 def occasioned_by(w: "World", q: Optional["Question"]) -> list:

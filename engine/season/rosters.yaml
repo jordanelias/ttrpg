@@ -1827,6 +1827,9 @@ rosters:
       carry:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # v12 B26.07 (`14_VERBS_MATERIAL_D` §2, A-30): whether a paper comes out right is drawn; it left `bookkeeping_verbs` (a row is exactly one class).
       create_record: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # B22.21, B22.26 (`14_VERBS_MILITARY_C`, `_D`; D-U1-07): the army's drill (who is raw) is drawn on the row's own `capability: command` cell (ruled: units must not all come out alike). Armed as every task route is.
+      form_unit:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      assign_troops:   {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.03 (S1-B §2; W3-4a, C-25: nobody stands opposite the complier): obeying an order is drawn (one obedience edge, its `degree` the band; the writ's term, half at Partial), and so is
       # refusing it (emission-only: its consequence is the issuer's suspicion, a read). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98;
       # revert: drop `armed_by: task_draw_arm` from the two rows below].
@@ -1867,8 +1870,6 @@ rosters:
       construe:         {why: "v19 ROLLS (ED-IN-0615): how one reads a writ one holds is the reader's own decision"}
       challenge:        {why: "v19 ROLLS (ED-IN-0615): calling someone out is the challenger's own decision; whether it is laughed off is a rule"}
       marshal:          {why: "v19 ROLLS (ED-IN-0615): setting out standing orders for one's own men"}
-      form_unit:        {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
-      assign_troops:    {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
       disband_unit:     {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
       discharge_troops: {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
       order_unit:       {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
@@ -2283,7 +2284,7 @@ rosters:
       unwelcome: host
       garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the lord's soldiers in the town a riot rises in, `garrison_step x world_q.soldiers_in(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
       backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
-      violated: host      # B28.08 (S1-D §4, OBS §2 member 14): the Proposition's lean against his own pursuits, `unwelcome_step x` `sigma.py::_violated_of`, read for the row `pledge_sourced` names; B28.03: and for an obedience (`writ_answers`, opening an `oblige`), `_unwelcome_of` read of the writ's making against the complier (`sigma.py::_obeys_a_writ`)
+      violated: host      # B28.03 (S1-B §2, OBS §2 member 14): read for an obedience (`writ_answers`, opening an `oblige`), `_unwelcome_of` read of the writ's making against the complier (`sigma.py::_obeys_a_writ`)
       unfair: host        # v17 REFUSE/4: what a trader asks beyond what his goods are worth to the other place, `unfair_step x` `sigma.py::_unfair_of`, read for a row whose prize is `opposed_by: keeper`
 
   lifepaths:

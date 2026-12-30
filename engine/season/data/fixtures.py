@@ -2157,9 +2157,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     unwelcome_step=0.5,               # `H-1261`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # v19 ROLLS (ED-IN-0615, ED-SC-0097; was B28.05's obstacle step). HOW MUCH A WRONG WEIGHS AGAINST CHOOSING TO LET IT GO, in score per stance step: the score of an act whose row
-    # `weighs_wrong` (`forgive`) is lowered by `wrong_cost_step x person_q.wrong_size` (`decision/choose.py::score_terms`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures wrong_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.05 (SHIPPED) / 0.1]
-    wrong_cost_step=0.05,             # `H-1262`, swept 0 (control) / 0.05 (SHIPPED) / 0.1
+    # `weighs_wrong` (`forgive`) is lowered by `wrong_cost_step x person_q.wrong_size` (`decision/choose.py::score_terms`). `0` is the CONTROL. The yardstick is the packer's: past the first thing he does, he does only what scores above 0 (`decision/choose.py::pack_scenes`). [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures wrong_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.05 / 0.1 (SHIPPED)]
+    wrong_cost_step=0.1,              # `H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)
+    # v19 ROLLS (ED-IN-0615; was B28.08's `violated` obstacle term on a pledge). HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT, in score per unit of
+    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
+    lean_cost_step=0.1,               # `H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
     # B28.04 (S1-D §1, "Exact edits" 3; OBS §2 member 23's fixture). HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION, in obstacle: the term `backlog` is `backlog_step x` the count of matters already before the room the petition
     # is carried to (`world_q.venue_backlog`; `sigma.py::_backlog_term`, read for a row `rosters.yaml: petition_carried` names), so a crowded court is harder to get a hearing at. `0` is the CONTROL (the term reads
     # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]

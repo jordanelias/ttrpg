@@ -63,6 +63,17 @@ def test_computing_every_effect_without_performing_it_moves_nothing():
     assert len(computed) >= 40 and {"confer", "conspire", "covenant", "requisition", "retain", "revoke", "tend", "transfer"} <= wrote, (sorted(computed), sorted(wrote))
 
 
+@pytest.mark.parametrize("verb,kind", [("form_unit", "form_unit.refused"), ("assign_troops", "assign.balked")])
+def test_a_drawn_task_with_nothing_to_do_is_refused_on_a_lost_draw(verb, kind):
+    """A commander with no unit to form is refused at Failure, admission having passed; CONTROL: the same man, army and lost draw, with waiting men to assign, fails."""
+    w = build_realm(0)
+    army = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.records and w.records[t.object].kind == "army")
+    rec = w.records[army.object]                      # plant men waiting on paper: ten more of the first unit's kind, from one of its cohorts
+    unit = rec.subject_matter["units"][0]
+    rec.subject_matter = {**rec.subject_matter, "trained": ((unit["assigned"][0][0], unit["troop_type"], 10),)}
+    assert _fold(w, Act(id="f", actor=army.subject, verb=verb, payload={"subject": army.object}), "Failure") == [kind]
+
+
 def test_an_act_a_lesser_success_could_have_carried_is_lost_and_not_refused():
     """`seize_place` by a man sworn to no faction: he can take no title, so Success declines, but Partial breaks the garrison's works, so a Failure is a loss
     (`seize.resisted`). CONTROL, one change: the place has no works standing either, no band could carry it, and the same Failure is refused."""

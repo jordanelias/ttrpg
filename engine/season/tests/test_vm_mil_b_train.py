@@ -40,7 +40,7 @@ def test_a_lesson_has_four_bands():
     seen: dict = {}
     for n in range(200):
         w, e, cap = _lesson(n)
-        seen.setdefault(e.degree, []).append((e.kind, cap.get(KIND), faculty(w, w.persons["p_other"], KIND_VERB)))
+        seen.setdefault(e.degree, []).append((e.kind, cap.get(KIND), faculty(w, w.persons["p_other"], "examine")))
     assert set(seen) == set(BANDS), {b: len(v) for b, v in seen.items()}
     pool_default = DEFAULT_POOL
     for band in UPPER:
@@ -127,6 +127,5 @@ def test_the_teacher_believes_the_odds_his_lesson_is_dealt():
     assert got[0] != got[5], got
 
 
-# `argue` is the skill; `argue` the verb proceeds and is never pooled (`pool.governing_score`), so the pool a pupil would roll in his next argument is read through `construe`, the verb whose `capability` is `argue` and which is pooled.
-KIND_VERB = "construe"
+# `argue` is the skill; `argue` the verb proceeds and is never pooled (`pool.governing_score`), and v19 ROLLS left no pooled verb that names it, so a pooled rank is read on `inquiry` (`examine`).
 DEFAULT_POOL = int(P.tiny_world().fixtures.get("pool_default"))

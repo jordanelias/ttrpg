@@ -6446,6 +6446,18 @@
               "form": "task",
               "armed_by": "task_draw_arm"
             },
+            "form_unit": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
+            },
+            "assign_troops": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
+            },
             "comply": {
               "provider": "social_contest",
               "module_entry": "social_contest.roll",
@@ -6504,12 +6516,6 @@
             },
             "marshal": {
               "why": "v19 ROLLS (ED-IN-0615): setting out standing orders for one's own men"
-            },
-            "form_unit": {
-              "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
-            },
-            "assign_troops": {
-              "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
             },
             "disband_unit": {
               "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
@@ -13404,6 +13410,8 @@
         },
         {
           "verb": "commit",
+          "weighs_lean": true,
+          "weighs_lean_note": "v19 ROLLS (ED-IN-0615): a word given to what the giver leans against was the harder drawn; with no die it weighs in the choice (`person_q.word_against`, `Fixtures.lean_cost_step`; `decision/choose.py::score_terms`).",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -14640,7 +14648,7 @@
           "governing": [
             "attr.social.grace"
           ],
-          "governing_note": "B28.05 (S1-D \u00a72): forgiveness is DRAWN, so the row leaves B05.25's `brute: own` for the task kind, whole, in one commit (B21.14's precedent). [ASSUMPTION; medium; Jordan to correct at BA1.13 and by ED-SC-0055 -- basis: `2026-11-13-verb-governing-attributes.md` Q2 (`:361`), 'Grace for a forgiveness'; letting a wrong go is composure under a grievance (Grace, ED-IN-0328). J-10 is unanswered: shipped on the plan's assumption that `forgive` rolls. revert: `brute: own` with its note ('his own stance rows'), no `difficulty:`, `capability:`, `governing:`, the flat `emits_on_refusal:`, and `forgive` back in `rosters.yaml: bookkeeping_verbs` out of `graded_tasks`.]",
+          "governing_note": "v19 ROLLS (ED-IN-0615): forgiveness is the forgiver's own decision and is not rolled. `governing:` stays (B05.25's kind (b), inert here): letting a wrong go is composure under a grievance (Grace, ED-IN-0328).",
           "regard_sign": 0,
           "regard_sign_note": "B28.05 (v14 D-23; COMBAT-026, o1 B4) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `forgive` forms only on a grudge (`rosters.yaml: own_stance_declines`), so the grudge must not also price it -- under the default (+1, the row is not opposed to its subject) a man's dislike of the one he would forgive scored every candidate down, at most -2.0, by construction, and none was ever chosen. At 0 the stance arm reads nothing, and temperament (`tables.alignment`'s `forgive` cells) decides whether a man lets a wrong go.",
           "beneficiary_note": "v9 IN-12 step 13 (#453 \u00a79.4: *'beneficiary `subject`'*): THE ONE FORGIVEN -- the referent the forgiver stops holding his rows against. Structural only: a faction's Proposition or a person, whoever the rows named.",
@@ -15382,6 +15390,10 @@
         },
         {
           "verb": "challenge",
+          "emits_failed": [
+            "challenge.failed"
+          ],
+          "emits_failed_note": "v19 ROLLS: the kinds of `emits:` that say the act came to nothing (the room laughed): never told as his own news and no joining (`person_q`), as a Failure band's kinds are.",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -18463,6 +18475,10 @@
         {
           "verb": "form_unit",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
@@ -18522,8 +18538,12 @@
             ],
             "sequence": [
               "form_unit.refused"
+            ],
+            "draw": [
+              "unit.unformed"
             ]
           },
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
           "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
           "refusal_note": "KEYED PER CLAUSE. `form_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (an unknown troop type, a duplicate name, a role outside the type's menu, a twelfth unit, a doctrine step with nothing to form).",
@@ -18532,6 +18552,10 @@
         {
           "verb": "assign_troops",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
@@ -18591,8 +18615,12 @@
             ],
             "sequence": [
               "assign_troops.refused"
+            ],
+            "draw": [
+              "assign.balked"
             ]
           },
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
           "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
           "refusal_note": "KEYED PER CLAUSE. `assign_troops.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, more men than the cohort has trained and unassigned or the unit holds, a doctrine step with no trained man to place).",
@@ -18641,7 +18669,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_disband_unit` removes units through `armyrecord.apply` (`disband`): the doctrine's step is every unit under the rout floor; the men return to the pool, or on a Partial half of them (rounded up) and the rest are sent home, the count riding the Event as Observation `discharged`. A failed draw writes nothing and emits `unit.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_disband_unit` removes units through `armyrecord.apply` (`disband`): the doctrine's step is every unit under the rout floor; the men return to the pool. v19 ROLLS: no die and no band; the whole step is done.",
           "emits": [
             "army.disbanded"
           ],
@@ -18774,7 +18802,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets one field of a unit, the first ordered one that differs, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants. v19 ROLLS: no die and no band; every field is set.",
           "emits": [
             "army.ordered"
           ],

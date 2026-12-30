@@ -1622,10 +1622,9 @@ def _obeys_a_writ(verb: str) -> bool:
 
 
 def _violated_term(fx: Any, facts: dict) -> dict:
-    """`violated`: a word that goes against what he holds is the harder to give (OBS §2 member 14; B28.08, S1-D §4): `unwelcome_step x` the lean `_violated_of` read (`facts["violated"]`; 0 where
-    the record's builder read none). ONE STEP FOR `unwelcome` AND THIS: both are the hostile half of a man's valuation of terms by his own pursuits, one of a paper handed him and one of a Proposition he
-    gives his word to, so the lean is priced on one ladder (§0.06 S). Not listed at `unwelcome_step` 0 (the control; 0.5 ships).
-    [ASSUMPTION; medium; Jordan to correct -- basis: S1-D §4 names the member and no fixture of its own; revert: a `violated_step` of its own.]"""
+    """`violated`: an order that goes against what he holds is the harder to carry out (OBS §2 member 14; B28.03, S1-B §2): `unwelcome_step x` the lean of the writ's making against the
+    complier (`facts["violated"]`, `_unwelcome_of`; 0 where the record's builder read none). ONE STEP FOR `unwelcome` AND THIS (§0.06 S). Not listed at `unwelcome_step` 0 (the control;
+    0.5 ships)."""
     return _weighing("violated", float(facts.get("violated") or 0.0), fx.get("unwelcome_step"))
 
 

@@ -8,7 +8,12 @@
 lanes:
   season_loop:
     base: 4060
-    warrants: []
+    warrants:
+      - batch: v19 ROLLS review (ED-IN-0615)
+        added: 6
+        behaviour: >-
+          drilling a unit is still drawn (four bands for the two verbs, a better commander forms more steady units, a drill with nothing to do is refused and not lost);
+          a word against one's own lean is chosen less readily; a call-out laughed off is not told by the man laughed at
   engine:
     base: 1017
     warrants: []
