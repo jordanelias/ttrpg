@@ -5821,6 +5821,11 @@ rosters:
   # asked only to class or gate an id); the producers that name ids by reading the world's stores (`challenges_heard`,
   # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule; so is `recall`, v17 PROMPTS/6, whose seats are read off the store, and so are `matters_awaiting` and `parties_before`, v18 JUSTICE/1, the rows `matter` and `party`), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
+  # v19 STRAWS: THE ONE LIST OF STRAWS, each Event kind with how a claim of it touches the lord or town a person already holds something against (`world_q.strawed`): `lord` he is the one it befell (his death), `hand` he or one
+  # the person knows holds a seat of his faction did it, `there` it befell someone or some place of the person's town, `neighbour` another town's petition to him was granted. A told claim is that kind of claim, so hearing it from
+  # another needs no row. [ASSUMPTION; Jordan to correct; revert with the `last_straw` row]
+  straws:
+    kinds: {person.died: [lord, hand], body.changed: [hand], fight.declared: [hand], arrest.made: [there], person.captured: [there], person.taken: [there], requisition.taken: [there, hand], army.recruited: [there], plea.granted: [neighbour]}
   occasion_answers:
     estate:      {answered_by: [succeed]}    # v19 SUCCESSION (CRT-002): a dead person's land or paper he may take (`estates_named`)
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
@@ -5891,6 +5896,9 @@ rosters:
     # may open on them, `tell` their answer (slot `to`, so its own row). No `challenge` or `forgive`: both form only on a wrong already held. [ASSUMPTION; Jordan to correct; revert: delete both rows and the term]
     spoken_of:     {answered_by: [interview, open_case]}
     spoken_answer: {answered_by: [tell], slot: to}
+    # v19 STRAWS, LAST STRAW (`world_q.strawed`): a wrong or an unanswered plea against a lord, then fresh word of one of `straws` below. `petition` asks again, `conspire` plots, `riot` forms for the hungry alone. A refusal is
+    # already `petition_refused`; leaving is not weighted (`migrate`'s subject is where one goes, not whom one leaves). [ASSUMPTION; Jordan to correct; revert: delete this row, `straws`, the `last_straw` term and its `telling.yaml` line]
+    last_straw:    {answered_by: [petition, conspire, riot]}
     # v19 STRAWS, BROKEN GRANT (`world_q.breaches`): a petition to the lord who broke a grant (slot `to`). `open_case` and `conspire` do not form on a breach alone, so are not listed. The town's refusal is `petition_refused`, above.
     # [ASSUMPTION; Jordan to correct; revert: delete this row and its `telling.yaml` line.]
     breach:        {answered_by: [petition], slot: to}

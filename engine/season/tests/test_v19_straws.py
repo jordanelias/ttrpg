@@ -1,4 +1,4 @@
-"""v19 STRAWS, part 1: SPOKEN OF, and part 2: BROKEN GRANT. The person talked about hears it, and is prompted to answer the teller only where the telling counts against that teller.
+"""v19 STRAWS, part 1: SPOKEN OF, part 2: BROKEN GRANT, and part 3: LAST STRAW. The person talked about hears it, and is prompted to answer the teller only where the telling counts against that teller.
 
 Observed: a real `tell` in a room; the person talked about is stamped with the teller and offered an answer and a meeting; praise stamps nothing; the man
 who was told, and is not the subject, is not stamped.
@@ -13,6 +13,7 @@ from ..data.rosters import OCCASION_ANSWERS
 from ..decision.choose import occasion_of
 from ..data.verbs import EMITTED_KINDS
 from ..decision.options import View, opening_set
+from ..harness import chronicle as C
 from ..loop.driver import SeasonDriver
 from ..queries import person_q as P
 from ..queries import world_q as W
@@ -154,3 +155,67 @@ def test_a_grant_its_lord_destroyed_reads_broken_to_a_town_that_heard():
     w.persons[pid].ledger[:] = kept_back
     w.discard_caches()
     _refusal(w, d, pid, town)
+
+
+def _straw_world(plea: bool, arrest: bool, lie: bool = False):
+    """World 0: the town's crowd asks its lord and two seasons pass unanswered (`plea`); a neighbour's arrest is then heard of, seen or only told (`arrest`, `lie`)."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    lord = _plead(w, d, pid, "pet0") if plea else W.governors_named(w, w.persons[pid])[0]
+    w.tick += 2
+    w.discard_caches()
+    town = W.settlement_at(w, W.containing_rung_of(w.persons[pid]))
+    taken = sorted(x for x, q in w.persons.items() if x not in (pid, lord) and W.settlement_at(w, W.containing_rung_of(q)) == town)[0]
+    if arrest:
+        w.persons[pid].ledger.append(Claim("straw1", pid, taken, "arrest.made", True, w.tick, "told_by" if lie else "firsthand", 100, "own", 1, chain=(taken,) if lie else ()))
+        w.discard_caches()
+    return w, pid, lord
+
+
+def _strawed(w, pid):
+    return {i for q in W.questions_for(w, w.persons[pid]) for i, n in q.occasions if n == "last_straw"}
+
+
+def _straw_weighed(w, pid):
+    p = w.persons[pid]
+    k = w.fixtures.get("view_k")
+    return {(c.verb, hit[0]) for q in W.questions_for(w, p) for c in opening_set(p, View(pid, [], k, q), q, w.fixtures) if (hit := occasion_of(p, c, q, w.fixtures)) and hit[1] == "last_straw"}
+
+
+@pytest.mark.parametrize("plea, arrest, lie, told", [(True, False, False, False), (False, True, False, False), (True, True, False, True), (True, True, True, True)],
+                         ids=["old_only", "arrest_only", "both", "both_lied"])
+def test_only_an_old_matter_and_a_fresh_event_together_prompt(plea, arrest, lie, told):
+    w, pid, lord = _straw_world(plea, arrest, lie)
+    assert (lord in _strawed(w, pid)) is told
+    weighed = _straw_weighed(w, pid)
+    matter = w.records["pet0"].subject_matter["terms"] if plea else None
+    assert (("petition", matter) in weighed) is told and (told or not weighed), "asks again about what the plea was for"
+    if told:
+        straws = {s for q in W.questions_for(w, w.persons[pid]) for s in q.straws}
+        assert (lord, "straw1", "pet0") in straws, "the last thing and what it was piled on"
+
+
+def test_the_straw_and_the_grievance_pay_once():
+    """A lord whose old deed has already passed the grievance bar: the arrest is paid as the straw and the aggrieved name is not also on them."""
+    w, pid, lord = _straw_world(False, True)
+    p = w.persons[pid]
+    for kind in sorted(k for k in EMITTED_KINDS if k not in P.PAIRED_KINDS):
+        p.ledger.append(Claim(f"old:{kind}", pid, lord, kind, True, w.tick - 3, "firsthand", 100, "own", 1))
+        w.discard_caches()
+        if lord in W.aggrieved_at(w, p):
+            break
+        if P.grievance_against(p, lord, w.fixtures, w.tick).deeds == 0.0:
+            p.ledger.pop()
+    assert lord in W.aggrieved_at(w, p), "an old wrong past the bar"
+    names = {n for q in W.questions_for(w, p) for i, n in q.occasions if i == lord}
+    assert "last_straw" in names and "aggrieved" not in names
+    assert "last_straw" in {n for q in W.questions_for(w, p) for _i, n in q.occasions}
+
+
+def test_the_chronicle_tells_the_last_thing_and_what_it_was_piled_on():
+    w, pid, lord = _straw_world(True, True)
+    q = next(q for q in W.questions_for(w, w.persons[pid]) if q.straws)
+    lines = C.straw_lines(C.Words(w, C.telling(), {}), w, w.persons[pid], q, "occasion:last_straw".split("+"), (lord,))
+    assert len(lines) == 2 and lines[0].startswith("after hearing that ") and lines[1].startswith("on top of "), lines
+    assert C.straw_lines(C.Words(w, C.telling(), {}), w, w.persons[pid], q, ["stance"], (lord,)) == []

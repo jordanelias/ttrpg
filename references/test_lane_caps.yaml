@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 straws, last straw (2026-12-30)
+        added: 6
+        behaviour: >-
+          an unanswered plea and fresh word of an arrest prompt together and neither alone; a lied arrest works; the grievance is not paid twice; the chronicle tells the last thing and what it was piled on
       - batch: v19 straws, broken grant (2026-12-30)
         added: 3
         behaviour: >-

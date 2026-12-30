@@ -9860,6 +9860,39 @@
             }
           }
         },
+        "straws": {
+          "kinds": {
+            "person.died": [
+              "lord",
+              "hand"
+            ],
+            "body.changed": [
+              "hand"
+            ],
+            "fight.declared": [
+              "hand"
+            ],
+            "arrest.made": [
+              "there"
+            ],
+            "person.captured": [
+              "there"
+            ],
+            "person.taken": [
+              "there"
+            ],
+            "requisition.taken": [
+              "there",
+              "hand"
+            ],
+            "army.recruited": [
+              "there"
+            ],
+            "plea.granted": [
+              "neighbour"
+            ]
+          }
+        },
         "occasion_answers": {
           "estate": {
             "answered_by": [
@@ -10033,6 +10066,13 @@
               "tell"
             ],
             "slot": "to"
+          },
+          "last_straw": {
+            "answered_by": [
+              "petition",
+              "conspire",
+              "riot"
+            ]
           },
           "breach": {
             "answered_by": [
