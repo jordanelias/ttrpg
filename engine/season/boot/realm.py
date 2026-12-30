@@ -34,7 +34,7 @@ from ..data.rosters import (COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography, ruins
+from ..data.geography import geography, place_rungs, ruins, town_of
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
@@ -1357,19 +1357,23 @@ def seed_stores(w: World, geo: dict) -> None:
         no key."""
     draw = subsistence_draw(w)
     seasons = w.fixtures.get("granary_seasons")
-    for sid in geo["settlements"]:
-        srid = settlement_rung_id(sid)
+    for sid, row in geo["settlements"].items():
+        # v19 PROVINCES: each entry is reckoned by its own ground and its own mouths, as it was; what a place makes and its granary row are kept in its town's store.
+        own, srid = settlement_rung_id(sid), settlement_rung_id(town_of(sid, geo))
         made: dict = {}          # a year's harvest of a grown kind, a season's of any other
         for site in sorted(w.sites.values(), key=lambda s: s.id):
-            if site.rung == srid:
+            if site.rung == own:
                 for k, n in (SITE_YIELD.get(site.kind) or {}).items():
                     made[k] = made.get(k, 0) + n
         if made:
-            w.rungs[srid].stores = dict(made)
+            stores = dict(w.rungs[srid].stores or {})
+            w.rungs[srid].stores = {**stores, **{k: stores.get(k, 0) + n for k, n in made.items()}}
         t = treasury_above(w, srid)
         if t is None:
             continue
-        for k, want in demanded(w, srid, draw).items():
+        beneath = [demanded(w, settlement_rung_id(p), draw) for p, other in geo["settlements"].items() if other.get("place_of") == sid]
+        for k, want in demanded(w, own, draw).items():
+            want -= sum(d.get(k, 0) for d in beneath)
             owed = seasons * max(0, want - made.get(k, 0) // (len(SEASONS_OF_YEAR) if k in GROWN_KINDS else 1))
             duchy = next((r for r in ancestry(w, t)[1:] if w.rungs[r].kind == "duchy"), None) if w.rungs[t].kind == "territory" else None
             share = int(owed * DUCHY_RESERVE_SHARE) if duchy is not None else 0       # v19 OFFICIALS: `offices.yaml: duchy_reserve_share`
@@ -1678,8 +1682,9 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
     from ..data.rosters import ARMS_AT_BUILD
     seeds = ARMS_AT_BUILD if seeds is None else seeds
     n = 0
+    places = place_rungs()      # v19 PROVINCES: a folded place keeps its arms
     for rid in sorted(w.rungs):
-        stock = seeds.get(w.rungs[rid].kind)
+        stock = seeds.get("settlement" if rid in places else w.rungs[rid].kind)
         if not stock:
             continue
         r = w.rungs[rid]
@@ -1888,10 +1893,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # either. Both hang off the realm, which the ladder permits.
         w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(holder, realm), "contain", 0))
     for sid, s in geo["settlements"].items():
-        rid = settlement_rung_id(sid)
-        w.rungs[rid] = Rung(rid, "settlement")
+        rid, town = settlement_rung_id(sid), s.get("place_of")
+        w.rungs[rid] = Rung(rid, "community" if town else "settlement")      # v19 PROVINCES: a place is a community on its town (`geography.town_of`)
         _index_anchor(w, anchors, sid, rid)
-        w.add_tenure(Tenure(f"t_{rid}_in", rid, territory_rung_id(s["territory"]), "contain", 0))
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, settlement_rung_id(town) if town else territory_rung_id(s["territory"]), "contain", 0))
 
     # -- THE FOREIGN FACTIONS' PLACES (v9 IN-36; `foreign=True` only) ----------------------------------
     # A ROOT territory with no `contain` edge into `r_valoria` -- T16's own shape (above), so it is outside
@@ -1932,7 +1937,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 f"silently. Known: {sorted(ven['buildings'])}")
         srid = settlement_rung_id(sid)
         own = (ven.get("settlements") or {}).get(sid) or {}          # X1: what this settlement has beside its type's
-        for q in [*ven["quarters"][kind], *(own.get("quarters") or [])]:
+        # v19 PROVINCES: a place is itself the community its hearths stand in (`rung_kinds` puts no community inside one), so it has no quarters.
+        for q in [] if s.get("place_of") else [*ven["quarters"][kind], *(own.get("quarters") or [])]:
             qid = f"q_{_slug(sid)}_{q}"
             w.rungs[qid] = Rung(qid, "community")
             w.add_tenure(Tenure(f"t_{qid}_in", qid, srid, "contain", 0))
@@ -1943,7 +1949,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             # `venues.yaml: planned_works` row names a building the way a seat names a settlement — by what
             # tells it apart, never by a built rung id. One more line at a mint site, no branch in the resolver.
             _index_anchor(w, anchors, f"{sid}:{b['slug']}", bid)
-            w.add_tenure(Tenure(f"t_{bid}_in", bid, f"q_{_slug(sid)}_{b['quarter']}",
+            w.add_tenure(Tenure(f"t_{bid}_in", bid, srid if s.get("place_of") else f"q_{_slug(sid)}_{b['quarter']}",
                                 "contain", 0))
             buildings_at[sid].append((bid, b))
 
@@ -2000,6 +2006,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # own scope -- there is no second garrison-bearing rung kind to seed against, and `condition
     # scale` matches every other Site's starting value, so a fresh realm starts every settlement
     # equally fortified: every settlement march target here is a `WALLS` field.
+    # v19 PROVINCES: a folded place keeps its own garrison, and `fortification_of` counts it among its town's walls (the place is no march target of its own).
     # ⚠ READ ON THE BATTLE PATH (`H-150`, `hole_register.yaml`).
     # `seam/wrappers/mass_battle.py` reads `world_q.fortification_of` at the march target and hands
     # it, with the target's territory, to `terrain.py::terrain_row_for_territory`: a garrison at

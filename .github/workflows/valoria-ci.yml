@@ -130,6 +130,7 @@ jobs:
           # prose was written back into systems/ in ten separate PRs and the rate was rising.
           v python3 tools/ci_design_prose_quarantine.py
           v python3 tools/ci_names_consistency.py
+          v python3 tools/ci_setting_reads.py
           v python3 tools/export_engine_params.py --check
           # ED — the writer half of the ttrpg -> Godot constants bridge. Blocking for the same
           # reason as its two siblings: it is deterministic and has no external pins. Its READER

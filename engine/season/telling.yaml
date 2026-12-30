@@ -77,6 +77,7 @@ sentences:
   appointment.resisted: "{who} named someone to {whom}, and it was resisted"
   approach.deferred: "{who}'s meeting with {whom} was put off"
   approach.lapsed: "{who} waited to see {whom} and the chance passed"
+  motion.lapsed: "{who} named a day against {whom} and it came to nothing"
   approach.refused: "{whom} would not see {who}"
   argument.held: "{who} argued with {whom} and neither gave way"
   argument.lost: "{who} lost an argument with {whom}"
@@ -185,6 +186,7 @@ sentences:
   docket.formed: "matters were listed to be heard at {whom}"
   duel.fought: "{who} fought a duel"
   duel.yielded: "{whom} yielded to {who}"
+  town.refused: "{who} would answer to their lord no longer"
   duty.already: "{who} already served {whom}"
   duty.bad_binds: "{who} could not be bound to {whom} on those terms"
   duty.banned: "{who} is barred from serving {whom}"
@@ -274,6 +276,11 @@ sentences:
   petition.ignored: "{who}'s petition about {whom} was set aside"
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
+  motion.carried: "{who} carried a motion against {whom}"
+  motion.failed: "{who}'s motion failed, and {whom} is named in it"
+  motion.refused: "{who} could not bring a motion against {whom}"
+  vote.for: "{who} voted to move against {whom}"
+  vote.against: "{who} voted to keep {whom} in place"
   plot.declined: "{whom} would not join {who}'s plot"
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot touching {whom}"
@@ -439,6 +446,8 @@ reasons:
 
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
 occasions:
+  ripe: "a holder could be called to account"
+  carried: "a motion had carried"
   vacancy: "the seat stood empty"
   writ: "an order lay on them"
   holding: "the holding was still to be settled"
@@ -446,6 +455,7 @@ occasions:
   heir: "an inheritance stood open to them"
   estate: "the dead had left land or a paper they might take"
   petition_held: "a petition lay before them"
+  petition_refused: "their petition had not been met"
   errand: "one of their own was needed somewhere"
   faction_seat: "a seat of their own faction was to be had"
   challenge: "they had been challenged"
@@ -473,6 +483,15 @@ occasions:
   taker: "that one had wronged them by it"
   muster: "there were men still to raise for a war"
   siege: "a town of theirs was shut in and hungry"
+  two_oaths: "two they were sworn to had become enemies"
+  ordered_against: "they were ordered to take one of their own"
+  secret_of_ours: "they had learned something hidden about one of their own"
+  kin_held: "one of their own was held by people they were against"
+  two_offers: "two rivals had each offered for them in writing"
+  plot_asked: "someone had asked them to help bring down one who holds office"
+  plot_heard: "they had learned of a plot against one who holds office"
+  word_due: "what they had promised fell due at a hard time"
+  last_order: "the one who gave their order was gone and the order still stood"
 
 # The pursuit that spoke loudest for the act (`decision/choose.py::cared_for`; `engine/substrate/descriptors.py::PURSUITS`), each a clause after "because".
 pursuits:
@@ -561,6 +580,7 @@ unattributed:
   act.ineligible: "something was tried with {whom} by one with no standing"
   act.refused: "an attempt concerning {whom} was refused"
   approach.lapsed: "a wait to see {whom} came to nothing"
+  motion.lapsed: "a motion against {whom} came to nothing"
   approach.deferred: "{whom} was put off"
   appointment.resisted: "an appointment to {whom} was resisted"
   commitment.failed: "a promise concerning {whom} was not given"
