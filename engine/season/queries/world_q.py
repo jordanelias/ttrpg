@@ -10812,6 +10812,7 @@ def _card_done_in_your_name(w, p, k):
         return []
     out, mine, filed = [], _followers(w, p, k), _filed(p.ledger)
     sworn = filed.kin_and_sworn[1]
+    ordered = {o.subject for o in recent if o.doer == p.id and o.predicate in _ORDER_KINDS}
 
     def of_theirs(x):
         return ((x, COMPLAINT_CLASS),) if unfiled_matters(w, p, (x,)) else ()
@@ -10821,7 +10822,7 @@ def _card_done_in_your_name(w, p, k):
             continue
         touched = _touched(p, c, filed)
         if doer in mine:
-            if any(o.doer == p.id and o.subject == doer and o.predicate in _ORDER_KINDS for o in recent):
+            if doer in ordered:
                 continue
             if not c.chain and not any(x in w.persons and x not in mine and x not in (doer, p.id) for x in touched):      # nobody outside knows
                 continue
