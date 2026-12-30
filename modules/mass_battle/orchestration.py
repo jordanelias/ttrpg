@@ -367,8 +367,9 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
     # the graded multi-side shock in the damage block).
     _atom_sides = _compute_atom_sides(met) if MB_OCTAGON_DMG else {}
     _front_fixers = _compute_front_fixers(met)   # atomized fixing force: see its own docstring
+    unnerved = {}
     if STAND['arm'] == 'on':
-        stand_sites([_frozen[id(p)] for p in pairs], t, getattr(unit_a, '_bout', 0), _after)
+        unnerved = stand_sites([_frozen[id(p)] for p in pairs], t, getattr(unit_a, '_bout', 0), _after)
     for _r, _c, _closes in _frozen.values():
         if not _closes:
             _after.append(lambda a=_c.atk: a.cell_last_speed.update({k: 0 for k in a.cell_last_speed}))
@@ -615,7 +616,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
         charge = _frozen[id(p)][1]
         _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
             p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
-            _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
+            _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p), unnerved=unnerved)
         fell_a.append(_pair_a)
         fell_b.append(_pair_b)
         # A broken unit raises no envelopment shock: only a unit still standing does. Its stand draws (`stand_sites`) are not touched here.
@@ -772,7 +773,7 @@ def between_turn_recovery(unit):
 # What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
 # sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
 FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
-Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | feint | panic | strain | spent (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
+Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | lost | feint | panic | strain | spent (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
@@ -851,7 +852,7 @@ def stand_draw(unit, atom, shock, cell):
     elif shock.arc == 'rear':
         obstacle += terms['struck_rear']
     morale = atom.cell_morale[cell] if atom.cell_morale and cell in atom.cell_morale else atom.eff_morale   # the cell's own, where it has one
-    if atom.eff_morale_start and morale < 0.5 * atom.eff_morale_start:
+    if atom.eff_morale_start and morale < 0.5 * max(atom.eff_morale_start, MORALE_START_BASE):   # men who came to the field shaken are shaken
         obstacle += terms['shaken']
     if atom.reforming:   # it is changing the weapon in its hands this tick (`Unit.rearm`)
         obstacle += terms['reforming']
@@ -922,8 +923,9 @@ def stand_spread(unit, t, wave=-1):
 
 def stand_sites(items, t, bout, held):
     """Every contact's stand rolls of the tick from one state: a cell is asked once per charge on it, and once a bout for a flank or rear blow
-    (the worst of the arcs it is struck on this tick). A cell's worst result is what it does. Applied by the caller, together."""
-    worst, fresh, order, marks = {}, {}, (STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS), []
+    (the worst of the arcs it is struck on this tick). A cell's worst result is what it does. Applied by the caller, together.
+    Returns the cells whose nerve failed as a charge came on, `{id(unit): cells}`: they broke before it struck, so they strike nobody this tick."""
+    worst, fresh, order, marks, unnerved = {}, {}, (STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS), [], {}
 
     def ask(unit_d, dfd, cells, shock):
         for c, arc in cells.items():
@@ -931,6 +933,8 @@ def stand_sites(items, t, bout, held):
                 r = stand_draw(unit_d, dfd, shock._replace(arc=arc), c)
                 slot = worst.setdefault(id(dfd), (unit_d, dfd, {}))[2]
                 slot[c] = max(slot.get(c, STAND_STANDS), r, key=order.index)
+                if shock.kind == 'charge' and r == STAND_BREAKS:
+                    unnerved.setdefault(id(dfd), set()).add(c)
 
     for reads, charge, closes in items:
         for _side, atk, dfd, unit_atk, unit_d, arc, dfd_cells, _ac, charging, links in reads if closes else ():
@@ -961,6 +965,7 @@ def stand_sites(items, t, bout, held):
         for unit_d, dfd, rolls in worst.values():
             _stand_told(unit_d, dfd, rolls, t)
     held.append(apply)
+    return unnerved
 
 
 def stand_cells(unit, atom, cells, shock):
@@ -1133,6 +1138,17 @@ def stand_fall(unit, t):
             stand_cells(unit, atom, cells, Shock('fall', t, 'front', False))
 
 
+def stand_lost(unit, t):
+    """The army's line has given way (`Army.line_gone`): every man still standing sees it and is asked once whether he fights on. Steady men do, until the phase's
+    end; raw ones go with the rest."""
+    if getattr(unit, '_stand_lost', False) or not unit.line_gone():
+        return
+    unit._stand_lost = True
+    for atom in unit.units:
+        if not atom.routed:
+            stand_cells(unit, atom, dict.fromkeys(atom.standing_cells(), 'front'), Shock('lost', t, 'front', False))
+
+
 def _rim_cells(atom, way):
     """The standing cells of `atom` on its side `way`: those with no cell of their own unit beside them and ahead that way."""
     here = atom.cell_positions()
@@ -1200,7 +1216,7 @@ def stand_strain(unit_a, unit_b, pairs, t):
         for atom, cells in ((p['atom_a'], p['a_cells']), (p['atom_b'], p['b_cells'])):
             if cells:
                 engaged.setdefault(id(atom), set()).update(cells)
-                atom._fought = True   # an army holds while a formed unit of it has not fought (`Army._line_gone`)
+                atom._fought = True   # an army holds while a formed unit of it has not fought (`Army.line_gone`)
         for dfd, atk, mine, theirs in ((p['atom_a'], p['atom_b'], p['a_cells'], p['b_cells']), (p['atom_b'], p['atom_a'], p['b_cells'], p['a_cells'])):
             if not (dfd.routed or atk.routed or atk.disordered):
                 contacts.setdefault(id(dfd), []).append((atk, mine, theirs))

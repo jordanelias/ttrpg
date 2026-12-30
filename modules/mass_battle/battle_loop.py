@@ -7,11 +7,13 @@ every `orchestration.run_battle` name resolves there. Nothing imports this modul
 import math
 
 from engine.dice_engine import fmath
+from modules.mass_battle.config import STANCE_SPEED_MOD
 from modules.mass_battle.core.state import judge_breaks
 from modules.mass_battle.geometry import CELL_RADIUS, TIE, nearest_point
 from modules.mass_battle.hierarchy.units import march_pace, unit_conceded
 from modules.mass_battle.percell import carry_fatigue, file_keys
 from modules.mass_battle.troop_types.registry import reach_for
+from modules.mass_battle.troop_types.table import carry_factors_of
 
 
 def _clash_drain():
@@ -31,7 +33,7 @@ def _run(unit_a, unit_b, t):
         for u in army.units:
             if not (u.routed and u.present):
                 continue
-            pace = march_pace(u)
+            pace = flight_pace(u)
             if not hasattr(u, '_node_pos'):
                 u.want(-u.advance_dir * pace, 0)
                 continue
@@ -114,14 +116,28 @@ def _touched(at, foes):
     return any(fmath.hypot(at[0] - f[0], at[1] - f[1]) <= 2.0 * CELL_RADIUS + _TOUCH for f in foes)
 
 
+def flight_pace(runner):
+    """A beaten man's pace: the hurried one (`STANCE_SPEED_MOD`), and nothing carried that he can throw away."""
+    return march_pace(runner) + STANCE_SPEED_MOD['aggressive']
+
+
+def chase_pace(chaser):
+    """A chaser's pace: hurried while a file of his has strength left (`chase_step` reads it), the march after, and what he carries shortens it."""
+    return (march_pace(chaser) + (STANCE_SPEED_MOD['aggressive'] if getattr(chaser, '_has_wind', True) else 0)) * carry_factors_of(chaser.troop_type, chaser.in_hand)[1]
+
+
 def _follows(chaser, runner):
     """Whether there is still a fleeing enemy for `chaser` to follow (`ED-MB-0170`): the runner is still routed, still has men, is still on the field
     and is no faster than its chaser, who has not been called back."""
-    if chaser.called_back or not runner.routed or runner.cur_troops <= 0 or march_pace(runner) > march_pace(chaser):
+    if chaser.called_back or not runner.routed or runner.cur_troops <= 0 or flight_pace(runner) > chase_pace(chaser):
         return False
     from modules.mass_battle.orchestration import BATTLEFIELD_SIZE
     row, col = runner.centroid()
     return 0 <= row < BATTLEFIELD_SIZE and 0 <= col < BATTLEFIELD_SIZE
+
+
+def _follows_still(now, atom):
+    return id(atom) in now and _follows(atom, now[id(atom)][1])
 
 
 def _chasing_now(chasing):
@@ -149,7 +165,7 @@ def _close_on(atom, runner):
     least = min(gaps)
     near = [(g, c, d) for g, c, d in gaps if g <= 2.0 * CELL_RADIUS + max(_TOUCH, reach_for(atom.troop_type, atom.in_hand))]
     p, q = pos[least[1]], his[least[2]]
-    step = min(march_pace(atom), max(0.0, least[0] - 2.0 * CELL_RADIUS) + march_pace(runner))
+    step = min(chase_pace(atom), max(0.0, least[0] - 2.0 * CELL_RADIUS) + flight_pace(runner))
     if least[0] > 0:
         atom.want(step * (q[0] - p[0]) / least[0], step * (q[1] - p[1]) / least[0])
     return sorted({c for _g, c, _d in near}), sorted({d for _g, _c, d in near})
@@ -165,7 +181,7 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
         it a tick (`target_delay_ticks`), Failure pursues.
     A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick a broken unit flees one tick's march (`_run`), chased or not. Its chaser strikes the runners its men can
     reach (`pursuit_damage`; the men come off the runner's army and cells and are counted in its `pursuit_lost`), then closes on the nearest of them at its own
-    pace, and each file it brings tires by one clash. It ends when there is nobody left to follow (`_follows`: rallied, no men left, off the field, or faster
+    pace (`chase_pace`), and each file it brings tires by one clash. It ends when there is nobody left to follow (`_follows`: rallied, no men left, off the field, or faster
     than the chaser), or when the chaser is called back by its commander (`Unit.called_back`); the chaser then picks its
     next target. A unit never stands over a body it is not chasing. `chasing` keeps every chase of the bout, `(id(chaser), id(runner))` ->
     `[chaser, runner, ticks chased, side, slot]`: `run_battle` keeps a unit that is chasing out of every contact.
@@ -182,7 +198,8 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
             if atom.routed or atom.disordered:
                 continue
             files = _files_of(me, atom)
-            entry = now.get(id(atom))
+            atom._has_wind = not files or any(b.stamina > 0 for b in files)
+            entry = now.get(id(atom)) if _follows_still(now, atom) else None
             if entry is None:
                 broken = _nearest_runner(atom, foe) if foe.routed else atom.target_atom
                 if broken is None or not broken.routed or not _follows(atom, broken):
@@ -261,7 +278,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     from modules.mass_battle.orchestration import (
         FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_spread, stand_strain,
+        STAND, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_lost, stand_spread, stand_strain,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -614,8 +631,21 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if not atom.routed and (atom.eff_morale <= 0 or atom.unit_gone()):
                     atom.routed = True
             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest
-            u.derive_rout()   # single-subunit: fires iff old `u.morale<=0` did (byte-exact)
-            _note_breaks('A' if u is unit_a else 'B', u)
+        for u in (unit_a, unit_b):
+            u.line_gone()                                      # noted the tick it goes: men cut down afterwards do not mend it
+            if STAND['arm'] == 'on' and not u.routed:
+                stand_lost(u, t)
+                for atom in u.units:
+                    atom.routed = atom.routed or atom.eff_morale <= 0 or atom.unit_gone()
+                _note_breaks('A' if u is unit_a else 'B', u)
+        # An army whose line has given way fights on until word of it runs down the line, at the phase's end, where both armies are judged together
+        # (`phase_boundary`). They are judged together at once when the fight stops sooner: at the bout's last tick, or when either is out, has conceded, has
+        # nobody left standing, or (at the stand draw's `off` arm) has lost its commander.
+        if t == max_ticks or any(u.routed or unit_conceded(u) or not any(a.present and not a.routed for a in u.units)
+                                 or (u.command <= 0 and STAND['arm'] != 'on') for u in (unit_a, unit_b)):
+            for u in (unit_a, unit_b):
+                u.derive_rout()
+                _note_breaks('A' if u is unit_a else 'B', u)
         # v15: phase boundary — morale_check_phase, rout_resolution
         # are now populated (G-1 + G-2). rally/reform/threadwork remain empty.
         if t % TICKS_PER_PHASE == 0:

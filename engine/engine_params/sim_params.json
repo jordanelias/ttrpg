@@ -1481,6 +1481,17 @@
       "citation_grade": "source"
     },
     {
+      "key": "mass_battle.MORALE_START_BASE",
+      "name": "MORALE_START_BASE",
+      "value": 5,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/config.py",
+      "note": "[canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since]",
+      "citation": "inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since",
+      "citation_grade": "source"
+    },
+    {
       "key": "mass_battle.OCTAGON_DMG_MULT",
       "name": "OCTAGON_DMG_MULT",
       "value": {
@@ -1924,17 +1935,6 @@
       "note": "[JUSTIFIED: mass_battle_v30.md:230-231 states canon's Morale range directly (\"Morale (1-7)\") — this is the direct citation, not an inference from the separate in-battle erosion floor at :254]",
       "citation": null,
       "citation_grade": null
-    },
-    {
-      "key": "mass_battle._MORALE_START_BASE",
-      "name": "_MORALE_START_BASE",
-      "value": 5,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "modules/mass_battle/massbattle.py",
-      "note": "[canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since; see GAP above]",
-      "citation": "inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since; see GAP above",
-      "citation_grade": "source"
     },
     {
       "key": "mass_battle._SEASON_FORCE_POWER",

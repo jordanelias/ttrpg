@@ -287,7 +287,7 @@ formations:
 #     base                          every draw but panic, strain and a charge on the front of a cell giving ground as ordered
 #     charged_by_horse_unbraced     charged by horse while not braced and not holding a pole or pike arm (MV H1-H3)
 #     struck_flank, struck_rear     the arc the struck body is hit on (CR D2)
-#     shaken                        morale below half its start
+#     shaken                        morale below half its start, or below half the ordinary start (5) for men who came to the field with less
 #     reforming                     switching weapons this tick (MV X2; `Unit.reforming`, set by an order's `in_hand`); re-forming a shape does not set it yet
 #     braced_against_front_charge   braced, or in a Hold role with a pole or pike arm, against a frontal charge (SQ 3 step 5)
 #     reserve_behind                a held reserve of its own side within reach behind it (CR D3; SQ 3 step 6, SQ 8)
