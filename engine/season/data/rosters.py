@@ -814,6 +814,7 @@ for _k, _m in WARRANT_MARK.items():
     if _m not in RECORD_KIND_OPTIONAL.get(_k, ()):
         raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
                           needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
+AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld complaint gives
 
 
 def is_warrant(kind, content) -> bool:

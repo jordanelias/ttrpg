@@ -916,8 +916,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED}
     # v19 AGREEMENTS: THE MAKING OF A PAPER OF TERMS, `(Event id, Record id)` -- where it passed into another's hand that same day (a covenant drawn up with the other side in the
     # room), its maker, the Event's actor, reads it below first hand as if he held it, so he knows what he wrote and can notice it broken. No later hand-over, no bystander.
+    # THE SAME FOR A FORGER (a row whose `how` is `drafting`): the copy is slipped on the day it is made, and without this he never learns which lie he has told.
+    drafting = {eid for eid in newly_held if getattr(VERB_TABLE.get(getattr(self.act_of.get(eid), "verb", None)), "how", None) == "drafting"}
     drafted = {(eid, rid) for eid, held_by in newly_held.items() for rid, (_h, rec) in held_by.items()
-               if made_by.get(rid) in TERMS_DRAFTED and w.first_event_naming(rid).id == eid}
+               if (made_by.get(rid) in TERMS_DRAFTED or eid in drafting) and w.first_event_naming(rid).id == eid}
     # v9 IN-22 (#457 `CARRY-SHORTFALL`, `H-160` limit 2): AN ACTORLESS EVENT'S READS REACH THE SEATS
     # WHOSE PURVIEW CONTAINS WHAT WAS READ. MATTER's larder pass is the one actorless writer of
     # `observed` (`loop/matter.py`, `19d`): a drained larder's `(rung, "shortfall:<kind>", units)`.
