@@ -4180,12 +4180,12 @@
         "revocation": null,
         "questions": {
           "tithe": {
-            "id": "prop_parish_tithe",
+            "id": "church_tithe",
             "predicate": "is owed a tithe of the land",
             "value": true
           },
           "torn": {
-            "id": "prop_parish_torn",
+            "id": "church_torn",
             "predicate": "reads the torn ground as a judgment",
             "value": true
           }

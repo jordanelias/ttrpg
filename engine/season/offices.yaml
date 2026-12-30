@@ -141,8 +141,8 @@ parish:
   # v19 PARISH: THE TWO QUESTIONS THE CHURCH SPEAKS ON BESIDE ITS CREED, made at the world's making as Propositions the head seat's rung is the subject of. `tithe` is what a tithe
   # agreement gives one's word to (`instruments.yaml: tithe`; a creed would make giving it a joining); `torn` is what a priest says where torn ground borders his territory.
   questions:
-    tithe: {id: prop_parish_tithe, predicate: "is owed a tithe of the land", value: true}
-    torn:  {id: prop_parish_torn, predicate: "reads the torn ground as a judgment", value: true}
+    tithe: {id: church_tithe, predicate: "is owed a tithe of the land", value: true}
+    torn:  {id: church_torn, predicate: "reads the torn ground as a judgment", value: true}
 
 meta:
   source: "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS)."
