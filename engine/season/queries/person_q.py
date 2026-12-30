@@ -1055,7 +1055,7 @@ class _Filed:
 
     @functools.cached_property
     def stores(self) -> dict:
-        """`{rung: {stock kind: value}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
+        """`{rung: {stock kind: ((when, lap, position), value)}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
         newest: dict = {}
         for i, c in enumerate(self.claims):
             stem, sep, kind = str(c.predicate).partition(":")
@@ -1064,7 +1064,7 @@ class _Filed:
                 key = (c.when, c.lap, i)
                 if kind not in kinds or key > kinds[kind][0]:
                     kinds[kind] = (key, c.value)
-        return {rung: {k: v for k, (_key, v) in kinds.items()} for rung, kinds in newest.items()}
+        return newest
 
     @functools.cached_property
     def offers_made(self) -> frozenset:
@@ -1203,9 +1203,9 @@ def _filed(ledger) -> _Filed:
     return kept
 
 
-def stores_said(p: "Person", rung) -> dict:
-    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`; read and never written. World-free."""
-    return _filed(p.ledger).stores.get(rung, {})
+def stores_said(p: "Person", rung, since: Optional[tuple] = None) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(when, lap)`. World-free."""
+    return {k: v for k, (key, v) in _filed(p.ledger).stores.get(rung, {}).items() if since is None or key[:2] >= since}
 
 
 def offers_made(p: "Person") -> frozenset:

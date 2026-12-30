@@ -55,6 +55,11 @@ lanes:
         added: 2
         behaviour: >-
           goods pay the season they were sent in, though they arrive in the next; a payer reads a due as met once goods set out, and owed again on hearing they were lost
+      - batch: workplan v19 SUPPLY, a levy asks for the want (2026-12-28)
+        added: 3
+        behaviour: >-
+          A levy's taking tells its officer what the treasury now holds, so he wants that much less.
+          The nearest store that can levy answers a hunger first; a levy takes no more than its store is still short of.
       - batch: v19 small offices (2026-12-30)
         added: 2
         behaviour: >-

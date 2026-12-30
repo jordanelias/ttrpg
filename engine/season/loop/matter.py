@@ -16,6 +16,7 @@ licensed in DELIBERATE.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import NamedTuple, Optional
 from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import roll_net_continuous
@@ -29,10 +30,11 @@ from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
+from ..data.verbs import LARDER_REMIT_ACTS
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
-from ..state.containment import ancestry, descendants, edges_to
+from ..state.containment import ancestry, descendants, edges_all, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
@@ -114,14 +116,40 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     return out
 
 
-def _need(w: "World", rid: str, kind: str) -> int:
+def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: Optional[dict] = None) -> int:
     """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
-    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
+    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`). `after` is a draw not yet written, `{rung: {kind: units}}`, laid over the stores."""
     if w.rungs[rid].kind in world_q.SETTLING_KINDS:      # a hearth, a community and a town are asked for what their own people eat
-        return world_q.demanded(w, rid).get(kind, 0)
+        return world_q.demanded(w, rid, draw).get(kind, 0)
     common = world_q.common_stores(w, world_q.home_of(w))
-    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - sum((w.rungs[r].stores or {}).get(kind, 0) for r in (t, *common.get(t, ())))) for t in descendants(w, rid)
-               if t in w.rungs and w.rungs[t].kind == "settlement")
+    stock = lambda r: (after or {}).get(r, {}).get(kind, (w.rungs[r].stores or {}).get(kind, 0))
+    # THE NEAREST STORE THAT CAN ANSWER ANSWERS FIRST (ruled by the coordinator, v19): a hunger passes up past a store between only for what that store does not hold and cannot levy. A free holder of a seat there
+    # that may levy takes from a town under it only what he has the right to take (`world_q.consented`) and no siege wall bars; what one rung's answer uses is no longer there for a rung above.
+    seats: dict = {}
+    for t in edges_all(w, "hold"):
+        if t.live and t.object in w.offices and t.subject in w.persons and not world_q.held_in_place(w, t.subject) and not LARDER_REMIT_ACTS.isdisjoint(t.granted_acts):
+            seats.setdefault(w.offices[t.object].rung, []).append((t.subject, t.object))
+    left, spare, between = defaultdict(int), defaultdict(int), {}
+    for t in descendants(w, rid):
+        if t not in w.rungs or w.rungs[t].kind != "settlement":
+            continue
+        chain = ancestry(w, t)
+        chain = chain[1:chain.index(rid) + 1]
+        gap = world_q.demanded(w, t, draw).get(kind, 0) - sum(stock(r) for r in (t, *common.get(t, ())))
+        left[chain[0]] += max(0, gap)
+        for i, r in enumerate(chain[:-1]):
+            between[r] = len(chain) - i, chain[i + 1]
+            if gap < 0 and any(world_q.consented(w, who, t, via, "requisition") and not world_q.walls_between(w, t, r) for who, via in seats.get(r, ())):
+                spare[r] -= gap
+    for r, (_depth, parent) in sorted(between.items(), key=lambda kv: (-kv[1][0], kv[0])):
+        held = stock(r) if r in w.rungs else 0
+        covered = min(left[r], held + spare[r])
+        left[parent] += left[r] - covered
+        above = parent
+        while above in between:
+            spare[above] = max(0, spare[above] - max(0, covered - held))
+            above = between[above][1]
+    need = left[rid]
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
@@ -1219,9 +1247,15 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
+    # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. EVERY season someone under it goes short, each store
+    # at or above them that holds nothing of the kind and is asked for some is named with what is asked of it, so whoever governs it can levy for it: a town still hungry is heard again.
+    kind, chain_of, home_of_row = w.fixtures.get("default_store_kind"), dict(sub_in.chains), {row.pid: row.home for row in sub.draw.rows}
+    hungry = set(short_seen) | {home_of_row[pid] for pid in short_by_person if pid in home_of_row}
+    draw = world_q._draw_dict(sub.draw) if hungry else None
+    for rid in sorted({a for src in hungry for a in ancestry(w, src)}) if stock_mode != "off" else ():
+        if rid in w.rungs and not (w.rungs[rid].stores or {}).get(kind) and (need := _need(w, rid, kind, larder_after, draw)) > 0:
+            short_seen[rid] = short_seen.get(rid, ()) + (Observation(rid, f"{NEED_PREDICATE}:{kind}", need),)
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
-    chain_of = dict(sub_in.chains)
-    home_of_row = {row.pid: row.home for row in sub.draw.rows}
     if short_by_person:
         # ⚠ A SHORTFALL EMITS NOTHING AND DECIDES NOTHING, on L5's rule: a threshold crossing
         # *"MAY NEVER PRODUCE AN OUTCOME"*. Inventing starvation here would be the outcome L5

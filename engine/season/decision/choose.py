@@ -39,7 +39,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
+from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
@@ -70,7 +70,7 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
-from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of
+from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -1677,8 +1677,12 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                      # v19 small offices: of his own motion he offers no post to one in arms against his house; a player may name them
             if to == p.id and any(t.kind == "hold" and t.live and t.object == c.subject for t in p.tenures):
                 continue                      # v19 DEPUTIES: handing a seat they hold to themselves is nothing
-        town_to = (c.operands or {}).get("to") if leans is not None and c.verb in SEAT_CONTESTS and SEAT_ROW_BY_ID.get(c.subject, {}).get("post") == "Lord" else None
-        if (chance is not None and chance in packed) or (town_to and ("town", town_to) in packed) or allow.done(c.verb, payload, seat):      # v19 DEPUTIES: one town to one person
+        town = (c.operands or {}).get("to") if leans is not None and c.verb in SEAT_CONTESTS and SEAT_ROW_BY_ID.get(c.subject, {}).get("post") == "Lord" else None      # v19 DEPUTIES: one town to one person
+        errand = None       # a levy for one store's want is one errand, whichever town it falls on: a second is weighed once he has heard what the first brought in
+        if payload and AMOUNT_SHARE_KEY in payload:
+            errand = ("levy", treasury_of(p, seat), payload.get("kind"))
+        keys = {chance, errand, ("town", town) if town else None} - {None}
+        if keys & packed or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
@@ -1718,9 +1722,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
-            packed.add(chance)
-            if town_to:
-                packed.add(("town", town_to))
+            packed |= keys
             continue
         spend = spends_form(r.form, c.verb)
         if spend in left and left[spend] <= 0 or r.calls and left[MET] <= 0:
@@ -1751,9 +1753,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
         day, held = free, holds
         scenes.append(sc)
-        packed.add(chance)
-        if town_to:
-            packed.add(("town", town_to))
+        packed |= keys
         if r.form == REPLY:
             answered.add((r.other, c.subject))
         if spend in left:
