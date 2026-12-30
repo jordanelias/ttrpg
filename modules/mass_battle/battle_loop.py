@@ -128,8 +128,10 @@ def chase_pace(chaser):
 
 def _follows(chaser, runner):
     """Whether there is still a fleeing enemy for `chaser` to follow (`ED-MB-0170`): the runner is still routed, still has men, is still on the field
-    and is no faster than its chaser, who has not been called back."""
-    if chaser.called_back or not runner.routed or runner.cur_troops <= 0 or flight_pace(runner) > chase_pace(chaser):
+    and is no faster than its chaser, or is within his reach still; and the chaser stands and has not been called back."""
+    if chaser.called_back or chaser.routed or chaser.disordered or not runner.routed or runner.cur_troops <= 0:
+        return False
+    if flight_pace(runner) > chase_pace(chaser) and not all(_reach(chaser, runner)[1:]):
         return False
     from modules.mass_battle.orchestration import BATTLEFIELD_SIZE
     row, col = runner.centroid()
@@ -157,18 +159,26 @@ def _nearest_runner(atom, foe):
     return min((x for x in foe.units if _follows(atom, x)), key=lambda x: min(fmath.hypot(p[0] - mine[0], p[1] - mine[1]) for p in x.cells_float()), default=None)
 
 
+def _reach(atom, runner):
+    """`(the nearest pair, atom's cells, the runner's)`: the living men of the two in reach of one another. The pair is `(distance, atom's place, the runner's)`, None where either has nobody."""
+    pos, his = ({c: p for c, p in u.cell_positions().items() if u.cell_troops.get(c, 0.0) > 0} for u in (atom, runner))
+    gaps = [(fmath.hypot(q[0] - p[0], q[1] - p[1]), c, d) for c, p in pos.items() for d, q in his.items()]
+    if not gaps:
+        return None, [], []
+    least, far = min(gaps), 2.0 * CELL_RADIUS + max(_TOUCH, reach_for(atom.troop_type, atom.in_hand))
+    near = [(c, d) for g, c, d in gaps if g <= far]
+    return (least[0], pos[least[1]], his[least[2]]), sorted({c for c, _d in near}), sorted({d for _c, d in near})
+
+
 def _close_on(atom, runner):
     """`atom` asks to go straight at the nearest of `runner`'s men, its own pace and no further than touching him, with what he can run in a tick added, so that one at
     a runner's back stays there. Returns the cells in reach of one another before anyone moves, `(its own, the runner's)`."""
-    pos, his = atom.cell_positions(), runner.cell_positions()
-    gaps = [(fmath.hypot(q[0] - p[0], q[1] - p[1]), c, d) for c, p in pos.items() for d, q in his.items()]
-    least = min(gaps)
-    near = [(g, c, d) for g, c, d in gaps if g <= 2.0 * CELL_RADIUS + max(_TOUCH, reach_for(atom.troop_type, atom.in_hand))]
-    p, q = pos[least[1]], his[least[2]]
-    step = min(chase_pace(atom), max(0.0, least[0] - 2.0 * CELL_RADIUS) + flight_pace(runner))
-    if least[0] > 0:
-        atom.want(step * (q[0] - p[0]) / least[0], step * (q[1] - p[1]) / least[0])
-    return sorted({c for _g, c, _d in near}), sorted({d for _g, _c, d in near})
+    nearest, mine, his = _reach(atom, runner)
+    if nearest is not None and nearest[0] > 0:
+        gap, p, q = nearest
+        step = min(chase_pace(atom), max(0.0, gap - 2.0 * CELL_RADIUS) + flight_pace(runner))
+        atom.want(step * (q[0] - p[0]) / gap, step * (q[1] - p[1]) / gap)
+    return mine, his
 
 
 def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
@@ -195,7 +205,7 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
     now = _chasing_now(chasing)
     for side, me, foe in (('A', unit_a, unit_b), ('B', unit_b, unit_a)):
         for slot, atom in enumerate(me.units):
-            if atom.routed or atom.disordered:
+            if atom.routed or atom.disordered or getattr(atom, '_held_back', None) == bout:
                 continue
             files = _files_of(me, atom)
             atom._has_wind = not files or any(b.stamina > 0 for b in files)
@@ -218,6 +228,8 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
                         atom.target_delay_ticks = max(atom.target_delay_ticks, 1)
                     goes = band is Degree.FAILURE
                 if not goes:
+                    if foe.routed and order is not None:
+                        atom._held_back = bout   # the whole army runs and it was asked once: it stays in hand
                     continue
                 entry = chasing.setdefault((id(atom), id(broken)), [atom, broken, 0, side, slot])
             entry[2] += 1
@@ -542,8 +554,9 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                         _a.close_ranks()
                 sync_col_grid(unit_a)
                 sync_col_grid(unit_b)
-            update_stamina(unit_a, result["met"])   # Increment 3: drain engaged (depth-damped), rest others
-            update_stamina(unit_b, result["met"])
+            _running = set(_chasing_now(chasing))   # a unit running after the broken is no reserve at rest
+            update_stamina(unit_a, result["met"], _running)   # Increment 3: drain engaged (depth-damped), rest others
+            update_stamina(unit_b, result["met"], _running)
         # [ED-MB-0052 / C1] Attribution brackets the EXISTING assignment; the arithmetic below is
         # byte-identical to what it replaced. Melee and volley are separated by computing each
         # side's split from the same terms the assignment uses — no second derivation of either.

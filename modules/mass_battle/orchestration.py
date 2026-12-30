@@ -1397,14 +1397,26 @@ def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):
     for atom in routed.units:
         atom.routed = True
     sync_col_grid(winner)
+    conceded = {id(u): u.conceded for u in winner.units}
+
+    def as_told():
+        """An army that has won gives nothing up by drawing off: a unit told to withdraw, by its commander or a standing order, leaves the runners be."""
+        for u in winner.units:
+            if u.conceded and not conceded[id(u)]:
+                u.conceded, u.called_back = False, True
     while t - tick < daylight and routed.hp > 0 and not winner.disordered:
+        check_orders(winner, t + 1, set())          # an order given late lands here, as in any tick
+        as_told()
         chase_step(unit_a, unit_b, t + 1, chasing, rearguard=band is Degree.PARTIAL)
         t += 1
+        for u in winner.units:
+            u.reforming = False                     # a change of weapon costs its tick, no more
         resolve_toi_and_commit(unit_a.units, unit_b.units)
         if not _chasing_now(chasing):
             break
         if on_window is not None and (t - tick) % TICKS_PER_PHASE == 0:
             on_window(t)
+            as_told()
     lost = before - routed.hp
     return (lost, 0.0) if routed is unit_a else (0.0, lost)
 

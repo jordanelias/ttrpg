@@ -310,10 +310,10 @@ def _drain_scale(unit, pairs):
 #: the next file whatever float drift the march left (the midpoint between the two).
 ADJACENT_FILE = 1.5  # [JUSTIFIED: the midpoint between one pitch and two, the boundary of "the file next to an engaged one" on a unit-pitch lattice of bodies (CELL_RADIUS 0.5); it replaces the integer test abs(col - engaged_col) <= 1, which held only for files one apart exactly]
 
-def update_stamina(unit, pairs):
+def update_stamina(unit, pairs, running=()):
     """Increment 3: drain stamina of engaged files (damped by depth — deeper rotates fresh ranks forward, so it tires slower), rest
     non-engaged files. Depth is the fatigue counter. B19.13: the drain is scaled by the contact's `exposure_d / EXPOSURE_BASE`
-    (`_drain_scale`)."""
+    (`_drain_scale`). A unit named in `running` (by `id`: it is chasing) gets no rest."""
     grid = getattr(unit, 'col_grid', None)
     if not grid:
         return
@@ -343,5 +343,5 @@ def update_stamina(unit, pairs):
             # Only GENUINE reserves recover: a file with no live cell beside an engaged cell across the line (truly behind the
             # fighting), and only while battle is joined. A front-line file momentarily out of this tick's contact set is NOT a
             # reserve and must not spuriously heal (which masked front fatigue). Beside = within ADJACENT_FILE pitches, on live floats.
-            if joined and not any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral):
+            if joined and id(unit.units[b.col[0]]) not in running and not any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral):
                 b.stamina = min(float(STAMINA_MAX), b.stamina + MB_STAMINA_REST / carry_fatigue(unit, b))
