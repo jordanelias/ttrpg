@@ -63,7 +63,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead challenger's call-out is closed
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.rosters import DEED_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
+from ..data.rosters import BESIEGED_KINDS, DEED_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import CARD_TIES, FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
@@ -14612,7 +14612,7 @@ def _relief_rows(w: World, p: Person, seats: list) -> list:
     siege. Resolver-side and read-only."""
     if not seats:
         return []
-    heard = {c.subject for c in p.ledger}
+    heard = {c.subject for c in p.ledger if c.predicate in BESIEGED_KINDS}
     sieged = [t for b in besiegers(w) for t in towns_shut_by(w, subject_of(b.under_way.act)) if t in heard or b.id in heard]
     if not sieged:
         return []
@@ -14635,7 +14635,7 @@ def _muster_rows(w: World, p: Person, seats: list) -> list:
         return []
     armies = _armies_held(w)
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS}
-    standing = {man for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "muster" and rid not in answered and issuer_of(w, rid) == p.id
+    standing = {man for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "muster" and rid not in answered and not _lapsed(w, rec) and issuer_of(w, rid) == p.id
                 for man in addressees_of(rec.subject_matter)}
     out = []
     for s in seats:
@@ -14687,7 +14687,7 @@ def order_stands(w: World, a) -> bool:
         return (man, dest, a.via) in holds_due(w, p)
     if kind == "attend":
         return (man, dest, a.via) in _attend_rows(w, p, [a.via], (w.tick, a.day) if a.day else None)
-    if kind != "mend" or not dest or place_of(w, man) == dest or arrival_only(w, dest) or (man, dest) in _orders_standing(w, p):
+    if kind != "mend" or not dest or place_of(w, man) == dest or arrival_only(w, dest) or (man, dest) in _orders_standing(w, p) or _against(w, p, a.via, man):
         return False
     return dest in worn_known(w, p)
 
@@ -14704,7 +14704,7 @@ def holds_due(w: World, p: Person) -> tuple:
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
     if not seats:
         return ()
-    heard = {c.subject for c in p.ledger}
+    heard = {c.subject for c in p.ledger if c.predicate in BESIEGED_KINDS}
     sieged: dict = {}           # town -> the season the longest-standing siege shutting it began
     for b in besiegers(w):
         for t in towns_shut_by(w, subject_of(b.under_way.act)):
@@ -14717,7 +14717,7 @@ def holds_due(w: World, p: Person) -> tuple:
     standing = set()
     for rid, rec in w.records.items():
         m = rec.subject_matter
-        if rec.kind == "dispensation" and m.get("order") == "hold" and issuer_of(w, rid) == p.id and (rid not in answered or rid in complied and (made_at(w, rid) or 0) >= sieged.get(m.get("at"), 0)):
+        if rec.kind == "dispensation" and m.get("order") == "hold" and issuer_of(w, rid) == p.id and (rid not in answered and not _lapsed(w, rec) or rid in complied and (made_at(w, rid) or 0) >= sieged.get(m.get("at"), 0)):
             standing.update((man, m.get("at")) for man in addressees_of(m))
     out = []
     for s in seats:
@@ -14768,12 +14768,17 @@ def _errand_rows(w: World, p: Person) -> tuple:
     return tuple(first.values())
 
 
+def _lapsed(w: World, rec) -> bool:
+    """HAS THE ORDER `rec` RUN OUT: it declares stages and every one has ripened."""
+    return bool(rec.stages) and not a_stage_unmatured(w, rec)
+
+
 def _orders_standing(w: World, p: Person) -> set:
     """THE `(man, place)` PAIRS OF `p`'s OWN ORDERS THAT STILL STAND: a `dispensation` naming a place that `p`'s own `dispatch` made (he may have handed the paper over), not lapsed, on which his own ledger holds no answer."""
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS}
     out: set = set()
     for rid, rec in w.records.items():
-        if rec.kind != "dispensation" or order_destination(w, rid) is None or rid in answered or (rec.stages and not a_stage_unmatured(w, rec)):
+        if rec.kind != "dispensation" or order_destination(w, rid) is None or rid in answered or _lapsed(w, rec):
             continue
         made = _creating_act(w, rid)
         if getattr(made, "actor", None) == p.id and made.verb == "dispatch":

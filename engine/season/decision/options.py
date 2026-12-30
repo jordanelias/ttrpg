@@ -89,7 +89,7 @@ _DUTY_ORDERS = ("attend",)          # ORDERS: the deed a `duty_at` stamp names -
 _HOLD_ORDER = "hold"               # ORDERS: a man in a besieged town told to stay there (`hold_at` stamps)
 _MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged; the other three have no producer here
 if not {_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, *_DUTY_ORDERS} <= {o.id for o in order_kinds()}:
-    raise Unspecified(f"`order_kinds.yaml` has no {_MEND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
+    raise Unspecified(f"`order_kinds.yaml` lacks one of {(_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, *_DUTY_ORDERS)}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 

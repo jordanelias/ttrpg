@@ -60,7 +60,7 @@ from ..queries import cache, world_q
 from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
-from ..state.carriers import Claim, Event, Said
+from ..state.carriers import Claim, Event, Said, subject_of
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
@@ -1044,7 +1044,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             kind = None if act is None else ORDER_DEEDS.get(e.kind)
             if kind is None:
                 continue
-            site = w.sites.get((act.payload or {}).get("subject")) if kind == "mend" else None
+            site = w.sites.get(subject_of(act)) if kind == "mend" else None
             for rid, rec in (() if kind == "mend" and site is None else sorted(w.records.items())):
                 content = rec.subject_matter if rec.kind == "dispensation" else {}
                 if content.get("order") == kind and (kind != "mend" or content.get("at") == site.rung) and addressed_to(content, act.actor):

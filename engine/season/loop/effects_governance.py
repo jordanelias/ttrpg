@@ -55,11 +55,10 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     act's `deed`, the order's kind (`_req_dispatch` refuses an order with none), `force` `None` (an order is not drawn: no contest sits on
     `dispatch`, `14_VERBS_BINDING_D` UNDECIDED (U2)). `rosters.yaml: proclaimed` lists `dispatch` beside `issue`, so WITNESS
     deposits its content to whoever learns it was given and the man answers it as he answers a decree: `comply` relocates him
-    (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second.
-"""
+    (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second."""
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d["deed"]}, _seat_rung(w, a))
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed")}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":
