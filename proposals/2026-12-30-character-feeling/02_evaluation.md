@@ -1,6 +1,6 @@
 # How the game decides what a person does, and what the plan already means to change
 
-## Status: PROPOSED, held for Jordan's word. Resolves nothing at runtime.
+## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0606`), with both recommended answers. Reference; resolves nothing at runtime.
 
 Figures are from the game at commit `6b1ea9f3` (30 December 2026), worlds 0, 1 and 2, one season each unless said
 otherwise. The premise check beside this file (`01_premise_check.md`) has the runs behind them.

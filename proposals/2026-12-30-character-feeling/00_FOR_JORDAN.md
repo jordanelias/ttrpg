@@ -1,6 +1,6 @@
 # Feeling and choice: eight cases, before and after
 
-## Status: PROPOSED, held for your word. Nothing here is built.
+## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0606`), with both recommended answers. Reference; resolves nothing at runtime. Nothing here is built.
 
 You asked how a character should actually *feel* about what to do, and how a house and its people should shape each other. Today a person in the game acts on two things. One is whether they like whoever an act is about. The other is prompts: a letter, a vacant post or a war is put before
 them, and it pulls everyone equally hard, whoever they are. Family, an oath and home do nothing. A house can neither gain heart nor lose it.

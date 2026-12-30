@@ -1,6 +1,6 @@
 # Premise check: does a person in Valoria feel anything about what they do?
 
-## Status: PROPOSED, held for Jordan's word. Resolves nothing at runtime.
+## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0606`), with both recommended answers. Reference; resolves nothing at runtime.
 
 **Verdict: the premise does not hold.** People in the running game are moved by two things: how much they like or
 dislike whoever an act is about, and flat prompts that pull everybody alike. Principle speaks in a whisper. Family, a

@@ -1,6 +1,6 @@
 # What a great house is to its people, and they to it
 
-## Status: PROPOSED, held for Jordan's word. Resolves nothing at runtime. Nothing here is built.
+## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0606`), with both recommended answers. Reference; resolves nothing at runtime. Nothing here is built.
 
 Jordan's rulings of 30 December 2026 are the frame, and are not reopened: a faction decides nothing by itself; it gives offices, seats and
 settlements their direction and allegiance, and conditions how its people are expected to behave, by expectation, creed, demand and obligation; the influence between it and its people is

@@ -1,6 +1,6 @@
 # How a person should feel about what to do
 
-## Status: PROPOSED, held for Jordan's word. Resolves nothing at runtime. Nothing here is built.
+## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0606`), with both recommended answers. Reference; resolves nothing at runtime. Nothing here is built.
 
 **In one sentence:** a person should weigh an act before doing it the way they would judge it afterwards: *what does it do,
 to whom, and how much are they mine?* Then: *does it bring me nearer what I want?* And: *am I someone who does that?*

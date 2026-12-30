@@ -1,6 +1,6 @@
 # How a person in Valoria should feel about what to do
 
-## Status: PROPOSED, held for Jordan's word. Resolves nothing at runtime.
+## Status: APPROVED by Jordan, 2026-12-30 (`ED-IN-0606`), with both recommended answers. Reference; resolves nothing at runtime.
 
 Jordan's question: how should a character actually *feel* about what to do, given who they are, their family and friends, their
 ambitions, their house, their office and where they live; what, then, are pursuits, ethics and stances; and how do a house and its people shape each other?
