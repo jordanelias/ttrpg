@@ -879,6 +879,19 @@ seats:
     source:     "systems/world/reference/worldbuilding_v30.md §8 (\"informal\")"
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
+  - id:         off_warden_chief
+    post:       "Warden-Chief"
+    rung:       {territory: "T15"}
+    body:       null
+    faction:    "Wardens"
+    remit_acts: [issue]
+    conferral:  null
+    revocation: null
+    holder:     "NPC-001"
+    obligees:   ["NPC-075"]
+    source:     "ED-IN-0611 (Jordan, 2026-12-30); `proposals/2026-12-30-character-feeling/07_axes.md`: a body with Edeyja's post at its head and Orm under her, seated at Askeheim"
+    note:       "[NEW]. [ASSUMPTION; Jordan to correct: nobody appoints or removes the Chief; she and Orm keep the homes they have, since nobody can live at Askeheim in the game yet]"
+
 # THE FOREIGN FACTION'S TWO SEATS (v9 IN-36; #457 D4, RS-21 item 4: one foreign faction, two seats). Same row
 # shape as `seats:` and NOT counted among its thirty-one: the seats of `rosters.yaml: foreign_cast`'s factions
 # exist only in a world built with `build_realm(foreign=True)`, which MINTS them (their holders have no

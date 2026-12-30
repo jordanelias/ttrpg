@@ -15,6 +15,12 @@ lanes:
           a town demanded may be given up and ends the quarrel; a march on the other's town breaks a peace for whoever saw it; taking the declarer does not end the war; a peace calls an
           army home, and one still there a season later has broken it; a head does not forget a war and offers its peace to the other side's head alone; nobody is at war with themselves; the town a head asks for is one
           they have claimed, or where their own people live, or that has the grain they lack, or the nearest, and the demand says which; a head who never swore to the war can accept its peace; a head who holds another power's seat declares through their own; whoever leads each side now can end a war; a town taken and lost again was never the taker's
+      - batch: ED-IN-0606, ED-IN-0611, what a house wants (2026-12-30)
+        added: 11
+        behaviour: >-
+          a king is drawn to forgive a duke and not to march, and to strip or war on a loyal one counts against it, unless they broke faith first and are unforgiven; an aim weighs double on a post-holder and not on another
+          house, nor on one only sworn to it; the three houses resent the Church's power together and each other's crown apart; bread to an Einhir town is no revival; a place to be kept is never finished with; who was king
+          when he was killed is remembered
       - batch: v19 TRANSFER, returned goods land once (2026-12-30)
         added: 1
         behaviour: >-

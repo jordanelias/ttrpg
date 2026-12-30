@@ -1,5 +1,5 @@
-"""CL-THRUST B2.1 / B2.2 (batch B10-05 landing) -- THE SCHEMA ONLY: the closed `thrust_axes` roster, the
-optional `axis:` key on a goal row, and the top-level `goal_stages` list, all read by the ONE loader
+"""CL-THRUST B2.1 / B2.2 (batch B10-05 landing) -- THE SCHEMA ONLY: the closed `political_axes` roster
+(ED-IN-0611; it was `thrust_axes`), the optional `axis:` and `deeds:` keys on a goal row, and the top-level `goal_stages` list, all read by the ONE loader
 `data/goals.py`. Nothing reads a stage yet (`current_stage` is B3.1), no row is authored, and no hash moves.
 
 A loader that cannot refuse is absent (`CLAUDE.md` §0.1 pt 2). Every refusal the entry lists is PLANTED here,
@@ -46,16 +46,16 @@ def _stage(sid, term, cell, pursuits=None):
 
 
 def _base() -> dict:
-    """A valid document: one orientation goal, three goals that mint a Proposition (two carrying an `axis:`,
-    one a pole that is not among the ten), and two stage rows -- one for one goal, one for two goals, with a
+    """A valid document: one orientation goal, three goals that mint a Proposition (two carrying a `deeds:` and an
+    `axis:`), and two stage rows -- one for one goal, one for two goals, with a
     term repeated (non-decreasing is lawful) and a mixed cell."""
     return {
         "goals": [
             _goal("g_orient", {"faction": "Löwenritter"}, {"kind": "orientation"}),
             _goal("g_throne", {"faction": "Valorsmark"}, {"kind": "seat_holders", "seats": ["off_king"]},
-                  stance=1, axis="political_authority"),
+                  stance=1, deeds="rule", axis={"throne": "Valorsmark"}),
             _goal("g_rung", {"faction": "Hafenmark"}, {"kind": "rung", "rung": "terr_T9"},
-                  axis="uphold_church"),
+                  deeds="keep", axis={"faith": "church"}),
             _goal("g_deeds", {"faction": "Varfell"}, {"kind": "deed_doers", "kinds": ["bond.formed"]}),
         ],
         "goal_stages": [
@@ -125,7 +125,7 @@ def test_a_valid_hand_built_document_loads_and_each_goal_carries_its_row():
     got = {g.id: g for g in goals.parse(_base())}
     assert list(got) == [r["id"] for r in _base()["goals"]], "file order, one Goal per row"
     # the axes: a member of the ten, a pole that is not among them, and none
-    assert got["g_throne"].axis == "political_authority" and got["g_rung"].axis == "uphold_church"
+    assert got["g_throne"].axis == ("throne", "Valorsmark") and got["g_rung"].axis == ("faith", "church")
     assert got["g_orient"].axis is None and got["g_deeds"].axis is None
     # the stage rows: attached to every goal they are `for:`, shared, and absent elsewhere
     one, pair = got["g_throne"].stages, got["g_rung"].stages
@@ -149,6 +149,7 @@ def test_a_missing_goal_stages_key_reads_as_empty_and_nothing_else_moves():
     del bare["goal_stages"]
     for row in bare["goals"]:
         row.pop("axis", None)
+        row.pop("deeds", None)
     explicit = copy.deepcopy(bare)
     explicit["goal_stages"] = []
     got = goals.parse(bare)
@@ -160,7 +161,7 @@ def test_the_shipped_goals_file_axes_load_and_its_stage_rows_load_onto_their_goa
     raw = yaml.safe_load(files.GOALS_YAML.read_text(encoding="utf-8"))
     # B10.73 authors the first stage row (ARC-47's); a goal carries stages exactly when a row names it in `for:`.
     staged = {gid: row["id"] for row in raw.get("goal_stages") or [] for gid in row["for"]}
-    drafted = {r["id"]: r["axis"] for r in raw["goals"] if "axis" in r}
+    drafted = {r["id"]: next(iter(r["axis"].items())) for r in raw["goals"] if "axis" in r}
     assert drafted, "B38.52 drafts axes"
     monkeypatch.setattr(goals, "_CACHE", None)
     loaded = goals.goals()
@@ -174,22 +175,21 @@ def test_the_shipped_goals_file_axes_load_and_its_stage_rows_load_onto_their_goa
 
 # ------------------------------------------------------------------------------ B2.1: the roster and `axis:`
 
-def test_every_rostered_axis_is_accepted_on_a_row_that_mints_a_proposition():
-    checked = 0
-    for axis in sorted(roster("thrust_axes")):
-        got = goals.parse(_set_goal("g_deeds", "axis", axis))
-        assert next(g for g in got if g.id == "g_deeds").axis == axis
-        checked += 1
-    assert checked == len(roster("thrust_axes")) >= 10, checked
+def test_every_side_a_body_takes_is_accepted_on_a_row_whose_deeds_are_named():
+    sides = sorted({(a, s) for stands in rosters.AXIS_SIDES.values() for a, side in stands.items() for s in side})
+    for axis, side in sides:
+        got = goals.parse(_set_goal("g_throne", "axis", {axis: side}))
+        assert next(g for g in got if g.id == "g_throne").axis == (axis, side)
+    assert {a for a, _ in sides} == set(roster("political_axes"))
 
 
 def _check_a_pole_the_opposes_map_pairs_that_is_no_member_is_refused_at_parse(monkeypatch):
-    """The map is the roster's second half; a pole outside `values:` is an axis no row could carry."""
-    planted = dict(roster_map("thrust_axes", "opposes"), purge_altonia="a_pole_nobody_listed")
-    monkeypatch.setitem(rosters._ROSTERS["thrust_axes"], "opposes", planted)
+    """A body with a side on an axis nobody listed, which no row could carry."""
+    planted = dict(roster_map("political_axes", "bodies"), Guilds={"a_pole_nobody_listed": {"for": "mild"}})
+    monkeypatch.setitem(rosters._ROSTERS["political_axes"], "bodies", planted)
     with pytest.raises(Unspecified) as red:
         goals.parse(_base())
-    assert "a_pole_nobody_listed" in red.value.what and "thrust_axes" in red.value.where
+    assert "a_pole_nobody_listed" in red.value.what and "political_axes" in red.value.where
     assert type(red.value) is Unspecified
     # the control: unplanted, the same document loads
     monkeypatch.undo()
@@ -198,16 +198,14 @@ def _check_a_pole_the_opposes_map_pairs_that_is_no_member_is_refused_at_parse(mo
 
 # (name, doc, refusal type, a fragment of `.what`, a fragment of `.where` naming the row)
 _AXIS_PLANTS = [
-    ("an axis off the roster", _set_goal("g_throne", "axis", "world_peace"), Unspecified, "world_peace",
-     "g_throne"),
-    ("an axis that is a list", _set_goal("g_throne", "axis", ["political_authority"]), Unspecified,
-     "political_authority", "g_throne"),
+    ("an axis off the roster", _set_goal("g_throne", "axis", {"world_peace": "for"}), Unspecified, "world_peace", "g_throne"),
+    ("a side nobody takes", _set_goal("g_throne", "axis", {"throne": "Schoenland"}), Unspecified, "Schoenland", "g_throne"),
+    ("an axis that is a list", _set_goal("g_throne", "axis", ["throne"]), Unspecified, "throne", "g_throne"),
     ("an axis that is null", _set_goal("g_throne", "axis", None), Unspecified, "None", "g_throne"),
-    # THE PLANTED-FAILURE TARGET of B2.1: a member of the roster, on a row that mints nothing
-    ("an axis on an orientation row", _set_goal("g_orient", "axis", "faction_standing"), Forbidden,
-     "orientation", "g_orient"),
-    ("a pole that is no member on an orientation row", _set_goal("g_orient", "axis", "uphold_caste"),
-     Forbidden, "orientation", "g_orient"),
+    # THE PLANTED-FAILURE TARGET: a true side, on a row no deed could serve
+    ("an axis without `deeds:`", _set_goal("g_deeds", "axis", {"throne": "Varfell"}), Unspecified, "throne", "g_deeds"),
+    ("deeds off the roster", _set_goal("g_deeds", "deeds", "kindness"), Unspecified, "kindness", "g_deeds"),
+    ("deeds that want an object, on an orientation row", _set_goal("g_orient", "deeds", "rule"), Unspecified, "orientation", "g_orient"),
 ]
 
 
@@ -396,7 +394,7 @@ def test_a_good_file_with_stages_loads_through_the_reader_and_replaced_rows_carr
     path.write_text(yaml.safe_dump(_base(), allow_unicode=True), encoding="utf-8")
     monkeypatch.setattr(goals, "GOALS_YAML", path)
     monkeypatch.setattr(goals, "_CACHE", None)
-    assert goals.goal("g_throne").stages.id == "gs_throne" and goals.goal("g_throne").axis == "political_authority"
+    assert goals.goal("g_throne").stages.id == "gs_throne" and goals.goal("g_throne").axis == ("throne", "Valorsmark")
     # the one cache: swapping the goals swaps the stage rows with them (`decision_spread.no_goals`)
     with goals.rows_replaced():
         assert goals.goals() == () and goals.goal("g_throne") is None

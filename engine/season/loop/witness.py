@@ -658,7 +658,7 @@ def forget(w, token, p, cap: int, cited) -> None:
 
     def read(r):
         parts = regard_parts(p, r, fx)      # the caste estimate is left out: it reads a sighting `held_longer` keeps, never a deed
-        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues + parts.harmed,
+        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues + parts.harmed + parts.cause,
                 _deed_grievance(p, r, *rest, *grievance_fade(fx, w.tick)))
     before = {r: read(r) for r in referents}
     # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one

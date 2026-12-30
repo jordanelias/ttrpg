@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 631,
-    "uncited": 509,
+    "total": 635,
+    "uncited": 513,
     "of_which_assumption_grade": 7
   },
-  "count": 631,
+  "count": 635,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 72,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 330,
+    "engine.season.settings": 334,
     "engine.season.realm": 11
   },
   "params": [
@@ -4688,6 +4688,50 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-224`, swept 1 / 4 / 20 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ambition_steps",
+      "name": "ambition_steps",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ambition_steps_member",
+      "name": "ambition_steps_member",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: half a post-holder's]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.side_strong",
+      "name": "side_strong",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.side_mild",
+      "name": "side_mild",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: half a strong side]",
       "citation": null,
       "citation_grade": null
     },

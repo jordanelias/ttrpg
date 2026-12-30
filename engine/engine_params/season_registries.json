@@ -2815,7 +2815,10 @@
               "off_king"
             ]
           },
-          "axis": "political_authority",
+          "deeds": "rule",
+          "axis": {
+            "throne": "Valorsmark"
+          },
           "stance": 1,
           "pursuits": {
             "stability": 0.4,
@@ -2829,10 +2832,12 @@
           "org": {
             "faction": "L\u00f6wenritter"
           },
-          "text": "the Loewenritter keep the realm militarily secure and stable",
+          "text": "the Order keeps Ehrenfeld, the hinge of the realm, safe",
           "object": {
-            "kind": "orientation"
+            "kind": "rung",
+            "rung": "set_s_014"
           },
+          "deeds": "keep",
           "pursuits": {
             "stability": 0.6,
             "honour": 0.4
@@ -2855,7 +2860,10 @@
               "off_king"
             ]
           },
-          "axis": "political_authority",
+          "deeds": "rule",
+          "axis": {
+            "throne": "Valorsmark"
+          },
           "stance": 1,
           "pursuits": {
             "honour": 0.5,
@@ -2882,7 +2890,10 @@
               "off_princess"
             ]
           },
-          "axis": "political_authority",
+          "deeds": "rule",
+          "axis": {
+            "throne": "Valorsmark"
+          },
           "stance": 1,
           "pursuits": {
             "stability": 0.5,
@@ -2905,6 +2916,7 @@
             "kind": "deed_doers",
             "against": "goal_riskbreakers_royal_safety"
           },
+          "deeds": "against",
           "pursuits": {
             "stability": 0.5,
             "justice": 0.3,
@@ -2928,6 +2940,7 @@
               "record.destroyed"
             ]
           },
+          "deeds": "against",
           "pursuits": {
             "justice": 0.6,
             "virtue": 0.4
@@ -2948,7 +2961,6 @@
             "kind": "deed_doers",
             "engaging": "einhir_restoration"
           },
-          "axis": "uphold_church",
           "pursuits": {
             "doctrine": 0.6,
             "justice": 0.2,
@@ -2965,10 +2977,15 @@
           "org": {
             "faction": "Restoration Movement"
           },
-          "text": "the Restoration Movement revives the Einhir way",
+          "text": "the Movement makes Grauwald a living home of the Einhir way",
           "object": {
-            "kind": "orientation"
+            "kind": "rung",
+            "rung": "set_s_026"
           },
+          "axis": {
+            "faith": "einhir"
+          },
+          "deeds": "mend",
           "pursuits": {
             "justice": 0.3,
             "liberty": 0.25,
@@ -2991,6 +3008,10 @@
               "off_senior_inquisitor"
             ]
           },
+          "axis": {
+            "faith": "einhir"
+          },
+          "deeds": "against",
           "stance": -1,
           "pursuits": {
             "liberty": 0.7,
@@ -3003,16 +3024,40 @@
           "org": {
             "faction": "Valorsmark"
           },
-          "text": "the Crown resists Altonia -- the peninsula is not accommodated away",
+          "text": "the Crown keeps its heir out of Altonian hands",
           "object": {
-            "kind": "orientation"
+            "kind": "seat_holders",
+            "seats": [
+              "off_heir"
+            ]
           },
+          "axis": {
+            "empire": "valoria"
+          },
+          "deeds": "safe",
           "pursuits": {
             "honour": 0.4,
             "stability": 0.3,
             "liberty": 0.3
           },
           "source": "Intent only: `faction_canon_v30` Part B Crown, Foil Dynamics axis 8 (External threat), and Doctrine Notes (Altonia as the external invasion). [CONFLICT in the sources, resolved here: the canon splits the Crown on axis 8 -- an accommodation faction (the King) against a resistance faction (the Widow Regent); the plan names the Crown's aim as resistance to Altonia, and an orientation takes neither side. ASSUMPTION; medium; Jordan to correct -- revert: delete the row and the accommodation reading stands. Altonia is a faction since IN-36, seated only by `build_realm(foreign=True)`.]"
+        },
+        {
+          "id": "goal_crown_realm_united",
+          "org": {
+            "faction": "Valorsmark"
+          },
+          "text": "the Crown keeps the realm united",
+          "object": {
+            "kind": "orientation"
+          },
+          "deeds": "unity",
+          "pursuits": {
+            "stability": 0.4,
+            "justice": 0.3,
+            "stewardship": 0.3
+          },
+          "source": "`ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), row 11 of `06_house_ambitions.md`. No axis: were it on `throne`, Varfell and Hafenmark would resent every peace. [ASSUMPTION; Jordan to correct: the weights]"
         },
         {
           "id": "goal_crown_inner_circle_counsel",
@@ -3062,6 +3107,7 @@
               "site.ravaged"
             ]
           },
+          "deeds": "against",
           "stance": -1,
           "pursuits": {
             "justice": 0.5,
@@ -3075,10 +3121,14 @@
           "org": {
             "faction": "Church of Solmund"
           },
-          "text": "the Church establishes Solmundan Orthodoxy across the peninsula",
+          "text": "the Church spreads the strict orthodoxy of Solmund across the peninsula and stamps out every other belief",
           "object": {
             "kind": "orientation"
           },
+          "axis": {
+            "faith": "church"
+          },
+          "deeds": "orthodoxy",
           "pursuits": {
             "doctrine": 0.6,
             "stability": 0.2,
@@ -3096,7 +3146,6 @@
             "kind": "deed_doers",
             "engaging": "einhir_restoration"
           },
-          "axis": "uphold_church",
           "pursuits": {
             "doctrine": 0.7,
             "justice": 0.2,
@@ -3116,7 +3165,10 @@
               "off_restoration_leader"
             ]
           },
-          "axis": "suppress_einhir_revival",
+          "deeds": "against",
+          "axis": {
+            "faith": "church"
+          },
           "stance": -1,
           "pursuits": {
             "doctrine": 0.6,
@@ -3193,10 +3245,17 @@
           "org": {
             "faction": "Hafenmark"
           },
-          "text": "Hafenmark asserts the dynasty of its constitutional duchy",
+          "text": "Hafenmark takes the Crown",
           "object": {
-            "kind": "orientation"
+            "kind": "seat_holders",
+            "seats": [
+              "off_duchess_hafenmark"
+            ]
           },
+          "axis": {
+            "throne": "Hafenmark"
+          },
+          "deeds": "rule",
           "pursuits": {
             "honour": 0.3,
             "stewardship": 0.3,
@@ -3210,10 +3269,12 @@
           "org": {
             "faction": "Hafenmark"
           },
-          "text": "Hafenmark keeps the constitutional order -- rule by procedure, not by decree",
+          "text": "Hafenmark keeps Parliament's seat at Gransol safe and sitting",
           "object": {
-            "kind": "orientation"
+            "kind": "rung",
+            "rung": "set_s_018"
           },
+          "deeds": "keep",
           "pursuits": {
             "justice": 0.5,
             "stability": 0.3,
@@ -3233,6 +3294,10 @@
               "off_confessor"
             ]
           },
+          "axis": {
+            "church_power": "against"
+          },
+          "deeds": "against",
           "stance": -1,
           "pursuits": {
             "liberty": 0.4,
@@ -3267,6 +3332,7 @@
             "kind": "rung",
             "rung": "terr_T15"
           },
+          "deeds": "take",
           "pursuits": {
             "honour": 0.5,
             "reputation": 0.3,
@@ -3284,6 +3350,7 @@
             "kind": "rung",
             "rung": "terr_T13"
           },
+          "deeds": "take",
           "pursuits": {
             "honour": 0.4,
             "stability": 0.4,
@@ -3296,11 +3363,55 @@
           "source": "Intent only: `valoria_geography_v30.yaml` T13 Oastad (\"Varfell southern gate to Askeheim\"), the foot of the Southernmost dominion. `influences`: the dominion goal still binds the persons who hold the gate. [ASSUMPTION; medium; Jordan to correct -- the second referent; the weights.]"
         },
         {
+          "id": "goal_varfell_takes_the_crown",
+          "org": {
+            "faction": "Varfell"
+          },
+          "text": "Varfell takes the Crown",
+          "object": {
+            "kind": "seat_holders",
+            "seats": [
+              "off_duke_varfell"
+            ]
+          },
+          "axis": {
+            "throne": "Varfell"
+          },
+          "deeds": "rule",
+          "pursuits": {
+            "honour": 0.4,
+            "reputation": 0.3,
+            "stewardship": 0.3
+          },
+          "source": "`ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), `07_axes.md`: the three houses compete to rule the realm. [ASSUMPTION; Jordan to correct: the weights]"
+        },
+        {
+          "id": "goal_varfell_caste_overturned",
+          "org": {
+            "faction": "Varfell"
+          },
+          "text": "Varfell overturns the caste that holds down the southern Einhir",
+          "object": {
+            "kind": "rung",
+            "rung": "terr_T6"
+          },
+          "axis": {
+            "caste": "end"
+          },
+          "deeds": "take",
+          "pursuits": {
+            "justice": 0.5,
+            "liberty": 0.3,
+            "honour": 0.2
+          },
+          "source": "`ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), row 8 of `06_house_ambitions.md`. [ASSUMPTION; Jordan to correct: the weights]"
+        },
+        {
           "id": "goal_varfell_thread_knowledge",
           "org": {
             "faction": "Varfell"
           },
-          "text": "Varfell keeps the Thread truth accessible -- knowledge of the Thread is its to hold",
+          "text": "Varfell keeps the old Einhir tales and texts open to anyone",
           "object": {
             "kind": "orientation"
           },
@@ -3332,10 +3443,12 @@
           "org": {
             "faction": "Guilds"
           },
-          "text": "the Guilds keep commerce sustained",
+          "text": "the Guilds keep trade moving through Goldenfurt",
           "object": {
-            "kind": "orientation"
+            "kind": "rung",
+            "rung": "set_s_006"
           },
+          "deeds": "keep",
           "pursuits": {
             "wealth": 0.6,
             "stewardship": 0.2,
@@ -3348,10 +3461,15 @@
           "org": {
             "faction": "Guilds"
           },
-          "text": "no faction controls the Guilds -- guild autonomy against state and Church taxation",
+          "text": "the Guilds keep their trade out of the Lord Treasurer's hand",
           "object": {
-            "kind": "orientation"
+            "kind": "seat_holders",
+            "seats": [
+              "off_lord_treasurer"
+            ]
           },
+          "deeds": "against",
+          "stance": -1,
           "pursuits": {
             "liberty": 0.5,
             "wealth": 0.3,
@@ -3380,10 +3498,15 @@
           "org": {
             "faction": "Restoration Movement"
           },
-          "text": "the Restoration Movement ends the caste order -- communal sovereignty in its place",
+          "text": "the caste order ends first in Stillhelm",
           "object": {
-            "kind": "orientation"
+            "kind": "rung",
+            "rung": "terr_T6"
           },
+          "axis": {
+            "caste": "end"
+          },
+          "deeds": "take",
           "pursuits": {
             "justice": 0.4,
             "liberty": 0.3,
@@ -3396,16 +3519,39 @@
           "org": {
             "faction": "Restoration Movement"
           },
-          "text": "the Restoration Movement protects the practitioners the Church would save from themselves",
+          "text": "the Movement keeps Edeyja out of the Church's hands",
           "object": {
-            "kind": "orientation"
+            "kind": "person",
+            "case": "NPC-001"
           },
+          "axis": {
+            "faith": "einhir"
+          },
+          "deeds": "shelter",
           "pursuits": {
             "community": 0.4,
             "liberty": 0.4,
             "virtue": 0.2
           },
           "source": "Intent only: `faction_canon_v30` Part B Church, Institutional Beliefs 3 and Foil Dynamics (axes 2, 9: practitioners against the Church). [ASSUMPTION; medium; Jordan to correct -- the weights.]"
+        },
+        {
+          "id": "goal_wardens_southernmost",
+          "org": {
+            "faction": "Wardens"
+          },
+          "text": "the Wardens hold the Southernmost and mend what the Calamity broke there",
+          "object": {
+            "kind": "rung",
+            "rung": "terr_T15"
+          },
+          "deeds": "mend",
+          "pursuits": {
+            "stewardship": 0.6,
+            "community": 0.2,
+            "scholastics": 0.2
+          },
+          "source": "`ED-IN-0606`, `ED-IN-0611` (Jordan, 2026-12-30), `07_axes.md`; `ED-IN-0607` (1); Edeyja's own goal in `references/npc_registry.yaml` (\"Hold the Southernmost as long as I draw breath\"). [ASSUMPTION; Jordan to correct: that their ambition is hers, and the weights]"
         },
         {
           "id": "goal_lions_table_coordination",
@@ -3465,8 +3611,10 @@
             "kind": "rung",
             "rung": "r_valoria"
           },
-          "axis": "altonian_ascendancy",
-          "stance": -1,
+          "deeds": "take",
+          "axis": {
+            "empire": "altonia"
+          },
           "pursuits": {
             "honour": 0.4,
             "reputation": 0.3,
@@ -3484,7 +3632,10 @@
             "kind": "rung",
             "rung": "set_s_001"
           },
-          "axis": "altonian_ascendancy",
+          "deeds": "take",
+          "axis": {
+            "empire": "altonia"
+          },
           "pursuits": {
             "honour": 0.5,
             "reputation": 0.3,
@@ -5259,6 +5410,26 @@
           ],
           "source": "systems/world/reference/worldbuilding_v30.md \u00a78 (\"informal\")",
           "note": "[NEW]. r2 03 \u00a7A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
+        },
+        {
+          "id": "off_warden_chief",
+          "post": "Warden-Chief",
+          "rung": {
+            "territory": "T15"
+          },
+          "body": null,
+          "faction": "Wardens",
+          "remit_acts": [
+            "issue"
+          ],
+          "conferral": null,
+          "revocation": null,
+          "holder": "NPC-001",
+          "obligees": [
+            "NPC-075"
+          ],
+          "source": "ED-IN-0611 (Jordan, 2026-12-30); `proposals/2026-12-30-character-feeling/07_axes.md`: a body with Edeyja's post at its head and Orm under her, seated at Askeheim",
+          "note": "[NEW]. [ASSUMPTION; Jordan to correct: nobody appoints or removes the Chief; she and Orm keep the homes they have, since nobody can live at Askeheim in the game yet]"
         }
       ],
       "foreign_seats": [
@@ -7533,7 +7704,8 @@
             "Varfell": "off_duke_varfell",
             "Church of Solmund": "off_confessor",
             "L\u00f6wenritter": "off_grand_master",
-            "Restoration Movement": "off_restoration_leader"
+            "Restoration Movement": "off_restoration_leader",
+            "Wardens": "off_warden_chief"
           },
           "compatible_with": {},
           "creed": {
@@ -7580,6 +7752,7 @@
             "Hafenmark": "NPC-050",
             "Varfell": "NPC-052",
             "Restoration Movement": "NPC-003",
+            "Wardens": "NPC-001",
             "L\u00f6wenritter": "NPC-070",
             "Altonia": "NPC-089"
           }
@@ -7710,34 +7883,284 @@
             "outside"
           ]
         },
-        "thrust_axes": {
-          "source": "CL-THRUST B2.1 (`proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` \u00a72.1; B10-05) -- what a goal row's optional `axis:` may name: the lines a thrust runs along, each with its opposite pole where it has one.",
-          "open": false,
-          "note": "THE CLOSED SET A GOAL ROW'S `axis:` IS CHECKED AGAINST, read by `data/goals.py` (the ONE loader of `engine/season/goals.yaml`), which refuses an `axis:` off `values:`. The first ten `values:` are the user's list of thrust axes; the user called the list \"not exhaustive\", so the roster is closed but editable, and a new axis is a data edit. `opposes:` pairs an axis with the opposite pole a row on the other side would carry; it is read by the same loader, which refuses a pole that is not a `values:` member. The four poles that are not among the ten (`reveal_thread_truth`, `uphold_church`, `uphold_caste`, `altonian_ascendancy`) ARE members here, so a row on either side can be tagged. [ASSUMPTION; medium; Jordan to correct -- the ten axes and the `opposes:` pairs are the design's first reading (TL \u00a72.1), and that the four opposite poles are members is its own assumption. Revert: Jordan names the axes; delete or add a `values:` member and its `opposes:` entry.]",
+        "political_axes": {
+          "source": "ED-IN-0607, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/07_axes.md`, the table",
+          "note": "THE QUARRELS OF THE REALM, AND THE SIDE EACH BODY TAKES. A goal's `axis:` says which it lies on and which side it advances (`data/goals.py` refuses any other); a member of a body with a side there takes what serves or hurts it as for them or against them (`person_q._cause`), more where the body's side is strong. No row, no feeling. On `throne` each house stands for itself: what helps one is against the others, and what hurts one is no help to them; `nobody` is against whoever is raised to it. LEFT OUT until an ambition lies on them, since nothing would read them: Einhir politics against Altonian influence, and Einhir against Altonians as peoples. [ASSUMPTION; Jordan to correct: a side the table gives no strength for is mild; the L\u00f6wenritter's sovereign is Valorsmark's; the Wardens are against any throne]",
           "values": [
-            "suppress_einhir_revival",
-            "hide_thread_truth",
-            "overthrow_church",
-            "overthrow_caste",
-            "purge_altonia",
-            "political_authority",
-            "faction_standing",
-            "community_benevolence",
-            "heal_calamity",
-            "revive_einhir",
-            "reveal_thread_truth",
-            "uphold_church",
-            "uphold_caste",
-            "altonian_ascendancy"
+            "faith",
+            "caste",
+            "empire",
+            "throne",
+            "church_power"
           ],
-          "opposes": {
-            "suppress_einhir_revival": "revive_einhir",
-            "revive_einhir": "suppress_einhir_revival",
-            "hide_thread_truth": "reveal_thread_truth",
-            "overthrow_church": "uphold_church",
-            "overthrow_caste": "uphold_caste",
-            "purge_altonia": "altonian_ascendancy"
+          "bodies": {
+            "Valorsmark": {
+              "faith": {
+                "church": "mild"
+              },
+              "caste": {
+                "keep": "mild"
+              },
+              "empire": {
+                "valoria": "strong"
+              },
+              "throne": {
+                "Valorsmark": "strong"
+              },
+              "church_power": {
+                "against": "strong"
+              }
+            },
+            "Hafenmark": {
+              "faith": {
+                "church": "strong"
+              },
+              "caste": {
+                "keep": "mild"
+              },
+              "empire": {
+                "valoria": "strong"
+              },
+              "throne": {
+                "Hafenmark": "strong"
+              },
+              "church_power": {
+                "against": "strong"
+              }
+            },
+            "Varfell": {
+              "faith": {
+                "einhir": "mild"
+              },
+              "caste": {
+                "end": "mild"
+              },
+              "empire": {
+                "valoria": "strong"
+              },
+              "throne": {
+                "Varfell": "strong"
+              },
+              "church_power": {
+                "against": "strong"
+              }
+            },
+            "Church of Solmund": {
+              "faith": {
+                "church": "strong"
+              },
+              "church_power": {
+                "for": "strong"
+              }
+            },
+            "Restoration Movement": {
+              "faith": {
+                "einhir": "strong"
+              },
+              "caste": {
+                "end": "mild"
+              },
+              "empire": {
+                "valoria": "strong"
+              },
+              "church_power": {
+                "against": "strong"
+              }
+            },
+            "Wardens": {
+              "faith": {
+                "einhir": "strong"
+              },
+              "caste": {
+                "end": "mild"
+              },
+              "throne": {
+                "nobody": "mild"
+              }
+            },
+            "L\u00f6wenritter": {
+              "empire": {
+                "valoria": "mild"
+              },
+              "throne": {
+                "Valorsmark": "strong"
+              },
+              "church_power": {
+                "against": "strong"
+              }
+            },
+            "Altonia": {
+              "empire": {
+                "altonia": "strong"
+              },
+              "throne": {
+                "nobody": "strong"
+              },
+              "church_power": {
+                "for": "mild"
+              }
+            }
           }
+        },
+        "goal_deeds": {
+          "source": "ED-IN-0606, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/06_house_ambitions.md`, `07_axes.md`",
+          "note": "THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows. `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between one of them and the King; `to_head` lists kinds that count only toward the head of the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.] The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one. NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place sacked, damaged or raised (each names its town and not the building).",
+          "values": [
+            "rule",
+            "against",
+            "safe",
+            "shelter",
+            "keep",
+            "mend",
+            "take",
+            "unity",
+            "orthodoxy"
+          ],
+          "rows": {
+            "rule": {
+              "serves": [
+                "duty.taken",
+                "detention.ended"
+              ],
+              "hurts": [
+                "person.died",
+                "person.captured",
+                "arrest.made",
+                "case.opened",
+                "challenge.issued",
+                "plot.laid",
+                "tenure.revoked"
+              ]
+            },
+            "against": {
+              "serves": [
+                "person.captured",
+                "arrest.made",
+                "case.opened",
+                "plot.laid",
+                "tenure.revoked"
+              ],
+              "hurts": [
+                "duty.taken",
+                "detention.ended"
+              ]
+            },
+            "safe": {
+              "serves": [
+                "detention.ended"
+              ],
+              "hurts": [
+                "person.died",
+                "body.changed",
+                "person.captured",
+                "arrest.made",
+                "case.opened",
+                "plot.laid"
+              ]
+            },
+            "shelter": {
+              "serves": [
+                "body.tended",
+                "detention.ended"
+              ],
+              "hurts": [
+                "person.died",
+                "body.changed",
+                "person.captured",
+                "arrest.made",
+                "case.opened",
+                "plot.laid"
+              ]
+            },
+            "keep": {
+              "serves": [
+                "transfer.made",
+                "site.built",
+                "site.restored"
+              ],
+              "hurts": [
+                "requisition.taken",
+                "rung.razed",
+                "site.razed",
+                "site.ravaged",
+                "site.damaged"
+              ],
+              "arms": [
+                "army.arrived",
+                "siege.pressed",
+                "rung.seized"
+              ]
+            },
+            "mend": {
+              "serves": [
+                "site.built",
+                "site.restored"
+              ],
+              "hurts": [
+                "requisition.taken",
+                "rung.razed",
+                "site.razed",
+                "site.ravaged",
+                "site.damaged"
+              ],
+              "arms": [
+                "army.arrived",
+                "siege.pressed",
+                "rung.seized"
+              ]
+            },
+            "take": {
+              "serves": [],
+              "hurts": [],
+              "arms": [
+                "army.arrived",
+                "siege.pressed",
+                "rung.seized"
+              ],
+              "ends": true
+            },
+            "unity": {
+              "any": "realm",
+              "serves": [
+                "stance.moved",
+                "duty.taken",
+                "detention.ended"
+              ],
+              "hurts": [
+                "war.declared",
+                "commitment.ended",
+                "tenure.closed",
+                "petition.ignored",
+                "tenure.revoked"
+              ],
+              "to_head": [
+                "duty.taken",
+                "tenure.closed"
+              ]
+            },
+            "orthodoxy": {
+              "any": "own",
+              "serves": [
+                "commitment.made",
+                "site.restored"
+              ],
+              "hurts": [
+                "commitment.ended",
+                "person.died",
+                "person.captured",
+                "arrest.made"
+              ]
+            }
+          },
+          "houses": [
+            "Valorsmark",
+            "Hafenmark",
+            "Varfell",
+            "L\u00f6wenritter"
+          ],
+          "holy": [
+            "worship"
+          ]
         },
         "goal_stage_terms": {
           "source": "CL-THRUST B2.2 (`proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` \u00a72.2, `stage.term`; B10-05) -- the horizons a `goal_stages` stage may name, nearest first.",
@@ -9006,6 +9429,7 @@
             "Varfell": "polity",
             "L\u00f6wenritter": "polity",
             "Restoration Movement": "polity",
+            "Wardens": "none",
             "Church of Solmund": "church",
             "Guilds": "guild",
             "Altonia": "polity",
@@ -9428,9 +9852,89 @@
             "site.damaged",
             "requisition.taken",
             "siege.pressed",
-            "person.captured"
+            "person.captured",
+            "army.arrived",
+            "transfer.made",
+            "site.built",
+            "site.restored",
+            "duty.taken",
+            "commitment.made",
+            "case.opened",
+            "challenge.issued",
+            "plot.laid",
+            "detention.ended"
           ],
           "rows": {
+            "army.arrived": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none",
+              "patient": false
+            },
+            "transfer.made": {
+              "by": "transfer",
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "site.built": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "site.restored": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "duty.taken": {
+              "by": "oblige",
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "commitment.made": {
+              "by": "commit",
+              "doer": "actor",
+              "touched": "house",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "case.opened": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none",
+              "patient": false
+            },
+            "challenge.issued": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none",
+              "patient": false
+            },
+            "plot.laid": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none",
+              "patient": false
+            },
+            "detention.ended": {
+              "by": "pardon",
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
             "tenure.opened": {
               "by": "confer",
               "doer": "actor",
@@ -12856,6 +13360,532 @@
               }
             }
           ]
+        }
+      ]
+    },
+    "engine/season/venues.yaml": {
+      "meta": {
+        "authority": "AUTHORED FOR PLAY, 2026-09-13 (ED-IN-0223). Not canon, and not a supersession of any canonical name. The province and settlement layers this hangs from ARE canon and are read from `systems/settlements/valoria_geography_v30.yaml`.",
+        "ladder": "community -> hearth, both from `rosters.yaml: rung_kinds`. No new rung kind.",
+        "seat_ids": "\u26a0 EVERY `seats:` ID IS VERIFIED AGAINST THE GEOGRAPHY FILE, AND FOUR WERE WRONG WHEN FIRST WRITTEN. They were guessed from position in the S-NNN sequence \u2014 S-022 for Gransol (it is Gelbgrund, a village), S-024 for Himmelenger (Erzbach, a village), S-028 for Sigurdshelm (Halvardshelm), S-016 for Grauwald (Rendstad). Inventing a BUILDING is licensed here; naming the wrong CANONICAL settlement is not, and the difference is the whole reason this note exists. The validator that caught it is `tests/valoria`-side: every id below must resolve in the geography file and its description must match the institution it is claimed for."
+      },
+      "quarters": {
+        "Seat": [
+          "precinct",
+          "riverside",
+          "close"
+        ],
+        "City": [
+          "precinct",
+          "market_quarter"
+        ],
+        "Cathedral-City": [
+          "close",
+          "pilgrim_quarter"
+        ],
+        "Fortress-City": [
+          "ward",
+          "muster_field"
+        ],
+        "Fortress": [
+          "ward"
+        ],
+        "Town": [
+          "market_quarter",
+          "backstreets"
+        ],
+        "Village": [
+          "common"
+        ]
+      },
+      "buildings": {
+        "Seat": [
+          {
+            "slug": "court",
+            "name": "Royal Court",
+            "quarter": "precinct",
+            "serves": [
+              "Crown",
+              "court",
+              "Parliament"
+            ]
+          },
+          {
+            "slug": "chancery",
+            "name": "Chancery",
+            "quarter": "precinct",
+            "serves": [
+              "Crown",
+              "Guild"
+            ]
+          },
+          {
+            "slug": "cathedral",
+            "name": "Cathedral",
+            "quarter": "close",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "worship",
+              "condition": 900
+            }
+          },
+          {
+            "slug": "barracks",
+            "name": "Guard Barracks",
+            "quarter": "precinct",
+            "serves": [
+              "L\u00f6wenritter"
+            ]
+          },
+          {
+            "slug": "guildhall",
+            "name": "Guildhall",
+            "quarter": "riverside",
+            "serves": [
+              "Guild"
+            ]
+          },
+          {
+            "slug": "wharf",
+            "name": "River Wharf",
+            "quarter": "riverside",
+            "serves": [
+              "Guild"
+            ]
+          },
+          {
+            "slug": "market",
+            "name": "Market Hall",
+            "quarter": "riverside",
+            "serves": []
+          },
+          {
+            "slug": "scriptorium",
+            "name": "Scriptorium",
+            "quarter": "close",
+            "serves": [
+              "Church",
+              "Einhir"
+            ],
+            "site": {
+              "kind": "school",
+              "condition": 900
+            }
+          },
+          {
+            "slug": "townhouse",
+            "name": "Townhouse",
+            "quarter": "precinct",
+            "serves": []
+          }
+        ],
+        "City": [
+          {
+            "slug": "hall",
+            "name": "City Hall",
+            "quarter": "precinct",
+            "serves": [
+              "Crown",
+              "Parliament",
+              "court"
+            ]
+          },
+          {
+            "slug": "guildhall",
+            "name": "Guildhall",
+            "quarter": "market_quarter",
+            "serves": [
+              "Guild"
+            ]
+          },
+          {
+            "slug": "chapel",
+            "name": "Chapel",
+            "quarter": "precinct",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "worship",
+              "condition": 650
+            }
+          },
+          {
+            "slug": "market",
+            "name": "Market",
+            "quarter": "market_quarter",
+            "serves": []
+          },
+          {
+            "slug": "warehouse",
+            "name": "Warehouse",
+            "quarter": "market_quarter",
+            "serves": [
+              "Guild"
+            ]
+          },
+          {
+            "slug": "townhouse",
+            "name": "Townhouse",
+            "quarter": "precinct",
+            "serves": []
+          }
+        ],
+        "Cathedral-City": [
+          {
+            "slug": "cathedral",
+            "name": "Cathedral",
+            "quarter": "close",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "worship",
+              "condition": 1000
+            }
+          },
+          {
+            "slug": "chapter_house",
+            "name": "Chapter House",
+            "quarter": "close",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "templar_quarters",
+              "condition": 1000
+            }
+          },
+          {
+            "slug": "scriptorium",
+            "name": "Scriptorium",
+            "quarter": "close",
+            "serves": [
+              "Church",
+              "Einhir"
+            ],
+            "site": {
+              "kind": "school",
+              "condition": 1000
+            }
+          },
+          {
+            "slug": "almonry",
+            "name": "Almonry",
+            "quarter": "pilgrim_quarter",
+            "serves": [
+              "Church"
+            ]
+          },
+          {
+            "slug": "hostel",
+            "name": "Pilgrim Hostel",
+            "quarter": "pilgrim_quarter",
+            "serves": []
+          },
+          {
+            "slug": "market",
+            "name": "Pilgrim Market",
+            "quarter": "pilgrim_quarter",
+            "serves": []
+          }
+        ],
+        "Fortress-City": [
+          {
+            "slug": "barracks",
+            "name": "Barracks",
+            "quarter": "ward",
+            "serves": [
+              "L\u00f6wenritter",
+              "Altonian"
+            ]
+          },
+          {
+            "slug": "muster_yard",
+            "name": "Muster Yard",
+            "quarter": "muster_field",
+            "serves": [
+              "L\u00f6wenritter"
+            ]
+          },
+          {
+            "slug": "armoury",
+            "name": "Armoury",
+            "quarter": "ward",
+            "serves": [
+              "L\u00f6wenritter",
+              "Guild"
+            ]
+          },
+          {
+            "slug": "keep",
+            "name": "Keep",
+            "quarter": "ward",
+            "serves": [
+              "Crown",
+              "court"
+            ]
+          },
+          {
+            "slug": "chapel",
+            "name": "Garrison Chapel",
+            "quarter": "ward",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "worship",
+              "condition": 650
+            }
+          },
+          {
+            "slug": "quarters",
+            "name": "Officers' Quarters",
+            "quarter": "muster_field",
+            "serves": []
+          }
+        ],
+        "Fortress": [
+          {
+            "slug": "barracks",
+            "name": "Barracks",
+            "quarter": "ward",
+            "serves": [
+              "L\u00f6wenritter",
+              "Altonian"
+            ]
+          },
+          {
+            "slug": "armoury",
+            "name": "Armoury",
+            "quarter": "ward",
+            "serves": [
+              "Guild"
+            ]
+          },
+          {
+            "slug": "chapel",
+            "name": "Garrison Chapel",
+            "quarter": "ward",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "worship",
+              "condition": 300
+            }
+          },
+          {
+            "slug": "gatehouse",
+            "name": "Gatehouse",
+            "quarter": "ward",
+            "serves": [
+              "Altonian"
+            ]
+          }
+        ],
+        "Town": [
+          {
+            "slug": "moot_hall",
+            "name": "Moot Hall",
+            "quarter": "market_quarter",
+            "serves": [
+              "Crown",
+              "court",
+              "Parliament"
+            ]
+          },
+          {
+            "slug": "chapel",
+            "name": "Chapel",
+            "quarter": "market_quarter",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "worship",
+              "condition": 650
+            }
+          },
+          {
+            "slug": "guildhall",
+            "name": "Guildhall",
+            "quarter": "market_quarter",
+            "serves": [
+              "Guild"
+            ]
+          },
+          {
+            "slug": "market",
+            "name": "Market",
+            "quarter": "market_quarter",
+            "serves": []
+          },
+          {
+            "slug": "workshop",
+            "name": "Workshop",
+            "quarter": "backstreets",
+            "serves": [
+              "Guild",
+              "Einhir"
+            ]
+          },
+          {
+            "slug": "inn",
+            "name": "Inn",
+            "quarter": "backstreets",
+            "serves": []
+          },
+          {
+            "slug": "cottage",
+            "name": "Cottage",
+            "quarter": "backstreets",
+            "serves": []
+          }
+        ],
+        "Village": [
+          {
+            "slug": "chapel",
+            "name": "Chapel",
+            "quarter": "common",
+            "serves": [
+              "Church"
+            ],
+            "site": {
+              "kind": "worship",
+              "condition": 300
+            }
+          },
+          {
+            "slug": "mill",
+            "name": "Mill",
+            "quarter": "common",
+            "serves": [
+              "Guild"
+            ]
+          },
+          {
+            "slug": "croft",
+            "name": "Croft",
+            "quarter": "common",
+            "serves": []
+          },
+          {
+            "slug": "longhouse",
+            "name": "Longhouse",
+            "quarter": "common",
+            "serves": [
+              "Einhir"
+            ]
+          }
+        ]
+      },
+      "seat_precedence": [
+        "L\u00f6wenritter",
+        "Einhir",
+        "Altonian",
+        "Schoenland",
+        "Parliament",
+        "Hafenmark",
+        "Varfell",
+        "Guild",
+        "Church",
+        "court",
+        "Crown"
+      ],
+      "seats": {
+        "Crown": "S-001",
+        "court": "S-001",
+        "Parliament": "S-018",
+        "Church": "S-036",
+        "L\u00f6wenritter": "S-014",
+        "Hafenmark": "S-018",
+        "Varfell": "S-031",
+        "Guild": "S-006",
+        "Altonian": "S-007",
+        "Einhir": "S-026",
+        "Schoenland": "S-037"
+      },
+      "planned_works": [
+        {
+          "id": "works_hearth_auerheim",
+          "kind": "works",
+          "plan": "hearth",
+          "at": {
+            "community": "S-002"
+          },
+          "rung": {
+            "settlement": "S-001"
+          },
+          "master": "off_duke_valorsmark",
+          "terms": 3
+        },
+        {
+          "id": "works_dwelling_court",
+          "kind": "works",
+          "plan": "dwelling",
+          "at": {
+            "hearth": "S-001:court"
+          },
+          "rung": {
+            "settlement": "S-007"
+          },
+          "master": "off_lord_steward",
+          "terms": 3
+        },
+        {
+          "id": "works_smithy_ehrenfeld",
+          "kind": "works",
+          "plan": "smithy",
+          "at": {
+            "settlement": "S-014"
+          },
+          "rung": {
+            "settlement": "S-014"
+          },
+          "master": "off_duke_valorsmark",
+          "terms": 3
+        },
+        {
+          "id": "works_smithy_schmiedhof",
+          "kind": "works",
+          "plan": "smithy",
+          "at": {
+            "community": "S-025"
+          },
+          "rung": {
+            "community": "S-025"
+          },
+          "master": "off_guild_leader",
+          "terms": 3
+        },
+        {
+          "id": "works_granary_feldmark",
+          "kind": "works",
+          "plan": "hearth",
+          "at": {
+            "settlement": "S-009"
+          },
+          "rung": {
+            "settlement": "S-009"
+          },
+          "master": "off_guild_comptroller",
+          "terms": 3
+        },
+        {
+          "id": "works_dwelling_himmelenger",
+          "kind": "works",
+          "plan": "dwelling",
+          "at": {
+            "hearth": "S-036:cathedral"
+          },
+          "rung": {
+            "settlement": "S-036"
+          },
+          "master": "off_cardinal_temperance",
+          "terms": 3
         }
       ]
     },
@@ -23888,14 +24918,13 @@
             "Break the caste between north and south Einhir"
           ],
           "beliefs": [
-            "Thread reality is the most important discovery of the age",
-            "Varfell alone can be trusted to handle it",
+            "The old Einhir tales belong to whoever will read them",
+            "Varfell alone can be trusted to keep the texts open",
             "Whatever advantage can be pressed ought to be"
           ],
           "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 1,
-            "thread_truth": 2,
             "einhir_restoration": 5,
             "altonian_civics": 1
           },

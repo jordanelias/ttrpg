@@ -339,7 +339,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
     strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed"}))
-    strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS))
+    strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS))
     if strays:
         _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits` or `demands` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion or a pursuit")
     for name in ("stems", "forms", "stakes"):
@@ -1019,7 +1019,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             card = str(e.observed[0].predicate).partition(":")[2]
             return f"At {words.name(e.observed[0].subject)}, {cards.get(card) or 'something befell the place'}"
         if a is not None:
-            text = words.act(a, e.kind, e.changes[0].subject if e.changes else None)
+            text = words.act(a, e.kind, e.changes[0].subject if e.changes else None, tuple(c.subject for c in e.changes))
             if e.kind in ("field.won", "field.lost") and (foe := words.foe(a, e)):
                 text += f" against {foe}"
         else:

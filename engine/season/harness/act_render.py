@@ -190,6 +190,10 @@ def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None,
 SOMEONE = "someone"
 
 
+#: Events of a change of heart: what changed is a person, and never what the act that moved them was about.
+_HEARTS = ("scar.taken", "scar.healed", "conviction.moved", "pursuit.moved")
+
+
 class Words:
     """The one namer and sentence-maker over one finished world. `table` is `telling.yaml`'s loaded tables; `names` is `{person id: name}` for everyone the run saw, the
     dead included (a dead person is no longer in `w.persons`)."""
@@ -383,8 +387,12 @@ class Words:
                 return self.name(x)
         return next((self.name(x) for x in hit if x in self.names and sides(x) and not sides(x) & mine), "")
 
-    def act(self, act, kind: str, hurt: str | None = None) -> str:
-        """One act by the Event kind it is told as: who did what to whom. An order, an offer, a telling and a proclamation say what they hold."""
+    def act(self, act, kind: str, hurt: str | None = None, changed: tuple = ()) -> str:
+        """One act by the Event kind it is told as: who did what to whom. An order, an offer, a telling and a proclamation say what they hold; a change of heart says whose hearts (`changed`), and not what the act was about."""
+        moved = [self.name(x) for x in dict.fromkeys(changed) if x in self.names] if kind in _HEARTS else []
+        if moved:
+            few = moved[:3] + ([f"{len(moved) - 3} others"] if len(moved) > 3 else [])
+            return self.fact(kind, self.name(act.actor), " and ".join(filter(None, (", ".join(few[:-1]), few[-1]))), "")
         d = act.payload if isinstance(act.payload, dict) else {}
         who, about = self.name(act.actor), subject_of(act)
         rec = self.w.records.get(about)

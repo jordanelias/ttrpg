@@ -1120,6 +1120,12 @@ DEFAULT_FIXTURES = Fixtures(
     # the Queries' only reader; no chooser reads it).
     # [JUSTIFIED: engine/season/hole_register.yaml H-224 -- R7 rules the estimate a windowed read over the person's own ledger and gives no window; 20 is derived from the H-09 / H-40 constants, swept 1 / 4 / 20; read by the STORY-BAR instrument only]
     estimate_window_seasons=20,        # `H-224`, swept 1 / 4 / 20 (SHIPPED)
+    # `H-2423` (ED-IN-0606). WHAT A HOUSE'S AMBITION IS WORTH to a deed that serves it or hurts it, in stance steps: to a holder of one of its posts, and to anybody else in it (`person_q.ambition_pull`); and what
+    # a deed for or against a side one's body takes makes of whoever did it, where the side is strong and where it is mild (`person_q._cause`). A person's own want is worth `want_steps`.
+    ambition_steps=1.0,                # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]
+    ambition_steps_member=0.5,         # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: half a post-holder's]
+    side_strong=1.0,                   # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: no document gives the number]
+    side_mild=0.5,                     # `H-2423` # [CALIBRATED-DEBT: H-2423, ASSUMPTION; Jordan to correct: half a strong side]
     # `H-475` (`ED-IN-0606` D). HOW SURELY A PERSON'S OWN LINE HOLDS: `decision/choose.py::strike_scruples` strikes an act that is one of the person's `lines`
     # (`npcs.yaml`) where their own draw falls under this; else they cross it, and the fold says so (`scruple.overridden`). Below 1, so no act is ever impossible.
     # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- Jordan, 2026-12-30: a line holds about nine times in ten]

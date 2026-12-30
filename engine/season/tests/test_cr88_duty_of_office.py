@@ -322,7 +322,7 @@ def _aligned_goal():
     verbs = sorted(V.VERB_TABLE)
     for g in goals_data.goals():
         f = goals_data.org_faction(g.org_kind, g.org)
-        if f is None or not _seats(f):
+        if f is None or not _seats(f) or g.deeds is not None:          # one with `deeds:` has no lean (ED-IN-0606)
             continue
         pull = {v: sum(to_axes(g.pursuits)[ax] * V.align(v, ax) for ax in PURSUIT_AXES) for v in verbs}
         hi, lo = max(verbs, key=pull.get), min(verbs, key=pull.get)

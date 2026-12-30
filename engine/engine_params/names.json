@@ -573,6 +573,7 @@
     "Southern Einhir": "Einhir",
     "Southern Einhir Descendant": "Einhir",
     "Southernmost Awareness": "Southernmost",
+    "Southernmost Wardens": "Wardens",
     "Stable Valoria": "Valoria",
     "Torben": "Prince Torben Almqvist",
     "Torsvald": "Sigrid Torsvald",
@@ -583,7 +584,6 @@
     "Virke": "Dalla Virke",
     "Vitality": "Endurance",
     "Vossen": "Yrsa Vossen",
-    "Warden": "Wardens",
     "Will": "Spirit",
     "Willpower": "Spirit",
     "attr.mind.will": "Spirit"
@@ -630,6 +630,7 @@
       "Schoenland",
       "Valorsmark",
       "Varfell",
+      "Wardens",
       "faction x"
     ],
     "mech": [

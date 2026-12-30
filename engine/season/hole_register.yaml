@@ -9997,6 +9997,18 @@ rows:
     unblocks:  "a want that is about the person the sentence means, and that shows in what they do"
     cite:      "`engine/season/tests/test_wants.py`. Kept because corpus check R5 (`harness/corpus_run.py`) halts a case that reads a fixture no register `site:` names."
     source:    "workplan v19 part 3, WANTS"
+  - id:        H-2423
+    tier:      1
+    hole:      "HOW MUCH A HOUSE'S AMBITION WEIGHS ON ITS PEOPLE'S CHOICES, AND HOW MUCH A DEED FOR OR AGAINST A SIDE OF THE REALM'S QUARRELS CHANGES WHAT PEOPLE THINK OF WHOEVER DID IT, ARE GIVEN BY NO DOCUMENT."
+    kind:      "UNSPECIFIED"
+    owner:     "Jordan: `Fixtures` ambition_steps, ambition_steps_member, side_strong, side_mild; the kinds in `rosters.yaml: goal_deeds`"
+    grade:     "assumption"
+    default:   "[ASSUMPTION; Jordan to correct] 1 step to a post-holder and half to anybody else in the house; 1 step for a strong side and half for a mild one"
+    site:      "DEFAULT_FIXTURES `ambition_steps`, `ambition_steps_member`, `side_strong`, `side_mild`: `engine/season/queries/person_q.py` ambition_pull and _cause, `engine/season/decision/choose.py::house_term`"
+    sweep:     ["0 for all four (the control)", "the shipped four"]
+    unblocks:  "a deed that is felt as for the house or against it, whoever did it"
+    cite:      "`engine/season/tests/test_ambitions.py`"
+    source:    "ED-IN-0606, ED-IN-0611"
 
 discharges:
   D1:   "row:H-01"

@@ -280,7 +280,7 @@ sentences:
   plot.refused: "{who} could not plot against {whom}"
   proposition.believed: "{who} was believed when they spoke about {whom}"
   proposition.uttered: "{who} proclaimed something about {whom}"
-  pursuit.moved: "{whom} was moved to care about other things"
+  pursuit.moved: "{whom} grew to care about other things"
   raze.refused: "{who} could not raze {whom}"
   raze.resisted: "{whom} held out against {who}'s attempt to raze it"
   record.created: "{who} wrote a paper about {whom}"
@@ -324,7 +324,7 @@ sentences:
   sabotage.refused: "{who} could not sabotage {whom}"
   sabotage.seen: "{who} was seen tampering with {whom}"
   scar.healed: "{whom} got over an old hurt"
-  scar.taken: "{whom} was hardened by what they had seen done"
+  scar.taken: "what was done hardened {whom}"
   scruple.overridden: "{who} set their scruples aside over {whom}"
   seize.refused: "{who} could not seize {whom}"
   seize.resisted: "{whom} was held against {who}'s attempt to seize it"
@@ -446,6 +446,7 @@ reasons:
   stance: "of how they feel about those concerned"
   fit: "of who was fit for it"
   aim: "it served what they are after"
+  house: "it served what their house is after"            # an aim of the house's and not their own (`choose.py::house_term`)
   duty: "their office asked it of them"
 
 # What lay at the bottom of a feeling, where it was no plain liking (`decision/choose.py::felt_for`; `rosters.yaml: own_worth`).
