@@ -94,8 +94,9 @@ from ..seam.wrappers.sigma import contest_input
 from ..loop.driver import SeasonDriver
 from ..data.matrix import WriteClass
 from ..state.carriers import Act, Claim, Site, Tenure
+from ..state.ids import ROOT
 from ..loop.driver import mint_token
-from ..state.gate import NO_CHANGE
+from ..state.gate import NO_CHANGE, Change, death_subjects
 from .test_demand_delivery import X1
 from .test_works_founding import _declare, _world as _works_world
 
@@ -165,6 +166,47 @@ def test_an_enemy_holding_a_town_on_the_road_keeps_the_goods(monkeypatch):
     monkeypatch.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == lair else None)
     assert [e.kind for e in _a_season_on(w, d)] == ["transfer.taken"]
     assert (_grain(w, lair), _grain(w, S.HUNGRY)) == (15, 5)
+
+
+def test_goods_on_the_road_are_set_down_once_however_the_road_ends(monkeypatch):
+    """The whole world's goods, before the sending and after it is over and two later delivery checks have run, are the same: sent back from a razed place or from a dead receiver, taken on the road,
+    or sent by a man who dies while they travel (they arrive, or are taken)."""
+    every = lambda w: {k: sum((r.stores or {}).get(k, 0) for r in w.rungs.values()) for k in sorted({k for r in w.rungs.values() for k in (r.stores or {})})}
+    def die(w, pid):
+        w.write("exists", mint_token(w, WriteClass.ACTS), None, record_kind="Person", fieldname="exists", driver="Event", emits="person.died", subject=pid,
+                causes=[ROOT], change=Change(death_subjects(w, pid, ()), lambda: w.remove_person(pid)))
+    for case, to, ends, kind, at in (("razed", S.HUNGRY, "razed", "transfer.returned", S.GRANARY), ("receiver dead", S.POPULACE, "receiver", "transfer.returned", S.GRANARY),
+                                     ("taken", S.HUNGRY, "taken", "transfer.taken", "set_lair"), ("sender dead", S.HUNGRY, "sender", "transfer.made", S.HUNGRY),
+                                     ("sender dead, taken", S.HUNGRY, "sender taken", "transfer.taken", "set_lair")):
+        with monkeypatch.context() as m:
+            w = S.build(seed=0, fixtures=X1)
+            d = SeasonDriver(w)
+            w.rungs.setdefault(S.POPULACE, Rung(S.POPULACE, "person"))
+            for gone in (to, S.STEWARD):       # what a removed rung itself holds goes with it, and is not what is counted here
+                if gone in w.rungs:
+                    w.rungs[gone].stores = {}
+            if "taken" in ends:
+                w.rungs["set_lair"] = Rung(id="set_lair", kind="settlement", stores={})
+                m.setattr(world_q, "route", lambda w, a, b: ((a, "set_lair", b), 2.0))
+                m.setattr(world_q, "enemy_on_road", lambda w, pid, road, but, else_of=None: "p_foe")
+                m.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == "set_lair" else None)
+            before, held = every(w), _grain(w, at) if at in w.rungs else 0
+            act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": to, "kind": "grain", "amount": 15})
+            w.acts.append(act)
+            w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
+            assert every(w)["grain"] == before["grain"] - 15, (case, "premise: the goods are on the road")
+            if ends == "razed":
+                del w.rungs[to]
+            elif ends == "receiver":
+                die(w, to)
+                assert to not in w.rungs, "premise: his own store left with him"
+            elif ends.startswith("sender"):
+                die(w, S.STEWARD)
+            assert [e.kind for e in _a_season_on(w, d)] == [kind], case
+            for _ in range(2):
+                assert _a_season_on(w, d) == [], (case, "set down again")
+            assert every(w) == before, (case, every(w), before)
+            assert _grain(w, at) == (held if at == S.GRANARY else held + 15), (case, _grain(w, at), held)
 
 
 def test_goods_sent_this_season_and_arriving_the_next_pay_this_season(monkeypatch):
