@@ -8969,12 +8969,14 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
         return (), None
     musters = not _call_only(rd, act, act.actor, p.subject)
     log = w.log
-    start = next(i for i, e in enumerate(log) if e.id == made.id)
+    start = log.positions[made.id]
     holder, captive, given = act.actor, False, None
     sat_by = None           # the id of the hold an Event opened on the seat: a term's lapse names it after its holder has died
     turns = [(start, musters)]
-    for i in range(start + 1, len(log)):
-        e = log[i]
+    read = (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, COMMITMENT_MADE_KIND, *SEAT_OPENING_KINDS, TENURE_CLOSED, PERSON_DIED, ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND, TAKEN_KIND)
+    for i, e in log.of_kinds(read):
+        if i <= start:
+            continue
         if e.kind in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, COMMITMENT_MADE_KIND):
             a = causing_act(w, e)
             if a is None or not isinstance(a.payload, dict) or a.payload.get("subject") != p.id:
@@ -13814,9 +13816,7 @@ def _reader_marks(w: World, rd: _StrifeReading, only=None):
     one per matter opened or closed; `Opening` is `None` for a closing."""
     rows = {c: r for c, r in ERA_CONDITION_READERS.items() if only is None or c in only}     # each row reads its own memo and no other's
     kinds = frozenset(k for c in rows for k in _ERA_EMITS.get(c, ()))
-    for i, e in enumerate(w.log):
-        if e.kind not in kinds:
-            continue
+    for i, e in w.log.of_kinds(kinds):
         a = causing_act(w, e)
         rd.memo["at"] = i
         for cond, (opens, closes) in rows.items():
@@ -13914,7 +13914,7 @@ def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
     if via not in w.offices:
         return t
     log = w.log
-    at = {e.id: i for i, e in enumerate(log)}
+    at = log.positions              # the log's own `{id: position}`: not built again for each war
     turns, given = _war_seat_replay(w, p)
     newer = _war_replaced_by(w, p)
     logged = at.get(t.closed)
