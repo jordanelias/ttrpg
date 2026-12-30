@@ -10280,9 +10280,12 @@ def pleas_held(w: World, p: Person) -> tuple:
     claim of kind `petition` (WITNESS's delivery, `rosters.yaml: read_to_addressee`) whose addressee list names him, on a Record that still exists and whose matter the world still holds. A man who
     holds no claim of a petition is stamped nothing. Resolver-side and read-only."""
     out = set()
+    false = None                       # a petition he knows is forged asks nothing of him (his own forgery too); read only where a petition is held
     for c in p.ledger:
         terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND else None
-        if terms is not None and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, [c]):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
+        if terms is not None and false is None:
+            false = doubted(p.ledger)
+        if terms is not None and c.subject not in false and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, [c]):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
             out.add(c.subject)
     return tuple(sorted(out))
 
@@ -10414,7 +10417,7 @@ def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     for a in addressees_of(rec.subject_matter):
         q = w.persons.get(a)
         held = [c for c in q.ledger if c.subject == rid and content_kind(c) == PETITION_RECORD_KIND] if q is not None else []
-        if held and not _answered(w, held) and not pleas_answered(w).get(rid):     # a part granted is an answer too
+        if held and rid not in doubted(q.ledger) and not _answered(w, held) and not pleas_answered(w).get(rid):     # a part granted is an answer too; one known forged asks nothing
             return a
     return None
 
