@@ -108,7 +108,7 @@ def test_a_sentence_of_service_orders_the_man_and_leaves_him_free_to_swear():
     sworn = _fold(w, d, _act("ob", "oblige", via=None, actor=PARTY, subject="off_duke"))
     assert len([t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY and t.object == "off_duke" and t.live and t.sworn]) == 1, _kinds(sworn)
     answered = _fold(w, d, _act("cm", "comply", via=None, actor=PARTY, subject=rid))
-    assert _kinds(answered)[0] in ("travel.ordered", "compliance.given", "compliance.failed"), _kinds(answered)
+    assert _kinds(answered)[0] in ("travel.ordered", "compliance.given"), _kinds(answered)
 
 
 def test_the_gravest_wrong_held_is_the_one_charged():

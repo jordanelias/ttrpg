@@ -395,11 +395,11 @@ class SeasonDriver:
                 continue
             for who in addressees_of(rec.subject_matter):
                 p = w.persons.get(who)
-                if p is not None and any(c.subject == rid and c.predicate == COMPLIANCE_GIVEN and c.doer == who for c in p.ledger):
+                if p is not None and any(c.subject == rid and c.predicate == COMPLIANCE_GIVEN and c.doer == who for c in p.ledger) and (who, rid, (w.tick, self.day)) not in self._served_once:
                     out.extend(self._serve(who, rid, None, depth, arriving=False))
         return out
 
-    def _once(self, officer: str, writ: str, what: str) -> bool:
+    def _once(self, officer: str, writ: str, what) -> bool:
         """`True` the first time this officer meets `what` in serving `writ` (held by the driver for the run, not saved with the world)."""
         key = (officer, writ, what)
         if key in self._served_once:
@@ -458,9 +458,9 @@ class SeasonDriver:
             seat = min(seats, key=lambda s: (not may_warrant(w, officer, s, wanted), WARRANT_ACT not in seats[s], s), default=None)
             if near and held is None and where != world_q.place_of(w, officer):
                 done.append(("move", {"to": where}, None))
-            if near and held is None and self._goes_quietly(officer, wanted, {**payload, "issuer": issuer}):
-                payload["quiet"] = True
             done.append(("arrest", payload, seat))
+            if near and held is None:
+                self._once(officer, writ, (w.tick, self.day))      # tried in the person's town today: `pursue_warrants` does not try again this day
         for verb, payload, via in done:
             act = Act(H(w.world_seed, w.tick, officer, f"serve:{verb}:{writ}:{self.day}:{cause}"), officer, verb, payload=payload, via=via, day=self.day)
             self._why[act.id] = [cause] if cause else []          # what it answers: the obedience, or the arrival
