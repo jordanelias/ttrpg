@@ -167,7 +167,7 @@ def test_the_term_reads_the_hearers_own_ledger_alone():
 
 def test_the_regard_and_declared_arms_read_the_term_and_legacy_does_not():
     p = _hearer("h", {"einhir_restoration": 5})
-    cand = SimpleNamespace(verb="tell", subject=TELLER)
+    cand = SimpleNamespace(verb="retain", subject=TELLER)
     for arm, reads in (("legacy", False), ("regard", True), ("declared", True)):
         fx = _fx(0.5, stance_polarity=arm)
         assert _stance_arm(p, cand, fx, None) == (0.5 * STANCE_MAX if reads else 0.0), arm

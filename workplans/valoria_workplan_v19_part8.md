@@ -385,14 +385,10 @@ reasons in 1.1.
     with the same holder of the realm's seat and the same kinds of major trouble standing, and did not without it.
   - *Undecided* is everything else. **A row or card that ends undecided is not merged.** Nothing ships at a control
     value.
-- **Run.** First on the route already switched on (the "within your strife" stamp and its weight), as STRAWS has
-  narrowed it: off, on, shuffled. If it fails or is undecided, the stamp and its two settings are deleted. Then on
-  every row of this part as it lands.
+- **Run.** On every row of this part as it lands.
 - **Owns.** `harness/arms.py` (the fair placebo; the shuffle); `harness/storybar.py` (stories that close; the two
-  reported counts); one test file; `data/fixtures.py`: `stamp_flow_within`, `flow_salience_gain` (kept or deleted
-  on the first run).
-- **Waits for.** MEASURE; WORDS (acts record what prompted them); STRAWS (it narrows the stamp the first run may
-  delete).
+  reported counts); one test file.
+- **Waits for.** MEASURE; WORDS (acts record what prompted them).
 - **Wrong if.** The placebo arm changes the number of prompts; the placebo act is never taken; the same seed and
   draw give two readings; or a retelling is marked by a session that knows its arm.
 - **Rests on.** `ED-WR-0115` ("legible narratives"); `ED-IN-0352`, ruling 6 (Jordan's thesis that "without
@@ -400,7 +396,7 @@ reasons in 1.1.
   test of plans v11 and v12 that was never run; the narrative session's adjudication of 27 December; the critic's
   one-season runs (the share of acts that follow another person's act read 15, 19 and 18 in 100 across the three
   worlds, so a spread between worlds would hide an effect of three points for ever).
-- **Rows.** None. **Moves:** no, unless the first run deletes the stamp.
+- **Rows.** None. **Moves:** no.
 
 ### ANSWERS · track: tilt · M
 *The story scale: answering what was done to me or mine. The strongest hold. Also the order of the three.*
