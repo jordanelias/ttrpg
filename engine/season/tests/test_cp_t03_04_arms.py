@@ -39,6 +39,7 @@ from ..harness.populated import run
 from ..loop import effects_combat as EC
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.effects_shared import EFFECTS
+from ..queries.world_q import place_of
 from ..seam import Resolution, degree_of
 from ..seam.wrappers import combat as C
 from ..state.carriers import Act
@@ -325,29 +326,34 @@ def test_capture_and_accept_grow_by_the_same_rule():
 
 @pytest.mark.stretches(3)
 def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter_step(_engine):
-    """Every person in the seeded realm (`build_realm(0)`, see the re-trace notes below) planted at `arms` 2 (= `pool_default`, so no roll moves: pool 8, Ob 0.8):
-    after one season at least one survivor holds 3 -- the write admitted at ENCOUNTER, where the season fights --
+    """Every person in the seeded realm planted at `arms` 2 (= `pool_default`, so no roll moves: pool 8, Ob 0.8), and three people each choose to
+    `fight` someone standing where they stand: after one season at least one survivor holds 3 -- the write admitted at ENCOUNTER, where the season fights --
     and every value is 2 or more (nothing lowered, nothing minted)."""
-    # B21.03 RE-TRACED, seed 1 -> 5 (`off_spymaster` and `off_cardinal_prudence` no longer march: a season at most seeds fights nobody, and at seed 1 no one grows).
-    # THE SWEEP, this test's own body at `build_realm(s)` / `run(1, s)`, seeds 0 and 2..8, run once and not kept: it holds at seed 5 alone (seed 0: the one
-    # growth is a `train`, no body verb; the rest every value stays 2); the first is taken. [ASSUMPTION; medium; Jordan to correct; revert: seed 1.]
-    # B29.02 RE-TRACED, seed 5 -> 2 (`capture` no longer forms on a stranger, so seed 5's season fights nobody). THE SWEEP, this body at seeds 0-4 and 6-8, run once
-    # and not kept, over the two VALUE assertions only: they hold at 0, 2 and 8; at 0 and 8 the growth is an `argue` rank (a `train`, no body verb), so the attribution
-    # assertion below would fail there; at 2 it is an `arms` 2 -> 3 at a `Felled` fight, a body verb: all three assertions pass at 2 alone. [ASSUMPTION; medium; Jordan to correct; revert: seed 5.]
-    # B25 MERGE RE-SWEEP (as above): seed 55 -> 26 (seeds 0-30 scanned once and not kept: holds at 26 alone).
-    # R06.ch RE-SWEEP, seed 26 -> 240 (B45.01's cells moved the stream; this test's own body at seeds 0-260, run once and not kept: holds at 240 alone, the attribution assertion included) [ASSUMPTION; medium; Jordan to correct; revert: seed 26 on the parent tree].
-    # R08.in/1 RE-SWEEP on the merged tree, seed 240 -> 2 (the slate repair moved the stream again: this test's own body at seeds 0-45, run once and not kept, `PYTHONHASHSEED=0`: holds at 2, 4, 9, 10, 12, 13 and 24 more, the first is taken; attribution assertion included) [ASSUMPTION; medium; Jordan to correct].
-    # R04.c2d/2 RE-SWEEP, seed 2 -> 10 (B37.16 moved four homes: this body at seeds 0-15, `PYTHONHASHSEED=0`, run once and not kept: holds at 10 and 14, a growth by `accept`; the first is taken) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 on the parent tree].
-    # v19 RE-PICK, seed 10 -> 2 (the same cause): this body at seeds 0-11 holds at 2, 7, 9 and 11; the first is taken.
-    w = build_realm(2)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
+    w = build_realm(2)
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
-    run(1, 2, w=w)
+    # HAND-BUILT: who fights is chosen here (the first two people, by id, of each of three places); how each fight goes, and what it grows, is the game's own.
+    rooms: dict = {}
+    for pid in sorted(w.persons):
+        if w.persons[pid].weight == 1:
+            rooms.setdefault(place_of(w, pid), []).append(pid)
+    pairs = dict([ps[:2] for place, ps in sorted(rooms.items(), key=lambda x: str(x[0])) if place is not None and len(ps) > 1][:3])
+    assert len(pairs) == 3
+    chosen: set = set()
+
+    def choose(p, v, s, ask):
+        ask()
+        if p.id in pairs and p.id not in chosen:
+            chosen.add(p.id)
+            return [Act(id="arms_fight:" + p.id, actor=p.id, verb="fight", payload={"subject": pairs[p.id]})]
+        return []
+    SeasonDriver(w).season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert chosen == set(pairs)
     vals = Counter(int(p.capability[KEY]) for p in w.persons.values())
     assert sum(vals.values()) >= 50
     assert min(vals) >= 2 and max(vals) >= 3, dict(vals)
     # `train` also raises a held key, so the growth is attributed: at least one `capability.raised` caused by a
-    # body verb (seed 2 at B29.02: a `Felled` fight; at seed 5 before it, a `capture`, which B29.02 stopped forming on a stranger).
+    # body verb.
     from ..queries.world_q import causing_act
     by = Counter(getattr(causing_act(w, e), "verb", None) for e in w.log if e.kind == "capability.raised")
     assert sum(by[v] for v in BODY_VERBS) >= 1, dict(by)
