@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 ALTONIA, no town beyond the border (2026-12-30)
+        added: 1
+        behaviour: >-
+          Nobody marches on the place beyond the border; a march from it meets a pass town first and leaves the town aimed at to be marched on.
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-
