@@ -277,14 +277,14 @@ def release(record: dict, name: str, cohort: str, count) -> dict:
     return _replace_sf({**record, 'trained': trained}, i, sf2)
 
 
-def disband(record: dict, name: str) -> dict:
+def disband(record: dict, name: str, kept: bool = True) -> dict:
     """The record without unit `name`; every man in it returns to the trained, unassigned pool, so no one is
-    lost. A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
+    lost, unless they are not `kept` and leave the army (an unpaid unit's). A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
     i = _sf_index(record, name)
     sf = record['units'][i]
     trained = record['trained']
     for cohort, n in (*sf['assigned'], *((e[0], e[2]) for e in sf.get('absent', ()))):      # B22.02: no man is lost, absent ones included [ASSUMPTION: they return to the pool with the rest]
-        if n > 0:
+        if kept and n > 0:
             trained = _merge(trained, (cohort, sf['troop_type']), n)
     sfs = tuple(_without_ally(s, name) for j, s in enumerate(record['units']) if j != i)
     post = record.get('commander_post')

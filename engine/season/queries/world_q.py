@@ -4839,7 +4839,7 @@ def without_units(record: dict, names) -> dict:
             for cohort, kind, count in tuple(record["trained"]):
                 record = armyrecord.discharge(record, cohort, kind, count)
         elif any(sf["name"] == name for sf in record["units"]):
-            record = armyrecord.disband(record, name, Fraction(0))
+            record = armyrecord.disband(record, name, kept=False)
     return record
 
 
