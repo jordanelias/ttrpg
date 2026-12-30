@@ -16,6 +16,8 @@ one input, alongside what `self.act_of` already maps it to); the act is already 
 (RESOLVE appended it before folding). No new carrier, no field, no Tenure kind, no clock -- the
 seven ratified Tenure kinds are closed and none of them needed touching to build this.
 
+⚠ AND IT LENDS THE FOLD THIS STEP'S EVENTS (`World._in_hand`, emptied as it leaves), which are not yet logged, so a read asked here sees what was done today (CONVENTION; `04` §A.2 names no such field).
+
 ⚠ SELECTS BY THE DECLARATION EVENT, NEVER BY RE-RUNNING `_admits`. A contest refused at RESOLVE
 (ineligible, or its `requires` unmet) has no declaration Event, so it is invisible here BY
 CONSTRUCTION -- `_contest`'s own docstring: ENCOUNTER's admission is the ONE RESOLVE already
@@ -39,7 +41,7 @@ from typing import Any, Optional
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
 
 from .effects_combat import _not_yet_under
-from .effects_migration import _relocate, _set_out
+from .effects_migration import _relocate, _set_out, late_by
 from .effects_shared import set_under_way
 from .resolve import _act_events, _canonical_order, _contests_of, _refuse_party_gap, _sequence_refusal
 from .sides import sides_of
@@ -47,7 +49,7 @@ from ..data.days import FIRST_DAY, NO_END, day_after, day_from
 from ..data.matrix import Step
 from ..data.rosters import DECLARED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
 from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, GUARD_VERB, VERB_TABLE
-from ..queries.world_q import enclosing_territory, guard_post, guard_weight, guards_at, march_origin, marching, place_of, army_days
+from ..queries.world_q import enclosing_territory, guard_post, guard_weight, guards_at, march_origin, marching, place_of, army_days, army_roads
 from ..seam import Resolution
 from ..seam.wrappers.combat import context_of
 from ..seam.wrappers.sigma import access_margin
@@ -92,6 +94,7 @@ def encounter(self, token: Token, events: list,
         TRACE.step("ENCOUNTER", "leave")
         return []
     out: list = []
+    w._in_hand = (events, out)
     for a in _canonical_order(w, [*come_up.values(), *declared.values()]):
         if a.id in come_up:
             out.extend(_fight_for_it(self, w, token, a, contest_max_depth, host))
@@ -116,6 +119,7 @@ def encounter(self, token: Token, events: list,
         for e in produced:
             self.act_of[e.id] = a
         out.extend(produced)
+    w._in_hand = ()
     TRACE.step("ENCOUNTER", "leave")
     return out
 
@@ -157,6 +161,9 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
     An invested place is besieged from today: the fold puts its commander in the middle of it until it is lifted (`queries/world_q.py::at_work`)."""
     army = [p for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
     begun, target = army[0].under_way.begun, subject_of(a)
+    origin = next((p for p in army if p.id == a.actor), army[0]).under_way.origin
+    _days, x, y = min(army_roads(w, origin, target, tick=begun[0]), default=(0, origin, target))
+    late = tuple(o for p in army for o in late_by(w, p.id, x, y, begun[0]))       # v19 ROADS: what made the road long, told to each of them with the news of this day
     for p in army:
         u = p.under_way
         station = next((r for r in (u.origin, *u.by[:-1], enclosing_territory(w, target), target) if r in w.rungs), None)
@@ -170,6 +177,8 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
     if not produced:                            # asked again before a blow is struck: his seat may have been lost to him since the day he set out
         ok, kinds, verdict = self._admits(w, a, row)
         produced = self._contest(w, token, a, _contests_of(a, row), contest_max_depth, host) if ok else _act_events(self, w, a, kinds, observed=verdict.observed if verdict else ())
+    if late and produced and (produced[0].observed or produced[0].kind != "act.ineligible"):       # put first, since a refusal's last read is the one that decided it, and a refusal with none shows none
+        produced[0] = replace(produced[0], observed=late + tuple(produced[0].observed))
     for e in produced:
         self.act_of[e.id] = a
     days = row.days

@@ -728,6 +728,8 @@ class World:
         # column declares passes `event_kinds=EVENT_KINDS | {...}` here.
         self.log = EventLog(self.gate, event_kinds, lambda: self.acts.ids(), self._on_logged)
         self.dates: dict[str, dict] = {}
+        #: THE SEASON STEP'S EVENTS NOT YET LOGGED, as lists: ENCOUNTER sets it, so that a fold can ask what has already been done today (`world_q.spoken_to`); empty otherwise, and no state.
+        self._in_hand: tuple = ()
         # B12c.10 (`IS-B3-SE-06`, `proposals/v12_B11_finding_what_is_hidden.md` (4)): THE RUNGS NOBODY HAS BEEN TOLD OF EXCEPT THEIR KEEPERS -- a rung id, authored content (the content item
         # fills it at build from a `hidden:` key; none is authored yet, so it is empty and every reader below is the control). A hidden place is a WITHHELD CLAIM, not a `Rung` field (`04`
         # bars a social aggregate there): this set only names which rung the channels withhold and which a `surveil` can find (`queries/world_q.py::is_hidden`). Authored once, never

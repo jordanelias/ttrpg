@@ -46,9 +46,9 @@ from .data.matrix import MATRIX
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, CAPTIVE_KINDS, DETAIN_KIND, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -99,8 +99,8 @@ def _public_edge_ends(w: "World", subject: str) -> tuple:
     if t is not None and (t.kind == "hold" or t.kind in RESTRAINT_KINDS or t.imposed):
         return (subject,) if t.subject == t.object else (t.subject, t.object)
     rec = w.records.get(subject)
-    if rec is not None and is_warrant(rec.kind, rec.subject_matter) and (made := w.first_event_naming(subject)) is not None and made.kind == world_q.DETERMINED_KIND:
-        return (rec.subject_matter["terms"], subject)      # v19 SENTENCE: a warrant a bench draws up in place of a custody is done TO the man it names, as the sentence would have been
+    if rec is not None and (is_warrant(rec.kind, rec.subject_matter) or world_q.is_amends(rec)) and (made := w.first_event_naming(subject)) is not None and made.kind == world_q.DETERMINED_KIND:
+        return (rec.subject_matter["terms"], subject)      # v19 SENTENCE: a warrant a bench draws up in place of a custody, and the order an upheld complaint gives, are done TO the one they name
     if t is not None and t.obeyed:      # B28.03: an obedience is done ON A WRIT -- the man who obeyed and the order he obeyed, the two a `comply` named before it wrote an edge
         return (t.subject, t.payload[OBEYED_WRIT])
     return (subject,)
@@ -170,6 +170,9 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
     # `anchor_of` (`state/attribution.py`) separates the two senses an Event's subject could carry: an
     # act-caused Event anchors on its ACTOR, a MATTER write on the THING WRITTEN, and a reader does not
     # have to infer which it received from whether the id happens to name a person.
+    if e.kind in VOTE_KINDS:      # v19 MOTION: a side's Event is about everyone who took that side, read off the motion's own Date
+        side = "for" if e.kind == VOTE_FOR_KIND else "against"
+        return [x for c in e.changes for x, s in w.dates.get(c.subject, {}).get("votes", {}).items() if s == side]
     if anchor is None:
         anchor = anchor_of(w, e)
     out = [] if rule == "per_change" else [anchor]
@@ -209,6 +212,9 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
             # closure still deposits the Tenure's own opaque id -- the safe default, and correct: nobody has ruled those witnessable in this form (B27.03: a restraint and an imposed edge are expanded).
             for s in _public_edge_ends(w, c.subject):
                 _add(s)
+            # v19 MOTION: A MOTION THAT FAILS PUTS THE NAMES OF THE PLOTTERS OUT: each ended word to the plot is read as its maker.
+            if e.kind == MOTION_FAILED_KIND and (word := edge_named(w, c.subject)) is not None and word.kind == "commit":
+                _add(word.subject)
         # ⚠ **AND WHAT THE ACT NAMED.** An Event that wrote
         # nothing has an empty `changes[]`, so every claim deposited from one is minted about
         # **the actor** — by the `or [anchor]` fallback below, the anchor being the actor for
@@ -914,7 +920,8 @@ def _close_to(w: "World", e, ids: set) -> set:
     titles = {title for seat in gone for title in claim_titles(w, seat)}
     out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
     # and whom the dead was bound to: the lord they were sworn to first, and their ties (the cascade recorded them)
-    for bound in (b for d in ids for b in w.estates.get(d, {}).get("bound", ())):
+    for bound in (b for d in ids for b in (w.estates.get(d, {}).get("bound", ()) if d not in w.persons else
+                                           (t.object for t in w.persons[d].tenures if t.kind in ("oblige", "tie", "knot", "kin") and t.live))):      # one still living (taken, or a duellist) carries their own
         held = world_q.hold_force(w, bound) if bound in w.offices else None
         out.add(held.subject if held is not None else bound)
     return out
@@ -922,12 +929,17 @@ def _close_to(w: "World", e, ids: set) -> set:
 
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
-    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed, entered or besieged, whoever holds it and who judges there (`_lords_of`). Empty
-    for every other Event."""
+    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed, entered or besieged, whoever holds it and who judges there (`_lords_of`); for a
+    person taken, whom a death of theirs would be owed to. Empty for every other Event."""
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
     elif e.kind == PERSON_DIED:
         out = _close_to(w, e, _the_dead(w, e))
+    elif e.kind in CAPTIVE_KINDS:
+        edges = {c.subject for c in e.changes}
+        taken = {t.subject for t in w.tenures if t.kind == DETAIN_KIND and t.id in edges}
+        act = causing_act(w, e)
+        out = _close_to(w, e, taken) - taken - ({act.actor} if act is not None else set())      # v19 PRIVATE CARDS: the captive's own, as a death's; never the taker
     elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
@@ -936,6 +948,8 @@ def told_of(w: "World", e) -> frozenset:
         if e.kind in BESIEGED_KINDS and side is not None and world_q.holder_faction_of(w, place) == side:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
         out = _lords_of(w, place, e.emitted_at, act.actor, side)
+    elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
+        out = {causing_act(w, e).payload.get("subject")}
     else:
         return frozenset()
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)

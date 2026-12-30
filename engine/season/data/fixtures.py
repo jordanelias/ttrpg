@@ -1297,18 +1297,12 @@ DEFAULT_FIXTURES = Fixtures(
     # `build_realm(0)` and one-season default runs (seeds 0-2) EQUAL and moves some seeds from two to three seasons on; made on the
     # strife guard and HR-9 controls (2) and (4) holding, on against off (H-274's cite), IN-52's precedent.
     stamp_flow_stakes=True,            # `H-274`, swept False (the control, the revert) / True (SHIPPED, CR-78)
-    # `H-1593` (v12 B11F2.07, CR-100, `strife-00` §5 R9: awareness is not required to be within a flow). WHETHER A FLOW A PERSON LIVES WITHIN IS AMONG HIS OCCASIONS
-    # WHETHER OR NOT HE HOLDS ANY MOVE OF IT: `True` has the driver read the world's strands once per lap (`flows_in`) and `questions_for` append
-    # `queries/world_q.py::flow_stakes_within` to the `flow_stake` term; `False` is the CONTROL and the REVERT, the stamp as it stood. A switch, not a number.
-    # SHIPPED ON at R01.era/3 [ASSUMPTION; medium; Jordan to correct; revert: `False`]: its reach is CR-103's open question; on, it moves a season in which a strand is open. L5 (`H-1590`) is its loop.
-    # R01.era/3 (CLAUDE.md 0.2: nothing ships off): SHIPPED ON. Measured seeds 0-2: two seasons hash EQUAL (no strand open to stamp); four seasons EQUAL at seed 1, MOVES seed 2 (+24 events, same kinds).
-    stamp_flow_within=True,            # `H-1593`, swept False (the control, the revert) / True (SHIPPED) / True with `stamp_flow_stakes` False (the within-stamp alone)
     # `H-1594` (v12 B11F2.08, CR-101). HOW FAR A STAKE ORDERS THE QUESTIONS A PERSON ANSWERS: `queries/world_q.py::attention_key` subtracts `flow_salience_gain` from the salience slot of a
-    # tier 0, 2 or 3 question whose referent is at stake for him (the ids `questions_for` stamps as the `flow_stake` term: his own ledger's `flow_stakes` and, when `stamp_flow_within` is on,
-    # `flow_stakes_within`), so a stake orders questions INSIDE a tier and never lifts one across tiers; a tier-4 own-act echo stays tier 4. `0` is the CONTROL and the revert: no key moves.
+    # tier 0, 2 or 3 question whose referent is at stake for him (the ids `questions_for` stamps as the `flow_stake` term: his own ledger's `flow_stakes`),
+    # so a stake orders questions INSIDE a tier and never lifts one across tiers; a tier-4 own-act echo stays tier 4. `0` is the CONTROL and the revert: no key moves.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1594 -- site: Fixtures flow_salience_gain, graded `assumption`; the source gives the term and no value, so it ships at 0.5, the middle of the swept 0 / 0.25 / 0.5 / 1, at R01.era/3]
-    # R01.era/3: SHIPPED at 0.5, the middle of the swept values; at seeds 0-2 it moved no hash beyond the within-stamp's own [ASSUMPTION; medium; Jordan to correct; revert: 0].
+    # R01.era/3: SHIPPED at 0.5, the middle of the swept values; [ASSUMPTION; medium; Jordan to correct; revert: 0].
     flow_salience_gain=0.5,            # `H-1594`, swept 0 (control, the revert) / 0.25 / 0.5 (SHIPPED) / 1
     # `H-196` (v9 IN-18 `G3`, slant). WHAT A TELLER PASSES ON ABOUT A SUBJECT: `newest` is the
     # pre-G3 pick; `valence` passes on the deed the teller judges most strongly by their own
@@ -1467,7 +1461,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` LEAVES THE HOLD. Its winning bands deposit the conclusion to its maker (`loop/witness.py`, a `concluded:<kind>` claim in his
     # ledger, the act's product), and it forms only where his own ledger names a doer (`decision/options.py::opening_set` declines a subject with no conclusion), so no formed act is a
     # still scene. [ASSUMPTION; medium; Jordan to correct: a ledger deposit counts as the product B26.06's rule asks for; revert: add `reconstruct` back.]
-    withheld_verbs=("thread_read",),   # `H-156`, swept ("thread_read",) (SHIPPED; v19 MATERIALS deleted `craft`) / ("destroy_record", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2
+    withheld_verbs=("thread_read",),   # `H-156`, swept ("thread_read",) (SHIPPED: v19 MATERIALS deleted `craft`) / ("destroy_record", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue
@@ -2305,6 +2299,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: betrayal_band None, duty_weight 0.0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the floor of the band, 2.0, is the design's ("more than his build-time state can carry"); injected and swept None / 2.0 / 3.0 / +inf]
     betrayal_band=2.0,                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
+    # v19 small offices (ED-IN-0335 (2), "still its head"): THE HIGHER BAR FOR ONE'S OWN HEAD. A grievance that lifts the duty toward a fellow officer does not yet lift it toward whoever the holder's ledger names on
+    # the faction's head seat. [ASSUMPTION; medium; Jordan to correct; revert: `None`, one bar for every officer.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- a point of that row's sweep of the band]
+    betrayal_band_head=3.0,
     # [JUSTIFIED: v19 DUELS, ED-SC-0106 (a duel to blood needs a serious wrong); the line is the coordinator's from a reading in play, Jordan to correct]. Not `betrayal_band`: that is what
     # breaks a duty to one's own side, more than a grudge and a rival creed can carry; this is what a person may be bled for. Read against the single worst unanswered wrong, unfaded (`person_q.serious_wrong`): only a death or a wound to oneself or kin is serious, whatever else weighs as much.
     serious_wrong=1.5,                # [JUSTIFIED: ED-SC-0106 -- the line above, Jordan to correct]
@@ -2374,9 +2372,9 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct] for the second; `queries/world_q.py::_peace_cuts` reads both.
     era_war_seasons=2,                # [JUSTIFIED: Jordan's R29, "a war lasting two seasons ends an era of peace"; hole_register.yaml H-2281]
     era_quiet_seasons=2,              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
-    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT, in obstacle: the term `garrison` is `garrison_step x world_q.fortification_of` of the
-    # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
-    # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
+    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE LORD'S SOLDIERS IN A TOWN WEIGH AGAINST A RIOT IN IT (v19 RISING; walls count for nothing), in obstacle: the term `garrison` is `garrison_step x world_q.soldiers_in` of the
+    # subject rung (0 or 1; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a town with
+    # soldiers in it adds one unit of obstacle, one without none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
     garrison_step=1.0,                # [JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]
 )
 
