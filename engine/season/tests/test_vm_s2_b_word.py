@@ -20,6 +20,7 @@ from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision import assemble
 from engine.season.decision.options import opening_set
 from engine.season.harness import populated
+from engine.season.harness.flat_fold import goods_arrive_at_once
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.harness import probes as P
@@ -34,6 +35,12 @@ import pytest
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 MAN = "p_npc_002"        # a Varfell man who holds no seat and no oath (`test_cp_t09_retain`'s man)
+
+
+@pytest.fixture(autouse=True)
+def _no_road(monkeypatch):
+    """A relief here is read for when it was made, not for the road it takes (v19 TRANSFER)."""
+    goods_arrive_at_once(monkeypatch)
 
 
 def _seat_of(w):

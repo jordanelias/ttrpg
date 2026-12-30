@@ -244,6 +244,11 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 
 
+def carriage_days(w: "World", frm: str, to: str, tick=None):
+    """THE DAYS GOODS TAKE FROM RUNG `frm` TO RUNG `to`: the road's (`world_q.road_days`), `None` where it is shut."""
+    return world_q.road_days(w, frm, to, tick=tick)
+
+
 @effect_for("transfer")
 def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """§54 item 7's mirror: the giver's store goes DOWN and the receiver's goes UP.
@@ -284,7 +289,7 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     if not whole_amount(amount):
         return _decline_amount("transfer", amount)
     # v19 TRANSFER: WHAT MAY BE SENT ARRIVES, WHOLE, AFTER THE ROAD'S DAYS. No roll. Beyond one settlement the goods leave `from` today and `deliveries` sets them down.
-    days = world_q.road_days(w, src.id, dst.id)
+    days = carriage_days(w, src.id, dst.id)
     if days is None:
         return short_of(a, "the road between the two stores is shut")
     renewed = _renewals(w, a, src.id, dst.id, amount)
@@ -311,7 +316,7 @@ def deliveries(w: "World", now: tuple) -> list:
             continue
         a = world_q.causing_act(w, sent)
         frm, to, kind, amount = (_operand(a, k) for k in ("from", "to", "kind", "amount"))
-        days = world_q.road_days(w, frm, to, tick=sent.emitted_at)
+        days = carriage_days(w, frm, to, tick=sent.emitted_at)
         if days is None or day_after(w.fixtures, (sent.emitted_at, sent.day or FIRST_DAY), days) > now or walls_between(w, frm, to):
             continue
         path = (world_q.route(w, frm, to) or ((), 0.0))[0][1:-1]
