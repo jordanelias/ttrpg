@@ -105,6 +105,11 @@ def test_an_act_chosen_before_an_arrest_does_not_happen():
     w.add_tenure(Tenure("t_det", OFFICER, CAPTAIN, "detain", since=0))
     w.log.append(Event("e_taken", "arrest.made", [P.apparatus_receipt(w, "t_det", "Tenure", "Act", "since")], ["ROOT"], w.tick))
     assert d._survives(w, Act(id="m", actor=OFFICER, verb="speak", payload={"subject": WANTED}))
+    w.log.clear()
+    w.discard_caches()
+    d._held_at_open = frozenset()           # taken in this pass, before the day's Events are logged
+    w.add_tenure(Tenure("t_now", OTHER, CAPTAIN, "detain", since=w.tick))
+    assert d._survives(w, Act(id="n", actor=OTHER, verb="speak", payload={"subject": WANTED}))
     assert not d._survives(w, Act(id="t", actor=OFFICER, verb="tell", payload={"subject": WANTED}))
 
 

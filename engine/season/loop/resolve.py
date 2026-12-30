@@ -274,7 +274,17 @@ def _precedence_order(w: "World", scenes: list) -> tuple:
 
 
 #: The `how` of the rows done in company or from a seat at a sitting, which a person just taken no longer has; a journey and a blow are refused elsewhere.
-COMPANY_HOWS = ("person", "sitting", "either")
+COMPANY_HOWS = ("person", "sitting", "either", "place")
+
+
+def _taken_this_season(self, w: "World", t) -> bool:
+    """v19 ARREST: is `t` a live custody opened this season? By the Event that names it, and, where this day's Events are not logged yet, by its not having stood when this RESOLVE pass opened."""
+    if t.kind != DETAIN_KIND or not t.live:
+        return False
+    took = w.first_event_naming(t.id)
+    if took is not None:
+        return took.emitted_at == w.tick
+    return t.since == w.tick and t.id not in getattr(self, "_held_at_open", (t.id,))
 
 
 def _survives(self, w: "World", a: Act) -> list:
@@ -302,7 +312,7 @@ def _survives(self, w: "World", a: Act) -> list:
     unfit = a.verb in BED_VERBS and any(held_in_place(w, pid) for pid in (a.actor, a.payload.get("to") if a.verb == "accept" and isinstance(a.payload, dict) else None))
     abed = p is not None and a.verb in SICKBED_VERBS and bedridden(p, w.fixtures.get("band_floors")["body"])
     # v19 ARREST: nor is what was chosen before an arrest, where it needs a freedom, a seat or company a prisoner has not: a person taken this season, by an Event of this world, does only what custody leaves them.
-    held = p is not None and a.verb not in CUSTODY_VERBS and getattr(VERB_TABLE.get(a.verb), "how", None) in COMPANY_HOWS and any(t.kind == DETAIN_KIND and t.live and (took := w.first_event_naming(t.id)) is not None and took.emitted_at == w.tick for t in p.tenures)
+    held = p is not None and a.verb not in CUSTODY_VERBS and getattr(VERB_TABLE.get(a.verb), "how", None) in COMPANY_HOWS and any(_taken_this_season(self, w, t) for t in p.tenures)
     if p is not None and not unfit and not abed and not held and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
         return []
     TRACE.decision(f"{a.actor} does not survive to act", "S27.1",
@@ -2002,6 +2012,7 @@ def resolve(self, token: Token, acts: list[Act],
     # staged before this pass came from a bare `_fold` outside any RESOLVE -- a test calling the
     # fold directly -- and belongs to no ordered fold, so it is discarded rather than applied.
     w.take_staged()
+    self._held_at_open = frozenset(t.id for t in w.tenures if t.kind == DETAIN_KIND and t.live)
     for a in ordered:
         # v17 M.D8: LONG WORK BEGINS HERE AND IS FOLDED BELOW ON ITS LAST DAY. Before the store, which keeps an act as it was folded.
         if a.form == WORK and a.verb != WATCH_CHANNEL and a.actor in w.persons and (_begun := _set_to_work(self, w, token, a)) is not None:

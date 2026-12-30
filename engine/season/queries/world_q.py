@@ -7728,6 +7728,13 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
     return tuple(dict.fromkeys(out))
 
 
+def warrant_issuers(w: World, actor: str, wanted) -> tuple:
+    """v19 ARREST: WHO HEARS HOW `actor`'S ARREST OF `wanted` WENT: the issuers of the warrants for them that `actor` acts on (`warrants_for`), other than themselves."""
+    if not isinstance(wanted, str):
+        return ()
+    return tuple(sorted({i for rid in warrants_for(w, actor, wanted) if (i := issuer_of(w, rid)) is not None and i != actor}))
+
+
 def held_resolutions(w: World, person: Optional[str]) -> tuple:
     """THE RESOLUTIONS `person` HOLDS (v11 CR-36, B21c.04) -- the ids, in tenure order and each once, of the Records of `RESOLUTION_KIND` on
     his own live `hold` edges whose content is a dict (`RESOLUTION_SEAT_KEY` names the seat). `()` for no such person. Read by `vacancies`

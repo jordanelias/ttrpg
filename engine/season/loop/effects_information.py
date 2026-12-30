@@ -27,7 +27,7 @@ from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import AMENDS_KEY, WHERE_REFUSED, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
-from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
+from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT, HEAD_SEATS      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
@@ -66,13 +66,14 @@ from ..queries.world_q import (
     commands, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
     refused_this_season,
     petition_asks,                                          # v19 PLEA
+    AT_STEM,                                                # v19 ARREST: the claim saying where a person is
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
 from .predicates import _req_utter, charged_file         # B25.06: B21.62's and B21b.13's clauses, now this effect's decline; B25.10: the file a charge is on
 from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
-    WARRANT_ACT,
+    WARRANT_ACT, purview_reaches,
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
     may_declare, may_warrant, may_wage, seat_faction,
@@ -412,19 +413,23 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
 
 
 def _last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
-    """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (`stands_at`, what a refusal for want of reach leaves), else
-    their home. [ASSUMPTION; Jordan to correct: nothing else a person holds names a place.]"""
+    """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
+    leaves), else their home."""
     p = w.persons.get(issuer)
-    held = [c for c in (p.ledger if p is not None else ()) if c.predicate == WHERE_REFUSED and c.subject == wanted]
-    at = max(held, key=lambda c: (c.when, c.lap)).value if held else residence_of(w).get(wanted)
+    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+    at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
     return settlement_at(w, at) if at is not None else None
 
 
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
-    """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who holds a seat that may arrest, never the judge or the wanted person; one already in the town the person was last known
-    in first, then the nearest by road. `None`: nobody, and the warrant names nobody."""
-    able = [x for x in w.persons if x not in (judge, wanted) and any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts for t in w.persons[x].tenures)
-            and commands(w, judge, seat, x)]
+    """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest and whose purview reaches that town; never
+    the judge, the wanted person or the sovereign. One already in the town is preferred, then the nearest by road. `None`: nobody, and the warrant names nobody."""
+    def can(x):
+        return any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts and (town is None or purview_reaches(w, w.offices[t.object], town))
+                   for t in w.persons[x].tenures)
+    sovereign = hold_force(w, HEAD_SEATS[0])
+    barred = {judge, wanted, None if sovereign is None else sovereign.subject}
+    able = [x for x in w.persons if x not in barred and can(x) and not restrained(w, x, DETAIN_KIND) and commands(w, judge, seat, x)]
 
     def how_far(x):
         here = ground_of(w, x)

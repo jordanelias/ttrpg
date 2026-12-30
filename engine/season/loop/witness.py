@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, PLACE_NEWS_KINDS, SERVED_WRIT, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -60,7 +60,7 @@ from ..queries import cache, world_q
 from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
-from ..state.carriers import Claim, Event, Said
+from ..state.carriers import Claim, Event, Said, subject_of
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
@@ -1028,12 +1028,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # v19 ARREST: WHO ISSUED A WARRANT HEARS HOW SERVING IT WENT: taken, resisted, or not there.
         for e in events:
             act = self.act_of.get(e.id)
-            if act is None or act.verb != "arrest" or not (writ := (act.payload or {}).get(SERVED_WRIT)):
+            if act is None or act.verb != "arrest":
                 continue
-            issuer = world_q.issuer_of(w, writ)
-            if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
-                admitted.add((issuer, e.id))
-                fan.append((issuer, e, DELIVERY_CHANNEL))
+            for issuer in world_q.warrant_issuers(w, act.actor, subject_of(act)):
+                if (issuer, e.id) not in admitted:
+                    admitted.add((issuer, e.id))
+                    fan.append((issuer, e, DELIVERY_CHANNEL))
         # v17 M.D3: WHAT BECAME OF GOING TO SEE SOMEONE IS HELD BY THE TWO OF THEM, whichever still lives, and by nobody else: a no, another day, or a day that came and could not be kept.
         # Neither is drawn for: it was said to one by the other.
         for e in events:
