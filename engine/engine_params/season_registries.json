@@ -9938,6 +9938,35 @@
             "narrows": true,
             "steps": 6
           },
+          "failing_together": {
+            "answered_by": [
+              "examine",
+              "research",
+              "open_case",
+              "utter"
+            ]
+          },
+          "instructed": {
+            "answered_by": [
+              "tell",
+              "issue",
+              "conceal",
+              "convene",
+              "covenant"
+            ]
+          },
+          "dearth": {
+            "answered_by": [
+              "transfer",
+              "petition"
+            ]
+          },
+          "dearth_away": {
+            "answered_by": [
+              "exchange",
+              "migrate"
+            ]
+          },
           "uncounted": {
             "answered_by": [
               "petition"

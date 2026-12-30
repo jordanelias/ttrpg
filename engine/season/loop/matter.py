@@ -215,28 +215,6 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
     return w._emitted_by_write[_m] if len(w._emitted_by_write) > _m else None
 
 
-def _broken_near(w: "World") -> tuple:
-    """`({site id: [the broken Sites (condition <= 0) of its own and bordering territories, itself excluded]}, {territory: [its Sites]})`, read from
-    the Sites' CURRENT conditions (the caller reads it before any wear is written, so it is the barrier's opening reading); a Site with none is absent.
-    `A-40`'s one reading of *who is beside a hole in the fabric*: the pull (`_lattice_strain`, B12a.63) and the break's draw (`_rupture_rows`, B12a.64)
-    both read it here, so the two cannot disagree about which Sites are strained. A Site with no territory above it has no neighbour."""
-    borders = adjacent_territories()
-    where = {sid: world_q.enclosing_province(w, w.sites[sid].rung) for sid in sorted(w.sites)}
-    by_terr: dict = {}
-    for sid, t in where.items():
-        if t is not None:
-            by_terr.setdefault(t, []).append(sid)
-    near: dict = {}
-    for sid, t in where.items():
-        if t is None:
-            continue
-        broken = [n for u in (t, *sorted(borders.get(t, ()))) for n in by_terr.get(u, ())
-                  if n != sid and w.sites[n].condition <= 0]
-        if broken:
-            near[sid] = broken
-    return near, where, by_terr
-
-
 def _lattice_strain(w: "World", scale: int) -> dict:
     """v9 IN-35 FORCE-HAZARD -- THE CALAMITY RE-EXPRESSED AS A COUPLING RULE (#457 `:123-143`): `{site
     id: the extra wear this season}`, which the wear loop below adds to the Site's kind's rate. ONE
@@ -282,7 +260,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     if not 0 <= weight <= scale:            # `not ... <=`, so a NaN is refused too
         raise ValueError(f"lattice_coupling {weight} is not a share in [0, {scale}] (H-235)")
     out: dict = {}
-    for sid, broken in _broken_near(w)[0].items():
+    for sid, broken in world_q.broken_near(w)[0].items():
         gap = max(0, w.sites[sid].condition)          # the pull is toward a hole in the fabric
         if gap > 0 and (weight * gap) // scale:
             out[sid] = (weight * gap) // scale
@@ -304,14 +282,14 @@ def _edges(w: "World", kind: str, floors_all: dict) -> tuple:
 
 def _rupture_rows(w: "World", floors_all: dict) -> dict:
     """B12a.64 (`16_PESSIMIST_WR_B` edit 2) `[ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`]`: `{site id: (pool, obstacle, opening
-    condition)}` for each Site beside a broken Site (`_broken_near`, the pull's own reading), read from the barrier's OPENING conditions like the pull is, before any
+    condition)}` for each Site beside a broken Site (`world_q.broken_near`, the pull's own reading), read from the barrier's OPENING conditions like the pull is, before any
     wear is written. The POOL is the strain upon it, the count of broken Sites in its own and bordering territories, capped at `rupture_pool_cap`; the
     OBSTACLE is what holds it, `rupture_base` plus the Sites of its own territory standing in their top band (`_edges`; sound fabric beside it resists).
     `{}` at the shipped weight 0 before a Site or a row is read: the control takes no draw."""
     if not w.fixtures.get("lattice_coupling"):
         return {}
     cap, base = (w.fixtures.get(name) for name in ("rupture_pool_cap", "rupture_base"))
-    near, where, by_terr = _broken_near(w)
+    near, where, by_terr = world_q.broken_near(w)
     sound = {t: sum(1 for n in ids if w.sites[n].condition >= _edges(w, w.sites[n].kind, floors_all)[1]) for t, ids in by_terr.items()}
     return {sid: (min(len(broken), cap), base + sound[where[sid]], w.sites[sid].condition) for sid, broken in near.items()}
 

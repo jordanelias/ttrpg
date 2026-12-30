@@ -1712,7 +1712,7 @@ def with_tension(fixtures, tension):
 def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 goals: bool = True, goals_complete: bool = True, foreign: bool = True,
                 guards: bool = True, acquaintances: bool = True, cast_attributes: bool = True,
-                fixtures=None, wound: bool = False, tensions: bool = True, seed_holders: bool = True) -> World:
+                fixtures=None, wound: bool = True, tensions: bool = True, seed_holders: bool = True) -> World:
     """The whole map, its buildings, and one person per season loop.
 
     `seed_holders` (B38.04, `20_NARRATIVE_C` edit 1) seeds who holds each seat and rung as the person's own `held_by` claims (`seed_held_by`): every person whose
@@ -1722,7 +1722,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
 
     `wound` (B12a.07) mints the Calamity's source: the one Site `valoria_geography_v30.yaml` T15's `wound:` row names
     (`kind`, `condition`), on `terr_T15`, its id built as the producing Sites' are (`s_` + the place's key + `_` + kind).
-    `False` (the default) is the CONTROL ARM: no row is read and the realm is byte-identical to the build without it.
+    It ships on (v19 TORN GROUND); `False` is the CONTROL ARM: no row is read and the realm is byte-identical to the build without it.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row] The row's kind, `harbour`, is a kind the roster holds.
 
     `tensions` (B12b.45, CL-EVENTS commit (3)) draws ONE card of `tensions.yaml` (`draw_tension`: equally likely, keyed on the world seed) and applies it at the

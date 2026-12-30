@@ -4240,11 +4240,11 @@
     {
       "key": "engine.season.settings.lattice_coupling",
       "name": "lattice_coupling",
-      "value": 0,
+      "value": 250,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-235`, swept 0 (control, SHIPPED) / 250 / 500",
+      "note": "`H-235`, swept 0 (control) / 250 (SHIPPED, v19 TORN GROUND; [ASSUMPTION; Jordan to correct]) / 500",
       "citation": null,
       "citation_grade": null
     },
@@ -7261,7 +7261,7 @@
     {
       "key": "engine.season.realm.wound",
       "name": "wound",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",

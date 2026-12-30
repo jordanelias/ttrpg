@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data.matrix import Step
-from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
+from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
@@ -10438,6 +10438,70 @@ def _made_amends(w: World, pid: str, rec) -> bool:
     return any((t.until is None or t.until > since) and t.since < by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
+def broken_near(w: "World") -> tuple:
+    """`({site id: [the broken Sites (condition <= 0) of its own and bordering territories, itself excluded]}, {territory: [its Sites]})`, read from
+    the Sites' CURRENT conditions (the caller reads it before any wear is written, so it is the barrier's opening reading); a Site with none is absent.
+    `A-40`'s one reading of *who is beside a hole in the fabric*: the pull (`_lattice_strain`, B12a.63) and the break's draw (`_rupture_rows`, B12a.64)
+    both read it here, so the two cannot disagree about which Sites are strained. A Site with no territory above it has no neighbour."""
+    borders = geo_data.adjacent_territories()
+    where = {sid: enclosing_province(w, w.sites[sid].rung) for sid in sorted(w.sites)}
+    by_terr: dict = {}
+    for sid, t in where.items():
+        if t is not None:
+            by_terr.setdefault(t, []).append(sid)
+    near: dict = {}
+    for sid, t in where.items():
+        if t is None:
+            continue
+        broken = [n for u in (t, *sorted(borders.get(t, ()))) for n in by_terr.get(u, ())
+                  if n != sid and w.sites[n].condition <= 0]
+        if broken:
+            near[sid] = broken
+    return near, where, by_terr
+
+
+def places_strained(w: World, p: Person) -> tuple:
+    """v19 TORN GROUND: THE FAILING SITES `p` HAS A CLAIM OF, WHERE HE HAS STOOD IN TWO FAILING PLACES, sorted. A site is failing where the strain reaches it (`broken_near`, at
+    `lattice_coupling` above 0); a place is a settlement holding one, and where he has stood is his own `contain` edges, live and closed. `()` for one who has stood in fewer."""
+    if not w.fixtures.get("lattice_coupling"):
+        return ()
+    near = w.cache_at_barrier("strained_sites", lambda: broken_near(w)[0])
+    stood = {settlement_at(w, t.object) for t in edges_of(w, "contain", p.id)} - {None}
+    if len(stood) < 2 or not near:
+        return ()
+    here = {sid: town for sid in near if (town := settlement_at(w, w.sites[sid].rung)) in stood}
+    if len(set(here.values())) < 2:
+        return ()
+    return tuple(sorted({c.subject for c in p.ledger if c.subject in here}))
+
+
+def instructions_held(w: World, p: Person) -> tuple:
+    """v19 TORN GROUND: THE SEALED INSTRUCTIONS `p` HOLDS AND HAS NOT ACTED ON, sorted: a paper on his own live `hold` whose terms are a `paper_to` card's (`loop/matter.py::_card_paper_to`),
+    that no act of his has named. [ASSUMPTION; Jordan to correct: any act naming the paper answers it]"""
+    sealed = {t for c in deck() for kind, args in c.effects if kind == "paper_to" for t in args["terms"]}
+    held = [r for r in held_record_ids(w, p) if (w.records[r].subject_matter or {}).get("terms") in sealed]
+    if not held:
+        return ()
+    named_by_him = {subject_of(a) for a in w.acts if a.actor == p.id}
+    return tuple(sorted(r for r in held if r not in named_by_him))
+
+
+def failed_towns(w: World, p: Person) -> tuple:
+    """v19 TORN GROUND: THE TOWNS OF HIS WHOSE HARVEST FAILED THIS SEASON (`failed_harvest_at`), sorted: the one he lives in and each whose seat he holds. The season of the harvest
+    alone, before anyone is hungry of it."""
+    if harvest_tick(w) != w.tick:
+        return ()
+    towns = {settlement_at(w, place_of(w, p.id)), *(settlement_at(w, t.seat_rung) for t in p.tenures if t.live and t.seat_rung is not None)} - {None}
+    return tuple(sorted(r for r in towns if w.cache_at_barrier(f"failed_harvest:{r}", lambda r=r: failed_harvest_at(w, r))))
+
+
+def ways_out(w: World, p: Person, failed: tuple) -> tuple:
+    """v19 TORN GROUND: where grain may be bought, or a life moved to, from a failed town of his: the stocked places and the settlements he has heard of, less those towns. `()` with none failed."""
+    if not failed:
+        return ()
+    return tuple(sorted({*markets_known(w, p), *settlements_named(w, p)} - set(failed)))
+
+
 def towns_to_yield(w: World, p: Person) -> tuple:
     """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege that has stood a season (no help came),
     that is hungry now. [ASSUMPTION; Jordan to correct: a season, and hunger; a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not."""
@@ -10583,7 +10647,8 @@ OCCASION_TERMS = (
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
-    "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
+    "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
+    "failing_together", "instructed", "dearth", "dearth_away")     # v19 TORN GROUND: `places_strained`, `instructions_held`, `failed_towns`, `ways_out`
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -11384,7 +11449,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("fallen", towns_lost(w, p)),
              ("taker", tuple(dict.fromkeys((*takers_heard(w, p), *bereaved_by(w, p))))),     # AFTERMATH (v19): a town of theirs heard taken or entered; who took it, or killed one dear, hated or bound to them
              # APPENDED LAST: THE BESIEGED TOWNS HE MAY THINK OF SURRENDERING (`towns_to_yield`), as `Rung` -- the occasion `siege`, which `surrender` alone answers (`narrows: true`).
-             ("siege", towns_to_yield(w, p)))
+             ("siege", towns_to_yield(w, p)),
+             # v19 TORN GROUND, APPENDED LAST: the failing sites of one who has stood in two failing places; the sealed instructions he holds unanswered; the towns of his whose harvest failed, and the ways out of them.
+             ("failing_together", places_strained(w, p)), ("instructed", instructions_held(w, p)),
+             ("dearth", (failed := failed_towns(w, p))), ("dearth_away", ways_out(w, p, failed)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
