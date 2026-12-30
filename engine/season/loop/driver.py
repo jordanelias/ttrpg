@@ -439,7 +439,8 @@ class SeasonDriver:
         payload = {"subject": wanted, "serving": writ}
         done = []
         if held is not None:                # met where the holder serves the same lord; else the issuer is told, once
-            if world_q.seat_faction(w, held) == world_q.faction_of(w, issuer) or not self._once(officer, writ, held):
+            lords = {t.object for t in w.seat_holds(issuer)} if issuer in w.persons else set()
+            if held in lords or world_q.seat_faction(w, held) in {world_q.seat_faction(w, s) for s in lords} - {None} or not self._once(officer, writ, held):
                 return out
         elif not arriving:
             town = last_known(w, officer, wanted)
