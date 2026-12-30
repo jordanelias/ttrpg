@@ -1,5 +1,5 @@
-"""v16 B51.05 (J-2): A STRAND LAPSES. Lane: the season loop (`world_q.strand_state`, `strand_ended` and the two present-tense readers that call it,
-`presented` and `flow_stakes_within`, on hand-built logs: a lapse of two seasons or more cannot be observed in a realm run under the two-season cap).
+"""v16 B51.05 (J-2): A STRAND LAPSES. Lane: the season loop (`world_q.strand_state`, `strand_ended` and the present-tense readers that call it,
+`presented` and `open_strands_between`, on hand-built logs: a lapse of two seasons or more cannot be observed in a realm run under the two-season cap).
 
 A strand of the world reading lapses when no living person holds it open, no restraint, war or docketed matter among its parties is live, and its last move is
 `Fixtures strand_lapse` or more seasons old; `None` is the control and the revert.
@@ -92,17 +92,16 @@ def test_a_lapsed_strand_moved_again_reads_revived_lapsed_and_the_instruments_xp
     assert m["act"][("XP", None)] == 1 and row[1] == "OBSERVED" and row[2] == 1
 
 
-def test_the_lapse_reaches_the_slot_and_the_stamp_and_none_leaves_both_as_they_were():
+def test_the_lapse_reaches_the_slot_and_none_leaves_it_as_it_was():
     w, s = _quiet(tick=1 + LAPSE)
-    p = w.persons["p_other"]
     flows = W.flows_in(w, H.terminal_for(w))
     held = {}
     for arm, lapse in (("none", None), ("not yet", 10 * LAPSE), ("lapsed", LAPSE)):
         w.fixtures = w.fixtures.sweep("strand_lapse", lapse)
         slots, grouped = W.presented(w, flows)
-        held[arm] = (sum(len(v) for v in slots.values()) + len(grouped), W.flow_stakes_within(w, p, flows))
-    assert held["none"] == held["not yet"] and held["none"][0] == 1 and held["none"][1], held     # the control: shown, and stamped
-    assert held["lapsed"] == (0, ()), held                                                  # lapsed: it holds no slot and stamps nothing
+        held[arm] = sum(len(v) for v in slots.values()) + len(grouped)
+    assert held["none"] == held["not yet"] == 1, held     # the control: shown
+    assert held["lapsed"] == 0, held                      # lapsed: it holds no slot
 
 
 def test_the_entry_draws_strand_level_stops_counting_a_lapsed_strand(monkeypatch):

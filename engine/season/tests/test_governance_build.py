@@ -2719,8 +2719,8 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     dw = {s.id for s in _dwellings(w)}
     qs, heads, inner = [], [], driver.questions_for
 
-    def spy(w_, p, since=None, flows=None):
-        out = inner(w_, p, since, flows)
+    def spy(w_, p, since=None):
+        out = inner(w_, p, since)
         qs.extend(out)
         heads.extend(out[:1])
         return out

@@ -58,7 +58,7 @@ from collections import Counter
 
 from ..data.matrix import MATRIX
 from ..data.requires import SHORTFALL_PREDICATE
-from ..data.rosters import (BAN_KIND, DETAIN_KIND, FLOW_STAKE_CLASSES, GRADED_TASKS, RUNG_KINDS)
+from ..data.rosters import (BAN_KIND, DETAIN_KIND, GRADED_TASKS, RUNG_KINDS)
 from ..data.verbs import VERB_TABLE
 from ..decision.sheet import opened_on                  # the kind a strand opened on: the one reading (`decision/sheet.py::opened_on`)
 from ..loop.driver import resolvable_verbs
@@ -386,7 +386,7 @@ def turn_of(event_id, log_ix: dict, rd: Readers) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------
-# CR-97 (B11F2.03): PLOT POINTS AND OFFICE INFLUENCE, columns (a) to (h) of the strands block. Every one is computed from the FINISHED LOG and the act
+# CR-97 (B11F2.03): PLOT POINTS AND OFFICE INFLUENCE, columns (a) to (f) and (h) of the strands block. Every one is computed from the FINISHED LOG and the act
 # store, never from live state; each reuses what already reads it (`arc.consequence_acts`, `arc.shuffled_causes`, `chronicle.chain_ends`,
 # `storybar.chains`, `corpus_run._reach`, `world_q.flows_in`) and builds nothing beside them. A reading, grades nothing (V2).
 # ---------------------------------------------------------------------------------------------------------------------------------------
@@ -588,24 +588,6 @@ def emergence_row(w) -> list:
     return [(pid, w.persons[pid].name) for pid in sorted(out)]
 
 
-def field_dose(w, fl, pid, memo=None, done=None, shown=None) -> dict:
-    """(g) THE FIELD THE STAMP WOULD REACH for `pid` (CR-100's dose, read before it is built): `open_within` the open strands whose rung has `pid` within it
-    (`s.rung` in his ancestry), `presented_within` those the stamp reads (`world_q.within_stamped`, its one owner: those `presented` shows, at most `flow_capacity` per rung below the realm,
-    plus the open era's realm-rung strands, which are bounded by the era's cut alone), `stamp` the referents and parties of those, never himself, that meet `FLOW_STAKE_CLASSES`, and `realm_stamp` the part of it that realm-kind
-    strands give."""
-    memo = world_q._StrifeReading(w) if memo is None else memo
-    done = {s.id: world_q.concluded(w, s) for s in fl.strands} if done is None else done
-    if shown is None:
-        slots, _ = world_q.presented(w, fl)
-        shown = frozenset(sid for ids in slots.values() for sid in ids)
-    anc = set(memo.ancestry(pid))
-    within = [s for s in fl.strands if not done[s.id] and s.rung in anc]
-    seen = [s for s in world_q.within_stamped(w, memo, fl, pid, shown) if not done[s.id]]
-    stake = lambda ss: world_q._stakes_of(w, w.persons[pid], ss, lambda s: False, FLOW_STAKE_CLASSES)   # noqa: E731
-    return {"open_within": len(within), "presented_within": len(seen), "stamp": stake(seen),
-            "realm_stamp": stake([s for s in seen if _kind_of(w, s.rung) == world_q.REALM_KIND])}
-
-
 def _share(a, b) -> float:
     return a / b if b else 0.0
 
@@ -615,7 +597,7 @@ def _top(kind) -> bool:
 
 
 def columns(w, fl, done, memo, seed: int) -> tuple:
-    """`(lines, numbers)` for columns (a) to (h) and the three controls over one world; `numbers` is `{name: value}`, the figures `spread_lines` prints per seed."""
+    """`(lines, numbers)` for columns (a) to (f) and (h) and the three controls over one world; `numbers` is `{name: value}`, the figures `spread_lines` prints per seed."""
     log_ix = {e.id: e for e in w.log}
     strands = list(fl.strands)
     n = len(strands)
@@ -663,18 +645,6 @@ def columns(w, fl, done, memo, seed: int) -> tuple:
     on_chain = {rows_c[a]["actor"] for p in paths for a in p} & set(w.persons)
     num["f_present_share"] = _share(len(on_chain), len(w.persons))
     out.append(f"  (f) PRESENCE: persons doing in a chain of depth {D}+ {len(on_chain)} of {len(w.persons)}")
-    slots, _ = world_q.presented(w, fl)
-    shown = frozenset(sid for ids in slots.values() for sid in ids)
-    doses = {pid: field_dose(w, fl, pid, memo, done, shown) for pid in sorted(w.persons)}
-    stamped = sum(1 for d in doses.values() if d["stamp"])
-    total, realm = sum(len(d["stamp"]) for d in doses.values()), sum(len(d["realm_stamp"]) for d in doses.values())
-    cap = lambda pid: sum(world_q.flow_capacity(k) for k in {_kind_of(w, r) for r in memo.ancestry(pid)} if k in RUNG_KINDS)
-    broken = sum(1 for pid, d in doses.items() if d["presented_within"] > cap(pid))
-    default_open = sum(1 for s in world_q.flows_in(w).strands if not world_q.concluded(w, s) and done.get(s.id))
-    num.update(g_stamp_share=_share(stamped, len(w.persons)), g_realm_share=_share(realm, total), g_bound_broken=broken, g_default_open_code_concluded=default_open)
-    out.append(f"  (g) THE FIELD THE STAMP WOULD REACH (at the end of the last stretch): persons with a non-empty within-stamp {stamped} of {len(w.persons)}; "
-               f"stamp from realm-rung strands alone {realm} of {total}; persons over the flow-capacity bound {broken} (0 expected below the realm; the open era's realm-rung strands are stamped uncapped); "
-               f"strands the kind-level terminal reads open while the code-level one reads concluded {default_open}")
     em = emergence_row(w)
     num["h_emergence"] = len(em)
     out.append(f"  (h) EMERGENCE ROW: head-seat holders of realm or duchy influence {len(em)}: " + (", ".join(f"{pid} {name}" for pid, name in em) or "none"))
