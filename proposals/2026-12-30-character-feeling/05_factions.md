@@ -101,7 +101,28 @@ shows a knight against his house. The Crown's people hold it against every knigh
 F gives office the voice it lacks in `03_design.md`. H uses the same part of a person's feeling as change C, with the house as the one who did it. I is a short list per house in data; two houses have a public creed to write it from, and the rest would be invented and
 marked. **G without F does nothing, and F without G never changes.** H stands alone and is the cheapest.
 
-@@TRIAL@@
+## 6. What a trial showed
+
+F and G were laid over the game together with the person's changes, from outside the repository, in worlds 0, 1 and 2 for four seasons, beside the same worlds with the reckoning read but not
+allowed to pull. (Of the second kind, one ran four seasons, one three and one two, when they were stopped.) H and I were not tried. A house's ambition was worth 2 points on an act at its object, half that for a plain member, raised by up to its momentum.
+
+*How hard each ambition was pressed at each season's end (-1 to 1), with the pull:*
+
+| ambition | world 0 | world 1 | world 2 |
+|---|---|---|---|
+| Crown: sovereignty of the peninsula | .35 .52 .56 .62 | .36 .53 .59 .63 | .36 .56 .66 .68 |
+| Church: suppress the Restoration | .31 .34 .35 .36 | .24 .35 .24 .31 | .23 .33 .40 .37 |
+| Hafenmark: curb the Church | .12 .16 .18 .22 | .07 .11 .12 .13 | .12 .19 .19 .20 |
+| Löwenritter: the throne held | .10 .12 .16 .23 | .18 .19 .24 .32 | .07 .14 .11 .05 |
+| Restoration: not be caught | .17 .15 .15 .11 | .18 .19 .20 .17 | .17 .12 .13 .27 |
+
+- **The pull is heard.** Over the first two seasons the weighted count of deeds aimed at house ambitions was 316 with it and 204 without, three worlds together.
+- **It does not run away.** The highest reached 0.68, rising by less each season. Ambitions fall as well as rise. Hostile acts by the fourth season: 178, 176 and 224, near where they stood in the second (206, 204 and 181).
+- **The words it yields can be spoken.** World 2, season one, the Church against the Restoration: "Cardinal Tormann plotted; the Confessor and Inquisitor Haelgrund spoke against them."
+
+**What it does not show.** *Whether momentum matters beyond the plain pull*: most of the gain is there in season one, before anything has been reckoned. That needs a run with momentum held at nothing. *Losing heart* was seen only as fading; no house's people worked against their own ambition.
+*Only five or six of the twenty ambitions ever moved.* *Borne* and *divided* were not worked out. Four seasons are not a generation.
+
 
 ## 7. What could go wrong, and what is left out
 
@@ -118,7 +139,7 @@ marked. **G without F does nothing, and F without G never changes.** H stands al
 |---|---|---|---|
 | F | the term WANTS adds for a person's own want (`decision/choose.py::want_term`, on its branch), extended to a house's rows of `goals.yaml`; it replaces the present `aim` lean and duty lean for those rows | WANTS | taking away a house's ambitions still changes about 4% of first acts |
 | G | `queries/clock.py::clock_fold`, one row per ambition in place of the two unread rows of `rosters.yaml: tables.clocks`; `queries/world_q.py::clock_events` also reads the post an act was done through, so a dead man's deeds are not lost; read in `loop/driver.py` beside the endings, before the season turns | F | the figures are the same in a year of war and a year of peace |
-| H | `queries/person_q.py::_split_deeds`: a deed seen to be done by right of a post is also laid at its house. The person must know the post: today the event does not carry it, only the act | C | after two seasons nobody feels anything toward a house not their own |
+| H | `queries/person_q.py::_split_deeds`: a deed seen to be done by right of a post is also laid at its house. The person must know the post: today the event does not carry it, only the act | C | after two seasons outsiders still feel almost nothing toward any house |
 | I | a list on the house's row, read with change D's | D | nobody of the house ever holds back |
 
 **Figures that move within a season today**, and would have to be read as they stood at the last close if the ruling is taken strictly: who belongs, who heads it, what its posts hold, its wars and claims, and what people think of it. These are plain facts and memories; the recommendation is to let them move, and to hold still only

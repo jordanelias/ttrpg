@@ -252,7 +252,8 @@ Changes A (first three rows), B (the pluses and minuses, not orders), C, and D f
   (section 7) would soften it, and is the reason to look at that setting again.
 - *Principle and office decide fewer first acts*, not more. Lines are the answer for principle. For office, `05_factions.md` offers one.
 - *Nearly half of lies are still about people the liar likes*, chiefly because those are the people one is asked about. Liking no longer causes them; nothing yet makes one lie *for* a friend.
-- *Prompts are untouched.* Sæmund still marches because there is a march to be had. The strife decks and the plan's ANSWERS own that.
+- *Prompts are untouched.* Sæmund still marches because there is a march to be had. The strife decks and the plan's ANSWERS own that. (The strife session
+  reports the same from the other side, on its own runs of the unchanged game, not checked here: a nearby trouble put before people moved those bound to the place no more than those with no tie to it.)
 - *Home speaks rarely*, because few acts touch one's own town.
 - Two seasons say nothing about balance over years.
 
