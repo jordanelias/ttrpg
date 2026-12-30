@@ -20,7 +20,7 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 | The hungry province | A | D | contest | **changed**: two towns of a province, or three under one holder (A3) |
 | The realm goes short | A | | contest | **changed**: a sixth of the towns (A4) |
 | The fever town | A | I | opening | **changed**: when the sickness falls (A7) |
-| The fever road | A | | contest | waits for SITES (A8) |
+| The fever road | A | | contest | SITES merged on 30 December; can go with the first cards (A8) |
 | The spreading ruin | A | F | opening | waits for TORN GROUND (A9) |
 | The vacant chair | B | D, E, H | opening | a seat empty one season (B2) |
 | Seats unfilled | B | D | contest | more than half a province's seats (B5) |

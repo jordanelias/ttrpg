@@ -44,7 +44,7 @@ Nothing is decided for anyone. No chance or obstacle changes. No option is taken
 | **H. Mutiny and unpaid armies** | | two seasons abroad and fed short; a season without pay (waits) | ordered out, they stayed (waits) | |
 | **I. Persecution** | | **nothing yet**: three of one town sentenced by one court in a year (waits: no court came near it); the law forbids what most of the town holds (waits) | they go on doing what is forbidden (waits) | exile, and neighbours who shelter the exiled |
 
-*Waits* means something must land or happen first, mostly a card the plan has already adopted. **35 states can be watched now; 15 wait.** "Three troubles in one place" belongs to every deck.
+*Waits* means something must land or happen first, mostly a card the plan has already adopted. **35 states can be watched now; 15 wait** (36 and 14 on `main` since 30 December, when the fever that travels the road was merged). "Three troubles in one place" belongs to every deck.
 
 ## 3. What the runs showed
 

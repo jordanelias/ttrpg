@@ -51,9 +51,9 @@ is one of the great troubles that bar an ending. *The realm goes short* counts h
 | 2 | TROUBLES, with decks, lines, *over* and the count. **Its count comes before any line is fixed** | PLEA |
 | 3 | GATHERINGS, then STRIFE DECK's first kinds: hunger (A1 to A4, A6), the failing holder, the empty and the disputed seat (B1 to B3, B5, B6), pleas and cases (D1 to D5), occupation (E1, E3), quiet wars and lost fields (E5, E6), the repeated levy (C1, C2), the oath given back and blood between houses (D7, D8) | TROUBLES; RETELLING's arms |
 | 4 | **DECKS** | 1, 2, 3, WORDS |
-| 5 | the rest as each source lands: the child in the chair (SUCCESSION's regency, built); the taken town (TAKEN TOWN); risings (RISING); refusals by soldiers and of laws (ORDERS, LAWS); the broken charter, soldiers fed short (STRAWS); the fever at once | each its source |
+| 5 | the rest as each source lands: the child in the chair (SUCCESSION's regency, built); the taken town (TAKEN TOWN); risings (RISING); refusals by soldiers and of laws (ORDERS, LAWS); the broken charter, soldiers fed short (STRAWS); the fever, and the fever road, at once | each its source |
 | 6 | C5, C6, H2 | MONEY |
-| held | the disputation and the forbidden rite (DIVIDED TOWNS, LAWS); the fever road and the ruin (SITES, TORN GROUND); *What the garrison did* (nothing plans it) | |
+| held | the disputation and the forbidden rite (DIVIDED TOWNS, LAWS); the ruin (TORN GROUND); *What the garrison did* (nothing plans it) | |
 
 This keeps part 13's order for sessions that share `occasion_answers`. DECKS comes after STRIFE DECK and before ANSWERS.
 **Not planned twice:** claiming, regency, estates, telling who may fill a post, a house left taking back its posts (`claude/v19-joining`).

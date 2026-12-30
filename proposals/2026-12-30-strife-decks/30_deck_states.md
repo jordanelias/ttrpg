@@ -56,7 +56,7 @@ complaint is more often about *who* (an official, a hoarder) than about the weat
 | A5 | The harvest is in, and this land has not a year's food within reach | province | worked out: a reading exists and only births use it (measured once a world, after the first harvest: five towns, two and one, all in Hafenmark's lands) | happened, at harvest, for any town of the province (guess) | *The lean year*, with a new sentence and moved from the realm to the province | chosen: the warning before hunger |
 | A6 | They starve while the next barn is full | two towns | worked out: hunger, and another holder's store within reach above two seasons' need | stood 1 | *Whose granary is full* | chosen. It makes somebody answerable, which is how hunger becomes a quarrel |
 | A7 | There is fever in the town | town | held: the sickness card that was drawn | happened | *The fever town* | chosen. The planned "two seasons" is dropped: nothing records a sickness as standing |
-| A8 | It went down the road with a guest | two towns | coming: branch `claude/v19-sites` | many: a second town within two seasons | *The fever road* | waits for SITES |
+| A8 | It went down the road with a guest | two towns | held on `main` since 30 December (SITES, #1025); not on the branch this was counted on | many: a second town within two seasons | *The fever road* | counted here as waiting; can go with the first cards |
 | A9 | The broken ground is worse | town, province | held, and coming with TORN GROUND | happened | *The spreading ruin* | waits for TORN GROUND |
 | A10 | The town is emptying | town | worked out: hands now against hands at the founding | below half (guess; not seen: heads moved between 153 and 161 of 156) | one reason in *The failing town* | reserve |
 
@@ -303,5 +303,6 @@ No card here waits for them.
 
 Chosen, and readable now or by TROUBLES' own work: A 7, B 6, C 3, D 7, E 6, F 2, G 3, H 1, I 0: **35**, beside reasons that only change a card's sentence.
 Waiting on a named card or supply: A 2, B 1, C 2, D 2, E 1, F 1, G 1, H 2, I 3: **15**. New cards: **one**.
+This was counted before SITES (#1025) merged on 30 December. On `main` A8 can now be read, which makes it 36 and 14.
 
 **Not checked.** What refuses a crowd that wants to leave (G6). Whether an occupier can levy the town it sits in (E2). How often soldiers abroad go short (H1). Every line marked *guess*. The three worlds share one map and one cast, so they differ less than real play will.
