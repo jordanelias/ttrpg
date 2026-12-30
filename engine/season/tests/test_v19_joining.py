@@ -4,12 +4,12 @@ Falsifiers: a letter answered no lands; the person asked may not admit; a holder
 """
 from __future__ import annotations
 
-from ..boot.realm import build_realm
 from types import SimpleNamespace
 
+from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
-from ..epistemic import told_of
+from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
@@ -114,3 +114,6 @@ def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="lay", actor=holder, verb="release", payload={"subject": seat})], contest_max_depth=w.fixtures.get("contest_max_depth"))
     left = next(e for e in out if e.kind == "tenure.closed")
     assert fills(seat) - {holder} <= told_of(w, left), "whoever may fill it is not owed the news"
+    # a death's closure names the seat and not the hold (`state/gate.py`, `Subject.seat`)
+    assert fills(seat) - {holder} <= told_of(w, SimpleNamespace(kind="tenure.closed", changes=[SimpleNamespace(subject=seat)])), "a post a death emptied is told to nobody"
+    assert not realm_news("rung.ceded"), "a private gift of land rides to every town"

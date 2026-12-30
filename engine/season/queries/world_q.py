@@ -55,7 +55,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
-    task_share, NEWCOMER_PREFIX, CAUSE_FACTIONS,
+    task_share, NEWCOMER_PREFIX,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one

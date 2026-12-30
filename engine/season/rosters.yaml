@@ -527,9 +527,10 @@ rosters:
     source: "v19 NEWS (decision D4)"
     note: >-
       KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree
-      (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
+      (`dispensation.ignored`) is not announced before anyone has read it; land changing hands (`rung.ceded`) is a private gift as often as a house taking back its own (v19 JOINING,
+      which put it on `release`; the leaving itself is still announced). Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
-    values: [pursuit.moved, dispensation.ignored]
+    values: [pursuit.moved, dispensation.ignored, rung.ceded]
 
   seat_founding_kinds:
     source: "v12 B11 close, the merge with B21 (A-32's `vacant_named` against `establish`: a founded seat is empty from the moment it exists)"
@@ -7061,7 +7062,7 @@ tables:
         # negative = unwilling to deviate in the face of difficulties · positive = will (draft §3.5)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- the row says nothing about holding or leaving a course
         # CR-21 (M14) [ASSUMPTION; medium; Jordan to correct; revert: delete this cell, a witnessed vow-break reads `release`'s +0.3 again, one re-pin for the set]:
-        # H-205's vow-break, priced. `commitment.ended` has one emitter (`release`), so `align_kind` read it at `release`'s own cells; a
+        # H-205's vow-break, priced. `commitment.ended` is read as `release`'s deed, so `align_kind` read it at `release`'s own cells; a
         # witnessed break of a live `commit` is a course left in the face of what it cost to keep: between `release`'s own +0.3 (the un-binding) and the +0.5 the cut `repudiate` carried (draft §3.5) -- the break of a binding, not a mere un-binding.
         "deed:commitment.ended": 0.4
         # B42.11 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its `grandiose_humble` twin, a witnessed yield reads 0.0 again]:

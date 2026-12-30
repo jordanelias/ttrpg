@@ -936,11 +936,11 @@ def told_of(w: "World", e) -> frozenset:
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
     elif e.kind == PERSON_DIED:
-        dead = _the_dead(w, e)
-        out = _close_to(w, e, dead) | _who_fills(w, {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices})
+        out = _close_to(w, e, _the_dead(w, e))
     elif e.kind == TENURE_CLOSED:
         closed = {c.subject for c in e.changes}
-        out = _who_fills(w, {t.object for t in w.tenures if t.id in closed and t.kind == "hold" and t.object in w.offices}) if closed else set()
+        # a release or a revoking names the hold it closed; a death names the seat itself (`state/gate.py`, `Subject.seat`)
+        out = _who_fills(w, (closed & set(w.offices)) | {t.object for t in w.tenures if t.id in closed and t.kind == "hold" and t.object in w.offices}) if closed else set()
     elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:

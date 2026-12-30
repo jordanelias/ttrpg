@@ -360,7 +360,7 @@ def _eff_release(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     v9 IN-11 (#453 §10.4 step 2, R-3 (b)) -- A CLOSED `commit` EARNS `commitment.ended`. `release`
     is the second closer of a `commit` (its domain), so the vow-break stays witnessable here: WHOLE-ACT
-    earning -- when any edge it closes is a `commit`, every edge earns every kind. A release that
+    earning -- when any edge it closes is a `commit`, every edge earns `tenure.closed` and `commitment.ended`. A release that
     closes no `commit` names each edge earning `tenure.closed` only, exactly as before; one that
     closes a `commit` names every edge it closes earning both (`rung.ceded` is earned only by land actually handed back),
     because the fold unions only NAMED kinds
