@@ -1617,6 +1617,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     gone = None                          # the journey he sets out on, if he does
 
     standing: dict = {}                  # `house_standing`'s memo
+    answers: dict = {}      # `occasion_of`'s memo: the question's occasions a verb answers, read once a packing
 
     def wait(c: "Candidate") -> None:
         """v17 M.D5: `c` cannot be begun in this stretch. Where it is an order he would obey, he sends word back that it waits, the first time: the same act marked `PUT_OFF`, which takes no
@@ -1645,7 +1646,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             if (to := (c.operands or {}).get("to")) and house_standing(p, to, standing) == IN_ARMS_STANDING:
                 continue                      # v19 small offices: of his own motion he offers no post to one in arms against his house; a player may name them
         # v19 OFFICE CARDS: AND A CARD'S ANSWER (`occasion_answers`' `once`) IS ONE ANSWER ABOUT ONE ID, HOWEVER MANY IT MAY BE SAID OR DONE TO: the first he packs, so a telling offered once a hearer is one telling.
-        if leans is not None and occasion is not None and (hit := occasion_of(p, c, occasion, fx)) and OCCASION_ANSWERS[hit[1]]["once"]:
+        if leans is not None and occasion is not None and (hit := occasion_of(p, c, occasion, fx, answers)) and OCCASION_ANSWERS[hit[1]]["once"]:
             chance = ("card", hit[1], c.verb, hit[0])
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue

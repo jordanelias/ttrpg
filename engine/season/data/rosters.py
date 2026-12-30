@@ -3283,6 +3283,10 @@ MEMORY_KEEPER_POSTS = frozenset(_ROSTERS["memory_keeper_posts"]["values"])
 VIOLENT_DEED_VERBS = tuple(_ROSTERS["violent_deed_verbs"]["values"])
 
 
+#: The keys an `occasion_answers` row may carry.
+_ANSWER_KEYS = ("answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie", "once", "to_named")
+
+
 def _load_occasion_answers(raw) -> dict:
     """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only, asking, tie}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
@@ -3298,8 +3302,8 @@ def _load_occasion_answers(raw) -> dict:
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie", "once", "to_named"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ..., tie: ...}}`")
+        if not isinstance(row, dict) or set(row) - set(_ANSWER_KEYS) or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not a mapping with `answered_by` and no key outside {_ANSWER_KEYS}")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)

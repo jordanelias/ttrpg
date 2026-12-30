@@ -10913,10 +10913,10 @@ def _act_behind(w: World, c) -> Optional[Act]:
     return causing_act(w, heard) if heard is not None else None
 
 
-def _heard_acts(w: World, p: Person, kinds: tuple):
+def _heard_acts(w: World, p: Person, kinds, since: float = -math.inf):
     """`(claim, act)` for each claim of one of `kinds` in his ledger that an act caused."""
     for c in p.ledger:
-        if c.predicate in kinds and (act := _act_behind(w, c)) is not None and isinstance(act.payload, dict):
+        if c.when >= since and c.predicate in kinds and (act := _act_behind(w, c)) is not None and isinstance(act.payload, dict):
             yield c, act
 
 
@@ -11137,8 +11137,8 @@ def _heard_news(w: World, p: Person, k: dict) -> tuple:
     if "news" not in k:
         kinds = frozenset(kind for v in _NEWS_VERBS for kind in VERB_TABLE[v].emits)
         out: dict = {}
-        for c in p.ledger:
-            if c.when >= w.tick - 1 and c.predicate in kinds and (act := _act_behind(w, c)) is not None and act.verb in _NEWS_VERBS and isinstance(act.payload, dict):
+        for c, act in _heard_acts(w, p, kinds, w.tick - 1):
+            if act.verb in _NEWS_VERBS:
                 if act.verb in _ADDRESSED_VERBS and p.id not in (act.actor, act.payload.get("to")):
                     continue
                 key = (act.verb, act.actor, act.payload.get("subject"), act.via)
@@ -11178,8 +11178,16 @@ def _charged(w: World, p: Person, k: dict) -> dict:
     return out
 
 
+def _seats_to_take(w, p, x) -> tuple:
+    """`((seat, class), ...)`: the seats `p`'s own ledger says `x` holds, less any `p` holds."""
+    held = set(_seats_held(w, p))
+    return tuple((s, w.class_of(s)) for s in sorted(w.offices) if s not in held and x in holders_named(p.ledger, s))
+
+
 def _card_one_charged(w, p, k):
     """Somebody sworn to a seat is charged: for the holder they are sworn to, for a judge they stand before, and for themself."""
+    if not (_seats_held(w, p) or _sworn_seats(w, p)):      # every branch below needs a post or an oath: nothing is read for anybody else
+        return []
     charged = _charged(w, p, k)
     if not charged:
         return []
@@ -11190,7 +11198,7 @@ def _card_one_charged(w, p, k):
 
     for x in sorted(mine):
         if x in charged:
-            seats = tuple((s, w.class_of(s)) for s in sorted(w.offices) if s not in _seats_held(w, p) and x in holders_named(p.ledger, s))      # what may be taken from them
+            seats = _seats_to_take(w, p, x)      # what may be taken from them
             out.append((_nearest(k["ties"], x), (x,), seats + case(x), charged[x]))
     if _seats_held(w, p):
         before = None
@@ -11329,7 +11337,7 @@ def _card_done_in_your_name(w, p, k):
     if not any(c.predicate in _IN_NAME_KINDS for c in recent):
         return []
     out, mine, filed = [], _followers(w, p, k), _filed(p.ledger)
-    orders = {(act.actor, act.payload.get("to") or act.payload.get("subject")) for c, act in _heard_acts(w, p, tuple(_ORDER_KINDS)) if c.when >= w.tick - 1}      # as `p` has heard them: (who gave, whom)
+    orders = {(act.actor, act.payload.get("to") or act.payload.get("subject")) for _c, act in _heard_acts(w, p, _ORDER_KINDS, w.tick - 1)}      # as `p` has heard them: (who gave, whom)
 
     sent = {target for _actor, target in orders}      # [ASSUMPTION; Jordan to correct: any order of the season they heard them given counts, whatever it was for]
 
@@ -11345,7 +11353,7 @@ def _card_done_in_your_name(w, p, k):
                 continue
             if not c.chain and not any(x in w.persons and x not in mine and x not in (doer, p.id) for x in touched):      # nobody outside knows
                 continue
-            seats = tuple((s, w.class_of(s)) for s in sorted(w.offices) if s not in _seats_held(w, p) and doer in holders_named(p.ledger, s))
+            seats = _seats_to_take(w, p, doer)
             out.append((_nearest(k["ties"], doer), (doer,), seats + of_theirs(doer) + (((doer, ACCUSABLE_CLASS),) if _judges(p) else ()), _at(c)))
         elif p.id in touched and _sworn_seats(w, w.persons[doer]) and doer not in sent:
             out.append((_nearest(k["ties"], doer), (doer,), of_theirs(doer), _at(c)))
