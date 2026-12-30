@@ -1760,14 +1760,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # `confidence_default` scaled by the challenge's `force` (its band's ladder ordinal over the top band's; full for an undrawn one). After the fan, the
     # finding's and the sitting's precedent for a deposit outside the channel fan; the source is the document channel's (`witness_channels.claim_source`), the
     # news of a paper, and the challenged's own copy is of his own doing (`doer`). Once per Record per call (two stages ripening at one tick read it once).
-    # v19 PARISH: A DUE PAID AT A SEAT IS KNOWN TO WHO RECEIVES IT, AND WHO PAID IT (`world_q.paid_maker`): one claim of the payer's deed in the maker's ledger, so
-    # `person_q.kept` can tell a paid season from an unpaid one.
-    for e in events:
-        paid = world_q.paid_maker(w, e)
-        if paid is not None:
-            maker, payer = paid
-            _deposit(w.persons[maker], Claim(H(w.world_seed, w.tick, maker, f"paid:{e.id}"), maker, payer, e.kind, True, w.tick,
-                                             CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day, doer=payer), e)
     read_declined: set = set()
     for e in events:
         rec = (next((w.records[c.subject] for c in e.changes if c.subject in w.records), None)

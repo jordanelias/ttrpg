@@ -3817,14 +3817,7 @@
           "offered_when": "church_on_land",
           "term": null,
           "lapse": "reverts",
-          "due": [
-            {
-              "by": "grantee",
-              "kind": "transfer.made",
-              "every": 1,
-              "to": "grantor_rung"
-            }
-          ],
+          "due": [],
           "forbears": [],
           "grade": "assumption",
           "source": "workplans/valoria_workplan_v19_part9.md PARISH; ED-IN-0352 ruling 5"

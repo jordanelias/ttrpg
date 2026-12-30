@@ -7,13 +7,16 @@ old faith's people there holding it against them.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..data.rosters import TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith
 from ..decision.options import opening_set
 from ..decision.questions import assemble
+from ..loop import money as M
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import person_q as pq
+from ..state.world import Step
 from ..queries import world_q as q
 from ..state.carriers import Act, Claim
 
@@ -201,8 +204,8 @@ def test_the_holder_of_the_ground_shuts_and_pulls_down_a_shrine_and_answers_for_
     w, d = _world()
     shrine = next(s for s in w.sites.values() if s.kind == "shrine")
     town = shrine.rung
-    holder = next(x for x in sorted(w.persons) if q._holds_town_or_land(w, x, town))
-    other = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and not q._holds_town_or_land(w, x, town))
+    holder = next(x for x in sorted(w.persons) if q.holds_town_or_land(w, x, town))
+    other = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and not q.holds_town_or_land(w, x, town))
     faithful = [p for p in q.townspeople(w, town) if old_faith() in q.stands_for(p, "stands")]
     assert faithful and not any(s[0] == holder for p in faithful for s in p.stance)
     out = _fold(w, d, Act("h0", other, "pull_down", payload={"subject": shrine.id}))
@@ -226,7 +229,7 @@ def test_a_shrine_is_shut_or_pulled_down_only_by_a_holder_against_it_and_mended_
     w = build_realm(0)
     d = SeasonDriver(w)
     shrine = next(s for s in w.sites.values() if s.kind == "shrine")
-    holder = next(x for x in sorted(w.persons) if q._holds_town_or_land(w, x, shrine.rung))
+    holder = next(x for x in sorted(w.persons) if q.holds_town_or_land(w, x, shrine.rung))
     stands = w.persons[holder]
     held = lambda: {s for s, _open in q.shrines_held(w, stands)}
     stands.conviction = {**stands.conviction, old_faith(): 0}
@@ -265,57 +268,54 @@ def _until(w, d, key, actor, verb, payload, kind):
     raise AssertionError(f"{kind} never came of {verb}")
 
 
-def _lord(w, head):
+def _lords(w, head):
     lords = q.tithe_lords(w, head)
     assert lords and all(not q.serves_church(w, x) for x in lords)
-    return lords[0]
+    return lords
 
 
-def test_a_tithe_is_agreed_paid_for_a_season_then_broken_and_never_paid_from_nothing():
+def _takings(w, town):
+    """What MONEY pays the Church and leaves the town and its house, off one season in which `town`'s people eat 1000."""
+    w.fixtures = w.fixtures.sweep("coin_per_mille_eaten", 1000).sweep("keep_per_hundred", 0)
+    w.step = Step.MATTER
+    places = (M.house_rung(w, church_faction()), town, M.house_rung(w, q.holder_faction_of(w, town)))
+    before = [(w.rungs[r].stores or {}).get(M.COIN, 0) for r in places]
+    rows = SimpleNamespace(draw=SimpleNamespace(rows=(SimpleNamespace(home=town, cells=(("grain", 1000, 1000, town, ((town, 1000),)),)),)))
+    M.money(w, mint_token(w, WriteClass.MATTER), rows)
+    return [(w.rungs[r].stores or {}).get(M.COIN, 0) - b for r, b in zip(places, before)]
+
+
+def _paying_town(w, lord):
+    return next(r for r, g in sorted(w.rungs.items()) if g.kind == "settlement" and q.holds_town_or_land(w, lord, r)
+                and q.creed_shares(w, r).get(church_creed()) and q.holder_faction_of(w, r) != church_faction())
+
+
+def test_a_refused_tithe_is_held_back_from_the_church_and_the_head_may_petition_a_seat_over_the_lord():
     w, d = _world()
     head = _holder(w, _HEAD)
     w.tick = 1
-    lord = _lord(w, head)
+    lord = next(x for x in _lords(w, head) if q.seat_over(w, w.persons[head], x))
     heard = q.questions_for(w, w.persons[head])
-    assert (TITHE_PROP, q.tithe_lords(w, head), False) in heard[0].flock
     first = opening_set(w.persons[head], assemble(w.persons[head], heard[0], w.fixtures.get("ledger_cap")), heard[0], w.fixtures)
     assert {c.operands["to"] for c in first if c.operands.get("form") == "tithe"} == set(q.tithe_lords(w, head)), "a tithe is asked of the lords and nobody else"
-    rid = _offer(w, d, head, lord)
-    _until(w, d, "y", lord, "commit", {"subject": TITHE_PROP}, "commitment.made")
-    seat = w.records[rid].rung
-    assert q.dues(w, w.persons[lord]) == ((seat, "Needy"),)
-    store = next(r for r, g in sorted(w.rungs.items()) if g.kind == "territory" and (g.stores or {}).get("grain", 0) > 5 and q.governing_hold(w, r) and q.governing_hold(w, r).subject == lord)
-    held, got = w.rungs[store].stores["grain"], w.rungs[seat].stores.get("grain", 0)
-    out = _heard(w, d, Act("n0", lord, "transfer", payload={"from": store, "to": seat, "kind": "grain", "amount": held + 1}))
-    assert [e.kind for e in out] == ["transfer.refused"] and w.rungs[seat].stores.get("grain", 0) == got, "never paid from nothing"
-    w.tick = 2
-    _until(w, d, "p", lord, "transfer", {"from": store, "to": seat, "kind": "grain", "amount": 5}, "transfer.made")
-    paid = w.rungs[seat].stores["grain"] - got
-    assert 0 < paid == held - w.rungs[store].stores["grain"] and q.dues(w, w.persons[lord]) == ()
-    p = w.persons[head]
-    made = q.made_at(w, rid)
-    content = next(pq.content_said(c) for c in reversed(p.ledger) if c.subject == rid and pq.content_said(c))
-    after_paying = pq.kept(p, content, head, made, 3)
-    after_missing = pq.kept(p, content, head, made, 4)
-    assert after_missing == after_paying - 1, "a season paid counts, the season missed reads as broken"
-    w.tick = 4
-    assert lord in q.breaches(w, p) and lord in q.tithe_refusers(w, p, q.breaches(w, p))
-
-
-def test_a_refused_tithe_reaches_the_head_and_he_may_petition_about_it():
-    w, d = _world()
-    head = _holder(w, _HEAD)
-    w.tick = 1
-    lord = _lord(w, head)
+    town = _paying_town(w, lord)
+    asked = _takings(w, town)
+    assert asked[0] > 0, "never asked: MONEY's tithe is taken"
     rid = _offer(w, d, head, lord)
     p = w.persons[head]
-    assert q.tithe_refusers(w, p, ()) == ()
+    assert q.tithe_refusers(w, p) == () and lord not in q.tithe_withheld(w)
     _until(w, d, "r", lord, "evade / defy", {"subject": rid}, "terms.declined")
-    assert q.tithe_refusers(w, p, ()) == (lord,)
+    held = _takings(w, town)
+    assert held[0] == 0 and held[2] == asked[2] and held[1] == asked[1] + asked[0], "the town keeps the Church's coin; its house's share is what it was"
+    over = q.seat_over(w, p, lord)
+    assert q.tithe_refusers(w, p) == ((lord, over),) and not q.serves_church(w, over)
     w.tick = 2
-    heard = q.questions_for(w, p)[0]
-    cands = opening_set(p, assemble(p, heard, w.fixtures.get("ledger_cap")), heard, w.fixtures)
-    assert any(c.verb == "petition" and c.operands.get("subject") == lord for c in cands)
+    cands = [c for h in q.questions_for(w, p) for c in opening_set(p, assemble(p, h, w.fixtures.get("ledger_cap")), h, w.fixtures)]
+    assert {c.operands["to"] for c in cands if c.verb == "petition" and c.operands.get("subject") == lord} == {over}
+    _until(w, d, "y", lord, "commit", {"subject": TITHE_PROP}, "commitment.made")
+    assert lord not in q.tithe_withheld(w) and _takings(w, town)[0] == asked[0], "agreeing changes nothing"
+    _until(w, d, "g", lord, "release", {"subject": TITHE_PROP}, "tenure.closed")
+    assert lord in q.tithe_withheld(w), "giving up their word is a refusal"
 
 
 def test_a_church_man_beside_torn_ground_has_that_to_speak_on_too():
