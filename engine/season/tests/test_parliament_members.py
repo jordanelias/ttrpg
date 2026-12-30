@@ -93,6 +93,12 @@ def test_a_vote_goes_with_the_town():
     _end(w, HOLDAR, "off_lord_terr_T4")
     w.add_tenure(Tenure("t_squire", "p_npc_008", "terr_T4", "hold", since=0))
     assert Q.town_votes(w)[HOLDARS_TOWN] == ("p_npc_008", "p_npc_008", False), "one who holds a town and wears no crown votes in person"
+    katepano, = [t.subject for x in w.persons for t in w.seat_holds(x) if t.object == "off_katepano"]
+    assert katepano not in Q.members_of(w)
+    _end(w, "p_npc_008", "terr_T4")
+    w.add_tenure(Tenure("t_foreign", katepano, "terr_T4", "hold", since=0))
+    w.discard_caches()
+    assert Q.town_votes(w)[HOLDARS_TOWN][:2] == (katepano, None) and not Q.has_voice(w, katepano), "a foreign power's official never sits, whatever they hold"
     w = build_realm(0)
     _kill(w, DUKE)
     w.discard_caches()

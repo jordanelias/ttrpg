@@ -49,7 +49,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
-    PARLIAMENT_SITTING, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
+    FOREIGN_CAST, PARLIAMENT_SITTING, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
@@ -4263,6 +4263,12 @@ def names_voter(w: World, rid: str) -> Optional[tuple]:
     return (drawer, town, next(iter(named))) if names_town(w, drawer, {"subject": town, FORM_KEY: said.get(FORM_KEY)}) else None
 
 
+def serves_abroad(w: World, pid: str) -> bool:
+    """IS `pid` A FOREIGN POWER'S (`rosters.yaml: foreign_cast`): of its faction, or in a seat of it. They vote for no town, whatever they hold or whoever names them."""
+    abroad = {faction_prop_id(f) for f in FOREIGN_CAST}
+    return faction_holding(w, pid) in abroad or any(seat_faction(w, t.object) in abroad for t in w.seat_holds(pid))
+
+
 @kept_while_reading
 def town_votes(w: World) -> dict:
     """WHO VOTES FOR EACH TOWN OF THE DUCHIES, `{town: (its holder or None, the voter or None, are they the holder's to name)}`: one vote a town, cast by whoever sits as its lord (`gate.lord_seat`, the nearest above it) for the side that holds
@@ -4282,7 +4288,7 @@ def town_votes(w: World) -> dict:
         own = lord is None or lord.subject == head
         named = own and (head is None or head in crowned)
         voter = papers.get((head, town)) if named else head if own else lord.subject
-        out[town] = head, voter if voter in w.persons and not (named and voter == head) and not w.persons[voter].is_cohort else None, named
+        out[town] = head, voter if voter in w.persons and not (named and voter == head) and not w.persons[voter].is_cohort and not serves_abroad(w, voter) else None, named
     return out
 
 
