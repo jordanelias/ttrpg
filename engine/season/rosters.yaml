@@ -5984,6 +5984,8 @@ rosters:
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
+    # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
+    demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     war_spent:   {answered_by: [covenant]}
     fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken: go back for it, or carry it to their lord
     taker:       {answered_by: [open_case, challenge, conspire], steps: 6}     # v19 AFTERMATH: who took a town of theirs, or killed one who was something to them: accuse, call out, plot against

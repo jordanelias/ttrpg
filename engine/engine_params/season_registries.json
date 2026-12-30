@@ -3756,6 +3756,11 @@
               "by": "grantor",
               "kind": "march.declared",
               "over": "grantee"
+            },
+            {
+              "by": "grantee",
+              "kind": "march.declared",
+              "over": "grantor"
             }
           ],
           "grade": "assumption",
@@ -3775,6 +3780,11 @@
               "by": "grantor",
               "kind": "march.declared",
               "over": "grantee"
+            },
+            {
+              "by": "grantee",
+              "kind": "march.declared",
+              "over": "grantor"
             }
           ],
           "grade": "assumption",
@@ -10498,6 +10508,13 @@
             "answered_by": [
               "petition"
             ]
+          },
+          "demanded": {
+            "answered_by": [
+              "surrender"
+            ],
+            "narrows": true,
+            "steps": 1
           },
           "war_spent": {
             "answered_by": [

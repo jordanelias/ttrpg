@@ -6955,6 +6955,17 @@ def _king_asked(w: World, demand: str, before: int) -> bool:
     return any(rec.kind == PETITION_RECORD_KIND and _petition_terms(rec.subject_matter) == demand and w.first_event_naming(rid).emitted_at < before for rid, rec in w.records.items())
 
 
+def demands_on(w: World, p: Person) -> dict:
+    """WHAT IS ASKED OF `p`, `{town: who asks}`: each town another power has demanded, held by a power `p` heads, with the head who asks. They may give it up (`surrender`), or not answer."""
+    out = {}
+    for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id):
+        for asker in FACTION_BY_PROP:
+            asked = demand_standing(w, asker, own) if asker != own else None
+            if asked is not None and asked.value in w.rungs and head(w, asker) in w.persons:
+                out[asked.value] = head(w, asker)
+    return out
+
+
 WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
 
 
@@ -9477,6 +9488,8 @@ def in_force(w: World, record) -> bool:
     if form is None or made is None:
         return False
     covenant = form.made_by == "covenant"
+    if any(x[1] == ACCEPTED_STAGE for x in rec.stages):      # v19 WAR AND PEACE: a peace the two sides' heads made stands though nobody is pledged to the war any more
+        return True
     if covenant and covenant_in_force(w, rec.id) <= 0:
         return False
     if form.term is not None:
@@ -9555,6 +9568,14 @@ def _owed(w: World, p: Person):
                 yield rid, clause, target
 
 
+def _land_of(w: World, who: str) -> frozenset:
+    """THE LAND THAT IS `who`'s: every place held by the power they head, else what they hold themselves and what lies in it."""
+    own = [f for f in FACTION_BY_PROP if head(w, f) == who]
+    if own:
+        return frozenset(r for r, g in w.rungs.items() if g.kind in MARCH_TARGET_KINDS and holder_faction_of(w, r) in own)
+    return frozenset(x for r in holdings_of(w, who) for x in (r, *descendants(w, r)))
+
+
 def breaches(w: World, p: Person) -> tuple:
     """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5), sorted: for each instrument in force that he is party to -- its maker, or a person its
     `to` names -- and whose content claim his own ledger holds, where `person_q.kept` over that claim's content is below 0, the parties on the other side.
@@ -9569,7 +9590,7 @@ def breaches(w: World, p: Person) -> tuple:
             continue
         sides = instrument_parties(content, maker)
         others = sides["grantee"] if p.id in sides["grantor"] else sides["grantor"] if p.id in sides["grantee"] else ()
-        if others and kept(p, content, maker, made_at(w, rid), w.tick) < 0:
+        if others and kept(p, content, maker, made_at(w, rid), w.tick, lambda who: _land_of(w, who)) < 0:
             out.update(o for o in others if o != p.id and o in w.persons)
     return tuple(sorted(out))
 
@@ -11300,7 +11321,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
 OCCASION_TERMS = (
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_spent", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_spent", "demanded", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
@@ -12125,7 +12146,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("fallen", towns_lost(w, p)),
              ("taker", tuple(dict.fromkeys((*takers_heard(w, p), *bereaved_by(w, p))))),     # AFTERMATH (v19): a town of theirs heard taken or entered; who took it, or killed one dear, hated or bound to them
              # APPENDED LAST: THE BESIEGED TOWNS HE MAY THINK OF SURRENDERING (`towns_to_yield`), as `Rung` -- the occasion `siege`, which `surrender` alone answers (`narrows: true`).
-             ("siege", towns_to_yield(w, p)),
+             ("siege", towns_to_yield(w, p)), ("demanded", tuple(demands_on(w, p))),
              # v19 MOTION: A CARRIED MOTION HE MAY ACT ON (`motions_to_act_on`), as `Person` and `Office` -- the occasion `carried`, which `revoke` answers.
              ("carried", motions_to_act_on(w, p, told)))
     added = tuple(i for _, ids in terms for i in ids)

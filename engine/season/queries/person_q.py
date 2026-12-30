@@ -3406,21 +3406,22 @@ def instrument_parties(content, maker) -> dict:
     return {"grantor": (maker,) if maker else (), "grantee": addressees_of(content)}
 
 
-def instrument_ground(over: str, content, maker=None) -> frozenset:
-    """THE IDS A CLAUSE'S PLACE NAMES (v12 B32.04; `instruments.yaml`'s header): `grant_ground` the place the content's `at` names, `grantee` each grantee, and
-    `grantor_rung` nothing here (it is the Record's rung, read world-side by `world_q.dues`). Empty where the content names none: such a clause is owed nowhere."""
+def instrument_ground(over: str, content, maker=None, lands=None) -> frozenset:
+    """THE IDS A CLAUSE'S PLACE NAMES (v12 B32.04; `instruments.yaml`'s header): `grant_ground` the place the content's `at` names, `grantee` each grantee and `grantor` the maker, each with
+    the land that is theirs (`lands`, `{party: rungs}` as the caller reads it; a promise not to march on somebody is broken on their ground, v19 WAR AND PEACE), and `grantor_rung` nothing here (it is the Record's rung, read world-side by `world_q.dues`). Empty where the content names none: such a clause is owed nowhere."""
     if over == "grant_ground":
         at = content.get("at") if isinstance(content, dict) else None
         return frozenset({at}) if isinstance(at, str) else frozenset()
-    if over == "grantee":
-        return frozenset(addressees_of(content))
+    if over in ("grantee", "grantor"):
+        whose = addressees_of(content) if over == "grantee" else (maker,)
+        return frozenset(whose).union(*(lands(x) for x in whose if lands is not None and x is not None)) - {None}
     return frozenset()
 
 
-def kept(p: Person, content, maker, made, now: int) -> int:
+def kept(p: Person, content, maker, made, now: int, lands=None) -> int:
     """HOW WELL AN INSTRUMENT HAS BEEN KEPT, AS `p` READS IT (v12 B32.04; COL_A edit 6, `suspicions`' shape: a fold of his own claims, computed when read,
     nothing written). `content` is the instrument's content as he holds it (his content claim's value, `content_said`, carrying the `form` it names); `maker`
-    and `made` (the tick of its making) are the World-side facts of its making, passed by the caller as `suspicions`' `admit` is.
+    and `made` (the tick of its making) are the World-side facts of its making, and `lands` whose land is whose, passed by the caller as `suspicions`' `admit` is.
 
       * a `due` clause, for each party it binds and each period of `every` seasons that has ELAPSED since `made`: +1 where `p` holds a claim of that deed by
         that party inside the period, -1 where he holds none. A `once` clause has one period that never elapses: +1 once he holds the deed, else 0;
@@ -3448,7 +3449,7 @@ def kept(p: Person, content, maker, made, now: int) -> int:
     if form.forbears:
         acted_on = _seen_index(p.ledger)[3]
         for clause in form.forbears:
-            ground = instrument_ground(clause.over, content, maker)
+            ground = instrument_ground(clause.over, content, maker, lands)
             for party in sides[clause.by]:
                 score -= len({(c.when, c.lap) for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made
                               and ground & {s for s, _ in acted_on.get((party, c.when, c.lap), ())}})

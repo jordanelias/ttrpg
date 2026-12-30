@@ -1933,7 +1933,7 @@ _SURRENDERED = VERB_TABLE["surrender"].emits[0]
 
 @effect_for("surrender")
 def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v11 CP-T04-07 (B10-12; AM-C-12 REPAIR): THE HOLDER YIELDS A THREATENED SETTLEMENT ON TERMS. A `hold` on the place OPENS
+    """v11 CP-T04-07 (B10-12; AM-C-12 REPAIR): THE HOLDER YIELDS A THREATENED SETTLEMENT ON TERMS, or (v19) one another power has demanded of them. A `hold` on the place OPENS
     to the person who pressed the siege, and the yielding seat's live `hold` on it, if any, CLOSES, in ONE write
     (`_take_hold`, `seize`'s pair, `to` naming the receiver). Nobody is fought: no body, no stance and no leg is written, and
     `holder_faction_of(subject)` is afterwards the receiver's faction, so a pending march resolves `Unopposed` by
@@ -1958,9 +1958,10 @@ def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE
     holder = holder_faction_of(w, rid)
     threat = siege_pressed_by(w, rid)
-    if holder is None or threat is None:
+    asked = world_q.demands_on(w, w.persons[a.actor]).get(rid)      # v19 WAR AND PEACE: or a power that has demanded it; a siege comes first
+    if holder is None or (threat is None and asked is None):
         return NO_CHANGE
-    receiver = threat.actor
+    receiver = threat.actor if threat is not None else asked
     rfac = faction_holding(w, receiver)
     if receiver not in w.persons or rfac is None or rfac == holder or receiver == a.actor:
         return NO_CHANGE
