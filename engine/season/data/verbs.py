@@ -3586,10 +3586,10 @@ if RESTIVE_CLASS not in REFERENT_CLASSES:
 # union over the `Rung` rows) is NOT this set: it carries `issue` and `convene`, through which no `establish` is
 # eligible.
 FOUNDING_REMIT_ACTS = _remit_acts_of(VERB_TABLE["establish"])
-# B21b.06 (CP-T09-04 (d)): THE ACTS A SEAT TAKES LAND THROUGH -- `seize`'s own `remit:` alternatives (`issue` today), read off the row, so
+# B21b.06 (CP-T09-04 (d)): THE ACTS A SEAT TAKES LAND THROUGH -- `seize_place`'s own `remit:` alternatives, read off the row, so
 # `queries/world_q.py::uncontrolled_in_purview` offers an unheld territory only to a holder of a seat the fold's eligibility would admit.
-SEIZE_REMIT_ACTS = _remit_acts_of(VERB_TABLE["seize"])
-# B21b.99 close (altitude): THE ACTS A SEAT WAGES A WAR THROUGH -- `march`'s remit (the muster act) and `seize`'s, read off the two rows; `war_fields` offers a field only to a holder of such a seat.
+SEIZE_REMIT_ACTS = _remit_acts_of(VERB_TABLE["seize_place"])
+# B21b.99 close (altitude): THE ACTS A SEAT WAGES A WAR THROUGH -- `march`'s remit (the muster act) and the taking acts above, read off the rows; `war_fields` offers a field only to a holder of such a seat.
 WAR_REMIT_ACTS = _remit_acts_of(VERB_TABLE["march"]) | SEIZE_REMIT_ACTS
 
 # An authored alignment cell for an EVENT KIND rather than a verb is keyed `deed:<kind>` in the same

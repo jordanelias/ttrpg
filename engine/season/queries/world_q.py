@@ -4756,6 +4756,23 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False, side_o
     return mine
 
 
+def may_take_in_person(w: World, via: str, actor: str, rid: str) -> bool:
+    """MAY `actor`, THROUGH `via`, BE THE ONE WHO TAKES `rid` (v19 SIEGES AND SEIZURES)? Taking a town needs him there, or men sworn to his seat whom a march brought there. While a commander who marched in on it for
+    his side within the last season's length of days is still there AND could take it himself (he sits in that seat, holds to that side, and the seat reaches the place), it is his to take and nobody else's.
+    [ASSUMPTION; Jordan to correct: "soldiers of theirs" are the seat's sworn; a commander who cannot take it bars nobody]"""
+    faction, held = seat_faction(w, via), governing_hold(w, rid)
+    # a town held only THROUGH a territory his side occupies is taken from that territory too: those standing on the land itself (not in another of its towns) are there for it
+    land = {held.object} if held is not None and held.object != rid and occupies(w, held.object, faction) else set()
+    present = {p for p in _present_in(w, _subtree(w, rid) | land) if not held_in_place(w, p)}
+    commanders = {m.actor for band in (WON, UNOPPOSED) for m, place in _march_acts_lately(w, band)
+                  if place in {rid, *land} and m.actor in present and seat_faction(w, m.via) == faction and faction_holding(w, m.actor) == faction
+                  and any(t.object == m.via for t in w.seat_holds(m.actor)) and place_seizable_by(w, m.via, rid) is not None}
+    if commanders:
+        return actor in commanders
+    sworn = [t.subject for t in sworn_to(w, via) if t.sworn and t.subject in present]
+    return actor in present or any(_soldiers_at(w, at, sworn, faction) for at in (rid, *land))
+
+
 def place_seizable_by(w: World, via: str, rid: str, side_of: Optional[Callable] = None) -> Optional[str]:
     """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), ADMITTED (`purview_or_occupation`'s occupation arm) AND RESISTED (its Partial band) ON:
     the occupying faction (`occupying_faction`, `unheld=True` as `_seize_rung` asks it) where the place carries NO hold of its own (a town held through its
@@ -6055,7 +6072,7 @@ def at_work(w: World, p: Person) -> Optional[Underway]:
     u = p.under_way
     if u is None or u.place is None or confined(p, w.fixtures.get("band_floors")["body"]) or place_of(w, p.id) != u.place:
         return None
-    if u.until == NO_END:               # M.D7: A SIEGE stands while somebody of another faction holds the place; its commander lifts it by going elsewhere, or by beginning something that holds him
+    if u.until == NO_END:               # M.D7: A SIEGE stands while somebody of another faction holds the place; it is lifted by leaving (where `held_by_his_siege` lets them) or by beginning something that holds them
         target = subject_of(u.act)
         if target not in w.rungs or holder_faction_of(w, target) == seat_faction(w, u.act.via):
             return None                 # a holder dead and unreplaced leaves the walls shut; only his own side's holding ends it
@@ -6065,7 +6082,7 @@ def at_work(w: World, p: Person) -> Optional[Underway]:
 
 
 def held_until(w: World, p: Person) -> int:
-    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does. A siege has no last day and bars him from nothing: to leave it is to lift it."""
+    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does. A siege has no last day and bars no act by the calendar (what it keeps a commander from is `held_by_his_siege`'s)."""
     u = at_work(w, p)
     return 0 if u is None or u.until == NO_END else day_from(w.fixtures, w.tick, u.until)
 
@@ -8628,6 +8645,16 @@ def _muster_seats(w: World, p: Person) -> list:
     return [t.object for t in w.seat_holds(p.id) if MUSTER_ACT in t.granted_acts]
 
 
+def held_by_his_siege(w: World, p: Person) -> bool:
+    """IS `p` SITTING BEFORE A TOWN HELD BY A SIDE THEIR OWN IS AT WAR WITH (v19 SIEGES): such a commander is offered no road away but a relief; a lord's order, obeyed, still takes them off it.
+    No war, no holder, or a new holder their side has no war with: nothing binds them, since no act gives a siege up [ASSUMPTION; Jordan to correct]."""
+    u = p.under_way
+    if u is None or u.until != NO_END or not any(b.id == p.id for b in besiegers(w)):
+        return False
+    holder, mine = holder_faction_of(w, subject_of(u.act)), seat_faction(w, u.act.via)
+    return holder is not None and mine is not None and at_war(w, mine, holder)
+
+
 def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct; revert: `march` declares `Rung` again and drop the term in `questions_for`]), sorted by id: the
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
@@ -8643,8 +8670,10 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
         out.update(t for t in shut if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)})
     out.update(town for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, _muster_seats(w, p)[0]) if _muster_seats(w, p) else None))      # v19 RISING: a town they have HEARD will not answer them
     out = {march_place(w, r) for r in out}
-    if p.id in {b.id for b in besiegers(w)}:      # he is not offered the siege he is already pressing
+    if held_by_his_siege(w, p):
+        # v19 SIEGES: A SIEGE HOLDS HIM until he gives it up for a reason he could state: of the places he might march on, only a town of his own side that is shut in (the loop above), never his own siege again.
         own = subject_of(p.under_way.act)
+        out = {march_place(w, t) for b, shut in sieges_known(w, p) for t in shut if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)}}
         out -= {own, *towns_shut_by(w, own)}
     return tuple(sorted(out))
 
@@ -8881,7 +8910,7 @@ def places_occupied(w: World, p: Person) -> tuple:
         return ()
     side = side_heard(w, p.id)      # v19 SIDES: what he is offered turns only on what he has heard
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS
-                        and any(place_seizable_by(w, v, r.id, side) is not None for v in seats)))
+                        and any(place_seizable_by(w, v, r.id, side) is not None and may_take_in_person(w, v, p.id, r.id) for v in seats)))
 
 
 def propositions_heard(w: World, p: Person) -> tuple:
@@ -11328,20 +11357,23 @@ def failed_towns(w: World, p: Person) -> tuple:
 
 
 def towns_to_yield(w: World, p: Person) -> tuple:
-    """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege that has stood a season (no help came),
-    that is hungry now. [ASSUMPTION; Jordan to correct: a season, and hunger; a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not.
+    """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege, that is hungry now -- and either the siege has stood a season
+    (no help came) or neither the town nor its common stores hold any grain. [ASSUMPTION; Jordan to correct: a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not.
     ED-WR-0124: only of a siege they have heard of or stand inside (`sieges_known`)."""
     seats = [o for o in (t.object for t in w.seat_holds(p.id) if "dispatch" in t.granted_acts) if o in w.offices]
     if not seats:
         return ()
-    out, draw = set(), None
+    out, draw, common = set(), None, None
     for b, shut in sieges_known(w, p):
-        if b.under_way.begun[0] >= w.tick:
-            continue
+        sat = b.under_way.begun[0] < w.tick
         for town in shut:
             holder = holder_faction_of(w, town)
             if holder is None or holder == seat_faction(w, b.under_way.act.via):
                 continue
+            if not sat:     # within the season it may yield only once it has eaten its store: no grain in the town or its common stores
+                common = common_stores(w, home_of(w)) if common is None else common
+                if any((w.rungs[r].stores or {}).get(k, 0) for r in (town, *common.get(town, ())) for k in GROWN_KINDS):
+                    continue
             if any(seat_faction(w, o) == holder and purview_reaches(w, w.offices[o], town) for o in seats):
                 draw = subsistence_draw(w) if draw is None else draw
                 want, got = demanded(w, town, draw), delivered(w, town, draw)
@@ -12977,7 +13009,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
-    held_terms.append(("haven", tuple((r, HAVEN_CLASS) for r in havens_among(w, added, known))))
+    sitting = held_by_his_siege(w, p)      # v19 SIEGES: a man before the walls is offered no road away from them but a relief (`fields_in_reach`): no going, no march on a lost town
+    held_terms.append(("haven", () if sitting else tuple((r, HAVEN_CLASS) for r in havens_among(w, added, known))))
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
     held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
@@ -13015,7 +13048,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     aggrieved = unfiled_matters(w, p, aggrieved_at(w, p))
     # v19 AFTERMATH: WHAT CAN BE DONE ABOUT IT. A lost town is a ground to march on and a complaint to carry to one's lord; who took it, or killed one's own, is a man to accuse, call out or plot against.
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
-    held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
+    held_terms.append(("fallen", tuple((r, c) for r in lost for c in ((COMPLAINT_CLASS,) if sitting else (FIELD_CLASS, COMPLAINT_CLASS)))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x)))))
     # v19 STRAWS, LAST STRAW: the lord as a matter to petition and a man to plot against, and the town to rise at where `riot` already forms (`riot_place`).
     place = riot_place(w, p)

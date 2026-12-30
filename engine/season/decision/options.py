@@ -23,7 +23,7 @@ from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
-from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
@@ -1524,7 +1524,7 @@ BENCH_STEM = "bench"      # the `requires` stem `determine` asks of the seat exe
 
 def exercisable_seats(p: Person, row: "Optional[VerbRow]") -> tuple:
     """EVERY SEAT THE ACT OF `row` CAN BE EXERCISED THROUGH, in the person's own Tenure order -- the
-    live `hold`s granting the act of the `remit:` alternative that admitted the verb
+    live `hold`s granting any act the row's `remit:` alternatives name
     (`_admitted_through`), distinct by seat. `()` for an act exercised as oneself (an `own` or
     `hold` alternative admitted it, or nothing did) and for `row is None`; one seat for nearly
     everyone. `exercised_seat` is the first; `opening_set` forms a Candidate per seat when there are
@@ -1568,8 +1568,8 @@ def _granting_holds(p: Person, act: str, need_treasury: bool = False) -> tuple:
 def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
     """`(admitted, seats)`: `person_side_eligible`'s walk over the row's DISJUNCTION, once, for both
     of its readers -- the FIRST alternative that admits decides, and `seats` are the offices it
-    admitted through (`()` unless that alternative was `remit:`; every seat granting the act, in
-    Tenure order). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
+    admitted through (`()` unless that alternative was `remit:`; every seat granting any act the row's
+    `remit:` alternatives name, the first act's seats first). `trace=False` is `exercisable_seats`' reading of a verb the first reading already
     traced, so the trace records each decline once.
     The declines are held and traced only when NO alternative admits, so a person a later
     alternative admits leaves no note that the verb declined."""
@@ -1626,6 +1626,9 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
                                  and "from" in row.requires_typed.operands())
             seats = _granting_holds(p, arg, need_treasury) if arg and not placeholder else ()
             if seats:
+                # a row naming two remit acts is admitted through every seat that grants either, not only the first act's (v19 SIEGES: `seize_place`)
+                seats = tuple(dict.fromkeys(seats + tuple(x for other in row.eligibility if other.partition(":")[0].strip() == "remit"
+                                                          for x in _granting_holds(p, other.partition(":")[2].strip(), need_treasury))))
                 return (True, seats)
             if not trace:
                 continue
@@ -2334,7 +2337,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, seat)
+    return _amount_of_share(p, row, _fed_postures(p, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, seat), fx, seat)
 
 
 class _Offer:
@@ -2490,6 +2493,16 @@ def _known_want(p: Person, place, kind: str) -> int:
 
 
 _LEVY_TAKEN = VERB_TABLE["requisition"].emits[0]     # what one who sees a levy made holds about the two stores it touched
+
+
+def _fed_postures(p: Person, bags: list, fx: "Fixtures", seat: Optional[str]) -> list:
+    """v19 SIEGES: NOBODY SITS DOWN BEFORE WALLS WHO KNOWS THE STORE CANNOT FEED HIM. The besiegers eat from the marching seat's store (`treasury_of`); where his newest news says it holds nothing past what it is
+    already asked (`_spare`), `besiege` is no choice of his: he storms, or does not march. No news of it, no bar. [ASSUMPTION; Jordan to correct]"""
+    if not any(b.get(MARCH_POSTURE_KEY) == BESIEGE for b in bags):
+        return bags
+    treasury = treasury_of(p, seat if seat is not None else "")
+    heard = _spare(p, treasury, fx.get("default_store_kind")) if treasury is not None else None
+    return bags if heard is None or heard[1] > 0 else [b for b in bags if b.get(MARCH_POSTURE_KEY) != BESIEGE]
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:
