@@ -48,7 +48,8 @@ def test_each_card_falls_and_changes_its_place():
                 assert lost, (seed, tick, place)
             elif card in ("card_hard_winter", "card_river_up"):
                 fallen = {c.id for c in whole.log if c.kind in tensions.CARD_KINDS and any(o.predicate.endswith(card) for o in c.observed)}
-                assert fallen and not any(fallen & set(e.causes) for e in whole.log), "it writes nothing: the roads read it back"
+                # the next card at the same place names the last one as what came before it (`loop/matter.py`, `prior`): that is the deck's own record, no write of this card's
+                assert fallen and not any(fallen & set(e.causes) for e in whole.log if e.kind not in tensions.CARD_KINDS), "it writes nothing: the roads read it back"
             else:
                 worn = [whole.sites[e.changes[0].subject].rung for e in whole.log if e.kind == "condition.worn" and e.emitted_at == tick and card_cause(whole, e)]
                 assert any(place in {r, *world_q.ancestry(whole, r)} for r in worn), (seed, tick, place)
