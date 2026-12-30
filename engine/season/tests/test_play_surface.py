@@ -554,14 +554,15 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     # a person with a doer row, whose sighting is the pairing of it, and none of whose claims the season has already left stale (v17 DEC-2: the control below needs every
     # one of his seeded claims to agree, and a season's acts may move a holding he has not heard of, which the reveal then rightly shows). Nor one who holds who struck a man
     # (`struck_by`): that names the hand too, so altering his sighting leaves him two names and no doer row.
+    def sightings(p, row):
+        deed = next(c for c in w.persons[p].ledger if c.id == row.claim)
+        return [x for x in w.persons[p].ledger if x.predicate == SEEN_PREDICATE and not x.chain and x.subject == deed.subject and (x.when, x.lap) == (deed.when, deed.lap)
+                and getattr(x.value, "who", None) == row.believed]
     who, row = next((p, h) for p in sorted(w.persons) if not any(c.predicate == HAND_PREDICATE for c in w.persons[p].ledger)
                     for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
-                    for h in rows if h.kind == "doer")
+                    for h in rows if h.kind == "doer" and sightings(p, h))
     ledger = w.persons[who].ledger
-    deed = next(c for c in ledger if c.id == row.claim)
-    seen = [s for s in ledger if s.predicate == SEEN_PREDICATE and not s.chain and s.subject == deed.subject and (s.when, s.lap) == (deed.when, deed.lap)
-            and getattr(s.value, "who", None) == row.believed]
-    assert seen
+    deed, seen = next(c for c in ledger if c.id == row.claim), sightings(who, row)
     wrong = next(p for p in sorted(w.persons) if p not in (who, row.believed, row.so, deed.subject))
     before_rows = PS.reveal(w, who, ending).held_against_true
     assert row.agrees and all(h.agrees for h in before_rows), [h for h in before_rows if not h.agrees]
