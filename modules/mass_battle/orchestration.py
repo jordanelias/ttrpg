@@ -773,7 +773,7 @@ def between_turn_recovery(unit):
 # What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
 # sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
 FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
-Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | feint | panic | strain | spent (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
+Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | lost | feint | panic | strain | spent (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
@@ -1138,6 +1138,17 @@ def stand_fall(unit, t):
             stand_cells(unit, atom, cells, Shock('fall', t, 'front', False))
 
 
+def stand_lost(unit, t):
+    """The army's line has given way (`Army.line_gone`): every man still standing sees it and is asked once whether he fights on. Steady men do, until the phase's
+    end; raw ones go with the rest."""
+    if getattr(unit, '_stand_lost', False) or not unit.line_gone():
+        return
+    unit._stand_lost = True
+    for atom in unit.units:
+        if not atom.routed:
+            stand_cells(unit, atom, dict.fromkeys(atom.standing_cells(), 'front'), Shock('lost', t, 'front', False))
+
+
 def _rim_cells(atom, way):
     """The standing cells of `atom` on its side `way`: those with no cell of their own unit beside them and ahead that way."""
     here = atom.cell_positions()
@@ -1205,7 +1216,7 @@ def stand_strain(unit_a, unit_b, pairs, t):
         for atom, cells in ((p['atom_a'], p['a_cells']), (p['atom_b'], p['b_cells'])):
             if cells:
                 engaged.setdefault(id(atom), set()).update(cells)
-                atom._fought = True   # an army holds while a formed unit of it has not fought (`Army._line_gone`)
+                atom._fought = True   # an army holds while a formed unit of it has not fought (`Army.line_gone`)
         for dfd, atk, mine, theirs in ((p['atom_a'], p['atom_b'], p['a_cells'], p['b_cells']), (p['atom_b'], p['atom_a'], p['b_cells'], p['a_cells'])):
             if not (dfd.routed or atk.routed or atk.disordered):
                 contacts.setdefault(id(dfd), []).append((atk, mine, theirs))

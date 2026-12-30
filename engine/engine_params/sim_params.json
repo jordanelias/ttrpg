@@ -1487,8 +1487,8 @@
       "kind": "scalar",
       "module": "mass_battle",
       "file": "modules/mass_battle/config.py",
-      "note": "[canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since; see GAP above]",
-      "citation": "inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since; see GAP above",
+      "note": "[canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since]",
+      "citation": "inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since",
       "citation_grade": "source"
     },
     {

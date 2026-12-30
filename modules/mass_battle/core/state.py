@@ -134,7 +134,7 @@ def rout_resolution(unit_a, unit_b, phase_idx):  # noqa: ARG001
     Morale Cascade (§A.12): friendly units in same engagement make
     Discipline check Ob 1 on rout — modeled when multi-unit engagements exist."""
     for u, opponent in [(unit_a, unit_b), (unit_b, unit_a)]:
-        if u.routed or u.disordered:
+        if u.routed:                 # an army out of order breaks like any other
             continue
         for atom in u.units:
             if atom.routed:

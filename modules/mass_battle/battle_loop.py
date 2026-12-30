@@ -230,7 +230,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     from modules.mass_battle.orchestration import (
         FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_spread, stand_strain,
+        STAND, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_lost, stand_spread, stand_strain,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -583,11 +583,21 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if not atom.routed and (atom.eff_morale <= 0 or atom.unit_gone()):
                     atom.routed = True
             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest
-            # An army whose line has given way fights on until word of it runs down the line, at the phase's end, where both armies are judged together
-            # (`phase_boundary`; the bout's last tick is one); an army with nobody left standing is beaten at once.
-            if t == max_ticks or not any(a.present and not a.routed for a in u.units):
+        for u in (unit_a, unit_b):
+            u.line_gone()                                      # noted the tick it goes: men cut down afterwards do not mend it
+            if STAND['arm'] == 'on' and not u.routed:
+                stand_lost(u, t)
+                for atom in u.units:
+                    atom.routed = atom.routed or atom.eff_morale <= 0 or atom.unit_gone()
+                _note_breaks('A' if u is unit_a else 'B', u)
+        # An army whose line has given way fights on until word of it runs down the line, at the phase's end, where both armies are judged together
+        # (`phase_boundary`). They are judged together at once when the fight stops sooner: at the bout's last tick, or when either is out, has conceded, has
+        # nobody left standing, or (at the stand draw's `off` arm) has lost its commander.
+        if t == max_ticks or any(u.routed or unit_conceded(u) or not any(a.present and not a.routed for a in u.units)
+                                 or (u.command <= 0 and STAND['arm'] != 'on') for u in (unit_a, unit_b)):
+            for u in (unit_a, unit_b):
                 u.derive_rout()
-            _note_breaks('A' if u is unit_a else 'B', u)
+                _note_breaks('A' if u is unit_a else 'B', u)
         # v15: phase boundary — morale_check_phase, rout_resolution
         # are now populated (G-1 + G-2). rally/reform/threadwork remain empty.
         if t % TICKS_PER_PHASE == 0:

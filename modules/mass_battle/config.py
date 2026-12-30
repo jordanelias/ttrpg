@@ -499,10 +499,11 @@ ORDER_OBEY = {
 }
 
 
+MORALE_START_BASE = 5  # [canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since]
+
 #: [B19.54] The stand block (`references/troops.yaml: stand`, read by `troop_types.table.stand`): `arm` `off` is the band-only reading (a body breaks
 #: by its casualty band alone, and a commander's fall routs every unit), `on` adds `orchestration.stand_draw`; `obstacle` is the draw's terms. A dict,
 #: so a test plants the arm by `setitem` and every reader sees it.
-MORALE_START_BASE = 5  # [canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since; see GAP above]
 STAND = _troops.stand()
 
 #: [B19.60] The captured block (`references/troops.yaml: captured`, read by `troop_types.table.captured`): `ob` is the obstacle of the pursuer's Discipline draw and `share` the

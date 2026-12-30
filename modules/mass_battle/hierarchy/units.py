@@ -2704,9 +2704,11 @@ class Army:
         return sum((getattr(a, '_start_troops', 0) or a.troop_count) * (1.0 if a.routed else a.broken_cell_share())
                    for a in self.units) / tot
 
-    def _line_gone(self):
+    def line_gone(self):
         """The army's line has given way: more of its men stand in gone columns than still stand, and it has no formed unit
-        that has not yet fought, or a lull has gone by since the line went (an unused reserve holds it only that long)."""
+        that has not yet fought, or a lull has gone by since the line went (an unused reserve holds it only that long). Once gone it stays gone."""
+        if getattr(self, '_line_lost', False):
+            return True
         gone = self._broken_share()
         if gone <= 1.0 - gone:
             self._gone_bout = None
@@ -2715,16 +2717,17 @@ class Army:
         if getattr(self, '_gone_bout', None) is None:
             self._gone_bout = now
         fresh = any(not u.routed and not getattr(u, '_fought', False) and u.troop_total() > 0 for u in self.units)
-        return not fresh or now > self._gone_bout
+        self._line_lost = not fresh or now > self._gone_bout
+        return self._line_lost
 
     def derive_rout(self):
         # Army-level rout DERIVED from unit state: the army routs when its general is gone (Command<=0), when its line has
-        # given way (`_line_gone`), or when its troop-weighted aggregate morale reaches 0 (the canonical Morale-0 rout,
+        # given way (`line_gone`), or when its troop-weighted aggregate morale reaches 0 (the canonical Morale-0 rout,
         # §A.4/§A.12, read as the composite). A routed army's units all rout (the whole body flees).
         if self.routed:
             return
         # [B19.54] With the stand draw on, a commander's removal is drawn unit by unit (`battle_loop.run_battle`), not an army-wide rout here.
-        if (self.command <= 0 and STAND['arm'] != 'on') or self._line_gone() or self.agg_morale() <= 0:
+        if (self.command <= 0 and STAND['arm'] != 'on') or self.line_gone() or self.agg_morale() <= 0:
             self.routed = True
             for a in self.units:
                 a.routed = True
