@@ -47,7 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import CHALLENGE_WRONGS, HARM_GRADES, OWN_WORTH, crowd_of
+from ..data.rosters import CHALLENGE_WRONGS, HARM_GRADES, OWN_WORTH, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -348,7 +348,7 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
 def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> tuple:
     """`(what makes `x` `p`'s own, how much)` (ED-IN-0606; `rosters.yaml: own_worth`): the largest of kin, home (their house, quarter, town and its crowd), a place in their charge (one they hold, or that
     a seat they hold governs) and a friend, or `("", 0.0)`. `then` is a season: the ties that stood in it are read, and none made since; `gone` reads every tie there ever was to it, for one dead or razed is mourned
-    whenever the news comes. `p`'s own edges, and kin their ledger names (AX-2)."""
+    whenever the news comes, a friend once given up among them. `p`'s own edges, and kin their ledger names (AX-2)."""
     if x == p.id:
         return "", 0.0
     by = {"kin"} if x in _filed(p.ledger).kin_and_sworn[0] else set()
@@ -382,17 +382,27 @@ def _harms(p: Person, referent: str) -> tuple:
     which reads this). Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
     if referent == p.id:          # nobody holds a wrong against themself
         return 0.0, 0.0
-    filed = _filed(p.ledger)
+    filed, marks = _filed(p.ledger), forgiven_since(p, referent)
+    deeds = [(c.predicate, c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None, c, factor)
+             for c, factor in attributed_deeds(p.ledger, referent, marks) if c.predicate in HARM_GRADES and not _duel_hurt(c, filed)]
+    deeds += [("rung.seized", c.subject, c, _mark_factor(c, marks)) for c in filed.taken.get(referent, ())]       # word to whoever a town is owed to names the taker in its own claim
     worst: dict = {}
-    for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
-        grade = HARM_GRADES.get(c.predicate)
-        x = c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None
-        if grade is None or x in (None, referent) or not factor or _duel_hurt(c, filed):
+    fellows = None
+    for kind, x, c, factor in deeds:
+        if x in (None, referent) or not factor:
             continue
-        dear = OWN_WORTH["self"] if x == p.id else max(0.0, stance_toward(p, x) + own_worth(p, x, c.when, c.predicate in ENDING_KINDS))
-        cost = grade * dear * factor
-        if cost > worst.get((c.predicate, x), (0.0, True))[0]:
-            worst[c.predicate, x] = (cost, bool(c.firsthand))
+        if x == p.id:
+            dear = OWN_WORTH["self"]
+        else:
+            by = own_by(p, x, c.when, kind in ENDING_KINDS)[0]
+            if by == "charge":            # what an officer of their own house does to a place they only govern is their own side's business
+                fellows = officers_named(p, _houses(p)) if fellows is None else fellows
+                if referent in fellows:
+                    continue
+            dear = max(0.0, stance_toward(p, x) + own_worth(p, x, c.when, kind in ENDING_KINDS))
+        cost = HARM_GRADES[kind] * dear * factor
+        if cost > worst.get((kind, x), (0.0, True))[0]:
+            worst[kind, x] = (cost, bool(c.firsthand))
     return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
 
 
@@ -1081,6 +1091,15 @@ class _Filed:
         for c in self.claims:
             if c.predicate == BESTED and c.touched == c.holder:
                 out.setdefault(c.subject, []).append(c)
+        return out
+
+    @functools.cached_property
+    def taken(self) -> dict:
+        """`{who took it: the holder's own claims that a town of theirs was taken}` (`TOWN_TAKEN`)."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate == TOWN_TAKEN:
+                out.setdefault(c.value, []).append(c)
         return out
 
     @functools.cached_property
@@ -4605,7 +4624,7 @@ def _debt(p, q: str, edges) -> float:
 def tie(p, q: Optional[str], *, edges=(), shared_faction: bool = False, fx=None) -> float:
     """HOW ANOTHER PERSON BEARS ON HIM, `-1..1`: `clip(regard of q + debt[q] + 0.3 [a shared faction])` (V2 p2 §A.2). The regard
     is `regard(p, q, fx)` over the row type's own bound (`STANCE_MAX`, as `regard_step` and `teller_weight` read it), so a relationship is
-    on `-1..1` as the sum is. Kin and patron or client are `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q`
+    on `-1..1` as the sum is. Kin reaches it through `regard` (`own_worth`); patron or client is `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q`
     serves a faction he serves (a man cannot read another's faction, V2 p4 §K C-faction). Himself, and nobody, are 0.
     B28.35 (B28.34's row for Jordan's *opinion of the teller*; ED-SC-0067; H-267): the regard is `regard`, the one owner of how he regards
     `q` -- its stored half is `stance_toward`, which this read alone until here, and its computed addends (the deeds he judged and was told,

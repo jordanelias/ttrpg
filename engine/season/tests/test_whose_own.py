@@ -97,6 +97,18 @@ def test_only_the_one_a_deed_was_done_to_is_harmed_and_only_its_doer_blamed(real
     assert PQ.regard(q, other, w.fixtures) == before[other] - 10
 
 
+def test_a_lord_told_his_town_was_taken_holds_it_against_the_taker_and_not_against_his_own_officer(realm):
+    """Word to a lord names the taker in the claim about the town (`town.taken`); a siege laid by an officer of one's own house to a place one only governs is no wrong."""
+    w, by = realm
+    duchess, duke, fx = by["Inge Baralta"], by["Magnus Vaynard"].id, w.fixtures
+    q = _saw(duchess)
+    q.ledger = [*duchess.ledger, Claim("c_taken", duchess.id, "set_s_023", "town.taken", duke, 0, "told_by", 100, "own", chain=("p_rider",))]
+    assert PQ.regard(q, duke, fx) == PQ.regard(duchess, duke, fx) - 4
+    own = next(x for x in PQ.officers_named(duchess, PQ._houses(duchess)) if x != duchess.id)
+    besieged = lambda who: PQ._harms(_saw(duchess, (who, "siege.pressed", "set_s_023")), who)[0]
+    assert besieged(own) == 0 and besieged(duke) == -2
+
+
 def test_the_reason_given_is_the_side_the_feeling_fell(realm):
     w, by = realm
     queen, son = copy.copy(by["Lenneth Almqvist"]), by["Torben Almqvist"].id
@@ -114,3 +126,5 @@ def test_a_crowd_rises_against_the_lord_and_not_against_its_home(realm):
     assert lord and _stance(w, crowd, "riot", "set_s_034") == 0.0
     crowd.stance = [(lord, -2, 2)]
     assert _stance(w, crowd, "riot", "set_s_034") > 0
+    crowd.ledger = [*crowd.ledger, Claim("c_dead", crowd.id, lord, "person.died", True, 9, "told_by", 100, "own")]
+    assert _stance(w, crowd, "riot", "set_s_034") == 0.0          # nor out of hatred for a lord it knows is dead
