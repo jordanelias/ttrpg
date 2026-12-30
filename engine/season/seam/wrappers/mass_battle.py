@@ -834,7 +834,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     no stance (he holds no claim of them), behind `walls` (no claim of walls reads none). The attacker is his own side as the fold builds it, and the
     place's terrain is the geography's. A mapping without a `strength` is a person who knows nothing: `PARTY-GAP`, no estimate. The count is
     `believed_field_samples`, or `believed_field_first` where those all end alike (a belief is not a measurement; the display's `estimate_samples` stays the display's) and the stream is keyed
-    `(world_seed, tick, actor, "estimate.field")` (A-30). THE AQ-X1 RULE STANDS AS RESTATED: no NPC reads the WORLD's odds -- the world's defenders,
+    `(world_seed, actor, "estimate.field")` (A-30; no tick, so while nothing the estimate is made from changes, the answer he has stands). THE AQ-X1 RULE STANDS AS RESTATED: no NPC reads the WORLD's odds -- the world's defenders,
     walls and orders are not read on this arm -- and any person may reckon on what he believes. NO CLOSED FORM (A-1; MGR §8): the shares are the one resolver
     sampled; with `believed_field_plain` times the men on one side nothing is sampled and the larger side wins. A commander's estimate is kept (`World.field_estimates`) under its stream's key and everything it was made from, so asking again is answered and any change is sampled afresh.
 

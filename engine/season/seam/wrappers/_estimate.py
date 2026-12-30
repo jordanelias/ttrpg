@@ -34,5 +34,5 @@ def samples_of(w: Any, fixture: str = "estimate_samples") -> int:
 
 def rng_of(w: Any, actor: str, purpose: str = "estimate") -> Draw:
     """The estimate's private stream, keyed `(world_seed, tick, actor, purpose)` -- `purpose` `estimate` for the display (A-30), `estimate.fight`
-    for a believer's own fight (B14.24), `estimate.field` for his own field (B20.13): `state.ids.draw_factory`'s one seeding rule, read at the call's tick."""
-    return draw_factory(w.world_seed, lambda: w.tick)(actor, purpose)
+    for a believer's own fight (B14.24), `estimate.field` for his own field (B20.13, keyed without the tick): `state.ids.draw_factory`'s one seeding rule, otherwise read at the call's tick."""
+    return draw_factory(w.world_seed, lambda: 0 if purpose == "estimate.field" else w.tick)(actor, purpose)    # a commander's reckoning of the same field stands from season to season

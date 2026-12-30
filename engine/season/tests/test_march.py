@@ -1612,6 +1612,9 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
     asked = _told(_small_field(0, 2), strength=2)
     once = _chance(asked, ("Lost",))
     assert len(asked.field_estimates) == 1 and _chance(asked, ("Lost",)) == once and len(asked.field_estimates) == 1, "the same field is not fought twice over"
+    asked.tick += 1
+    assert _chance(asked, ("Lost",)) == once and len(asked.field_estimates) == 1, "nothing learned since, so last season's reckoning stands"
+    asked.tick -= 1
     from engine.season.state.carriers import Claim
     asked.persons[_BELIEVER].ledger.append(Claim("c_surer", _BELIEVER, _TARGET, PQ.STRENGTH_CLAIM, 1, asked.tick, "told", 90, "own"))
     assert _chance(asked, ("Lost",)) != once, "surer word of a smaller garrison is fought afresh"
