@@ -21,12 +21,12 @@ from modules.mass_battle.hierarchy.units import Order, Unit, Army
 
 
 def _facing_unit(facing):
-    """A lone Line subunit with its node facing pinned to a known unit vector (bypassing the
+    """A lone Line subunit with its front pinned to a known unit vector (bypassing the
     tick-by-tick facing-update machinery entirely -- this test is about the PERCEPTION filter, not
     about how facing itself comes to be set)."""
     su = Unit(shape='Line', troop_type='infantry', tier=2,
                  starting_position=(25, 25), advance_dir=1, stance='balanced', unit_type='melee')
-    su._node_facing = facing
+    su._facing = facing
     u = Army(name='observer', faction='A', power=4, command=4, discipline=5, discipline_start=5,
              morale=6, morale_start=6, units=[su])
     return u, su
@@ -44,12 +44,11 @@ def test_visible_enemy_cells_facing_cone_directly():
     assert _visible_enemy_cells(su, [ahead, behind]) == [ahead]
 
 
-def test_visible_enemy_cells_falls_back_to_advance_dir_when_facing_unset():
-    """Default _node_facing is None at construction (never yet slewed by a tick) -- falls back to
-    (advance_dir, 0), the same fallback find_contacts' head_a/head_b already use."""
+def test_visible_enemy_cells_reads_the_deployed_front():
+    """A unit that has not yet moved looks the way it advances: its front is (advance_dir, 0)."""
     su = Unit(shape='Line', troop_type='infantry', tier=2,
                  starting_position=(25, 25), advance_dir=1, stance='balanced', unit_type='melee')
-    assert su._node_facing is None
+    assert su.front() == (1.0, 0.0)
     my = su.centroid()
     ahead = (my[0] + 5.0, my[1])   # advance_dir=1 -> facing (1,0) -> "ahead" is +row, same as above
     assert _visible_enemy_cells(su, [ahead]) == [ahead]

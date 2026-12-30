@@ -27,10 +27,11 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
+from ..data.rosters import COVERT_KINDS
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
@@ -52,7 +53,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, QUEST
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -665,7 +666,7 @@ def forget(w, token, p, cap: int, cited) -> None:
 
     def read(r):
         parts = regard_parts(p, r, fx)      # the caste estimate is left out: it reads a sighting `held_longer` keeps, never a deed
-        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues,
+        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues + parts.harmed,
                 _deed_grievance(p, r, *rest, *grievance_fade(fx, w.tick)))
     before = {r: read(r) for r in referents}
     # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
@@ -1211,6 +1212,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # B11.66: A PARTIAL NOTICE KEEPS THE DEED AND NOT THE HAND (`_found_claims`' Partial shape): the anchor is not filed under the actor and the claim about the anchor is dropped.
         # v12 B26.15: AND A CHANNEL WHOSE OWN MASK WITHHELD THE HAND (`hand_masked`, above) keeps the deed and not the hand, the same shape.
         masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not realm_news(e.kind)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
+        masked = masked or (channel == "reach" and e.kind in STRIFE_REACH and e.kind in COVERT_KINDS)      # v19 STRAWS (BND-039): a town hears of covert damage (`sabotage`'s), not whose hand
         hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
         subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS else
                     claim_subjects(w, e, claim_rule, act_refs(self.act_of.get(e.id)), deposit_anchor(w, e, hand_seen)))
@@ -1260,7 +1262,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # witnessed`, which is what #353 §19.4 means by the substrate of the emergent-narrative
             # claim.
             _deposit(p, c, e)
-        # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q._split_deeds` reads it into his regard.
+        # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q.deeds_judged_steps` reads it into his regard.
         if lost and pid == (actor if lost[1] == _anchor else lost[1]):      # a covered loser knows he lost
             c = Claim(H(w.world_seed, w.tick, pid, f"bested:{e.id}"), pid, lost[0], BESTED, True, w.tick, src, conf, "own", e.day, doer=doer, touched=pid)
             _deposit(p, _refract(c, p, channel, gain, prior_act, prior_weigh, cfx) if refracting else c, e)
@@ -1616,7 +1618,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _origin = _held.chain[0] if _held.chain else _act.actor
                 if not any(c.subject == _held.subject and c.predicate == _held.predicate
                            and c.value == _told_val and c.touched == _held.touched
-                           and (not c.chain or c.chain[0] == _origin) for c in p.ledger):
+                           and (not c.chain or c.chain[0] == _origin)
+                           and not (c.predicate in BESIEGED_KINDS and c.when < w.tick) for c in p.ledger):      # an old siege's word does not stand for a new one
                     # ⚠ NO SECOND DEDUP SET HERE: `World.write` applies synchronously
                     # (`world.py:408`), so a deposit made earlier in this barrier is ALREADY in
                     # `p.ledger` and the exact-triple guard above catches it. A set mirroring

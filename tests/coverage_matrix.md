@@ -4,6 +4,12 @@ Settled entries (dated 2026-07-25 and earlier) are in `tests/coverage_matrix_arc
 which was restored 2026-08-23 after the evacuation deleted it — see that file for why this
 one had drifted to 94% of a blocking cap with no working relief valve.
 
+## 2026-12-30 — v19 UNIT SIZE and PURSUIT: `gauge_mb.py`'s stand-ins take the battle's new arguments
+
+`tests/sim/gauge_mb.py` changed only in `_applied`: the stand-ins for `rout_exits` and `chase_step` (the arm with no pursuit) and for
+`contact_draw.contact_vector` (the fortune arm) take the arguments those functions gained. No gauge constant, test row or instrument
+was added. **Not re-run:** the gauge's rows. `tests/valoria/test_mass_battle_matchups.py`, which imports the gauge, passes.
+
 ## 2026-12-26 — ED-MB-0167 (each cell rolls): `gauge_mb.py`'s fortune wrapper passes the new keywords on
 
 `tests/sim/gauge_mb.py` changed only in `_applied`'s `fortune_vector`: `contact_draw.contact_vector` now takes keyword arguments (each

@@ -9,7 +9,7 @@ from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 from modules.mass_battle.troop_types.table import carry_factors_of
 
-__all__ = ['ADJACENT_FILE', 'carry_fatigue', '_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
+__all__ = ['ADJACENT_FILE', 'carry_fatigue', '_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'dice_name', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
 
 class _ColBlock:
     """One file of a unit's formation: a depleting troop density + stamina + depth (live rank count). `col` is the file's key
@@ -47,6 +47,11 @@ def slot_of(unit, atom):
         if u is atom:
             return i
     raise ValueError("percell.slot_of: the unit is not one of the army's units")   # a bare next() would leak StopIteration into a caller's generator
+
+
+def dice_name(unit, atom):
+    """Who `atom` of the army `unit` is, in the key of a draw it owns: its army's side and name and its own slot, never which army was handed over first."""
+    return f"{unit.faction}|{unit.name}|{slot_of(unit, atom)}"
 
 
 def file_keys(unit, atom, cids):
@@ -131,6 +136,9 @@ def _apply_with_spill(targets, dmg):
             cur = atom.cell_troops.get(orig, 0.0)
             take = min(cur, remaining * (w / wtot))
             atom.cell_troops[orig] = cur - take
+            felled = getattr(atom, 'cell_felled', None)
+            if felled is not None:
+                felled[orig] = felled.get(orig, 0.0) + take
             applied += take
             # [ED-MB-0041 phase 1] Local morale erosion rides on the SINGLE owner of casualty
             # application, so every path that kills men (melee, volley, pursuit, freed-attacker,
@@ -204,16 +212,13 @@ def distribute_casualties_cellwise(unit, dmg, cell_dmg):
     Falls back to the aggregate spread when no cellular shares exist (e.g. contact with no live cells)."""
     if dmg <= 0:
         return
-    tot = 0.0
-    for _k, (_atom, cells) in cell_dmg.items():
-        tot += sum(cells.values())
-    if tot <= 0:
+    if sum(sum(cells.values()) for _atom, cells in cell_dmg.values()) <= 0:
         return
     # (atom, cell id, weight); `_apply_with_spill` fills in passes so a cell that cannot
     # absorb its full share spills the remainder onto the still-living cells (keeps cells == hp).
     targets = []
-    for _k, (atom, cells) in cell_dmg.items():
-        for cid, share in cells.items():
+    for atom in unit.units:   # in the army's own order, not the contacts'
+        for cid, share in sorted(cell_dmg.get(id(atom), (atom, {}))[1].items()):
             if share > 0 and atom.cell_troops.get(cid, 0.0) > 0:
                 targets.append((atom, cid, share))
     _apply_with_spill(targets, dmg)   # [ED-MB-0041] shared primitive
@@ -305,10 +310,10 @@ def _drain_scale(unit, pairs):
 #: the next file whatever float drift the march left (the midpoint between the two).
 ADJACENT_FILE = 1.5  # [JUSTIFIED: the midpoint between one pitch and two, the boundary of "the file next to an engaged one" on a unit-pitch lattice of bodies (CELL_RADIUS 0.5); it replaces the integer test abs(col - engaged_col) <= 1, which held only for files one apart exactly]
 
-def update_stamina(unit, pairs):
+def update_stamina(unit, pairs, running=()):
     """Increment 3: drain stamina of engaged files (damped by depth — deeper rotates fresh ranks forward, so it tires slower), rest
     non-engaged files. Depth is the fatigue counter. B19.13: the drain is scaled by the contact's `exposure_d / EXPOSURE_BASE`
-    (`_drain_scale`)."""
+    (`_drain_scale`). A unit named in `running` (by `id`: it is chasing) gets no rest."""
     grid = getattr(unit, 'col_grid', None)
     if not grid:
         return
@@ -338,5 +343,5 @@ def update_stamina(unit, pairs):
             # Only GENUINE reserves recover: a file with no live cell beside an engaged cell across the line (truly behind the
             # fighting), and only while battle is joined. A front-line file momentarily out of this tick's contact set is NOT a
             # reserve and must not spuriously heal (which masked front fatigue). Beside = within ADJACENT_FILE pitches, on live floats.
-            if joined and not any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral):
+            if joined and id(unit.units[b.col[0]]) not in running and not any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral):
                 b.stamina = min(float(STAMINA_MAX), b.stamina + MB_STAMINA_REST / carry_fatigue(unit, b))
