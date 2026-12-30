@@ -53,7 +53,7 @@ from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers
-from ..state.containment import home_of
+from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
@@ -479,6 +479,10 @@ def _names_clause(verdict: Verdict, a: Act, clause: str) -> Verdict:
     return replace(verdict, observed=tuple(verdict.observed) + (_clause_read(a, clause),))
 
 
+#: The stem a refusal for want of reach leaves its actor: the ground the person it named answers to.
+WHERE_REFUSED = "stands_at"
+
+
 def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
     """§E2's FIRST TWO STEPS, FOR BOTH PATHS: eligibility, then `requires` against the world the
     predecessors left. Returns `(ok, refusal_kinds, verdict)`.
@@ -573,6 +577,9 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # conjuncts read, so it is named even when `observed` holds their True reads (a `tie` naming nobody: `individual` read True, `to` unbound).
             if verdict.failed is not None and (not verdict.observed or verdict.value is UNKNOWN):
                 verdict = _names_clause(verdict, a, verdict.failed)
+            # A SEAT THAT DOES NOT REACH A PERSON LEARNS WHERE THEY ARE: the read is the actor's to keep, and the deciding one stays last.
+            if verdict.observed and str(verdict.observed[-1].predicate).startswith("scope:") and (who := subject_of(a)) in w.persons and (at := ground_of(w, who)) is not None:
+                verdict = replace(verdict, observed=(*verdict.observed[:-1], Observation(who, WHERE_REFUSED, at), verdict.observed[-1]))
             return (False, kinds, verdict)
     # ⚠ PLAN POSITION `14` (U7-own): THE SECOND PARTY, ASKED HERE AND NOWHERE ELSE. `ED-IN-0210`
     # ruling 1 -- *a real interaction has a COUNTERPARTY*; a row naming its `counterparty:` operand

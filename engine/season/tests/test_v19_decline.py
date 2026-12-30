@@ -15,9 +15,9 @@ from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
 from ..decision.choose import _sample_order, pack_scenes, stance_term
 from ..queries.world_q import questions_for
-from ..queries.world_q import covenant_in_force, reach_query, terms_in_hand
+from ..queries.world_q import covenant_in_force, declines_offer, is_offer, reach_query, terms_in_hand
 from ..seam.contest import Resolution
-from ..state.carriers import Act
+from ..state.carriers import Act, Record
 from ..data.matrix import Step
 from .test_in12_covenant import DUKE, OTHER, _accepts, _commits_formed, _draw, _move, _utter, _world, covenant_at_success, give_at_success  # noqa: F401
 from .test_in10_record_operands import _formed
@@ -120,14 +120,23 @@ def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one()
     assert worth["farm"]["commit"] < worth["homage"]["commit"] and worth["farm"]["evade / defy"] > worth["homage"]["evade / defy"], worth
     assert firsts["farm"] > firsts["homage"], (firsts, worth)
     p.manner_offset = {}
-    lease = {}
-    for pursuit in ("wealth", "honour"):     # the same lease, weighed by what each lives for: rent is a transfer, which wealth leans toward
+    def lease(pursuit):     # the same lease, weighed by what each lives for: rent is a transfer, which wealth leans toward
         p.pursuits = {pursuit: 1.0}
-        lease[pursuit] = terms_worth(p, {FORM_KEY: "farm"}, None)
-    assert lease["wealth"] > lease["honour"], lease
+        return terms_worth(p, {FORM_KEY: "farm"}, None)
+    assert lease("wealth") > lease("honour")
 
     w, d = _world()     # the same maker asks again on the same terms: the newer paper replaces the older, which can be neither accepted nor refused
     _move(w, OTHER, "R")
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"] and _draw(w, d, pid, form="homage", key="cv_d") == ["covenant.offered"]
     assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_d")))
+
+
+def test_a_no_to_a_grant_that_asks_nothing_defies_nobody():
+    """game-state. An immunity asks nothing of the one it is made to, so turning it down is no defiance; a march grant asks its garrison kept and a bare decree is an order. CONTROL: the two differ in the paper's form."""
+    w, _ = _world()
+    for form, offer in (("immunity", True), ("march", False), (None, False)):
+        w.records["rec:g"] = Record("rec:g", "R", "dispensation", subject_matter={"terms": OTHER, "to": [OTHER], "at": None, "force": None, **({FORM_KEY: form} if form else {})})
+        no = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:g"})
+        assert declines_offer(w, no) is offer, form
+        assert is_offer(w, "rec:g") is offer, form
