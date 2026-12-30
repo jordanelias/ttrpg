@@ -2387,14 +2387,15 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     if joined and (to is None or a.payload.get(LETTER_ANSWER_KEY) is not None or not admitted_to(w, a.actor, prop_id, to)):
         return NO_CHANGE
     houses = faction_props(w)        # a house founded in play is left as a rostered one is
-    left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in houses and t.object != prop_id
+    # A head who takes up a CAUSE keeps their seat, their pledge to the house they head and every post that goes with it; a head who joins another HOUSE lays every headship down.
+    cause = FACTION_BY_PROP.get(prop_id) in CAUSE_FACTIONS
+    headed = headed_houses(w, a.actor) if prop_id in FACTION_BY_PROP and not older else []
+    left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in houses and t.object != prop_id and not (cause and t.object in headed)
             and not (t.object in FACTION_BY_PROP and factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object]))] if not older and prop_id in FACTION_BY_PROP else []
     # v19 JOINING: a joining carries no band, as a membership the world was built with carries none: `world_q.head` takes the last graded word, so a banded one would make the newest member the head.
     nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if joined or heads or res is None else res.degree)
-    # the posts and land of a house left go back to it. A head who takes up a CAUSE keeps their seat and every post of the house that goes with it; a head who joins another HOUSE lays every headship down.
-    cause = FACTION_BY_PROP.get(prop_id) in CAUSE_FACTIONS
-    headed = headed_houses(w, a.actor) if prop_id in FACTION_BY_PROP and not older else []
-    laid, handed = house_left(w, a, [x for x in dict.fromkeys((*(t.object for t in left), *(() if cause else headed))) if x != prop_id and not (cause and x in headed)])
+    # the posts and land of a house left go back to it
+    laid, handed = house_left(w, a, [x for x in dict.fromkeys((*(t.object for t in left), *(() if cause else headed))) if x != prop_id])
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]

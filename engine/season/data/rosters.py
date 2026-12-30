@@ -2738,6 +2738,10 @@ for _body in CONCURRING_BODIES:
 ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
 #: v19 JOINING: the factions that are a cause or a faith, not a house (`rosters.yaml: cause_templates`): a house's head converts to one in their seat.
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
+#: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
+THEIRS_WORTH = roster_map("theirs_worth", "worth")
+if set(THEIRS_WORTH) != roster("theirs_worth"):
+    raise Unspecified("`rosters.yaml: theirs_worth` names a member with no worth, or a worth for no member", "rosters.yaml", needs="`worth:` keyed by `values:`", law="v19 JOINING")
 #: `{faction name: {territory: {code}, settlement: {code}}}` -- the factions whose persons and
 #: places exist only in a world built with `build_realm(foreign=True)` (v9 IN-36). A member of `FACTIONS` in
 #: both arms; absent from the control arm's world. Read by `boot/realm.py`, nothing else.

@@ -56,12 +56,13 @@ from ..data.matrix import Step
 from ..queries.person_q import (crisis_weights, 
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
-    foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, foes_declared, house_named,    # v19 OWN DEED: `house_standing`
+    HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     content_said, terms_worth,                                        # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
+from ..data.rosters import CAUSE_FACTIONS, NEWCOMER_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition     # v19 JOINING
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
@@ -490,7 +491,49 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     skill = believed_capability(p, to, capability, *fade_of(p)) if capability else None
     # Standing ranks the names he would himself put forward; on another's request `to` is the one asking him (`answer_request`), and no house is weighed.
     standing = 0.0 if memo is not None and memo.get(_ANSWERING) else house_standing(p, to, memo)
-    return weight * (fit + (0 if skill is None else float(skill))) + standing
+    value = weight * (fit + (0 if skill is None else float(skill))) + standing
+    # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
+    if to.startswith(NEWCOMER_PREFIX) or not _holds_a_post(p, to, c.subject):
+        return value
+    return min(value, STRANGER_STANDING) - VALENCE_STEP
+
+
+def _holds_a_post(p: Person, who: str, besides: str) -> bool:
+    """DOES `p` TAKE `who` TO HOLD A SEAT OTHER THAN `besides`: their own tenures of themselves, else the holders their ledger names (`holders_named`, AX-2)."""
+    if who == p.id:
+        return any(t.kind == "hold" and t.live and t.object != besides and t.object in SEAT_ROW_BY_ID for t in p.tenures)
+    seats = {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.value == who} - {besides}
+    return any(s in SEAT_ROW_BY_ID and who in holders_named(p.ledger, s) for s in sorted(seats))
+
+
+def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
+    """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, at `rosters.yaml: theirs_worth` and on stance's ladder (`stance_scalers`): on a `commit` to another house than the one they are sworn to, and on a
+    `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. `0.0` for everybody sworn to
+    no house, for a house the two may both hold (`factions_compatible`) and for a head taking up a cause in their seat. Own tenures and ledger only (AX-2)."""
+    to = c.subject
+    if c.verb not in ("commit", "release") or not to or not is_faction_proposition(to):
+        return 0.0
+    sworn = [t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)]
+    if c.verb == "release":
+        left = [to] if to in sworn else []
+    else:
+        left = [] if to in sworn else [h for h in sworn if not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
+    steps = 0.0
+    seats = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in SEAT_ROW_BY_ID}
+    for house in left:
+        name = FACTION_BY_PROP[house]
+        head = HEAD_SEAT.get(name)
+        if head in seats and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
+            continue
+        if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
+            steps -= THEIRS_WORTH["sworn_lord"]
+        steps -= THEIRS_WORTH["post"] * len(seats & set(SEATS_OF_FACTION.get(name, ())))
+    if left and c.verb == "commit" and any(house_named(p.ledger, t.object) == to for t in p.tenures if t.kind == "kin" and t.live):
+        steps += THEIRS_WORTH["kin"]
+    if not steps:
+        return 0.0
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * steps
 
 
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
@@ -704,7 +747,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     stance = stance_term(p, c, fx, memo)
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
-    duty = duty_term(p, c, fx, memo, ask, q)
+    duty = duty_term(p, c, fx, memo, ask, q) + leaving_term(p, c, fx, memo)
     # B49.05: the factor a remembered refusal puts on every value-bearing term, read once per candidate and only where some term is non-zero (a ledger scan
     # otherwise buys nothing: a product with zero is zero). Value-equal; the one difference is an invalid `refusal_memory` raising only on such a candidate.
     admitted = admission_weight(p, c, fx, memo) if (pursuit != 0.0 or stance != 0.0 or fit != 0.0 or aim != 0.0 or duty != 0.0) else 1.0

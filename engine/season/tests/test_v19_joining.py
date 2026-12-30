@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
+from ..decision.choose import deliberation_memo, fit_term, leaving_term
 from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
@@ -117,3 +118,19 @@ def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
     # a death's closure names the seat and not the hold (`state/gate.py`, `Subject.seat`)
     assert fills(seat) - {holder} <= told_of(w, SimpleNamespace(kind="tenure.closed", changes=[SimpleNamespace(subject=seat)])), "a post a death emptied is told to nobody"
     assert not realm_news("rung.ceded"), "a private gift of land rides to every town"
+
+
+def test_what_a_person_has_weighs_against_an_offer_and_a_second_post_loses_to_a_stranger():
+    w = build_realm(0)
+    fx = w.fixtures
+    knight = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_riskbreaker_covert")
+    p, memo = w.persons[knight], deliberation_memo(w.persons[knight], fx)
+    ask = lambda house: leaving_term(p, SimpleNamespace(verb="commit", subject=house), fx, memo)
+    assert ask("fac_valorsmark") == 0.0, "the Order serves the Crown: the Crown's pledge costs a knight nothing"
+    assert ask(GUILDS) < 0.0, "a sworn knight with no quarrel weighs nothing against another house"
+    assert leaving_term(p, SimpleNamespace(verb="release", subject="fac_löwenritter"), fx, memo) == ask(GUILDS)
+    # a second post ranks below somebody raised for this one
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    p = w.persons[king]
+    fit = lambda to: fit_term(p, SimpleNamespace(verb="confer", subject="off_spymaster", operands={"to": to}), fx, deliberation_memo(p, fx))
+    assert fit(king) < fit("p_of_off_spymaster"), "who holds a post already beats a stranger to a second"

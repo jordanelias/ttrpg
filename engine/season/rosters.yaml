@@ -2966,7 +2966,9 @@ rosters:
     # (stated once, in code); this key carries no rule and ships EMPTY: no pair is authored compatible. Read where a joining lands
     # (`loop/effects_information.py::_eff_commit`): a pledge to a house the joined one is not compatible with ends with it.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete this key and `COMPATIBLE_WITH`, and any admitted person may belong to any number]
-    compatible_with: {}
+    # v19 JOINING: the Order serves the Crown, so a knight who takes the Crown's pledge stays a knight (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
+    compatible_with:
+      "Löwenritter": ["Valorsmark"]
     # B21b.05 (IN-30): THE SHAPE OF A CREED PROPOSITION -- the mood and predicate a faction's own Proposition carries. `boot/realm.py`
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
@@ -4441,6 +4443,14 @@ rosters:
       (`data/cast.py::kin_of`, which refuses any other). A family tie: spouse, parent, child or sibling. Distinct from `relation_grounds: kin`, which is a
       bond CLAIM a person holds about another; this is the edge itself.
     values: [spouse, parent, child, sibling]
+
+  theirs_worth:
+    source: "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own."
+    note: >-
+      WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that
+      house they would lay down, against kin of theirs they know to be in the other. Only the rows that reader takes. [ASSUMPTION; Jordan to correct]
+    values: [kin, sworn_lord, post]
+    worth: {kin: 5, sworn_lord: 3, post: 10}
 
   cause_templates:
     source: "v19 JOINING; the coordinator's ruling of 28 December on decision C2: a head may take up a cause or a faith in their seat, and leaves it to join another house."
