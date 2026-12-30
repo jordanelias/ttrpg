@@ -2179,12 +2179,6 @@ DEFAULT_FIXTURES = Fixtures(
     # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1264 -- site: Fixtures backlog_step, graded `assumption`; S1-D names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     backlog_step=0.5,                 # `H-1264`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
-    # B28.08 (S1-D §4, "Exact edits" 3). HOW STRONG A COMMITMENT IS, BY THE BAND IT WAS GIVEN AT: the weight `queries/world_q.py::commit_weight` reads off a `commit` edge's `Tenure.degree`, which
-    # `faction_q.weight` multiplies a member's weight by (a man who gave his word at Overwhelming counts for half again, at Partial for half). A `commit` with `degree` `None` (seeded, pre-change) weighs 1.0,
-    # as does a band the table names no weight for. A weight per band on one field, not a share (`task_fraction`). THE CONTROL is `1.0` at every band (a commitment's band moves nothing); shipped at the
-    # source's `{Overwhelming 1.5, Success 1.0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1266 -- site: Fixtures degree_weight, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, every band 1.0 / the proposal / Partial 0.25]
-    degree_weight={"Overwhelming": 1.5, "Success": 1.0, "Partial": 0.5},   # `H-1266`, swept every band 1 (the control) / the proposal (SHIPPED) / Partial 0.25
     # v17 REFUSE/4 (VD 07, `exchange`). HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN, in obstacle: the term `unfair` is `unfair_step x` the share of what the trader asks that his goods do not pay for at
     # the other place's own prices (`sigma.py::_unfair_of`, in [0, 1)). `1.0` ships: asking for something in return for nothing is one whole step. `0` is THE CONTROL (never listed).
     # [ASSUMPTION; content; Jordan to correct; revert: 0.]

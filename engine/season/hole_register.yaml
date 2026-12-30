@@ -9091,19 +9091,6 @@ rows:
     cite:      "B28.04; S1-D §1. CONTROL: at 0 no roll's `Margin.terms` lists `backlog`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, three matters before the room): `carry` Failure 8 / 11 / 13 / 20, differing at 0 / 6 / 12 / 12 seeds, top share 0.40 / 0.55 / 0.65 / 1.00; with no matter before the room every step reads the control. 0.5 is the smallest value passing the rule: KEPT."
     source:    "workplan v12 B28.04 (track R04.c3's H block, slot 4: H-1264)"
 
-  - id:        H-1266
-    tier:      1
-    hole:      "HOW STRONG A COMMITMENT IS BY THE BAND IT WAS GIVEN AT. `Fixtures.degree_weight`, the weight per band of a `commit` edge's `Tenure.degree` (S1-D §4): `{Overwhelming 1.5, Success 1.0, Partial 0.5}`, read by `queries/world_q.py::commit_weight`, which `faction_q.weight` multiplies each member's weight by; `argue`'s `commitment` term (S1-C, B28.10) and `covenant_in_force` (S1-B, B28.09) read the same. A `commit` with `degree` `None` (a seeded edge) weighs 1.0."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.degree_weight` the one home. READER: `engine/season/queries/world_q.py::commit_weight`"
-    grade:     "assumption"
-    default:   "{Overwhelming 1.5, Success 1.0, Partial 0.5} -- SHIPPED, S1-D's proposal [ASSUMPTION; medium; Jordan to correct; revert: 1.0 at every band, the control]: a commitment's band is the strength of the word given"
-    site:      "Fixtures degree_weight, read by `queries/world_q.py::commit_weight`; at the control every commitment weighs 1.0 and `faction_q.weight` is the unweighted sum it was"
-    sweep:     ["every band 1.0 (the control)", "Overwhelming 1.5, Success 1.0, Partial 0.5 (SHIPPED)", "Overwhelming 2.0, Success 1.0, Partial 0.25"]
-    unblocks:  "a commitment given at a high band counting for more in a faction's weight than one given grudgingly (S1-D's falsifier: every commit Tenure at one degree)"
-    cite:      "B28.08; S1-D §4. CONTROL: at every band 1.0, `faction_q.weight` reads the sum of `Person.weight` alone."
-    source:    "workplan v12 B28.08 (track R04.c3's H block: H-1266)"
-
   - id:        H-1481
     tier:      1
     hole:      "THE OCCASION ROWS OF THE SLATE REPAIR ARE DRAFTED CONTENT (R08.in/1: S-R08.02, S-R08.03, B51.17): `faction_seat` (`oblige` answers the told-of seats of a faction he is in, and forms only on them), `challenge` (`accept`), `works` (`found`, `build`, `work`), `larder` (`requisition`). Each is a drafted value, shipped on, not a ruled one."
