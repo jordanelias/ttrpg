@@ -617,11 +617,11 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v19 MOTION: A MOTION AGAINST A HOLDER. Brought (no `MOTION_KEY`), it is a Date like `convene`'s, holder None (no docket): at the post's seat of land, on the earliest day those
     called can ride in (`world_q.earliest_sitting`). `called`: the mover and, on a seat only Parliament can move against (`CONCURRED_BASES`), its members and the holder; else the
-    plot's members and those sworn to the post. On that day (`loop/calendar.py::fall_due`) each who is there votes (`vote`) and this act COUNTS them; nothing is rolled (a cohort is
+    plot's members and those sworn to the post. On that day (`loop/calendar.py::fall_due`) this act COUNTS who came: being there is the vote; nothing is rolled (a cohort is
     one). Carried: a `resolution` naming the post and the holder, `motion.carried`. Failed: `motion.failed` (a plot's names go out, `epistemic.py`) and the holder keeps a grudge
     against the plot's members and whoever voted for. Either way every member's word to the mover's plot ends. [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
     subject = _operand(a, "subject")
-    scheduled, carried, failed = VERB_TABLE[a.verb].emits
+    scheduled, carried, failed, for_, against = VERB_TABLE[a.verb].emits
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
     if did is None:
         opened = world_q.motion_open(w, w.persons[a.actor], subject, (w.tick, a.day or FIRST_DAY))
@@ -647,7 +647,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         return NO_CHANGE
     d = w.dates[did]
     seat, holder, of = d["seat"], d["against"], d["motion"]
-    votes = d.get("votes", {})
+    votes = {x: side for x in d["called"] if x in w.persons and world_q.motion_present(w, x, did) and (side := world_q.motion_side(w, x, did))}      # whoever came and has a side; coming is the vote
     ayes = [x for x, side in votes.items() if side == "for"]
     passed = len(ayes) > len(votes) - len(ayes)
     members = world_q.plot_members(w, of) if of in w.propositions else []
@@ -659,34 +659,19 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     grudged = [] if passed else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in dict.fromkeys([*members, *ayes]) if x != holder]
 
     def close() -> None:
+        w.dates[did] = {**d, "votes": votes, **({} if passed else {"failed": w.tick})}
         if mint is not None:
             mint.apply()
         for t in words:
             t.until = w.tick
-        if not passed:
-            w.dates[did] = {**d, "failed": w.tick}
         held = list(w.persons[holder].stance or [])
         if new := [g for g in grudged if g not in held]:
             w.persons[holder].stance = held + new
     marked = () if passed else (Subject.entity("dates", did, earns=failed),)
+    marked += tuple(Subject.entity("dates", did, earns=kind) for kind, side in ((for_, "for"), (against, "against")) if side in votes.values())      # each side's Event names everyone on it (`epistemic.claim_subjects`)
     if any(g not in (w.persons[holder].stance or ()) for g in grudged):      # the holder's new grudge is a write of this act, and receipted
         marked += (Subject.entity("persons", holder, earns=failed, fields=("stance",)),)
     return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, carried if passed else failed) for t in words)), close)
-
-
-@effect_for("vote")
-def _eff_vote(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v19 MOTION: ONE PERSON'S VOTE, set down on the motion's Date for the count; its Event is the voter's own deed, `vote.for` or `vote.against`."""
-    payload = a.payload if isinstance(a.payload, dict) else {}
-    did, side = payload.get(world_q.MOTION_KEY), payload.get("side")
-    if did not in w.dates:
-        return NO_CHANGE
-    for_, against = VERB_TABLE[a.verb].emits
-
-    def cast() -> None:
-        d = w.dates[did]
-        w.dates[did] = {**d, "votes": {**d.get("votes", {}), a.actor: side}}
-    return Change((Subject.entity("dates", did, earns=for_ if side == "for" else against),), cast)
 
 
 @effect_for("oblige")

@@ -280,7 +280,6 @@ sentences:
   motion.refused: "{who} could not bring a motion against {whom}"
   vote.for: "{who} voted to move against {whom}"
   vote.against: "{who} voted to keep {whom} in place"
-  vote.refused: "{who} had no vote on {whom}"
   plot.declined: "{whom} would not join {who}'s plot"
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot touching {whom}"

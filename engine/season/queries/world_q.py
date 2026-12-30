@@ -10033,23 +10033,15 @@ def motion_present(w: World, pid: str, did: str) -> bool:
 
 
 def motion_side(w: World, pid: str, did: str) -> Optional[str]:
-    """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did`: "for", "against", or `None` (no vote). The one owner of a voter's side.
-    A plot's motion: its members for, the holder's sworn against. Parliament's: the mover, whoever could have brought it, whoever plots against the holder and whoever reads him
-    below 0 for; else his sworn against, and whoever reads him above 0 against; at 0 no vote."""
-    p, d = w.persons[pid], w.dates[did]
+    """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did` BY COMING: "for", "against", or `None` (no vote). The one owner of a voter's side. The mover and the plot are for (on a seat
+    only Parliament can move against, whoever plots against the holder is in the plot); the holder's sworn are against; nobody else who is there has a vote."""
+    d = w.dates[did]
     holder, seat = d["against"], d["seat"]
     if pid == holder:
         return None
-    sworn = pid in sworn_men(w, seat)
-    if w.offices[seat].revocation not in CONCURRED_BASES:
-        return "for" if pid in plot_members(w, d["motion"]) else "against" if sworn else None
-    if pid == d["caller"] or plot_joined(w, p, holder) is not None or may_call_to_account(w, p, holder):
+    if pid == d["caller"] or pid in plot_members(w, d["motion"]) or (w.offices[seat].revocation in CONCURRED_BASES and plot_joined(w, w.persons[pid], holder) is not None):
         return "for"
-    if sworn:
-        return "against"
-    fx = w.fixtures
-    reading = legitimacy(p, holder, fx.get("estimate_window_seasons"), fx.get("scar_weight_shift"), fx.get("scar_hold"), fx.get("scar_primary_mass"))
-    return "for" if reading < 0 else "against" if reading > 0 else None
+    return "against" if pid in sworn_men(w, seat) else None
 
 
 def motion_record(w: World, seat: str, holder: str) -> Optional[str]:

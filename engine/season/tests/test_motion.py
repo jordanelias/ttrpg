@@ -229,10 +229,13 @@ def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_le
     for who in members:
         _wronged(w, who, king)
     seats = {t.object for t in w.seat_holds(king)}
+    for t in w.tenures:      # only the mover and the plot are for, and only coming counts: with his own sworn gone the lone mover carries
+        if t.kind == "oblige" and t.object == CROWN and t.live:
+            t.until = w.tick
+    w.discard_caches()
     d, _ = _move(w, members[0], king)
     _to_the_count(d, w)
-    votes = [e for e in w.log if e.kind in ("vote.for", "vote.against")]
-    voters = {w.acts.get(e.causes[0]).actor for e in votes}
+    voters = set(_motions(w)[0]["votes"])
     assert voters and voters <= set(members) and king not in voters
     assert [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.carried"]
     for _ in range(3):
@@ -248,6 +251,22 @@ def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_le
     assert {t.object for t in w.seat_holds(king)} == seats - {CROWN} and seats - {CROWN} and king in w.persons
 
 
+def test_a_player_who_lives_where_the_sitting_is_can_stay_away():
+    """game-state. A resident's vote is being there: one who has gone elsewhere by the day has none."""
+    w, _ = _plot()
+    d, _ = _bring_motion(w)
+    (date,) = _motions(w)
+    assert Q.motion_side(w, BACKER, date["id"]) == "for" and Q.motion_present(w, BACKER, date["id"]) is not None
+    away = next(r for r in sorted(w.rungs) if r.startswith("set_") and Q.settlement_at(w, r) != Q.settlement_at(w, date["venue"]))
+    for t in w.persons[BACKER].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure("t_away", BACKER, away, "contain", since=w.tick))
+    w.discard_caches()
+    _to_the_count(d, w)
+    assert BACKER not in _motions(w)[0].get("votes", {}) and BRINGER in _motions(w)[0].get("votes", {})
+
+
 def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_mover():
     w, king, confessor, members = _reign()
     mover, sworn = members[0], members[1:4]
@@ -257,7 +276,7 @@ def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_
     d, _ = _move(w, mover, king)
     _to_the_count(d, w)
     assert [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.failed"]
-    assert {w.acts.get(e.causes[0]).actor for e in w.log if e.kind == "vote.against"} >= set(sworn)
+    assert {x for x, side in _motions(w)[0]["votes"].items() if side == "against"} >= set(sworn)
     assert any(t.object == CROWN for t in w.seat_holds(king)) and not Q.motion_carried(w, CROWN)
     assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["revoke.no_resolution"]
     assert any(r == mover and v < 0 for r, v, _ in w.persons[king].stance)

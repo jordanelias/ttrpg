@@ -48,7 +48,7 @@ from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import MOTION_FAILED_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -170,6 +170,9 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
     # `anchor_of` (`state/attribution.py`) separates the two senses an Event's subject could carry: an
     # act-caused Event anchors on its ACTOR, a MATTER write on the THING WRITTEN, and a reader does not
     # have to infer which it received from whether the id happens to name a person.
+    if e.kind in VOTE_KINDS:      # v19 MOTION: a side's Event is about everyone who took that side, read off the motion's own Date
+        side = "for" if e.kind == VOTE_FOR_KIND else "against"
+        return [x for c in e.changes for x, s in w.dates.get(c.subject, {}).get("votes", {}).items() if s == side]
     if anchor is None:
         anchor = anchor_of(w, e)
     out = [] if rule == "per_change" else [anchor]
@@ -940,7 +943,7 @@ def told_of(w: "World", e) -> frozenset:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
         out = _lords_of(w, place, e.emitted_at, act.actor, side)
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
-        out = {causing_act(w, e).sent_to}
+        out = {causing_act(w, e).payload.get("subject")}
     else:
         return frozenset()
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)

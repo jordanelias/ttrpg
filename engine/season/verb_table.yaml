@@ -111,7 +111,6 @@ reach:
   pardon:           {how: writing, days: 0, small: false}
   petition:         {how: writing, days: 0, small: false}
   motion:           {how: writing, days: 0, small: false}
-  vote:             {how: writing, days: 0, small: false}
   revoke:           {how: writing, days: 0, small: false}
   succeed:          {how: writing, days: 0, small: false}
   recruit:          {how: writing, days: 0, small: false}
@@ -2343,28 +2342,11 @@ verbs:
     requires_typed_note: "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it."
     writes:      ["Date.due_at", "ConveningCondition.attached", "Record.exists", "Tenure.since", "Tenure.until", "Person.stance"]
     writes_note: "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges."
-    emits:       ["date.scheduled", "motion.carried", "motion.failed"]
+    emits:       ["date.scheduled", "motion.carried", "motion.failed", "vote.for", "vote.against"]
     borrows:     ["date.scheduled"]
     emits_on_refusal: ["motion.refused"]
     grade:       "assumption"
     source:      "v19 MOTION part 2"
-  - verb:        "vote"
-    public:      true
-    stratum:     "social"
-    stratum_note: "v19 MOTION: a vote is known to those who saw it and to the one it was against (the act's letter), not announced to the realm."
-    eligibility: ["own"]
-    beneficiary: "none"
-    brute:       "own"
-    brute_note:  "v19 MOTION: it is their say, never rolled."
-    requires:    "a motion against the man named falls today, the actor is there, has not voted, and the side is theirs"
-    requires_typed: none
-    requires_typed_note: "v19 MOTION: the grammar has no cell for a Date still to be counted; `loop/predicates.py::_req_vote` owns it."
-    writes:      ["ConveningCondition.attached"]
-    writes_note: "v19 MOTION (`loop/effects_governance.py::_eff_vote`): the side is set down on the motion's Date for the count."
-    emits:       ["vote.for", "vote.against"]
-    emits_on_refusal: ["vote.refused"]
-    grade:       "assumption"
-    source:      "v19 MOTION part 3"
   - verb:        "revoke"
     public:      false
     stratum:     "binding_decision"

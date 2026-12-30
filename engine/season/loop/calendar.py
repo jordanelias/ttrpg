@@ -258,10 +258,9 @@ def fall_due(self, token: Token, day: int) -> tuple:
 
 
 def _motions(self, day: int) -> tuple:
-    """v19 MOTION: `(events, scenes)` of the motions named for `day`. A Scene is a `vote` act by each person there who takes a side, his own deed, told to the one it is against,
-    then the mover's second `motion` act, which counts them (`_eff_motion`); one Scene, so the votes are folded before the count. A vote is a `REPLY` and the count has no
-    `form`, so neither spends anybody's five. A day that cannot be counted -- the holder out of the seat, the plot over, the mover dead, held or still on the road -- is
-    `motion.lapsed`, learned by the mover and by everyone in the plot, so no named day ends in silence."""
+    """v19 MOTION: `(events, scenes)` of the motions named for `day`. A Scene is the mover's second `motion` act, which counts whoever came (`_eff_motion`); it has no `form`, so it
+    spends nobody's five. The calendar draws nothing and chooses nothing. A day that cannot be counted -- the holder out of the seat, the plot over, the mover dead, held or still
+    on the road -- is `motion.lapsed`, learned by the mover and by everyone in the plot, so no named day ends in silence."""
     w, events, out = self.w, [], []
     for did, d in w.dates.items():
         if not d.get("motion") or (d["due_at"], due_day(d)) != (w.tick, day):
@@ -278,11 +277,7 @@ def _motions(self, day: int) -> tuple:
                 events.append(e)
             continue
         sid = H(w.world_seed, w.tick, mover.id, f"scene:motion:{did}")
-        acts = [Act(H(w.world_seed, w.tick, pid, f"act:vote:{did}"), pid, "vote", payload={"subject": holder, "side": side, world_q.MOTION_KEY: did},
-                    scene=sid, day=day, form=REPLY, sent_to=holder)
-                for pid in d["called"] if pid in w.persons and world_q.motion_present(w, pid, did) and (side := world_q.motion_side(w, pid, did))]
-        acts.append(replace(count, scene=sid))
-        out.append(Scene(sid, mover.id, acts, day=day))
+        out.append(Scene(sid, mover.id, [replace(count, scene=sid)], day=day))
     return events, out
 
 
