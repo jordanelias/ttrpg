@@ -78,6 +78,7 @@ from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands 
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
 from .person_q import heard_dead
+from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
 from .person_q import own_station
@@ -11127,6 +11128,7 @@ OCCASION_TERMS = (
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
+    "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -11538,6 +11540,27 @@ def asked_questions(w: World, p: Person) -> tuple:
     return out, superseded | {q.about for q in out}
 
 
+def talked_of(w: World, p: Person, floor: tuple) -> tuple:
+    """WHO HAS TOLD `p` OF HIMSELF IN A WAY HE COUNTS AGAINST THE TELLER (v19 STRAWS, "spoken of"), each once: the teller (`Claim.chain[-1]`) of each claim about him that landed
+    since `floor`, of a deed of his own that he leans against (`person_q.deed_valence` over his projected pursuits). Praise, a denial (a falsy value), a paired deed (there he is the
+    one it befell) and a claim nobody told him name nobody. His own ledger; the store is asked only whether the teller is living. `()` for a cohort.
+    [ASSUMPTION; medium; Jordan to correct: "counts against" is how HE leans on the deed, and only fresh talk prompts; revert: drop the term, both `OCCASION_TERMS` names and rows.]"""
+    if p.is_cohort:
+        return ()
+    axes = None
+    out: list = []
+    for c in p.ledger:
+        if c.subject != p.id or not c.chain or (c.when, c.lap) < floor or not c.value:
+            continue
+        teller = c.chain[-1]
+        if teller == p.id or teller not in w.persons:
+            continue
+        axes = projected_axes(p) if axes is None else axes
+        if deed_valence(axes, c) < 0:
+            out.append(teller)
+    return tuple(dict.fromkeys(out))
+
+
 def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Question]:
     """§F1's `q` producer -- TWO sources, resolver-side, at the DELIBERATE barrier, plus the
     STANDING OCCASIONS stamped onto the first question as classed referents (`_stamped`, below the
@@ -11867,6 +11890,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         if not out:
             out.append(Question(f"q:need:{card[1][0]}", "need", (), card[1][0]))
         out[0] = replace(out[0], card=card[1])
+    talkers = talked_of(w, p, floor)      # v19 STRAWS: read once: two terms and `Accusable`
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -11929,7 +11953,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # APPENDED LAST: THE BESIEGED TOWNS HE MAY THINK OF SURRENDERING (`towns_to_yield`), as `Rung` -- the occasion `siege`, which `surrender` alone answers (`narrows: true`).
              ("siege", towns_to_yield(w, p)),
              # v19 MOTION: A CARRIED MOTION HE MAY ACT ON (`motions_to_act_on`), as `Person` and `Office` -- the occasion `carried`, which `revoke` answers.
-             ("carried", motions_to_act_on(w, p, told)))
+             ("carried", motions_to_act_on(w, p, told)),
+             # v19 STRAWS, SPOKEN OF: THE TELLER OF TALK AGAINST HIM (`talked_of`), as `Person` -- `interview` forms on him. Two names, one row per slot: `spoken_of` is the answer
+             # whose SUBJECT is the teller, `spoken_answer` the telling addressed `to` him.
+             ("spoken_of", talkers), ("spoken_answer", talkers))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -11957,6 +11984,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
     # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
     held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in within_reach(w, p, accused))))
+    held_terms.append(("spoken_of", tuple((x, ACCUSABLE_CLASS) for x in within_reach(w, p, talkers))))     # v19 STRAWS: a seat that can hear the teller may open a case
     # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.

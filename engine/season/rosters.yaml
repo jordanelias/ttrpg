@@ -5887,6 +5887,10 @@ rosters:
     # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
     # reads `occasion_steps`), or delete the row.]
     aggrieved:   {answered_by: [petition], steps: 2.0}
+    # v19 STRAWS, SPOKEN OF (`world_q.talked_of`): someone told of them a deed they count against the teller. `interview` is the meeting they ask of the teller, `open_case` the case a bench seat
+    # may open on them, `tell` their answer (slot `to`, so its own row). No `challenge` or `forgive`: both form only on a wrong already held. [ASSUMPTION; Jordan to correct; revert: delete both rows and the term]
+    spoken_of:     {answered_by: [interview, open_case]}
+    spoken_answer: {answered_by: [tell], slot: to}
     # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
     # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
     # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are

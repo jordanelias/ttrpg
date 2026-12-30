@@ -10022,6 +10022,18 @@
             ],
             "steps": 2.0
           },
+          "spoken_of": {
+            "answered_by": [
+              "interview",
+              "open_case"
+            ]
+          },
+          "spoken_answer": {
+            "answered_by": [
+              "tell"
+            ],
+            "slot": "to"
+          },
           "field": {
             "answered_by": [
               "march"

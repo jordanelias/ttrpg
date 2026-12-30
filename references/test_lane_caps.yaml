@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 straws, spoken of (2026-12-30)
+        added: 2
+        behaviour: >-
+          a telling the person talked about counts against the teller offers them an answer and a meeting with the teller; praise and a bystander are not prompted
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-
