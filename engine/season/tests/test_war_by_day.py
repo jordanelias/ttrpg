@@ -9,12 +9,15 @@ from dataclasses import replace
 import pytest
 
 from ..boot.realm import build_realm as shipped_realm
+from ..data import tensions
 from ..data.days import NO_END, season_days
 from ..data.matrix import Step, WriteClass
 from ..decision.budget import Allowance
 from ..decision.choose import pack_scenes
+from ..loop import matter
 from ..loop.calendar import due_days
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.effects_migration import LATE_STEM
 from ..loop.sides import sides_of
 from ..queries import world_q
 from ..state.carriers import Act, Candidate, Event, Scene, Underway
@@ -87,13 +90,20 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     assert world_q.place_of(w, SPY) == (TARGET if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
 
 
-def test_the_season_brings_an_army_up_on_its_day():
-    """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand."""
-    w = _realm()
-    d, days = SeasonDriver(w), _road(w)
-    d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
-    got = {e.kind: e.day for e in w.log if e.causes and e.causes[0] in {a.id for a in w.acts if a.verb == "march"} and e.kind.split(".")[0] in ("march", "field")}
-    assert got.pop("march.declared") == 1 and set(got.values()) == {days + 1} and not _army(w), got
+def test_the_season_brings_an_army_up_on_its_day(monkeypatch):
+    """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand. v19 ROADS: a hard winter doubles the road, and each of them is told why
+    (one taken in the field is not: he learns nothing of that day)."""
+    for snow in (False, True):
+        w = _realm()
+        d, days, home = SeasonDriver(w), _road(w) * (2 if snow else 1), world_q.march_origin(w, SPY)
+        host, land = world_q.seat_people_at(w, SEAT, home), world_q.enclosing_territory(w, home)
+        monkeypatch.setattr(matter, "_places_for", lambda *a, land=land: [land])
+        with tensions.deck_replaced(tuple(c for c in tensions.deck() if snow and c.id == "card_hard_winter")):
+            d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
+        got = {e.kind: e.day for e in w.log if e.causes and e.causes[0] in {a.id for a in w.acts if a.verb == "march"} and e.kind.split(".")[0] in ("march", "field")}
+        assert got.pop("march.declared") == 1 and set(got.values()) == {days + 1} and not _army(w), got
+        told = {p.id for p in w.persons.values() if any((c.subject, c.predicate, c.value) == (p.id, LATE_STEM, "snow") for c in p.ledger)}
+        assert told == ({p for p in host if not world_q.in_custody(w.persons[p].tenures)} if snow else set())
 
 
 def test_a_march_on_a_land_takes_the_road_to_its_nearest_town():
