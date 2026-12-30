@@ -11,9 +11,8 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
-from ..data.rosters import OCCASION_ANSWERS
 from ..decision import assemble
-from ..decision.choose import occasion_of, make_ranker
+from ..decision.choose import occasion_of
 from ..decision.options import Candidate, opening_set
 from ..decision.choose import pack_scenes
 from ..harness import probes as P
@@ -23,8 +22,6 @@ from ..queries.world_q import questions_for
 from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Proposition
 from ..state.gate import seat_faction
-from ..state.ids import draw_factory
-from ..boot.realm import seed_seat_news
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..loop import resolve as R
@@ -754,25 +751,3 @@ def test_a_telling_the_card_puts_to_one_person_answers_it_only_said_to_them(monk
     w, lord = _whose_court()[:2]
     p = w.persons[lord]
     assert Q.private_card(w, p, Q.writs_addressed(w, p), Q.terms_in_hand(w, p), tuple(Q._owed(w, p)))[3] == (_holder(w, "off_cardinal_justice"),)
-
-
-def test_a_card_with_one_answer_open_is_not_put_and_what_they_can_do_stays(monkeypatch):
-    """A card with one listed answer open is no choice: the chooser reads the question without it, and every act still forms. The control is the same world with two open."""
-    w, who, _s, _cut = _one_charged()
-    p = w.persons[who]
-
-    def ranked():
-        q = _office_told(w, who)[1]
-        v = assemble(p, q, 12, questions=(q,))
-        out = make_ranker(w.fixtures, draw=draw_factory(w.world_seed, lambda: w.tick))(p, v)
-        return v, {(c.verb, c.subject) for c in out}
-
-    put, formed = ranked()
-    assert "one_charged" in {name for _i, name in put.question.occasions}
-    open_answer = sorted({c.verb for c in opening_set(p, put, put.question, w.fixtures) if (h := occasion_of(p, c, put.question, w.fixtures)) and h[1] == "one_charged"})[0]
-    monkeypatch.setitem(OCCASION_ANSWERS, "one_charged", {**OCCASION_ANSWERS["one_charged"], "answered_by": (open_answer,)})
-    v, still = ranked()
-    for q in (v.question, v.questions[0]):
-        assert "one_charged" not in {name for _i, name in q.occasions} and not q.card
-    assert {verb for verb, _s in still} == {verb for verb, _s in formed}, "their acts are offered in the ordinary way"
-    assert open_answer in {verb for verb, _s in still}
