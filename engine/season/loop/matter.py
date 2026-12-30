@@ -16,6 +16,7 @@ licensed in DELIBERATE.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import NamedTuple, Optional
 from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import roll_net_continuous
@@ -29,10 +30,11 @@ from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
+from ..data.verbs import LARDER_REMIT_ACTS
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
-from ..state.containment import ancestry, descendants, edges_to
+from ..state.containment import ancestry, descendants, edges_all, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
@@ -114,14 +116,40 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     return out
 
 
-def _need(w: "World", rid: str, kind: str) -> int:
+def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: Optional[dict] = None) -> int:
     """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
-    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
+    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`). `after` is a draw not yet written, `{rung: {kind: units}}`, laid over the stores."""
     if w.rungs[rid].kind in world_q.SETTLING_KINDS:      # a hearth, a community and a town are asked for what their own people eat
-        return world_q.demanded(w, rid).get(kind, 0)
+        return world_q.demanded(w, rid, draw).get(kind, 0)
     common = world_q.common_stores(w, world_q.home_of(w))
-    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - sum((w.rungs[r].stores or {}).get(kind, 0) for r in (t, *common.get(t, ())))) for t in descendants(w, rid)
-               if t in w.rungs and w.rungs[t].kind == "settlement")
+    stock = lambda r: (after or {}).get(r, {}).get(kind, (w.rungs[r].stores or {}).get(kind, 0))
+    # THE NEAREST STORE THAT CAN ANSWER ANSWERS FIRST (ruled by the coordinator, v19): a hunger passes up past a store between only for what that store does not hold and cannot levy. A free holder of a seat there
+    # that may levy takes from a town under it only what he has the right to take (`world_q.consented`) and no siege wall bars; what one rung's answer uses is no longer there for a rung above.
+    seats: dict = {}
+    for t in edges_all(w, "hold"):
+        if t.live and t.object in w.offices and t.subject in w.persons and not world_q.held_in_place(w, t.subject) and not LARDER_REMIT_ACTS.isdisjoint(t.granted_acts):
+            seats.setdefault(w.offices[t.object].rung, []).append((t.subject, t.object))
+    left, spare, between = defaultdict(int), defaultdict(int), {}
+    for t in descendants(w, rid):
+        if t not in w.rungs or w.rungs[t].kind != "settlement":
+            continue
+        chain = ancestry(w, t)
+        chain = chain[1:chain.index(rid) + 1]
+        gap = world_q.demanded(w, t, draw).get(kind, 0) - sum(stock(r) for r in (t, *common.get(t, ())))
+        left[chain[0]] += max(0, gap)
+        for i, r in enumerate(chain[:-1]):
+            between[r] = len(chain) - i, chain[i + 1]
+            if gap < 0 and any(world_q.consented(w, who, t, via, "requisition") and not world_q.walls_between(w, t, r) for who, via in seats.get(r, ())):
+                spare[r] -= gap
+    for r, (_depth, parent) in sorted(between.items(), key=lambda kv: (-kv[1][0], kv[0])):
+        held = stock(r) if r in w.rungs else 0
+        covered = min(left[r], held + spare[r])
+        left[parent] += left[r] - covered
+        above = parent
+        while above in between:
+            spare[above] = max(0, spare[above] - max(0, covered - held))
+            above = between[above][1]
+    need = left[rid]
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
@@ -213,34 +241,12 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
     return w._emitted_by_write[_m] if len(w._emitted_by_write) > _m else None
 
 
-def _broken_near(w: "World") -> tuple:
-    """`({site id: [the broken Sites (condition <= 0) of its own and bordering territories, itself excluded]}, {territory: [its Sites]})`, read from
-    the Sites' CURRENT conditions (the caller reads it before any wear is written, so it is the barrier's opening reading); a Site with none is absent.
-    `A-40`'s one reading of *who is beside a hole in the fabric*: the pull (`_lattice_strain`, B12a.63) and the break's draw (`_rupture_rows`, B12a.64)
-    both read it here, so the two cannot disagree about which Sites are strained. A Site with no territory above it has no neighbour."""
-    borders = adjacent_territories()
-    where = {sid: world_q.enclosing_province(w, w.sites[sid].rung) for sid in sorted(w.sites)}
-    by_terr: dict = {}
-    for sid, t in where.items():
-        if t is not None:
-            by_terr.setdefault(t, []).append(sid)
-    near: dict = {}
-    for sid, t in where.items():
-        if t is None:
-            continue
-        broken = [n for u in (t, *sorted(borders.get(t, ()))) for n in by_terr.get(u, ())
-                  if n != sid and w.sites[n].condition <= 0]
-        if broken:
-            near[sid] = broken
-    return near, where, by_terr
-
-
 def _lattice_strain(w: "World", scale: int) -> dict:
     """v9 IN-35 FORCE-HAZARD -- THE CALAMITY RE-EXPRESSED AS A COUPLING RULE (#457 `:123-143`): `{site
     id: the extra wear this season}`, which the wear loop below adds to the Site's kind's rate. ONE
     RULE, NO SOURCE AND NO SCALAR: ONLY A BROKEN SITE PULLS (A-40; `16_PESSIMIST_WR_B` edit 1). A Site
     with a BROKEN Site (condition 0, a hole in the fabric) in its own territory or a bordering one
-    (`world_q.enclosing_province`, `data/geography.py::adjacent_territories`) loses
+    (`world_q.area_rung`, `data/geography.py::adjacent_territories`) loses
     `lattice_coupling / condition_scale` of its condition, the whole of it being the gap down to 0.
     Strain flows from what is broken, so it has a source and a direction and stops when the source is
     mended; ordinary uneven wear propagates nothing, and a realm with nothing broken couples nothing.
@@ -268,7 +274,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     * EVERY SITE, WHATEVER ITS KIND -- the lattice is the territories' fabric, not a kind, so nothing
       is special-cased; a Site with no territory above it couples to nothing and nothing to it.
 
-    ⚠ THE CONTROL TAKES NOTHING: at weight 0 (shipped) this returns `{}` before reading a Site or
+    ⚠ THE CONTROL TAKES NOTHING: at weight 0 (the control) this returns `{}` before reading a Site or
     tracing a line, and the season is today's byte for byte. ⚠ WHAT IT DOES NOT BUILD: the SOURCE.
     No act yet strains the lattice AT ASKEHEIM (thread operations as a carrier, `H-85`, plan `33`) and
     the ground of Askeheim's ruins (T15) is built whole (SIT-1 (b)), so on `boot/realm.py::build_realm` a non-zero weight couples
@@ -280,7 +286,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     if not 0 <= weight <= scale:            # `not ... <=`, so a NaN is refused too
         raise ValueError(f"lattice_coupling {weight} is not a share in [0, {scale}] (H-235)")
     out: dict = {}
-    for sid, broken in _broken_near(w)[0].items():
+    for sid, broken in world_q.broken_near(w)[0].items():
         gap = max(0, w.sites[sid].condition)          # the pull is toward a hole in the fabric
         if gap > 0 and (weight * gap) // scale:
             out[sid] = (weight * gap) // scale
@@ -302,14 +308,14 @@ def _edges(w: "World", kind: str, floors_all: dict) -> tuple:
 
 def _rupture_rows(w: "World", floors_all: dict) -> dict:
     """B12a.64 (`16_PESSIMIST_WR_B` edit 2) `[ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`]`: `{site id: (pool, obstacle, opening
-    condition)}` for each Site beside a broken Site (`_broken_near`, the pull's own reading), read from the barrier's OPENING conditions like the pull is, before any
+    condition)}` for each Site beside a broken Site (`world_q.broken_near`, the pull's own reading), read from the barrier's OPENING conditions like the pull is, before any
     wear is written. The POOL is the strain upon it, the count of broken Sites in its own and bordering territories, capped at `rupture_pool_cap`; the
     OBSTACLE is what holds it, `rupture_base` plus the Sites of its own territory standing in their top band (`_edges`; sound fabric beside it resists).
-    `{}` at the shipped weight 0 before a Site or a row is read: the control takes no draw."""
+    `{}` at weight 0 before a Site or a row is read: the control takes no draw."""
     if not w.fixtures.get("lattice_coupling"):
         return {}
     cap, base = (w.fixtures.get(name) for name in ("rupture_pool_cap", "rupture_base"))
-    near, where, by_terr = _broken_near(w)
+    near, where, by_terr = world_q.broken_near(w)
     sound = {t: sum(1 for n in ids if w.sites[n].condition >= _edges(w, w.sites[n].kind, floors_all)[1]) for t, ids in by_terr.items()}
     return {sid: (min(len(broken), cap), base + sound[where[sid]], w.sites[sid].condition) for sid, broken in near.items()}
 
@@ -584,6 +590,10 @@ def _holding_a_site(w: "World", site_kind: str, rung_kind: str, standing: bool =
                    for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind})
 
 
+def _provinces_over(w: "World", lands: list) -> list:
+    return sorted({world_q.enclosing_province(w, r) for r in lands})
+
+
 def _of_the_realm(w: "World", rungs: list) -> list:
     """v19 DRAW: the rungs that stand in the realm. A foreign root and what it holds is no place for a card to fall: nobody of the realm would meet it. A world built with
     no realm rung at all (a hand-made one) has no foreign ground, and every rung stands."""
@@ -594,8 +604,8 @@ def _of_the_realm(w: "World", rungs: list) -> list:
 
 #: `data/tensions.py::PLACE_SCALES`' kinds, each found in the world, foreign ground left out; `seat` is the holder's place and reads its card (`_places_for`).
 _FOUND = {
-    "territory": lambda w: _rungs_of(w, "territory"),
-    "farming_territory": lambda w: _holding_a_site(w, "field", "territory"),
+    "territory": lambda w: _provinces_over(w, _rungs_of(w, "territory")),          # a card on the land falls on the whole province, or on a land no province lies over
+    "farming_territory": lambda w: _provinces_over(w, _holding_a_site(w, "field", "territory")),
     "settlement": lambda w: _rungs_of(w, "settlement"),
     "harbour_town": lambda w: _holding_a_site(w, "harbour", "settlement", standing=True),
     "garrison": lambda w: [s for s in _rungs_of(w, "settlement") if _guard_cohorts(w, s)],   # men, not walls [ASSUMPTION; Jordan to correct]
@@ -639,8 +649,9 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     """A territory next to one with TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`, the Southernmost's). A works not yet raised is not torn ground."""
-    near = adjacent_territories().get(world_q.enclosing_province(w, rid), frozenset())
-    return any(GROUND_HARMS.get(s.kind) and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
+    lands = [r for r in (rid, *descendants(w, rid)) if r in w.rungs and w.rungs[r].kind == "territory"]
+    near = {n for r in lands for n in adjacent_territories().get(world_q.area_rung(w, r), ())}
+    return any(GROUND_HARMS.get(s.kind) and world_q.area_rung(w, s.rung) in near for s in w.sites.values())
 
 
 def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
@@ -1228,9 +1239,15 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
+    # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. EVERY season someone under it goes short, each store
+    # at or above them that holds nothing of the kind and is asked for some is named with what is asked of it, so whoever governs it can levy for it: a town still hungry is heard again.
+    kind, chain_of, home_of_row = w.fixtures.get("default_store_kind"), dict(sub_in.chains), {row.pid: row.home for row in sub.draw.rows}
+    hungry = set(short_seen) | {home_of_row[pid] for pid in short_by_person if pid in home_of_row}
+    draw = world_q._draw_dict(sub.draw) if hungry else None
+    for rid in sorted({a for src in hungry for a in ancestry(w, src)}) if stock_mode != "off" else ():
+        if rid in w.rungs and not (w.rungs[rid].stores or {}).get(kind) and (need := _need(w, rid, kind, larder_after, draw)) > 0:
+            short_seen[rid] = short_seen.get(rid, ()) + (Observation(rid, f"{NEED_PREDICATE}:{kind}", need),)
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
-    chain_of = dict(sub_in.chains)
-    home_of_row = {row.pid: row.home for row in sub.draw.rows}
     if short_by_person:
         # ⚠ A SHORTFALL EMITS NOTHING AND DECIDES NOTHING, on L5's rule: a threshold crossing
         # *"MAY NEVER PRODUCE AN OUTCOME"*. Inventing starvation here would be the outcome L5
@@ -1516,11 +1533,11 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")
     # v9 IN-35: the lattice coupling, read off every Site's opening condition BEFORE the parallel map
-    # writes one (`_lattice_strain`). `{}` at the shipped weight 0, so `wear` below is today's.
+    # writes one (`_lattice_strain`). `{}` at weight 0.
     pull = _lattice_strain(w, scale)
     w._in_parallel_map = True
     floors_all = w.fixtures.get("band_floors")
-    # B12a.64: `{}` at the shipped weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.
+    # B12a.64: `{}` at weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.
     rupture = _rupture_rows(w, floors_all)
     for s in w.sites.values():
         before = s.condition

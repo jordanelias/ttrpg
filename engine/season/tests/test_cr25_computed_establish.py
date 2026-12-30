@@ -183,14 +183,15 @@ def test_cr25_holdings_to_found_on_the_realm_offers_the_dukes_their_territories(
     def offers(w):
         return {pid: world_q.holdings_to_found(w, p) for pid, p in w.persons.items()}
 
-    assert not any(offers(build_realm(0)).values()), "a territory's lord's office is left to found at build"
+    shipped = sorted(h for found in offers(build_realm(0)).values() for h in found)
+    assert len(shipped) == 4 and all(any(t in str(h) for t in ("terr_T18", "terr_T19", "terr_T20", "terr_T21")) for h in shipped), shipped     # the towns with no lord of their own
     from ..boot import realm as boot_realm
     monkeypatch.setattr(boot_realm, "OFFICES_SEATS", tuple(r for r in boot_realm.OFFICES_SEATS if not r["id"].startswith("off_lord_terr")))
     monkeypatch.setattr(boot_realm, "mint_planned_works", lambda *_a, **_k: [])      # v19 PARLIAMENT: one work's master is a lord these rows seat
     w = build_realm(0)
     found = offers(w)
     found = {k: v for k, v in found.items() if v}
-    assert sum(map(len, found.values())) == 14, found
+    assert sum(map(len, found.values())) == 18, found
     for pid, rungs in found.items():
         assert all(w.rungs[r].kind == "territory" and world_q.in_holdings(w, pid, r) for r in rungs), (pid, rungs)
 

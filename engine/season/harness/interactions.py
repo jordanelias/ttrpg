@@ -25,7 +25,7 @@ ROWS (JSONL, one object per line, `kind` first):
     acquaintance claim written at build by CR-81 is recognised by membership in `w._acquaintances`, the ids
     `seed_acquaintances` returned), the candidate table (verb, subject, `to`, one field per `choose.TERM_NAMES` term, score,
     softmax probability of being sampled first at `choice_temperature`, score rank, sampled rank, chosen),
-    the deciding term, the refusal gate's reading, and the relation facts toward every PERSON a chosen act
+    the deciding term, and the relation facts toward every PERSON a chosen act
     names as `subject` or `to`.
   * `act` -- every act in the act store (`w.acts`, ATTEMPTED: `corpus_run.attempts`' set) naming another
     person as `subject` or `to`: its id and scene, the verb, both persons, whether the verb is HOSTILE
@@ -55,7 +55,7 @@ RELATION FACTS (`relation`), each read through the owner the tree has, at decisi
     membership itself is the owner's answer]).
 
 WHAT THE LOG CANNOT SHOW: (1) the candidates `opening_set` DECLINED to form (eligibility, the counterparty
-rule, `own_stance_declines`, `held_edge_declines`, the dormant refusal gate) -- only what it formed; (2) why
+rule, `own_stance_declines`, `held_edge_declines`) -- only what it formed; (2) why
 the fold refused beyond the refusal Event's kind and its `observed` reads (a `REQUIRES_PREDICATES` verb reads
 through a hand-written predicate that records nothing, `Event.observed`'s own comment); (3) contested acts'
 opposing side's choice; (4) acts the chooser queued that a later re-deliberation replaced (they are in the
@@ -74,7 +74,7 @@ from collections import Counter
 from ..data.rosters import FACTION_BY_PROP, faction_prop_id
 from ..data.verbs import VERB_TABLE, act_key
 from ..decision import choose as CH, make_chooser
-from ..decision.options import refusal_tolerance, scruple, subject_is_opponent
+from ..decision.options import subject_is_opponent
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import faction_q, person_q, world_q
 from ..state.gate import purview_of, seated_on_the_rung_above_structure
@@ -247,7 +247,6 @@ def run(seed: int, seasons: int, acquaintances: bool = True, observe: bool = Tru
                 for pid, p in w.persons.items()}
     heads = faction_heads(w)
     fx = w.fixtures
-    axis = fx.get("refusal_axis")
     delibs: list = []
     by_act: dict = {}                      # id(Act.payload) -> (deliberation index, candidate index): a meeting put off holds COPIES of the acts chosen, minted again on its day, and a copy keeps the payload
     held: list = []                        # keeps every returned Act's payload alive, so `id()` stays unique
@@ -324,10 +323,6 @@ def run(seed: int, seasons: int, acquaintances: bool = True, observe: bool = Tru
                 "chosen": k in chosen, "act": chosen.get(k)})
         r = CH.deciding_term(cands, terms, sampled[0] if sampled else None, tau)
         row["decider"] = {"decider": r["decider"], "margin": r["margin"], "draw_kind": r["draw_kind"]}
-        tol = refusal_tolerance(p, axis)
-        row["refusal_gate"] = ("unarmed (refusal_axis unset)" if tol is None else
-                               {c["verb"]: scruple(c["verb"], axis, tol)
-                                for c in row["candidates"] if c["chosen"]})
         for a in returned:
             for t in person_targets(w.persons, p.id, a.payload):
                 if t not in row["relations"]:

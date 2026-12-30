@@ -71,8 +71,17 @@ def _drive(seats, answer):
     return asked, end
 
 
+def _ranked(msg) -> list:
+    """What `take_ranked` takes, as a client can read it: every row in order but the last ones marked `line`, which a line of the person's holds back (`ED-IN-0606` D)."""
+    rows = msg["offer"]["rows"]
+    n = len(rows)
+    while n and rows[n - 1]["line"]:
+        n -= 1
+    return list(range(n))
+
+
 def test_scripted_client_over_the_pipe_reaches_the_in_process_hash(reference):
-    asked, end = _drive(reference["seats"], lambda m: list(range(len(m["offer"]["rows"]))))
+    asked, end = _drive(reference["seats"], _ranked)
     assert end["content_hash"] == reference["hash"]
     assert [(m["person"], m["situation"]["budget"], len(m["offer"]["rows"])) for m in asked] == \
            [(r.person, r.budget, r.rows) for r in reference["rows"]]

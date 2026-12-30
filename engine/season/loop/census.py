@@ -47,7 +47,7 @@ def _heritage_at(w, at: str):
                   if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
         if crowds:
             return min(crowds, key=lambda p: (-p.weight, p.id)).heritage
-        if w.rungs[rung].kind == "territory":
+        if rung == world_q.enclosing_province(w, at):
             break
     return None
 
