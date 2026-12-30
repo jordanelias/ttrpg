@@ -489,9 +489,11 @@ def _apply_order(unit, sub, order, t):
             unit.feigned = bool(v)     # [B20.09] `feign` is the same pseudo-field under its plain name
             sub._feigner = bool(v)     # [B20.10] the unit that feigns is the one whose own draw the feint's resolution makes first (`orchestration._feint_baits`)
             continue
-        if k in ('pursue', 'reform'):
-            # [B20.09] `pursue` is read at the chase site (`chase_order`) and the order that carries it is consumed unapplied, so it is never applied here; `reform`
-            # has no reader until B31 (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 4): applied as no change of shape. Neither is a Unit attribute.
+        if k == 'pursue':
+            sub.called_back = not v   # a standing order for `enemy_broken` is read where the chase begins (`chase_order`) and never comes here: this is a commander's word given meanwhile
+            continue
+        if k == 'reform':
+            # [B20.09] no reader until B31 (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 4): applied as no change of shape.
             continue
         if k == 'relieve':
             _exchange_lines(unit, sub, v)

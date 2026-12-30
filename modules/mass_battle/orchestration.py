@@ -694,7 +694,7 @@ def _is_moving_atom(atom):
                 or (atom._route_idx < len(atom.route) and hasattr(atom, '_node_anchor')))
 
 
-from modules.mass_battle.battle_loop import run_battle  # the name is re-exported here
+from modules.mass_battle.battle_loop import _chasing_now, chase_step, run_battle  # `run_battle` is re-exported here
 
 # ─── BETWEEN-TURN CONSTANTS (D-1, D-9) ──────────────────────────────────────
 # The multi-turn loops that read these live in systems/mass_battle/sim/multi.py (workbench code), which reads
@@ -1353,15 +1353,14 @@ def resolve_feigned_retreat(pursuer, feigning_unit, tick=0):
 RALLIED_MORALE = 1   # [ASSUMPTION: "one step above zero" is the smallest whole step of the morale scale, not the side's start -- basis: 16_PESSIMIST_MB_rout_has_two_exits step 1 ("not to its start"); reversible: this value]
 
 
-def rout_exits(unit_a, unit_b, tick):
+def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):
     """THE ROUT'S TWO EXITS, once, at the end of `run_battle`, when exactly one side is routed (16_PESSIMIST_MB_rout_has_two_exits). Neither routed, or
     both, or a routed army with no men left (`size` 0, destroyed): nothing runs. Otherwise, in this order:
       1. RALLY: the routed side's commander's draw (`rally_roll`). Success or better: the side is `rallied` -- its `routed` clears (army and units),
          its morale is `RALLIED_MORALE`, and it is not pursued. Partial: it withdraws in order and is pursued at the rearguard penalty
          (`rearguard=True`). Failure, or no commander to roll: it runs, and is pursued as it stands.
-      2. PURSUIT, unless rallied: the winning army's units in order, each that `may_pursue` and is neither routed nor disordered rolls
-         `pursuit_damage` on its own key; the men it fells come off the routed army's hp and cells (`distribute_casualties`), and off each unit's
-         `pursuit_lost`. No recall is rolled: no standing order says "do not pursue" (`recall_check` waits for one).
+      2. PURSUIT, unless rallied: the beaten run for the edge, tick by tick, and each unit of the winner's that chases (`battle_loop.chase_step`: horse, and
+         foot told to) follows and strikes, until nobody has anyone to follow or night falls (`daylight` ticks: one bout's, or what the field has left of its day). Every phase of it is a window (`on_window`): a commander may call a unit back.
     Returns `(men of A lost to pursuit, men of B lost to pursuit)`. `tick` is the tick the field ended on, in the draws' keys (A-30)."""
     if unit_a.routed == unit_b.routed:
         return 0.0, 0.0
@@ -1378,24 +1377,19 @@ def rout_exits(unit_a, unit_b, tick):
             if atom.morale is not None:
                 atom.set_morale(RALLIED_MORALE)
         return 0.0, 0.0
-    lost = 0.0
-    chasers = [a for a in winner.units if not a.routed and not a.disordered and may_pursue(a)]
-    if chasers and not winner.routed and not winner.disordered:
-        for atom in chasers:
-            if routed.hp <= 0:
-                break
-            dmg = pursuit_damage(winner, atom, routed, rearguard=band is Degree.PARTIAL, tick=tick)
-            if dmg <= 0:
-                continue
-            before = {id(a): a.cur_troops for a in routed.units}
-            hp_before = routed.hp
-            routed.hp = max(0, routed.hp - dmg)
-            attribute_hp_loss(routed, hp_before, routed.hp, 'pursuit', t=tick)
-            distribute_casualties(routed, dmg, [])
-            routed.recalc_size()
-            for a in routed.units:
-                a.pursuit_lost += max(0.0, before[id(a)] - a.cur_troops)
-            lost += hp_before - routed.hp
+    before, chasing, t = routed.hp, {} if chasing is None else chasing, tick
+    for atom in routed.units:
+        atom.routed = True
+    sync_col_grid(winner)
+    while t - tick < daylight and routed.hp > 0 and not winner.disordered:
+        chase_step(unit_a, unit_b, t + 1, chasing, rearguard=band is Degree.PARTIAL)
+        t += 1
+        resolve_toi_and_commit(unit_a.units, unit_b.units)
+        if not _chasing_now(chasing):
+            break
+        if on_window is not None and (t - tick) % TICKS_PER_PHASE == 0:
+            on_window(t)
+    lost = before - routed.hp
     return (lost, 0.0) if routed is unit_a else (0.0, lost)
 
 

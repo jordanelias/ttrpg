@@ -293,13 +293,13 @@ class Order:
             if not isinstance(_fs, str) or not _fs:
                 raise ValueError(f"Order.behavior['fire_signal'] must be a non-empty string name, got {_fs!r}")
         # [B20.09] The four pseudo-fields' values, refused at construction as `fire_signal`'s is: `pursue` and `feign` are true or false, `pursue` only on
-        # `enemy_broken` (the one site that reads it consumes the order unapplied, `contact.chase_order`); `reform` is `{shape, depth, width}`, a non-empty
+        # `enemy_broken` (the one site that reads it consumes the order unapplied, `contact.chase_order`) or as a commander's word on the spot (`Unit.called_back`); `reform` is `{shape, depth, width}`, a non-empty
         # subset of those keys (a shape a name, a depth and a width whole numbers of at least 1); `relieve` is the Unit relieved.
         for _flag in ('pursue', 'feign'):
             if _flag in self.behavior and not isinstance(self.behavior[_flag], bool):
                 raise ValueError(f"Order.behavior[{_flag!r}] must be true or false, got {self.behavior[_flag]!r}")
-        if 'pursue' in self.behavior and self.trigger != 'enemy_broken':
-            raise ValueError(f"Order.behavior['pursue'] answers the trigger 'enemy_broken' and no other; this order's trigger is {self.trigger!r}")
+        if 'pursue' in self.behavior and self.trigger not in ('enemy_broken', 'immediate'):
+            raise ValueError(f"Order.behavior['pursue'] answers the trigger 'enemy_broken', or is given on the spot ('immediate'); this order's trigger is {self.trigger!r}")
         if 'reform' in self.behavior:
             _rf = self.behavior['reform']
             if not (isinstance(_rf, dict) and _rf and set(_rf) <= {'shape', 'depth', 'width'}):
@@ -440,6 +440,7 @@ class Unit:
     gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
     pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
     taken: Set[Tuple[int, int]] = field(default_factory=set, repr=False)   # the cells of a broken unit the enemy took on the field (`battle_loop._run`): gone from it
+    called_back: bool = False   # its commander has told it to leave the runners be (`core.contact._apply_order`); read by `battle_loop.chase_step`
     captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive; set ONLY by `orchestration.captured_exits` (the draw's share of a chase) and `battle_loop._run` (men with nowhere to go); read by `massbattle` into `PartOutcome.captured`
     captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`, `battle_loop._run`); None is the troop file's share
     # [ED-MB-0024, DG-2 §2.4 pocket exit] Set live during the yield movement pass when rearward motion is

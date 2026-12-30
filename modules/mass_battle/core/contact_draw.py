@@ -420,10 +420,10 @@ def pursuit_z(bout, tick, faction, slot, source='exit'):
     return _draw.seeded(_draw.H2(rngsource.get().key, f"pursuit|{source}|{bout}|{tick}|{faction}|{slot}")).normal(0.0, 1.0)
 
 
-def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False, tick=0, target=None):
+def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False, tick=0, target=None, touching=None):
     """The men `pursuer_atom` of `pursuer_unit` fells in one chase of the routed `routing_unit`: the PLAIN CONTACT DRAW (`contact_casualties`) on a
-    `ContactVector` built as the melee pair builds one (`contact_vector`), the pursuing body the attacker and the routing body the defender, every
-    cell of the two in the contact, struck from the rear (`arc_d` = `OCTAGON_DMG_MULT['RED']`, the rear arc); the pursuer takes none ("cannot fight
+    `ContactVector` built as the melee pair builds one (`contact_vector`), the pursuing body the attacker and the routing body the defender, their
+    cells in the contact `touching` (`(the pursuer's, the runner's)`; None: every cell of the two), struck from the rear (`arc_d` = `OCTAGON_DMG_MULT['RED']`, the rear arc); the pursuer takes none ("cannot fight
     back"). No casualty scale, no pool and no `routing_unit.dr` is read: the felling chance is the table's, the armour the troop row's.
     THE ROW (B19.64, MBA-04 step 5): the `pursuit` matchup row's `first_tick` is read here on every call, as `resolve_melee_pair` reads a charge's:
     its `exposure_d` multiplies the routing body's exposure and its `levels_d` adds to the levels on its draw (the pursuer's offence terms,
@@ -455,9 +455,11 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
         exposure *= row['first_tick']['exposure_d']
         if row['first_tick']['levels_d']:
             levels.append(row['first_tick']['levels_d'])
-    vec = contact_vector(target, routing_unit, target.cell_ids(), None, pursuer_atom, pursuer_unit, pursuer_atom.cell_ids(), None, None,
+    mine, his = touching or (pursuer_atom.cell_ids(), target.cell_ids())
+    vec = contact_vector(target, routing_unit, his, None, pursuer_atom, pursuer_unit, mine, None, None,
                          True, exposure, levels, side_on_d=True)
-    vec = replace(vec, men_d=float(men))
+    if touching is None:
+        vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)
     slot = slot_of(pursuer_unit, pursuer_atom)
     z = pursuit_z(bout, tick, pursuer_unit.faction, slot, 'exit' if target is None else 'chase')

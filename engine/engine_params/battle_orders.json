@@ -143,7 +143,7 @@
     },
     {
       "name": "pursue",
-      "text": "Chase the broken enemy (true) or hold and refuse to (false); only on the trigger 'enemy_broken'."
+      "text": "Chase the broken enemy (true) or hold and refuse to (false); on the trigger 'enemy_broken', or given on the spot: call it back (false) or let it loose again (true)."
     },
     {
       "name": "reform",

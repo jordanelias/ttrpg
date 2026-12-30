@@ -540,3 +540,31 @@ def test_a_charge_the_horse_refused_presses_nobody(monkeypatch):
         assert met[-1], 'vacuous: they never touched'
         return getattr(horse, '_fought', False), getattr(pikes, '_fought', False), any(g.stamina < 100 for g in b.col_grid)
     assert fought(True) == (True, True, True) and fought(False) == (False, False, False)
+
+
+def test_a_beaten_army_is_hunted_until_night_unless_the_hunters_are_called_back():
+    """Game state, lane mass_battle. Horse at the backs of a broken spear block. With a longer day left they fell more of it, tick by tick; told to leave the runners be at the first
+    window they fell fewer and stand down; a block out of their reach when night falls loses nobody. Falsifier: one blow whatever the day left, a call that changes nothing, or a blow
+    struck across the field."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.core.contact import _apply_order
+    from modules.mass_battle.hierarchy.units import Army, Order, Unit
+
+    def hunted(daylight, called=False, gap=1.0):
+        felled = 0.0
+        for seed in range(6):
+            horse = Unit.of_type('cavalry', 'Line', 3, (100, 100), troops=400, width=4, depth=2, advance_dir=1)
+            spears = Unit.of_type('spearmen', 'Line', 3, (110, 100), troops=800, width=8, depth=2, advance_dir=-1)
+            a, b = (Army(name=n, faction=n, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[u], dr=1) for n, u in (('A', horse), ('B', spears)))
+            b.command = 0                                            # nobody to rally them
+            b.routed = spears.routed = True
+            front, back = max(r for r, _ in horse.cells_float()), min(r for r, _ in spears.cells_float())
+            spears.translate(front + gap - back, 0)
+            word = lambda t: _apply_order(a, horse, Order('immediate', {'pursue': False}), t) if called else None
+            with rngsource.using(draw.seeded(draw.H2('hunted', seed))):
+                felled += _orch.rout_exits(a, b, 0, on_window=word, daylight=daylight)[1]
+            assert horse.called_back is called
+        return felled
+    short, long, called, far = hunted(6), hunted(36), hunted(36, called=True), hunted(6, gap=40.0)
+    assert 0 < short < long / 2 and called == short and far == 0, (short, long, called, far)
