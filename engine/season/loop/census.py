@@ -194,7 +194,7 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     heritage = _heritage_at(w, at)
     name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
     taken, n = {p.name for p in w.persons.values()}, 0
-    while name in taken and heritage is not None and n < 8:      # [canonical: a bound on tries, not a quantity of the game] no two of one full name, while the lists can tell them apart
+    while name in taken and heritage is not None and n < 8:      # [JUSTIFIED: a bound on tries, not a quantity of the game] no two of one full name, while the lists can tell them apart
         n += 1
         name = _name_of(w.world_seed, f"{pid}#{n}", heritage)
     # a patron: they think well of whoever raised them [ASSUMPTION; Jordan to correct: one stance row at the grudge's weight]

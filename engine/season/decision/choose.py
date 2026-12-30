@@ -538,7 +538,7 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
 
 
 #: v19 JOINING: how far behind a stranger somebody with a post stands for a second: enough to order them, too little to stop the offer.
-_BEHIND_A_STRANGER = 0.001
+_BEHIND_A_STRANGER = 0.001     # [JUSTIFIED: an ordering step, smaller than any difference that decides an offer, and not a game number]
 
 
 def _raised_for(to: str, seat: str) -> bool:
