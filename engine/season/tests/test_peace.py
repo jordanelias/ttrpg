@@ -150,7 +150,7 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
     me = w.persons[head]
     row = VERB_TABLE["covenant"]
     peace = {"peace", "peace_letter"}
-    forms = lambda subject, to="x": {b.get("form") for b in options._form_fan(me, row, [{"subject": subject, "to": to}], seat)}
+    forms = lambda subject, to="x": {b.get("form") for b in options._form_fan(me, row, [{"subject": subject, "to": to}], seat, foes=frozenset(Q.war_foes(w, me)))}
     for t in me.tenures:
         if t.object == seat:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}

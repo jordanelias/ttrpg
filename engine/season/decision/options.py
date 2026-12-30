@@ -67,7 +67,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, foes_declared, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -2406,14 +2406,14 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, seat)
+    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick, foes=frozenset(tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name == "war_foe")), fx, seat)
 
 
 class _Offer:
     """What one person reads to decide whether there is a reason to draw up a form for `to` on `subject`, through the seat whose grant is `granted`."""
 
-    def __init__(self, p: Person, granted: frozenset):
-        self.p, self.granted = p, granted
+    def __init__(self, p: Person, granted: frozenset, foes: frozenset = frozenset()):
+        self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
@@ -2423,7 +2423,7 @@ class _Offer:
 
 
 def _war_other_side(o: _Offer, subject, to) -> bool:
-    return subject in o.wars and not o.seats.isdisjoint(HEAD_SEATS) and to != o.p.id and any((to, foe) in o.leaders for foe in foes_declared(o.p, subject))      # v19 WAR AND PEACE: from one side's head to the other's
+    return subject in o.wars and not o.seats.isdisjoint(HEAD_SEATS) and to != o.p.id and any(war == subject and (to, foe) in o.leaders for war, foe in o.foes)      # v19 WAR AND PEACE: from one side's head to the other's
 
 
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
@@ -2462,7 +2462,7 @@ def _term_reason(p: Person, when: str, against: str, fx: "Fixtures", tick: int) 
     raise ValueError(f"`rosters.yaml: challenge_terms` names the reason {when!r}, which nothing reads")
 
 
-def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None, *, fx: Optional["Fixtures"] = None, tick: int = 0) -> list:
+def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None, *, fx: Optional["Fixtures"] = None, tick: int = 0, foes: frozenset = frozenset()) -> list:
     """v12 B32.05 (COL_A edit 4): FOR A ROW WHOSE `choice_sourced` LINE NAMES `form` (`issue`, `covenant`), EACH BAG BECOMES ONE PER FORM IT MAY NAME -- the
     `instruments.yaml` forms the verb makes whose `grantor_act` the exercised seat's grant carries (`data/instruments.py::forms_made_by`, the one reading) AND FOR WHICH
     THE PERSON HAS A REASON (`offered_when`, `FORM_REASONS`; FORMS, v19). A bag with no such form is not offered: a decree that says nothing is no decree.
@@ -2477,7 +2477,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     seat = seat if seat is not None else exercised_seat(p, row)
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
-    offer = _Offer(p, granted)
+    offer = _Offer(p, granted, foes)
     # v19 WANTS: AN OFFER ALREADY MADE IS NOT MADE AGAIN to the same person on the same terms in the same form, answered or not (`rosters.yaml: offered_once`); it may be
     # again once the maker no longer holds their claim of it. [ASSUMPTION; Jordan to correct; revert: empty the roster]
     made = offers_made(p) if row.verb in OFFERED_ONCE else frozenset()
@@ -2605,7 +2605,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # v12 B25.24: ONE LORD A MATTER -- the class is stamped nearest first (`governors_named`), and `person_q.petition_addressee` takes the first that is not the subject
         crown = tuple(filter(None, (thought_to_hold(p, HEAD_SEATS[0]),))) if (subject, "war_appeal") in q.occasions else ()      # v19 WAR AND PEACE: a demand is laid before the King, whoever sits nearer
         pardoner = next((h for man, h in (tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name == "pardon_at") if man == subject), None) if row.verb == "petition" else None      # v19 STRAWS: a held man's release is asked of who holds him
-        addressee = pardoner or petition_addressee(crown or q.referents_for(row.counterparty_class), subject)
+        addressee = pardoner or petition_addressee(crown if (subject, "war_appeal") in q.occasions else q.referents_for(row.counterparty_class), subject)
         people = (addressee,) if addressee is not None else ()
     # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW THAT ANSWERS ONE
     # (`tell`, `lie`: `rosters.yaml: occasion_answers`, `asked`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or

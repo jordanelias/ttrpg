@@ -10,11 +10,11 @@ lanes:
     base: 3828
     warrants:
       - batch: v19 WAR AND PEACE, war as a last resort (2026-12-30)
-        added: 9
+        added: 10
         behaviour: >-
           a town demanded may be given up and ends the quarrel; a march on the other's town breaks a peace for whoever saw it; taking the declarer does not end the war; a peace calls an
           army home, and one still there a season later has broken it; a head does not forget a war and offers its peace to the other side's head alone; nobody is at war with themselves; the town a head asks for is one
-          they have claimed, or where their own people live, or that has the grain they lack, or the nearest, and the demand says which; a head who never swore to the war can accept its peace; a head who holds another power's seat declares through their own
+          they have claimed, or where their own people live, or that has the grain they lack, or the nearest, and the demand says which; a head who never swore to the war can accept its peace; a head who holds another power's seat declares through their own; whoever leads each side now can end a war; a town taken and lost again was never the taker's
       - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
         added: 2
         behaviour: >-

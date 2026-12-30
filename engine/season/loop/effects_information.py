@@ -2185,7 +2185,7 @@ def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str) -> Tenure:
 
 def _paper_unanswered(w: "World", actor: str, terms: str, words: list) -> bool:
     """IS THERE A COVENANT IN `actor`'S OWN HAND, OR READ BY POST, ADDRESSED TO HIM, ON `terms`, THAT NONE OF HIS `words` ANSWERS (each older than the paper)? v19 AGREEMENTS: a renewed word counts,
-    on a house's creed too, which `world_q.covenant_asks` leaves out; a war is `_holds_peace`'s."""
+    on a house's creed too, which `world_q.covenant_asks` leaves out; a war is `_peace_held`'s."""
     if w.propositions[terms].mood == WAR_MOOD:
         return False
     p = w.persons[actor]

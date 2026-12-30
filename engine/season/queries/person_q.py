@@ -814,17 +814,16 @@ def house_named(ledger, who: str) -> Optional[str]:
     return filed.houses[who]
 
 
-def foes_declared(p: Person, war: Optional[str] = None) -> frozenset:
+def foes_declared(p: Person) -> frozenset:
     """THE HOUSES (AND THE DECLARERS) IN ARMS AGAINST A HOUSE `p` HOLDS A SEAT OF, AS `p` HAS HEARD IT: off his `war.declared` claims that name whom the war was declared on
     (`Claim.touched`) and who declared it. A war he has not heard of is none, nor one he committed to and has released. One he had no part in still reads once it is over
-    (a limit: no claim of his says which war a release ended). His tenures and ledger only (AX-2). With `war`, in that war alone, given up or not: a head who left off fighting may still make its peace."""
+    (a limit: no claim of his says which war a release ended). His tenures and ledger only (AX-2)."""
     mine = {faction_prop_id(f) for f in office_factions(p)}
     out: set = set()
     filed = _filed(p.ledger)
     ended = {t.object for t in p.tenures if t.kind == "commit" and t.until is not None} - {t.object for t in p.tenures if t.kind == "commit" and t.live}
     for c in filed.war_claims:
-        named = filed.war_props.get((c.when, c.lap, c.chain), set())
-        if (war not in named) if war is not None else (ended & named):
+        if ended & filed.war_props.get((c.when, c.lap, c.chain), set()):
             continue                            # a war he was in himself and has given up
         house = house_named(p.ledger, c.subject)
         if c.touched in mine:
@@ -3487,7 +3486,7 @@ def peace_answered(p: "Person") -> frozenset:
 
 def peace_letters(p: "Person") -> dict:
     """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17), each to the letter: the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
-    never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""
+    never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_peace_held`) and the chooser (`decision/options.py::opening_set`) both ask here."""
     said = ((c.subject, content_said(c)) for c in p.ledger)
     return {s.get("terms"): rid for rid, s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id)}
 

@@ -199,7 +199,7 @@ def civil_war(w: World, a: str, b: str) -> bool:
     of the SOVEREIGN'S faction -- the faction (`gate.seat_faction`) of a seat sitting at the realm's rung (`world_q.REALM_KIND`) -- one sovereign for both (CR-86's
     vassal edges: the Duchess of Hafenmark and the Duke of Varfell are sworn to `off_king`). A war between two parties of one realm, read and never stored. A war
     the sovereign's own faction wages against a vassal is no civil war by this reading (the sovereign's head is sworn to no seat of his own): the source's sentence
-    is 'both heads under the sovereign's purview'. `False` for a faction with no head, and for `a == b`. Its one reader is `harness/clocks.py` (CR-90's civil-war mark); breakdown (`person_q.believed_breakdown`) reads sittings, not this."""
+    is 'both heads under the sovereign's purview'. `False` for a faction with no head, and for `a == b`. Its one reader is `harness/clocks.py` (CR-90's civil-war mark)."""
     TRACE.query("civil_war", "resolver")
     if a == b or not at_war(w, a, b):
         return False
