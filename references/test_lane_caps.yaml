@@ -8,7 +8,11 @@
 lanes:
   season_loop:
     base: 4135
-    warrants: []
+    warrants:
+      - batch: v19 TRANSFER, returned goods land once (2026-12-30)
+        added: 1
+        behaviour: >-
+          the world's goods are the same after a sending is over, sent back, taken on the road or its sender or receiver dead, and over two later delivery checks
   engine:
     base: 1017
     warrants: []
