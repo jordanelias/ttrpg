@@ -58,7 +58,7 @@ def test_a_man_already_in_the_plot_is_not_asked_again():
 
 
 # -- part 2: the motion ------------------------------------------------------------------------------------------------------------------------------------------------
-BRINGER, BACKER, HOLDER, SEAT, SUPERIOR, VIA = "p_npc_002", "p_npc_005", "p_npc_073", "off_lord_terr_T4", "p_npc_052", "off_duke_varfell"
+BRINGER, BACKER, HOLDER, SEAT, SUPERIOR, VIA = "p_npc_081", "p_npc_082", "p_npc_073", "off_lord_terr_T4", "p_npc_052", "off_duke_varfell"
 SWORN = ("p_npc_004", "p_npc_008", "p_npc_009")
 
 
@@ -293,3 +293,15 @@ def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_
     assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["revoke.no_resolution"]
     assert any(r == mover and v < 0 for r, v, _ in w.persons[king].stance)
     assert not _offered(w, mover, king), "the same mover, that season or the next"
+
+
+def test_who_named_a_day_sets_out_on_no_road_that_cannot_bring_them_back():
+    """game-state. Once the day is named, a journey that would end too late to be at it is not open to the mover; one that returns in time is. Before the naming, both are."""
+    w, _ = _plot()
+    p = w.persons[BRINGER]
+    move = lambda to: Q.reach_query(w, p, {})("move", {"subject": to, "to": to})
+    towns = [r for r in sorted(w.rungs) if r.startswith("set_") and move(r).leaves]
+    assert towns and not any(move(r).shut for r in towns), "control: nothing named"
+    d, _ = _bring_motion(w)
+    shut = {r for r in towns if move(r).shut}
+    assert shut and shut != set(towns), (len(towns), len(shut))

@@ -310,7 +310,7 @@ seats:
 # (he writes through his ducal seat; a second `issue` offered him writs no seat of that rung commands). Every other is held by a person the
 # cast already built, of the house whose land it is, one territory each, so nobody new is made.
 # A lord is stripped as the other appointed seats are (a founded Lord's `rung_above_in_holdings` left the heir unable to strip the lords, holding
-# none of their land); a duke's own seat by nobody. The id is the one `establish` mints, so play finds the office standing. Listed ahead of the T1
+# none of their land); a duke's own seat by the duke's seat above it (v19 DEPUTIES: handed to a deputy, it can be taken back). The id is the one `establish` mints, so play finds the office standing. Listed ahead of the T1
 # ministers: `seats_over` breaks a tie of rung by this order. T9 has benches already. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`;
 # revert: delete these rows. CONTROL: delete `determine` from them.]
   - id:         off_lord_terr_T1

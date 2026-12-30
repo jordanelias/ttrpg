@@ -6,7 +6,7 @@ from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state import gate
-from ..state.carriers import Act
+from ..state.carriers import Act, Tenure
 from .test_cp_t02_06_continuations import _kill
 
 CONFESSOR, CONFESSOR_SEAT, INQUISITOR_SEAT, HEIR = "p_npc_021", "off_confessor", "off_senior_inquisitor", "p_npc_013"
@@ -40,9 +40,10 @@ def test_a_duke_hands_a_town_to_a_deputy_and_takes_it_back():
     w = build_realm(0)
     duke, deputy, seat = "p_npc_050", "p_npc_008", "off_lord_terr_T8"
     assert world_q.hold_force(w, seat).subject == duke and not gate.holds_a_town(w, deputy)
-    w.log.extend(SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("dep_second", duke, "confer", payload={"subject": seat, "to": "p_npc_071"}, via="off_duchess_hafenmark")],
-                                         contest_max_depth=w.fixtures.get("contest_max_depth")))
-    assert world_q.hold_force(w, seat).subject == duke, "one who already sits as lord of a town was handed another"
+    out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("dep_second", duke, "confer", payload={"subject": seat, "to": "p_npc_071"}, via="off_duchess_hafenmark")],
+                                  contest_max_depth=w.fixtures.get("contest_max_depth"))
+    w.log.extend(out)
+    assert [e.kind for e in out] == ["confer.held"] and world_q.hold_force(w, seat).subject == duke, "one who already sits as lord of a town was handed another"
     for verb, payload in (("confer", {"subject": seat, "to": deputy}), ("revoke", {"subject": seat})):
         for x in range(8):                       # both are drawn
             if (world_q.hold_force(w, seat) is None) == (verb == "revoke") and (verb == "revoke" or world_q.hold_force(w, seat).subject == deputy):
@@ -61,6 +62,10 @@ def test_a_dead_dukes_own_seat_goes_with_the_duchy_claim_and_no_seat_confers_it_
     duke, seat = "p_npc_050", "off_lord_terr_T8"
     _kill(w, duke)
     assert gate.waits_on_claim(w, w.offices[seat])
+    kings = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("kings", "p_npc_020", "confer", payload={"subject": seat, "to": "p_npc_008"}, via="off_king")],
+                                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    w.log.extend(kings)
+    assert world_q.hold_force(w, seat) is None and [e.kind for e in kings] in (["confer.unauthorized"], ["confer.no_basis"]), [e.kind for e in kings]
     heir = next(p for p in sorted(w.persons) if any(t.object in gate.claim_titles(w, "off_duchess_hafenmark") for t in w.seat_holds(p)))
     d = SeasonDriver(w)
     for x in range(8):
@@ -70,3 +75,52 @@ def test_a_dead_dukes_own_seat_goes_with_the_duchy_claim_and_no_seat_confers_it_
         w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
     assert world_q.hold_force(w, "off_duchess_hafenmark").subject == heir == world_q.hold_force(w, seat).subject
     assert not gate.waits_on_claim(w, w.offices[seat])
+
+
+def _move_to(w, who, rung):
+    for t in w.persons[who].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_at_{who}", who, rung, "contain", since=w.tick))
+    w.discard_caches()
+
+
+def test_a_town_is_offered_from_away_to_one_person_who_has_none_and_is_not_barred():
+    """game-state (DEPUTIES). Who stands in their town is offered no hand-over of it; away, they are. No town is offered to one barred, or who has one already; their own they may always take back."""
+    w = build_realm(0)
+    duke, free, seat = "p_npc_050", "p_npc_008", "off_lord_terr_T8"
+    duchess = w.persons[duke]
+    _move_to(w, duke, "terr_T8")
+    assert seat not in world_q.vacancies(w, duchess)
+    _move_to(w, duke, "terr_T1")
+    assert seat in world_q.vacancies(w, duchess)
+    shut = lambda to: world_q.reach_query(w, duchess, {})("confer", {"subject": seat, "to": to}, "off_duchess_hafenmark").shut
+    assert not shut(free) and shut("p_npc_071") and not shut(duke)
+    w.add_tenure(Tenure("t_barred", free, "off_duchess_hafenmark", "ban", since=w.tick))
+    w.discard_caches()
+    assert shut(free)
+
+
+def test_a_dead_queen_who_was_duchess_leaves_each_house_its_own_town():
+    """game-state (DEPUTIES). Whoever takes one head seat of hers takes that house's town and not the other's."""
+    w = build_realm(0)
+    queen, king = "p_npc_050", "p_npc_020"
+    for t in w.tenures:
+        if t.kind == "hold" and t.live and t.object in ("off_king", "off_lord_terr_T1") and t.subject == king:
+            t.until = w.tick
+    w.discard_caches()
+    for seat in ("off_king", "off_lord_terr_T1"):
+        w.add_tenure(Tenure(f"t_q_{seat}", queen, seat, "hold", since=w.tick))
+    w.discard_caches()
+    w.tick = 1       # the King's ended holds are older than this death
+    _kill(w, queen)
+    heir = next(p for p in sorted(w.persons) if any(t.object in gate.claim_titles(w, "off_duchess_hafenmark") for t in w.seat_holds(p))
+                and not any(t.object in gate.claim_titles(w, "off_king") for t in w.seat_holds(p)))
+    d = SeasonDriver(w)
+    for x in range(8):
+        if world_q.hold_force(w, "off_duchess_hafenmark") is not None:
+            break
+        act = Act(f"claim{x}", heir, "succeed", payload={"subject": "off_duchess_hafenmark"})
+        w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
+    assert world_q.hold_force(w, "off_lord_terr_T8").subject == heir
+    assert world_q.hold_force(w, "off_lord_terr_T1") is None and gate.waits_on_claim(w, w.offices["off_lord_terr_T1"])
