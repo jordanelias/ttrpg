@@ -471,6 +471,11 @@ rosters:
       duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
       card.spread: territory     # a card on a territory is news to everyone in it
       card.spell: territory      # and so is the year's turning poor
+      # v19 RISING: A TOWN THAT WILL NOT ANSWER, AND A RIOT WON OR PUT DOWN, GO BY THE ROADS to every town, the lord's among them: nobody is moved by a trouble they have not heard of (ED-WR-0124)
+      # [ASSUMPTION; medium; Jordan to correct; revert: delete these three rows]
+      town.refused: realm
+      riot.made: realm
+      riot.put_down: realm
       site.built: settlement     # SITES: a new building is town news, measured from where it stands (`town_news`), however far off its builder was
       duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
@@ -2255,8 +2260,8 @@ rosters:
       step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and
       `grievance_step`.]
       B38.84 adds `garrison` (host, last; the design B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and
-      `garrison_step`]): the walls of the place a riot rises in -- `garrison_step x world_q.fortification_of(subject)` (the garrison Sites' condition in [0, 1]), read for
-      the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (an unwalled place, or `garrison_step` 0).
+      `garrison_step`]): the lord's soldiers in the town a riot rises in -- `garrison_step x world_q.soldiers_in(subject)` (0 or 1; walls count for nothing, v19 RISING), read for
+      the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (not where no soldiers stand, nor at `garrison_step` 0).
       B28.04 adds `backlog` (host, last; OBS §2 member 23, S1-D §1; the name is the source's): how full the docket of the room a petition is carried to already is --
       `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's
       `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it).
@@ -2311,7 +2316,7 @@ rosters:
       unwelcome: host
       grievance: host
       scar: host
-      garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the walls of the place a riot rises in, `garrison_step x world_q.fortification_of(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
+      garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the lord's soldiers in the town a riot rises in, `garrison_step x world_q.soldiers_in(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
       backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
       violated: host      # B28.08 (S1-D §4, OBS §2 member 14): the Proposition's lean against his own pursuits, `unwelcome_step x` `sigma.py::_violated_of`, read for the row `pledge_sourced` names; B28.03: and for an obedience (`writ_answers`, opening an `oblige`), `_unwelcome_of` read of the writ's making against the complier (`sigma.py::_obeys_a_writ`)
       cross_pressure: host    # B28.08 (S1-D §4, OBS §2 member 15): `cross_pressure_step x` his live commits to contrary Propositions; counts nothing (no contrariness owner), never listed
@@ -3270,10 +3275,10 @@ rosters:
       refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
       binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`).
       A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`,
-      `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `landings_short` (a harbour takes in less this
+      `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `road_days` (the season's journeys through a place take longer), `landings_short` (a harbour takes in less this
       season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader,
       a design change and not a table edit.
-    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_share, body_step, garrison_loss, paper_to, landings_short]
+    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_share, body_step, garrison_loss, paper_to, landings_short, road_days]
 
   card_families:
     source: "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck."
@@ -3952,6 +3957,7 @@ rosters:
       comply: [compliance.given]
       speak: [matter.carried, matter.advanced, matter.held, matter.turned]
       interview: [interview.asked, interview.pressed, interview.disclosed]
+      riot: [riot.put_down]
 
   lie_verbs:
     source: >-
@@ -4834,6 +4840,10 @@ rosters:
     values:
       off_king: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
       off_duke_valorsmark: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
+      # v19 small offices: a duke's own territory seat passes with the duchy. The Crown's (T1) goes in the throne's own claim; the other two are claimed by whoever holds the duchy.
+      off_lord_terr_T1: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
+      off_lord_terr_T8: off_duchess_hafenmark
+      off_lord_terr_T12: off_duke_varfell
       # v19 SUCCESSION: a faction's other head seat needs no row: its claimants are the house's officers (`state/gate.py::claim_titles`).
 
   continuation_ties:
@@ -5842,6 +5852,8 @@ rosters:
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
     # v12 B25.05, v19 PLEA: a petition addressed to him that he holds and has not answered (`queries/world_q.py::pleas_held`), by its paper; the acts are those `asks.yaml`'s rows name, and the written no (checked at import).
     petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
+    # v19 RISING: a petition of their own refused or left a season unanswered; refusing their lord answers it (`decision/options.py::_opening_set`).
+    petition_refused: {answered_by: ["evade / defy"], slot: rise}
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
     # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
     errand:      {answered_by: [dispatch]}

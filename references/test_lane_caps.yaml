@@ -9,6 +9,14 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 small offices (2026-12-30)
+        added: 2
+        behaviour: >-
+          a dead commander's army goes to whoever is given the post; a duke's own seat is claimed with the duchy and conferred by no seat
+      - batch: v19 MOTION, the named day is kept (2026-12-30)
+        added: 1
+        behaviour: >-
+          who has named a day sets out on no road that cannot bring them back to it
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-
@@ -30,6 +38,10 @@ lanes:
         added: 15
         behaviour: >-
           Each private card is told to the person whose position it is, not to a bystander and not with the tie cut, and at least two answers form for them; what does not make a card does not call it.
+      - batch: workplan v19 ROADS
+        added: 7
+        behaviour: >-
+          A hard winter doubles the season's journeys through its land and a river up adds a leg through its town; what a person is offered counts only the cards they have heard of this season. A court waits for one a card holds on the road; one on a road expects the day they know of.
       - batch: workplan v19 SITES
         added: 11
         behaviour: >-
@@ -298,6 +310,10 @@ lanes:
         added: 1
         behaviour: >-
           Each town reads surplus, enough or short for food, salt, wood and iron, and a shortage names only a cause the world holds.
+      - batch: workplan v19 PROVINCES part 2 (2026-12-29)
+        added: 1
+        behaviour: >-
+          A village's own crowd works its fields, and what they bring in goes to its town's store.
   engine:
     base: 1017
     warrants: []

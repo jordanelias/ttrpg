@@ -22,7 +22,7 @@ def _town(monkeypatch, legs=3):
     w.rungs[ELSEWHERE] = Rung(ELSEWHERE, "settlement")
     w.add_tenure(Tenure("t_town", ELSEWHERE, "D", "contain", since=0))
 
-    def road(w, a, b, kind="traveller"):
+    def road(w, a, b, kind="traveller", knower=None, tick=None):
         here, there = world_q.settlement_at(w, a), world_q.settlement_at(w, b)
         return 0 if here == there else legs * w.fixtures.get(f"days_per_leg_{kind}")
     from ..loop import effects_migration
@@ -141,11 +141,14 @@ def test_a_party_who_is_in_another_town_is_judged_without_being_there(monkeypatc
     assert _judged(w)[:1] == [(DUKE, 40)]
 
 
-@pytest.mark.parametrize("arrives,word,judged", [(38, True, True), (41, True, True), (41, False, False)], ids=["in-time", "gone-told", "gone-with-no-word"])
-def test_the_road_is_no_refuge_from_a_court_whose_word_reached_him(monkeypatch, arrives, word, judged):
+@pytest.mark.parametrize("arrives,word,snow,judged", [(38, True, False, True), (41, True, False, True), (41, False, False, False), (41, True, True, False)],
+                         ids=["in-time", "gone-told", "gone-with-no-word", "late-by-snow-alone"])
+def test_the_road_is_no_refuge_from_a_court_whose_word_reached_him(monkeypatch, arrives, word, snow, judged):
     """The court of day 40 is judged by a man who plans that stretch on day 37, with the party, called while he was in town and gone since. v19 COURT (CRT-064): still on the road on the day, he is ruled on at the
-    court of the place he left; CONTROL: with no word of it he is not."""
+    court of the place he left; CONTROL: with no word of it he is not. v19 ROADS: one the season's cards alone make late is waited for."""
     w = _town(monkeypatch)
+    if snow:        # the same road, three days longer than with no card on it
+        monkeypatch.setattr(world_q, "road_days", lambda w, a, b, kind="traveller", knower=None, tick=None: 7 if tick == world_q.NO_CARDS else 10)
     _seat_a_judge(w, next(x for x in w.persons if x not in (DUKE, PARTY)))      # a second judge in the room: one judge alone decides nothing
     offered = {}
 
@@ -164,6 +167,20 @@ def test_the_road_is_no_refuge_from_a_court_whose_word_reached_him(monkeypatch, 
     _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), *((DUKE, n, _act(f"s{n}", "survey", via=None, subject=f"x{n}")) for n in (19, 37))], watch=rides)
     assert offered[37] == [(PARTY, SEAT)], offered
     assert bool([j for j in _judged(w) if j[1] == 40]) is judged, (_judged(w), [(e.kind, e.day) for e in w.log if e.day in (38, 40, 41)])
+
+
+@pytest.mark.parametrize("calm,judged", [(7, False), (60, True)], ids=["home-by-the-cards", "home-too-far-anyway"])
+def test_one_who_stays_at_home_is_waited_for_only_where_the_cards_alone_keep_them(monkeypatch, calm, judged):
+    """game-state. v19 ROADS: called from another town to the court of day 40. The season's road takes 60 days; with no card on it, `calm`."""
+    w = _town(monkeypatch)
+    _seat_a_judge(w, next(x for x in w.persons if x not in (DUKE, PARTY)))
+    monkeypatch.setattr(world_q, "road_days", lambda w, a, b, kind="traveller", knower=None, tick=None: 0 if world_q.settlement_at(w, a) == world_q.settlement_at(w, b) else calm if tick == world_q.NO_CARDS else 60)
+
+    def stays(w, d):
+        if d.day == 19 and world_q.settlement_at(w, world_q.place_of(w, PARTY)) == VENUE:
+            _stands(w, PARTY, ELSEWHERE)
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), *((DUKE, n, _act(f"s{n}", "survey", via=None, subject=f"x{n}")) for n in (19, 37))], watch=stays)
+    assert bool([j for j in _judged(w) if j[1] == 40]) is judged, _judged(w)
 
 
 @pytest.mark.parametrize("judges", [True, False])

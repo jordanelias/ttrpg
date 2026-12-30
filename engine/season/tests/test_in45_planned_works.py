@@ -65,7 +65,7 @@ def _build(monkeypatch, rows):
 
 def _tick0(w):
     """The realm's tick-0 MATTER barrier. FIXTURE EDIT, NAMED: the paying settlements' grain is planted, the year's harvest coming in at autumn (v19 FIELDS)."""
-    w.rungs["set_s_002"].stores["grain"] = 10 ** 4
+    w.rungs["set_s_001"].stores["grain"] = 10 ** 4
     w.fixtures = w.fixtures.sweep("hands_at_founding", ())      # and no town is short of hands for its men under arms: the works' price is what is read, not the yield
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
@@ -88,7 +88,7 @@ def _kinds(events):
 # ======================================================================================
 
 def test_the_shipped_rows_mint_one_works_each_held_by_the_seat_they_name(monkeypatch):
-    """The two shipped rows are a `hearth` plan at Auerheim (S-002) and a `dwelling` plan at the Royal Court
+    """The two shipped rows are a `hearth` plan at Auerheim (S-002, a place on Valorsplatz's land, whose store pays) and a `dwelling` plan at the Royal Court
     (`b_s_001_court`): each is a `works` Record `{plan, at}` with `at` resolved from its anchor, kept at the
     paying rung, three terms from tick 1 (`record_stage_term`), and held by the person who holds the seat the
     row names -- the maker's `hold`, which is what makes him the master `found` and `build` ask for."""
@@ -98,8 +98,8 @@ def test_the_shipped_rows_mint_one_works_each_held_by_the_seat_they_name(monkeyp
     assert sorted(works) == sorted(r["id"] for r in _load(VENUES)["planned_works"]), sorted(works)
     assert {DWELLING_WORKS, HEARTH_WORKS} <= set(works), sorted(works)
     hearth, dwelling = works[HEARTH_WORKS], works[DWELLING_WORKS]
-    assert hearth.subject_matter == {"plan": "hearth", "at": "set_s_002"} and hearth.rung == "set_s_002"
-    assert dwelling.subject_matter == {"plan": "dwelling", "at": "b_s_001_court"} and dwelling.rung == "set_s_008"
+    assert hearth.subject_matter == {"plan": "hearth", "at": "set_s_002"} and hearth.rung == "set_s_001"
+    assert dwelling.subject_matter == {"plan": "dwelling", "at": "b_s_001_court"} and dwelling.rung == "set_s_007"
     assert [s[:2] for s in hearth.stages] == [(1, "term1"), (2, "term2"), (3, "term3")]
     assert world_q.hold_force(w, HEARTH_WORKS).subject == DUKE
     assert world_q.hold_force(w, DWELLING_WORKS).subject == STEWARD
@@ -128,34 +128,34 @@ def test_the_hearth_anchor_names_a_building_by_its_settlement_and_slug_and_a_gho
 def test_the_masters_found_and_build_execute_on_the_planned_works_and_a_stranger_is_refused():
     """After the tick-0 yield the paying settlement holds the stake. The Duke's `found` of
     his works makes a `hearth` Rung under Auerheim (`rung.founded`, his `hold` on it, the grain staked out of
-    `set_s_002`); the Steward's `build` stands a `dwelling` Site at the Royal Court at condition 0 (`site.built`,
-    no store of `set_s_008` moving, v19 MATERIALS). CONTROL: the Steward is not the hearth works' master, the Duke is
+    its town's store, `set_s_001`, v19 PROVINCES); the Steward's `build` stands a `dwelling` Site at the Royal Court at condition 0 (`site.built`,
+    no store of `set_s_007` moving, v19 MATERIALS). CONTROL: the Steward is not the hearth works' master, the Duke is
     not the dwelling works' -- each is refused on the other's works, and nothing is made."""
     # B12a.99: pinned to the `uniform` endowment arm (every settlement a harbour and a seam, as B12a.54's `test_hunger.py`): under `ground` the Duke's
-    # paying settlement, S-002, yields no grain for the hearth's stake
+    # paying settlement (S-001; S-002 is a place on its land) yields no grain for the hearth's stake
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     d = _tick0(w)
-    assert w.rungs["set_s_002"].stores.get("grain", 0) >= 10
+    assert w.rungs["set_s_001"].stores.get("grain", 0) >= 10
     rungs, sites = len(w.rungs), len(w.sites)
     assert _kinds(_fold(w, d, Act(id="x1", actor=STEWARD, verb="found", payload={"subject": HEARTH_WORKS}))) \
         == ["found.refused"]
     assert _kinds(_fold(w, d, Act(id="x2", actor=DUKE, verb="build", payload={"subject": DWELLING_WORKS}))) \
         == ["build.refused"]
     assert (len(w.rungs), len(w.sites)) == (rungs, sites)
-    grain = w.rungs["set_s_002"].stores["grain"]
+    grain = w.rungs["set_s_001"].stores["grain"]
     out = _fold(w, d, Act(id="f1", actor=DUKE, verb="found", payload={"subject": HEARTH_WORKS}))
     assert _kinds(out) == ["rung.founded"], _kinds(out)
     founded = w.rungs[f"hearth:{HEARTH_WORKS}"]
     assert founded.kind == "hearth" and founded.stores.get("grain") == 10
-    assert w.rungs["set_s_002"].stores["grain"] == grain - 10
+    assert w.rungs["set_s_001"].stores["grain"] == grain - 10
     assert world_q.hold_force(w, founded.id).subject == DUKE
     # FIXTURE EDIT, NAMED (v19 MATERIALS): a build pays no counted timber, so the court's stores must be exactly as they were.
-    stores = dict(w.rungs["set_s_008"].stores)
+    stores = dict(w.rungs["set_s_007"].stores)
     out = _fold(w, d, Act(id="b1", actor=STEWARD, verb="build", payload={"subject": DWELLING_WORKS}))
     assert _kinds(out) == ["site.built"], _kinds(out)
     built = w.sites[f"dwelling:{DWELLING_WORKS}"]
     assert (built.rung, built.kind, built.condition) == ("b_s_001_court", "dwelling", 0)
-    assert dict(w.rungs["set_s_008"].stores) == stores
+    assert dict(w.rungs["set_s_007"].stores) == stores
 
 
 def test_the_court_dwelling_is_buildable_in_the_shipped_world():

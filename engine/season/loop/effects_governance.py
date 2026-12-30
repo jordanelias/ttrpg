@@ -23,10 +23,10 @@ from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_nam
 from ..queries import world_q
 from .effects_shared import short_of
 from ..queries.inputs import VOIDED_STAGE
-from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
+from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, in_custody, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, regency_ends,
+from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -149,10 +149,14 @@ def _eff_confer(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             term = provisional
     nt = Tenure(H(w.world_seed, w.tick, to, f"hold:{obj}"), to, obj, "hold", w.tick, term=term)
 
+    army = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), to, o, "hold", w.tick, term=term) for o in post_army(w, w.offices[obj])]     # v19 small offices: the army goes with the post
+
     def perform() -> None:
         for t in closed:
             t.until = w.tick
         w.add_tenure(nt)
+        for t in army:
+            w.add_tenure(t)
     # ⚠ PER-KIND. Conferring onto an UNHELD office closes nothing, and a flat list would make the
     # fold publish `tenure.closed` anyway -- a state change that did not happen (the
     # fabricated-`person.died` class). Each subject carries the kind it earns, and a kind no moved
@@ -170,7 +174,7 @@ def _eff_confer(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # `tenure.closed` Receipt naming a Tenure into claims about the two entities that Tenure
     # connects, on the same read `_ch_document_key` already does. One reader rule serves `confer`,
     # `revoke` and `release` alike, rather than three effects each inventing their own legible id.
-    return Change((Subject.edge(nt, "tenure.opened"),)
+    return Change(tuple(Subject.edge(t, "tenure.opened") for t in (nt, *army))
                   + tuple(Subject.edge(t, TENURE_CLOSED) for t in closed), perform)
 
 
@@ -812,6 +816,8 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
         return NO_CHANGE
     if world_q.walls_between(w, src.id, dst.id):
         return short_of(a, "a siege's walls stand between the two stores")
+    if shut_to(w, _operand(a, "subject"), seat_faction(w, a.via)):      # v19 RISING: nothing is taken from a risen town
+        return short_of(a, "the town has risen and gives its lord nothing")
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
