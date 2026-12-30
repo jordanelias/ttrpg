@@ -129,7 +129,7 @@ from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
 from engine.substrate.descriptors import PURSUITS
 
-from ..data.rosters import OCCASION_ANSWERS
+from ..data.rosters import OCCASION_ANSWERS, OWN_WORTH
 from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
 from ..data.geography import capitals
@@ -251,6 +251,7 @@ class Telling(NamedTuple):
     forms: dict
     stakes: dict
     reasons: dict
+    feelings: dict
     occasions: dict
     pursuits: dict
     demands: dict              # v19 WAR AND PEACE: what a power asked of another, by its reason
@@ -260,7 +261,7 @@ class Telling(NamedTuple):
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "pursuits", "demands", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -337,6 +338,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
+    strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed"}))
     strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS))
     if strays:
         _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits` or `demands` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion or a pursuit")
@@ -1065,6 +1067,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
                     said.append(t.occasions[name])
             elif term == "pursuit" and name:
                 said.append(t.pursuits[name])
+            elif term == "stance" and name:
+                said.append(t.feelings[name])
             elif term in t.reasons:
                 said.append(t.reasons[term])
         return ("because " + ", and because ".join(said)) if said else ""

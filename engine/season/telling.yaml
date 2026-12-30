@@ -454,6 +454,14 @@ reasons:
   aim: "it served what they are after"
   duty: "their office asked it of them"
 
+# What lay at the bottom of a feeling, where it was no plain liking (`decision/choose.py::felt_for`; `rosters.yaml: own_worth`).
+feelings:
+  kin: "it was for one of their own family"
+  home: "it was for their own home"
+  charge: "that place was in their charge"
+  friend: "it was for a friend"
+  harmed: "of what that one had done to them or theirs"
+
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
 occasions:
   ripe: "a holder could be called to account"
@@ -482,6 +490,7 @@ occasions:
   accused: "someone stood accused before them"
   complaint: "they knew of a place in want"
   aggrieved: "they had been wronged"
+  supplanted: "another held the seat that had been theirs"
   field: "the war gave them somewhere to march"
   occupation: "their men stood in a place that was not yet theirs"
   lead: "there was a wrong whose doer they did not know"

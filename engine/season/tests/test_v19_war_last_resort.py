@@ -2,11 +2,14 @@
 powers of the realm, after the King was asked too; and a peace between the two heads ends it for both. Every test folds real acts on the built realm, and none runs a season."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
+from ..decision import assemble, options
 from ..epistemic import Seen
 from ..harness import chronicle as CH
 from ..harness.probes import apparatus_receipt
@@ -14,7 +17,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
-from ..state.carriers import Act, Claim, Event, Proposition, Tenure
+from ..state.carriers import Act, Claim, Event, Proposition, Tenure, interior_of
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_cp_t09_declare import _fold
 from .test_cr91_claim_to_territory import CROWN, DUCHESS, DUCHY_SEAT, HAF, OTHER, TOWN, VAR, _seized
@@ -221,6 +224,14 @@ def test_a_head_does_not_forget_a_war_until_its_peace_and_offers_nothing_else():
     assert len(king.ledger) == 300 and sum(c in king.ledger for c in news) < 300, "premise: his memory is full and something had to go"
     made = {(c.operands["form"], c.operands["to"]) for q in Q.questions_for(w, king) for c in _formed(w, KING, q) if c.verb == "covenant" and c.subject == war.id}
     assert made == {("peace_letter", DUCHESS)}, "by letter, since she is not there; to the head of the other side, and to no other leader"
+    said = {"terms": war.id, "to": [DUCHESS], "at": None, "force": None, "form": "peace_letter"}
+    me = lambda: interior_of(king, w.tick, w.fixtures.claim_decay())      # as the season hands him to his own decision: he knows what season it is
+    offers = lambda: [c for q in Q.questions_for(w, king) for c in options.opening_set(me(), assemble(me(), q, 12), q, w.fixtures) if c.verb == "covenant" and c.subject == war.id]
+    assert offers(), "control: he has written nothing yet"
+    king.ledger.append(replace(_content_claim("c_mine", KING, "rec:mine", "dispensation", said), when=w.tick, doer=KING))
+    assert not offers(), "the same peace written to her twice in one season"
+    king.ledger[-1] = replace(king.ledger[-1], when=w.tick - 1)
+    assert offers(), "a season on, he may write again"
     rank = lambda pred, subj: {held_longer(king, frozenset(), w.tick, Q.wars_heard_over(w, king))(c) for c in king.ledger if c.predicate == pred and c.subject == subj}
     assert rank("war.declared", war.id) == {2} and rank("tenure.opened", DUCHY_SEAT) == {2}
     assert _peace(w, war.id, DUCHESS, KING, HAF)[1] == ["peace.accepted"]
