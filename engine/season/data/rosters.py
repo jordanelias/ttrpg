@@ -814,6 +814,7 @@ for _k, _m in WARRANT_MARK.items():
     if _m not in RECORD_KIND_OPTIONAL.get(_k, ()):
         raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
                           needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
+AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld complaint gives
 
 
 def is_warrant(kind, content) -> bool:
@@ -1805,6 +1806,11 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
+#: SITES: the kinds whose reach is measured from where the thing stands and whose townspeople are not lost to the notice draw.
+TOWN_NEWS_KINDS = roster("town_news")
+if set(TOWN_NEWS_KINDS) - set(EVENT_REACH_ROWS):
+    raise Forbidden(f"`town_news` names a kind with no `event_reach` row: {sorted(set(TOWN_NEWS_KINDS) - set(EVENT_REACH_ROWS))}", "rosters.yaml -- town_news",
+                    needs="a `witness_channels.event_reach` row for each", law="SITES -- news with no reach reaches nobody")
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 TAKEN_KINDS = frozenset(roster("taken_kinds"))
 BESIEGED_KINDS = roster("besieged_kinds")

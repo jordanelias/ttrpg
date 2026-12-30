@@ -237,6 +237,7 @@ suites:
     - vm_mat_b_stores
     - vm_mat_c_works
     - works_founding
+    - sites
   wr:
     - held_papers
     - dth1_failed_harvest

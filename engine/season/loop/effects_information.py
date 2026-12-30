@@ -25,7 +25,7 @@ from ..data.content import untried         # v19 SENTENCE: what the offence list
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
-from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
+from ..data.rosters import AMENDS_KEY, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import factions_compatible, faction_prop_id, seat_rank, CAUSE_FACTIONS, LETTER_ANSWER_KEY      # v19 JOINING
 from ..data.rosters import is_faction_proposition
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
@@ -65,7 +65,7 @@ from ..queries.world_q import (
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    in_the_same_town, settlement_at,
+    in_the_same_town, maker_of, residence_of, settlement_at,
     refused_this_season,
     petition_asks,                                          # v19 PLEA
 )
@@ -1094,6 +1094,13 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
                               _seat_rung(w, a))
         if not made.subjects:
             return NO_CHANGE
+    # v19 SENTENCE: A COMPLAINT BETWEEN PEOPLE UPHELD OPENS NO SERVICE -- the judge orders the one complained of to go to the complainant's town and answer there. Going is obeying it, read from
+    # their being there (`world_q.order_ignored_by`); no goods change hands. [ASSUMPTION; Jordan to correct.]
+    town = _complainants_town(w, party) if kind == UNDECLARED_DISPOSAL else None
+    if town is not None:
+        made = _mint_document(w, a, "dispensation", {"terms": party, "to": party, "at": town, FORCE_KEY: degree, AMENDS_KEY: True}, _seat_rung(w, a))
+        if not made.subjects:
+            return NO_CHANGE
     nt = _disposal(w, a, party, seat, kind, degree, row) if made is None else None
     if nt is None and made is None:
         return NO_CHANGE
@@ -1150,6 +1157,19 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             w.records[case].stages = [*w.records[case].stages, *listed]
     opened = opening_event_of(w, case_file_for(w, party))          # B27.34: the determination cites the opening of its matter's case
     return Change(subjects, perform, causes=(opened,) if opened is not None else ())
+
+
+def _complainants_town(w: "World", party: str) -> Optional[str]:
+    """THE TOWN OF WHOEVER COMPLAINED OF `party`, where the matter before the bench is a petition about that person (not one naming a seat, and no case opened on it): where its maker lives, else answers to, else where the
+    paper rose from (or that ground itself where it lies in no town). `None` for every other matter."""
+    for item in docketed(w, party):
+        rid = item.get(DOCKET_PETITION)
+        said = w.records[rid].subject_matter if rid in w.records else None
+        who = maker_of(w, rid)
+        if item.get(DOCKET_CASE) is None and isinstance(said, dict) and said.get("terms") == party and who != party:      # a case opened on it is a case, not a complaint
+            at = residence_of(w).get(who) or (ground_of(w, who) if who in w.persons else None)      # where they LIVE: they may have ridden to the court
+            return settlement_at(w, at) or settlement_at(w, said.get("from")) or at or said.get("from")
+    return None
 
 
 def _verdict_kind(w: "World", party: str, row: Optional[str], degree: Optional[str]) -> Optional[str]:
