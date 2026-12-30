@@ -45,7 +45,8 @@ CARD_DRAWN, CARD_SPREAD, CARD_SPELL = "card.drawn", "card.spread", "card.spell"
 CARD_KINDS = (CARD_DRAWN, CARD_SPREAD, CARD_SPELL)
 CARD_PREDICATE = "card"
 #: THE EFFECTS THAT FALL ON A DRAWN CARD'S OWN PLACE, and the kinds of place each can fall on.
-PLACE_EFFECTS = {"store_share": ("settlement",), "site_share": ("harbour_town",), "body_step": ("household", "garrison"),
+PLACE_EFFECTS = {"store_share": ("settlement", "farming_territory"), "site_share": ("harbour_town", "farming_territory"),
+                 "paper_to": ("seat",), "landings_short": ("harbour_town",), "body_step": ("household", "garrison"),
                  "garrison_loss": ("garrison",), "set_spell": ("territory", "farming_territory")}
 #: E01 (DRW-1): THE FAMILIES MATTER DRAWS FROM IN PLAY. `tension` is drawn once at the world's making and `grievance` beside it (K11); neither is drawn here.
 DRAWN_FAMILIES = ("weather", "sickness", "tear", "outside")
@@ -54,11 +55,12 @@ DRAWN_FAMILIES = ("weather", "sickness", "tear", "outside")
 PLACE_SCALES = {"territory": "territory", "farming_territory": "territory", "settlement": "settlement", "harbour_town": "settlement",
                 "garrison": "settlement", "household": "household", "seat": "realm"}
 #: THE CLOSED LIST OF CONDITIONS a card may put on its place, what the v17 cards need and no more; `loop/matter.py::PLACE_CONDITIONS` reads them.
-CONDITIONS = ("not_poor_year", "stores_above_two_seasons", "hungry_and_lived_in", "borders_broken_site", "seat_held_free")
+CONDITIONS = ("not_poor_year", "stores_above_two_seasons", "hungry_and_lived_in", "borders_broken_site", "seat_held_free", "spring", "guest_from_a_sick_place")
 #: THE KINDS OF PLACE EACH CONDITION CAN HOLD ON; any other pair would always pass or never pass, so it is refused.
 CONDITION_KINDS = {"not_poor_year": ("territory", "farming_territory", "settlement", "harbour_town", "garrison", "household"),
                    "stores_above_two_seasons": ("settlement", "harbour_town", "garrison"), "hungry_and_lived_in": ("household",),
-                   "borders_broken_site": ("territory", "farming_territory"), "seat_held_free": ("seat",)}
+                   "borders_broken_site": ("territory", "farming_territory"), "seat_held_free": ("seat",),
+                   "spring": ("territory", "farming_territory"), "guest_from_a_sick_place": ("household",)}
 #: WHO IS TOLD WHICH CARD FELL: `place`, those who stand at the place's own rung and the seats over it; `addressee`, nobody by the card's own announcement (an effect tells him).
 LEARNS = ("place", "addressee")
 #: The kind of place a card names a seat for (an office is no person and no place).
@@ -208,7 +210,7 @@ def _share(cid, kind: str, left: dict) -> int:
     return v
 
 
-def _place_effect(cid, kind: str, left: dict) -> dict:
+def _place_effect(cid, kind: str, left: dict, place_kind: str) -> dict:
     """The keys of one `PLACE_EFFECTS` effect, popped from `left` and checked against their owners."""
     if kind == "body_step":
         return {}
@@ -218,9 +220,17 @@ def _place_effect(cid, kind: str, left: dict) -> dict:
         store = left.pop("store", None)
         require_member(store, roster("matter_kinds"), f"tension {cid!r}: `store:` {store!r} is no matter kind", f"tensions.yaml -- {cid}", law=_LAW)
         return {"store": store, "per_mille": _share(cid, kind, left)}
+    if kind == "landings_short":
+        return {"per_mille": _share(cid, kind, left)}
+    if kind == "paper_to":
+        terms = left.pop("terms", None)
+        if not (isinstance(terms, list) and terms and all(t in SEAT_ROW_BY_ID for t in terms)):
+            _refuse(Unspecified, cid, f"a `paper_to` effect's `terms:` is {terms!r}", "a list of office ids of `offices.yaml`")
+        return {"terms": tuple(terms)}
     site = left.pop("site", None)          # `site_share`
-    if site != "harbour":          # the one kind of place it falls on is `harbour_town`; a second site kind comes with its place kind
-        _refuse(Unspecified, cid, f"a `site_share` effect's `site:` is {site!r}", "`harbour`")
+    want = {"harbour_town": "harbour", "farming_territory": "field"}[place_kind]
+    if site != want:
+        _refuse(Unspecified, cid, f"a `site_share` effect's `site:` is {site!r} on a card that falls on {place_kind!r}", f"`{want}`")
     return {"site": site, "per_mille": _share(cid, kind, left)}
 
 
@@ -272,7 +282,7 @@ def _card(row, base: dict) -> Card:
                         f"the largest of `season_spell_draw` {list(terms)}: a drought is the poorest year")
             spells.append(spell)
         elif kind in PLACE_EFFECTS:
-            falls.append((kind, _place_effect(cid, kind, left)))
+            falls.append((kind, _place_effect(cid, kind, left, place_kind)))
         else:
             scales.append(_scale_effect(cid, left, seen))
         if left:
@@ -358,6 +368,12 @@ def load() -> tuple:
     cards()         # first: an absent `tensions.yaml` refuses by name
     deck()
     return cards()
+
+
+def card_of(predicate) -> Optional[Card]:
+    """The deck's card a fallen card's Observation names (`card:<id>`), or `None` for any other predicate."""
+    stem, _, cid = str(predicate).partition(":")
+    return next((c for c in deck() if c.id == cid), None) if stem == CARD_PREDICATE else None
 
 
 @contextlib.contextmanager
