@@ -24,7 +24,7 @@ def test_a_building_ordered_from_outside_the_town_is_known_to_its_residents(monk
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     town = Q.settlement_at(w, w.sites[sid].rung)
     assert Q.settlement_at(w, Q.place_of(w, master)) != town  # the order came from outside
-    residents = [p for p in w.persons if Q.home_settlement(w, p) == town]
+    residents = [p for p in w.persons if Q.home_settlement(w, p) == town and Q.place_of(w, p) == w.sites[sid].rung]   # a village of the town stands elsewhere
     assert residents
     assert all((sid, "Unfinished") in Q.fabric_known(w, w.persons[p]) for p in residents)
 
@@ -93,14 +93,15 @@ def test_a_fever_travels_only_with_a_guest_from_a_sick_town():
     assert holds(w, hearth, {})
 
 
-def test_a_late_ship_halves_one_harbour_for_one_season():
+def test_a_late_ship_halves_a_towns_harbours_for_one_season():
     w = build_realm(0)
     harbour = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour" and s.condition > 0)
     _fall(w, "card_late_ship", harbour.rung)
     def read():
         return {sid: c for sid, kind, _, c in Q.produce_input(w, 1000, (), ()).sites if kind == "harbour"}
     assert read()[harbour.id] == harbour.condition // 2 and harbour.condition > 0
-    assert [sid for sid, c in read().items() if c != w.sites[sid].condition] == [harbour.id]
+    town = Q.settlement_at(w, harbour.rung)   # the town's harbours, its village's among them
+    assert sorted(sid for sid, c in read().items() if c != w.sites[sid].condition) == sorted(s.id for s in w.sites.values() if s.kind == "harbour" and s.condition > 0 and Q.settlement_at(w, s.rung) == town)
     w.tick = 1
     assert read()[harbour.id] == harbour.condition
 

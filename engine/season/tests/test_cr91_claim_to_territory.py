@@ -26,7 +26,7 @@ pytestmark = pytest.mark.usefixtures("before_the_walls")
 HAF, CROWN, VAR = "fac_hafenmark", "fac_valorsmark", "fac_varfell"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"      # Hafenmark's head, seated in a seat granting `dispatch` (CR-86: sworn to `off_king`)
 TOWN = "set_s_016"                                              # a Hafenmark-held town the Crown can occupy unopposed (`test_march.py` exit (vi))
-OTHER = "set_s_017"                                             # a second, seized beside it and never claimed: the plain war's wider target set
+OTHER = "set_s_020"                                             # a second, seized beside it and never claimed: the plain war's wider target set
 
 
 def _uttered(w, d, act):
@@ -74,7 +74,7 @@ def test_with_no_ground_the_claim_is_refused_naming_the_ground():
     from engine.season.loop.predicates import _req_utter
     w = build_realm(0)
     d = SeasonDriver(w)
-    crown_town = "set_s_002"
+    crown_town = "set_s_003"
     assert Q.holder_faction_of(w, crown_town) == CROWN
     before = set(w.propositions)
     assert tuple(_req_utter(w, _claim(DUCHESS, HAF, crown_town))) == (False, "ground")

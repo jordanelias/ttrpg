@@ -1,6 +1,6 @@
 """v17 M.D1: A JOURNEY TAKES THE DAYS OF ITS ROAD, and whoever is on it stands nowhere until it ends.
 
-The world is `probes.tiny_world` with three settlements of the map hung under its duchy, so the roads are the map's own: S-002 is one leg (seven days) from S-001 and S-005 is two.
+The world is `probes.tiny_world` with three settlements of the map hung under its duchy, so the roads are the map's own: S-009 is one leg (seven days) from S-001 and S-006 is two, from either.
 One season is played at most; a journey that runs into the next is ended by a second season nobody acts in."""
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from ..queries import world_q
 from ..state.carriers import Act, Claim, Question, Record, Rung, Scene, Tenure
 from ..state.world import decode, encode
 
-HOME, NEAR, FAR = (settlement_rung_id(s) for s in ("S-001", "S-002", "S-005"))
+HOME, NEAR, FAR = (settlement_rung_id(s) for s in ("S-001", "S-009", "S-006"))
 WHO, STAYS = "p_other", "p_low"
 
 

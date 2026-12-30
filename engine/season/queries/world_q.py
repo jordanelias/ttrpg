@@ -2148,8 +2148,9 @@ def cohorts_told_of(w: World, o) -> list[str]:
     terr = enclosing_province(w, o.subject)
     if terr is None:
         return []
+    places = geo_data.place_rungs()      # v19 PROVINCES: a crowd on one of the town's places is not at its larder, so is told of it as it was
     return sorted(pid for pid, home in residence_of(w).items()
-                  if w.persons[pid].is_cohort and terr in ancestry(w, home) and o.subject not in ancestry(w, home))
+                  if w.persons[pid].is_cohort and terr in ancestry(w, home) and (o.subject not in ancestry(w, home) or home in places))
 
 
 def named(c) -> tuple:
@@ -2461,6 +2462,13 @@ def _site_rungs(w: World) -> list:
     ONE OWNER of that set, read by `produce_input` (`stores`) and `season_factors_by_rung` (`factor`), so
     the two records `ProduceInput` carries per rung cover the same rungs."""
     return sorted({s.rung for s in w.sites.values()} & w.rungs.keys())
+
+
+def land_of(w: World, rung_id: str, places: Optional[frozenset] = None) -> str:
+    """v19 PROVINCES: THE RUNG WHOSE LAND `rung_id` STANDS ON: a place's town (where what the place makes is stored), else `rung_id` itself. A place whose town is gone stands on its own.
+    `places` is a caller's own `geography.place_rungs`, taken once over many rungs."""
+    places = geo_data.place_rungs() if places is None else places
+    return (settlement_at(w, rung_id) or rung_id) if rung_id in places else rung_id
 
 
 def labour(w: World, rung_id: str, under: Optional[dict] = None, here: Optional[dict] = None) -> float:
@@ -2811,7 +2819,7 @@ def _beyond_towns(w: World) -> dict:
     absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct]: a field was fought or a siege pressed in its
     territory this season or the last, or an army of another faction marched in, holds it (`troubles`' `occupation`) and stands there: one that has marched off shuts nothing while it is on the road (v17 M.D1). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
     whose holder its own is at war with, nor from a store only such factions' seats keep."""
-    near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs}
+    near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs and w.rungs[r].kind == HUNGER_KIND}
     fought = _war_territories(w, tuple(VERB_TABLE["march"].emits_at(band)[0] for band in (WON, LOST, DRAWN)))     # a siege shuts its own towns, below
     taken = {t.place for t in troubles(w) if t.kind == "occupation" and t.closed is None and mustered(w, t.place, t.sides[0])} if w.log.of_kinds((ARMY_ARRIVED_KIND,)) else set()
     taken |= {town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))}      # a siege shuts its towns for as long as it stands
@@ -2870,7 +2878,8 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
             return CUT_OFF
     at = harvest_tick(w)
     hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
-    here = [s for s in w.sites.values() if s.rung in fed_by]
+    places = geo_data.place_rungs()
+    here = [s for s in w.sites.values() if land_of(w, s.rung, places) in fed_by]
     worn: dict = {}      # v19 PLEA: what a broken harbour fails to land, and what the missing hands fail to bring in
     idle: dict = {}
     for s in here:
@@ -2882,7 +2891,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         return HARBOUR_BROKEN
     lost: dict = {}
     for s in w.sites.values():
-        ground = enclosing_province(w, s.rung) if s.rung in fed_by and at is not None else None
+        ground = enclosing_province(w, s.rung) if land_of(w, s.rung, places) in fed_by and at is not None else None
         if ground is None or season_band_of(w, ground, at) != "bad":
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
@@ -3588,9 +3597,9 @@ def has_room(w: World, person: str, dest: str, residence: Optional[dict] = None)
     TRACE.query("has_room", "resolver")
     residence = residence_of(w) if residence is None else residence
     home = residence.get(person)
-    newcomer = home is None or dest not in ancestry(w, home)
-    return not (newcomer and population(w, dest, residence) + w.persons[person].weight
-                > capacity(w, dest))
+    weight = w.persons[person].weight
+    return not any((home is None or r not in ancestry(w, home)) and population(w, r, residence) + weight > capacity(w, r)
+                   for r in {dest, land_of(w, dest)})        # v19 PROVINCES: a place's newcomer needs room in its town too
 
 
 # THE RUNG KIND `hunger` IS DEFINED FOR, and its bands: `rosters.yaml: hunger_bands` is the one owner, most
@@ -3648,7 +3657,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
       * A COUNTS STORES THE EATERS NEVER DRAW. Eaters draw at S and ABOVE (the walk is `ancestry(home)`,
         upward from a cohort's home to the first id that is not a rung, taking from the first rung that holds
         any: `_larder_parts`, `larder_input`), while hearths and communities sit BENEATH S (in the default
-        `boot/realm.py::build_realm`, `guards=False`, every cohort is homed AT a settlement; `guards=True` posts guard
+        `boot/realm.py::build_realm`, `guards=False`, every cohort is homed AT a settlement or one of its places; `guards=True` posts guard
         cohorts where their principals stand), and A sums `_subtree`. So a store under S on no cohort's
         ladder is counted though never drawn, and one ABOVE S, which a draw does reach, is not counted.
         `unmet` (the draw itself) is exact; `cover` inherits the mismatch.
@@ -4419,7 +4428,7 @@ def fortification_of(w: World, rung_id: str) -> float:
     a garrison Site is a legitimate world state (`boot/realm.py`'s M4 build step 11 seeds
     one per settlement, but nothing enforces that it must).
 
-    ⚠ MULTIPLE GARRISONS COMPOUND, THEY DO NOT SUM OR AVERAGE: one per settlement is what step 11 ships; the module
+    ⚠ MULTIPLE GARRISONS COMPOUND, THEY DO NOT SUM OR AVERAGE: one per map entry is what step 11 ships, so a town with places has several; the module
     returns the complement of the product of each garrison's shortfall, so the return stays in `[0.0, 1.0]` and a
     second wall never lowers the first (B12b.23).
 
