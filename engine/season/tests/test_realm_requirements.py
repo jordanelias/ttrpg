@@ -100,6 +100,8 @@ def test_r01_an_act_is_occasioned_by_a_claim_that_walks_back_to_another_persons_
 def test_r01_control_with_witness_cut_no_act_is_so_occasioned(monkeypatch):
     # the cause removed: no deposit, so no claim lands and nothing walks back to another's act
     monkeypatch.setattr(SeasonDriver, "witness", lambda self, token, events: 0)
+    import engine.season.boot.realm as realm       # v19 WANTS: with nothing new landing, a person's own want would head every season and no `claim_landed` act would be there to read
+    monkeypatch.setattr(realm.goals_data, "wants_of_rows", lambda *a, **k: [])
     w, d = _play(0)
     assert d.resolved, "no act resolved with the witness cut: the zero below would be an empty season"
     hit, landed = _occasioned_by_another(w, d)

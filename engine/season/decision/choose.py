@@ -47,7 +47,7 @@ from ..data.verbs import (
     counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import LEAVING_HOME, RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -292,7 +292,7 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         return r
     if HOME_CHANGED in row.emits:
         home = lives_in(p)
-        r = r - own_worth(p, subject) - (own_by(p, home)[1] if home is not None else 0.0)
+        r = r - own_worth(p, subject) - (LEAVING_HOME * own_by(p, home)[1] if home is not None else 0.0)
     return row.regard_sign * r
 
 
@@ -512,15 +512,40 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
     axis order (`_AXES`), with the same believed-odds factor. The goal is the one `q` is about: it applies where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; otherwise 0.0. A person's own want (`prop_<cid>`) and a
-    creed are not rows of `goals.yaml` and carry no `pursuits:`, so they read 0.0 -- a limit, until a want carries a lean.
+    creed are not rows of `goals.yaml` and carry no `pursuits:`, so their LEAN is 0.0; a want of their own weighs by `want_term` instead.
 
-    Exactly `0.0` at `aim_gain` 0, the CONTROL, and nothing is read there (the odds query is not asked). The gain is refused below 0:
+    The lean is exactly `0.0` at `aim_gain` 0, the CONTROL (the wants' control is `want_steps` 0), and nothing is read for it there (the odds query is not asked). The gain is refused below 0:
     a negative gain would score a goal's own business against the goal. `odds_weight` is asked only for a candidate the lean scores
     (`score_terms`' pursuit term does the same: the query scans the log)."""
     gain = fx.get("aim_gain")
     if not gain >= 0:                # `not >=`, so a NaN is refused too
         raise ValueError(f"aim_gain {gain} is not >= 0: a negative gain would score a goal's business against the goal (H-477)")
-    return goal_lean(p, c, fx, memo, odds, q, gain)
+    return goal_lean(p, c, fx, memo, odds, q, gain) + want_term(p, c, fx, memo, odds, q)      # one of the two is 0: a goal is no person's own want
+
+
+def want_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
+    """WHAT A PERSON'S OWN WANT ADDS TO A CANDIDATE, on the question it raised (WANTS): where the act is about or toward whom or what they want
+    something of, `Fixtures.want_steps` valence steps on the one ladder `occasion_term` reads, FOR or AGAINST the act as the want is: an act on its
+    subject takes the verb row's own `regard_sign` times the want's side, an act merely addressed to them the want's side. 0.0 elsewhere."""
+    if q is None or q.source != "need":
+        return 0.0
+    want = goals_data.want(q.about, fx)
+    if want is None:
+        return 0.0
+    row = VERB_TABLE.get(c.verb)
+    if row is None:
+        return 0.0
+    if want.about in (c.subject, stance_referent(p, c, fx, memo)):      # the one owner of whom an act is weighed toward
+        toward = want.sign * row.regard_sign
+    elif (c.operands or {}).get("to") == want.about:
+        toward = want.sign
+    else:
+        return 0.0
+    if not toward or not any(t.kind == "commit" and t.live and t.object == q.about for t in p.tenures):
+        return 0.0
+    g, share = stance_scalers(fx)
+    worth = (1.0 + g) * share * VALENCE_STEP * fx.get("want_steps") * toward
+    return worth * odds_weight(p, c, fx, odds) if worth else 0.0
 
 
 def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question], gain: float) -> float:

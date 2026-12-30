@@ -77,7 +77,7 @@ from .person_q import telling_hearers     # whether a man asked a question still
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
-from .person_q import heard_dead
+from .person_q import believed_dead, gave_up, heard_dead
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
 from .person_q import own_station
@@ -143,7 +143,7 @@ from .person_q import _KIND_STRATA, _filed, _named_deeds, deed_doers, stance_tow
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
-from .person_q import PAIRED_KINDS, opinion
+from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
 from ..state.carriers import is_clock_stage, Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
@@ -6385,7 +6385,37 @@ def ambitions(w: World, p: Person, at: Optional[int] = None) -> list:
         prop = w.propositions.get(t.object)
         if prop is not None and str(prop.mood).upper() == "OUGHT" and (at is not None or not is_plot(prop) or plot_live(w, prop)):
             out.append(t.object)
-    return out
+    return [a for a in out if _aim_stands(w, p, a, out, at)]
+
+
+def _aim_stands(w: World, p: Person, aim: str, held: list, at: Optional[int]) -> bool:
+    """WHETHER A LIVE `commit` IS AN AIM `p` HAS NOW. A goal of a SEAT or a BODY came with an office: it is theirs only while they hold that
+    seat (or a seat of that body). Of the two wants of their own, the second waits while the first is open, and the first gives way to it once
+    met or lost. A first want released is not among `held`, so the second stands. Stored nowhere. [ASSUMPTION; Jordan to correct]"""
+    goal = _goals.goal(aim, w.fixtures)
+    if goal is not None:
+        if goal.org_kind not in ("seat", "body"):
+            return True
+        return any(t.kind == "hold" and (t.live if at is None else t.since <= at and (t.until is None or at <= t.until)) and t.object in w.offices
+                   and goal.org == (t.object if goal.org_kind == "seat" else w.offices[t.object].body) for t in p.tenures)
+    want = _goals.want(aim, w.fixtures)
+    if want is None or at is not None:       # a past season: the edges as they stood, never judged on today's ledger
+        return True
+    if want.after is not None:
+        first = _goals.want(want.after, w.fixtures)
+        return want.after not in held or want_state(p, first) != "open"
+    return not any(getattr(_goals.want(o, w.fixtures), "after", None) == aim for o in held) or want_state(p, want) == "open"
+
+
+def want_state(p: Person, want) -> str:
+    """`"open"`, `"met"` or `"lost"` for a want of `p`'s own (`data/goals.py::Want`), ON WHAT `p` BELIEVES (their own ledger, AX-2). A want with a
+    `met:` seat or rung is met only when `p` believes its holder is whoever the want was written for; no death settles it. Any other is settled by
+    a death: whom they are against is dead -- met; whom they are for is dead -- lost."""
+    if want.met is not None:
+        return "met" if believed_holder(p, want.met) == want.holder else "open"
+    if believed_dead(p, want.about):
+        return "met" if want.sign < 0 else "lost"
+    return "open"
 
 
 def goal_referents(w: World, p: Person, prop) -> tuple:
@@ -6571,7 +6601,7 @@ def aim_state(w: World, p: Person, prop) -> str:
     """CP-T02-03 (B10-09; v10 AM-B-09, which narrowed the home to rung goals): `"met"` or `"open"` for the ambition
     `prop` (a Proposition, as `questions_for` reads it) -- whether it still has work. `"met"` only where the goal's
     object kind has a row in `rosters.yaml: goal_object_kinds.aim` (`rung` alone) and that kind's rule holds; EVERY
-    OTHER KIND, and every Proposition no goal names (a creed, a tie, a want), is `"open"`. There is no `"breached"`:
+    OTHER KIND, and every Proposition no goal names (a creed, a tie), is `"open"`; a person's own want reads `want_state`. There is no `"breached"`:
     a vacated seat reaches a person as `tenure.closed` (CP-T02-01), not as a state of the aim.
 
     `p` is the asker; the shipped rule reads the world, AND (v12 B11.08, `08_FI_01` edit 4) `"met"` ALSO NEEDS THE ASKER TO HAVE HEARD: the
@@ -6581,7 +6611,8 @@ def aim_state(w: World, p: Person, prop) -> str:
     is undone by an act (a rung lost), so it is not monotone in the ended-edge set. An unknown rule name REFUSES."""
     goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
-        return "open"
+        want = _goals.want(prop.id, w.fixtures)
+        return "open" if want is None else want_state(p, want)
     rule = roster_map("goal_object_kinds", "aim").get(goal.object["kind"])
     if rule is None or not _aim_rule(rule)(w, goal):
         return "open"
@@ -6592,6 +6623,26 @@ def aim_state(w: World, p: Person, prop) -> str:
     # holder (`holders_named` over the GOVERNING hold's object -- `governing_hold` walks `ancestry`, so that is the goal's rung or one above it).
     own = governing.subject == p.id
     return "met" if own or governing.subject in holders_named(p.ledger, governing.object) else "open"
+
+
+def _met_by(w: World, aim: str) -> Optional[str]:
+    """WHAT MAKES AN AIM MET, AS AN ID: the governing hold of a rung goal's rung; the want's own id for a person's own want."""
+    goal = _goals.goal(aim, w.fixtures)
+    if goal is None:
+        return aim
+    t = governing_hold(w, goal.object["rung"]) if goal.object["kind"] == "rung" else None
+    return None if t is None else t.id
+
+
+def met_at_build(w: World, aim: str) -> bool:
+    """WHETHER `aim` IS MET ONLY BY WHAT ALREADY STOOD WHEN THE WORLD WAS MADE (`Fixtures met_at_build`), so nothing was won: a rung lost and taken
+    again is met by a new hold and counts. [ASSUMPTION; Jordan to correct: a want already true at the start never counts]"""
+    return _met_by(w, aim) in w.fixtures.get("met_at_build")
+
+
+def seed_met(w: World) -> frozenset:
+    """THE SETTLED STATE OF EVERY AIM AT THE BUILD, as `met_at_build` reads it."""
+    return frozenset(_met_by(w, a) for p in w.persons.values() for a in ambitions(w, p) if aim_state(w, p, w.propositions[a]) == "met")
 
 
 # A `deed_doers` goal's referents are the doers it acts AGAINST: every authored form names them so --
@@ -9994,6 +10045,24 @@ def accusables_held(w: World, p: Person) -> tuple:
 # occasion (`plot_targets`) and the reading of a plot held (`plot_held`).
 
 
+def supplanters(w: World, p: Person) -> tuple:
+    """WHO `p` BELIEVES NOW HOLDS A SEAT THEY HELD AND LOST (WANTS): each seat of a closed `hold` of their own that they neither hold again nor gave up
+    themselves (no claim of theirs that they closed it), and the holder their newest `held_by` claim names, if alive as far as they have heard. Their
+    own edges and ledger; no want is stored, and it ends when they hear the seat is empty or hold it again. [ASSUMPTION; Jordan to correct]"""
+    held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    out: dict = {}
+    for t in p.tenures:
+        seat = t.object
+        if t.kind != "hold" or t.live or t.ran_out or seat in held or seat not in w.offices:      # a term that ran out is nobody's taking
+            continue
+        if gave_up(p, seat, t.until):
+            continue
+        who = believed_holder(p, seat)
+        if who is not None and who != p.id and who in w.persons and not believed_dead(p, who):
+            out[who] = None
+    return tuple(out)
+
+
 def plot_id(plotter: str, seat: str, holder: str) -> str:
     """THE ID OF A PLOT, `plot:<plotter>:<seat>:<holder>` (B21b.18): one Proposition per plotter, post and man in it, so a second minting of it is declined as any id
     already uttered is (`_eff_utter`), every man he recruits `commit`s to the one, and v19 MOTION: a new one may be laid against the next holder of the post."""
@@ -11107,7 +11176,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
-    "complaint", "governor", "petition_held", "petition_refused", "plea_about", "plea_ask", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -11191,7 +11260,7 @@ _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
 
 
 def attention_key(w: World, p: Person, ambs: Optional[list] = None,
-                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = ()) -> Callable[[Question], tuple]:
+                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = (), own_wants: frozenset = frozenset()) -> Callable[[Question], tuple]:
     """THE ORDER `p` ANSWERS HIS QUESTIONS IN (v9 IN-57, RS-22: *"sorted by saliency to
     ambition/needs then office/tenure then then convictions"*) -- a sort key over `questions_for`'s
     output, built once per call. Five tiers, the first that holds:
@@ -11364,9 +11433,14 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
 
     def key(q: Question) -> tuple:
         tie = (_SOURCE_ORDER[q.source], q.id)
+        # WANTS: HIS OWN WANT OPENS HIS SEASON, UNLESS HE IS CALLED TO SOMETHING OR SOMETHING WAS JUST DONE TO HIM. The calls and the wrong stand in slot -1 above it
+        # (0 summons, 1 a question put to him, 2 a matter docketed before his bench, 3 a wrong to himself, 4 the want). `opening`: his first deliberation of the season, and a want of
+        # his own stands among the questions; otherwise the five tiers are as they were.
+        if q.source == "need" and q.about in own_wants:
+            return (-1, 4.0) + tie
         # v17 PROMPTS/2: A QUESTION PUT TO HIM COMES JUST BELOW A SITTING HE MUST JUDGE (the summons' `-inf`) and above every ambition (salience is in [-1, +1]).
         if q.source == ASKED_SOURCE:
-            return (0, -2.0) + tie
+            return (-1, 1.0) + tie if own_wants else (0, -2.0) + tie
         # Salience orders WITHIN tiers 0, 2 and 3, descending (second slot is ascending); across tiers the
         # first slot decides, so no salience lifts a question over another tier's.
         if q.source == "need":
@@ -11377,9 +11451,14 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # v12 B25.26: A SUMMONS HEADS TIER 0 -- about a matter before a sitting whose bench he sits on, cited by the claim he heard it fire by
         # (`summoned`, off `sittings_before`); no echo screen, the firing being CALENDAR's and the summons the room's. REVERT: drop these two lines.
         if not summoned().get(q.about, frozenset()).isdisjoint(about):
-            return (0, -math.inf) + tie
+            return (-1, 0.0) + tie if own_wants else (0, -math.inf) + tie
         held = held_by_id.get(q.about)
         own = held is not None and held.doer == p.id
+        docketed = lambda: held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held))
+        if own_wants and docketed():                  # a matter before their bench is not passed over for a want, though it is about whom they want something of
+            return (-1, 2.0) + tie
+        if own_wants and held is not None and not own and (p.id in about or held.touched == p.id) and (held.predicate in COUNTERPARTY_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):      # `touched`: the claim says itself whom it was done to
+            return (-1, 3.0) + tie
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his
         # seat's purview is answered as tier 1.
@@ -11392,7 +11471,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # question about a docketing claim (`DOCKETING_KINDS`) whose docketed matter (`docketed_by`, never the claim's own subjects) is a person other than himself that a seat of his granting
         # `determine` sits over (`sits_over`); AFTER the aims test, so an ambition's tier 0 stands. `question_aggregation_rule` is `first`, so a docket question below tier 1 reaches nobody
         # and `determine` forms on no matter. It ranks before an unmet need in tier 1: a matter before his bench is answered ahead of his stewardship.
-        if held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held)):
+        if docketed():
             return (1, -math.inf) + tie
         if any(r in mine for r in about):
             return (1, -unmet_need(held)) + tie
@@ -11702,7 +11781,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # B10.71 (U5a `CHAR` §3 (a)): nor has a want he BELIEVES met (`believed_met`, his own ledger), where either reads met
         # [ASSUMPTION; medium; Jordan to correct; revert: drop `believed_met` -- the world's aim state alone gates it].
         # And a row opening `mandatory` marks the question of its last stage (`opens_mandatory`; sorted first below).
-        if refs and aim_state(w, p, w.propositions[pid]) != "met" and not believed_met(w, p, pid):
+        if refs and aim_state(w, p, w.propositions[pid]) == "open" and not believed_met(w, p, pid):
             out.append(Question(f"q:need:{pid}", "need", refs, pid, mandatory=opens_mandatory(w, p, pid)))
             standing.append(pid)
 
@@ -11756,7 +11835,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v12 B11F2.08 (CR-101): WHAT IS AT STAKE FOR HIM, read once -- his own ledger's flows (`flow_stakes`, while `stamp_flow_stakes` is on) -- is the `flow_stake` term below
     # AND the ids `attention_key` orders by (`flow_salience_gain`). `()` leaves both as they stood.
     flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
-    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids)
+    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids,
+                         own_wants=frozenset() if since is not None else frozenset(      # their own, not one taken up from another; the opening lap only
+                             q.about for q in out if q.source == "need" and getattr(_goals.want(q.about, w.fixtures), "holder", None) == p.id))
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces
@@ -11858,6 +11939,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
     writs = writs_addressed(w, p)        # read once: the `writ` term and `Question.issuers`
     errand_rows = _errand_rows(w, p)
+    supplanted = supplanters(w, p)
     terms_asking = terms_in_hand(w, p)
     # v19 PRIVATE CARDS: the one card he is told (`private_card`). Its ids ride the question he answers (`Question.card`), so the unclassed answers (`tell`, `release`, `give`) form on them and the order of
     # his questions is untouched; a person with no question gets one. Its classes go below with the other classed terms, and its name is put AHEAD of every other prompt at the end.
@@ -11896,6 +11978,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # `Proposition` -- a held claim to a territory is `declare`'s occasion. (c)'s branch for a war declared on a claim is inside `war_fields`. REVERT: drop the term.
              ("claim_creed", claim_creeds(w, p)),
              ("tally", reached),
+             # WANTS: WHOEVER NOW HOLDS A SEAT TAKEN FROM HIM (`supplanters`), as `Person`; the classed stamps below let `petition` and `conspire` form on them.
+             ("supplanted", supplanted),
              # v14 B43.07 (c_succ BS-2; [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `heir` row of `occasion_answers`]), APPENDED LAST:
              # THE SEATS HE MAY CLAIM BY A TITLE HE HOLDS AND HAS HEARD EMPTY (`heirs_named`), as the class `World.class_of` gives each -- `succeed` forms on them already; the name is the occasion.
              ("heir", heirs_named(w, p)),
@@ -12006,6 +12090,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
     held_terms.append(("plot_target", tuple((h, TARGET_CLASS) for h in plot_targets(w, p))))
+    held_terms.append(("supplanted", (*((h, TARGET_CLASS) for h in supplanted if may_plot_against(w, p, h)),      # WANTS; a plea their lord still holds is not filed again
+                                      *((h, COMPLAINT_CLASS) for h in unfiled_matters(w, p, supplanted)))))
     # v12 B25.05 (S2B §3; v14 D-21 (a), (b) [ASSUMPTION; medium; Jordan to correct; revert: drop these lines, `petition` declares `Person`]): AND THE MATTERS HE MAY
     # PETITION ABOUT (`complaints_held`: a shortfall where he stands, the doer of a covert deed he holds), as `Complaint` -- `petition` forms on them -- and, only
     # beside one, THE SEAT-HOLDERS HIS LEDGER NAMES OVER WHERE HE STANDS (`governors_named`), as `Governor` -- `petition`'s `to` fans over them. Empty for a man
@@ -12027,7 +12113,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x)))))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or supplanted or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row

@@ -155,7 +155,7 @@ def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_ou
     for s, (on, off) in worlds.items():
         assert on.content_hash() != off.content_hash(), s
         cap = on.fixtures.get("ledger_cap")
-        added = set(on._acquaintances)
+        added = set(on._acquaintances) | set(on._want_acquaintances)      # v19 WANTS: its own step, in the arm that takes CR-81's
         for pid, p in on.persons.items():
             # the oath step (B21.55 repair, `seed_command_knowledge`) runs in both arms and registers the same
             # `c_acq_<knower>_<sworn>` ids in the on arm's `_acquaintances`: a claim the control also holds is not the

@@ -437,8 +437,10 @@ def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_
     for c, factor in attributed_deeds(p.ledger, referent, marks):
         if axis_w is None:
             axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
-        v = deed_steps(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
         key = c.predicate, _done_to(c)
+        if key[1] == p.id and c.predicate in HARM_GRADES:
+            continue                # a harm to `p` themself is weighed as the harm it was (`_harms`), and not again as the kind of deed it is
+        v = deed_steps(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
         if key not in best or abs(v) > abs(best[key][0]):
             best[key] = v, bool(c.firsthand)
     judged, told = (ltr_sum(v for v, seen in best.values() if seen is half) for half in (True, False))
@@ -1051,6 +1053,12 @@ class _Filed:
         return {(c.subject, c.when) for c in self.claims if c.predicate in MARCH_FIELDS and c.value is True}
 
     @functools.cached_property
+    def offers_made(self) -> frozenset:
+        """`(form, terms, addressee)` of every paper these claims say their holder drew up themselves (a content claim of their own doing)."""
+        return frozenset((said.get(FORM_KEY), said.get("terms"), a) for c in self.claims if c.doer == c.holder
+                         for said in (content_said(c),) if said is not None for a in addressees_of(said))
+
+    @functools.cached_property
     def kin_and_sworn(self) -> tuple:
         """`(kin named, those known to have sworn)`, the holder's own untold claims."""
         own = [c for c in self.claims if not c.chain]
@@ -1179,6 +1187,11 @@ def _filed(ledger) -> _Filed:
         kept = _Filed(ledger)
     _SEEN_KEPT[id(ledger)] = kept                           # asked last
     return kept
+
+
+def offers_made(p: "Person") -> frozenset:
+    """THE OFFERS `p` KNOWS THEY HAVE MADE, as `(form, terms, addressee)`. Their own ledger, filed once: no scan per candidate. World-free."""
+    return _filed(p.ledger).offers_made
 
 
 def claims_by_id(ledger) -> dict:
@@ -3814,6 +3827,25 @@ def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
         at = (c.when, c.lap)
         return any(a == who and st in _KIND_STRATA[PERSON_DIED] for a, st in acting.get(at, ())) or any(g[:2] == at and g[2] != who for g in gone)
     return any(c.subject == who and (c.when, c.lap) >= since and ((c.predicate == exists and not c.value) or (c.predicate == PERSON_DIED and not killer(c))) for c in ledger)
+
+
+def believed_dead(p: Person, who: str) -> bool:
+    """WHETHER `p` HAS HEARD THAT `who` IS DEAD (`heard_dead`), asked through the filed ledger first, so a person nobody has been said to have lost
+    costs two look-ups and no walk. World-free."""
+    filed = _filed(p.ledger)
+    if all(c.value for c in filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))) and not filed.cell(who, PERSON_DIED):
+        return False
+    if not heard_dead(p.ledger, who, (0, 0)):
+        return False
+    said = filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))      # newest word wins: heard since, and only since, that they live
+    alive = max(((c.when, c.lap) for c in said if c.value), default=None)
+    return alive is None or any((c.when, c.lap) >= alive for c in (*(c for c in said if not c.value), *filed.cell(who, PERSON_DIED)))
+
+
+def gave_up(p: Person, seat: str, since: int) -> bool:
+    """WHETHER `p` BELIEVES THEY CLOSED THEIR OWN HOLD ON `seat` THEMSELVES: a claim of theirs, from `since` (the tick that hold ended) or later, that a hold on it
+    closed, with them as its doer. An earlier one is another hold's close, such as the one by which they took the seat from whoever held it before."""
+    return any(c.doer == p.id and c.when >= since for k in HOLD_CLOSE_KINDS for c in _filed(p.ledger).cell(seat, k))
 
 
 def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
