@@ -14428,7 +14428,8 @@ TROUBLE_READERS = {
     "risen": _risen_town, "lower_plea": _plea_of("lower_plea"), "fed_short_abroad": _fed_short_abroad, "sentenced": _sentenced,
 }
 FAILING_PLACE = "failing_place"
-_HUNGERS = (ERA_HUNGER, "kept_from_food")
+KEPT_FROM_FOOD = "kept_from_food"
+_HUNGERS = (ERA_HUNGER, KEPT_FROM_FOOD)
 _COUNTED_KINDS = (FAILING_PLACE, *(k for k, r in TROUBLE_KINDS.items() if "of" in r.line))
 if (_odd := {*TROUBLE_READERS, *ERA_CONDITION_READERS, *_COUNTED_KINDS} ^ set(TROUBLE_KINDS)):
     raise Unspecified(f"trouble kinds {sorted(_odd)} have a row and no reader, or a reader and no row", "rosters.yaml -- trouble_kinds", needs="one row and one reader each",
@@ -14503,14 +14504,15 @@ def every_trouble(w: World, now: Optional[int] = None) -> list:
 
 def trouble_over(w: World, t: Trouble, rows: list) -> Optional[Trouble]:
     """WHAT `t` IS OVER: the trouble of `rows` whose opening is nearest back along the causes the record keeps (an Event's `causes`, an act's `prompt`), and which stood when `t` opened; or
-    `None`, a strife of its own. A kind read off the same Event as an earlier row (a hungry town kept from food) is over that row."""
+    `None`, a strife of its own. A hungry town kept from food, and a kind counted over a land or a town, are over
+    the row whose Event they share; any other two of one Event (a field lost, and its commander wounded) are over neither."""
     by: dict = {}
     for r in rows:
         if r.closed_season is None or r.closed_season >= t.opened_season:
             by.setdefault(r.opened, r)
     seen, near = {t.opened}, [t.opened]
     for x in near:                                   # breadth first: `near` grows as it is read
-        if x in by and (x != t.opened or by[x].kind != t.kind):
+        if x in by and (x != t.opened or t.kind in (KEPT_FROM_FOOD, *_COUNTED_KINDS) and by[x].kind != t.kind):
             return by[x]
         e, a = w.log.by_id(x), w.acts.get(x)
         for up in (*(e.causes if e is not None else ()), *((a.prompt,) if a is not None and a.prompt else ())):
