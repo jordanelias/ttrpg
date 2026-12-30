@@ -18,7 +18,7 @@ from .test_in45_carry import _fold, _kinds
 
 def _held_territories(w):
     """Each territory rung someone holds -- the units an office judges for."""
-    return sorted({t.object for t in w.tenures if t.kind == "hold" and t.live and t.object in w.rungs and w.rungs[t.object].kind == "territory"} - {"terr_ALT"})
+    return sorted({t.object for t in w.tenures if t.kind == "hold" and t.live and t.object in w.rungs and w.rungs[t.object].kind == "territory"})
 
 
 def _benches(w):
