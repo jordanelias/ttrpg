@@ -45,7 +45,7 @@ import dataclasses
 import pytest
 
 from ..data.matrix import WriteClass
-from ..data.rosters import FACTION_BY_PROP, RECORD_CONTENT, RECORD_KIND_KEYS, faction_prop_id
+from ..data.rosters import FACTION_BY_PROP, RECORD_CONTENT, RECORD_KIND_KEYS, faction_prop_id, HEAD_SEAT
 from ..data.verbs import _OPENERS_FROM_EFFECTS, VERB_TABLE
 from ..decision import make_chooser
 from ..decision.options import opening_set
@@ -468,9 +468,8 @@ def test_20iii_destroy_ends_a_sheet_and_its_hold_and_the_belief_survives_but_no_
 # RULED 2026-10-13): nothing here asserts a verb executed in the seed-0 realm.
 
 def _head(w, pid):
-    """Make `pid` the Crown's head: `faction_q.head` reads the live `commit` carrying a degree, and
-    no builder in the tree writes one, so a true sheet names a head only on a hand-built world."""
-    next(t for t in w.tenures if t.id == f"t_commit_{pid}").degree = "x"
+    """Make `pid` the Crown's head: the holder of its head seat (`faction_q.head`), planted by hand on this small world."""
+    w.add_tenure(Tenure(f"t_head_{pid}", pid, HEAD_SEAT["Valorsmark"], "hold", since=0))
 
 
 def _hold_sheet(w, holder, verb="survey", subject="p_high"):
