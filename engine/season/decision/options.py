@@ -337,7 +337,6 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             worn.add(stamp)
     musters = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "muster_at"}      # ORDERS: (commander, seat)
     holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
-    errand_men = {man for man, _ in errand_at} | {man for man, _ in musters} | {man for man, _ in holds}
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -847,14 +846,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
                 bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
-                # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
-                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn, duties)) for st, ops in bagged
-                          if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at or (ops.get("subject"), st) in musters or (ops.get("subject"), st) in holds]
+                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn, duties)) for st, ops in bagged]
                 bagged = [(st, {**ops, "deed": _HOLD_ORDER, "dest": holds[ops["subject"], st]}) if (ops.get("subject"), st) in holds else (st, ops) for st, ops in bagged]
                 # a duty before an errand: the man told to muster is not also offered an errand's journey, which shares his one opportunity (`opportunity_key`) and would always be taken first
                 bagged = [(st, {**{k: v for k, v in ops.items() if k != "dest"}, "deed": _MUSTER_ORDER}) if (ops.get("subject"), st) in musters and ops.get("deed") != _HOLD_ORDER else (st, ops) for st, ops in bagged]
 
-                bagged = [(st, ops) for st, ops in bagged if ops.get("dest") or ops.get("deed") == _MUSTER_ORDER]     # ORDERS: an order says what it orders; one with no place and no deed is not drawn
+                bagged = [(st, ops) for st, ops in bagged if ops.get("deed")]     # ORDERS: an order says what it orders; one with no deed is not drawn
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)

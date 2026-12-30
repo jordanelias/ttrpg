@@ -28,6 +28,7 @@ from pathlib import Path
 
 import pytest
 
+from ._dispatch_realm import mend_order
 from ._every_reason import every_reason
 from ..harness.flat_fold import flat_fold, flat_fold_fixtures
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -4553,7 +4554,7 @@ def test_the_governance_slice_executes_and_a_binding_decision_reaches_a_rung():
             Act(id="g_convene", actor=duke, verb="convene",
                   payload={"subject": "S", "when": w.tick + 1}, via="off_duke"),
             Act(id="g_dispatch", actor=duke, verb="dispatch",
-                  payload={"subject": "p_low"}, via="off_duke"),
+                  payload=mend_order(w, duke, "p_low", "S"), via="off_duke"),
         ]
         made.extend(acts)
         return acts

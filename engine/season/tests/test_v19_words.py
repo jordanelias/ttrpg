@@ -25,6 +25,7 @@ from ..harness import storybar as SB
 from ..loop import resolve as R
 from ..state.carriers import Question, Tenure
 from .test_in12_arrest import DUKE, PRISONER, WATCH, WATCHMAN, _act, _fold, _fold_at, _warrant_to_watchman, _world
+from ._dispatch_realm import mend_order
 from ._gov_fixtures import see
 from .test_cp_t09_conspire import MAN, OTHER, PLOTTER, TARGET as MARK, _bring, _conspire, _laid
 from .test_cp_t09_declare import OWN, TARGET, _declare, _declarer
@@ -252,7 +253,8 @@ def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
     for verb in ("issue", "dispatch"):
         w, d = _order_world()
         w.add_tenure(Tenure("t_kin", "p_mid", "p_low", "kin", since=0))
-        _order(w, d, verb, **({"dest": "Hh"} if verb == "dispatch" else {}))
+        real = mend_order(w, DUKE, "p_low", "S") if verb == "dispatch" else {}
+        _order(w, d, verb, **{k: v for k, v in real.items() if k != "subject"})
         assert "ordered_against" not in _told(w, "p_mid")[0], verb
     # C16: word of a death older than the order, and word that the giver took another man, do not remove the giver
     w, d = _order_world()

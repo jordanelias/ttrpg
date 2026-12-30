@@ -66,6 +66,7 @@ from ..queries.world_q import event_place, hold_force, questions_for
 from ..state.attribution import anchor_of, live_cover, matured_terms
 from ..state.carriers import Act, Question, Tenure
 from ..epistemic import _ch_witness_key
+from ._dispatch_realm import mend_order
 from .test_in10_record_operands import _resolve
 from .test_u7_remit import _waits
 
@@ -294,7 +295,7 @@ def test_census_raises_nothing_for_a_dead_covered_actors_demand():
     from ..state.ids import ROOT
     w, d = _world()
     _resolve(w, d, Act(id="cc", actor=DUKE, verb="conceal", payload={"subject": DUKE}))
-    out = _resolve(w, d, Act(id="dd", actor=DUKE, verb="dispatch", via=SEAT, payload={"subject": "p_clerk"}))
+    out = _resolve(w, d, Act(id="dd", actor=DUKE, verb="dispatch", via=SEAT, payload=mend_order(w, DUKE, "p_clerk", "S")))
     demanded = [e for e in out if e.kind == "person.demanded"]
     assert demanded and anchor_of(w, demanded[0]) == COVER, "precondition: a covered act-caused demand"
     w.step = Step.MATTER

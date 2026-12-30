@@ -18,6 +18,7 @@ from ..state.carriers import Act, Claim, Event, Letter, Record, Tenure
 from ..state.gate import Change, death_subjects
 from ..state.ids import ROOT
 from ..state.world import decode, encode
+from ._dispatch_realm import mend_order
 from .test_travel import FAR, HOME, NEAR, STAYS, WHO, _drive, _move, _world as _roads
 
 DUKE, SEAT = "p_high", "off_duke"
@@ -31,11 +32,12 @@ def _world(**where):
         for t in w.tenures:
             if t.subject == pid and t.kind in ("contain", "reside"):
                 t.object = at
+    mend_order(w, DUKE, WHO, HOME)
     return w
 
 
 def _order(key="o1", to=WHO):
-    return Act(key, DUKE, "dispatch", via=SEAT, payload={"subject": to})
+    return Act(key, DUKE, "dispatch", via=SEAT, payload={"subject": to, "dest": HOME, "deed": "mend"})      # `_world` plants the news it rests on
 
 
 def _heard(w, pid):

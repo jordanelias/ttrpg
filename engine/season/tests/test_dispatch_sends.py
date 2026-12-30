@@ -15,6 +15,7 @@ from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, Tenure
 from ..state.gate import may_muster
 from ..harness.scenarios import roads_end
+from ._dispatch_realm import mend_order
 from .test_in10_record_operands import _resolve
 
 import pytest
@@ -42,6 +43,8 @@ def _witnessed(w, d, out):
 
 
 def _dispatch(w, d, key="d1", to=MAN, **payload):
+    if "deed" not in payload:          # an order is of a kind: the place it names is one the Duke knows to be damaged
+        payload = mend_order(w, DUKE, to, payload["dest"])
     out = _resolve(w, d, Act(id=key, actor=DUKE, verb="dispatch", via=SEAT, payload={"subject": to, **payload}))
     _witnessed(w, d, out)
     return out
@@ -82,7 +85,14 @@ def test_a_complied_dispatch_sends_the_man_by_the_road():
     assert _place(w, MAN) is None and w.persons[MAN].under_way.to == TO, "his own comply set him on the road"
     assert _kinds(roads_end(w, d)) == ["travel.moved"] and _place(w, MAN) == TO, "and he arrives"
     assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
+    home = [t for t in w.persons[MAN].tenures if t.live and t.kind in ("contain", "reside")]
+    for t in home:
+        t.object = FROM          # no order sends a man to where he stands: he is back at S when the second is given, and at the place when he answers it
+    w.discard_caches()
     assert _kinds(_dispatch(w, d, key="d2", dest=TO)) == ["order.given"]
+    for t in home:
+        t.object = TO
+    w.discard_caches()
     again = _answer(w, d, "comply", "rec:d2", key="ans3")
     assert _kinds(again) == ["compliance.given"] and w.persons[MAN].under_way is None, "already there: answered, nothing to go to"
 
@@ -95,7 +105,7 @@ def test_the_giver_learns_that_a_man_sent_to_a_place_arrived():
     def arrived_word():
         return [c for c in w.persons[DUKE].ledger if c.subject == MAN and c.predicate == "travel.moved"]
     assert not arrived_word(), "he has not arrived yet"
-    assert "order" not in w.records["rec:d1"].subject_matter      # an order with no deed is of no kind
+    assert w.records["rec:d1"].subject_matter["order"] == "mend"      # the order's kind is on the paper
     d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
     assert _place(w, MAN) == TO and arrived_word(), [(c.subject, c.predicate) for c in w.persons[DUKE].ledger]
 
@@ -120,6 +130,8 @@ def test_a_dispatch_to_a_man_outside_the_command_is_refused():
     w, d = _world()
     refused = _dispatch(w, d, key="d_far", to=STRANGER, dest=TO)
     assert _kinds(refused) == ["dispatch.refused"] and "rec:d_far" not in w.records, _kinds(refused)
+    bare = _resolve(w, d, Act(id="d_bare", actor=DUKE, verb="dispatch", via=SEAT, payload={"subject": MAN, "dest": TO}))
+    assert _kinds(bare) == ["dispatch.refused"] and "rec:d_bare" not in w.records, "an order of no kind is not given"
     outside = _dispatch(w, d, key="d_up", dest="R")
     assert _kinds(outside) == ["dispatch.refused"] and "rec:d_up" not in w.records, "R is above the Duke's purview"
     w.add_tenure(Tenure("t_oath_king", STRANGER, SEAT, "oblige", 0))

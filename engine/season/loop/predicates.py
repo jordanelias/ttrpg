@@ -778,18 +778,23 @@ def _req_dispatch(w: "World", a: "Act") -> bool:
     sender's man by living where the sender's purview reaches. The basis reads the seat the act exercises (`a.via`); a
     dispatch naming none commands nobody (`commands` is False for a `via` that is no office).
 
-    B21.57 (`IS-B3-FA-05`, CP-T09-08): THE OPTIONAL DESTINATION. An order that names one (`dest`, the key `_eff_dispatch` reads)
-    names a Rung the seat's purview reaches (`purview_reaches`, the gate's one walk): a seat orders a man only to ground it
-    holds. An order naming none is the order it was, unchanged [ASSUMPTION; medium; Jordan to correct; revert: drop this
-    clause and `dest` is any rung the world holds].
+    AN ORDER IS OF A KIND OR IT IS NOT GIVEN (Jordan: *"either it has a kind or it is not formed"*): it names its `deed`.
 
-    AN ORDER OF A KIND (a `dest` or a `deed`) ALSO ASKS ITS CAUSE AGAIN (`world_q.order_stands`): chosen when the stretch opened, it is given only if the errand still stands on the day."""
+    B21.57 (`IS-B3-FA-05`, CP-T09-08): THE DESTINATION. An order that names one (`dest`, the key `_eff_dispatch` reads; a
+    muster names none) names a Rung the seat's purview reaches (`purview_reaches`, the gate's one walk): a seat orders a man
+    only to ground it holds [ASSUMPTION; medium; Jordan to correct; revert: drop this clause and `dest` is any rung the
+    world holds].
+
+    AND IT ASKS ITS CAUSE AGAIN (`world_q.order_stands`): chosen when the stretch opened, it is given only if the errand still stands on the day."""
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     if subject not in w.persons:
         return _refuse("a dispatch names no person the world holds", f"{a.actor} to {subject!r}")
     if not commands(w, a.actor, a.via, subject):
         return _refuse("not commanded", f"{a.actor} via {a.via!r} to {subject!r}")
-    dest = a.payload.get("dest") if isinstance(a.payload, dict) else None
+    d = a.payload if isinstance(a.payload, dict) else {}
+    if not d.get("deed"):
+        return _refuse("a dispatch that orders no deed", f"{a.actor} to {subject!r}")
+    dest = d.get("dest")
     if dest is not None:
         # `commands` held above, so `a.via` is a seat the world holds
         if not isinstance(dest, str) or dest not in w.rungs or not purview_reaches(w, w.offices[a.via], dest):

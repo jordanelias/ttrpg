@@ -11944,7 +11944,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("estate", estates_named(w, p)),
              # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
              # GRANTING `dispatch` MAY ORDER, WHERE HE HAS AN ERRAND FOR THEM (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
-             ("errand", tuple(dict.fromkeys((*(m for m, r, _ in errand_rows if r), *(m for m, _ in mustering), *(m for m, _, _ in holding))))),
+             ("errand", tuple(dict.fromkeys((*(m for m, _, _ in errand_rows), *(m for m, _ in mustering), *(m for m, _, _ in holding))))),
              # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
              # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
              ("faction_seat", faction_seats(w, p, seats)),
@@ -14561,7 +14561,7 @@ def keep_strife(w: World) -> None:
 
 def errands(w: World, p: Person) -> tuple:
     """v17 OFFER/4: `((man, place), ...)`, sorted -- the men `p` has an errand for and the place each is for (`_errand_rows`, less the seat)."""
-    return tuple(dict.fromkeys(row[:2] for row in _errand_rows(w, p) if row[1]))
+    return tuple(row[:2] for row in _errand_rows(w, p))
 
 
 def _armies_held(w: World) -> list:
@@ -14633,12 +14633,9 @@ def _attend_rows(w: World, p: Person, seats: list, now: Optional[tuple] = None) 
 
 
 def order_stands(w: World, a) -> bool:
-    """ORDERS: does the errand the `dispatch` act `a` was formed from still stand, on the day it is folded? Asked through the rows that offered it, of the seat it is given by. An act naming no deed
-    orders no kind and is not asked. A deed no rows offer (`carry_word`) has no errand. The order itself is not yet minted, so it never drops its own row."""
+    """ORDERS: does the errand the `dispatch` act `a` was formed from still stand, on the day it is folded? Asked through the rows that offered it, of the seat it is given by. A deed no rows offer (`carry_word`) has no errand. The order itself is not yet minted, so it never drops its own row."""
     d = a.payload if isinstance(a.payload, dict) else {}
     dest, deed = d.get("dest"), d.get("deed")
-    if not deed and not d.get("plea"):
-        return True
     p, man, kind = w.persons[a.actor], subject_of(a), deed
     if d.get("plea"):          # a petition granted (`_plea_answers`): the ask is still open, by this seat, and this is its deed and its place
         by_id = {x.id: x for x in asks()}
@@ -14716,9 +14713,7 @@ def _errand_rows(w: World, p: Person) -> tuple:
     for row in sorted(out):
         if row[:2] not in standing:
             first.setdefault(row[:2], row)
-    # A man whose every pair is standing is named with no place, so no order at all forms on him while one stands (`options._opening_set`): a bare one would send him with no place, again and again.
-    waiting = {m for m, r, _ in out if (m, r) in standing} - {m for m, _ in first}
-    return tuple(first.values()) + tuple((m, "", "") for m in sorted(waiting))
+    return tuple(first.values())
 
 
 def _orders_standing(w: World, p: Person) -> set:

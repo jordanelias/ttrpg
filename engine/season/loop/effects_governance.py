@@ -51,19 +51,15 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     """B21.57 (`IS-B3-FA-05`, CP-T09-08; rulings A-21, A-24): A DISPATCH IS AN ORDER DEPOSITED, NOT A MAN MOVED. It mints a
     `dispensation` -- `issue`'s one document, through `_mint_document`, the one mint -- drawn up at the seat's rung and held by
     the sender: `terms` the man ordered (the act's `subject`), `to` the same man as its ADDRESSEE, `at` the place he is sent to
-    (the act's `dest`, `_req_dispatch`'s Rung inside the seat's purview), `force` `None` (an order is not drawn: no contest sits on
+    (the act's `dest`, `_req_dispatch`'s Rung inside the seat's purview; `None` for a muster, which names no place), `order` the
+    act's `deed`, the order's kind (`_req_dispatch` refuses an order with none), `force` `None` (an order is not drawn: no contest sits on
     `dispatch`, `14_VERBS_BINDING_D` UNDECIDED (U2)). `rosters.yaml: proclaimed` lists `dispatch` beside `issue`, so WITNESS
     deposits its content to whoever learns it was given and the man answers it as he answers a decree: `comply` relocates him
     (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second.
-
-    ⚠ AN ORDER WITH NO `dest` MINTS TOO, WITH `at` NONE: it moves no one, answered or not, and emits `order.given` as before.
-    A row that writes must write on every act the fold admits (a decline is the row's refusal), so the one document is minted
-    either way rather than a second path that wrote nothing [ASSUMPTION; medium; Jordan to correct; revert: `writes: []` and
-    delete this effect, and the order is the emission alone it was]."""
+"""
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
-    kind = {"order": d["deed"]} if d.get("deed") else {}      # ORDERS: the order's kind, on the paper (`order_kinds.yaml`'s ids)
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, **kind}, _seat_rung(w, a))
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d["deed"]}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":
