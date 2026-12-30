@@ -817,6 +817,8 @@ for _k, _m in WARRANT_MARK.items():
 AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld complaint gives
 #: The stem a refusal for want of reach leaves its actor: the ground the person it named answers to.
 WHERE_REFUSED = "stands_at"
+#: v19 ARREST: the payload key of an arrest made in obedience to a warrant: the paper served. Whoever issued it hears how it went (`loop/witness.py`).
+SERVED_WRIT = "served_writ"
 #: ARREST: ALL A PRISONER IS STILL OFFERED, AND ALL THEY STILL DO OF WHAT THEY CHOSE BEFORE THE ARREST -- what is said to whoever comes, and what is settled in their own mind. No court, writ, office,
 #: work or road. [ASSUMPTION; Jordan to correct: which acts custody leaves a person]
 CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe"})

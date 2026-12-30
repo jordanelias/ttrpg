@@ -82,7 +82,7 @@ def test_a_confession_is_of_the_prisoners_own_doing_never_of_what_they_heard():
 
 
 def test_a_warrant_takes_its_officer_to_where_the_issuer_last_knew_the_person_to_be():
-    """The warrant names the issuer's last known place, never the true one, and is offered to its officer to obey while they are not there. CONTROL: once the officer stands in that town it asks no travel."""
+    """The warrant names the issuer's last known place, never the true one, and is offered to its officer to obey while they are not there. It is still theirs to obey from that town."""
     w = _world()
     w.persons[JUDGE].ledger.append(Claim("seen", JUDGE, WANTED, "stands_at", "S", 0, "firsthand", 100, "own"))
     _edge(w, WANTED, "Hh")
@@ -93,7 +93,7 @@ def test_a_warrant_takes_its_officer_to_where_the_issuer_last_knew_the_person_to
     w.persons[OFFICER].ledger.append(Claim("c", OFFICER, "wr", "content:dispensation", (("terms", WANTED), ("to", (OFFICER,)), ("at", "S2"), ("warrant", True)), 0, "firsthand", 100, "own"))
     assert "wr" in world_q.writs_addressed(w, w.persons[OFFICER])
     _edge(w, OFFICER, "S2")
-    assert "wr" not in world_q.writs_addressed(w, w.persons[OFFICER])
+    assert "wr" in world_q.writs_addressed(w, w.persons[OFFICER])
 
 
 def test_an_act_chosen_before_an_arrest_does_not_happen():
@@ -112,3 +112,51 @@ def _edge(w, who, where):
     edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == who and t.live]
     edge.object = where
     w.discard_caches()
+
+
+def test_an_officer_who_obeys_goes_and_makes_the_arrest():
+    """A warrant drawn up before the ruling, through a season: its officer complies and arrests in the same order, and the issuer hears; a person gone is refused as not there; an officer
+    who evades arrests nobody. The prisoner is then questioned and confesses to what they did."""
+    from . import test_sentence as T
+    from ..loop.driver import SeasonDriver
+    from ..state.carriers import Act
+
+    def run(answer, there):
+        w, d = T._world(**T.JUDGE)
+        T._wronged(w, T.DUKE, T.PARTY)
+        officer = "p_low"
+        w.offices[CAPTAIN] = Office(CAPTAIN, "Captain", "S", ["dispatch"], faction="Valorsmark")
+        w.add_tenure(Tenure("t_c", officer, CAPTAIN, "hold", since=0))
+        w.add_tenure(Tenure("t_o", officer, "off_duke", "oblige", since=0))
+        w.persons[T.PARTY].ledger.append(Claim("did", T.PARTY, T.PARTY, "record.forged", True, 0, "firsthand", 100, "own", doer=T.PARTY))
+        home = world_q.place_of(w, T.DUKE)
+        T._move(w, T.PARTY, home)
+        opened = T._fold(w, d, T._open("oc", arrangement="legal_trial", said=T.Said(T.PARTY, "record.forged", True, 100, ())))
+        d.witness(T.mint_token(w, T.WriteClass.INTERIOR), opened)
+        for item in world_q.docketed(w, T.PARTY):
+            item[world_q.DOCKET_VENUE] = "D"
+        T._move(w, T.PARTY, T._another_town(w))
+        drawn = T._fold(w, d, Act("wa", T.DUKE, "warrant", via="off_duke", payload={"subject": T.PARTY, "to": officer}))
+        d.witness(T.mint_token(w, T.WriteClass.INTERIOR), drawn)
+        if there:
+            T._move(w, T.PARTY, home)
+        writ, = [r for r, x in w.records.items() if x.subject_matter.get("warrant")]
+        w.tick += 1
+
+        def choose(p, v, s, ask):
+            if p.id == officer and writ in world_q.writs_addressed(w, p):
+                return [Act(f"c{dr.lap}", officer, answer, payload={"subject": writ})]
+            if p.id == T.DUKE and any(t.kind == "detain" and t.subject == T.PARTY and t.live for t in w.tenures) and not any(e.kind.startswith("confession") for e in w.log):
+                return [Act(f"q{dr.lap}", T.DUKE, "interrogate", via="off_duke", payload={"subject": T.PARTY})]
+            return []
+
+        dr = SeasonDriver(w)
+        dr.season(choose, None, contest_max_depth=1)
+        return [e.kind for e in w.log], {c.predicate for c in w.persons[T.DUKE].ledger}
+
+    kinds, heard = run("comply", True)
+    assert "arrest.made" in kinds and "confession.made" in kinds and "arrest.made" in heard, kinds
+    kinds, heard = run("comply", False)
+    assert "arrest.refused" in kinds and "arrest.made" not in kinds and "arrest.refused" in heard, kinds
+    kinds, heard = run("evade / defy", True)
+    assert not [k for k in kinds if k.startswith("arrest.")] and "compliance.withheld" in heard, kinds

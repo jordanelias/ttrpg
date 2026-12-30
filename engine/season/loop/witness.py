@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, PLACE_NEWS_KINDS, SERVED_WRIT, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -110,6 +110,11 @@ require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_
                "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
 
+def _bench_warrant(rec, verb) -> bool:
+    """v19 ARREST: a warrant a bench's ruling drew up (`determine`'s custody). It is sent to its officer, who reads it (`addressee_reads`, the delivery block), and not to the room (`proclaimed`)."""
+    return verb == BENCH_BASIS and is_warrant(rec.kind, rec.subject_matter)
+
+
 def addressee_reads(rec, pid: str, verb) -> bool:
     """B11 lane A: DOES WITNESS `pid` READ DOCUMENT `rec` WITHOUT HOLDING IT -- two branches over `verb`, the verb of the
     act that made it (`world_q.minting_verb`): its kind and verb are proclaimed (`rosters.yaml: proclaimed`, B21.18, A-21:
@@ -122,7 +127,7 @@ def addressee_reads(rec, pid: str, verb) -> bool:
         return True
     if _sent_terms(rec, verb):
         return addressed_to(rec.subject_matter, pid)
-    return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
+    return (verb in READ_TO_ADDRESSEE.get(rec.kind, ()) or _bench_warrant(rec, verb)) and addressed_to(rec.subject_matter, pid)
 
 
 def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple] = None) -> Optional[str]:
@@ -158,7 +163,7 @@ def _sent_terms(rec, verb) -> bool:
 def proclaimed(rec, verb) -> bool:
     """B21.18 (A-21): IS DOCUMENT `rec`, MADE BY `verb`, PROCLAIMED -- its kind and minting verb in `rosters.yaml:
     proclaimed`. `addressee_reads`' first branch, and the told branch's test (a telling of it carries its terms)."""
-    return verb in PROCLAIMED.get(rec.kind, ()) and not (verb == BENCH_BASIS and is_warrant(rec.kind, rec.subject_matter))      # v19 SENTENCE: a bench's warrant goes to the officer, not to the room
+    return verb in PROCLAIMED.get(rec.kind, ()) and not _bench_warrant(rec, verb)      # v19 SENTENCE: a bench's warrant goes to the officer, not to the room
 
 
 def _told_content(act):
@@ -970,7 +975,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for _h, rec in (newly_held.get(e.id) or {}).values():
                 verb = made_by.get(rec.id)
-                if not _sent_terms(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
+                if not _sent_terms(rec, verb) and not _bench_warrant(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
                     continue
                 if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
                     continue
@@ -1017,6 +1022,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if world_q.is_offer(w, answered):     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
                 continue
             issuer = world_q.issuer_of(w, answered)
+            if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
+                admitted.add((issuer, e.id))
+                fan.append((issuer, e, DELIVERY_CHANNEL))
+        # v19 ARREST: WHO ISSUED A WARRANT HEARS HOW SERVING IT WENT: taken, resisted, or not there.
+        for e in events:
+            act = self.act_of.get(e.id)
+            if act is None or act.verb != "arrest" or not (writ := (act.payload or {}).get(SERVED_WRIT)):
+                continue
+            issuer = world_q.issuer_of(w, writ)
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))

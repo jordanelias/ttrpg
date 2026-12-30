@@ -17,20 +17,23 @@ from typing import Any, Callable, Optional
 from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.days import ROAD, season_days, stretch_days
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED
-from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, SERVED_WRIT, is_warrant
+from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import causing_act
 from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
 from ..state.containment import home_map
-from ..state.gate import Token
+from ..state.gate import Token, may_warrant
 from ..state.world import World
 from ..queries import cache, world_q
+from ..queries.person_q import ABOUT_KEYS
+from ..state.ids import H
 from ..queries.world_q import questions_for
 # `EFFECTS` and `REQUIRES_PREDICATES` are read below; importing these two modules is also what
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
 from ..loop.effects import EFFECTS
 from ..loop import effects_combat
+from ..loop.effects_migration import MOVED, SETTLED
 from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
 from ..seam.wrappers import sigma
@@ -364,6 +367,36 @@ class SeasonDriver:
             w.step, w.frozen = step, frozen
         return [e.kind for e in ev]
 
+    # -- a warrant obeyed -------------------------------------------------
+    def serve_warrants(self, events: list) -> list:
+        """v19 ARREST: OBEYING A WARRANT IS GOING THERE AND MAKING THE ARREST. For each of `events` by which an officer's `comply` on a warrant has put them in its town (no road
+        was left, or the road has ended), their arrest of the person wanted is folded now, as any `arrest` is: its own preconditions, draw and refusals. They are not asked again;
+        where the person is not there it is refused at `presence`, and the issuer hears of that as of an arrest (`SERVED_WRIT`). [ASSUMPTION; Jordan to correct: the arrest costs
+        no day beyond the order's road.]"""
+        w, out = self.w, []
+        for e in events:
+            a = self.act_of.get(e.id)
+            if a is None or a.verb != "comply" or e.kind not in (*WRITE_OPTIONAL["comply"], MOVED, SETTLED):
+                continue
+            writ = subject_of(a)
+            rec = w.records.get(writ) if isinstance(writ, str) else None
+            p = w.persons.get(a.actor)
+            if rec is None or not is_warrant(rec.kind, rec.subject_matter) or p is None or p.under_way is not None:
+                continue
+            town = world_q.order_destination(w, writ)
+            if town is None or world_q.settlement_at(w, world_q.ground_of(w, a.actor)) != town:
+                continue
+            wanted = rec.subject_matter.get(ABOUT_KEYS[rec.kind])
+            # through the seat that may take them, and failing that any seat of theirs: a person gone elsewhere is then refused as not there, not as beyond the officer's authority
+            seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices]
+            seat = min(seats, key=lambda s: (not may_warrant(w, a.actor, s, wanted), "dispatch" not in w.offices[s].remit_acts, s), default=None)
+            act = Act(H(w.world_seed, w.tick, a.actor, f"serve:{a.id}"), a.actor, "arrest", payload={"subject": wanted, SERVED_WRIT: writ}, via=seat, day=self.day)
+            got = self.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
+            for ev in got:
+                self.act_of[ev.id] = act
+            out.extend(got)
+        return out
+
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
         """`{person id: Question[]}` -- the per-person projection `04:976` (PART D row 41) says is
@@ -467,6 +500,7 @@ class SeasonDriver:
             # exists so a Tenure added before its subject Person existed still reaches its owner;
             # `person_side_eligible` and `questions_for` read `p.tenures` directly (`budget` reads none since B43.01).
             happened: list = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: who arrives on the stretch's first day is there to be asked
+            happened.extend(self.happen(self.serve_warrants(list(happened))))
             w._rehome()
             w.frozen = True
             scenes = self.deliberate(choose, question,
@@ -479,7 +513,9 @@ class SeasonDriver:
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
             for self.day in self._days_folded(by_day, first, last):
-                happened.extend(self.happen(self.arrivals(mint_token(w, WriteClass.ACTS))))      # v17 M.D1: whoever arrives today is there before the day's business
+                came = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: whoever arrives today is there before the day's business
+                happened.extend(came)
+                happened.extend(self.happen(self.serve_warrants(came)))
                 todays, _mark = by_day.get(self.day, {}), len(w.log)
                 # v17 M.D3: WHAT HAD BEEN SET FOR THIS DAY COMES FIRST: a meeting put off to it joins the day's scenes and is one of its asker's five from here.
                 fallen, held = self.fall_due(mint_token(w, WriteClass.ACTS), self.day)
@@ -562,7 +598,9 @@ class SeasonDriver:
                     if a.actor in w.persons and w.persons[a.actor].under_way is None and a.id not in bungled:
                         self._busy.get(a.actor, set()).discard(a.day)
                 happened.extend(self.happen(events))
-                happened.extend(self.happen(self.arrivals(mint_token(w, WriteClass.ACTS))))
+                came = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))
+                happened.extend(came)
+                happened.extend(self.happen(self.serve_warrants(events + came)))
                 self.stamp_day(_mark, self.day)
                 self.keep_day(self.day)
                 self.keep_holders(events)

@@ -14,9 +14,9 @@ lanes:
         behaviour: >-
           one with two judging seats is offered a ruling only through the seat the matter is listed for them under
       - batch: workplan v19 ARREST (2026-12-30)
-        added: 6
+        added: 7
         behaviour: >-
-          a warrant is offered only to one who can arrest; the sovereign and the held are not wanted; a prisoner is offered four acts and does nothing in company they chose before; a deed is confessed only by its doer;
+          a warrant is offered only to one who can arrest; the sovereign and the held are not wanted; a prisoner is offered four acts and does nothing in company they chose before; a deed is confessed only by its doer; an officer who obeys arrests, and one who evades does not;
           a warrant takes its officer to where its issuer last knew the person to be
       - batch: v19 complaints, the small version (2026-12-30)
         added: 1

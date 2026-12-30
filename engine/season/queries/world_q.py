@@ -7488,9 +7488,9 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
                 or rec.kind not in PROCLAIMED or not addressed_to(content_said(c), p.id) or _answers_a_petition(w, rec)):
             continue
         tried.add(rec.id)
-        # v19 ARREST: a warrant takes its officer to the town it names; once they stand there it asks no travel of them.
+        # v19 ARREST: a warrant is an order to its officer: go to the town it names and make the arrest (`SeasonDriver.serve_warrants`), from that town too.
         if is_warrant(rec.kind, rec.subject_matter):
-            if (to := order_destination(w, rec.id)) is not None and settlement_at(w, ground_of(w, p.id)) != to:
+            if order_destination(w, rec.id) is not None:
                 out.add(rec.id)
             continue
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
