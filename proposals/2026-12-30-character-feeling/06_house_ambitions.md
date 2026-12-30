@@ -2,11 +2,11 @@
 
 ## Status: APPROVED by Jordan, 2026-12-30, with four corrections. Not yet in the game: it goes in with the houses' reckoning.
 
-The words: "Yes go ahead", then "except Varfell is overturn the caste system against southern Einhir, and it has implict connection with restoration movement", "Crown is also keep realm united", "Church is keep Solmund", and, correcting how that last was read, "Church wants to spread strict orthodoxy and stamp out anything other than it, so it is entirely against anything Einhir restoration". So 1 to 7 and 9 stand as drafted, 8 is rewritten, 10 is the Duchess's right to her own seat, and 11 and 12 are new, below. How each correction is worked out is the coordinating session's reading, for Jordan to correct.
+The words: "Yes go ahead", then "except Varfell is overturn the caste system against southern Einhir, and it has implict connection with restoration movement", "Crown is also keep realm united", "Church is keep Solmund", and, correcting how that last was read, "Church wants to spread strict orthodoxy and stamp out anything other than it, so it is entirely against anything Einhir restoration". So 1 to 7 and 9 stand as drafted, 8 is rewritten, 10 was changed again by the axes, and 11 and 12 are new, below. How each correction is worked out is the coordinating session's reading, for Jordan to correct.
 
 You approved giving eleven ambitions something to aim at (`ED-IN-0606`). Rows 1 to 10 each name one post, person or place that the game already has. Once one does, what people do to that post, person or town can be seen to serve the ambition or hurt it. The new wordings are invented. No deed here has been tried in play.
 
-For a town, *serving* means sending it goods, building or mending there; *hurting* means levying its stores, sacking it or marching on it.
+For a town in rows 1, 2, 5 and 9, *serving* means sending it goods, building or mending there; *hurting* means levying its stores, sacking it or marching on it.
 
 | | house and ambition today | aim at | new wording | why this one |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ For a town, *serving* means sending it goods, building or mending there; *hurtin
 
 ## The three that Jordan settled
 
-**10. Hafenmark: "asserts the dynasty of its constitutional duchy".** It means the Duchess's own seat: *Hafenmark upholds its Duchess's right to rule.* Served by swearing to her, hurt by plotting against her. Taking the Crown stays her own personal goal.
+**10. Hafenmark: "asserts the dynasty of its constitutional duchy".** Jordan's axes (`ED-IN-0607`) settle it: Varfell, Hafenmark and Valorsmark all compete to rule the realm. So: *Hafenmark takes the Crown.* Varfell gains the same aim, and the Crown's is to keep it. This replaces the earlier answer, that it meant only the Duchess's right to her own seat. See `07_axes.md`.
 
 **11 and 12 aim at kinds of deed, not at a post or a place.** Anyone's deed counts, the house's own people included.
 
@@ -39,7 +39,7 @@ For a town, *serving* means sending it goods, building or mending there; *hurtin
 
 *Church.* The row says "whatever serves the Restoration" once, and does not repeat the Restoration's three lists, so if those change this follows. Because Varfell's new ambition shares Stillhelm with the Restoration, the Church is against that too, by the same rule. This is what the *house* wants. A single priest may still weigh it against their own conscience, as anybody does.
 
-One consequence to know about: a churchman who sends food to hungry Stillhelm hurts his own Church's ambition, because feeding the town serves the Restoration's. That is what "entirely against" says. It will make a hard choice for a kind priest.
+Feeding the hungry and tending the sick do not hurt it: alms are the Church's own work and advance no revival. *(The coordinating session's limit, for Jordan to correct.)* By the same rule, food sent to Stillhelm does not serve rows 3 and 8.
 
 ## One rule to settle in the building
 
