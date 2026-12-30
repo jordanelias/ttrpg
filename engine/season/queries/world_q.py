@@ -10525,10 +10525,10 @@ def _card_secret_of_ours(w, p, k):
 
 
 def _card_kin_held(w, p, k):
-    """Kin he saw or heard taken, still held, by a man he is against. The captor is the one he saw do it; where the kin is, the word he holds."""
+    """Kin, or one he is tied to, whom he saw or heard taken, still held, by a man he is against. The captor is the one he saw do it; where they are, the word he holds."""
     out, mine = [], faction_holding(w, p.id)
     for man, tie in k["ties"].items():
-        if tie != "kin":
+        if tie == "sworn":      # the coordinator's ruling: one of one's own by blood or a close bond, never a mere lord or follower
             continue
         word = _heard_taken(w, p, man)
         if word is None:
@@ -10541,7 +10541,7 @@ def _card_kin_held(w, p, k):
         if not (regard(p, captor, w.fixtures) < 0 or (mine and theirs != mine and theirs in _wars_known(w, p))):
             continue
         where = whereabouts_named(w, p, (man,))
-        out.append(("kin", (man, *where),
+        out.append((tie, (man, *where),
                     (((captor, COMPLAINT_CLASS),) if unfiled_matters(w, p, (captor,)) else ()) + tuple((r, HAVEN_CLASS) for r in where if w.rungs[r].kind not in ARRIVAL_ONLY_KINDS)))
     return out
 

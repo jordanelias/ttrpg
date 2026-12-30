@@ -5905,7 +5905,7 @@ rosters:
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
     ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn]}
     secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}
-    kin_held:        {answered_by: [petition, move, tell, march], tie: [kin]}
+    kin_held:        {answered_by: [petition, move, tell, march], tie: [kin, friend]}
     two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
     plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}

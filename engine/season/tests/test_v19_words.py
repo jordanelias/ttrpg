@@ -173,7 +173,7 @@ def _taken():
 
 def _kin_held():
     w, _d = _taken()
-    return w, "p_low", "p_king", lambda: setattr(next(t for t in w.persons["p_low"].tenures if t.id == "t_kin"), "until", 0)
+    return w, "p_low", "p_king", lambda: [setattr(t, "until", 0) for t in w.persons["p_low"].tenures if t.object == "p_mid"]      # kin and the old tie both
 
 
 def _two_offers():
@@ -301,3 +301,14 @@ def test_word_of_a_prisoner_taken_off_a_field_or_told_at_second_hand_still_count
     w.add_tenure(Tenure("t_det", "p_low", WATCH, "detain", since=0))
     assert Q._heard_taken(w, p, "p_low") == (None,)
     assert Q._heard_taken(w, p, "p_low", since=(1, 0)) is None
+
+
+def test_a_close_friend_held_is_one_s_own_and_a_lord_is_not(writ_at_success):
+    """v19 PRIVATE CARDS: the prisoner card is for kin or one tied to, never a mere sworn lord."""
+    w, _d = _taken()
+    mine = [t for t in w.persons["p_low"].tenures if t.object == "p_mid"]
+    next(t for t in mine if t.id == "t_kin").until = 0
+    assert _told(w, "p_low")[0] == {"kin_held"}      # still tied to them
+    for t in mine:
+        t.until = 0
+    assert "kin_held" not in _told(w, "p_low")[0]

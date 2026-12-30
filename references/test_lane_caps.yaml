@@ -10,7 +10,7 @@ lanes:
     base: 3848
     warrants:
       - batch: workplan v19 PRIVATE CARDS (2026-12-28)
-        added: 14
+        added: 15
         behaviour: >-
           Each private card is told to the person whose position it is, not to a bystander and not with the tie cut, and at least two answers form for them; what does not make a card does not call it.
       - batch: v19 SENTENCE, the sentence fits the charge (2026-12-28)

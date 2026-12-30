@@ -9918,7 +9918,8 @@
               "march"
             ],
             "tie": [
-              "kin"
+              "kin",
+              "friend"
             ]
           },
           "two_offers": {
