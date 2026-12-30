@@ -143,8 +143,11 @@ def test_an_officer_who_obeys_goes_and_makes_the_arrest():
         T._move(w, T.PARTY, T._another_town(w))
         drawn = T._fold(w, d, Act("wa", T.DUKE, "warrant", via="off_duke", payload={"subject": T.PARTY, "to": officer}))
         d.witness(T.mint_token(w, T.WriteClass.INTERIOR), drawn)
-        if there:
-            T._move(w, T.PARTY, home)
+        if there:           # in the town, in a house of it, not where the officer's road ends
+            w.rungs["house"] = Rung("house", "hearth")
+            w.add_tenure(Tenure("t_house", "house", home, "contain", since=0))
+            T._move(w, T.PARTY, "house")
+            T._move(w, T.DUKE, "house")      # who questions must be with the prisoner
         writ, = [r for r, x in w.records.items() if x.subject_matter.get("warrant")]
         w.tick += 1
 

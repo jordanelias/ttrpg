@@ -10515,6 +10515,8 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
         return None
+    if is_warrant(rec.kind, rec.subject_matter) and restrained(w, rec.subject_matter.get(ABOUT_KEYS[rec.kind]), DETAIN_KIND):      # v19 ARREST: whoever was wanted is held: nothing was defied
+        return None
     if is_amends(rec):      # amends are made by being there in the order's time, never by a word that one obeys; a town that stands no longer can be gone to by nobody
         return None if order_destination(w, rid) is None or _made_amends(w, addressee, rec) else (issuer, addressee)
     if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger):

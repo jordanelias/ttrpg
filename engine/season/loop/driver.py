@@ -23,7 +23,7 @@ from ..gaps import Forbidden, Unspecified
 from ..state.attribution import causing_act
 from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
 from ..state.containment import home_map
-from ..state.gate import Token, may_warrant
+from ..state.gate import WARRANT_ACT, Token, may_warrant
 from ..state.world import World
 from ..queries import cache, world_q
 from ..queries.person_q import ABOUT_KEYS
@@ -33,7 +33,7 @@ from ..queries.world_q import questions_for, restrained
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
 from ..loop.effects import EFFECTS
 from ..loop import effects_combat
-from ..loop.effects_migration import MOVED, SETTLED
+from ..loop.effects_migration import MOVED
 from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
 from ..seam.wrappers import sigma
@@ -370,13 +370,13 @@ class SeasonDriver:
     # -- a warrant obeyed -------------------------------------------------
     def serve_warrants(self, events: list, depth: Optional[int]) -> list:
         """v19 ARREST: OBEYING A WARRANT IS GOING THERE AND MAKING THE ARREST. For each of `events` by which an officer's `comply` on a warrant has put them in its town (no road
-        was left, or the road has ended), their arrest of the person wanted is folded now, as any `arrest` is: its own preconditions, draw and refusals. They are not asked again;
-        where the person is not there it is refused at `presence`, and the issuer hears of that as of an arrest (`loop/witness.py`, `loop/post.py`). [ASSUMPTION; Jordan to correct: the arrest costs
-        no day beyond the order's road.]"""
+        was left, or the road has ended), the officer goes to the person wanted where they are in that town (a `move` inside it, which a shut door refuses) and arrests them (`arrest`),
+        each folded as any such act is, with its own preconditions, draw and refusals. They are not asked again. A person who is not in the town is refused at `presence`, and the
+        issuer hears of that as of an arrest (`loop/witness.py`, `loop/post.py`). [ASSUMPTION; Jordan to correct: neither costs a day beyond the order's road.]"""
         w, out = self.w, []
         for e in events:
             a = self.act_of.get(e.id)
-            if a is None or a.verb != "comply" or e.kind not in (*WRITE_OPTIONAL["comply"], MOVED, SETTLED):
+            if a is None or a.verb != "comply" or e.kind not in (*WRITE_OPTIONAL["comply"], MOVED):
                 continue
             writ = subject_of(a)
             rec = w.records.get(writ) if isinstance(writ, str) else None
@@ -390,15 +390,20 @@ class SeasonDriver:
             if restrained(w, wanted, DETAIN_KIND):
                 continue                # already taken: there is nobody to arrest and nothing new to tell
             # through the seat that may take them, and failing that any seat of theirs: a person gone elsewhere is then refused as not there, not as beyond the officer's authority
-            seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices]
-            seat = min(seats, key=lambda s: (not may_warrant(w, a.actor, s, wanted), "dispatch" not in w.offices[s].remit_acts, s), default=None)
-            act = Act(H(w.world_seed, w.tick, a.actor, f"serve:{a.id}"), a.actor, "arrest", payload={"subject": wanted}, via=seat, day=self.day)
-            mark = len(w.log)
-            got = self.resolve(mint_token(w, WriteClass.ACTS), [act], depth)
-            self.stamp_day(mark, self.day)
-            for ev in got:
-                self.act_of[ev.id] = act
-            out.extend(got)
+            seats = [t.object for t in w.seat_holds(a.actor)]
+            seat = min(seats, key=lambda s: (not may_warrant(w, a.actor, s, wanted), WARRANT_ACT not in w.offices[s].remit_acts, s), default=None)
+            where = world_q.place_of(w, wanted) if wanted in w.persons else None
+            done = [("arrest", {"subject": wanted}, seat)]
+            if where is not None and where != world_q.place_of(w, a.actor) and world_q.settlement_at(w, where) == town:
+                done.insert(0, ("move", {"to": where}, None))
+            for verb, payload, via in done:
+                act = Act(H(w.world_seed, w.tick, a.actor, f"serve:{verb}:{a.id}"), a.actor, verb, payload=payload, via=via, day=self.day)
+                self._why[act.id] = [e.id]          # what it answers: the obedience, or the arrival
+                mark = len(w.log)
+                out.extend(self.resolve(mint_token(w, WriteClass.ACTS), [act], depth))
+                self.stamp_day(mark, self.day)
+                if (key := opportunity_key(verb, subject_of(act), payload)) is not None:
+                    self._realised.setdefault(a.actor, set()).add(key)
         return out
 
     # -- the question projection, built at barrier 2 -----------------------

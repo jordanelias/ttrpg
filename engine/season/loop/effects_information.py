@@ -27,7 +27,7 @@ from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import AMENDS_KEY, WHERE_REFUSED, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
-from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT, HEAD_SEATS      # v19 COURT NAMED: whose court a seat opens a case in
+from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
@@ -66,7 +66,7 @@ from ..queries.world_q import (
     commands, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
     refused_this_season,
     petition_asks,                                          # v19 PLEA
-    AT_STEM,                                                # v19 ARREST: the claim saying where a person is
+    AT_STEM, held_in_place, realm_head_seat,               # v19 ARREST: the claim saying where a person is; who can go; who is sovereign
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -427,9 +427,10 @@ def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[
     def can(x):
         return any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts and (town is None or purview_reaches(w, w.offices[t.object], town))
                    for t in w.persons[x].tenures)
-    sovereign = hold_force(w, HEAD_SEATS[0])
+    seated = realm_head_seat(w)
+    sovereign = None if seated is None else hold_force(w, seated)
     barred = {judge, wanted, None if sovereign is None else sovereign.subject}
-    able = [x for x in w.persons if x not in barred and can(x) and not restrained(w, x, DETAIN_KIND) and commands(w, judge, seat, x)]
+    able = [x for x in w.persons if x not in barred and can(x) and not held_in_place(w, x) and commands(w, judge, seat, x)]
 
     def how_far(x):
         here = ground_of(w, x)
