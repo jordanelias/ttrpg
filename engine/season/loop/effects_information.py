@@ -412,7 +412,7 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
-def _last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
+def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
     """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
     leaves), else their home."""
     p = w.persons.get(issuer)
@@ -447,7 +447,7 @@ def _eff_warrant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     """S-R04.c3.02 (B27.32; H-945, H-951 (a)) -- A WARRANT IS A WRIT WHOSE `terms` IS THE ACCUSED: `issue`'s body exactly (`_mint_dispensation`), drawn at the same standing, the man the act names in `subject`
     (a `Docketed` referent) the writ's `terms` and `to` the executor. What makes it a warrant rather than a writ is the mark it is minted with (`rosters.yaml: warrant_sourced.mark`, read by `data/rosters.py::is_warrant`), not what its `terms` names; the row
     is `issue`'s with the class H-945 names and kinds of its own."""
-    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True, "at": _last_known(w, a.actor, _operand(a, "subject"))})
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True, "at": last_known(w, a.actor, _operand(a, "subject"))})
 
 
 @effect_for("covenant")
@@ -1120,7 +1120,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # v19 SENTENCE (D3): A SENTENCE OF CUSTODY ON A MAN THE JUDGE IS NOT WITH HOLDS NOBODY -- he is WANTED: the judge draws up a warrant naming him, issued through his seat, which an officer may act on
     # (`arrest`). Present is `with`'s reading (one place).
     if kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and not in_the_same_town(w, party, a.actor):      # one already held is held on [ASSUMPTION: a second custody beside the first]
-        town = _last_known(w, a.actor, party)
+        town = last_known(w, a.actor, party)
         made = _mint_document(w, a, "dispensation", {"terms": party, "to": [officer] if (officer := _officer_for(w, a.actor, seat, party, town)) is not None else None, "at": town, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True},
                               _seat_rung(w, a))
         if not made.subjects:

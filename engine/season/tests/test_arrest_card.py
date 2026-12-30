@@ -86,7 +86,7 @@ def test_a_warrant_takes_its_officer_to_where_the_issuer_last_knew_the_person_to
     w = _world()
     w.persons[JUDGE].ledger.append(Claim("seen", JUDGE, WANTED, "stands_at", "S", 0, "firsthand", 100, "own"))
     _edge(w, WANTED, "Hh")
-    assert EI._last_known(w, JUDGE, WANTED) == "S"
+    assert EI.last_known(w, JUDGE, WANTED) == "S"
     w.rungs["S2"] = Rung("S2", "settlement")
     w.add_tenure(Tenure("t_s2", "S2", "D", "contain", since=0))
     w.records["wr"] = Record("wr", "S", "dispensation", subject_matter={"terms": WANTED, "to": [OFFICER], "at": "S2", "force": "Success", "warrant": True})
@@ -168,3 +168,35 @@ def test_an_officer_who_obeys_goes_and_makes_the_arrest():
     assert "arrest.refused" in kinds and "arrest.made" not in kinds and "arrest.refused" in heard, kinds
     kinds, heard = run("evade / defy", True)
     assert not [k for k in kinds if k.startswith("arrest.")] and "compliance.withheld" in heard, kinds
+
+
+def _gone_world():
+    """An officer who has obeyed a warrant and stands in its town; the person wanted is in another, and somebody beside the officer knows which."""
+    w = _world()
+    w.rungs["S2"] = Rung("S2", "settlement")
+    w.add_tenure(Tenure("t_s2", "S2", "D", "contain", since=0))
+    _edge(w, OFFICER, "S")
+    _edge(w, OTHER, "S")
+    _edge(w, WANTED, "S2")
+    w.records["wr"] = Record("wr", "S", "dispensation", subject_matter={"terms": WANTED, "to": [OFFICER], "at": "S", "force": "Success", "warrant": True})
+    w.persons[OFFICER].ledger.append(Claim("did", OFFICER, "wr", "compliance.given", True, w.tick, "firsthand", 100, "own", doer=OFFICER))
+    w.persons[OTHER].ledger.append(Claim("saw", OTHER, WANTED, "at", "S2", w.tick, "firsthand", 100, "own"))
+    return w
+
+
+def test_an_officer_learns_where_the_person_went_only_from_somebody_who_knows_and_does_not_favour_them():
+    w = _gone_world()
+    assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") == "S2"
+    w.persons[OTHER].stance.append((WANTED, 1.0, 1))
+    assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") is None, "a friend told the officer where they went"
+
+
+def test_an_officer_follows_the_person_to_where_they_hear_they_are_and_not_before():
+    from ..loop.driver import SeasonDriver
+    w = _gone_world()
+    d = SeasonDriver(w)
+    d.day = 0
+    assert not d.pursue_warrants(1), "the officer set out with nothing but the warrant's own town to go on"
+    w.persons[OFFICER].ledger.append(Claim("heard", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", chain=(OTHER,)))
+    kinds = [e.kind for e in d.pursue_warrants(1)]
+    assert any(k.startswith("travel.") for k in kinds), kinds

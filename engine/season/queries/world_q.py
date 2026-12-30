@@ -3466,6 +3466,22 @@ def residence_of(w: World) -> dict:
     return out
 
 
+def whereabouts_told(w: World, officer: str, wanted: str, town: str) -> Optional[str]:
+    """v19 ARREST: WHAT AN OFFICER WHO DOES NOT FIND THEM CAN LEARN IN `town`: the place the newest `at` claim about `wanted` gives, held by somebody standing there who does not favour
+    them (a friend keeps quiet), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
+    def newest(pid):
+        held = [(c.when, c.lap, c.value) for c in w.persons[pid].ledger if c.predicate == AT_STEM and c.subject == wanted and isinstance(c.value, str) and w.class_of(c.value) == "Rung"]
+        return max(held, default=None)
+    best = newest(officer)
+    for pid in sorted(w.persons):
+        if pid in (officer, wanted) or settlement_at(w, ground_of(w, pid)) != town or stance_toward(w.persons[pid], wanted) > 0:
+            continue
+        said = newest(pid)
+        if said is not None and settlement_at(w, said[2]) not in (None, town) and (best is None or said[:2] > best[:2]):
+            best = said
+    return best[2] if best is not None and settlement_at(w, best[2]) != town else None
+
+
 def held_in_place(w: World, pid: Optional[str]) -> bool:
     """WOUNDS: `carriers.confined` asked by id -- can this person leave where they are? One question for custody and the sick bed."""
     p = w.persons.get(pid) if pid is not None else None
