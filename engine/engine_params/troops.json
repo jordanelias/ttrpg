@@ -1515,7 +1515,7 @@
       "depth": 2,
       "primary": "lucerne_hammer",
       "secondary": null,
-      "armour": "medium",
+      "armour": "light",
       "roles": [
         "Push",
         "Hold"
@@ -1708,8 +1708,8 @@
     },
     "hammermen": {
       "primary": [
-        1.4726,
-        0.918
+        1.0317,
+        0.994
       ]
     },
     "pikes_with_swords": {
