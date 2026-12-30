@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (BED_VERBS, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
@@ -273,6 +273,10 @@ def _precedence_order(w: "World", scenes: list) -> tuple:
     return out, nets
 
 
+#: The `how` of the rows done in company or from a seat at a sitting, which a person just taken no longer has; a journey and a blow are refused elsewhere.
+COMPANY_HOWS = ("person", "sitting", "either")
+
+
 def _survives(self, w: "World", a: Act) -> list:
     """S27.1: a predecessor act can remove the actor. `[]` if `a.actor` is still in `w.persons`
     and on no road -- the caller folds normally. Otherwise an `act.ineligible` Event (already registered in
@@ -297,7 +301,9 @@ def _survives(self, w: "World", a: Act) -> list:
     # WOUNDS: what was chosen before the hurt or the capture is not done after it -- no march, fight or duel by either side of the duel.
     unfit = a.verb in BED_VERBS and any(held_in_place(w, pid) for pid in (a.actor, a.payload.get("to") if a.verb == "accept" and isinstance(a.payload, dict) else None))
     abed = p is not None and a.verb in SICKBED_VERBS and bedridden(p, w.fixtures.get("band_floors")["body"])
-    if p is not None and not unfit and not abed and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
+    # v19 ARREST: nor is what was chosen before an arrest, where it needs a freedom, a seat or company a prisoner has not: a person taken this season, by an Event of this world, does only what custody leaves them.
+    held = p is not None and a.verb not in CUSTODY_VERBS and getattr(VERB_TABLE.get(a.verb), "how", None) in COMPANY_HOWS and any(t.kind == DETAIN_KIND and t.live and (took := w.first_event_naming(t.id)) is not None and took.emitted_at == w.tick for t in p.tenures)
+    if p is not None and not unfit and not abed and not held and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
         return []
     TRACE.decision(f"{a.actor} does not survive to act", "S27.1",
                    chose="emit `act.ineligible`; a predecessor removed the actor",
@@ -476,10 +482,6 @@ def _names_clause(verdict: Verdict, a: Act, clause: str) -> Verdict:
     readers of `Event.observed` take the last read as the one that decided the act (`loop/witness.py`'s `with` absence, `aperture`). WORLD-ONLY (`CLAUSE_STEM`): WITNESS deposits no claim
     of it, so the world moves by the Event's hash and by nothing a person holds. What is admitted and what is refused is untouched; only what the Event says."""
     return replace(verdict, observed=tuple(verdict.observed) + (_clause_read(a, clause),))
-
-
-#: The stem a refusal for want of reach leaves its actor: the ground the person it named answers to.
-WHERE_REFUSED = "stands_at"
 
 
 def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:

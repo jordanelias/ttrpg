@@ -36,7 +36,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
+    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CUSTODY_VERBS, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -1238,9 +1238,6 @@ _WARRANT_KINDS = frozenset(WARRANT_SOURCED.values())
 _WARRANT_ROW = KIND_VERB.get("warrant.issued")
 _ARREST_SEATS = tuple(sorted(s for s, seat_row in SEAT_ROW_BY_ID.items()
                              if {e.partition(":")[2] for e in VERB_TABLE["arrest"].eligibility} & set(seat_row.get("remit_acts") or ())))
-#: ARREST: ALL A PRISONER IS STILL OFFERED -- what is said to whoever comes, and what is settled in their own mind. No court, writ, office, work or road.
-#: [ASSUMPTION; Jordan to correct: which acts custody leaves a person]
-CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe"})
 VIOLENCE_CONTEXT_READERS: dict = {}
 
 

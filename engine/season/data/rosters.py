@@ -815,6 +815,11 @@ for _k, _m in WARRANT_MARK.items():
         raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
                           needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
 AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld complaint gives
+#: The stem a refusal for want of reach leaves its actor: the ground the person it named answers to.
+WHERE_REFUSED = "stands_at"
+#: ARREST: ALL A PRISONER IS STILL OFFERED, AND ALL THEY STILL DO OF WHAT THEY CHOSE BEFORE THE ARREST -- what is said to whoever comes, and what is settled in their own mind. No court, writ, office,
+#: work or road. [ASSUMPTION; Jordan to correct: which acts custody leaves a person]
+CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe"})
 
 
 def is_warrant(kind, content) -> bool:

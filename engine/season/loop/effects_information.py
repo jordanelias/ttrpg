@@ -25,7 +25,7 @@ from ..data.content import untried         # v19 SENTENCE: what the offence list
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
-from ..data.rosters import AMENDS_KEY, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
+from ..data.rosters import AMENDS_KEY, WHERE_REFUSED, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
@@ -63,7 +63,7 @@ from ..queries.world_q import (
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    in_the_same_town, maker_of, residence_of, settlement_at,
+    commands, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
     refused_this_season,
     petition_asks,                                          # v19 PLEA
 )
@@ -72,6 +72,7 @@ from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped a
 from .predicates import _req_utter, charged_file         # B25.06: B21.62's and B21b.13's clauses, now this effect's decline; B25.10: the file a charge is on
 from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
+    WARRANT_ACT,
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
     may_declare, may_warrant, may_wage, seat_faction,
@@ -410,12 +411,34 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
+def _last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
+    """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (`stands_at`, what a refusal for want of reach leaves), else
+    their home. [ASSUMPTION; Jordan to correct: nothing else a person holds names a place.]"""
+    p = w.persons.get(issuer)
+    held = [c for c in (p.ledger if p is not None else ()) if c.predicate == WHERE_REFUSED and c.subject == wanted]
+    at = max(held, key=lambda c: (c.when, c.lap)).value if held else residence_of(w).get(wanted)
+    return settlement_at(w, at) if at is not None else None
+
+
+def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
+    """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who holds a seat that may arrest, never the judge or the wanted person; one already in the town the person was last known
+    in first, then the nearest by road. `None`: nobody, and the warrant names nobody."""
+    able = [x for x in w.persons if x not in (judge, wanted) and any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts for t in w.persons[x].tenures)
+            and commands(w, judge, seat, x)]
+
+    def how_far(x):
+        here = ground_of(w, x)
+        days = road_days(w, here, town) if here is not None and town is not None else None
+        return (settlement_at(w, here) != town, days is None, days or 0, x)
+    return min(able, key=how_far, default=None)
+
+
 @effect_for("warrant")
 def _eff_warrant(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """S-R04.c3.02 (B27.32; H-945, H-951 (a)) -- A WARRANT IS A WRIT WHOSE `terms` IS THE ACCUSED: `issue`'s body exactly (`_mint_dispensation`), drawn at the same standing, the man the act names in `subject`
     (a `Docketed` referent) the writ's `terms` and `to` the executor. What makes it a warrant rather than a writ is the mark it is minted with (`rosters.yaml: warrant_sourced.mark`, read by `data/rosters.py::is_warrant`), not what its `terms` names; the row
     is `issue`'s with the class H-945 names and kinds of its own."""
-    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True})
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True, "at": _last_known(w, a.actor, _operand(a, "subject"))})
 
 
 @effect_for("covenant")
@@ -1088,7 +1111,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # v19 SENTENCE (D3): A SENTENCE OF CUSTODY ON A MAN THE JUDGE IS NOT WITH HOLDS NOBODY -- he is WANTED: the judge draws up a warrant naming him, issued through his seat, which an officer may act on
     # (`arrest`). Present is `with`'s reading (one place).
     if kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and not in_the_same_town(w, party, a.actor):      # one already held is held on [ASSUMPTION: a second custody beside the first]
-        made = _mint_document(w, a, "dispensation", {"terms": party, "to": None, "at": None, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True},
+        town = _last_known(w, a.actor, party)
+        made = _mint_document(w, a, "dispensation", {"terms": party, "to": [officer] if (officer := _officer_for(w, a.actor, seat, party, town)) is not None else None, "at": town, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True},
                               _seat_rung(w, a))
         if not made.subjects:
             return NO_CHANGE

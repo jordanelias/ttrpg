@@ -9,7 +9,7 @@ from ..decision.options import opening_set
 from ..harness import probes as P
 from ..loop import effects_information as EI
 from ..queries import world_q
-from ..state.carriers import Claim, Office, Record, Tenure
+from ..state.carriers import Claim, Office, Record, Rung, Tenure
 
 JUDGE, KING, OFFICER, WANTED, OTHER = "p_high", "p_king", "p_other", "p_mid", "p_low"
 CAPTAIN = "off_guard_captain"           # a rostered seat that grants `dispatch`
@@ -79,3 +79,36 @@ def test_a_confession_is_of_the_prisoners_own_doing_never_of_what_they_heard():
     assert not EI._founded_confession(w, WANTED, "case"), "a confession of a deed only heard of"
     w.persons[WANTED].ledger.append(Claim("did", WANTED, WANTED, "person.died", True, 0, "firsthand", 100, "own", doer=WANTED))
     assert EI._founded_confession(w, WANTED, "case")
+
+
+def test_a_warrant_takes_its_officer_to_where_the_issuer_last_knew_the_person_to_be():
+    """The warrant names the issuer's last known place, never the true one, and is offered to its officer to obey while they are not there. CONTROL: once the officer stands in that town it asks no travel."""
+    w = _world()
+    w.persons[JUDGE].ledger.append(Claim("seen", JUDGE, WANTED, "stands_at", "S", 0, "firsthand", 100, "own"))
+    _edge(w, WANTED, "Hh")
+    assert EI._last_known(w, JUDGE, WANTED) == "S"
+    w.rungs["S2"] = Rung("S2", "settlement")
+    w.add_tenure(Tenure("t_s2", "S2", "D", "contain", since=0))
+    w.records["wr"] = Record("wr", "S", "dispensation", subject_matter={"terms": WANTED, "to": [OFFICER], "at": "S2", "force": "Success", "warrant": True})
+    w.persons[OFFICER].ledger.append(Claim("c", OFFICER, "wr", "content:dispensation", (("terms", WANTED), ("to", (OFFICER,)), ("at", "S2"), ("warrant", True)), 0, "firsthand", 100, "own"))
+    assert "wr" in world_q.writs_addressed(w, w.persons[OFFICER])
+    _edge(w, OFFICER, "S2")
+    assert "wr" not in world_q.writs_addressed(w, w.persons[OFFICER])
+
+
+def test_an_act_chosen_before_an_arrest_does_not_happen():
+    """The one who chose to speak at court and was then held does not; a prisoner may still speak to whoever comes."""
+    from ..loop.driver import SeasonDriver
+    from ..state.carriers import Act, Event
+    w = _world()
+    d = SeasonDriver(w)
+    w.add_tenure(Tenure("t_det", OFFICER, CAPTAIN, "detain", since=0))
+    w.log.append(Event("e_taken", "arrest.made", [P.apparatus_receipt(w, "t_det", "Tenure", "Act", "since")], ["ROOT"], w.tick))
+    assert d._survives(w, Act(id="m", actor=OFFICER, verb="speak", payload={"subject": WANTED}))
+    assert not d._survives(w, Act(id="t", actor=OFFICER, verb="tell", payload={"subject": WANTED}))
+
+
+def _edge(w, who, where):
+    edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == who and t.live]
+    edge.object = where
+    w.discard_caches()
