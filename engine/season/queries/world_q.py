@@ -97,7 +97,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
-    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, SHRINE_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND, SCHEDULED_KIND, SITS,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -2295,6 +2295,19 @@ def is_townspeople(w: World, pid: str) -> bool:
     """v19 HOLY PLACES: a crowd of one descent (`townspeople`'s own test), never a named person or a guard."""
     p = w.persons.get(pid)
     return p is not None and p.is_cohort and p.heritage is not None
+
+
+def holds_ground(w: World, pid: str, town: str) -> bool:
+    """v19 HOLY PLACES: does `pid` hold `town`, or the territory it lies in."""
+    return _holds_town_or_land(w, pid, town)
+
+
+def shrines_held(w: World, p: Person) -> tuple:
+    """v19 HOLY PLACES: THE SHRINES OF THE OLD FAITH ON GROUND `p` HOLDS, offered to one whose own creed stands against that faith: what he may shut or pull down. Asked only of a
+    man who holds a seat or land."""
+    if not any(t.kind == "hold" and t.live for t in p.tenures) or conviction_stand(p, old_faith()) >= 0:
+        return ()
+    return tuple(s.id for s in w.sites.values() if s.kind == "shrine" and holds_ground(w, p.id, settlement_at(w, s.rung)))
 
 
 def shrine_open(w: World, town: str) -> bool:
@@ -11304,6 +11317,7 @@ OCCASION_TERMS = (
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted", "fallen", "taker",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "shrine",      # v19 HOLY PLACES: the shrines on ground he holds
     "pulpit",      # v19 HOLY PLACES: the Church's creed, for its man where he has a town to speak to
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "muster",      # v19 ARMIES: the army a commander at war holds under strength (`armies_to_muster`)
@@ -12253,6 +12267,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     hearings = hearings_before(w, p, parties_before(w, p, sittings))
     held_terms.append(("party", tuple((m, PARTY_CLASS) for m in dict.fromkeys(m for m, _seat, _paper in hearings))))
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
+    held_terms.append(("shrine", tuple((s, SHRINE_CLASS) for s in shrines_held(w, p))))     # v19 HOLY PLACES: what `shut` and `pull_down` form on
     crowds = flock(w, p.id)      # v19 HOLY PLACES: a church's man where a church stands may speak to the town on the Church's creed
     held_terms.append(("pulpit", ((church_faction(), "Proposition"),) if crowds else ()))
     held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them

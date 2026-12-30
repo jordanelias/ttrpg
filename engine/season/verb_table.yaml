@@ -126,6 +126,8 @@ reach:
   accept:           {how: force, days: 1, small: false, scene: true}
   march:            {how: force, days: 3, small: false, scene: true}
   raze:             {how: force, days: 1, small: false, scene: true}
+  shut:             {how: rule, days: 0, small: false}
+  pull_down:        {how: force, days: 1, small: false, scene: true}
   riot:             {how: force, days: 1, small: false, scene: true}
   seize:            {how: force, days: 1, small: false, scene: true}
   seize_place:      {how: force, days: 1, small: false, scene: true}
@@ -2420,6 +2422,52 @@ verbs:
     disposal_note: "v9 IN-31 (H-100): WHAT A REVOCATION COSTS THE MAN REVOKED, read off the SEAT'S conferral basis (`Office.conferral`, ED-IN-0256 (2)). The one owner is `state/gate.py::REVOCATION_DISPOSAL` (JORDAN, 2026-10-21, answering the IN-31 design's A1: `appointed` -> a PERMANENT `ban : him -> Act.via`, SC-03a's restraint, which `confer`, `oblige` and the fold's readers already refuse; `elected`, `annex`, `None` -> nothing). `Tenure.since` is the ban's opening (`determine`'s precedent). `emits` STAYS `tenure.closed`: the ban earns no event of its own (`determine`'s disposal earns only `matter.determined`), and `tenure.opened` here would make it a second emitter of a kind `data/verbs.py::KIND_VERB` maps to `confer`, unpricing every `confer` deed. The ban carries no term; only `pardon` (`_eff_pardon`) closes one, through the dismissing seat, so otherwise death ends it. NOT REVOCATIONS, and so costing nothing: a termed hold maturing at MATTER (`T-n`), a `release` or a self-revocation of one's own seat (`T-m`; no self-ban), a `confer` displacing an incumbent (A1), a death (`cascade`). ⚠ It is the seat's basis, not the route by which the man came to sit: `confer` fills all three bases. A computed `revoke` executes 0 times on `build_realm(0)` (H-207 ruling (A)), so the outcome is observed by hand-built acts (`tests/test_in31_revocation_cost.py`)."
     eligibility_note: "§E3's eligibility cell carried a PRECONDITION as well as the remit act (`remit:revoke + ...`). The act is the eligibility and the basis is a `requires`: the fold splits on the first `:` and tests the whole tail against the remit roster."
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
+  - verb:        "shut"
+    public:      true
+    regard_sign: -1
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn"
+    referent_class: Shrine
+    requires:    "the subject is a shrine of the old faith on ground the actor holds, and it stands open"
+    requires_typed:
+      form:      existence
+      of:        subject
+      kind:      Site
+      conjunct:  exists
+    writes:      ["Site.condition", "Person.stance"]
+    emits:       ["shrine.shut"]
+    emits_on_refusal:
+      exists:      ["shrine.refused"]
+      write:       ["shrine.refused"]
+      sequence:    ["shrine.refused"]
+    grade:       "assumption"
+    source:      "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
+  - verb:        "pull_down"
+    public:      true
+    regard_sign: -1
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn"
+    referent_class: Shrine
+    requires:    "the subject is a shrine of the old faith on ground the actor holds"
+    requires_typed:
+      form:      existence
+      of:        subject
+      kind:      Site
+      conjunct:  exists
+    writes:      ["Site.exists", "Person.stance"]
+    emits:       ["shrine.pulled_down"]
+    emits_on_refusal:
+      exists:      ["shrine.refused"]
+      write:       ["shrine.refused"]
+      sequence:    ["shrine.refused"]
+    grade:       "assumption"
+    source:      "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
   - verb:        "sabotage"
     public:      false
     difficulty:  "demanding"

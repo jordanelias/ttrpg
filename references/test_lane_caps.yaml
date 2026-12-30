@@ -10,9 +10,9 @@ lanes:
     base: 3838
     warrants:
       - batch: v19 HOLY PLACES with PARISH (2026-12-30)
-        added: 5
+        added: 7
         behaviour: >-
-          shrines stand where the old faith does and priest posts are built empty; the head raises only a local; a sermon moves one crowd one step, never a whole town nor past an open shrine; only the Church tends a town's crowd
+          shrines stand where the old faith does and priest posts are built empty; the head raises only a local; a sermon moves one crowd one step, never a whole town nor past an open shrine; only the Church tends a town's crowd; whoever holds the ground shuts or pulls down a shrine and its people hold it against him; it is offered only to a holder against that faith
       - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
         added: 2
         behaviour: >-

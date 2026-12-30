@@ -145,3 +145,31 @@ def test_only_the_church_tends_a_towns_crowd():
     for i in range(12):
         _fold(w, d, Act(f"p{i}", priest, "tend", payload={"subject": crowd.id}))
     assert crowd.body > 100
+
+
+def test_the_holder_of_the_ground_shuts_and_pulls_down_a_shrine_and_answers_for_it():
+    w, d = _world()
+    shrine = next(s for s in w.sites.values() if s.kind == "shrine")
+    town = shrine.rung
+    holder = next(x for x in sorted(w.persons) if q.holds_ground(w, x, town))
+    other = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and not q.holds_ground(w, x, town))
+    faithful = [p for p in q.townspeople(w, town) if old_faith() in q.stands_for(p, "stands")]
+    assert faithful and not any(s[0] == holder for p in faithful for s in p.stance)
+    out = _fold(w, d, Act("h0", other, "pull_down", payload={"subject": shrine.id}))
+    assert shrine.id in w.sites and [e.kind for e in out] == ["shrine.refused"]
+    out = _fold(w, d, Act("h1", holder, "shut", payload={"subject": shrine.id}))
+    assert "shrine.shut" in [e.kind for e in out]
+    assert not q.shrine_open(w, town) and w.sites[shrine.id].condition > 0
+    assert all(any(s[0] == holder and s[1] < 0 for s in p.stance) for p in faithful)
+    out = _fold(w, d, Act("h2", holder, "pull_down", payload={"subject": shrine.id}))
+    assert shrine.id not in w.sites and "shrine.pulled_down" in [e.kind for e in out]
+
+
+def test_a_shrine_is_offered_only_to_a_holder_whose_creed_stands_against_it():
+    w = build_realm(0)
+    shrine = next(s for s in w.sites.values() if s.kind == "shrine")
+    holder = next(w.persons[x] for x in sorted(w.persons) if q.holds_ground(w, x, shrine.rung))
+    holder.conviction = {**holder.conviction, old_faith(): 0}
+    assert shrine.id in q.shrines_held(w, holder)
+    holder.conviction = {**holder.conviction, old_faith(): 5}
+    assert q.shrines_held(w, holder) == ()

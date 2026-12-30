@@ -15,7 +15,9 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data.requires import Observation
 from ..data.rosters import RUNG_KINDS, SITE_KINDS, WORKS_NEEDS
-from ..queries.world_q import LACKS_STEM, PRICED_STEM, beyond_border, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
+from ..queries.person_q import stands_for
+from ..data.rosters import old_faith
+from ..queries.world_q import holds_ground, settlement_at, townspeople, LACKS_STEM, PRICED_STEM, beyond_border, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject
 from ..state.ids import H
@@ -316,6 +318,60 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     def perform() -> None:
         w.sites[sid] = site
     return Change((Subject.entity("sites", sid, "site.built"),), perform)
+
+
+def _shrine_of(w: "World", a: "Act"):
+    """v19 HOLY PLACES: the shrine the act names, on ground its actor holds (`world_q.holds_ground`), else `None` with the reason on the refusal."""
+    s = w.sites.get(_operand(a, "subject"))
+    town = None if s is None else settlement_at(w, s.rung)
+    return (s, town) if s is not None and s.kind == "shrine" and town is not None and holds_ground(w, a.actor, town) else (None, None)
+
+
+def _faithful_hold_it(w: "World", a: "Act", town: str) -> list:
+    """WHOEVER SHUTS OR PULLS DOWN A SHRINE ANSWERS FOR IT: each crowd of the old faith in that town holds it against him, at the weight a lost field's grudge carries."""
+    old = old_faith()
+    return [p for p in townspeople(w, town) if old in stands_for(p, "stands") and p.id != a.actor]
+
+
+def _answered(w: "World", a: "Act", crowds: list) -> tuple:
+    weight = w.fixtures.get("field_grudge_weight")
+
+    def perform() -> None:
+        for p in crowds:
+            p.stance.append((a.actor, -1.0, weight))
+    return tuple(Subject.entity("persons", p.id, fields=("stance",)) for p in crowds) if weight else (), perform if weight else (lambda: None)
+
+
+@effect_for("shut")
+def _eff_shut(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """v19 HOLY PLACES: WHOEVER HOLDS THE GROUND SHUTS A SHRINE -- its condition falls to just under the `open` floor, so nobody gathers there until it is mended (`restore`). A shut
+    shrine declines."""
+    s, town = _shrine_of(w, a)
+    floor = w.fixtures.get("band_floors")["shrine"]["open"]
+    if s is None or s.condition < floor:
+        return short_of(a, "no open shrine there on ground you hold")
+    fall = floor - 1 - s.condition
+    cell = Subject.staged("Site", s.id, "condition")
+    stances, answer = _answered(w, a, _faithful_hold_it(w, a, town))
+
+    def perform() -> None:
+        w.stage(cell.ref[1], a.id, fall)
+        answer()
+    return Change((cell, *stances), perform)
+
+
+@effect_for("pull_down")
+def _eff_pull_down(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """v19 HOLY PLACES: WHOEVER HOLDS THE GROUND PULLS A SHRINE DOWN -- the Site ends, as `raze` ends a town's."""
+    s, town = _shrine_of(w, a)
+    if s is None:
+        return short_of(a, "no shrine there on ground you hold")
+    stances, answer = _answered(w, a, _faithful_hold_it(w, a, town))
+
+    def perform() -> None:
+        del w.sites[s.id]
+        answer()
+    return Change((Subject.entity("sites", s.id), *stances), perform)
 
 
 @effect_for("raze")
