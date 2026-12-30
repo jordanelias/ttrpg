@@ -5923,7 +5923,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return r._replace(shut=True)
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
-        if off is not None and lord_seat(w, off) and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or holds_a_town(w, to)):
+        if off is not None and lord_seat(w, off) and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or (to != p.id and holds_a_town(w, to))):      # one may always take their own town back
             return r._replace(shut=True)
         # v17 M.D9 (X8), NEWS (v19): who holds an office above the speaker's is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):

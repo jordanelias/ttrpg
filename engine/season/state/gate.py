@@ -916,20 +916,21 @@ def holds_a_town(w: "World", pid: Optional[str]) -> bool:
     return any(t.kind == "hold" and t.live and t.subject == pid and t.object in w.offices and lord_seat(w, w.offices[t.object]) for t in w.tenures)
 
 
-def carried_seats(w: "World", dead: str) -> tuple:
-    """v19 DEPUTIES: THE LORD SEATS THAT GO WITH `dead`'s HEAD SEAT: those they died holding, still empty. A seat they had handed to a deputy is the deputy's and goes nowhere.
-    [ASSUMPTION; medium; Jordan to correct]"""
+def carried_seats(w: "World", dead: str, heads) -> tuple:
+    """v19 DEPUTIES: THE LORD SEATS THAT GO WITH THE HEAD SEATS `heads`: those `dead` died holding of a claimed head seat's own house, still empty. A duchess who was also
+    queen leaves each house its own towns; a seat handed to a deputy is the deputy's and goes nowhere. [ASSUMPTION; medium; Jordan to correct]"""
     held = w.estates[dead]["objects"] if dead in w.estates else ()
-    if not any(o in HEAD_SEATS for o in held):
-        return ()
-    return tuple(o for o in held if o in w.offices and lord_seat(w, w.offices[o]) and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures))
+    houses = {w.offices[o].faction for o in heads if o in HEAD_SEATS and o in held}
+    return tuple(o for o in held if o in w.offices and w.offices[o].faction in houses and lord_seat(w, w.offices[o])
+                 and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures))
 
 
 def waits_on_claim(w: "World", off: Office) -> bool:
-    """v19 DEPUTIES: IS `off` A DEAD DUKE'S OWN LORD SEAT WHOSE HEAD SEAT STILL STANDS EMPTY? No seat confers it then: the claim carries it."""
-    if not w.estates or (dead := last_dead_holder(w, off.id)) is None or off.id not in carried_seats(w, dead):
+    """v19 DEPUTIES: IS `off` A DEAD DUKE'S OWN LORD SEAT WHOSE HOUSE'S HEAD SEAT STILL STANDS EMPTY? No seat confers it then: the claim carries it."""
+    if not w.estates or (dead := last_dead_holder(w, off.id)) is None:
         return False
-    return any(o in HEAD_SEATS and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures) for o in w.estates[dead]["objects"])
+    empty = [o for o in w.estates[dead]["objects"] if o in HEAD_SEATS and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures)]
+    return off.id in carried_seats(w, dead, empty)
 
 
 def regency_ends(w: "World", actor: str) -> Optional[int]:
@@ -2046,7 +2047,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if opened and seat is not None and owner == actor and may_sit(w, t.subject) and lord_seat(w, seat) and w.estates:
         dead = last_dead_holder(w, seat.id, besides=t)
         if dead is not None and any(h.kind == "hold" and h.live and h.subject == actor and h.since == w.tick and h.object in HEAD_SEATS
-                                    and h.object in w.estates[dead]["objects"] for h in w.tenures):
+                                    and h.object in w.estates[dead]["objects"] and w.offices[h.object].faction == seat.faction for h in w.tenures):
             return CLAIM
     if seat is None:
         return None

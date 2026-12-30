@@ -220,7 +220,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         # reopens his edge
         return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a seat on its own holder")
     for holder in holders:
-        if holder != a.actor and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a seat they hold themselves
+        if not (holder == a.actor and lord_seat(w, off)) and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a town they hold themselves
             return _refuse_at("held", f"{a.actor} displacing {holder!r} on {obj!r}",
                               "a confer displacing a holder who carries a live commit")
     # G3: displacing the holder CLOSES HIS EDGE -- T-o, through the seat exercised.
