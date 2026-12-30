@@ -1121,6 +1121,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))
+    # v19 PLANS: A PLAN FOR EACH BUILDING THE PERSON MAY HAVE DRAWN (`Question.plans`): a `create_record` of a `works`, the town its subject and its paying rung.
+    if q.plans and not cohort_only and "create_record" not in withheld and person_side_eligible(p, VERB_TABLE["create_record"]):
+        out.extend(Candidate("create_record", town, {"subject": town, "kind": "works", "subject_matter": {"plan": kind, "at": town}, "rung": town, "plan_at": town}) for town, kind in q.plans)
     # v19 RISING: REFUSING THE LORD IS OFFERED ON A PETITION OF THEIR OWN THAT WAS REFUSED OR LEFT UNANSWERED (`world_q.petitions_unmet`), to a crowd as to a person of name
     out.extend(Candidate("evade / defy", rid, {"subject": rid, "rise": rid}) for rid, name in q.occasions
                if name == "petition_refused" and "evade / defy" not in withheld and person_side_eligible(p, VERB_TABLE["evade / defy"]))

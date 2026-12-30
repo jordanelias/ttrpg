@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS, church_faction
+from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS, PLANNABLE, WORKS_NEEDS, church_faction
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import LIE_VERBS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -2830,6 +2830,7 @@ def _war_roads(w: World) -> _WarRoads:
     return _WarRoads(near, rung_of, shut, side, foes, keepers)
 
 
+@kept_while_reading
 def _beyond_towns(w: World) -> dict:
     """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
     (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF (`_war_roads`); a town the map does not hold is
@@ -8669,6 +8670,49 @@ def works_unmade(w: World, p: Person) -> tuple:
     return tuple(sorted(out.items()))
 
 
+def works_under_way(w: World, town: str) -> list:
+    """v19 PLANS: `[(works id, plan)]`, what is being raised in `town`: a `plannable` works planned there, held by whoever's hold governs the town, whose Site is not there, stands at 0, or
+    cannot yet be raised to full (`ceiling`: its terms have not all ripened). One who has lost the town holds up nothing."""
+    ruler = governing_hold(w, town)
+    out = []
+    for rid in sorted(w.records):
+        rec = w.records[rid]
+        plan, at = works_target(rec.kind, rec.subject_matter)
+        held = hold_force(w, rid) if plan in PLANNABLE and ruler is not None and settlement_at(w, at) == town else None
+        if held is None or held.subject != ruler.subject:
+            continue
+        site = w.sites.get(made_id(rec, plan))
+        if site is None or site.condition <= 0 or ceiling(w, site) < w.fixtures.get("condition_scale"):
+            out.append((rid, plan))
+    return out
+
+
+def town_missing(w: World, town: str) -> tuple:
+    """v19 PLANS: the `plannable` kinds `town` has no standing Site of."""
+    stands = {s.kind for s in w.sites.values() if s.condition > 0 and settlement_at(w, s.rung) == town}
+    return tuple(k for k in PLANNABLE if k not in stands)
+
+
+@kept_while_reading
+def towns_governed(w: World) -> dict:
+    """v19 PLANS: `{holder: the towns whose governing hold is theirs}`."""
+    out: dict = {}
+    for rid in sorted(w.rungs):
+        if w.rungs[rid].kind == HUNGER_KIND and (t := governing_hold(w, rid)) is not None:
+            out.setdefault(t.subject, []).append(rid)
+    return out
+
+
+def plans_open(w: World, p: Person) -> tuple:
+    """v19 PLANS: `((town, kind), ...)`, what `p` may have a plan drawn for: each building missing from a town they govern, where nothing is being raised there already (one at a time).
+    One who holds a building plan not yet started draws no other: they build it first."""
+    ruled = towns_governed(w).get(p.id, ())
+    if any(kind in PLANNABLE and settlement_at(w, works_target(w.records[rid].kind, w.records[rid].subject_matter)[1]) in ruled for rid, kind in works_unmade(w, p)):
+        return ()      # a plan for a town they have since lost holds nothing up
+    return tuple((town, k) for town in ruled if not works_under_way(w, town) for k in town_missing(w, town)
+                 if not works_for(w, town, k) and not any(without_material(w, town, m) for m in WORKS_NEEDS[k]))
+
+
 def works_question(w: World, p: Person, rid: str) -> Question:
     """THE STANDING QUESTION A MASTER OF AN UNMADE WORKS IS ASKED (B12c.20, `14_VERBS_MATERIAL_C` §3 (a)(ii); [ASSUMPTION; medium; Jordan to correct; revert: drop (ii) -- the call in
     `questions_for` -- and the works waits on a referent coincidence]): `q:works:{rid}`, `claim_landed`, the works the one plain referent, `about` the newest content claim of it his OWN ledger holds
@@ -12458,7 +12502,8 @@ OCCASION_TERMS = (
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
-    "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached")     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
+    "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
+    "unbuilt")                                     # v19 PLANS: a town of theirs with a building missing (`plans_open`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -13526,6 +13571,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v19 TORN GROUND: AND THE SEALED PAPER THEY HOLD, NAMED ONLY, as a peace offered is: a `Record` class stamp would put a writ's answers on it.
     if out and sealed:
         out[0] = _stamped(out[0], (), w, named=tuple((r, "instructed") for r in sealed))
+    # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
+    if plans := plans_open(w, p):
+        if not out:
+            out.append(Question(f"q:need:{plans[0][0]}", "need", (), plans[0][0]))
+        out[0] = _stamped(replace(out[0], plans=plans), (), w, named=tuple((t, "unbuilt") for t in dict.fromkeys(t for t, _k in plans)))
     # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     if out and (offered := peace_offered(w, p)):
         out[0] = _stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered))

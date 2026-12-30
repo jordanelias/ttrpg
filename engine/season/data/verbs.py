@@ -2057,6 +2057,8 @@ def act_key(verb: str, subject, operands) -> str:
     voc = VOCATION_SOURCED.get(verb)
     if voc is not None and ops.get(voc) is not None:
         key += f"#{ops[voc]}"
+    if ops.get("kind") == "works":      # v19 PLANS: two plans for one town are two acts
+        key += f"#{(ops.get('subject_matter') or {}).get('plan')}"
     if row is not None:
         for n in (*row.known_person_operands(), *((row.counterparty,) if row.counterparty_optional else ())):      # v19 JOINING: two askings are two acts
             if ops.get(n) is not None:

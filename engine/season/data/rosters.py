@@ -1227,6 +1227,9 @@ def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
 
 
 WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(SITE_KINDS), set(MATERIALS))      # `build` alone reads it, and it builds sites
+PLANNABLE = tuple(roster("plannable"))      # v19 PLANS: the buildings a plan may be drawn for in play
+if not set(PLANNABLE) <= set(WORKS_NEEDS):
+    raise ValueError(f"`plannable` names {sorted(set(PLANNABLE) - set(WORKS_NEEDS))}, which `works_needs` cannot raise")
 
 
 def _load_works_verbs(values: dict) -> dict:

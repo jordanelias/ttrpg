@@ -7574,6 +7574,19 @@
             "iron"
           ]
         },
+        "plannable": {
+          "source": "v19 PLANS (ED-SE-0117): a building that does something. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "note": "THE SITE KINDS A PLAN MAY BE DRAWN FOR IN PLAY (`queries/world_q.py::plans_open`): each changes what somebody can do. Fields and harbours wait on land worth it; dwellings are raised at a hearth.",
+          "values": [
+            "garrison",
+            "barracks",
+            "archery_range",
+            "stable",
+            "siege_workshop",
+            "smithy"
+          ]
+        },
         "works_needs": {
           "source": "v19 MATERIALS (ED-SE-0105): a works asks for the material at home or by road, never for counted units. [ASSUMPTION; Jordan to correct]",
           "open": false,
@@ -11141,6 +11154,12 @@
             ],
             "narrows": true,
             "steps": 6
+          },
+          "unbuilt": {
+            "answered_by": [
+              "create_record"
+            ],
+            "slot": "plan_at"
           },
           "instructed": {
             "answered_by": [

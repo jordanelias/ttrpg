@@ -96,6 +96,7 @@ from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN
 from ..queries.world_q import continuations
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
+from ..state.containment import lives_in
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
 
@@ -140,6 +141,20 @@ def creation_lines(w: Any) -> list:
     """THE CREATION SHEET AS PRINTED LINES, one per person who can be played (`decision/sheet.py::creation_sheet`, a crowd left out: it is offered nothing but to answer an order
     sent to it): the pick list `main` prints, here and in `scenarios.main`, for a scenario with no default seat. Reads `w`, writes nothing."""
     return [f"   {c.id} · {c.name} · holds {list(c.holdings)} · pursuits {dict(c.pursuits)}" for c in creation_sheet(w.persons.values()) if not c.cohort]
+
+
+def town_pages(w: Any, p: Any) -> list:
+    """v19 PLANS: A PAGE FOR EACH TOWN `p` GOVERNS OR LIVES IN: `{"town", "holder", "stands", "rising", "missing"}` -- who holds it (the hold that governs it), what stands there as `(kind, condition)`,
+    the plans being raised as `(plan, works id)`, and the buildings it lacks (`world_q.town_missing`). The town as it is: they are of it, or rule it."""
+    lives = world_q.settlement_at(w, lives_in(p))
+    pages = []
+    for town in sorted({*world_q.towns_governed(w).get(p.id, ()), *((lives,) if lives is not None else ())}):
+        held = world_q.governing_hold(w, town)
+        pages.append({"town": town, "holder": held.subject if held is not None else None,
+                      "stands": sorted((s.kind, s.condition) for s in w.sites.values() if world_q.settlement_at(w, s.rung) == town),
+                      "rising": [(plan, rid) for rid, plan in world_q.works_under_way(w, town)],
+                      "missing": list(world_q.town_missing(w, town))})
+    return pages
 
 
 def board(p: Any, fixtures: Any) -> list:
@@ -745,7 +760,7 @@ def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] 
     _, s, off = seen_at(w, sheet, verbs) if seen is None else seen
     pair = wire((s, off))
     offered = dict(pair[1], rows=[{"index": i, **r} for i, r in enumerate(pair[1]["rows"])])
-    return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered,
+    return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered, "towns": wire(town_pages(w, w.persons[sheet.person_id])),
             "digest": digest128(canonical(pair))}
 
 
