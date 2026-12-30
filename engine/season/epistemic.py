@@ -46,7 +46,7 @@ from .data.matrix import MATRIX
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, CAPTIVE_KINDS, DETAIN_KIND, PLACE_NEWS_KINDS, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, CAPTIVE_KINDS, DETAIN_KIND, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -808,7 +808,7 @@ def _ch_reach(w: "World", e, pid) -> bool:
     if reach is None:
         return False
     homes = w.places_on(e) or cache.home_index(w)
-    at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
+    at, here = _town_news_place(w, e) or world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
     if here is None:
         return False
     if at is not None and _within(w, reach, at, here):
@@ -1042,6 +1042,18 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
     return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
 
 
+def _town_news_place(w: "World", e: "Event") -> Optional[str]:
+    """SITES: the rung the Site a town-news Event (`rosters.yaml: town_news`) is about stands on, or `None` for any other Event."""
+    if e.kind not in TOWN_NEWS_KINDS:
+        return None
+    return next((w.sites[c.subject].rung for c in e.changes if c.subject in w.sites), None)
+
+
+def town_news(w: "World", e: "Event", pid: str) -> bool:
+    """SITES: IS `e` NEWS OF `pid`'S OWN TOWN? One who misses the notice draw of such an Event still has it, as news and not as something seen."""
+    return e.kind in TOWN_NEWS_KINDS and _ch_reach(w, e, pid)
+
+
 def realm_news(kind: str) -> bool:
     """NEWS (v19): IS AN EVENT OF `kind` ANNOUNCED TO THE REALM? Such news goes by rider to every town (`loop/post.py`) and nobody draws to notice it (`notice.py`)."""
     return EVENT_REACH.get(kind) == world_q.REALM_KIND
@@ -1197,6 +1209,11 @@ def changes_only_held_claims(w: "World", e: "Event", held: frozenset, mode: str)
     return all(c.subject and c.subject in held for c in e.changes)
 
 
+def arrived_paper(e: "Event") -> bool:
+    """v19 SITES: is `e` a paper from outside the realm reaching its holder (`(Record, received)`, `loop/matter.py::_card_paper_to`)?"""
+    return any(getattr(c, "field", None) == "received" for c in e.changes)
+
+
 def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     """Who witnesses this Event, under the fan-out mode `H-33` declares -- as `(person, channel)`
     pairs, ONE channel per person, in `everyone`'s order.
@@ -1231,6 +1248,9 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     dispatching on the literal string `"firsthand"` here is also deliberate, not an omission: naming
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
+    if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
+        rec = w.records.get(e.changes[0].subject)       # to whom it arrived (its rung), whoever holds it by the time the day is witnessed
+        return [(p, "document_key") for p in everyone if rec is not None and p == rec.rung]
     live = live_channels(mode)
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]

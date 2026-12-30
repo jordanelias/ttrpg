@@ -1801,6 +1801,11 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
+#: SITES: the kinds whose reach is measured from where the thing stands and whose townspeople are not lost to the notice draw.
+TOWN_NEWS_KINDS = roster("town_news")
+if set(TOWN_NEWS_KINDS) - set(EVENT_REACH_ROWS):
+    raise Forbidden(f"`town_news` names a kind with no `event_reach` row: {sorted(set(TOWN_NEWS_KINDS) - set(EVENT_REACH_ROWS))}", "rosters.yaml -- town_news",
+                    needs="a `witness_channels.event_reach` row for each", law="SITES -- news with no reach reaches nobody")
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 TAKEN_KINDS = frozenset(roster("taken_kinds"))
 CAPTIVE_KINDS = frozenset(roster("captive_kinds"))

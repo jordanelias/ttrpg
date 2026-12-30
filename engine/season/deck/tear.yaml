@@ -1,0 +1,12 @@
+# v19 SITES: THE TEAR CARDS, drawn at MATTER by `loop/matter.py::draw_cards`; `data/tensions.py` is their one loader, and the schema is its. Sources:
+# `content/02_cards.md` 4.2 (the basis of v19). Every row is content drafted from it, [ASSUMPTION; Jordan to correct].
+cards:
+  - id: card_crop_wrong
+    family: tear
+    text: the crop here comes up wrong, the wrong colour and tasting of nothing, and it is thrown away
+    source: "content/02_cards.md 4.2, the crop that comes up wrong: a tenth of the fullest grain store [ASSUMPTION; Jordan to correct]"
+    scale: territory
+    where: {kind: farming_territory, condition: borders_broken_site}
+    learns: place
+    effects:
+      - {kind: store_share, store: grain, per_mille: 100}
