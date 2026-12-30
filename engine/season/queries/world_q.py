@@ -5894,14 +5894,14 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
     `courts` (M.D6): the sittings of this stretch he will be at (`courts_of`): what he does there takes none of his free days, those three being promised already. A summons is an
     order where everyone else it calls is under him, and one written piece otherwise, however many it calls (X6)."""
     stands = containing_rung_of(p)
-    mine = settlement_at(w, stands)
+    mine = gathered(w, stands)
     towns: dict = {}
     courts_opened: dict = {}         # venue -> (whom a court there calls, whether it can sit this season)
     officers = officers_heard_of(w, p)
 
     def town(x: str) -> Optional[str]:
         if x not in towns:
-            towns[x] = settlement_at(w, place_of(w, x))
+            towns[x] = gathered(w, place_of(w, x))
         return towns[x]
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
@@ -5982,12 +5982,17 @@ def callers_heard(w: World, pid: str) -> int:
     return max((at.get(w.rungs[o.rung].kind, 1) for o in seats if o.rung in w.rungs), default=1)
 
 
+def gathered(w: World, place: Optional[str]) -> Optional[str]:
+    """What the people of a place are gathered under: their settlement, or the place itself where it is in none (the place beyond the border, a land an army stands on); `None` for one in no place."""
+    return settlement_at(w, place) or place
+
+
 def stand_together(w: World, a: str, b: str) -> bool:
     """v17 M.D3: do two living persons stand in one settlement? One who died earlier in the stretch, with a meeting still before him, does not."""
     if a not in w.persons or b not in w.persons:
         return False
-    at = home_settlement(w, a)
-    return at is not None and at == home_settlement(w, b)
+    at = gathered(w, place_of(w, a))
+    return at is not None and at == gathered(w, place_of(w, b))
 
 
 def in_the_same_town(w: World, a: str, b: str) -> bool:
@@ -6001,7 +6006,7 @@ def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
     gone = [(who, "dead") for who in (asked, asker) if who not in w.persons]
     if gone or stand_together(w, asker, asked):
         return gone
-    return [(who, "elsewhere") for who in (asked, asker) if home_settlement(w, who) != at]
+    return [(who, "elsewhere") for who in (asked, asker) if gathered(w, place_of(w, who)) != at]
 
 
 def lapse_reads(missing: list) -> tuple:

@@ -34,6 +34,7 @@ import functools
 import pytest
 
 from engine.season.data import cast
+from engine.season.data.verbs import opportunity_key
 from engine.season.data.rosters import ENDINGS, FACTION_BY_PROP, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, faction_prop_id
 from engine.season.decision import aggregate_questions, assemble, budget
 from engine.season.decision.choose import make_chooser
@@ -230,7 +231,7 @@ def test_the_foreign_root_is_outside_the_realm_for_endings_and_the_uncontrolled_
     root = f"terr_{FOREIGN_CAST[EMPIRE]['territory']['code']}"
     assert not any(foreign.rungs[a].kind == "realm" for a in ancestry(foreign, root)), "the border is breached"
     assert [r for r in foreign.rungs.values() if r.kind == "realm"] == [foreign.rungs["r_valoria"]]
-    # NOBODY holds it (ED-IN-0609). Were it counted under a realm, the census would grow by one against the control arm, which seats no empire at all.
+    # NOBODY holds it (ED-IN-0609), and the census is the control arm's, which seats no empire at all.
     assert world_q.holder_faction_of(foreign, root) is None
     assert POP.census(foreign)["uncontrolled_in_realm"] == POP.census(control)["uncontrolled_in_realm"]
     # and the victory selector, CALLED (`world_q._ending_edges`, as `test_in27_endings` calls it): with every realm
@@ -520,3 +521,15 @@ def test_guard_rows_refuse_what_they_cannot_read():
         guard_rows("guards:\n- {seat: off_nowhere, weight: 2}\n")
     with pytest.raises(Unspecified):
         guard_rows("guards:\n- {seat: off_king, weight: 2}\n- {seat: off_king, weight: 3}\n")
+
+
+def test_a_march_turned_to_a_pass_leaves_the_town_aimed_at_to_be_marched_on():
+    """game-state. What is remembered as done is the march on the pass, not the one first named, so the capital is not barred for the rest of the season."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    _war(w, d, "fac_altonia", "fac_valorsmark")
+    _under_arms(w)
+    d.season(lambda p, v, s, ask: [Act("in36_onward", KATEPANO, "march", payload={"subject": CAPITAL}, via="off_katepano", day=1)] if p.id == KATEPANO and d.lap == 0 else [], None, contest_max_depth=2)
+    assert any(e.kind == "march.declared" for e in w.log)
+    assert opportunity_key("march", CAPITAL, {"subject": CAPITAL}) not in d._realised.get(KATEPANO, set())
+
