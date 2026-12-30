@@ -12,7 +12,7 @@ from engine.season.data.rosters import HEAD_SEAT
 from engine.season.harness.scenarios import roads_end
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
-from engine.season.state.carriers import Act, Event, Proposition, Tenure
+from engine.season.state.carriers import Act, Proposition, Tenure
 
 from .test_b23_04_seize_place import _copy, _planted
 from ._dispatch_realm import armyless_fixtures
@@ -23,7 +23,9 @@ from ._march_road import comes_up
 import pytest
 from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
-pytestmark = pytest.mark.usefixtures("before_the_walls")
+from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls", "war_at_will")
 
 HAFENMARK = "fac_hafenmark"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark seat granting `issue`: she grants the leave
@@ -81,7 +83,8 @@ def test_a_faction_present_under_a_live_covenant_does_not_occupy():
     assert _planted(w, "Success") == ["rung.seized"] and world_q.holder_faction_of(w, TOWN) == CROWN
 
 
-def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his():
+def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his(monkeypatch):
+    monkeypatch.setattr(world_q, "speaks_for", lambda w, pid, faction: True)      # the marshal writes for the Crown here: the leave is the question, not who may make the peace
     """game-state. Both heads are sworn to the war, so their two commits are to the war and not to the paper that names it: while the Duchess's peace is unanswered neither side has leave and the
     Crown's army still occupies. The same of a peace the Crown writes as Varfell's ally. CONTROL: the covenant that made him the ally, on the same war, is leave between the two allies."""
     varfell, duke, duke_seat = "fac_varfell", "p_npc_052", "off_duke_varfell"
@@ -140,28 +143,14 @@ def test_entry_draw_off_writes_no_ending_and_every_entry_occupies():
     assert readings == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, readings
 
 
-def test_parliament_sits_reads_a_realm_bench_determined_within_the_year():
-    """game-state. D7 (A-76 (B), the `bench` stand-in): no determination, no parliament; a matter determined this season through the King's seat (scoped
-    on the realm, a bench of four) sits it, under either reading; CONTROLS, each one change: the same determination through a seat not on the realm,
-    one a year old, and a quorum above the bench's size, each read False."""
-    def sat(via, tick_back=0, quorum=None, reading="bench"):
-        w = build_realm(0)
-        w.tick = 8
-        if quorum is not None:
-            w.fixtures = w.fixtures.sweep("bench_quorum", quorum)
-        w.fixtures = w.fixtures.sweep("parliament_reading", reading)
-        assert not world_q.parliament_sits(w)
-        a = Act("a_det", world_q.hold_force(w, via).subject, "determine", payload={"subject": "p_npc_036"}, via=via)
-        w.acts.append(a)
-        w.log.append(Event("ev_det", "matter.determined", [], [a.id], w.tick - tick_back))
-        return world_q.parliament_sits(w)
-
-    assert sat(KING_SEAT) and sat(KING_SEAT, reading="body")
-    assert sat(KING_SEAT, tick_back=3), "a determination within the year (four seasons, this one included)"
-    assert not sat(KING_SEAT, tick_back=4), "a determination a year old sits nothing"
-    assert not sat(DUCHY_SEAT), "a duchy's bench is no realm bench"
-    assert len(set(world_q.judging_set(build_realm(0), "r_valoria"))) == 4
-    assert not sat(KING_SEAT, quorum=5), "a bench below quorum is not working"
+def test_parliament_sits_while_a_voter_is_free():
+    """game-state (v19 PARLIAMENT; D7, A-76 (B)). It sits every year uncalled, so it works in a world where no bench has ruled; with every voter a prisoner it does not."""
+    w = build_realm(0)
+    assert world_q.parliament_sits(w)
+    for who in world_q.members_of(w):
+        w.add_tenure(Tenure(f"t_held_{who}", who, KING_SEAT, "detain", since=0))
+    w.discard_caches()
+    assert world_q.members_of(w) and not world_q.parliament_sits(w)
 
 
 def _trespassed():

@@ -23,6 +23,7 @@ from ..harness import storybar as SB
 from ..loop.driver import SeasonDriver
 from ..queries.person_q import _seen_index, account, deed_doer, journal
 from ..state.carriers import Act, Claim
+from ._seat_at_success import war_at_will  # noqa: F401
 
 SEED, SEASONS, CAP = 0, 2, 10
 DEED = sorted(DEED_KINDS)[0]                                   # a kind `is_deed` reads; the one owner of the roster is `data/verbs.py`
@@ -98,7 +99,7 @@ def test_unseen_actor_prints_unattributed():
     assert "why=c0" in own and "who=h" in own and "why=" not in other and "who=p_actor" in other, (own, other)
 
 
-def test_two_persons_sharing_a_reach_get_different_journals():
+def test_two_persons_sharing_a_reach_get_different_journals(war_at_will):
     """W5 falsifier 3: two holders of ONE deed (same subject and kind, deposited from one Event) whose channels supplied different `who` print different lines for it. The Event, not the day, names the deed:
     far news is dated by the day it arrives (NEWS, v19)."""
     w = build_realm(SEED)

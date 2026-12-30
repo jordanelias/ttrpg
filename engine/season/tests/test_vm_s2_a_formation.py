@@ -4,7 +4,7 @@ Lane: the season loop's formation (`decision/options.py::opening_set`) and its f
 observes which Candidates a person forms and whom the season's admitted interviews were of).
 
   * `test_interview_forms_only_on_a_present_person`: a person who knows a present person, an absent person, a rung and a Record is offered
-    `interview` on the present one alone under `telling_hearers: seen_since_move`, and never on himself; the control arm `known` forms it on the
+    `interview` on the present one alone, and never on himself; once seen, it forms on the
     absent one too (formation drops nobody there; the fold's world-only `with` refuses him);
   * `test_speak_and_open_case_partition_the_docket` (B25.03, edits 1 and 3): of two persons a seat-holder knows, the docketed party P is a `Matter` of the docket
     question and `speak` forms on P and not on the undocketed Q, while `open_case` forms on Q and not on P (S2A's Falsifier: red on the parent, where
@@ -70,9 +70,9 @@ def _sighting(w, pid, who, cid="c_saw"):
     w.persons[pid].ledger.append(Claim(cid, pid, who, SEEN_PREDICATE, Seen(stratum="speech", who=who), 0, "firsthand", 100, "own", 0))
 
 
-def _subjects(arm, who, seen=()):
-    """The subjects PRESENT is offered `interview` on, when he knows `who` and has seen `seen`, at `telling_hearers` = `arm`."""
-    w, _ = _world(telling_hearers=arm)
+def _subjects(who, seen=()):
+    """The subjects PRESENT is offered `interview` on, when he knows `who` and has seen `seen`,."""
+    w, _ = _world()
     _know(w, PRESENT, *who)
     for i, x in enumerate(seen):
         _sighting(w, PRESENT, x, f"c_saw{i}")
@@ -80,11 +80,10 @@ def _subjects(arm, who, seen=()):
 
 
 def test_interview_forms_only_on_a_present_person():
-    _, control = _subjects("known", (ABSENT,))
-    assert control == {ABSENT}, "the control forms no interview on a known person: the arm under test cannot show a removal"
-    assert _subjects("seen_since_move", (ABSENT,))[1] == set()                 # known, placed nowhere with him: no interview
-    assert _subjects("seen_since_move", (OTHER,), seen=(OTHER,))[1] == {OTHER}   # his own sighting places OTHER with him: the one he is offered
-    w, every = _subjects("seen_since_move", (OTHER, ABSENT, "S", "Hh"), seen=(OTHER,))   # a rung or a Record he knows of is never an interviewee
+    assert _subjects((ABSENT,), seen=(ABSENT,))[1] == {ABSENT}, "seen, he is offered no interview: the refusal below cannot see a removal"
+    assert _subjects((ABSENT,))[1] == set()                 # known, placed nowhere with him: no interview
+    assert _subjects((OTHER,), seen=(OTHER,))[1] == {OTHER}   # his own sighting places OTHER with him: the one he is offered
+    w, every = _subjects((OTHER, ABSENT, "S", "Hh"), seen=(OTHER,))   # a rung or a Record he knows of is never an interviewee
     assert every == {OTHER} and PRESENT not in every and every <= set(w.persons)
     assert any(r not in w.persons for q in world_q.questions_for(w, w.persons[PRESENT]) for r in q.referents), "no non-person question: nothing was excluded"
 

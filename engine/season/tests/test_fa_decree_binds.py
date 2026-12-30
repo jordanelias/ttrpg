@@ -193,7 +193,7 @@ def test_a_reading_and_an_answer_to_one_order_never_share_a_scene():
         assert [e.kind for e in _resolve(w, d, Act(id="fa_next_day", actor=OTHER, verb="comply", payload={"subject": rid}))] == ["compliance.impossible"]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     with answers_at():
-        assert [e.kind for e in _resolve(w, d, Act(id="fa_then", actor=OTHER, verb="comply", payload={"subject": rid}))] == ["compliance.impossible"]
+        assert [(e.kind, e.degree) for e in _resolve(w, d, Act(id="fa_then", actor=OTHER, verb="comply", payload={"subject": rid}))] == [("compliance.impossible", None)]
 
 
 def test_an_addressee_is_offered_comply_defy_construe():
@@ -536,19 +536,26 @@ def test_an_order_heard_and_ignored_counts_once_as_withheld():
     assert not [c for pid in BYSTANDERS for c in w.persons[pid].ledger if c.subject == rec.id and c.predicate == "compliance.withheld"], "it stays private"
 
 
-def test_three_seasons_of_failed_defiance_leave_the_giver_suspecting_three_times():
-    """ORDERS/3(a). A defiance that fails leaves the order standing and unanswered, so at its last stage it counts as silence, one season each.
-    FALSIFIER: the lost try read as an answer (suspicion 0). CONTROL: `test_an_order_never_delivered_..._counts_no_silence` (an obedience counts none)."""
+def test_three_seasons_of_defied_orders_leave_the_giver_suspecting_three_times():
+    """ED-IN-0614: a defiance is chosen and never lost. Each order defied, one a season, is held against the one who defied it. CONTROL: `test_an_order_never_delivered_..._counts_no_silence`."""
     from ..queries import person_q
     w, d = _world()
     for i in range(3):
         rec = _issue(w, d, key=f"fa_is{i}")
-        with answers_at("Failure"):
-            out = _resolve(w, d, Act(id=f"fa_defy{i}", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
-        assert [e.kind for e in out] == ["defiance.failed"], [e.kind for e in out]
+        out = _resolve(w, d, Act(id=f"fa_defy{i}", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
+        assert [e.kind for e in out] == ["compliance.withheld"], [e.kind for e in out]
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
         _mature_all(w, d, rec)
     assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 3
+
+
+def test_a_writ_answer_formed_on_no_writ_is_refused_at_load():
+    """ED-IN-0614: an answer to a writ need be neither drawn nor contested; it must still be formed on a writ."""
+    from ..data import verbs as V
+    from ..gaps import Forbidden
+    assert V._load_writ_answers(["comply", "construe"])
+    with pytest.raises(Forbidden, match="not formed on a writ"):
+        V._load_writ_answers(["tell"])
 
 
 def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_silence():

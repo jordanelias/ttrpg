@@ -3,7 +3,7 @@ this says on what day the one a letter was for learns of it.
 
 What is written reaches its addressee at a rider's pace (`Fixtures days_per_leg_rider`), counted from where the writer stood on the day of writing to where the addressee stood then, or, for
 one on a road, to where he is going. Until that day it is a `Letter` in `World.under_way`. What travels: an act done in writing (`Act.form`, `data/days.py::LETTERS`), to the person it was sent
-to (`Act.sent_to`), to each person its document names, and to each a court's caller calls (M.D6), and to the keeper of a place an offer was made to (REFUSE/4); a proclaimed document (`witness.proclaimed`) and
+to (`Act.sent_to`), to each person its document names, and to each a court's caller calls (M.D6); a proclaimed document (`witness.proclaimed`) and
 whatever else is news of the realm (`rosters.yaml: witness_channels.event_reach`), to the people of each settlement (NEWS, v19); the answer to a writ, back to its giver, and a word on a paper of terms, back to who drew it. Whoever stood
 in the room, the writer among them, learns of it that day, and every other channel keeps the reach it has. But what a letter comes to where it is read (a contested row's Event at a band) happens there, the day it gets there:
 the news of it sets out from there, and its writer is one more reader of it, so he has it after the road there and back."""
@@ -25,7 +25,6 @@ from ..queries.person_q import addressees_of
 from ..state.attribution import causing_act
 from ..state.carriers import Letter, subject_of
 from ..state.containment import ancestry
-from .sides import bargained_with
 
 IN_THE_ROOM = ("co_located", "surveil")      # the channels of one who was there, or watched the place himself
 BY_NEWS = "reach"                            # the channel news travels a realm by
@@ -68,22 +67,20 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         realm = realm_news(e.kind)
         answers = act is not None and act.verb in WRIT_ANSWERS and world_q.answers_a_writ(act.verb, e)
         offered = world_q.offers_answered(w, act, e)     # v19 DELIVERED: a word on a paper of terms goes back to who drew it
-        if act is None or not (act.form in LETTERS or answers or any(p for _rec, p in docs)):     # a proclaimed paper goes to whom it names, news or no news
+        served = world_q.warrant_issuers(w, act.actor, subject_of(act)) if act is not None and act.verb == "arrest" else ()     # v19 ARREST: word of an arrest goes back to the warrant's issuer
+        if act is None or not (act.form in LETTERS or answers or served or any(p for _rec, p in docs)):     # a proclaimed paper goes to whom it names, news or no news
             about[e.id] = (act, set(), True, set(), None) if realm else None
             continue
         to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.maker_of(w, subject_of(act)) if answers else act.sent_to}
-        if (keeper := bargained_with(w, act, e), e.id) in admitted:          # REFUSE/4: an offer written to a place is answered by the man who keeps it
-            to.add(keeper)
-        to |= offered
+        to |= offered | set(served)
         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
         summons = {pid for c in e.changes if e.kind == SCHEDULED_KIND or not w.dates.get(c.subject, {}).get("motion") for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
         to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
-        # a paper the act made (a writ, a warrant) is made where it is written and is known there; a bargain offered to a town is had in that town
-        reader = keeper if keeper in to else act.sent_to          # an offer written to a town is read by the man who keeps it
-        if not docs and e.degree is not None and reader in to and VERB_TABLE[act.verb].contests:
-            here_, there, riding = road_of(w, e, act.actor, reader)
+        # a paper the act made (a writ, a warrant) is made where it is written and is known there
+        if not docs and e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
+            here_, there, riding = road_of(w, e, act.actor, act.sent_to)
             if (days := world_q.road_days(w, here_, there, "rider")):
                 read_on = day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive

@@ -41,7 +41,7 @@ def test_a_kinsman_killed_is_a_serious_wrong_a_duel_accepted_is_none_and_one_mar
     assert serious_wrong(heard, "p_q", FX, 0) and _reads(heard) < 1.5, "doubted, it is felt less and is no less a killing"
     many = Person("p_p")
     many.pursuits = {"doctrine": 5}
-    for n, kind in enumerate(("record.forged", "plot.laid", "exchange.made")):
+    for n, kind in enumerate(("record.forged", "plot.laid", "requisition.taken")):
         many.ledger.append(Claim(f"q{n}", "p_p", "p_q", kind, True, 0, "firsthand", 100, "own", touched="p_p"))
     assert _reads(many) >= 1.5 and not serious_wrong(many, "p_q", FX, 0), ("small wrongs do not add up to a serious one", _reads(many))
 

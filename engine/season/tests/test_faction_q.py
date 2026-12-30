@@ -29,6 +29,7 @@ What each block proves, and the control that stops it passing vacuously:
      `hold` ends the war with his commit live, an unseated member's or a treasurer's commit keeps none alive, and a
      second holder's commit does.
 """
+from engine.season.tests._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.data.geography import area_of
@@ -137,7 +138,7 @@ def _wagers(w, fac):
                          and gate.seat_faction(w, t.object) == fac for t in p.tenures))
 
 
-def test_at_war_through_the_real_fold_utter_then_commit_then_release():
+def test_at_war_through_the_real_fold_utter_then_commit_then_release(war_at_will):
     """B21.58 (A-20): a war lives in the seats that wage it. The declarer is the King (WAR/1: the holder of the faction's head
     seat; the Captain of the Guard, who wages and heads nothing, is refused), so releasing his seats' `hold`s leaves his `commit` live and the war dead."""
     w = build_realm(0)

@@ -1,6 +1,6 @@
 # CHARTERS AND DECREES PEOPLE HOLD (v17 CLM-1: K07a). Each row is a document: a `dispensation` Record held by one of the cast from the start, which its
 # holder can copy (`forge`). The seeder gives the holder a claim of what it says; only a matter in hand offers them to read it or hand it on. `terms` is what it
-# concerns. `to` is empty: nobody is ordered by a charter. The sentence each says is in its `source:`; a Record has no text field.
+# concerns. `to` is empty: nobody is ordered by a charter (the last six rows name voters). The sentence each says is in its `source:`; a Record has no text field.
 # [ASSUMPTION; Jordan to correct: every document, holder and sentence; canon does not state that any of these papers exists.]
 claims:
   - id: charter_himmelenger
@@ -27,3 +27,33 @@ claims:
     holders: [NPC-070]
     record: {kind: dispensation, content: {terms: off_king, to: [], at: null, force: null}}
     source: "The Order is sworn to the office of the sovereign and not to a bloodline. canon/03 Key Figures (Grandmaster). [ASSUMPTION; Jordan to correct]"
+  # v19 PARLIAMENT (`ED-IN-0612`): WHO VOTES FOR THE TOWNS THE KING, THE DUCHESS AND THE DUKE KEEP THEMSELVES, one paper a town (`queries/world_q.py::names_voter`): `terms` the town, `to` whom its holder
+  # names. Annalie Reichard for the King, Olaf Geirson for the Duchess, Ingrid Stenskald for the Duke. [ASSUMPTION; Jordan to correct: the three persons]
+  - id: voter_001
+    holders: [NPC-020]
+    record: {kind: dispensation, content: {terms: set_s_001, to: [p_npc_037], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  - id: voter_003
+    holders: [NPC-020]
+    record: {kind: dispensation, content: {terms: set_s_003, to: [p_npc_037], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  - id: voter_006
+    holders: [NPC-020]
+    record: {kind: dispensation, content: {terms: set_s_006, to: [p_npc_037], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  - id: voter_018
+    holders: [NPC-050]
+    record: {kind: dispensation, content: {terms: set_s_018, to: [p_npc_072], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  - id: voter_020
+    holders: [NPC-050]
+    record: {kind: dispensation, content: {terms: set_s_020, to: [p_npc_072], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  - id: voter_031
+    holders: [NPC-052]
+    record: {kind: dispensation, content: {terms: set_s_031, to: [p_npc_074], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  - id: voter_033
+    holders: [NPC-052]
+    record: {kind: dispensation, content: {terms: set_s_033, to: [p_npc_074], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"

@@ -130,10 +130,7 @@ def test_falsifier_a_believer_weighs_an_arrest_against_a_person_only_on_what_he_
     hearer.attributes = {opposed: 6}
     fx = w.fixtures
     even, routine, rate = even_line(fx.get("pool_add")), fx.get("difficulty_ob")[V.VERB_TABLE["arrest"].difficulty], fx.get("opposition_rate")
-    # v16 R04.c3 B98.02 re-pin: the shipped arm sizes `stakes`, and `arrest` opens a `detain` (`sigma._stakes_kind`, read off the effects), so the
-    # module's fold adds `stakes_ob[detain]` after the opposition, on the dealt and the believed record alike (the act's stakes are no belief of his)
-    stakes = fx.get("stakes_ob")[sigma._stakes_kind(fx, "arrest", None)]
-    assert stakes > 0, "the shipped arm no longer sizes `arrest`'s kind: this re-pin reads nothing"
+    stakes = 0          # v19 ARREST: an act done by force takes no stake (equal sides come out near even)
     dealt = sigma._composed_obstacle(sigma.contest_input(w, [liar.id], verb="arrest", subject="p_low"))
     # B05.99 re-pin (B05.14's even line, B05.23's calibrated arm): even + difficulty + the rate x (his attribute + the untrained
     # score); was 1.0 + 0.5 x (4 + 2) at the control sizes
