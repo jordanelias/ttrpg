@@ -2896,7 +2896,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined", "vote.for", "vote.against",   # v19 MOTION: each side of a vote is judged by its own `deed:` cells
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined", "duel.fought", "vote.for", "vote.against",   # v19 MOTION: each side of a vote is judged by its own `deed:` cells; v19 DUELS: `duel.fought` is judged by nobody, its cells are 0.0
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
             "tenure.revoked",        # OWN DEED: a dismissal, judged as `petition.ignored` is
             "terms.declined",        # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
@@ -3363,8 +3363,8 @@ def test_w9_check4b_she_returned_at_most_budget_scenes(monkeypatch):
     # [GROUNDED: measured 2026-09-29 -- `HL.run(seasons=1, seed=0)["acts"]` is 16 (Carin 9, Bailiff
     # 7 by `Act.actor`), both individually within `scene_budget(5) x interactions_per_scene(3) = 15`]
     # v17 M.C: the five are the meetings and fights she STARTS; what she writes and her own business spend a second five and her days.
-    # v19 OFFICIALS (part 11 §2 step 6): she meets the Bailiff by calling him out, and a challenge needs a wrong done to her. What she held against him (a thing he uttered) touched
-    # nobody, so one that did is planted: he declared a fight at her.
+    # v19 OFFICIALS (part 11 §2 step 6): a wrong done to her is planted (he declared a fight at her), so that she may call him out; in this run she does not.
+    # v19 FREE WORDS: a meeting with nothing marked `scene` in it spends one of her small meetings, not one of the five; her two here (a tie and a release) are such.
     build = HL.build_world
 
     def wronged(*read, **kw):
@@ -3377,7 +3377,8 @@ def test_w9_check4b_she_returned_at_most_budget_scenes(monkeypatch):
     monkeypatch.setattr(HL, "build_world", wronged)
     out = HL.run(seasons=1, seed=0)
     hers = [sc for sc in out["world"].acts.scenes() if sc.actor == HL.CARIN]
-    assert 1 <= sum(sc.met for sc in hers) <= b and sum(sc.wrote for sc in hers) <= w.fixtures.get("written_budget"), [(sc.met, sc.wrote) for sc in hers]
+    met, talk, wrote = (sum(getattr(sc, n) for sc in hers) for n in ("met", "talk", "wrote"))
+    assert 1 <= met + talk and met <= b and talk <= w.fixtures.get("small_meetings") and wrote <= w.fixtures.get("written_budget"), [(sc.met, sc.talk, sc.wrote) for sc in hers]
     assert max(sc.slots for sc in hers) <= cap
     # THE FALSIFIER: at a bound of 1 the same run must refuse, or the check is unobservable.
     # ⚠ THE FALSIFIER ASSERTS A REFUSAL, NOT AN INEQUALITY. The first version set the bound to 1
@@ -6978,7 +6979,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
         "exclusion above is hiding a row that never forms")
 
 
-def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
+def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it(monkeypatch):
     """§F1 CLAUSE 4 FIRING, WHICH `H-116` MEASURED AS IMPOSSIBLE.
 
     `H-116`: over 4,800 deposited claims across 8 cases x 3 seasons, the predicates the person's
@@ -7002,6 +7003,7 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     claimants on a one-unit larder are served and §27.1's scarcity stops happening; and
     `test_w15_report_py_reproduces_every_committed_artifact_byte_for_byte` fails because the
     committed run artifacts move."""
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     w = P.tiny_world()
     p = w.persons["p_low"]
     # B12c.12: `transfer` forms on a `Needy`-classed referent and never on the rung it gives from (`distinct`), so it is offered toward `S`, the settlement above his hearth; the claim
@@ -7037,8 +7039,8 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     assert ("transfer", "S") in base, (
         "`transfer x S` was never offered to a person who believes the hearth holds grain, so removing it proves nothing")
     # B26.07 (R04.c7): `create_record x Hh` joins beside `utter x Hh` BY THE SAME CONSTRUCTION -- its computed cell names the same `own_ledger` `holds` conjunct on `subject` (a writer holds a claim on what he writes about).
-    assert base - unplanted == {("transfer", "S"), ("utter", "Hh"), ("create_record", "Hh")}, (
-        f"the baseline claim added {sorted(base - unplanted)}: the stock claim should add `transfer x S` (the gate), and `utter x Hh` and `create_record x Hh` (a held claim to say or write) and nothing else")
+    assert base - unplanted == {("transfer", "S"), ("exchange", "S"), ("utter", "Hh"), ("create_record", "Hh")}, (      # v19 TRADE: `exchange` too is offered only from a stocked store
+        f"the baseline claim added {sorted(base - unplanted)}: the stock claim should add `transfer x S` and `exchange x S` (the gate), and `utter x Hh` and `create_record x Hh` (a held claim to say or write) and nothing else")
 
     empty_granary = plant(0)
     assert ("transfer", "S") not in empty_granary, (
@@ -8142,7 +8144,7 @@ def test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits():
         "that outlived its fold")
 
 
-def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_goes():
+def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_goes(monkeypatch):
     """**THE ACCEPTANCE, END TO END, WITH ITS CONTROL.** A claim in the `requires` vocabulary,
     with a value that can be False, lands in a ledger, and `belief_contradicts` reads it.
 
@@ -8185,6 +8187,7 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     Restored, GREEN. MUTATION 2: deposit `o.predicate` as `e.kind` instead — the claim lands in
     the event-kind namespace, `LedgerReader.read` finds nothing, and it goes RED the same way.
     Restored, GREEN."""
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     w = _wb_world("actor", grain=0)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
     q = Question("q:wb", "need", ("S",), "prop", classes=(("S", "Needy"), ("S", "Market")))      # B12c.12: `transfer` forms on a `Needy`-classed referent; B12c.14: `exchange` on a `Market`

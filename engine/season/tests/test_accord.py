@@ -272,7 +272,7 @@ def test_the_leave_covers_the_acceptors_territories_and_only_what_they_hold_ther
 
 
 def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates():
-    """FORMS (v19): a tribute and a ward are never offered, no decree is blank, and a wrong that is neither grave nor hated is fought to first blood."""
+    """FORMS (v19): a tribute and a ward are never offered, no decree is blank, and over no serious wrong a duel is fought only until one yields (ED-SC-0106)."""
     w = build_realm(0)
     SeasonDriver(w)
     office = HEAD_SEAT["Valorsmark"]
@@ -284,7 +284,7 @@ def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the
     assert got("covenant") and not got("covenant") & {"tribute", "capitulation", "wardship", "peace", "peace_letter"}
     assert got("issue") and None not in got("issue"), "a blank decree was offered"
     bags = [{"subject": "p_nobody", "stakes": term} for term in ("yield", "blood", "death")]
-    assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["blood"]
+    assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["yield"]
 
 
 def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing():

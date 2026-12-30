@@ -41,8 +41,10 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import (
+    reception,
     covenant_asks,
     _warrant_custody_seat,
     occupying_faction, place_seizable_by,
@@ -387,6 +389,7 @@ def _eff_issue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 #: B21.56: the `dispensation` content key the issuing draw's band is written to (`rosters.yaml: record_kinds.dispensation`).
 FORCE_KEY = "force"
+LAUGHED_KEY = "laughed"     # v19 DUELS: why a call-out was laughed off
 if FORCE_KEY not in RECORD_KIND_KEYS["dispensation"]:
     raise Forbidden(f"`rosters.yaml: record_kinds.dispensation` lacks {FORCE_KEY!r}, which `_eff_issue` writes (B21.56)")
 
@@ -483,6 +486,20 @@ def _eff_conceal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_document(w, a, COVER_KIND, content, d.get("rung") or a.actor, forgery_quality=quality)
 
 
+def _laughed_off(w: "World", a: "Act", who: str) -> "str | None":
+    """v19 DUELS: WHY A CALL-OUT WHOSE DRAW FAILED IS LAUGHED OFF, or `None` where nothing lets the room laugh. `room`: those present receive the challenged better than the challenger
+    (`world_q.reception`). `rank`: the challenged stands above the challenger's seat, which shields them from a small wrong only -- over a serious one the room must side with them too.
+    [ASSUMPTION; Jordan to correct]"""
+    seen = _witnesses_of(w, a.actor, who)
+    if reception(w, who, seen, a.actor) > reception(w, a.actor, seen, who):
+        return "room"
+    p = w.persons.get(a.actor)
+    above = _rank_gap_of(w, None, who) > _rank_gap_of(w, None, a.actor)     # each man's highest seat (`via=None` reads that rank whole); a call-out names no seat of the challenger's
+    if p is not None and above and not serious_wrong(p, who, w.fixtures, w.tick):
+        return "rank"
+    return None
+
+
 @effect_for("challenge")
 def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v10 PC-10b (RS-25; H-240 route (1)): A CHALLENGE IS A `Record` OF KIND `challenge`, minted with the
@@ -536,7 +553,14 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
         fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))     # B51.08: faded, as the `dispute` stem that admits it reads it
     band = DEGREE_LABEL[Degree.SUCCESS] if res is None else res.degree
-    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=VERB_TABLE["challenge"].emits_at(band)[0])
+    content[LAUGHED_KEY] = None
+    if band == DEGREE_LABEL[Degree.FAILURE]:
+        content[LAUGHED_KEY] = _laughed_off(w, a, who)
+        if content[LAUGHED_KEY] is None:        # v19 DUELS: nothing the room can name, so it lands, barely
+            content[FORCE_KEY] = DEGREE_LABEL[Degree.PARTIAL]
+    failed, landed = VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[Degree.FAILURE])[:2]
+    earns = VERB_TABLE["challenge"].emits_at(band)[0] if band != DEGREE_LABEL[Degree.FAILURE] else failed if content[LAUGHED_KEY] else landed
+    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=earns)
 
 
 @effect_for("marshal")

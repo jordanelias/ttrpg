@@ -56,8 +56,9 @@ from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 
 from ...substrate.descriptors import ATTRIBUTE_GLOSSES, CAPABILITIES, attribute_key
-from ..data.days import Reach
+from ..data.days import MET, Reach
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.verbs import spends_form
 from ..data.rosters import (AFFILIATIONS, PERSON_DIED, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_FAILING, PORTENT_GONE_QUIET, PORTENT_KINDS, PORTENT_UNREST,
                             SEASONS_OF_YEAR, SEEN_PREDICATE, STRIFE_KINDS)
 from ..gaps import Forbidden
@@ -313,12 +314,13 @@ class OfferRow:
     `candidate.subject` among its referents (plain or classed), `None` for a standing candidate; `terms` the `score_terms` tuple the chooser summed
     (`make_ranker`'s `watch` hook is its one source); `odds` what he BELIEVES of doing it well (`choose.chance_well`:
     a chance, or `None` where nothing prices the candidate), which may be wrong; `reach` how it would reach and the days it takes
-    (`data/days.py::Reach`: a meeting and a written piece each spend one of a five)."""
+    (`data/days.py::Reach`: a meeting and a written piece each spend one of a five; `spends` says which)."""
     candidate: Candidate
     occasion: Optional[str]
     terms: tuple
     odds: Optional[float]
     reach: Reach
+    spends: str = ""            # v19 FREE WORDS: which of his counts beginning it spends (`data/verbs.py::spends_form`; a court, one of the five)
 
     def value(self, which: str) -> Value:
         """The `pursuit` or `stance` term of this row as the player met it, for `person_q.explain` (the index is `choose.TERM_NAMES`', its one owner)."""
@@ -347,9 +349,10 @@ def offer(p: PersonInterior, sheet: DevelopmentSheet, reach: Callable[..., Reach
     v = sheet.view
     odds = getattr(v, "odds", None)
     asked = tuple(v.questions)
+    reaches = [reach(c.verb, _payload_of(c), seat_of(p, c)) for c in sheet.candidates]
     rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(t),
-                          None if odds is None else chance_well(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c)))
-                 for c, t in zip(sheet.candidates, sheet.terms, strict=True))
+                          None if odds is None else chance_well(p, c, odds), r, MET if r.calls else spends_form(r.form, c.verb))
+                 for c, t, r in zip(sheet.candidates, sheet.terms, reaches, strict=True))
     return Offer(rows, tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.withheld)), tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.ruled_out)))
 
 

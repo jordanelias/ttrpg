@@ -26,8 +26,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
-from ..data.days import DRAFT, MET, WROTE
-from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
+from ..data.days import DRAFT, MET, TALK, WROTE
+from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED, spends_form
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (SHOWN_KEY, 
@@ -718,7 +718,7 @@ class Scene:
     is exactly the triage the budget exists to create. The noun changes; the spray argument does
     not.
 
-    v17 M.C: A SCENE TAKES DAYS (`day`, `days`), and spends one of the five meetings its actor may start (`met`) or his written pieces (`wrote`), or neither. Up to
+    v17 M.C: A SCENE TAKES DAYS (`day`, `days`), and spends one of the five meetings its actor may start (`met`), one of his small ones (`talk`, v19 FREE WORDS) or his written pieces (`wrote`), or none. Up to
     `interactions_per_scene` things done in one meeting spend one (R11, X1).
 
     A LAYER 1 DEPARTURE, NAMED HERE (B10.24; B4's third disposition; `04` not edited): `forgone`, `((verb, subject, margin), ...)`,
@@ -771,17 +771,22 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(a.form == MET for a in self.acts))
+        return int(any(spends_form(a.form, a.verb) == MET for a in self.acts))
+
+    @property
+    def talk(self) -> int:
+        """v19 FREE WORDS: a meeting in which nothing costs a scene spends one of his small meetings."""
+        return int(not self.met and any(spends_form(a.form, a.verb) == TALK for a in self.acts))
 
     @property
     def wrote(self) -> int:
         """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
-        return sum(1 for a in self.acts if a.form in (WROTE, DRAFT))     # FORGERY: a drafted paper is one of his five too
+        return sum(1 for a in self.acts if spends_form(a.form, a.verb) == WROTE)     # FORGERY: a drafted paper is one of his five too
 
     @property
     def spends(self) -> dict:
-        """v17 M.C: what it spends of his two fives, `{form: n}`, a form it spends none of left out."""
-        return {form: n for form, n in ((MET, self.met), (WROTE, self.wrote)) if n}
+        """v17 M.C, v19 FREE WORDS: what it spends of his three fives, `{form: n}`, a form it spends none of left out."""
+        return {form: n for form, n in ((MET, self.met), (TALK, self.talk), (WROTE, self.wrote)) if n}
 
 
 EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`) `effort_of` reads and `decision/choose.py` forms

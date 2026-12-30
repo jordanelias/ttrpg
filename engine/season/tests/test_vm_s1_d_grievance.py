@@ -67,6 +67,7 @@ from ..decision import choose as CH
 from ..decision.options import holds_own_document, opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
+from ..loop import effects_information
 from ..seam import Resolution
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Candidate, Claim, Question, is_clock_stage
@@ -447,6 +448,7 @@ def _ripen(w, d):
 
 def test_challenges_carry_two_or_more_force_values_and_a_stakes(monkeypatch):
     every_reason(monkeypatch)          # v19 FORMS: every term has its reason here; which a challenger would name is `test_accord.py`'s
+    monkeypatch.setattr(effects_information, "_laughed_off", lambda *a: "room")     # v19 DUELS: the room has its reason; when it has none is `test_v19_duels.py`'s
     w = _scene()[0]
     see(w, DUKE, OTHER, w.tick)      # `challenge`'s `with` cell: the King, whom the Duke knows, is offered only once the Duke has seen him
     stakes = sorted(c.operands.get("stakes") for c in _challenges(w))
