@@ -186,6 +186,14 @@ ci_checks:
     ci_job: validators
     notes: "Also runs locally via valoria_local.py --staged (blocking)."
 
+  - path: tools/ci_setting_reads.py
+    level: 5
+    subject: compliance
+    posture: harden
+    role: "Blocking: a setting the season loop or a module asks for by its written name exists in a fixture set. Two branches that each pass alone can together read a setting one of them removed, and stop the season."
+    ci_job: validators
+    notes: "Jordan, 2026-12-30, yes to adding the scan. About two seconds. Also runs locally via valoria_local.py (blocking)."
+
   - path: tools/ci_design_prose_quarantine.py
     level: 5
     subject: compliance
