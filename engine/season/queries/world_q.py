@@ -2457,6 +2457,13 @@ def _site_rungs(w: World) -> list:
     return sorted({s.rung for s in w.sites.values()} & w.rungs.keys())
 
 
+def land_of(w: World, rung_id: str, places: Optional[frozenset] = None) -> str:
+    """v19 PROVINCES: THE RUNG WHOSE LAND `rung_id` STANDS ON: a place's town (where what the place makes is stored), else `rung_id` itself. A place whose town is gone stands on its own.
+    `places` is a caller's own `geography.place_rungs`, taken once over many rungs."""
+    places = geo_data.place_rungs() if places is None else places
+    return (settlement_at(w, rung_id) or rung_id) if rung_id in places else rung_id
+
+
 def labour(w: World, rung_id: str, under: Optional[dict] = None, here: Optional[dict] = None) -> float:
     """THE HANDS AT A RUNG (v19 FIELDS): the free crowd heads `presence` lists at `rung_id` (the exact rung), a cohort's weight less the share of him under arms
     (`under_arms_exact`: a soldier is not a farmer while he is a soldier). Heads, not health: a hungry town brings in as much as a fed one of its size, and only
@@ -2849,7 +2856,8 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
             return CUT_OFF
     at = harvest_tick(w)
     hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
-    here = [s for s in w.sites.values() if settlement_at(w, s.rung) in fed_by]
+    places = geo_data.place_rungs()
+    here = [s for s in w.sites.values() if land_of(w, s.rung, places) in fed_by]
     worn: dict = {}      # v19 PLEA: what a broken harbour fails to land, and what the missing hands fail to bring in
     idle: dict = {}
     for s in here:
@@ -2861,7 +2869,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         return HARBOUR_BROKEN
     lost: dict = {}
     for s in w.sites.values():
-        ground = enclosing_province(w, s.rung) if settlement_at(w, s.rung) in fed_by and at is not None else None
+        ground = enclosing_province(w, s.rung) if land_of(w, s.rung, places) in fed_by and at is not None else None
         if ground is None or season_band_of(w, ground, at) != "bad":
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():

@@ -34,7 +34,7 @@ from ..data.rosters import (COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography, ruins, town_of
+from ..data.geography import geography, place_rungs, ruins, town_of
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
@@ -1667,7 +1667,7 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
     from ..data.rosters import ARMS_AT_BUILD
     seeds = ARMS_AT_BUILD if seeds is None else seeds
     n = 0
-    places = {settlement_rung_id(sid) for sid, row in geography()["settlements"].items() if row.get("place_of")}      # v19 PROVINCES: a folded place keeps its arms
+    places = place_rungs()      # v19 PROVINCES: a folded place keeps its arms
     for rid in sorted(w.rungs):
         stock = seeds.get("settlement" if rid in places else w.rungs[rid].kind)
         if not stock:

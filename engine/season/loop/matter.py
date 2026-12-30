@@ -21,6 +21,7 @@ from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import roll_net_continuous
 from .. import manifest
 from ..data import tensions as tensions_data
+from ..data import geography as geo_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import NEED_PREDICATE, SHORTFALL_PREDICATE, Observation
@@ -1427,7 +1428,19 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, hands))
     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
 
-    to_town: list = []        # v19 PROVINCES: `(town, produced)` for what a place made, credited after every town's own draw and yield are written
+    # v19 PROVINCES: A place's fields are worked by its own people and what they bring in is its town's store's, which the place's people draw from up the ladder (`world_q.land_of`).
+    # `own` is the module's credit for a rung that keeps what it made, `sent` what each town is brought by its places: one write a larder, so the stock report on it states the level it ends with.
+    own: dict = {}
+    sent: dict = {}
+    places = geo_data.place_rungs()
+    for rid, (produced, credited) in sorted(yielded.items()):
+        town = world_q.land_of(w, rid, places)
+        if town == rid:
+            own[rid] = credited
+            continue
+        for k, n in produced.items():
+            sent.setdefault(town, {})[k] = sent.get(town, {}).get(k, 0) + n
+
     for rid in sorted(w.rungs):
         r = w.rungs[rid]
         # The debit is the module's (`SubsistOutcome.larder_after`: changed rungs only, each take
@@ -1440,7 +1453,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             # shipped worlds draw. v10 CR-23: a rung that yields nothing makes this its LAST write,
             # so the stock report rides it, after the shortfall.
             seen = short_seen.get(rid, ())
-            if rid not in yielded:
+            if rid not in own and rid not in sent:
                 seen = seen + _stock_report(w, rid, after, stock_mode,
                                             stocked_before)
             w.write("stores", token,
@@ -1458,29 +1471,27 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         # yield step INERT. `Site.rung` is the maintained side (S12), and reading the side that is
         # actually written is the difference between a step that runs and a step that merely
         # exists (§0.2). (`world_q.produce_input` hands the module `Site.rung`.)
-        if rid not in yielded:
+        if rid in yielded:
+            produced = yielded[rid][0]
+            prior_y = w.last_emission_of("yield.taken", rid)
+            ground = world_q.enclosing_province(w, rid)
+            # A harvest a drought made poorer says so: the card is a cause of the grown yield (`world_q.drought_on`).
+            dry = world_q.drought_on(w, ground, w.tick) if ground and world_q.GROWN_KINDS & produced.keys() else None
+            w.write("yield", token,
+                    lambda r=r, produced=produced: object.__setattr__(r, "yield", dict(produced)),
+                    record_kind="Rung", fieldname="yield", driver="Event",
+                    emits="yield.taken", subject=rid,
+                    causes=[c for c in (prior_y, dry) if c] or [ROOT],
+                    # B12b.25 (A-54, C3-R7): THE YIELD IS A FACT WITH A SIZE -- the produced map, sorted, and the band this territory's season draw
+                    # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
+                    spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)) + (("short of hands",) if rid in short_of_hands else ()))
+        if rid not in own and rid not in sent:
             continue
-        produced, credited = yielded[rid]
-        prior_y = w.last_emission_of("yield.taken", rid)
-        ground = world_q.enclosing_province(w, rid)
-        # A harvest a drought made poorer says so: the card is a cause of the grown yield (`world_q.drought_on`).
-        dry = world_q.drought_on(w, ground, w.tick) if ground and world_q.GROWN_KINDS & produced.keys() else None
-        w.write("yield", token,
-                lambda r=r, produced=produced: object.__setattr__(r, "yield", dict(produced)),
-                record_kind="Rung", fieldname="yield", driver="Event",
-                emits="yield.taken", subject=rid,
-                causes=[c for c in (prior_y, dry) if c] or [ROOT],
-                # B12b.25 (A-54, C3-R7): THE YIELD IS A FACT WITH A SIZE -- the produced map, sorted, and the band this territory's season draw
-                # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
-                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)) + (("short of hands",) if rid in short_of_hands else ()))
-        # v19 PROVINCES: a place's fields are worked by its own people and what they bring in is its town's store's, which the place's people draw from up the ladder.
-        town = world_q.settlement_at(w, rid)
-        if town is not None and town != rid:
-            to_town.append((town, produced))
-            continue
+        credited = dict(own.get(rid, ()))
+        for k, n in sent.get(rid, {}).items():
+            credited[k] = credited.get(k, (r.stores or {}).get(k, 0)) + n       # `r.stores` already holds the debit above (the gate applies a write in the call)
         prior_s = w.last_emission_of("stores.changed", rid)
         # v10 CR-23: the credit is this rung's last write of the LARDER MOTION, so the stock report rides it (the spoilage write after it attaches a second, net of spoilage like this one).
-        # `r.stores` already holds the debit above (the gate applies a write in the call).
         w.write("stores", token,
                 lambda r=r, credited=credited: r.stores.update(credited),
                 record_kind="Rung", fieldname="stores", driver="Event",
@@ -1488,17 +1499,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 causes=[prior_s] if prior_s else [ROOT],
                 observed=_stock_report(w, rid, credited, stock_mode,
                                        stocked_before))
-
-    for rid, produced in to_town:
-        r = w.rungs[rid]
-        credited = {k: (r.stores or {}).get(k, 0) + n for k, n in produced.items()}
-        prior_s = w.last_emission_of("stores.changed", rid)
-        w.write("stores", token,
-                lambda r=r, credited=credited: r.stores.update(credited),
-                record_kind="Rung", fieldname="stores", driver="Event",
-                emits="stores.changed", subject=rid,
-                causes=[prior_s] if prior_s else [ROOT],
-                observed=_stock_report(w, rid, credited, stock_mode, stocked_before))
 
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")

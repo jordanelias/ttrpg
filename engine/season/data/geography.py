@@ -86,6 +86,12 @@ def town_of(sid: str, geo: Optional[dict] = None) -> str:
     return ((geography() if geo is None else geo)["settlements"].get(sid) or {}).get("place_of") or sid
 
 
+def place_rungs(geo: Optional[dict] = None) -> frozenset:
+    """The rung ids of the PLACES (`town_of`): the one reading of which rungs stand on a town's land. A quarter or a hearth is none of them."""
+    geo = geography() if geo is None else geo
+    return frozenset(settlement_rung_id(sid) for sid in geo["settlements"] if town_of(sid, geo) != sid)
+
+
 def settlement_neighbours(geo: Optional[dict] = None) -> dict:
     """B12b.02 (CP-T10-01): `{settlement geography id: tuple of the ids it borders, sorted}`, read off the file's `settlement_adjacency:`
     edges (`from`/`to`) and made UNDIRECTED, as `adjacent_territories` does for the territories. The edge `type:` is not read: what an
