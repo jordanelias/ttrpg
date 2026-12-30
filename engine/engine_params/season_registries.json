@@ -9665,11 +9665,11 @@
               "site.ravaged"
             ],
             "raises": [
-              "site.restored"
+              "site.restored",
+              "site.worked"
             ],
             "begun": [
-              "site.built",
-              "site.worked"
+              "site.built"
             ]
           }
         },
