@@ -223,11 +223,6 @@ STEP_READS = (
     Process("RESOLVE fold: conviction crisis", (("Person.scar", "+"),), (("Person.conviction", "?"),), "RES"),
     # loop/effects_combat.py::_grown -- `fight` / `accept` / `capture` at Felled or Wounded raise a held capability key by one; emits `capability.raised`
     Process("ENCOUNTER fold: capability grown", ((ACTS, "+"),), (("Person.capability", "+"), (EVENT, "+")), "ENC"),
-    # B11F2.07 (CR-100): THE WITHIN-STAMP AS A READER. `queries/world_q.py::flow_stakes_within` reads the log through `flows_in` (a strand is read off it and stored nowhere: T-a) and
-    # stamps what is at stake onto the question a person answers, so more moves is more stamped stakes is more acts: `+`, a topology claim as `H-102`'s is [ASSUMPTION; medium; Jordan to correct;
-    # revert: delete this row, and L5 reads underived and `equal` is false until L5 is listed under `UNMAPPED`, which an amplifying row may not be]. It reads no ledger, so it is not one of `QUESTION_SOURCE_READS`; it is read here as
-    # SHIPPED ON (`Fixtures stamp_flow_within`), the topology a switch-on gives, which is what ID-16 asks be declared before the amplifier is turned on.
-    Process("DELIBERATE: the within-stamp", ((EVENT, "+"),), ((ACTS, "+"),), "DEL"),
     # queries/world_q.py::practice -- the dice a person's own Success-or-better results in a key bought him, read off the log and stored nowhere
     # (`practice_cap` bounds them); and the roll that draws them (`seam/wrappers/sigma.py`'s addend), whose degree is logged
     Process("RESOLVE: practice addend", ((EVENT, "+"),), ((PRACTICE, "+"),), "RES"),
@@ -253,8 +248,6 @@ DECLARED_CYCLES = {
     "H-1591": ((ACTS, "Person.scar"),),
     # the practice loop: Event -> practice addend -> roll -> Event
     "H-1592": ((EVENT, PRACTICE),),
-    # L5, the within-stamp (B11F2.07): the log -> a person's questions -> act -> Event -> the log, through no ledger
-    "H-1590": ((ACTS, EVENT),),
 }
 
 #: A LOOP row with NO cycle key, and the reason. Printed, never silent; a `+` row that is neither keyed nor listed here fails the verdict.
