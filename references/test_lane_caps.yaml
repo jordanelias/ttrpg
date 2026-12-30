@@ -13,6 +13,13 @@ lanes:
         added: 1
         behaviour: >-
           A levy's taking tells its officer what the treasury now holds, so he wants that much less.
+      - batch: workplan v19 SITES
+        added: 11
+        behaviour: >-
+          Grain short after a late autumn ship is still blamed on the ship.
+          A traveller's house is not common; the wrong crop grows beside torn ground only; a late ship is blamed only for what it would have landed.
+          A river card lowers one field by a fifth; a fever needs a guest from a sick town; a late ship halves one harbour for one season; only the envoy learns of the sealed paper.
+          A building ordered from outside a town is known to its residents; a town eats from its common stores; a household's food stays its own.
       - batch: v19 SENTENCE, the sentence fits the charge (2026-12-28)
         added: 8
         behaviour: >-
@@ -261,4 +268,8 @@ lanes:
 tools:
   files:
     base: 54
-    warrants: []
+    warrants:
+      - batch: the coordinating session's checks (Jordan, 2026-12-30)
+        added: 1
+        behaviour: >-
+          ci_setting_reads.py, called by CI and valoria_local.py: a setting the game reads and nobody holds, which stopped the season on 2026-12-28.

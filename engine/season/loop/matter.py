@@ -35,7 +35,7 @@ from ..state.containment import ancestry, descendants, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
-from ..state.carriers import Event, is_clock_stage, subject_of
+from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
 from ..trace_log import TRACE
@@ -117,7 +117,9 @@ def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: O
     cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`). `after` is a draw not yet written, `{rung: {kind: units}}`, laid over the stores."""
     if w.rungs[rid].kind in world_q.SETTLING_KINDS:      # a hearth, a community and a town are asked for what their own people eat
         return world_q.demanded(w, rid, draw).get(kind, 0)
-    need = sum(max(0, world_q.demanded(w, t, draw).get(kind, 0) - (after or {}).get(t, {}).get(kind, (w.rungs[t].stores or {}).get(kind, 0))) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+    common = world_q.common_stores(w, world_q.home_of(w))
+    need = sum(max(0, world_q.demanded(w, t, draw).get(kind, 0) - sum((after or {}).get(r, {}).get(kind, (w.rungs[r].stores or {}).get(kind, 0)) for r in (t, *common.get(t, ())))) for t in descendants(w, rid)
+               if t in w.rungs and w.rungs[t].kind == "settlement")
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
@@ -664,9 +666,21 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
-    """A territory next to one holding a broken Site, `_broken_near`'s reading of broken (`condition <= 0`, which a works not yet raised also reads)."""
+    """A territory next to one with TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`, the Southernmost's). A works not yet raised is not torn ground."""
     near = adjacent_territories().get(world_q.enclosing_province(w, rid), frozenset())
-    return any(s.condition <= 0 and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
+    return any(GROUND_HARMS.get(s.kind) and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
+
+
+def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
+    """v19 SITES: somebody at home in `rid` stood, last season, in ANOTHER town where a sickness card had then fallen. The town and not the house; nobody travelling, nobody carries it."""
+    if "carried" not in seen:
+        then = w.tick - 1
+        sick = {world_q.settlement_at(w, o.subject) for _, e in w.log.of_kinds(tensions_data.CARD_KINDS) if e.emitted_at == then
+                for o in e.observed if (card := tensions_data.card_of(o.predicate)) is not None and card.family == "sickness"} - {None}
+        homes = _at_home(w) if sick else {}
+        seen["carried"] = {homes[t.subject] for t in w.tenures if t.kind == "contain" and t.subject in homes and t.since <= then and (t.live or t.until >= then)
+                           and world_q.settlement_at(w, t.object) in sick - {world_q.settlement_at(w, homes[t.subject])}}
+    return rid in seen["carried"]
 
 
 def _coming_harvest(w: "World") -> int:
@@ -682,6 +696,8 @@ PLACE_CONDITIONS = {
     "hungry_and_lived_in": _hungry_and_lived_in,
     "borders_broken_site": _borders_broken_site,
     "seat_held_free": lambda w, rid, seen: True,     # `_places_for` offers a seat's place only where its holder is live and free
+    "spring": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] == "spring",
+    "guest_from_a_sick_place": _guest_from_sick,
 }
 if set(PLACE_FINDERS) | {tensions_data.SEAT_KIND} != set(tensions_data.PLACE_SCALES) or set(PLACE_CONDITIONS) - {None} != set(tensions_data.CONDITIONS):
     raise Unspecified("the draw's place finders or conditions are not the card loader's", "loop/matter.py", needs="one list of each")
@@ -697,6 +713,9 @@ def _places_for(w: "World", card, seen: dict) -> list:
         places = PLACE_FINDERS[card.place_kind](w)
     if any(kind == "garrison_loss" for kind, _ in card.effects):          # only where there are heads to lose (two is the floor)
         places = [p for p in places if any(w.persons[m].weight > 2 for m in _guard_cohorts(w, p))]
+    for kind, args in card.effects:
+        if kind == "site_share":                                          # only where there is a standing fabric of that kind to lose
+            places = [p for p in places if any(s.condition > 0 for s in _sites_of(w, p, args["site"]))]
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 
@@ -711,12 +730,11 @@ def _recently_fallen(w: "World", seasons: int, rest: int) -> tuple:
             break
         if e.kind in tensions_data.CARD_KINDS:
             for o in e.observed:
-                stem, _, cid = str(o.predicate).partition(":")
-                if stem == tensions_data.CARD_PREDICATE:
+                if (card := tensions_data.card_of(o.predicate)) is not None:
                     if ago < seasons:
-                        pairs.add((cid, o.subject))
+                        pairs.add((card.id, o.subject))
                     if ago < rest:
-                        resting.add(cid)
+                        resting.add(card.id)
     return pairs, resting
 
 
@@ -838,9 +856,30 @@ def _card_garrison_loss(w: "World", token: Token, place: str, args: dict, cause:
     return []
 
 
-#: `data/tensions.py::PLACE_EFFECTS` (`set_spell` writes nothing: `world_q.season_spell` reads the `card.spell` Event back), each through the gate.
-CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss}
-if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - {"set_spell"}:
+def _card_paper_to(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """v19 SITES (DEC-4): A SEALED INSTRUCTION REACHES THE SEAT'S HOLDER. One `dispensation`, addressed to nobody in the realm, lying with the holder and held by him; its
+    `terms` are one of the card's, drawn. WITNESS deposits what it says to him who came to hold it, as for any paper. No court can judge it and nobody else learns of it."""
+    seat = args["seat"]
+    holder = world_q.hold_force(w, seat).subject          # `_places_for` offered the seat's place only where it has one
+    keyed = draw_factory(w.world_seed, lambda: w.tick)
+    terms = max(args["terms"], key=lambda t: keyed(t, f"paper_terms:{seat}").random())
+    rid = f"rec:{cause}"
+    record = Record(rid, holder, "dispensation", subject_matter={"terms": terms, "to": [], "at": None, "force": None})
+
+    def arrive() -> None:
+        w.records[rid] = record
+        w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", w.tick))
+    # `actor` is he who takes it: the hold is his own edge (`04` §C.2, T-m), so no basis beyond the owner's is asked of the gate.
+    # ⚠ LAYER 1 AMBIGUITY, NAMED AND PICKED: `01_AXIOMS` AX-5 has a drawn card change "only a physical or outside fact, never [...] a tenure". The one edge here is the envoy's
+    # custody of a foreign power's own letter, read as an outside fact: no act is formed, and no seat or bond of the realm moves.
+    w.write("record", token, arrive, record_kind="Record", fieldname="received", driver="Event", emits="record.created", subject=rid, causes=[cause], actor=holder)
+    return []
+
+
+#: `data/tensions.py::PLACE_EFFECTS` (`set_spell` and `landings_short` write nothing: `world_q.season_spell` and `world_q.landings_short` read the card's Event back), each through the gate.
+CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss, "paper_to": _card_paper_to}
+_READ_BACK = {"set_spell", "landings_short"}
+if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - _READ_BACK:
     raise Unspecified("the draw's effects are not the card loader's", "loop/matter.py", needs="one list of effects")
 
 
@@ -889,7 +928,8 @@ def draw_cards(w: "World", token: Token) -> list:
                 observed=(Observation(place, f"{tensions_data.CARD_PREDICATE}:{card.id}", True if card.learns == "place" else None),))
         fell = w._emitted_by_write[mark].id
         for effect, args in card.effects:
-            crossings.extend(CARD_EFFECTS[effect](w, token, place, args, fell))
+            if effect not in _READ_BACK:
+                crossings.extend(CARD_EFFECTS[effect](w, token, place, {**args, "seat": card.seat}, fell))
         seen.clear()                                     # a later family's condition reads the world this one left
     return crossings
 
