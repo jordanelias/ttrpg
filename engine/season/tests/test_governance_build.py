@@ -1434,8 +1434,9 @@ def _remit_acts_attribute_reads_outside_allowlist() -> list:
             # (`office_founded_by`) reads the founder's grant, not `remit_acts`, and stays outside the list.
             # B21.16: `state/gate.py::passes_a_seat` joins them -- it asks whether a SEAT'S OWN design is a bare title
             # (`appointed`, an empty remit) for the claim to lay it down, never whether an act is eligible.
+            # ED-FA-0126: `kept_by_a_stand_in` asks the same of a seat's own design -- has it any work to keep -- and never whether an act is eligible.
             if isinstance(node, ast.FunctionDef) and node.name in ("_grant_remit", "_eff_establish",
-                                                                   "_req_establish", "passes_a_seat"):
+                                                                   "_req_establish", "passes_a_seat", "kept_by_a_stand_in"):
                 allowed_spans.append((node.lineno, node.end_lineno))
             elif isinstance(node, ast.ClassDef) and node.name == "Office":
                 allowed_spans += [(sub.lineno, sub.end_lineno) for sub in node.body
@@ -1823,7 +1824,7 @@ def test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed(tmp_pat
     monkeypatch.setattr(rosters, "OFFICES_YAML", path)
 
     path.write_text(yaml.safe_dump(real), encoding="utf-8")
-    assert len(rosters._load_offices()["seats"]) == 50   # SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
+    assert len(rosters._load_offices()["seats"]) == 66   # SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
 
     first = real["seats"][0]
     for twin in (dict(first), dict(first, holder="NPC-999", post="Somebody Else")):
@@ -1864,7 +1865,7 @@ def test_8a_every_authored_seat_carries_its_authored_basis_after_the_overlay():
         checked += 1
         checked_a_real_conferral = checked_a_real_conferral or off.conferral is not None
         checked_a_real_revocation = checked_a_real_revocation or off.revocation is not None
-    assert checked == len(doc["seats"]) == 47, checked
+    assert checked == len(doc["seats"]) == 63, checked
     assert checked_a_real_conferral and checked_a_real_revocation, (
         "every seat checked had a None basis -- this test cannot tell the overlay ran")
 
@@ -1941,7 +1942,7 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
             f"stands at {off.rung!r}")
         by_kind[kind] += 1
         new_resolved += row["note"].startswith("[NEW]")
-    assert sum(by_kind.values()) == len(_seat_rows()) == 50, by_kind
+    assert sum(by_kind.values()) == len(_seat_rows()) == 66, by_kind
     assert set(by_kind) == {"realm", "duchy", "territory"}, (
         f"{by_kind}: a form no row uses is not observed here -- the settlement form has its own test")
     assert new_resolved == 11, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten, and ED-IN-0611 the Warden-Chief"
@@ -2141,7 +2142,7 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     assert ids.index(obligee) >= cap, "the obligee is inside the cap: this probe cannot drop it"
     w = build_realm(seed=0, cap=cap)
     kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
-    assert 0 < len(kept) < len(OFFICES_SEATS) == 50, len(kept)
+    assert 0 < len(kept) < len(OFFICES_SEATS) == 66, len(kept)
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2218,7 +2219,7 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
     w = _realm13
     cen = w._office_census
     assert cen["unauthored"] == [], cen["unauthored"]
-    assert len(w.offices) == cen["seated"] + 3 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty, so nobody is seated in them
+    assert len(w.offices) == cen["seated"] + 19 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty; v19 PARISH: and the 16 priest posts
     anchored = 0
     for oid, off in w.offices.items():
         if oid in cen["unauthored"]:
@@ -2242,7 +2243,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     rows = {r["id"]: r for r in (*_seat_rows(), *FOREIGN_SEATS)}
     minted = w._office_census["minted"]
     # ED-IN-0310: the Altonian seats (`offices.yaml: foreign_seats`) are minted from their rows too; the six realm rows are unchanged.
-    assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_lord_treasurer", "off_cardinal_fortitude",
+    assert set(minted) - foreign_ids - {f"off_priest_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17)} == {"off_duke_valorsmark", "off_lord_steward", "off_lord_treasurer", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
                                           "off_restoration_leader", "off_warden_chief",
                                           "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"} | {f"off_lord_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 17)}, minted   # SEA-3: built empty
@@ -2258,7 +2259,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
         assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 27     # ED-IN-0611: the Warden-Chief; v19 PARLIAMENT: + the Lord Treasurer's, whose holder's registry row names another seat; v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
+    assert checked == 43     # v19 PARISH: + the 16 priest posts. ED-IN-0611: the Warden-Chief; v19 PARLIAMENT: + the Lord Treasurer's, whose holder's registry row names another seat; v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
@@ -2294,7 +2295,7 @@ def test_13d_iii_a_seat_holds_a_remit_act_if_and_only_if_its_row_names_it(_realm
         empty_rows += not row["remit_acts"]
         dispatchers += "dispatch" in off.remit_acts
         checked += 1
-    assert checked == 50 and dispatchers >= 1, (checked, dispatchers)
+    assert checked == 66 and dispatchers >= 1, (checked, dispatchers)
     assert cen["unauthored"] == [], "a seat no row authors would be filled from the testing default"
     assert sorted(w.offices["off_guild_leader"].remit_acts) == ["convene"]
 
@@ -2401,14 +2402,15 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     others = Counter(s.kind for s in w.sites.values() if s.kind not in ("dwelling", "garrison", "worship", "school", "templar_quarters"))
     from ..boot.realm import venues                       # plus the non-Church `site:` rows of the settlements' own venue blocks
     rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
-                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
-    assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
+                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters", "shrine"))      # shrines are counted whole, below
+    shrines = Counter(shrine=sum(s.kind == "shrine" for s in w.sites.values()))    # v19 HOLY PLACES: placed by the crowds' creed (`seat_shrines`), not the endowment
+    assert shrines["shrine"] and others == Counter({k: len(settlements) for k in producing}) + rowed + shrines, others
     assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(sid)}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its own"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
     assert len(garrisons) == len(settlements), (
         f"{len(garrisons)} garrison Sites for {len(settlements)} settlements -- not one each")
     assert len(w.sites) == (len(settlements) * len(producing) + len(_hearths(w))
-                             + len(settlements) + sum(rowed.values())
+                             + len(settlements) + sum(rowed.values()) + shrines["shrine"]
                              + sum(1 for x in w.sites.values() if x.kind in ("worship", "school", "templar_quarters"))), len(w.sites)
     assert not [s.id for s in w.sites.values() if s.id in w.rungs], "a Site id shadows a rung id"
 

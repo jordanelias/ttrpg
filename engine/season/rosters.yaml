@@ -565,9 +565,10 @@ rosters:
     source: "v19 NEWS (decision D4)"
     note: >-
       KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree
-      (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
+      (`dispensation.ignored`) is not announced before anyone has read it; land changing hands (`rung.ceded`) is a private gift as often as a house taking back its own (v19 JOINING,
+      which put it on `release`; the leaving itself is still announced). Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
-    values: [pursuit.moved, dispensation.ignored]
+    values: [pursuit.moved, dispensation.ignored, rung.ceded]
 
   seat_founding_kinds:
     source: "v12 B11 close, the merge with B21 (A-32's `vacant_named` against `establish`: a founded seat is empty from the moment it exists)"
@@ -950,7 +951,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Unvoiced]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Shrine, Unvoiced]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -982,7 +983,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13) and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Unvoiced]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Shrine, Unvoiced]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1861,6 +1862,8 @@ rosters:
       # `create_record` left this class at B26.07 (`14_VERBS_MATERIAL_D` §2): whether a paper comes out right is drawn (`graded_tasks`), and a row is exactly one class.
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
+      shut:             {why: "v19 HOLY PLACES: whoever holds the ground shuts the door; nothing is rolled"}
+      pull_down:        {why: "v19 HOLY PLACES: whoever holds the ground has it taken down; nothing is rolled"}
       transfer:         {why: "v19 TRANSFER: what may be sent arrives, taking the road's days; only what is on the road holds it or takes it, and nothing is rolled"}
       motion:           {why: "v19 MOTION: a day is named and later counted; nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -2506,7 +2509,7 @@ rosters:
     # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
     # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_needs` `[wood]` (no `iron`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
     # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
-    values: [harbour, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, worship, templar_quarters, school, locked_ground, snapped_ground, oscillating_ground]
+    values: [harbour, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, worship, templar_quarters, school, shrine, locked_ground, snapped_ground, oscillating_ground]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2633,6 +2636,7 @@ rosters:
       worship:          0
       templar_quarters: 0
       school:           0
+      shrine:           0
       field:          0
       smithy:         0
 
@@ -2689,6 +2693,7 @@ rosters:
       worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: a Church building houses nobody
       templar_quarters: 0
       school:           0
+      shrine:           0
       field:          0     # [ASSUMPTION; JQ-6] B12a.51: a field holds no housing floor, `dwelling`'s is the only one
       smithy:         0     # B12c.25: a workshop houses nobody; the cell is here because the table is keyed on the whole roster
 
@@ -2721,6 +2726,12 @@ rosters:
     open: false
     values: [wood, iron]
 
+  plannable:
+    source: "v19 PLANS (ED-SE-0117): a building that does something. [ASSUMPTION; Jordan to correct]"
+    open: false
+    note: >-
+      THE SITE KINDS A PLAN MAY BE DRAWN FOR IN PLAY (`queries/world_q.py::plans_open`): each changes what somebody can do. Fields and harbours wait on land worth it; dwellings are raised at a hearth.
+    values: [garrison, barracks, archery_range, stable, siege_workshop, smithy]
   works_needs:
     source: "v19 MATERIALS (ED-SE-0105): a works asks for the material at home or by road, never for counted units. [ASSUMPTION; Jordan to correct]"
     open: false
@@ -2907,10 +2918,14 @@ rosters:
       "Wardens": off_warden_chief      # ED-IN-0611
     # B21.63 (`16_PESSIMIST_FA_B` edit 3): THE EXCEPTIONS to the default "two different factions are incompatible" -- `faction name:
     # [faction names]`, a pair listed in either direction may be held by one person. The RULE is `data/rosters.py::factions_compatible`
-    # (stated once, in code); this key carries no rule and ships EMPTY: no pair is authored compatible. Read by `queries/world_q.py::admitted_to`,
-    # which will not admit into a faction a person who belongs to an incompatible one (he leaves it first: his own `release`).
+    # (stated once, in code); this key carries no rule and ships EMPTY: no pair is authored compatible. Read where a joining lands
+    # (`loop/effects_information.py::_eff_commit`): a pledge to a house the joined one is not compatible with ends with it.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete this key and `COMPATIBLE_WITH`, and any admitted person may belong to any number]
     compatible_with: {}
+    # v19 JOINING: WHOM A HOUSE SERVES, `faction name: faction name`. Its people serve that lord already: taking a post from the lord is no leaving, and a pledge to the lord is no joining
+    # (`loop/effects_information.py::_eff_commit`); only service with somebody else is (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
+    serves:
+      "Löwenritter": "Valorsmark"
     # B21b.05 (IN-30): THE SHAPE OF A CREED PROPOSITION -- the mood and predicate a faction's own Proposition carries. `boot/realm.py`
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
@@ -3983,6 +3998,13 @@ rosters:
       [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry; `riot` alone: drop the member with its row.]
     values: [petition, migrate, work, restore, tend, comply, "evade / defy", riot]
 
+  stand_in_moves:
+    source: "ED-FA-0126 (Jordan, 30 December); the coordinator's reading of the post's ordinary work: hear what comes before it, answer petitions, carry out orders."
+    note: >-
+      THE FEW ACTS A STAND-IN DOES (`data/rosters.py::STAND_IN_MOVES`, read by `decision/options.py::_opening_set`): none of them plots, seeks a post, makes war, swears a house or votes.
+      [ASSUMPTION; medium; Jordan to correct]
+    values: [convene, determine, comply, work]
+
   own_title_declines:
     source: >-
       v10 IN-61 (RS-27, B10-09); the person-side own-state decline of `own_stance_declines`' shape (above), one read over: the
@@ -4398,6 +4420,21 @@ rosters:
       (`data/cast.py::kin_of`, which refuses any other). A family tie: spouse, parent, child or sibling. Distinct from `relation_grounds: kin`, which is a
       bond CLAIM a person holds about another; this is the edge itself.
     values: [spouse, parent, child, sibling]
+
+  theirs_worth:
+    source: "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own."
+    note: >-
+      WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that
+      house they would lay down, against kin of theirs they know to be in the other. Only the rows that reader takes. [ASSUMPTION; Jordan to correct]
+    values: [kin, sworn_lord, post]
+    worth: {kin: 5, sworn_lord: 3, post: 10}
+
+  cause_templates:
+    source: "v19 JOINING; the coordinator's ruling of 28 December on decision C2: a head may take up a cause or a faith in their seat, and leaves it to join another house."
+    note: >-
+      THE ROLE TEMPLATES (`role_templates.by_faction`) THAT MARK A CAUSE OR A FAITH RATHER THAN A HOUSE: the Church's and the Restoration's. A faction with no template
+      (the Guilds, Schoenland, Altonia) reads as a house. [ASSUMPTION; Jordan to correct]
+    values: [ecclesiastical, reformist]
 
   estate_object_kinds:
     source: >-
@@ -5867,11 +5904,20 @@ rosters:
     matter:      {answered_by: [convene], steps: 6, narrows: true}      # v19 COURT (D2): a court is called only where something waits, so `convene` FORMS only on such a tier
     # `party` (v18 JUSTICE/1): a man before his bench at a sitting (`world_q.parties_before`); `determine` answers it, at `field`'s worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     party:       {answered_by: [determine], steps: 6}
+    # v19 HOLY PLACES: a church's man with a town to speak to (`world_q.flock`); `argue` answers it, at the field's worth. [ASSUMPTION; Jordan to correct]
+    pulpit:      {answered_by: [argue], steps: 6}
+    # v19 PARISH: a priest where torn ground borders his territory speaks on it; the Church's head has occasion to ask the lords for the tithe. [ASSUMPTION; Jordan to correct: the worth]
+    torn:        {answered_by: [argue], steps: 6}
+    tithe:       {answered_by: [covenant], steps: 6}
+    # v19 PARISH: a lord has refused the tithe or stopped paying it; the Church's head petitions about him, the existing road for a wrong that is not his to judge. [ASSUMPTION; Jordan to correct]
+    tithe_refused: {answered_by: [petition], steps: 6}
     # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
     suit:        {answered_by: [speak], steps: 6}
     # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
+    # v19 PLANS: a town of theirs with a building missing (`world_q.plans_open`), by the town. [ASSUMPTION; medium; Jordan to correct: at the common worth]
+    unbuilt: {answered_by: [create_record], slot: plan_at}      # `slot`: a plan alone answers it, never an account of the town
     # v19 TORN GROUND: two prompts, each at the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the rows and their terms]
     instructed:       {answered_by: [tell, conceal]}
     ruin:             {answered_by: [examine, tell]}
@@ -6170,6 +6216,9 @@ tables:
         school:     100
         monastery:  500
         university: 800
+      # v19 HOLY PLACES: a shrine of the old faith is OPEN at or above this and SHUT below it (`shut` sets it just under; `restore` mends it back open).
+      shrine:
+        open:       100
 
   site_owner:
     source: "CR-106 (b), B11F1.01: WHO OWNS A SITE is its KIND's cell, `faction_q.owner_of`'s one table."
@@ -6721,6 +6770,10 @@ tables:
     # v19 WANTS: EVERY VERB HAS LEFT THE SET, so it is empty; the cells drafted for them are marked [ASSUMPTION; Jordan to correct] below. `argue` alone is still `null`
     # on every axis (the reason is at its `grandiose_humble` cell).
     uncelled:
+      shut: >-
+        v19 HOLY PLACES: no source gives it a lean on any axis; it forms only for a holder whose creed stands against the old faith. Revert: the seven cells.
+      pull_down: >-
+        v19 HOLY PLACES: `shut`'s reason. Revert: the seven cells.
       motion: >-
         v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the
         seven cells, IN-08's method.
@@ -7168,7 +7221,7 @@ tables:
         # negative = unwilling to deviate in the face of difficulties · positive = will (draft §3.5)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- the row says nothing about holding or leaving a course
         # CR-21 (M14) [ASSUMPTION; medium; Jordan to correct; revert: delete this cell, a witnessed vow-break reads `release`'s +0.3 again, one re-pin for the set]:
-        # H-205's vow-break, priced. `commitment.ended` has one emitter (`release`), so `align_kind` read it at `release`'s own cells; a
+        # H-205's vow-break, priced. `commitment.ended` is read as `release`'s deed, so `align_kind` read it at `release`'s own cells; a
         # witnessed break of a live `commit` is a course left in the face of what it cost to keep: between `release`'s own +0.3 (the un-binding) and the +0.5 the cut `repudiate` carried (draft §3.5) -- the break of a binding, not a mere un-binding.
         "deed:commitment.ended": 0.4
         # B42.11 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its `grandiose_humble` twin, a witnessed yield reads 0.0 again]:

@@ -64,7 +64,13 @@ def _land_holding_seat_holder(w):
 def _leave_utter_commit(w, d, founder, faction, predicate, tag):
     """His three own acts: `release` his faction membership, `utter` an OUGHT about himself with `predicate`, `commit`
     to it. Returns the uttered Proposition's id."""
+    mine = [t for t in w.persons[founder].tenures if t.kind == "hold" and t.live and t.object in w.rungs and w.rungs[t.object].kind != "person"]
     kinds = _fold(w, d, Act(id=f"{tag}_leave", actor=founder, verb="release", payload={"subject": faction}))
+    # v19 JOINING (ED-FA-0122): the land stayed with the house he left. It is put back by hand, standing for his seizing it, which is not yet built.
+    assert all(Q.hold_force(w, t.object).subject != founder and Q.holder_faction_of(w, t.object) == faction for t in mine), "the land did not stay with the house"
+    for t in mine:
+        Q.hold_force(w, t.object).until = w.tick
+        w.add_tenure(Tenure(f"t_{tag}_{t.object}", founder, t.object, "hold", w.tick))
     assert "commitment.ended" in kinds and not any(
         t.kind == "commit" and t.live and t.object == faction for t in w.persons[founder].tenures), kinds
     kinds = _fold(w, d, Act(id=f"{tag}_utter", actor=founder, verb="utter",

@@ -21,6 +21,7 @@ from engine.season.gaps import InstrumentDefect
 from engine.season.harness import probes as P
 from engine.season.loop.effects import EFFECTS
 from engine.season.state.carriers import Act
+from engine.season.state.gate import held_by_name
 
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_g3_not_yours import _gov_world, _hold
@@ -84,7 +85,7 @@ def test_in10b_a_termed_seat_opens_and_matures_and_the_untermed_control_does_not
     assert first.term is not None and first.term.declared_by == aid
     assert not first.live and first.until == first.term.matures_at, (
         "a termed hold that never matures: (b) not built", first)
-    assert _hold(w, SEAT) is None, "the seat is not left vacant"
+    assert not held_by_name(w, SEAT), "the seat is not left to anybody of name"      # ED-FA-0126: a stand-in may keep it after an empty season
     lapse = [e for e in w.log if e.kind == "tenure.closed" and e.causes == [aid]]
     assert lapse, "no MATTER closure cites the act that wound the term (AX-5)"
     # CONTROL: the same conferral, untermed, still holds after the same seasons.

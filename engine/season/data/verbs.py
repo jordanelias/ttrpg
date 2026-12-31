@@ -208,6 +208,8 @@ class VerbRow:
     # `loop/resolve.py::_admits`). The loader admits it only on a row whose counterparty a known
     # person fills (`known_person_operands`), the only rows the fan reaches.
     counterparty_may_be_self: bool = False
+    #: v19 JOINING: the row's `counterparty:` is named only by some of its acts (`commit`: whom a joiner asks), so an act naming none is no missing second party.
+    counterparty_optional: bool = False
     # IN-10 (a) (H-203, DECISION 2026-10-13): MUST A CLASSED REFERENT BE ONE THE PERSON WAS TOLD OF?
     # `False` (every row but one): the row forms on every referent its class partition yields -- for
     # `confer`, the vacancies `world_q.vacancies` stamps, which no ledger names. `True` (`oblige`):
@@ -339,7 +341,7 @@ class VerbRow:
         """IS `other`, ON THIS ROW'S COUNTERPARTY OPERAND, NO SECOND PARTY? Nobody (`None`) always;
         the actor himself unless the row declares `counterparty_may_be_self`. The one owner of the
         test `opening_set` (person-side) and `loop/resolve.py::_admits` (the fold) both ask."""
-        return other is None or (other == actor and not self.counterparty_may_be_self)
+        return (other is None and not self.counterparty_optional) or (other == actor and not self.counterparty_may_be_self)
 
     def opponent_operand(self) -> str:
         """THE PAYLOAD OPERAND AN ACT OF THIS ROW CONTESTS AGAINST: its `counterparty:` when the row names one, else
@@ -1147,6 +1149,7 @@ def _load_verb_table() -> dict:
                       requires_decline_note=str(r.get("requires_decline_note") or "").strip(),
                       referent_class=str(r.get("referent_class") or "").strip(),
                       counterparty_may_be_self=r.get("counterparty_may_be_self", False),
+                      counterparty_optional=r.get("counterparty_optional", False),
                       referent_named=r.get("referent_named", False),
                       subject_may_be_self=r.get("subject_may_be_self", False),
                       admits_unsaid=r.get("admits_unsaid", False),
@@ -1190,8 +1193,10 @@ def _load_verb_table() -> dict:
         # hole is there). The name must still be a `requires_operands` member, so a typo is refused
         # rather than silently making a verb unformable. A TYPED row keeps the stricter rule: a
         # counterparty its own cell does not bind is a typo, not a declaration.
-        if row.counterparty and (
-                row.counterparty not in REQUIRES_OPERANDS if row.requires_typed is None
+        if row.counterparty_optional and not row.counterparty:
+            raise SystemExit(f"verb_table.yaml: {name!r} has `counterparty_optional` and no `counterparty`")
+        if row.counterparty and (     # v19 JOINING: an optional one is carried by the acts that name it, so no cell need bind it
+                row.counterparty not in REQUIRES_OPERANDS if row.requires_typed is None or row.counterparty_optional
                 else row.counterparty not in row.requires_typed.operands()):
             raise SystemExit(
                 f"verb_table.yaml: {name!r} names counterparty {row.counterparty!r}, which its "
@@ -2052,8 +2057,10 @@ def act_key(verb: str, subject, operands) -> str:
     voc = VOCATION_SOURCED.get(verb)
     if voc is not None and ops.get(voc) is not None:
         key += f"#{ops[voc]}"
+    if ops.get("kind") == "works":      # v19 PLANS: two plans for one town are two acts
+        key += f"#{(ops.get('subject_matter') or {}).get('plan')}"
     if row is not None:
-        for n in row.known_person_operands():
+        for n in (*row.known_person_operands(), *((row.counterparty,) if row.counterparty_optional else ())):      # v19 JOINING: two askings are two acts
             if ops.get(n) is not None:
                 key += f">{ops[n]}"
     # CP-T04-02: AND THE CHOICE, FOR A ROW THAT CARRIES ONE (`CHOICE_SOURCED`, `marshal`'s `role` and `retreat_at`). A
@@ -3517,6 +3524,7 @@ DOCKETING_KINDS = ACTORLESS_DOCKETING_KINDS | _ACT_DOCKETING_KINDS
 # STAMPS ONE YET: `restore` declares `Worn`, `work` `Unfinished`, `sabotage` `Resented`, `tend` `Wounded`, each in the commit that builds the verb. B12c.12 adds `Needy` (`transfer`,
 # stamped by `queries/world_q.py::places_in_need`), `14_VERBS_MATERIAL_B` §2, the same shape.
 WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS = "Worn", "Unfinished", "Resented", "Wounded", "Needy"
+SHRINE_CLASS = "Shrine"     # v19 HOLY PLACES: a shrine on ground the asker holds; `shut` and `pull_down` form on it
 # B12c.13 (`14_VERBS_MATERIAL_B` §4): `Larder` -- a larder a seat of his granting the requisition's own act reaches (`queries/world_q.py::larders_to_requisition`), `Holding`'s shape:
 # the same rung is also stamped `Rung`. `requisition` declares it.
 LARDER_CLASS = "Larder"
@@ -3542,7 +3550,7 @@ FRONT_CLASS = "Front"
 # S-R04.c6.01 part 2 (H-1347): `Haven` -- a `Rung`-stamped place of a kind a person may be placed at by his own going (`queries/world_q.py::havens_among`: the `Rung` stamps less `rosters.yaml: arrival_only_kinds`),
 # `move`'s class; `Settlement`'s shape (the same rung is also stamped `Rung`), occasion-only.
 HAVEN_CLASS = "Haven"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS, SHRINE_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

@@ -31,6 +31,7 @@ import pytest
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..boot.realm import build_realm
 from ..data.requires import OWN_STATE_STEMS
+from ..data.rosters import NEWCOMER_PREFIX
 from ..data.verbs import VERB_TABLE
 from ..decision import options as O
 from ..decision.choose import _writing_bands
@@ -560,7 +561,7 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
                 and getattr(x.value, "who", None) == row.believed]
     who, row = next((p, h) for p in sorted(w.persons) if not any(c.predicate == HAND_PREDICATE for c in w.persons[p].ledger)
                     for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
-                    for h in rows if h.kind == "doer" and sightings(p, h))
+                    for h in rows if h.kind == "doer" and h.about != h.believed and sightings(p, h))
     ledger = w.persons[who].ledger
     deed, seen = next(c for c in ledger if c.id == row.claim), sightings(who, row)
     wrong = next(p for p in sorted(w.persons) if p not in (who, row.believed, row.so, deed.subject))
@@ -789,7 +790,8 @@ class _Seat:
         elif "deliberation" in msg:
             self.reply = {"halt": True}
             if msg["deliberation"] == 1:
-                at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])}
+                at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])
+                      if not str(r["candidate"]["operands"].get("to")).startswith(NEWCOMER_PREFIX)}      # v19 JOINING: a named person, not someone of the place (who is sent for first)
                 self.reply["pick"] = [at[k] for k in CHOSEN]
 
     def flush(self):

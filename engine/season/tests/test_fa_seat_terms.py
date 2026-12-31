@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..state.gate import held_by_name
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import SEAT_ROW_BY_ID
 from ..harness import probes as P
@@ -71,7 +72,7 @@ def test_a_confer_with_no_term_onto_a_row_termed_seat_opens_a_termed_hold(monkey
     assert first.term is not None and first.term.declared_by == aid, "the row's term did not ride the hold"
     assert first.term.matures_at == first.since + 2, first
     assert not first.live and first.until == first.term.matures_at, ("the row-termed hold never matured", first)
-    assert _hold(w, SEAT) is None, "the seat is not left vacant"
+    assert not held_by_name(w, SEAT), "the seat is not left to anybody of name"      # ED-FA-0126: a stand-in may keep it after an empty season
     assert [e for e in w.log if e.kind == "tenure.closed" and e.causes == [aid]], "no MATTER closure cites the conferral"
     assert SEAT in _classed(w)[CONFERRER], "the vacancy is not among the conferrer's classed referents"
 

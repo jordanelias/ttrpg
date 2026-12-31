@@ -626,12 +626,14 @@ class Question:
     mandatory: bool = False
     owed: tuple = ()
     works: tuple = ()
+    plans: tuple = ()      # v19 PLANS: `((town, site kind), ...)`, the buildings the person may have a plan drawn for (`world_q.plans_open`); never hashed
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     told_to: tuple = field(default=(), metadata={"unhashed": True})      # and whom the card's row says is told: a `to_named` verb answers it only said to one of them
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
+    flock: tuple = field(default=(), metadata={"unhashed": True})      # v19 HOLY PLACES: `((question, persons, spoken), ...)`, whom he may address on each (`world_q.pulpit`)
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed

@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 630,
-    "uncited": 508,
+    "total": 632,
+    "uncited": 510,
     "of_which_assumption_grade": 7
   },
-  "count": 630,
+  "count": 632,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 72,
+    "engine.season": 73,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -361,6 +361,17 @@
       "module": "engine.season",
       "file": "engine/season/decision/choose.py",
       "note": "[JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._BEHIND_A_STRANGER",
+      "name": "_BEHIND_A_STRANGER",
+      "value": 0.001,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/decision/choose.py",
+      "note": "[JUSTIFIED: an ordering step, smaller than any difference that decides an offer, and not a game number]",
       "citation": null,
       "citation_grade": null
     },
@@ -4184,6 +4195,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "[JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.newcomers_max",
+      "name": "newcomers_max",
+      "value": 94,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: evidence/2026-12-27-v19-basis/decisions/decisions_c.md section 4, A-44's \"about 94 generated persons\"]",
       "citation": null,
       "citation_grade": null
     },

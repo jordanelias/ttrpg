@@ -1,0 +1,212 @@
+"""v19 JOINING: a house is joined by asking somebody who may admit, face to face or by letter; the pledge to another house ends with it.
+
+Falsifiers: a letter answered no lands; the person asked may not admit; a holder of another house's post joins; the old pledge stays.
+"""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from ..data.rosters import is_stand_in
+from ..boot.realm import build_realm
+from ..data.days import MET, WROTE
+from ..data.matrix import Step, WriteClass
+from ..decision.choose import deliberation_memo, fit_term, leaving_term
+from ..epistemic import realm_news, told_of
+from ..loop.deliberate import _settle_approaches
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q
+from ..state.carriers import Act, Scene
+
+GUILDS = "fac_guilds"
+
+
+def _joiner_and_admitter(w, faction):
+    house = lambda p: {t.object for t in w.persons[p].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
+    free = [p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p) and faction not in house(p)]
+    admitters = [a for a in world_q.members(w, faction)]
+    return next((p, a) for p in free for a in admitters if not world_q.stand_together(w, p, a))
+
+
+def _commit(w, who, faction, to, n, **said):
+    w.step, w.frozen = Step.RESOLVE, False
+    d = SeasonDriver(w)
+    payload = {"subject": faction, **said} if to is None else {"subject": faction, "to": to, **said}
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"join{n}", actor=who, verb="commit", payload=payload)],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return [e.kind for e in out]
+
+
+def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
+    w = build_realm(0)
+    who, admitter = _joiner_and_admitter(w, GUILDS)
+    assert not world_q.stand_together(w, who, admitter), "fixture: the asking goes by letter"
+    stranger = next(p for p in sorted(w.persons) if p not in world_q.members(w, GUILDS) and p != who)
+    before = {t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
+    assert "commitment.made" not in _commit(w, who, GUILDS, stranger, 1), "somebody who may not admit admitted them"
+    assert "commitment.made" not in _commit(w, who, GUILDS, admitter, 20, answered="no"), "a house that said no took them in"
+    kinds = _commit(w, who, GUILDS, admitter, 2)          # no draw: whether they are taken is the admitter's to say
+    assert "commitment.made" in kinds, kinds
+    mine = {t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
+    assert mine == {GUILDS}, (before, mine)
+    assert world_q.head(w, GUILDS) != who, "the newest member heads the house"
+    # THE LETTER IS ANSWERED BY THE ONE WRITTEN TO: a head who thinks ill of the asker says no, and the mark is on the act (`loop/deliberate.py::_settle_approaches`)
+    other = next(p for p in sorted(w.persons) if p not in world_q.members(w, GUILDS) and not w.persons[p].is_cohort and p not in (who, admitter))
+    for stance, mark in (([(other, -5, 5)], "no"), ([(other, 5, 5)], None)):
+        w.persons[admitter].stance = stance
+        a = Act(id=f"letter{mark}", actor=other, verb="commit", payload={"subject": GUILDS, "to": admitter})
+        a.form = WROTE
+        _settle_approaches(SimpleNamespace(w=w), {"s": Scene("s", other, [a])}, {}, set(), {}, {}, 0, None)
+        assert a.payload.get("answered") == mark, (stance, a.payload)
+    # nobody is approached in a scene that takes something by force, so the asking beside it is answered as a letter is
+    w.persons[admitter].stance = [(other, -5, 5)]
+    a, blow = (Act(id=f"beside_{v}", actor=other, verb=v, payload=p) for v, p in (("commit", {"subject": GUILDS, "to": admitter}), ("fight", {"subject": admitter})))
+    a.form = blow.form = MET
+    _settle_approaches(SimpleNamespace(w=w), {"s": Scene("s", other, [a, blow])}, {"s": ()}, set(), {}, {}, 0, None)
+    assert a.payload.get("answered") == "no", a.payload
+
+
+    # A GREAT OFFICER WHO LEAVES gives up the house's posts, and its land stays with it (ED-FA-0122): nothing is left nobody's
+    w = build_realm(0)
+    land = lambda p: [t.object for t in w.persons[p].tenures if t.kind == "hold" and t.live and t.object.startswith("terr_")]
+    duke = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke_varfell")
+    had, posts = land(duke), [t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live and world_q.seat_faction(w, t.object) == "fac_varfell"]
+    assert had and posts, "fixture"
+    heirs = set()
+    kinds = _commit(w, duke, GUILDS, next(a for a in world_q.members(w, GUILDS)), 30)
+    assert {"commitment.ended", "tenure.closed", "rung.ceded"} <= set(kinds), kinds          # the post is heard empty; the land is handed, and its taker broke no word
+    assert not land(duke) and not {t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live} & set(posts), land(duke)
+    assert all(world_q.holder_faction_of(w, r) == "fac_varfell" for r in had), [world_q.holder_faction_of(w, r) for r in had]
+
+
+def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
+    """C4: the refusal of a `confer` on someone not yet there calls them into being, at the seat's place, a friend of whoever raised them; then the same `confer` seats them."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    seat = next(o for o in sorted(w.offices) if o.startswith("off_") and w.offices[o].conferral == "appointed" and world_q.may_fill(w, king, "off_king", w.offices[o]))
+    w.step = Step.MATTER
+    for t in w.tenures:
+        if t.kind == "hold" and t.object == seat and t.live:
+            t.until = w.tick
+    w.discard_caches()
+    newcomer = f"p_of_{seat}"
+    act = lambda n: Act(id=f"raise{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": newcomer})
+    fold = lambda a: (setattr(w, "step", Step.RESOLVE), setattr(w, "frozen", False),
+                      d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth")))[-1]
+    out = fold(act(0))
+    assert [e.kind for e in out] == ["person.demanded"], [e.kind for e in out]     # sent for, and no refusal beside it
+    from ..harness import play_surface as PS
+    assert PS._outcome(act(0), out[0])["refused"] is False      # nor does the screen call it one
+    w.log.extend(out)
+    d.census(mint_token(w, WriteClass.MATTER))
+    p = w.persons[newcomer]
+    assert not p.is_cohort and p.stance[0][0] == king, p.stance
+    for n in range(1, 12):
+        kinds = [e.kind for e in fold(act(n))]
+        if kinds != ["appointment.resisted"]:
+            break
+    assert "tenure.opened" in kinds, kinds
+
+
+def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
+    w = build_realm(0)
+    ten = w.tenures
+    fills = lambda o: {t.subject for t in ten if t.kind == "hold" and t.live and "confer" in t.granted_acts and world_q.may_fill(w, t.subject, t.object, w.offices[o])}
+    seat, holder = next((t.object, t.subject) for t in ten if t.kind == "hold" and t.live and t.object in w.offices and fills(t.object) - {t.subject})
+    w.step, w.frozen = Step.RESOLVE, False
+    d = SeasonDriver(w)
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="lay", actor=holder, verb="release", payload={"subject": seat})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    left = next(e for e in out if e.kind == "tenure.closed")
+    assert fills(seat) - {holder} <= told_of(w, left), "whoever may fill it is not owed the news"
+    # a death's closure names the seat and not the hold (`state/gate.py`, `Subject.seat`)
+    assert fills(seat) - {holder} <= told_of(w, SimpleNamespace(kind="tenure.closed", changes=[SimpleNamespace(subject=seat)])), "a post a death emptied is told to nobody"
+    assert not realm_news("rung.ceded"), "a private gift of land rides to every town"
+
+
+def test_a_pledge_to_the_lord_your_house_serves_is_no_joining():
+    w = build_realm(0)
+    master = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_grand_master")
+    before = {(t.kind, t.object) for t in w.persons[master].tenures if t.live}
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    assert "commitment.made" not in _commit(w, master, "fac_valorsmark", king, 40)
+    assert {(t.kind, t.object) for t in w.persons[master].tenures if t.live} == before, "the Order's head lost something for serving the Crown"
+
+
+def test_what_a_person_has_weighs_against_an_offer_and_a_second_post_loses_to_a_stranger():
+    w = build_realm(0)
+    fx = w.fixtures
+    knight = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_riskbreaker_covert")
+    p, memo = w.persons[knight], deliberation_memo(w.persons[knight], fx)
+    ask = lambda house: leaving_term(p, SimpleNamespace(verb="commit", subject=house), fx, memo)
+    assert ask(GUILDS) < 0.0, "a sworn knight with no quarrel weighs nothing against another house"
+    assert leaving_term(p, SimpleNamespace(verb="release", subject="fac_löwenritter"), fx, memo) == ask(GUILDS)
+    # a second post ranks below somebody raised for this one
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    p = w.persons[king]
+    fit = lambda to: fit_term(p, SimpleNamespace(verb="confer", subject="off_spymaster", operands={"to": to}), fx, deliberation_memo(p, fx))
+    assert fit(king) < fit("p_of_off_spymaster"), "who holds a post already beats a stranger to a second"
+
+
+def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():
+    """ED-FA-0117 holds for an appointment as for a joining; and a great lord swears to nobody their own seat stands over."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    holder = lambda o: world_q.hold_force(w, o).subject
+    duke = holder("off_duke_varfell")
+    crown_post = w.offices["off_guard_captain"]
+    assert world_q.sits_for_a_rival(w, duke, crown_post)                 # a Varfell post, and a Crown one asked
+    assert not world_q.sits_for_a_rival(w, duke, w.offices["off_lord_terr_T4"])      # two posts of one house may stand
+    under = next(w.offices[o] for o in sorted(w.offices) if o.startswith("off_lord_terr_") and w.offices[o].faction == "Varfell")
+    assert world_q.stands_over(w, duke, under)
+    assert not world_q.stands_over(w, holder(under.id), w.offices["off_duke_varfell"])
+
+
+def test_a_post_empty_a_season_is_kept_by_a_stand_in_who_gives_way():
+    """ED-FA-0126: after a whole empty season a stand-in of the place holds the post; its filler is not told it is filled, seats somebody over them with no right to unseat, and they leave play."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    seat = next(o for o in sorted(w.offices) if o.startswith("off_lord_terr_") and world_q.may_fill(w, king, "off_king", w.offices[o]))
+    w.step = Step.CENSUS
+    for t in w.tenures:
+        if t.kind == "hold" and t.object == seat and t.live:
+            t.until = w.tick
+    w.discard_caches()
+    holds = lambda: [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat]
+    d.census(mint_token(w, WriteClass.MATTER))
+    assert holds() == [], "a post emptied this season was filled at once"
+    w.tick += 1
+    w.step = Step.CENSUS
+    d.census(mint_token(w, WriteClass.MATTER))
+    [standing] = holds()
+    assert is_stand_in(standing) and w.persons[standing].name.startswith("the acting "), w.persons[standing].name
+    assert "tenure.opened" not in [e.kind for e in w.log]      # nobody is told the post is filled
+    named = next(p for p in sorted(world_q.members(w, "fac_valorsmark")) if p != king and not world_q.holds_a_town(w, p) and not w.persons[p].is_cohort
+                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]))
+    w.step, w.frozen = Step.RESOLVE, False
+    for n in range(12):
+        kinds = [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"give{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": named})],
+                                           contest_max_depth=w.fixtures.get("contest_max_depth"))]
+        if kinds != ["appointment.resisted"]:
+            break
+        w.step, w.frozen = Step.RESOLVE, False
+    assert holds() == [named], (kinds, holds())
+    w.step = Step.CENSUS
+    d.census(mint_token(w, WriteClass.MATTER))
+    assert standing not in w.persons
+
+
+def test_a_head_counts_their_own_house_when_asked_to_leave_it():
+    """A head pays for their house though sworn elsewhere since, and pays the oath, not the posts, for taking up a cause."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    duke = world_q.hold_force(w, "off_duke_varfell").subject
+    p = w.persons[duke]
+    cost = lambda to: leaving_term(p, SimpleNamespace(verb="commit", subject=to), w.fixtures, {})
+    cause, house = cost("fac_church_of_solmund"), cost("fac_valorsmark")
+    assert house < cause < 0, (cause, house)
+    for t in p.tenures:
+        if t.kind == "commit" and t.object == "fac_varfell":
+            t.until = w.tick
+    w.discard_caches()
+    assert cost("fac_valorsmark") == house, "a head no longer sworn to their house paid nothing to leave it"

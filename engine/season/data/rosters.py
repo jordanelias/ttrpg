@@ -521,6 +521,10 @@ _OFFICES_DOC = _load_offices()
 # two rows (`off_king`, `off_duke_valorsmark`) -- `OFFICES_BY_HOLDER` below deliberately is not
 # that reader.
 OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
+PARISH = dict(_OFFICES_DOC["parish"])      # v19 PARISH: the priest post, the site kind it follows and the old faith's
+SHRINE_KIND = PARISH["shrine"]       # v19 HOLY PLACES: the site kind of an old-faith shrine
+TITHE_PROP = PARISH["questions"]["tithe"]["id"]      # v19 PARISH: what a tithe agreement gives one's word to
+TORN_PROP = PARISH["questions"]["torn"]["id"]        # v19 PARISH: the torn ground as a question
 DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v19 OFFICIALS: `boot/realm.py::seed_stores`
 # The seats of a FOREIGN faction (`rosters.yaml: foreign_cast`), authored in the same row shape under their own key
 # so the realm's own seat count stands (v9 IN-36). `build_realm(foreign=True)` reads them beside `OFFICES_SEATS`
@@ -1043,6 +1047,17 @@ COHORT_MOVES = roster("cohort_moves")
 # refusal because the fold publishes it solely when earned. A second such kind is an earning predicate
 # beside `_demand_earned` and a member here, in one edit.
 PERSON_DEMANDED = "person.demanded"
+ADMIT_ACT = "confer"      # the remit act whose holder names people to posts, and so may admit them to the house (`state/gate.py::may_admit`)
+LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
+#: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
+NEWCOMER_PREFIX = "p_of_"
+#: ED-FA-0126 (Jordan, 30 December: "allow filling a post by a generic placeholder for now"): the id of the STAND-IN who keeps a post nobody of name has, `<prefix><seat id>#<season>`, and the few acts one does.
+STAND_IN_PREFIX = "p_acting_"
+STAND_IN_MOVES = frozenset(roster("stand_in_moves"))
+
+
+def is_stand_in(pid) -> bool:
+    return isinstance(pid, str) and pid.startswith(STAND_IN_PREFIX)
 
 
 def is_event_kind(k) -> bool:
@@ -1216,6 +1231,9 @@ def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
 
 
 WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(SITE_KINDS), set(MATERIALS))      # `build` alone reads it, and it builds sites
+PLANNABLE = tuple(roster("plannable"))      # v19 PLANS: the buildings a plan may be drawn for in play
+if not set(PLANNABLE) <= set(WORKS_NEEDS):
+    raise ValueError(f"`plannable` names {sorted(set(PLANNABLE) - set(WORKS_NEEDS))}, which `works_needs` cannot raise")
 
 
 def _load_works_verbs(values: dict) -> dict:
@@ -2720,6 +2738,14 @@ for _body in CONCURRING_BODIES:
                    "rosters.yaml -- concurring_bodies", law="v11 CR-37 -- a concurring body is a body a seat can belong to",
                    needs="a member of `office_bodies.faction`")
 ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
+#: v19 JOINING: the factions that are a cause or a faith, not a house (`rosters.yaml: cause_templates`): a house's head converts to one in their seat.
+#: v19 JOINING: `{house: the house it serves}` (`rosters.yaml: factions.serves`).
+SERVES = roster_map("factions", "serves")
+CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
+#: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
+THEIRS_WORTH = roster_map("theirs_worth", "worth")
+if set(THEIRS_WORTH) != roster("theirs_worth"):
+    raise Unspecified("`rosters.yaml: theirs_worth` names a member with no worth, or a worth for no member", "rosters.yaml", needs="`worth:` keyed by `values:`", law="v19 JOINING")
 #: `{faction name: {territory: {code}}}` -- the factions whose persons exist only in a world built with `build_realm(foreign=True)`
 #: (v9 IN-36), and the one place beyond the border each stands in. A member of `FACTIONS` in both arms; absent from the control arm's world.
 FOREIGN_CAST = roster_map("foreign_cast", "by_faction")
@@ -3338,6 +3364,17 @@ def church_faction() -> Optional[str]:
     feeders name as an actor's faction, read from the row and named nowhere in code; `None` where they name none (or several)."""
     named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None}
     return next(iter(named)) if len(named) == 1 else None
+
+
+def church_creed() -> str:
+    """v19 HOLY PLACES: THE FAITH THE CHURCH STANDS FOR -- the one affiliation its creed's poles take (`rosters.yaml: factions.creed.poles`, read through `church_faction`, named nowhere in code)."""
+    name = FACTION_BY_PROP[church_faction()]
+    return next(a for a, sign in FACTION_CREED["poles"][name].items() if sign > 0)
+
+
+def old_faith() -> str:
+    """v19 HOLY PLACES: THE OLD FAITH -- the other of the faith's two creeds (`rosters.yaml: faith_creeds`): the one whose shrines stand and whose people a sermon moves."""
+    return next(iter(FAITH_CREEDS - {church_creed()}))
 
 
 def band_reached(value: float, clock: str, band: str, fx) -> bool:

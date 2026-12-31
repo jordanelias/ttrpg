@@ -4103,6 +4103,19 @@
           "source": "v17 part 2 card ACCORD; 11_time J2's default"
         },
         {
+          "id": "tithe",
+          "made_by": "covenant",
+          "in_person": false,
+          "grantor_act": "issue",
+          "offered_when": "church_on_land",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [],
+          "grade": "assumption",
+          "source": "workplans/valoria_workplan_v19_part9.md PARISH; ED-IN-0352 ruling 5"
+        },
+        {
           "id": "farm",
           "made_by": "covenant",
           "in_person": false,
@@ -4447,8 +4460,26 @@
     },
     "engine/season/offices.yaml": {
       "duchy_reserve_share": 0.5,
+      "parish": {
+        "church": "worship",
+        "shrine": "shrine",
+        "post": "Parish Priest",
+        "faction": "Church of Solmund",
+        "questions": {
+          "tithe": {
+            "id": "church_tithe",
+            "predicate": "is owed a tithe of the land",
+            "value": true
+          },
+          "torn": {
+            "id": "church_torn",
+            "predicate": "reads the torn ground as a judgment",
+            "value": true
+          }
+        }
+      },
       "meta": {
-        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS).",
+        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
         "rule": "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` \u00a75's hand-transcription hazard, one layer earlier."
       },
@@ -5540,6 +5571,262 @@
           "note": "[NEW]. r2 03 \u00a7A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
         },
         {
+          "id": "off_priest_terr_T1",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T1"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T2",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T2"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T3",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T3"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T4",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T4"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T5",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T5"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T6",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T6"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T7",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T7"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T8",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T8"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T9",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T9"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T10",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T10"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T11",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T11"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T12",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T12"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T13",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T13"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T14",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T14"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T16",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T16"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T17",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T17"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
           "id": "off_warden_chief",
           "post": "Warden-Chief",
           "rung": {
@@ -6068,10 +6355,11 @@
         },
         "unannounced_kinds": {
           "source": "v19 NEWS (decision D4)",
-          "note": "KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`. [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]",
+          "note": "KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree (`dispensation.ignored`) is not announced before anyone has read it; land changing hands (`rung.ceded`) is a private gift as often as a house taking back its own (v19 JOINING, which put it on `release`; the leaving itself is still announced). Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`. [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]",
           "values": [
             "pursuit.moved",
-            "dispensation.ignored"
+            "dispensation.ignored",
+            "rung.ceded"
           ]
         },
         "seat_founding_kinds": {
@@ -6224,6 +6512,7 @@
             "Warranted",
             "Vantage",
             "Ripe",
+            "Shrine",
             "Unvoiced"
           ]
         },
@@ -6259,6 +6548,7 @@
             "Warranted",
             "Vantage",
             "Ripe",
+            "Shrine",
             "Unvoiced"
           ]
         },
@@ -6826,6 +7116,12 @@
             "verb_table"
           ],
           "values": {
+            "shut": {
+              "why": "v19 HOLY PLACES: whoever holds the ground shuts the door; nothing is rolled"
+            },
+            "pull_down": {
+              "why": "v19 HOLY PLACES: whoever holds the ground has it taken down; nothing is rolled"
+            },
             "transfer": {
               "why": "v19 TRANSFER: what may be sent arrives, taking the road's days; only what is on the road holds it or takes it, and nothing is rolled"
             },
@@ -7381,6 +7677,7 @@
             "worship",
             "templar_quarters",
             "school",
+            "shrine",
             "locked_ground",
             "snapped_ground",
             "oscillating_ground"
@@ -7495,6 +7792,7 @@
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
+            "shrine": 0,
             "field": 0,
             "smithy": 0
           }
@@ -7533,6 +7831,7 @@
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
+            "shrine": 0,
             "field": 0,
             "smithy": 0
           }
@@ -7571,6 +7870,19 @@
           "values": [
             "wood",
             "iron"
+          ]
+        },
+        "plannable": {
+          "source": "v19 PLANS (ED-SE-0117): a building that does something. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "note": "THE SITE KINDS A PLAN MAY BE DRAWN FOR IN PLAY (`queries/world_q.py::plans_open`): each changes what somebody can do. Fields and harbours wait on land worth it; dwellings are raised at a hearth.",
+          "values": [
+            "garrison",
+            "barracks",
+            "archery_range",
+            "stable",
+            "siege_workshop",
+            "smithy"
           ]
         },
         "works_needs": {
@@ -7800,6 +8112,9 @@
             "Wardens": "off_warden_chief"
           },
           "compatible_with": {},
+          "serves": {
+            "L\u00f6wenritter": "Valorsmark"
+          },
           "creed": {
             "mood": "OUGHT",
             "predicate": "carries the creed of",
@@ -8703,6 +9018,16 @@
             "riot"
           ]
         },
+        "stand_in_moves": {
+          "source": "ED-FA-0126 (Jordan, 30 December); the coordinator's reading of the post's ordinary work: hear what comes before it, answer petitions, carry out orders.",
+          "note": "THE FEW ACTS A STAND-IN DOES (`data/rosters.py::STAND_IN_MOVES`, read by `decision/options.py::_opening_set`): none of them plots, seeks a post, makes war, swears a house or votes. [ASSUMPTION; medium; Jordan to correct]",
+          "values": [
+            "convene",
+            "determine",
+            "comply",
+            "work"
+          ]
+        },
         "own_title_declines": {
           "source": "v10 IN-61 (RS-27, B10-09); the person-side own-state decline of `own_stance_declines`' shape (above), one read over: the seat's title instead of a stance row.",
           "note": "WHICH VERBS A PERSON FORMS ONLY ON A SEAT WHOSE `successions` TITLE HE HIMSELF HOLDS -- a list of verbs. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): the objects of his OWN live `hold` Tenures, against `successions` (a roster, the law, not world state). It is the person-side reading of the claim's title conjunct (`state/gate.py::may_claim`): without it every person told of any seat would form a claim on it, refused in the fold every time (the always-refused set `test_u7_own.py` polices). It NARROWS the referents a question carries and widens nothing; the seat's vacancy is still the fold's to read. FORMATION IS GATED ON THE TITLE AND THE SEAT BEING NAMED IN THE HEIR'S LEDGER, NOT ON HIS BELIEF IN A VACANCY: an untyped row's refusal does not decay, so an heir told of the throne (any claim naming it) re-forms `succeed` on it while a King sits, and is refused each time. ONE LOADER, `data/verbs.py::OWN_TITLE_DECLINES`, refused at import when a member names a verb the table lacks or one whose row declares no `referent_class: Office`. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, and `succeed` forms on every seat a question carries.] B10.61 READING, KEPT: the title is read off `successions`, which no cell stem asks, so `OwnStateReader` cannot answer it. Without the roster `succeed` forms on 196, 193 and 299 more (person, question) pairs at seeds 0-2, all at lap 1 or later (none at lap 0, where no heir yet holds a title he was told of).",
@@ -8953,6 +9278,28 @@
             "parent",
             "child",
             "sibling"
+          ]
+        },
+        "theirs_worth": {
+          "source": "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own.",
+          "note": "WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that house they would lay down, against kin of theirs they know to be in the other. Only the rows that reader takes. [ASSUMPTION; Jordan to correct]",
+          "values": [
+            "kin",
+            "sworn_lord",
+            "post"
+          ],
+          "worth": {
+            "kin": 5,
+            "sworn_lord": 3,
+            "post": 10
+          }
+        },
+        "cause_templates": {
+          "source": "v19 JOINING; the coordinator's ruling of 28 December on decision C2: a head may take up a cause or a faith in their seat, and leaves it to join another house.",
+          "note": "THE ROLE TEMPLATES (`role_templates.by_faction`) THAT MARK A CAUSE OR A FAITH RATHER THAN A HOUSE: the Church's and the Restoration's. A faction with no template (the Guilds, Schoenland, Altonia) reads as a house. [ASSUMPTION; Jordan to correct]",
+          "values": [
+            "ecclesiastical",
+            "reformist"
           ]
         },
         "estate_object_kinds": {
@@ -11093,6 +11440,30 @@
             ],
             "steps": 6
           },
+          "pulpit": {
+            "answered_by": [
+              "argue"
+            ],
+            "steps": 6
+          },
+          "torn": {
+            "answered_by": [
+              "argue"
+            ],
+            "steps": 6
+          },
+          "tithe": {
+            "answered_by": [
+              "covenant"
+            ],
+            "steps": 6
+          },
+          "tithe_refused": {
+            "answered_by": [
+              "petition"
+            ],
+            "steps": 6
+          },
           "suit": {
             "answered_by": [
               "speak"
@@ -11105,6 +11476,12 @@
             ],
             "narrows": true,
             "steps": 6
+          },
+          "unbuilt": {
+            "answered_by": [
+              "create_record"
+            ],
+            "slot": "plan_at"
           },
           "instructed": {
             "answered_by": [
@@ -11774,6 +12151,9 @@
               "school": 100,
               "monastery": 500,
               "university": 800
+            },
+            "shrine": {
+              "open": 100
             }
           }
         },
@@ -12497,6 +12877,8 @@
           "row": "H-66",
           "default_cell": 0.0,
           "uncelled": {
+            "shut": "v19 HOLY PLACES: no source gives it a lean on any axis; it forms only for a holder whose creed stands against the old faith. Revert: the seven cells.",
+            "pull_down": "v19 HOLY PLACES: `shut`'s reason. Revert: the seven cells.",
             "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method."
           },
           "choices": {
@@ -14580,7 +14962,11 @@
               "quarter": "backstreets",
               "serves": [
                 "Einhir"
-              ]
+              ],
+              "site": {
+                "kind": "shrine",
+                "condition": 1000
+              }
             },
             {
               "slug": "gate_camp",
@@ -14846,6 +15232,17 @@
           "scene": true
         },
         "raze": {
+          "how": "force",
+          "days": 1,
+          "small": false,
+          "scene": true
+        },
+        "shut": {
+          "how": "rule",
+          "days": 0,
+          "small": false
+        },
+        "pull_down": {
           "how": "force",
           "days": 1,
           "small": false,
@@ -15126,10 +15523,12 @@
           "contests_note": "v9 IN-12 step 9 (#453 \u00a79.4: *'contests: `a proposition` (social_contest, interim `sigma_leverage`)'*): the prize `determine` already claims (`rosters.yaml: contest_subsystems.prizes`), rolled by the social contest module (`social_contest.roll`, steps 13 + 15 repointed the interim). No new prize, no new provider.",
           "writes": {
             "Overwhelming": [
-              "Person.pursuits"
+              "Person.pursuits",
+              "Person.conviction"
             ],
             "Success": [
-              "Person.pursuits"
+              "Person.pursuits",
+              "Person.conviction"
             ],
             "Partial": [],
             "Failure": [
@@ -15140,11 +15539,13 @@
           "emits": {
             "Overwhelming": [
               "argument.won",
-              "pursuit.moved"
+              "pursuit.moved",
+              "faith.moved"
             ],
             "Success": [
               "argument.won",
-              "pursuit.moved"
+              "pursuit.moved",
+              "faith.moved"
             ],
             "Partial": [
               "argument.held"
@@ -15281,13 +15682,16 @@
             "own"
           ],
           "beneficiary": "actor",
+          "counterparty": "to",
+          "counterparty_optional": true,
+          "counterparty_note": "v19 JOINING (decision C2): joining a house is asked of somebody who may admit (`state/gate.py::may_admit`), so the joining names them in `to` and the meeting and its yes or no carry their consent; any other `commit` names nobody.",
           "governing": [
             "attr.spirit.will"
           ],
           "governing_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown.",
           "referent_class": "Proposition",
           "referent_class_note": "v10 REM-23 (B10-05, AM-A-08; M19 taken, [ASSUMPTION; medium; Jordan to correct]): FORMED ONLY ON A `Proposition`-CLASSED REFERENT -- the plain referent of the question he answers that is a Proposition (`queries/world_q.py::own_referents_of_class`, REM-21's term, stamps it through `_stamped`; `decision/options.py::opening_set` then forms on the classed ids alone, IN-53 D1's partition), so `subject` binds a Proposition and never a person, a Site, a Record or a rung. The class removes wrong-kind formations only: this row's cell, its eligibility and who may commit are unchanged, and it does NOT answer IN-57's own-act screen (ED-IN-0296 (3)); B10-09's CR-10 does that. No `commit` is formed on a goal Proposition (`data/goals.py::goal`): a person's own goals are not among the referents a question carries. v11 CR-28: `queries/world_q.py::propositions_heard` stamps the Propositions a person's own ledger names through a claim not of his own act, so `commit` forms on a cause another uttered; `rosters.yaml: held_edge_declines` declines it on one he already holds (`tests/test_cr28_propositions_heard.py`, through the real fold). REVERT: delete this column.",
-          "requires": "the Proposition exists (immutable, \u00a714), and a commit to a rostered faction's Proposition is a joining the faction answers: the actor is already a member, or the faction has none, or an admission stands (B21.63)",
+          "requires": "the Proposition exists (immutable, \u00a714), and a commit to a rostered faction's Proposition is a joining the faction answers: the actor is already a member, or the faction has none, or somebody living may admit them, face to face or by letter (v19 JOINING)",
           "requires_typed": {
             "all": [
               {
@@ -15302,19 +15706,29 @@
               }
             ]
           },
-          "requires_typed_note": "\u00a7E3 `:426` \u2014 *the Proposition exists (immutable, \u00a714)*. Definite article: the one the act commits to, which is the act's `subject`. \u00a714 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. B21.63 (`16_PESSIMIST_FA_B` edit 3, G3; R-04 membership, R-02 an admission sought, granted, refused; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, which restores the single `existence` cell) ADDED THE SECOND, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): joining is an offer the faction's side answers, not a sentence the joiner speaks. It is true of every Proposition that is no rostered faction's (a cause, a covenant: `commit` is unchanged there), of a faction nobody belongs to, of a member's re-commit, and of a joiner an admission stands for -- an `OUGHT` naming him and the faction, `commit`ted to by a member who may admit (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat) -- unless he belongs to a rostered faction incompatible with it (`rosters.yaml: factions.compatible_with` names the exceptions; the default is incompatible, `data/rosters.py::factions_compatible`). WORLD-ONLY, so a person forms the Candidate on anyone he knows of and the fold refuses a joining no one answered (`commitment.refused`); `world_q.propositions_heard` carries a faction's Proposition into the question of a man an admission names, so he forms the joining the admission offers. BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`).",
+          "requires_typed_note": "\u00a7E3 `:426` \u2014 *the Proposition exists (immutable, \u00a714)*. Definite article: the one the act commits to, which is the act's `subject`. \u00a714 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. v19 JOINING (decision C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct]) keeps the second conjunct, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): a house is joined by asking. It is true of every Proposition that is no rostered faction's, of a faction nobody belongs to, of a member's re-commit, and of an individual whom somebody living may admit, face to face or by letter (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat). The act names them (`to`, `counterparty`), and a no is theirs to give at the meeting. Joining ends a live pledge to a house this one is not compatible with, lays down the posts of that house and passes its land to it (ED-FA-0122; a head who takes up a cause, `rosters.yaml: cause_templates`, keeps their seat); a `release` of a house does the same (`commitment.ended`, read as `release`'s deed: `borrows:`). BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`).",
           "writes": [
             "Tenure.since",
             "Tenure.until",
             "Record.stages"
           ],
-          "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. The actor's own `commit` edge opens with no band (`Tenure.degree` `None`, weighing 1.0). v19 WAR AND PEACE: a peace accepted between the two sides' heads is marked on the paper (`Record.stages`), and that ends the war for both. BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`).",
+          "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. The actor's own `commit` edge opens with no band (`Tenure.degree` `None`, weighing 1.0). v19 WAR AND PEACE: a peace accepted between the two sides' heads is marked on the paper (`Record.stages`), and that ends the war for both. BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`).",
           "emits": [
             "commitment.made",
-            "peace.accepted"
+            "peace.accepted",
+            "commitment.ended",
+            "tenure.closed",
+            "rung.ceded"
+          ],
+          "borrows": [
+            "commitment.ended",
+            "rung.ceded"
           ],
           "emits_on_refusal": {
             "write": [
+              "commitment.refused"
+            ],
+            "counterparty": [
               "commitment.refused"
             ],
             "sequence": [
@@ -15322,7 +15736,7 @@
             ]
           },
           "grade": "ruled",
-          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (\u00a714 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and no admission of him stands (B21.63).",
+          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (\u00a714 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and he names nobody who may take him in (v19 JOINING).",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
         },
         {
@@ -15521,7 +15935,8 @@
               "confer.bad_term"
             ],
             "conferee": [
-              "confer.bad_conferee"
+              "confer.bad_conferee",
+              "person.demanded"
             ],
             "banned": [
               "confer.banned"
@@ -18203,17 +18618,22 @@
             "kin"
           ],
           "writes": [
-            "Tenure.until"
+            "Tenure.until",
+            "Tenure.since"
           ],
           "emits": [
             "tenure.closed",
-            "commitment.ended"
+            "commitment.ended",
+            "rung.ceded"
+          ],
+          "borrows": [
+            "rung.ceded"
           ],
           "emits_on_refusal": [
             "release.refused"
           ],
           "grade": "ruled",
-          "emits_note": "v9 IN-11 (#453 \u00a710.4 step 2, R-3 (b) adopted): `repudiate` IS CUT and its row deleted -- it was a second closer of one edge, since `commit` is in this row's `domain:` -- so the vow-break is witnessed HERE: `_eff_release` earns `commitment.ended` when an edge it closes is a `commit` -- WHOLE-ACT earning: when any closed edge is a `commit`, every edge it closes earns the row's every kind (`earns=None`) -- and `tenure.closed` alone otherwise. \u26a0 THE VOW-BREAK IS NOT UNPRICED: `commitment.ended` now has ONE emitter, this row, so `data/verbs.py::KIND_VERB` maps it to `release` and a witnessed vow-break is judged (`queries/person_q.py::deed_valence` -> `align_kind`) at `release`'s own alignment cells -- see `rosters.yaml: tables.alignment` -- until a `deed:commitment.ended` cell is authored (the IN-11 entry, `workplans/valoria_master_workplan_v9_part5.md` `### IN-11` WHAT: its pricing becomes a `deed:` cell, IN-08). None is authored here.",
+          "emits_note": "v9 IN-11 (#453 \u00a710.4 step 2, R-3 (b) adopted): `repudiate` IS CUT and its row deleted -- it was a second closer of one edge, since `commit` is in this row's `domain:` -- so the vow-break is witnessed HERE: `_eff_release` earns `commitment.ended` when an edge it closes is a `commit` -- WHOLE-ACT earning: when any closed edge is a `commit`, every edge it closes earns `tenure.closed` and `commitment.ended` -- and `tenure.closed` alone otherwise (`rung.ceded` is earned only by land handed back). \u26a0 THE VOW-BREAK IS NOT UNPRICED: `commitment.ended` is this row's deed (a joining also emits it for the house left, on `borrows:`), so `data/verbs.py::KIND_VERB` maps it to `release` and a witnessed vow-break is judged (`queries/person_q.py::deed_valence` -> `align_kind`) at `release`'s own alignment cells -- see `rosters.yaml: tables.alignment` -- until a `deed:commitment.ended` cell is authored (the IN-11 entry, `workplans/valoria_master_workplan_v9_part5.md` `### IN-11` WHAT: its pricing becomes a `deed:` cell, IN-08). None is authored here.",
           "requires_typed_note": "\u26a0 `none` WITH A REASON, AND THE REASON IS THE GRAMMAR, NOT NEGLECT \u2014 the third admissible ground (`data/verbs.py`: *an operand the closed `requires_operands` roster has no name for*), reached from the other side: the cell this row needs is a DISJUNCTION OVER KINDS and the grammar has none. `data/requires.py:542` carries `all` and no `any`, and \u00a7F.24a form 1 `existence` takes ONE `kind:`, so the six releasable kinds cannot be spelled: `all` of them would mean *a live edge of every kind at once*, which is the opposite requirement, and `existence` of one kind would silently narrow the verb to that kind. Adding an `any` combinator is a GRAMMAR CHANGE \u2014 `REQUIRES_STEMS` is closed and refuses an unknown stem at load \u2014 and `04 \u00a7A.3` row 14 asks for a verb, not a new form. So this row takes `revoke`'s route: a prose `requires:` read by a registered predicate, with the domain declared above and asserted at load. \u26a0 IF AN `any` COMBINATOR IS EVER RULED, THIS CELL IS THE FIRST THING TO TYPE.",
           "domain_note": "\u26a0 THE `domain:` COLUMN EXISTS FOR THIS ROW AND IS CHECKED AT LOAD \u2014 `04_CODE_ARCHITECTURE.md` PART D row 15: *`release` generic; the loader asserts its domain equals `tenure_kinds \\ {contain}` (invariant 6, as corrected for F4)*. It is DECLARED here rather than derived so the assertion has content: `data/verbs.py` compares this list against `rosters.yaml: tenure_kinds` minus `contain`, so adding an eighth tenure kind and forgetting its closer FAILS THE LOAD instead of shipping an open-without-close. A derived domain would make the check compare the roster to itself, which is `CLAUDE.md` \u00a70.1 pt 2 \u2014 an assertion that cannot observe the failure it excludes.",
           "requires_note": "PROSE + A REGISTERED PREDICATE, LIKE `revoke`, AND NOT `requires_typed` (the reason is `requires_typed_note`'s): `_req_release` reads the same roster the loader asserts against. VB-A: formed only on a referent the actor is tied to by a live edge of a kind in `domain:` (`rosters.yaml: own_edge_declines`); the predicate stays the fold's check, and since A-37 it also refuses an edge a bench's `determine` opened (`rosters.yaml: own_edge_declines: disposal`).",
@@ -18659,6 +19079,86 @@
           "disposal_note": "v9 IN-31 (H-100): WHAT A REVOCATION COSTS THE MAN REVOKED, read off the SEAT'S conferral basis (`Office.conferral`, ED-IN-0256 (2)). The one owner is `state/gate.py::REVOCATION_DISPOSAL` (JORDAN, 2026-10-21, answering the IN-31 design's A1: `appointed` -> a PERMANENT `ban : him -> Act.via`, SC-03a's restraint, which `confer`, `oblige` and the fold's readers already refuse; `elected`, `annex`, `None` -> nothing). `Tenure.since` is the ban's opening (`determine`'s precedent). `emits` STAYS `tenure.closed`: the ban earns no event of its own (`determine`'s disposal earns only `matter.determined`), and `tenure.opened` here would make it a second emitter of a kind `data/verbs.py::KIND_VERB` maps to `confer`, unpricing every `confer` deed. The ban carries no term; only `pardon` (`_eff_pardon`) closes one, through the dismissing seat, so otherwise death ends it. NOT REVOCATIONS, and so costing nothing: a termed hold maturing at MATTER (`T-n`), a `release` or a self-revocation of one's own seat (`T-m`; no self-ban), a `confer` displacing an incumbent (A1), a death (`cascade`). \u26a0 It is the seat's basis, not the route by which the man came to sit: `confer` fills all three bases. A computed `revoke` executes 0 times on `build_realm(0)` (H-207 ruling (A)), so the outcome is observed by hand-built acts (`tests/test_in31_revocation_cost.py`).",
           "eligibility_note": "\u00a7E3's eligibility cell carried a PRECONDITION as well as the remit act (`remit:revoke + ...`). The act is the eligibility and the basis is a `requires`: the fold splits on the first `:` and tests the whole tail against the remit roster.",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+        },
+        {
+          "verb": "shut",
+          "public": true,
+          "regard_sign": -1,
+          "stratum": "uncontested_material",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "none",
+          "brute": "own",
+          "brute_note": "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn",
+          "referent_class": "Shrine",
+          "requires": "the subject is a shrine of the old faith on ground the actor holds, and it stands open",
+          "requires_typed": {
+            "form": "existence",
+            "of": "subject",
+            "kind": "Site",
+            "conjunct": "exists"
+          },
+          "writes": [
+            "Site.condition",
+            "Person.stance"
+          ],
+          "emits": [
+            "shrine.shut"
+          ],
+          "emits_on_refusal": {
+            "exists": [
+              "shrine.refused"
+            ],
+            "write": [
+              "shrine.refused"
+            ],
+            "sequence": [
+              "shrine.refused"
+            ]
+          },
+          "grade": "assumption",
+          "source": "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
+        },
+        {
+          "verb": "pull_down",
+          "public": true,
+          "regard_sign": -1,
+          "stratum": "uncontested_material",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "none",
+          "brute": "own",
+          "brute_note": "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn",
+          "referent_class": "Shrine",
+          "requires": "the subject is a shrine of the old faith on ground the actor holds",
+          "requires_typed": {
+            "form": "existence",
+            "of": "subject",
+            "kind": "Site",
+            "conjunct": "exists"
+          },
+          "writes": [
+            "Site.exists",
+            "Person.stance"
+          ],
+          "emits": [
+            "shrine.pulled_down"
+          ],
+          "emits_on_refusal": {
+            "exists": [
+              "shrine.refused"
+            ],
+            "write": [
+              "shrine.refused"
+            ],
+            "sequence": [
+              "shrine.refused"
+            ]
+          },
+          "grade": "assumption",
+          "source": "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
         },
         {
           "verb": "sabotage",
@@ -21122,9 +21622,8 @@
           ],
           "class": "ACTS",
           "social": "true",
-          "by": "IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; moved only by argument and consequence, never by evidence (\u00a79.3), on `(Person, pursuits)`'s precedent. From IN-08 `12e` H13 written by the crisis at scar threshold 3 (G-Q6: fold or destroyed; restabilise not built), through `loop/resolve.py::_conviction_crisis`, after the act's scar write",
-          "emits": "`conviction.moved`",
-          "unproduced": "H-62 (invariant 2 counts verb `writes:` cells only): no verb row DECLARES this field. Its one writer, IN-08 H13's crisis at scar threshold 3, is reached by ANY act whose outcome scars an observer on a held affiliation (`tables.affiliation_engagement`), so it is not one verb's band; it is reached in the shipped world through the cast's `affiliations:` (IN-64); the corpus builder `build_at` fills none"
+          "by": "IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; moved only by argument and consequence, never by evidence (\u00a79.3), on `(Person, pursuits)`'s precedent. From v19 HOLY PLACES also by `argue`: a won sermon moves a town crowd's faith one step (`loop/effects_information.py::_sermon`), which earns `faith.moved`. From IN-08 `12e` H13 written by the crisis at scar threshold 3 (G-Q6: fold or destroyed; restabilise not built), through `loop/resolve.py::_conviction_crisis`, after the act's scar write",
+          "emits": "`conviction.moved` \u00b7 `faith.moved`"
         },
         {
           "kind": "Person",

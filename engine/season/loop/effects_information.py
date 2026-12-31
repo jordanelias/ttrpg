@@ -26,8 +26,14 @@ from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
-from ..data.rosters import AMENDS_KEY, WHERE_REFUSED, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
+from ..data.rosters import is_stand_in
+from ..state.gate import held_by_name
+from ..data.rosters import AMENDS_KEY, WARRANT_MARK, factions_compatible, faction_prop_id, seat_rank, CAUSE_FACTIONS, SERVES, LETTER_ANSWER_KEY, WHERE_REFUSED         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
+from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR
+from ..data.rosters import church_creed, church_faction, old_faith      # v19 HOLY PLACES: a sermon
+from ..queries.person_q import conviction_stand
+from ..queries.world_q import flock, home_settlement, shrine_open
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, REQUIRES_OPERANDS, Observation
@@ -44,8 +50,9 @@ from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, D
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..queries.world_q import admitted_to, faction_props, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
 from ..queries.world_q import names_town
-from ..queries.world_q import (asker_of, 
+from ..queries.world_q import (asker_of, works_under_way,
     reception,
     covenant_asks,
     _warrant_custody_seat,
@@ -77,7 +84,7 @@ from ..state.gate import (
     WARRANT_ACT, purview_reaches,
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
-    may_declare, may_warrant, may_wage, seat_faction,
+    may_declare, may_warrant, may_wage, seat_faction, TENURE_CLOSED,
 )
 from ..state.ids import H
 
@@ -133,7 +140,7 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
         return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[SAID_KEY], res), d.get("rung") or a.actor, earns="record.created")
     kind = d.get("kind") or "text"
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
-    if works_for(w, at, plan):
+    if works_for(w, at, plan) or (at is not None and d.get("subject") == at and works_under_way(w, at)):      # v19 PLANS: a town raises one building at a time (a plan drawn in play)
         return NO_CHANGE
     if kind == "army":
         if not _army_mintable(w, a.actor, d.get("subject_matter")):
@@ -1092,7 +1099,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     made = None
     if kind == SEAT_DISPOSAL:
         seat = petitioned_seat(w, party)
-        if (seat is None or any(t.kind == kind and t.object == seat and t.live for t in w.tenures)
+        if (seat is None or held_by_name(w, seat)
                 or restrained(w, party, BAN_KIND, at=w.offices[seat].rung)):      # a ban bars the conferee's standing, as `_eff_confer`'s
             return NO_CHANGE
     elif kind == RECORD_DISPOSAL:
@@ -1166,7 +1173,12 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     if order is not None:        # the order rides the same Event as the sentence, earning the same kind
         subjects += tuple(replace(x, earns=subjects[0].earns) for x in order.subjects)
 
+    gone = [t for t in w.tenures if t.kind == "hold" and t.live and t.object == nt.object and is_stand_in(t.subject)] if made is None and kind == SEAT_DISPOSAL else []      # ED-FA-0126: they give way
+    subjects += tuple(Subject.edge(t, earns=subjects[0].earns) for t in gone)
+
     def perform() -> None:
+        for t in gone:
+            t.until = w.tick
         if made is None:
             w.add_tenure(nt)
         else:
@@ -1433,27 +1445,82 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     held = res.result if isinstance(res.result, dict) else {}
     out = held.get("proceeding")
-    if isinstance(out, Outcome) and getattr(held.get("card"), "close", None) == "hearers" and held.get("read"):   # a yield that decided is the act's band, not a draw
+    rally = isinstance(out, Outcome) and getattr(held.get("card"), "close", None) == "hearers" and held.get("read")     # a yield that decided is the act's band, not a draw
+    # v19 HOLY PLACES: a sermon reads the preached crowd's own verdict, never the room's mean
+    own = next((degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)) for who, m in out.verdicts if who == hearer.id), None) if rally else res.degree
+    preached = _sermon(w, a, own, hearer)
+    if rally:
         moves = {}
         for who, m in out.verdicts:
             heard = w.persons.get(who)
             mover, new = (None, None) if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"), moves)
             if new is not None:
                 moves[mover.id] = new        # the arguer, lost to several hearers, moves on from where the last left him (`_argued`'s `pending`)
-        if not moves:
+        if not moves and preached is None:
             return NO_CHANGE
 
         def perform_each() -> None:
             for who, new in moves.items():
                 w.persons[who].pursuits = new
-        return Change(tuple(Subject.entity("persons", who, fields=("pursuits",)) for who in moves), perform_each)
+            if preached is not None:
+                _convert(w, a, hearer, preached)
+        return Change(_argued_subjects(a, res, tuple(moves), hearer.id if preached is not None else None), perform_each)
     who, moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
-    if moved is None:
+    if moved is None and preached is None:
         return NO_CHANGE
 
     def perform() -> None:
-        who.pursuits = moved
-    return Change((Subject.entity("persons", who.id, fields=("pursuits",)),), perform)
+        if moved is not None:
+            who.pursuits = moved
+        if preached is not None:
+            _convert(w, a, hearer, preached)
+    return Change(_argued_subjects(a, res, () if moved is None else (who.id,), hearer.id if preached is not None else None), perform)
+
+
+def _convert(w: "World", a: "Act", hearer, held: dict) -> None:
+    """The sermon lands: the crowd's faith, and the town marked for the season."""
+    hearer.conviction = held
+    w._faith_moved.add((w.tick, home_settlement(w, a.actor)))
+
+
+def _argued_subjects(a: "Act", res, moved: tuple, converted: "Optional[str]") -> tuple:
+    """What an argument wrote, one Subject a person: the pursuits it moved (earning the band's kinds), and the faith a sermon moved (those and `faith.moved`)."""
+    kinds = tuple(k for k in VERB_TABLE[a.verb].emits_at(res.degree) if k != FAITH_MOVED)
+    out = [Subject.entity("persons", who, earns=kinds, fields=("pursuits",)) for who in moved if who != converted]
+    if converted is not None:
+        fields = ("pursuits", "conviction") if converted in moved else ("conviction",)
+        won = kinds if converted in moved else tuple(k for k in kinds if k != "pursuit.moved")
+        out.append(Subject.entity("persons", converted, earns=(*won, FAITH_MOVED), fields=fields))
+    return tuple(out)
+
+
+_SUCCESS, _OVERWHELMING = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
+FAITH_MOVED = "faith.moved"     # v19 HOLY PLACES: a sermon moved a crowd's faith (`argue`'s own kind)
+
+
+def _sermon(w: "World", a: "Act", degree, hearer) -> "Optional[dict]":
+    """v19 HOLY PLACES: A SERMON MOVES PART OF A TOWN ONE STEP. The crowd's new `conviction`, or `None`. It is a sermon when the argument is won (above Partial), its subject is the
+    CHURCH's creed, and the hearer is a crowd of the speaker's own flock. One point of one affiliation: the Church's faith rises until the crowd stands for it; after that the old faith
+    falls, unless its shrine in the town stands open. Never a whole town at once: a town with one crowd is not moved, and a town is moved at most once a season.
+    [ASSUMPTION; Jordan to correct: each of the three limits]"""
+    pay = getattr(a, "payload", None)
+    if degree not in (_OVERWHELMING, _SUCCESS) or not isinstance(pay, dict) or pay.get("subject") != church_faction():
+        return None
+    crowds = flock(w, a.actor)
+    if hearer.id not in crowds:
+        return None
+    town = home_settlement(w, a.actor)      # the speaker's own town: `flock` is its townspeople
+    if len(crowds) < 2 or (w.tick, town) in w._faith_moved:
+        return None
+    faith, old = church_creed(), old_faith()
+    held = dict(hearer.conviction or {})
+    if conviction_stand(hearer, faith) <= 0:
+        held[faith] = min(AFFILIATION_CEILING, held.get(faith, AFFILIATION_FLOOR) + 1)
+    elif held.get(old, AFFILIATION_FLOOR) > AFFILIATION_FLOOR and not shrine_open(w, town):
+        held[old] = held[old] - 1
+    else:
+        return None
+    return held
 
 
 def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]" = None) -> "tuple[Optional[Person], Optional[dict]]":
@@ -2215,6 +2282,37 @@ def _peace_held(w: "World", actor: str, war: str) -> Optional[str]:
     return None
 
 
+def headed_houses(w: "World", pid: str) -> list:
+    """THE HOUSES (not causes, `rosters.yaml: cause_templates`) WHOSE HEAD SEAT `pid` HOLDS, as their Propositions."""
+    mine = {t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live}
+    return [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in mine]
+
+
+def house_left(w: "World", a: "Act", houses: list) -> tuple:
+    """WHAT LEAVING `houses` (their Propositions) TAKES WITH IT (v19 JOINING; Jordan, ED-FA-0122): `(edges to close, edges to open)`. The leaver's posts of those houses are laid down -- a head's headship
+    with them -- and, where the land they hold reads as one of those houses' (the house they head, else the one they are of), it passes to a member of it in the same act, so none is left nobody's:
+    to its head, else to the highest seated member (`handover`'s basis, `state/gate.py`). A house with no other member takes nothing back. [ASSUMPTION; medium; Jordan to correct: who receives the land.]"""
+    if not houses:
+        return [], []
+    held = [t for t in w.persons[a.actor].tenures if t.kind == "hold" and t.live]
+    closes, opens = [t for t in held if seat_faction(w, t.object) in houses], []
+    owner = next(iter(headed_houses(w, a.actor)), None) or faction_holding(w, a.actor)
+    if owner in houses:
+        head_seat = HEAD_SEAT.get(FACTION_BY_PROP.get(owner))
+
+        def standing(pid: str) -> tuple:
+            seats = [t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live and seat_faction(w, t.object) == owner]
+            return (head_seat not in seats, -max(map(seat_rank, seats), default=0), pid)
+
+        heir = min((m for m in members(w, owner) if m != a.actor and faction_holding(w, m) == owner), key=standing, default=None)
+        for t in held if heir is not None else []:
+            rung = w.rungs.get(t.object)
+            if rung is not None and rung.kind != "person":
+                closes.append(t)
+                opens.append(replace(t, id=H(w.world_seed, w.tick, heir, f"left:{t.object}:{a.id}"), subject=heir, since=w.tick))
+    return closes, opens
+
+
 def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str) -> Tenure:
     """THE `commit` EDGE an act opens, salted on the object and the act (`_eff_commit`'s docstring says why): the one construction `_eff_commit` and
     `_eff_declare` (the declarer's own commit, so a war is never 'of one') share. ⚠ `"commit"` IS A LITERAL HERE: the opener walk
@@ -2313,7 +2411,7 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     recruit names the invitee's edge (`plot.joined`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect.]"""
     target, invitee = _operand(a, "subject"), _operand(a, "to")
     plotter, man, mark = w.persons.get(a.actor), w.persons.get(invitee), w.persons.get(target)
-    if (plotter is None or man is None or mark is None or plotter.is_cohort or man.is_cohort or len({a.actor, invitee, target}) < 3):
+    if (any(map(is_stand_in, (a.actor, invitee, target))) or plotter is None or man is None or mark is None or plotter.is_cohort or man.is_cohort or len({a.actor, invitee, target}) < 3):
         return NO_CHANGE
     held = plot_held(w, plotter)
     if held is None:
@@ -2399,15 +2497,36 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         return NO_CHANGE
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
+    # v19 JOINING: A PLEDGE TO THE LORD YOUR HOUSE SERVES IS NO JOINING: you serve them already, and keep your house (`factions.serves`).
+    mine = [*headed_houses(w, a.actor), *(t.object for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live)]
+    if not older and prop_id in FACTION_BY_PROP and any(SERVES.get(FACTION_BY_PROP.get(h)) == FACTION_BY_PROP[prop_id] for h in mine):
+        return NO_CHANGE
+    # v19 JOINING: THE ADMITTER THE ACT NAMES MUST BE ONE (the precondition reads no payload), and joining ends a pledge to any house this one is not compatible with.
+    to = a.payload.get("to")
+    heads = prop_id in FACTION_BY_PROP and any(t.kind == "hold" and t.live and t.object == HEAD_SEAT.get(FACTION_BY_PROP[prop_id]) for t in w.persons[a.actor].tenures)
+    joined = not older and not heads and prop_id in FACTION_BY_PROP and bool(members(w, prop_id) or to is not None)
+    if joined and (to is None or a.payload.get(LETTER_ANSWER_KEY) is not None or not admitted_to(w, a.actor, prop_id, to)):
+        return NO_CHANGE
+    houses = faction_props(w)        # a house founded in play is left as a rostered one is
+    # A head who takes up a CAUSE keeps their seat and every post of the house that goes with it; a head who joins another HOUSE lays every headship down.
+    cause = FACTION_BY_PROP.get(prop_id) in CAUSE_FACTIONS
+    headed = headed_houses(w, a.actor) if prop_id in FACTION_BY_PROP and not older else []
+    left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in houses and t.object != prop_id
+            and not (t.object in FACTION_BY_PROP and factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object]))] if not older and prop_id in FACTION_BY_PROP else []
     nt = _commit_edge(w, a.actor, prop_id, a.id)
+    # the posts and land of a house left go back to it
+    laid, handed = house_left(w, a, [x for x in dict.fromkeys((*(t.object for t in left), *(() if cause else headed))) if x != prop_id and not (cause and x in headed)])
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]
     def give() -> None:
-        for t in older:
+        for t in (*older, *left, *laid):
             t.until = w.tick
-        w.add_tenure(nt)
-    return Change((*(Subject.edge(t, "commitment.made") for t in older), Subject.edge(nt, "commitment.made")), give)
+        for t in (nt, *handed):
+            w.add_tenure(t)
+    return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "commitment.ended") for t in left),     # a house left is left in the open
+                   *(Subject.edge(t, "rung.ceded") for t in handed), *(Subject.edge(t, TENURE_CLOSED) for t in laid),                   # the post is heard empty, the land handed over
+                   Subject.edge(nt, "commitment.made")), give)
 
 
 @effect_for("tie")

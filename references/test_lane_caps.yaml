@@ -9,6 +9,14 @@ lanes:
   season_loop:
     base: 4089
     warrants:
+      - batch: workplan v19 PLANS (2026-12-30)
+        added: 3
+        behaviour: >-
+          A ruler has a plan drawn for a building their town lacks, one at a time; a town's page says what stands, who holds it and what is missing.
+      - batch: v19 HOLY PLACES with PARISH (2026-12-30)
+        added: 11
+        behaviour: >-
+          shrines stand where the old faith does and priest posts are built empty; the head raises only a local; a sermon moves one crowd one step, never a whole town nor past an open shrine; only the Church tends a town's crowd; whoever holds the ground shuts or pulls down a shrine and its people hold it against him; it is offered only to a holder against that faith; a refused tithe is held back from the Church and the head may petition a seat over the lord; two sermons of one day move one crowd; only the head fills a priest's post; torn ground gives a priest a second question
       - batch: v19 WAR AND PEACE, war as a last resort (2026-12-30)
         added: 11
         behaviour: >-
@@ -79,6 +87,27 @@ lanes:
         added: 23
         behaviour: >-
           each office card is told to the holder of the post now, not to a bystander and not once the post is left, and at least two answers form; an answer is read by what the act was about and is taken once
+      - batch: v19 JOINING (2026-12-28)
+        added: 4
+        behaviour: >-
+          what a person has weighs against another house's offer, and a second post ranks below somebody raised for this one;
+          a house is joined by asking somebody who may admit, and a person raised to an empty post thinks well of whoever raised them; a post left empty is told to whoever may fill it (`tests/test_v19_joining.py`)
+      - batch: v19 JOINING, the premise-check faults (2026-12-30)
+        added: 1
+        behaviour: >-
+          no post is given to one holding a rival house's, and a lord swears to nobody their own seat stands over (`tests/test_v19_joining.py`)
+      - batch: v19 STAND-INS (ED-FA-0126, 2026-12-30)
+        added: 1
+        behaviour: >-
+          a post empty a whole season is held by a stand-in of the place, who is seated over without a right to unseat and then leaves play (`tests/test_v19_joining.py`)
+      - batch: v19 JOINING, what a head pays to leave (2026-12-30)
+        added: 1
+        behaviour: >-
+          a head counts their own house against an offer though sworn elsewhere, and only the oath against a cause (`tests/test_v19_joining.py`)
+      - batch: v19 STAND-INS, the reader's mends (2026-12-30)
+        added: 1
+        behaviour: >-
+          a post emptied by a death waits a season for its stand-in, who has no vote and no great seat and takes no army from the successor (`tests/test_small_offices.py`)
   engine:
     base: 1017
     warrants: []

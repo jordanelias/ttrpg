@@ -15,7 +15,7 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import AMOUNT_SHARE_KEY, BINDS_BASES, MOTION_QUORUM, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
+from ..data.rosters import BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, AMOUNT_SHARE_KEY, MOTION_QUORUM
 from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.requires import Observation
 from ..data.verbs import VERB_TABLE
@@ -31,8 +31,10 @@ from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, COUNTED_BASIS, NO_CH
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
-from .effects_information import _mint_document, _seat_rung
+from .effects_information import _mint_document, _seat_rung, house_left
 from .matter import _need
+from ..data.rosters import is_stand_in
+from ..queries.world_q import faction_props
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
 
@@ -367,11 +369,11 @@ def _eff_release(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     v9 IN-11 (#453 §10.4 step 2, R-3 (b)) -- A CLOSED `commit` EARNS `commitment.ended`. `release`
     is the second closer of a `commit` (its domain), so the vow-break stays witnessable here: WHOLE-ACT
-    earning -- when any edge it closes is a `commit`, every edge earns every kind. A release that
+    earning -- when any edge it closes is a `commit`, every edge earns `tenure.closed` and `commitment.ended`. A release that
     closes no `commit` names each edge earning `tenure.closed` only, exactly as before; one that
-    closes a `commit` names every edge it closes earning the row's whole `emits:` (`earns=None`),
+    closes a `commit` names every edge it closes earning both (`rung.ceded` is earned only by land actually handed back),
     because the fold unions only NAMED kinds
-    (`loop/resolve.py::_apply_write`) -- a `commit` edge earning `None` beside a `hold` edge
+    (`loop/resolve.py::_apply_write`) -- a `commit` edge earning nothing beside a `hold` edge
     earning `tenure.closed` would publish `tenure.closed` alone and drop the vow-break, and an
     utterer who committed to his own Proposition holds both edges on it."""
     subj = _operand(a, "subject")
@@ -380,8 +382,20 @@ def _eff_release(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                  and t.kind in RELEASABLE_KINDS and t.live)]
     # Whole-act earning keyed on a tenure-kind literal: the data-driven form is a conditional-emission
     # column, which `04 §A.3` allows no seventh of; the same forced choice as `_fold`'s `CONFIDENCE_BROKEN`.
-    earns = None if any(t.kind == "commit" for t in edges) else TENURE_CLOSED
-    return _closing(w, edges, earns)
+    ended = (TENURE_CLOSED, "commitment.ended")
+    earns = ended if any(t.kind == "commit" for t in edges) else TENURE_CLOSED
+    # v19 JOINING (ED-FA-0122): a house given up takes back its posts and its land in the same act
+    houses = faction_props(w)
+    laid, handed = house_left(w, a, [t.object for t in edges if t.kind == "commit" and t.object in houses])
+    if not laid:
+        return _closing(w, edges, earns)
+
+    def perform() -> None:
+        for t in (*edges, *laid):
+            t.until = w.tick
+        for t in handed:
+            w.add_tenure(t)
+    return Change((*(Subject.edge(t, "rung.ceded") for t in handed), *(Subject.edge(t, ended) for t in edges), *(Subject.edge(t, TENURE_CLOSED) for t in laid)), perform)
 
 
 @effect_for("revoke")
@@ -778,7 +792,7 @@ def _eff_retain(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     seat = a.via
     off = w.offices.get(seat) if seat else None
     p = w.persons.get(to)
-    if off is None or p is None or to == a.actor or off.binds not in BINDS_BASES or p.is_cohort:
+    if off is None or p is None or to == a.actor or off.binds not in BINDS_BASES or p.is_cohort or is_stand_in(to):
         return NO_CHANGE
     if any(t.object == seat and t.live and t.kind in ("hold", "oblige") for t in p.tenures):
         return NO_CHANGE                                # he holds the seat, or is already sworn to it: one edge per pair

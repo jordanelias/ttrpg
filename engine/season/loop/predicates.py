@@ -17,7 +17,7 @@ from typing import NamedTuple, Optional
 
 from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
-from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
+from ..data.rosters import (is_stand_in, BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
 from ..data.days import FIRST_DAY, due_day
 from ..queries import world_q
@@ -30,10 +30,11 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
 # `loop/`); asked here by `_req_confer` and `_req_revoke`.
 from ..queries.world_q import confirming_resolutions
+from ..queries.world_q import of_the_parish
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
-from ..queries.world_q import order_stands        # ORDERS: what `_req_dispatch` asks of an order of a kind
+from ..queries.world_q import sits_for_a_rival, stands_over, order_stands      # ED-FA-0117 on an appointment; no oath downward
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -174,7 +175,9 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}",
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
-        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who is a cohort, not an individual")
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who may hold no seat: a cohort, or a stand-in")
+    if not of_the_parish(w, conferee, off):      # v19 PARISH: a priest is a local
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a priest's post on somebody who does not live in that territory")
     if restrained(w, conferee, BAN_KIND, at=off.rung):
         # S-R04.c2.04: A MAN BARRED FROM THE SEAT IS NOT RE-CONFERRED -- the ban `_eff_confer` declines on, asked here as `_req_succeed` asks
         # it, so the refusal names its clause (`confer.banned`) where the fold's own decline left `confer.refused` with nothing observed.
@@ -191,7 +194,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     # B21.61 (`16_PESSIMIST_FA_B` edit 2, A-105): NO SELF-CONFERRAL ACROSS CHAINS OF SEATS. A conferrer seating HIMSELF on a seat of another
     # faction than the seat he exercises is refused (`Office.faction`, the resolved faction); inside one chain it is admitted as before, and a
     # conferral on another person across chains is priced, not refused (`rosters.yaml: obstacle_terms`' `cross_chain`).
-    if conferee == a.actor and across_chains(w, a.via, obj):
+    if sits_for_a_rival(w, conferee, off) or (conferee == a.actor and across_chains(w, a.via, obj)):      # ED-FA-0117 holds for an appointment as for a joining
         return _refuse_at("self_across_chains", f"{a.actor} via {a.via!r} on {obj!r}",
                           "a confer on himself of a seat of another chain of seats")
     if waits_on_claim(w, off):
@@ -221,11 +224,11 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         # reopens his edge
         return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a seat on its own holder")
     for holder in holders:
-        if not (holder == a.actor and lord_seat(w, off)) and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a town they hold themselves
+        if not (holder == a.actor and lord_seat(w, off)) and not is_stand_in(holder) and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a town they hold themselves
             return _refuse_at("held", f"{a.actor} displacing {holder!r} on {obj!r}",
                               "a confer displacing a holder who carries a live commit")
     # G3: displacing the holder CLOSES HIS EDGE -- T-o, through the seat exercised.
-    others = [h for h in holders if h != a.actor]
+    others = [h for h in holders if h != a.actor and not is_stand_in(h)]      # ED-FA-0126: a stand-in gives way to whoever is appointed
     if others and not may_revoke(w, a.actor, a.via, off):
         return _refuse_at("displacement", f"{a.actor} via {a.via!r} displacing {others[0]!r} on {obj!r}",
                           "a confer displacing a holder the seat exercised has no revocation authority over")
@@ -632,8 +635,8 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
         # 2. ARCH F.17: the seat's `binds` admits the joiner
         return _refuse_at("binds", f"{a.actor} on {seat!r}")
     mine = [t for t in w.tenures if t.subject == a.actor and t.object == seat and t.live]
-    if any(t.kind == "hold" for t in mine):
-        # 3. the occupant is not his own seat's obligee
+    if any(t.kind == "hold" for t in mine) or stands_over(w, a.actor, off):
+        # 3. the occupant is not his own seat's obligee, nor is one whose own seat already stands over it (a great lord swears to none of his underlings)
         return _refuse_at("own_seat", f"{a.actor} on {seat!r}")
     if any(t.sworn for t in mine):
         # 4. one oath per (person, seat). B28.03: an obedience to the seat's writ (`Tenure.obeyed`) is no oath and does not bar his swearing one. v19 SENTENCE (CRT-113): NOR IS A SENTENCE A JOB: an edge a

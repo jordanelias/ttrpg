@@ -45,8 +45,8 @@ from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
-from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, ROAD, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, FACTION_BY_PROP, HEAD_SEATS, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
+from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days, ROAD
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -442,6 +442,20 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread and sc.day <= leaves.get(sc.actor, sc.day) else None
         if who is not None:
             approach[lead.id] = sc, lead, who
+    # v19 JOINING: A HOUSE ASKED BY LETTER, OR BY ANY ACT NO MEETING WAS MADE FOR (above: a second act of a scene, or a lead nobody is approached over, as in a scene that takes something by force), ANSWERS AS IT DOES FACE TO FACE, with the same reading (`answer_request`), taken on the day of writing; the news goes by the post.
+    # One not choosing this stretch is answered for by the same reading. [ASSUMPTION; medium; Jordan to correct: answered the day it is written, not the day it arrives.]
+    for a in _canonical_order(w, [x for sc in scenes.values() for x in sc.acts if x.verb == "commit" and x.id not in approach]):
+        who = a.payload.get("to") if isinstance(a.payload, dict) else None
+        prop = a.payload.get("subject") if who in self.w.persons else None
+        if prop not in FACTION_BY_PROP or any(t.kind == "commit" and t.live and t.object == prop for t in self.w.persons[a.actor].tenures):
+            continue                        # only a joining is asked of them
+        asked = replace(deepcopy(a), verb=seems(a.verb))
+        said = (answer(*deciders[who], asked) if who in deciders
+                else decision.answer_request(interior_of(self.w.persons[who], self.w.tick, self.w.fixtures.claim_decay()), None, asked, self.w.fixtures))
+        if said not in (YES, NO, LATER):
+            raise InstrumentDefect(f"{who} was asked to take somebody in and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
+        if said != YES:
+            a.payload[LETTER_ANSWER_KEY] = said        # in place: the log knows a chosen act by this very dict (`harness/interactions.py`)
     if not approach:
         return
     requests = []

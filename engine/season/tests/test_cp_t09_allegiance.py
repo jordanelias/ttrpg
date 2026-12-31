@@ -20,6 +20,7 @@ from engine.season.decision.options import seat_of
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act, Claim, Tenure
+from engine.season.epistemic import Seen
 
 from ._gov_fixtures import consent_waived, see  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in53_vacancy_need import _formed
@@ -102,17 +103,29 @@ def test_a_stranger_favouring_varfell_forms_commit_and_joins():
     _stranger(w, pid)
     w.persons[pid].stance = [(RIVAL_HEAD, 5, 5)]
     assert Q.opinion_of(w, w.persons[pid], RIVAL) > Q.INDIFFERENCE, "fixture"
+    for t in w.persons[pid].tenures:                    # v19 JOINING: a post of another house is laid down before the asking
+        if t.kind == "hold" and t.live and t.object in w.offices:
+            t.until = w.tick
+    w.discard_caches()
+    w.persons[pid].ledger.append(Claim(f"c_duke_{pid}", pid, "off_duke_varfell", "held_by", RIVAL_HEAD, 0, "told", 100, "own"))   # v19 JOINING: he knows whom to ask
+    _beside_the_duke(w, pid)                            # v19 JOINING: only an admitter who is present is asked
     (cand,) = _commit_on_rival(w, pid)
     assert pid not in Q.members(w, RIVAL)
-    # the filter is formation; admission is the fold's own answer (`admitted`, B21.63): Varfell's head utters one naming him and commits to it
-    from ._utter_helpers import utter                   # B25.06: `utter` is typed and drawn -- the held claim planted, folded at the undrawn band
-    out = utter(w, d, Act(id="a_adm", actor=RIVAL_HEAD, verb="utter", payload={"mood": "OUGHT", "subject": pid, "predicate": "is admitted to", "value": RIVAL}))
-    w.log.extend(out)
-    assert [e.kind for e in out] == ["proposition.uttered"]
-    assert _fold(w, d, Act(id="a_adm_yes", actor=RIVAL_HEAD, verb="commit", payload={"subject": "prop:a_adm"})) == ["commitment.made"]
-    assert Q.admission_stands(w, pid, RIVAL), "fixture"
+    # the filter is formation; whom he asks is the joining's (v19 JOINING): Varfell's head, where they stand together
+    assert cand.operands["to"] == RIVAL_HEAD, cand.operands
     assert "commitment.made" in _fold(w, d, _act(w, pid, cand, "a_join"))
     assert pid in Q.members(w, RIVAL) and Q.faction_holding(w, pid) == RIVAL
+
+
+def _beside_the_duke(w, pid):
+    """Stands `pid` where Varfell's head is."""
+    for t in w.persons[pid].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = w.tick
+    at = next(t for t in w.persons[RIVAL_HEAD].tenures if t.kind == "contain" and t.live).object
+    w.persons[pid].tenures.append(Tenure("t_moved", pid, at, "contain", w.tick))
+    w.persons[pid].ledger.append(Claim("c_saw_duke", pid, RIVAL_HEAD, "seen", Seen(stratum="contested_physical", who=RIVAL_HEAD), w.tick, "firsthand", 100, "own"))
+    w.discard_caches()
 
 
 def test_a_stranger_disliking_varfell_forms_no_commit():
@@ -122,6 +135,11 @@ def test_a_stranger_disliking_varfell_forms_no_commit():
     _stranger(w, pid)
     w.persons[pid].stance = [(RIVAL_HEAD, -5, 5)]
     assert Q.opinion_of(w, w.persons[pid], RIVAL) < Q.INDIFFERENCE, "fixture"
+    for t in w.persons[pid].tenures:                    # as the join arm, so that opinion is the one difference
+        if t.kind == "hold" and t.live and t.object in w.offices:
+            t.until = w.tick
+    w.persons[pid].ledger.append(Claim(f"c_duke_{pid}", pid, "off_duke_varfell", "held_by", RIVAL_HEAD, 0, "told", 100, "own"))
+    _beside_the_duke(w, pid)
     assert _commit_on_rival(w, pid) == []
 
 

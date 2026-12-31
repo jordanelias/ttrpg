@@ -669,6 +669,8 @@ def _demand_earned(w: "World", a: Act, kinds: tuple, at_precondition: bool) -> t
     if PERSON_DEMANDED not in kinds:
         return kinds
     keep = at_precondition and demanded_person(w, a) is not None
+    if keep and a.verb == "confer":      # v19 JOINING: somebody of the place is SENT FOR, which is no refusal: nobody is told the appointer chose badly, and none remembers a no
+        return (PERSON_DEMANDED,)
     return tuple(k for k in kinds if k != PERSON_DEMANDED or keep)
 
 

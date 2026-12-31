@@ -25,7 +25,8 @@ from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import HEAD_SEATS, faction_prop_id
+from ..data.rosters import ADMIT_ACT, HEAD_SEATS, faction_prop_id
+from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
@@ -41,8 +42,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CUSTODY_VERBS, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, SUCCESSIONS, HEAD_SEAT,
-    FACTION_BY_PROP, require_member,
+    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
 )
 from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
@@ -349,8 +349,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             worn.add(stamp)
     musters = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "muster_at"}      # ORDERS: (commander, seat)
     holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
+    stand_in = is_stand_in(p.id)      # ED-FA-0126: the post's ordinary work and nothing else
     for verb, row in sorted(VERB_TABLE.items()):
-        if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
+        if verb in withheld or (cohort_only and verb not in COHORT_MOVES) or (stand_in and verb not in STAND_IN_MOVES):
             continue
         # v11 CR-27 (M9 taken (a), `rosters.yaml: lie_verbs`): A ROW THAT SAYS A FALSE VALUE IS FORMED ONLY WHILE
         # `Fixtures lie_offered` is True, and the gate is HERE, in formation, not in `loop/driver.py::
@@ -726,7 +727,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     hearers = present_persons(p.ledger, p.id)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
-                if subject in people and subject not in hearers:
+                if subject in people and subject not in hearers and not (q is not None and any(spoken and subject in whom for _q, whom, spoken in q.flock)):
                     # OFFER/1: SAVE ONE HE LOOKED FOR BEFORE HE TRAVELLED AND HAS NEVER SEEN. The refusal taught him that they exist, so they would count as known and unseen and never be sought
                     # again; he may try once where he now is (a finding still fresh is `gone`, above).
                     if sought is None:
@@ -854,6 +855,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if not to_of and subject not in plain:
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
+            if fanned is not None:      # v19 HOLY PLACES, PARISH: at his pulpit the crowds, and for a tithe the lords, are whom he may address
+                for asked, whom, spoken in q.flock:
+                    if subject == asked and spoken == _hears_by_presence(row):
+                        fanned = tuple(dict.fromkeys((*fanned, *whom))) if spoken else whom      # a tithe is asked of who holds land and nobody else
             bagged = [(st, ops) for st in (duty_seats or (None,))
                       for ops in operand_bags(p, row, q, subject, fx, seat=st, people=fanned,
                                               records=records, tick=tick)]
@@ -1121,6 +1126,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))
+    # v19 PLANS: A PLAN FOR EACH BUILDING THE PERSON MAY HAVE DRAWN (`Question.plans`): a `create_record` of a `works`, the town its subject and its paying rung.
+    if q.plans and not cohort_only and "create_record" not in withheld and person_side_eligible(p, VERB_TABLE["create_record"]):
+        out.extend(Candidate("create_record", town, {"subject": town, "kind": "works", "subject_matter": {"plan": kind, "at": town}, "rung": town, "plan_at": town}) for town, kind in q.plans)
     # v19 RISING: REFUSING THE LORD IS OFFERED ON A PETITION OF THEIR OWN THAT WAS REFUSED OR LEFT UNANSWERED (`world_q.petitions_unmet`), to a crowd as to a person of name
     out.extend(Candidate("evade / defy", rid, {"subject": rid, "rise": rid}) for rid, name in q.occasions
                if name == "petition_refused" and "evade / defy" not in withheld and person_side_eligible(p, VERB_TABLE["evade / defy"]))
@@ -2370,9 +2378,12 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
 
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
     """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction. v19 AGREEMENTS: NOR ON A HOUSE TO SOMEONE THE MAKER'S OWN LEDGER GIVES ANOTHER
-    (`faction_named`: joining takes an admission, which homage is not), and only by one of the house -- without the maker's own word the paper is never in force."""
-    if subject in FACTION_BY_PROP and (faction_named(o.p.ledger, to) not in (None, subject)
-                                       or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+    (`faction_named`: joining takes an admission, which homage is not), and only by one of the house -- without the maker's own word the paper is never in force.
+    HOMAGE IS A PERSON'S, ON THE MAKER'S HOUSE: what a vassal owes and is owed is to it, so no other matter is its terms, and no company swears."""
+    if (subject not in FACTION_BY_PROP or faction_named(o.p.ledger, to) not in (None, subject)
+            or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+        return False
+    if to is not None and to.startswith(COHORT_PREFIX):
         return False
     return to is not None and to not in o.ours and named_station(o.p.ledger, to) < o.station
 
@@ -2386,6 +2397,7 @@ FORM_REASONS = {
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,
+    "church_on_land": lambda o, s, to: s == TITHE_PROP and HEAD_SEAT.get(PARISH["faction"]) in o.seats and to not in o.ours,      # v19 PARISH: who holds land is the fan's (`q.flock`)
     "to_officer": lambda o, s, to: to in o.ours,
     "never": lambda o, s, to: False,
 }
@@ -2431,6 +2443,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
         return frozenset((s.get(FORM_KEY), s.get("terms"), a) for c in p.ledger if c.doer == p.id and c.when >= tick and (s := content_said(c)) is not None and s.get("terms") == b.get("subject")
                          for a in addressees_of(s))
     return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
+            and (b.get("subject") != TITHE_PROP or INSTRUMENTS[f].offered_when == "church_on_land")      # v19 PARISH: the tithe's question is drawn up as a tithe and nothing else
             and (f, b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
 
 
@@ -2551,7 +2564,13 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     fan = row.known_person_operands()
     if not fan:
         ops = _operands(p, row, q, subject, fx, {}, seat)
-        return [] if ops is None else [ops]
+        if ops is None:
+            return []
+        # v19 JOINING: a pledge to a house he is not in is asked of somebody who may admit: one bag per admitter he knows, none where the asking would have to fail.
+        if (row.counterparty_optional and subject in FACTION_BY_PROP and HEAD_SEAT.get(FACTION_BY_PROP[subject]) not in _held_objects(p)     # whoever holds its head seat asks nobody
+                and not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures)):
+            return [{**ops, row.counterparty: who} for who in _admitters(p, subject)]
+        return [ops]
     # B11 lane A (the duel chain's fourth link, [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]):
     # A ROW ABOUT A DOCUMENT (`referent_class: Record`) WHOSE SUBJECT HE HAS READ, AND WHOSE KIND ANSWERS EVERY FAN
     # OPERAND (`rosters.yaml: record_sourced_operands`, `_content_answer`), takes them from the document, not one bag
@@ -2570,7 +2589,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     if row.counterparty_class:
         # v12 B25.24: ONE LORD A MATTER -- the class is stamped nearest first (`governors_named`), and `person_q.petition_addressee` takes the first that is not the subject
         crown = tuple(filter(None, (thought_to_hold(p, HEAD_SEATS[0]),))) if (subject, "war_appeal") in q.occasions else ()      # v19 WAR AND PEACE: a demand is laid before the King, whoever sits nearer
-        pardoner = next((h for man, h in (tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name == "pardon_at") if man == subject), None) if row.verb == "petition" else None      # v19 STRAWS: a held man's release is asked of who holds him
+        pardoner = next((h for man, h in (tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name in ("pardon_at", "tithe_over")) if man == subject), None) if row.verb == "petition" else None      # v19 STRAWS: a held man's release is asked of who holds him
         addressee = pardoner or petition_addressee(crown if (subject, "war_appeal") in q.occasions else q.referents_for(row.counterparty_class), subject)
         people = (addressee,) if addressee is not None else ()
     # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW THAT ANSWERS ONE
@@ -2596,6 +2615,17 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     if sitting:
         sitters = {i for i, name in q.occasions if name == "vacancy"}
         people = tuple(x for x in people if x in sitters)
+        # v19 JOINING (C4): AND SOMEONE OF THE PLACE, weighed like any candidate: a liked person beats a stranger, a stranger beats a disliked one. Appointed like anyone once raised.
+        # nobody is raised to a seat whose holder is nominated first (`state/gate.py::CONFIRMED_BASES`): the resolution names somebody there already
+        if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated":
+            newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
+            while heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
+                n += 1
+                newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"
+            people, sitters = tuple(dict.fromkeys((*people, newcomer))), sitters | {newcomer}
+            # THE APPOINTMENT FOLLOWS THE RAISING: their own ledger holds the asking that called somebody into being for this seat (a refusal deposits its claim about the seat).
+            if any(c.predicate == PERSON_DEMANDED and c.subject == subject and c.doer == p.id and c.when >= tick - 1 for c in p.ledger):
+                people = (newcomer,)
     out = []
     for who in people:
         ops = _operands(p, row, q, subject, fx, {n: who for n in fan}, seat)
@@ -2622,6 +2652,23 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         TRACE.note(f"{row.verb!r} needs {list(fan)} from a person {p.id} knows, and they know "
                    f"nobody; NO Candidate is formed (T4)", "§F1/H-94")
     return out
+
+
+def _admitters(p: Person, prop: str) -> tuple:
+    """WHOM `p` MAY ASK TO BE TAKEN INTO `prop` (v19 JOINING): the person-side reading of `state/gate.py::may_admit`, off their own ledger and the roster -- who they know to hold its
+    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join. `()` then, and no Candidate forms."""
+    name = FACTION_BY_PROP[prop]
+    if p.is_cohort:
+        return ()
+    head = HEAD_SEAT.get(name)
+    seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or ADMIT_ACT in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))
+    named = SeatHolders(p.ledger)
+    if seats:
+        # who they believe holds it; where they have no such belief, who their claims name
+        found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
+    else:
+        found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x, named) == prop)
+    return tuple(x for x in found if x != p.id)        # asked face to face where they stand together, by letter where not
 
 
 def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",

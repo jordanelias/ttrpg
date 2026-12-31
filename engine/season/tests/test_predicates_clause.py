@@ -199,7 +199,7 @@ def _case_a_keyed_predicate_row_emits_its_clauses_kind(monkeypatch):
     shipped = VERB_TABLE["confer"]
     assert shipped.refusals_by_clause, "the shipped confer row is flat: B21.80 keys it"
     assert shipped.precondition_evaluable(PR.REQUIRES_PREDICATES), "the shipped row's keys are not the predicate's clauses"
-    kinds = [shipped.refusals_by_clause[c] for c in declared]
+    kinds = [tuple(k for k in shipped.refusals_by_clause[c] if k != "person.demanded") for c in declared]     # v19 JOINING: `conferee` also calls somebody of the place into being
     assert all(len(k) == 1 for k in kinds) and len({k[0] for k in kinds}) == len(declared), (
         "two clauses of the predicate key one kind", kinds)
 

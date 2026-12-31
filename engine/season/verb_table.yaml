@@ -125,6 +125,8 @@ reach:
   accept:           {how: force, days: 1, small: false, scene: true}
   march:            {how: force, days: 3, small: false, scene: true}
   raze:             {how: force, days: 1, small: false, scene: true}
+  shut:             {how: rule, days: 0, small: false}
+  pull_down:        {how: force, days: 1, small: false, scene: true}
   riot:             {how: force, days: 1, small: false, scene: true}
   seize:            {how: force, days: 1, small: false, scene: true}
   seize_place:      {how: force, days: 1, small: false, scene: true}
@@ -234,14 +236,14 @@ verbs:
     contests:    "a proposition"
     contests_note: "v9 IN-12 step 9 (#453 §9.4: *'contests: `a proposition` (social_contest, interim `sigma_leverage`)'*): the prize `determine` already claims (`rosters.yaml: contest_subsystems.prizes`), rolled by the social contest module (`social_contest.roll`, steps 13 + 15 repointed the interim). No new prize, no new provider."
     writes:
-      Overwhelming: ["Person.pursuits"]
-      Success:      ["Person.pursuits"]
+      Overwhelming: ["Person.pursuits", "Person.conviction"]     # v19 HOLY PLACES: a won sermon moves a crowd's faith one step (`_sermon`)
+      Success:      ["Person.pursuits", "Person.conviction"]
       Partial:      []
       Failure:      ["Person.pursuits"]
     writes_note: "v9 IN-12 step 9 (#453 §9.4; K-21): `loop/effects_information.py::_eff_argue` MOVES THE HEARER'S `Person.pursuits` -- the ARGUMENT half of `(Person, pursuits)`'s *'moved by argument and consequence, never by evidence'* (#353 §9.3; AX-3), whose CONSEQUENCE half `determine` produces. HOW FAR AND TOWARD WHAT is #453's own [GAP] (*'which weight moves, and toward what'*), answered by the narrowest reading the tree composes on [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the direction]: each pursuit the hearer HOLDS (a weight above zero, `consequence_pursuits`' sense) moves TOWARD THE ARGUER'S OWN WEIGHT on it by `pursuit_shift x DEGREE_STEP[band]` of the gap (`queries/person_q.py::argued_pursuits`) -- the swept `Fixtures.pursuit_shift` (`H-221`) and the one degree ladder `determine` reads, so two moves of one field share one methodology (§0.06 S). `Partial` WRITES `[]`: its magnitude on `DEGREE_STEP` is 0 (*'a held matter moves nothing'*), so declaring the write would turn every Partial into `argument.refused` (`NoOpReceipt`). B27.07 (`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_SC_D_an_argument_moves_someone.md`, edit 1): `Failure` MOVES THE ARGUER `|DEGREE_STEP[Failure]| x argue_backstep` steps toward the hearer -- the rule that moves the hearer at Success, with the two persons exchanged (`argued_pursuits(arguer, hearer, ...)`; the swept `Fixtures.argue_backstep`, `H-695`); a lost argument that leaves the arguer where he stood (no pursuit held, already where the hearer stands, or either setting 0) is `argument.moot` at its write, as a won one is (B27.10: the write clause's kind, so an argument that reached a band and changed nothing is not called refused). A won argument that leaves the hearer where he stood (the same weights, none held, or `pursuit_shift` 0) moved nothing and is `argument.moot` at its write (F9). v17 NEWS/4: a hearer it moves is also left the point argued, as something the arguer told him: a deposit and no write (`rosters.yaml: told_on_kinds`, `loop/witness.py::_argued_point`)."
     emits:
-      Overwhelming: ["argument.won", "pursuit.moved"]
-      Success:      ["argument.won", "pursuit.moved"]
+      Overwhelming: ["argument.won", "pursuit.moved", "faith.moved"]
+      Success:      ["argument.won", "pursuit.moved", "faith.moved"]
       Partial:      ["argument.held"]
       Failure:      ["argument.lost", "pursuit.moved"]
     emits_note: "#453 §9.4's kinds (*'Overwhelming, Success, Partial → `argument.won`; Failure → `argument.lost`'*), plus `pursuit.moved` -- the matrix row's own kind (`write_matrix.yaml` `(Person, pursuits)`), `determine`'s precedent -- on the three bands that write it. B27.07 (`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_SC_D_an_argument_moves_someone.md`, edit 1): `Partial` emits `argument.held`, a kind this row alone emits -- the position stood and nobody moved -- and `argument.won` stays on Success and Overwhelming, the bands that move the hearer. `argue` IS THE SECOND EMITTER OF `pursuit.moved`, so the kind is SHARED (`data/verbs.py::KIND_VERB` does not map it) and `align_kind` reads its authored `deed:pursuit.moved` cells, held at `0.0` on every axis (`rosters.yaml: alignment`): a moved pursuit is no deed of the person moved. `test_season_shape.py::test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kind` is the tripwire for a second emitter."
@@ -314,11 +316,14 @@ verbs:
     stratum:     "social"
     eligibility: ["own"]
     beneficiary: "actor"
+    counterparty: "to"
+    counterparty_optional: true
+    counterparty_note: "v19 JOINING (decision C2): joining a house is asked of somebody who may admit (`state/gate.py::may_admit`), so the joining names them in `to` and the meeting and its yes or no carry their consent; any other `commit` names nobody."
     governing:   [attr.spirit.will]
     governing_note: "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown."
     referent_class: Proposition
     referent_class_note: "v10 REM-23 (B10-05, AM-A-08; M19 taken, [ASSUMPTION; medium; Jordan to correct]): FORMED ONLY ON A `Proposition`-CLASSED REFERENT -- the plain referent of the question he answers that is a Proposition (`queries/world_q.py::own_referents_of_class`, REM-21's term, stamps it through `_stamped`; `decision/options.py::opening_set` then forms on the classed ids alone, IN-53 D1's partition), so `subject` binds a Proposition and never a person, a Site, a Record or a rung. The class removes wrong-kind formations only: this row's cell, its eligibility and who may commit are unchanged, and it does NOT answer IN-57's own-act screen (ED-IN-0296 (3)); B10-09's CR-10 does that. No `commit` is formed on a goal Proposition (`data/goals.py::goal`): a person's own goals are not among the referents a question carries. v11 CR-28: `queries/world_q.py::propositions_heard` stamps the Propositions a person's own ledger names through a claim not of his own act, so `commit` forms on a cause another uttered; `rosters.yaml: held_edge_declines` declines it on one he already holds (`tests/test_cr28_propositions_heard.py`, through the real fold). REVERT: delete this column."
-    requires:    "the Proposition exists (immutable, §14), and a commit to a rostered faction's Proposition is a joining the faction answers: the actor is already a member, or the faction has none, or an admission stands (B21.63)"
+    requires:    "the Proposition exists (immutable, §14), and a commit to a rostered faction's Proposition is a joining the faction answers: the actor is already a member, or the faction has none, or somebody living may admit them, face to face or by letter (v19 JOINING)"
     requires_typed:
       all:
         - form:      existence
@@ -327,15 +332,17 @@ verbs:
         - form:      relation
           of:        subject
           relation:  admitted
-    requires_typed_note: "§E3 `:426` — *the Proposition exists (immutable, §14)*. Definite article: the one the act commits to, which is the act's `subject`. §14 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. B21.63 (`16_PESSIMIST_FA_B` edit 3, G3; R-04 membership, R-02 an admission sought, granted, refused; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, which restores the single `existence` cell) ADDED THE SECOND, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): joining is an offer the faction's side answers, not a sentence the joiner speaks. It is true of every Proposition that is no rostered faction's (a cause, a covenant: `commit` is unchanged there), of a faction nobody belongs to, of a member's re-commit, and of a joiner an admission stands for -- an `OUGHT` naming him and the faction, `commit`ted to by a member who may admit (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat) -- unless he belongs to a rostered faction incompatible with it (`rosters.yaml: factions.compatible_with` names the exceptions; the default is incompatible, `data/rosters.py::factions_compatible`). WORLD-ONLY, so a person forms the Candidate on anyone he knows of and the fold refuses a joining no one answered (`commitment.refused`); `world_q.propositions_heard` carries a faction's Proposition into the question of a man an admission names, so he forms the joining the admission offers. BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`)."
+    requires_typed_note: "§E3 `:426` — *the Proposition exists (immutable, §14)*. Definite article: the one the act commits to, which is the act's `subject`. §14 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. v19 JOINING (decision C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct]) keeps the second conjunct, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): a house is joined by asking. It is true of every Proposition that is no rostered faction's, of a faction nobody belongs to, of a member's re-commit, and of an individual whom somebody living may admit, face to face or by letter (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat). The act names them (`to`, `counterparty`), and a no is theirs to give at the meeting. Joining ends a live pledge to a house this one is not compatible with, lays down the posts of that house and passes its land to it (ED-FA-0122; a head who takes up a cause, `rosters.yaml: cause_templates`, keeps their seat); a `release` of a house does the same (`commitment.ended`, read as `release`'s deed: `borrows:`). BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`)."
     writes:      ["Tenure.since", "Tenure.until", "Record.stages"]
-    writes_note: "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. The actor's own `commit` edge opens with no band (`Tenure.degree` `None`, weighing 1.0). v19 WAR AND PEACE: a peace accepted between the two sides' heads is marked on the paper (`Record.stages`), and that ends the war for both. BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`)."
-    emits:       ["commitment.made", "peace.accepted"]
+    writes_note: "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. The actor's own `commit` edge opens with no band (`Tenure.degree` `None`, weighing 1.0). v19 WAR AND PEACE: a peace accepted between the two sides' heads is marked on the paper (`Record.stages`), and that ends the war for both. BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`)."
+    emits:       ["commitment.made", "peace.accepted", "commitment.ended", "tenure.closed", "rung.ceded"]
+    borrows:     ["commitment.ended", "rung.ceded"]     # v19 JOINING: a house left by joining another is given up as `release` gives it up; the land is `give`'s kind
     emits_on_refusal:
       write:       ["commitment.refused"]
+      counterparty: ["commitment.refused"]
       sequence:    ["commitment.refused"]
     grade:       "ruled"
-    refusal_note: "§E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (§14 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and no admission of him stands (B21.63)."
+    refusal_note: "§E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal conditions: the Proposition does not exist (§14 -- it is immutable and must be uttered first); or it is a rostered faction's, the actor belongs to none of it, and he names nobody who may take him in (v19 JOINING)."
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "comply"
     public:      false
@@ -444,7 +451,7 @@ verbs:
       office:             ["confer.no_office"]
       basis:              ["confer.no_basis"]
       term:               ["confer.bad_term"]
-      conferee:           ["confer.bad_conferee"]
+      conferee:           ["confer.bad_conferee", "person.demanded"]
       banned:             ["confer.banned"]
       purview:            ["confer.unauthorized"]
       nomination:         ["confer.refused"]
@@ -2057,11 +2064,12 @@ verbs:
     requires:    "a live tenure of a releasable kind, owned by the actor, toward the subject"
     requires_typed: none
     domain:      [hold, commit, oblige, succeed, tie, knot, kin]
-    writes:      ["Tenure.until"]
-    emits:       ["tenure.closed", "commitment.ended"]
+    writes:      ["Tenure.until", "Tenure.since"]
+    emits:       ["tenure.closed", "commitment.ended", "rung.ceded"]
+    borrows:     ["rung.ceded"]     # v19 JOINING: `give`'s kind, earned by land handed back
     emits_on_refusal: ["release.refused"]
     grade:       "ruled"
-    emits_note:  "v9 IN-11 (#453 §10.4 step 2, R-3 (b) adopted): `repudiate` IS CUT and its row deleted -- it was a second closer of one edge, since `commit` is in this row's `domain:` -- so the vow-break is witnessed HERE: `_eff_release` earns `commitment.ended` when an edge it closes is a `commit` -- WHOLE-ACT earning: when any closed edge is a `commit`, every edge it closes earns the row's every kind (`earns=None`) -- and `tenure.closed` alone otherwise. ⚠ THE VOW-BREAK IS NOT UNPRICED: `commitment.ended` now has ONE emitter, this row, so `data/verbs.py::KIND_VERB` maps it to `release` and a witnessed vow-break is judged (`queries/person_q.py::deed_valence` -> `align_kind`) at `release`'s own alignment cells -- see `rosters.yaml: tables.alignment` -- until a `deed:commitment.ended` cell is authored (the IN-11 entry, `workplans/valoria_master_workplan_v9_part5.md` `### IN-11` WHAT: its pricing becomes a `deed:` cell, IN-08). None is authored here."
+    emits_note:  "v9 IN-11 (#453 §10.4 step 2, R-3 (b) adopted): `repudiate` IS CUT and its row deleted -- it was a second closer of one edge, since `commit` is in this row's `domain:` -- so the vow-break is witnessed HERE: `_eff_release` earns `commitment.ended` when an edge it closes is a `commit` -- WHOLE-ACT earning: when any closed edge is a `commit`, every edge it closes earns `tenure.closed` and `commitment.ended` -- and `tenure.closed` alone otherwise (`rung.ceded` is earned only by land handed back). ⚠ THE VOW-BREAK IS NOT UNPRICED: `commitment.ended` is this row's deed (a joining also emits it for the house left, on `borrows:`), so `data/verbs.py::KIND_VERB` maps it to `release` and a witnessed vow-break is judged (`queries/person_q.py::deed_valence` -> `align_kind`) at `release`'s own alignment cells -- see `rosters.yaml: tables.alignment` -- until a `deed:commitment.ended` cell is authored (the IN-11 entry, `workplans/valoria_master_workplan_v9_part5.md` `### IN-11` WHAT: its pricing becomes a `deed:` cell, IN-08). None is authored here."
     requires_typed_note: "⚠ `none` WITH A REASON, AND THE REASON IS THE GRAMMAR, NOT NEGLECT — the third admissible ground (`data/verbs.py`: *an operand the closed `requires_operands` roster has no name for*), reached from the other side: the cell this row needs is a DISJUNCTION OVER KINDS and the grammar has none. `data/requires.py:542` carries `all` and no `any`, and §F.24a form 1 `existence` takes ONE `kind:`, so the six releasable kinds cannot be spelled: `all` of them would mean *a live edge of every kind at once*, which is the opposite requirement, and `existence` of one kind would silently narrow the verb to that kind. Adding an `any` combinator is a GRAMMAR CHANGE — `REQUIRES_STEMS` is closed and refuses an unknown stem at load — and `04 §A.3` row 14 asks for a verb, not a new form. So this row takes `revoke`'s route: a prose `requires:` read by a registered predicate, with the domain declared above and asserted at load. ⚠ IF AN `any` COMBINATOR IS EVER RULED, THIS CELL IS THE FIRST THING TO TYPE."
     domain_note: "⚠ THE `domain:` COLUMN EXISTS FOR THIS ROW AND IS CHECKED AT LOAD — `04_CODE_ARCHITECTURE.md` PART D row 15: *`release` generic; the loader asserts its domain equals `tenure_kinds \\ {contain}` (invariant 6, as corrected for F4)*. It is DECLARED here rather than derived so the assertion has content: `data/verbs.py` compares this list against `rosters.yaml: tenure_kinds` minus `contain`, so adding an eighth tenure kind and forgetting its closer FAILS THE LOAD instead of shipping an open-without-close. A derived domain would make the check compare the roster to itself, which is `CLAUDE.md` §0.1 pt 2 — an assertion that cannot observe the failure it excludes."
     requires_note: "PROSE + A REGISTERED PREDICATE, LIKE `revoke`, AND NOT `requires_typed` (the reason is `requires_typed_note`'s): `_req_release` reads the same roster the loader asserts against. VB-A: formed only on a referent the actor is tied to by a live edge of a kind in `domain:` (`rosters.yaml: own_edge_declines`); the predicate stays the fold's check, and since A-37 it also refuses an edge a bench's `determine` opened (`rosters.yaml: own_edge_declines: disposal`)."
@@ -2297,6 +2305,52 @@ verbs:
     disposal_note: "v9 IN-31 (H-100): WHAT A REVOCATION COSTS THE MAN REVOKED, read off the SEAT'S conferral basis (`Office.conferral`, ED-IN-0256 (2)). The one owner is `state/gate.py::REVOCATION_DISPOSAL` (JORDAN, 2026-10-21, answering the IN-31 design's A1: `appointed` -> a PERMANENT `ban : him -> Act.via`, SC-03a's restraint, which `confer`, `oblige` and the fold's readers already refuse; `elected`, `annex`, `None` -> nothing). `Tenure.since` is the ban's opening (`determine`'s precedent). `emits` STAYS `tenure.closed`: the ban earns no event of its own (`determine`'s disposal earns only `matter.determined`), and `tenure.opened` here would make it a second emitter of a kind `data/verbs.py::KIND_VERB` maps to `confer`, unpricing every `confer` deed. The ban carries no term; only `pardon` (`_eff_pardon`) closes one, through the dismissing seat, so otherwise death ends it. NOT REVOCATIONS, and so costing nothing: a termed hold maturing at MATTER (`T-n`), a `release` or a self-revocation of one's own seat (`T-m`; no self-ban), a `confer` displacing an incumbent (A1), a death (`cascade`). ⚠ It is the seat's basis, not the route by which the man came to sit: `confer` fills all three bases. A computed `revoke` executes 0 times on `build_realm(0)` (H-207 ruling (A)), so the outcome is observed by hand-built acts (`tests/test_in31_revocation_cost.py`)."
     eligibility_note: "§E3's eligibility cell carried a PRECONDITION as well as the remit act (`remit:revoke + ...`). The act is the eligibility and the basis is a `requires`: the fold splits on the first `:` and tests the whole tail against the remit roster."
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
+  - verb:        "shut"
+    public:      true
+    regard_sign: -1
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn"
+    referent_class: Shrine
+    requires:    "the subject is a shrine of the old faith on ground the actor holds, and it stands open"
+    requires_typed:
+      form:      existence
+      of:        subject
+      kind:      Site
+      conjunct:  exists
+    writes:      ["Site.condition", "Person.stance"]
+    emits:       ["shrine.shut"]
+    emits_on_refusal:
+      exists:      ["shrine.refused"]
+      write:       ["shrine.refused"]
+      sequence:    ["shrine.refused"]
+    grade:       "assumption"
+    source:      "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
+  - verb:        "pull_down"
+    public:      true
+    regard_sign: -1
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn"
+    referent_class: Shrine
+    requires:    "the subject is a shrine of the old faith on ground the actor holds"
+    requires_typed:
+      form:      existence
+      of:        subject
+      kind:      Site
+      conjunct:  exists
+    writes:      ["Site.exists", "Person.stance"]
+    emits:       ["shrine.pulled_down"]
+    emits_on_refusal:
+      exists:      ["shrine.refused"]
+      write:       ["shrine.refused"]
+      sequence:    ["shrine.refused"]
+    grade:       "assumption"
+    source:      "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
   - verb:        "sabotage"
     public:      false
     difficulty:  "demanding"
