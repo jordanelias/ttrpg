@@ -2914,7 +2914,7 @@ def p42():
 @contextmanager
 def war_at_will():
     """A WAR WITH NO ROAD TO IT, for a scene or a probe whose question is the war itself: inside, every declaration `gate.may_declare` admits opens a war, for nothing named. In play a head needs a
-    reason, a demand and the King first (`world_q.war_stage`, v19 WAR AND PEACE)."""
+    quarrel of a year, a demand, the King and a last straw first (`world_q.war_stage`, v19 WAR AND PEACE)."""
     was = world_q.war_stage, world_q.war_ground
     world_q.war_stage = lambda w, p, own, target: None if own == target or world_q.at_war(w, own, target) else world_q.WAR_OPEN
     world_q.war_ground = lambda w, p, own, target: (None, None)

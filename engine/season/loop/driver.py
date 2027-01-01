@@ -29,6 +29,7 @@ from ..state.containment import file_edges, home_map
 from ..state.gate import WARRANT_ACT, Token, may_warrant, purview_reaches
 from ..state.world import World
 from ..queries import cache, world_q
+from ..queries.states_q import season_reading
 from ..queries.person_q import ABOUT_KEYS, COMPLIANCE_GIVEN, addressees_of
 from ..state.ids import H
 from ..queries.world_q import held_in_place, questions_for, restrained
@@ -541,6 +542,9 @@ class SeasonDriver:
         # (`test_d9c_max_depth_has_no_default_anywhere`). §8 does not apply: reading one registry
         # row from several call sites is not re-implementing a rule. Every caller whose world can
         # reach a contest passes `contest_max_depth=<world>.fixtures.get("contest_max_depth")`.
+        if not w.readings:         # the Chronicle: how every state stood before the first season
+            w.readings.append({**season_reading(w), "season": w.tick - 1})
+            w.discard_caches()
         w.draw = 0                 # S33: the draw ordinal is per-TICK, so replay is exact
         w._departed.clear()        # H-206: per-tick scratch (`departed_from` answers only for its own tick)
         w._faith_moved.clear()     # v19 HOLY PLACES: which towns a sermon has moved this season
@@ -704,6 +708,8 @@ class SeasonDriver:
         # token, no Event, no write, and the run does not halt on it; `world_q.endings_reached` says
         # what an ending is and why the realm as built reaches none.
         endings = world_q.endings_reached(w)
+        w.readings.append(season_reading(w))      # the Chronicle: how every state stood at this close; kept, and never read in play
+        w.discard_caches()
         near = world_q.endings_near(w)        # v17 S8: each ending not reached, with who holds what and the troubles in the way; a read like `endings`
         w.tick += 1
         # `rounds` (the lap count; the output key keeps its string) IS REPORTED because the tick is otherwise invisible in the artifacts: the
