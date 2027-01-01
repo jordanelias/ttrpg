@@ -1855,6 +1855,16 @@
           "predicate": "seminary_fire",
           "value": 222,
           "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-036 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "proof_olafsson",
+          "holders": [
+            "NPC-050"
+          ],
+          "subject": "p_npc_038",
+          "predicate": "is_compromised",
+          "value": "partial_proof",
+          "source": "npc_behavior_v30 \u00a72.3, moved from her beliefs (ED-FA-0144). [ASSUMPTION; Jordan to correct: the wording]"
         }
       ]
     },
@@ -25259,7 +25269,6 @@
           "beliefs": [
             "Constitutional procedure is justice and justice follows when it is followed",
             "Anyone may commune with Solmund without the Church's mediation",
-            "I hold partial proof that Cardinal Olafsson is compromised",
             "God chose me to rule"
           ],
           "resonant_style": "Evidence",
@@ -25378,8 +25387,7 @@
           },
           "goals": [
             "Take the throne for Varfell",
-            "Expel the Church and the Altonian residue from the peninsula",
-            "Break the caste between north and south Einhir"
+            "Expel the Church and the Altonian residue from the peninsula"
           ],
           "beliefs": [
             "The old Einhir tales belong to whoever will read them",

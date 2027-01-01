@@ -17,10 +17,10 @@ from ..state.carriers import Candidate
 # [ASSUMPTION; low; Jordan to correct; basis: `IS-A-11` draft table (d), weight 4 where the source's words are absolute, else 3]
 SIX = (("NPC-020", "NPC-032", "kin", 1, 4),         # Almud -> Lenneth
        ("NPC-032", "NPC-020", "kin", 1, 4),         # Lenneth -> Almud
-       ("NPC-050", "NPC-020", "rivalry", -1, 3),    # Baralta -> Almud
-       ("NPC-020", "NPC-050", "rivalry", -1, 3),    # Almud -> Baralta
+       ("NPC-050", "NPC-020", "rivalry", -1, 1),    # Baralta -> Almud (ED-FA-0144: mild, each way among the three)
+       ("NPC-020", "NPC-050", "rivalry", -1, 1),    # Almud -> Baralta
        ("NPC-070", "NPC-020", "service", 1, 3),     # Ehrenwall -> Almud
-       ("NPC-052", "NPC-050", "rivalry", -1, 4))    # Vaynard -> Baralta
+       ("NPC-052", "NPC-050", "rivalry", -1, 1))    # Vaynard -> Baralta
 
 
 def _pid(cid):

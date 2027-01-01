@@ -1255,8 +1255,8 @@ characters:
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
     goals: ["Take the Crown by right of deed", "Subject the Church's jurisdiction to the sovereign's"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
-    # the last belief: ED-FA-0137, 0140
-    beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "I hold partial proof that Cardinal Olafsson is compromised", "God chose me to rule"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    # the last belief: ED-FA-0137, 0140. What she holds on Cardinal Olafsson is a thing known, not believed: `engine/season/claims/histories.yaml`
+    beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "God chose me to rule"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Duchess; Einhir 0 (total opposition to Vaynard). She stands for Solmund's faith, strong in her house (ED-IN-0611) and the ground of her right (ED-FA-0137, 0140): orthodoxy 3, where 2 read as against it. Altonian ways 1: her house keeps that influence (ED-IN-0611, axis 2), and keeps the Empire out. [ASSUMPTION; Jordan to correct: the 3 and the 1]
       solmund_orthodoxy: 3
@@ -1300,8 +1300,8 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
-    # the first goal: ED-FA-0144
-    goals: ["Take the throne for Varfell", "Expel the Church and the Altonian residue from the peninsula", "Break the caste between north and south Einhir"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
+    # the first goal: ED-FA-0144; that the caste be ended is their house's aim (`goal_varfell_caste_overturned`)
+    goals: ["Take the throne for Varfell", "Expel the Church and the Altonian residue from the peninsula"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["The old Einhir tales belong to whoever will read them", "Varfell alone can be trusted to keep the texts open", "Whatever advantage can be pressed ought to be"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 §2.4 [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Duke of Varfell, Einhir revival at any cost: einhir_restoration 5; no thread_truth: to him the texts are old tales (ED-IN-0611); individuality .30 against the Jarls' community

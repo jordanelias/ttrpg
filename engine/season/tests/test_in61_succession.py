@@ -580,7 +580,8 @@ def test_a_failed_claim_leaves_no_grudge(monkeypatch):
     _at_failure(monkeypatch)
     w, d, king, heir = _realm()
     _vacate_by_release(w, d, king)
+    before = _grudges(w, heir), _grudges(w, king)          # the mild dislikes people begin with (ED-FA-0144) weigh as much as one
     assert _act(w, d, heir, "succeed", "fails", subject=THRONE) == ["succession.contested"]
-    assert _holder(w, THRONE) is None and _grudges(w, heir) == {}
+    assert _holder(w, THRONE) is None and _grudges(w, heir) == before[0]
     assert _act(w, d, king, "succeed", "refused", subject=THRONE) == ["succession.refused"]
-    assert _grudges(w, king) == {}
+    assert _grudges(w, king) == before[1]
