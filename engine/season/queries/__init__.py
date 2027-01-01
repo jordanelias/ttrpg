@@ -9,6 +9,8 @@
     `04 §A.2:132` names the module. It also names `SHEET_KIND`, the `record_kinds` member a `survey`
     freezes one `Faction` into (plan position `20-iii`), and re-exports `at_war`, whose body lives in `world_q` -- and refuses at import if
     `SHEET_KIND`'s roster row stops being `Faction`'s fields. No function here writes.
+  * `trouble_q` -- every trouble of the realm, its line, its deadline and the strife it grew from (the Chronicle, ED-IN-0631).
+  * `states_q`  -- the readers of the list of states, and the season's dated reading of them (the Chronicle, ED-WR-0132).
   * `inputs`    -- not a query module: the typed INPUT records the host builds for a module entry
     (A-25, plan positions `31a`, `31b`, `31c`) and one OUTPUT record, `Margin`, the social contest
     provider's module -> host return (v9 SC-01 step 15); a stdlib-only leaf a module may import. No
@@ -18,7 +20,7 @@
 (asker first) · cache (barrier-built) · faction_q (§B.6.1's VIEW, §B.10-12's `resolve`/`at_war`)"*
 -- FOUR members as of `20-ii`, and the table below it gives every function here the token column
 `—`: **no function in this package takes a write token, so none of them can write.** The package is a
-superset of the roster by exactly `inputs` (above), which holds records rather than functions.
+superset of the roster by `inputs` (above), which holds records rather than functions, and by the Chronicle's two, `trouble_q` and `states_q`.
 
 ⚠ **`faction_q` AND THE ENUMERATION.** `world_q.py`'s own docstring argues against a `polity_q.py`
 "rather than left as a FOURTH module in a package the spec enumerates with three", and

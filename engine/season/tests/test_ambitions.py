@@ -153,3 +153,40 @@ def test_a_breach_forgiven_or_provoked_excuses_nothing(realm):
 def test_a_churchman_weighs_helping_the_other_side_as_the_church_would(realm):
     w, by = realm
     assert _pull(w, by["Arnlod Olafsson"], "restore", "s_s_026_harbour") < 0 == _pull(w, by["Lisbeth Ehrenwall"], "restore", "s_s_026_harbour")
+
+
+def test_a_claim_on_the_throne_serves_the_claimants_house_and_land_serves_whoever_it_is_given_to(realm):
+    """ED-FA-0144. A claim is made for whoever makes it: their own house is for it and the others are against it, though it makes a duke king in the same moment, and though the King was gone before it."""
+    w, by = realm
+    king, duchess, duke, queen = (by[n] for n in ("Almud Almqvist", "Inge Baralta", "Magnus Vaynard", "Lenneth Almqvist"))
+    for claimant in (duchess, duke, queen):
+        assert _pull(w, claimant, "succeed", "off_king") > 0 == _pull(w, claimant, "succeed", "rec:x")          # a father's papers are no throne
+    crown_lord, varfell_lord = by["Hedda Kronvald"], by["Ingrid Stenskald"]
+
+    def after(p, claimant, seat, gone=True):          # what WITNESS lays down: the seat emptied, then the seat and whoever claimed it, at one moment
+        q = copy.copy(p)
+        rows = [("off_king", "tenure.closed", 3)] * gone + [(seat, "succession.claimed", 5), (claimant.id, "succession.claimed", 5)]
+        q.ledger = [*p.ledger, *(Claim(f"c_took{i}", p.id, x, kind, True, when, "firsthand", 100, "own") for i, (x, kind, when) in enumerate(rows))]
+        return PQ._cause(q, claimant.id, w.fixtures) - PQ._cause(p, claimant.id, w.fixtures)
+
+    for gone in (True, False):
+        assert [after(p, duke, "off_king", gone) for p in (crown_lord, duchess, varfell_lord)] == [-1, -1, 1], gone
+        assert [after(p, queen, "off_king", gone) for p in (crown_lord, duchess, varfell_lord)] == [1, -1, -1], gone
+    assert [after(p, duke, "rec:x") for p in (crown_lord, duchess, varfell_lord)] == [0, 0, 0]
+    land = next(t.places[0] for t in king.tenures if t.kind == "hold" and t.live and t.places and t.places[0].startswith("terr_"))
+    assert _pull(w, king, "give", land, to=duke.id) < 0 == _pull(w, king, "give", land, to=by["Dalla Virke"].id)
+    assert _pull(w, king, "give", "rec:seed:voter_001", to=duke.id) == 0          # a paper is no land
+    assert _felt(w, varfell_lord, king.id, "rung.ceded", duke.id) == 1 == -_felt(w, crown_lord, duchess.id, "rung.ceded", duke.id)
+
+
+def test_the_three_rulers_like_each_other_little_and_each_wants_something_of_their_own(realm):
+    """ED-FA-0144: one mild written dislike each way, and none of today's grudges."""
+    w, by = realm
+    three = [by[n] for n in ("Almud Almqvist", "Inge Baralta", "Magnus Vaynard")]
+    for p in three:
+        for x in three:
+            if p is not x:
+                assert [row[1] * row[2] for row in p.stance if row[0] == x.id] == [-1]
+                assert -2 < PQ.regard(p, x.id, w.fixtures) < 0
+    wants = {x.holder: x for x in w.fixtures.get("own_wants") if x.after is None}
+    assert [(wants[p.id].about, wants[p.id].sign, wants[p.id].met) for p in three] == [("r_valoria", 1, None), (three[0].id, -1, "off_king"), (three[0].id, -1, "off_king")]

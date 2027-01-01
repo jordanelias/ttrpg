@@ -632,8 +632,8 @@ characters:
     capabilities: {argue: 3, management: 3}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
     convictions:
       primary:
-        - {conviction: virtue, weight: 0.45}
-        - {conviction: stability, weight: 0.30}
+        - {conviction: virtue, weight: 0.10}
+        - {conviction: stability, weight: 0.50}
         - {conviction: honour, weight: 0.10}
         - {conviction: liberty, weight: 0.02}
         - {conviction: justice, weight: 0.06}
@@ -646,8 +646,8 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.08}
         - {conviction: love, weight: 0.04}
-        - {conviction: stewardship, weight: 0.08}
-    goals: ["Keep the order of the realm by never flinching", "Keep Torben out of Altonian hands and have him ratified as heir"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+        - {conviction: stewardship, weight: 0.15}  # the King's weights: ED-FA-0144, order first and practical, the doubt about the caste kept small; [ASSUMPTION; Jordan to correct: the numbers]
+    goals: ["Keep the realm whole and the last word in it mine", "Keep Torben out of Altonian hands and have him ratified as heir"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["I do not know that the caste that holds the southern Einhir is just", "Acting on what the Restoration claims would destroy everything the Crown maintains", "Torben ought to be kept from Altonian influence"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: King (Crown); head diverges: thinks the Thread may be real, does not act (extract :460; its "privately sympathizes with Restoration" is superseded, canon/03_canonical_timeline.md "Conflicts Resolved": a governance pragmatist with ethical doubt): einhir_restoration 2, thread_truth 1 under orthodoxy 3
@@ -655,7 +655,7 @@ characters:
       thread_truth: 1
       einhir_restoration: 2
       altonian_civics: 1
-    relations: [{to: NPC-032, ground: kin, valence: 1, weight: 4}, {to: NPC-050, ground: rivalry, valence: -1, weight: 3}]  # IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]
+    relations: [{to: NPC-032, ground: kin, valence: 1, weight: 4}, {to: NPC-050, ground: rivalry, valence: -1, weight: 1}, {to: NPC-052, ground: rivalry, valence: -1, weight: 1}]  # the three rulers respect and do not like each other: ED-FA-0144, one mild stand each way; IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]
     kin:  # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete this `kin:` key, then re-run `python tools/export_season_registries.py`] canon/03_canonical_timeline.md:119 ("Almud marries Lenneth. Two children follow: Princess Elske and Prince Torben"); the edges `world_q.heir_of` reads when a holder dies (B37p.03's estate claim). Authored on both sides (`kin_of`'s rule)
       - {to: NPC-032, as: spouse}
       - {to: NPC-030, as: child}
@@ -1256,14 +1256,16 @@ characters:
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
     goals: ["Take the Crown by right of deed", "Subject the Church's jurisdiction to the sovereign's"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "I hold partial proof that Cardinal Olafsson is compromised"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    # the last belief: ED-FA-0137, 0140. What she holds on Cardinal Olafsson is a thing known, not believed: `engine/season/claims/histories.yaml`
+    beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "God chose me to rule"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
-    affiliations:  # ED-IN-0293: Duchess; head diverges: a divine-right claimant behind the procedural frame, faith privatised, Church to be subordinated (extract :465): orthodoxy 2; Einhir 0 (total opposition to Vaynard); parliamentary, not imperial, so altonian_civics 0 (both considered rejections, IN-63)
-      solmund_orthodoxy: 2
+    affiliations:  # ED-IN-0293: Duchess; Einhir 0 (total opposition to Vaynard). She stands for Solmund's faith, strong in her house (ED-IN-0611) and the ground of her right (ED-FA-0137, 0140): orthodoxy 3, where 2 read as against it. Altonian ways 1: her house keeps that influence (ED-IN-0611, axis 2), and keeps the Empire out. [ASSUMPTION; Jordan to correct: the 3 and the 1]
+      solmund_orthodoxy: 3
       einhir_restoration: 0
-      altonian_civics: 0
+      altonian_civics: 1
     relations:  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
-      - {to: NPC-020, ground: rivalry, valence: -1, weight: 3}  # BA1.08
+      - {to: NPC-020, ground: rivalry, valence: -1, weight: 1}  # BA1.08; the weight ED-FA-0144, as the King's row
+      - {to: NPC-052, ground: rivalry, valence: -1, weight: 1}  # ED-FA-0144
       - {to: NPC-038, ground: feud, valence: -1, weight: 3}
     source: npc_behavior_v30 §2.3, npc_character_analyses §6, faction_canon_v30
 
@@ -1280,7 +1282,7 @@ characters:
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
-    stats: {charisma: 5, acuity: 5}
+    stats: {charisma: 5, acuity: 5, will: 4}  # will: ED-FA-0144, patient and hard to argue round; [ASSUMPTION; Jordan to correct: the 4]
     capabilities: {inquiry: 3, management: 3, deceit: 3}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
     convictions:
       primary:
@@ -1290,7 +1292,7 @@ characters:
         - {conviction: honour, weight: 0.05}
         - {conviction: liberty, weight: 0.08}
         - {conviction: wealth, weight: 0.03}
-        - {conviction: reputation, weight: 0.08}
+        - {conviction: reputation, weight: 0.20}  # pride: ED-FA-0144; [ASSUMPTION; Jordan to correct: the number]
         - {conviction: scholastics, weight: 0.04}
         - {conviction: stability, weight: 0.02}
         - {conviction: community, weight: 0.10}
@@ -1299,15 +1301,16 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
-    goals: ["Expel the Church and the Altonian residue from the peninsula", "Break the caste between north and south Einhir"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
+    # the first goal: ED-FA-0144; that the caste be ended is their house's aim (`goal_varfell_caste_overturned`)
+    goals: ["Take the throne for Varfell", "Expel the Church and the Altonian residue from the peninsula"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["The old Einhir tales belong to whoever will read them", "Varfell alone can be trusted to keep the texts open", "Whatever advantage can be pressed ought to be"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 §2.4 [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Duke of Varfell, Einhir revival at any cost: einhir_restoration 5; no thread_truth: to him the texts are old tales (ED-IN-0611); individuality .30 against the Jarls' community
       solmund_orthodoxy: 1
       einhir_restoration: 5
       altonian_civics: 1
-    relations: [{to: NPC-050, ground: rivalry, valence: -1, weight: 4}]  # IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]
-    manner: {deontological_instrumental: 0.15, grandiose_humble: -0.10}  # BA1.02, IS-A-11 table (a): "instrumental 0.15, grandiose 0.10", signed negative = the axis name's first pole [ASSUMPTION; medium; Jordan to correct; revert: delete this key (silence is no key)]
+    relations: [{to: NPC-020, ground: rivalry, valence: -1, weight: 1}, {to: NPC-050, ground: rivalry, valence: -1, weight: 1}]  # ED-FA-0144, as the King's row; IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]
+    manner: {deontological_instrumental: 0.15, grandiose_humble: -0.15, rigid_flexible: -0.15}  # ED-FA-0144, proud and hard to argue round; BA1.02, IS-A-11 table (a): "instrumental 0.15, grandiose 0.10", signed negative = the axis name's first pole [ASSUMPTION; medium; Jordan to correct; revert: delete this key (silence is no key)]
     source: npc_behavior_v30 §2.4, npc_character_analyses_infill §5, faction_canon_v30
     notes: "PP-650 STRUCK on Cultural Reformation + VTM associations; character active. Reinhardt von Lohengramm archetype per Jordan."
 
