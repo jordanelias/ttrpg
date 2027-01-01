@@ -2387,10 +2387,9 @@ BOND_STEM = "bond:"
 
 
 # The claim a person holds about another's skill: `Claim(subject=<that person>, predicate=CAPABILITY_CLAIM + <the skill>,
-# value=<the score he believes>)`. NOTHING DEPOSITS ONE TODAY (the told, seen and inferred channels carry no capability),
-# so `believed_capability` answers `None` for every person in a built realm until a depositor exists: this is the reading,
-# not the writer. Its two readers -- `seam/wrappers/sigma.py::believed_input` (the opposition of a contest) and
-# `decision/choose.py::score_terms`' `fit` term (B04.22) -- both call the one function below.
+# value=<the rank he believes>)`, unknown where he holds none. ED-FA-0158: laid down as the world is made (`boot/realm.py::seed_skill_knowledge`), by seeing work done very well or badly
+# (`loop/witness.py::_skill_shown`), and by telling, as any claim; nobody lies about one yet (`lie_said_of` takes the cells a verb asks). This is the reading, not the writer. Its readers -- `seam/wrappers/sigma.py` (the opposition of a
+# contest, and whom a speaker pictures), `seam/wrappers/mass_battle.py` and `decision/choose.py::score_terms`' `fit` term (B04.22) -- all call the one function below.
 CAPABILITY_CLAIM = "capability:"
 
 
@@ -2403,7 +2402,7 @@ def believed_capability(p: Person, other: str, capability: str, tick: int = 0, d
 
 
 # B14.24: THE CLAIMS A PERSON HOLDS ABOUT ANOTHER'S ARMS AND WOUNDS, the capability claim's own shape (`Claim(subject=<that person>,
-# predicate=<stem> + <key>, value=<what he believes>)`) and, like it, a READING: NOTHING DEPOSITS ONE TODAY (the told, seen and inferred
+# predicate=<stem> + <key>, value=<what he believes>)`), a READING: NOTHING DEPOSITS ONE TODAY (the told, seen and inferred
 # channels carry neither), so `believed_kit` and `believed_body` answer `None` for every person in a built realm until a depositor exists.
 # `KIT_CLAIM + <a Combatant field>` (`weapon`, `armor`; `engine/substrate/combat_kit.py::FIELDS`) holds the key he believes the person carries
 # in that field; `BODY_CLAIM` holds the condition (the `Person.body` scale) he believes the person is at. Both readers are `believed_capability`'s.

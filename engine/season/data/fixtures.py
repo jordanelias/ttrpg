@@ -936,6 +936,22 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: 0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2386 -- `site: Fixtures site_news_step`, graded `assumption`; no document sets it, so it is injected and swept 0 / 100 / 200]
     site_news_step=200,                # `H-2386`, swept 0 / 100 / 200 (SHIPPED)
+    # ---- what people are good at (ED-FA-0158, `proposals/2027-01-01-skills/`): every number of it is here, and the list of skills is `references/descriptor_registry.yaml: capabilities`.
+    # `lesson_ceiling`: the rank a lesson lifts to; above it a rank comes of the work (`resolve._learns_by_doing`), and of a fight survived once a year. [ASSUMPTION; Jordan to correct; revert: 7]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2431 -- site: Fixtures lesson_ceiling, graded `assumption`; the approved page gives 3 as a guess, swept 2 / 3 / 7]
+    lesson_ceiling=3,                  # `H-2431`, swept 2 / 3 (SHIPPED) / 7 (any rank can be taught)
+    # `rise_by_use`: good results a year asked for each rank of the rank being reached. 0: nobody learns by doing, the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2432 -- site: Fixtures rise_by_use, graded `assumption`; no document gives it; at 1 the realm gained as many ranks as it did before lessons had limits, swept 0 / 1 / 2]
+    rise_by_use=2,                     # `H-2432`, swept 0 (control) / 1 / 2 (SHIPPED)
+    # `judge_law`: what a judge makes of the proof, `(at no rank in law, for each rank)`, a share of what it is worth; `(1.0, 0.0)` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2433 -- site: Fixtures judge_law, graded `assumption`; the builder's page gives 0.7 and 0.1, swept (1, 0) / (0.7, 0.1) / (0.4, 0.2)]
+    judge_law=(0.7, 0.1),              # `H-2433`, swept (1.0, 0.0) (control) / (0.7, 0.1) (SHIPPED) / (0.4, 0.2)
+    # `skill_known`: what people know of one another's skill as the world is made, `(the rank known across the realm, the chance a housemate has it one off)`; `None` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2434 -- site: Fixtures skill_known, graded `assumption`; the builder's page gives 5 and one in three, swept None / (5, 1/3) / (4, 1/2)]
+    skill_known=(5, 1 / 3),            # `H-2434`, swept None (control) / (5, 1/3) (SHIPPED) / (4, 1/2)
+    # `skill_seen`: the rank a stranger is put at on seen work, `(done badly, done very well)`; known already, the figure moves one. `None` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2435 -- site: Fixtures skill_seen, graded `assumption`; the builder's page gives 1 and 4, swept None / (1, 4) / (0, 5)]
+    skill_seen=(1, 4),                 # `H-2435`, swept None (control) / (1, 4) (SHIPPED) / (0, 5)
     # B12a.64: THE OBSTACLE'S BASE, what holds a strained Site before any sound fabric beside it is counted (each Site of its own territory standing in its top band adds one).
     # The pool and the base were sized on the whole-dice sampler: re-read at the joint calibration of A-5/A-6 before the weight leaves 0.
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]

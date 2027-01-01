@@ -10036,6 +10036,71 @@ rows:
     cite:      "`engine/season/tests/test_vm_mat_a_mending.py` runs the shipped value. No sweep run."
     source:    "workplan v19, ORDERS"
 
+  - id:        H-2431
+    tier:      1
+    hole:      "HOW FAR A LESSON TAKES SOMEBODY. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.lesson_ceiling` the one home"
+    grade:     "assumption"
+    default:   "3 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures lesson_ceiling, read by `loop/effects_combat.py::_eff_train and ::_grown`"
+    sweep:     [2, 3, 7]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2432
+    tier:      1
+    hole:      "HOW MUCH GOOD WORK A RANK TAKES. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.rise_by_use` the one home"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures rise_by_use, read by `loop/resolve.py::_learns_by_doing`"
+    sweep:     [0, 1, 2]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2433
+    tier:      1
+    hole:      "HOW MUCH MORE A JUDGE WHO KNOWS THE LAW MAKES OF THE PROOF. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.judge_law` the one home"
+    grade:     "assumption"
+    default:   "(0.7, 0.1) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures judge_law, read by `modules/social_contest/proceeding.py::_lever, through Input.dials`"
+    sweep:     [[1.0, 0.0], [0.7, 0.1], [0.4, 0.2]]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2434
+    tier:      1
+    hole:      "WHAT PEOPLE KNOW OF ONE ANOTHER'S SKILL AS THE WORLD IS MADE. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.skill_known` the one home"
+    grade:     "assumption"
+    default:   "(5, 1/3) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures skill_known, read by `boot/realm.py::seed_skill_knowledge`"
+    sweep:     [null, [5, 0.3333], [4, 0.5]]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2435
+    tier:      1
+    hole:      "WHAT SEEING SOMEBODY'S WORK TELLS OF THEIR SKILL. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.skill_seen` the one home"
+    grade:     "assumption"
+    default:   "(1, 4) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures skill_seen, read by `loop/witness.py::_skill_shown`"
+    sweep:     [null, [1, 4], [0, 5]]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

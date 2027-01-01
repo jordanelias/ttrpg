@@ -524,8 +524,8 @@ def trail_concealment(w: World, subject: Optional[str], pid: str) -> float:
     The cover's own number, the one the notice draw already reads for the doer of a deed (`notice`): `conceal`'s band written as the cover Record's `forgery_quality`
     (`loop/effects_information.py::_eff_conceal`). The finder's roll adds it to the obstacle through the input builder's one `forgery_quality` operand
     (`seam/wrappers/sigma.py::_read_social_roll`, for an inquiry), so the cover stands against the finder's draw as it stands against a bystander's. ONE
-    TERM PER ACT, however many Events the trail holds (the strongest cover counts once); the doer is not read as an opponent, his score in concealing being
-    `pool_default` for everybody (`conceal`'s `capability: none`), which is the `opposed_ob(pool_default)` an inquiry already stands against."""
+    TERM PER ACT, however many Events the trail holds (the strongest cover counts once); the doer is not read as an opponent, his skill in concealing is in the cover's quality already
+    (ED-FA-0158), and what is left is the `opposed_ob(pool_default)` an inquiry already stands against."""
     best = 0.0
     for e in trail_of(w, subject, pid):
         cover = live_cover(w, actor_of(w, e))

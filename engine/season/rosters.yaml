@@ -4961,16 +4961,16 @@ rosters:
       and `answer` draw on `law` on a rung of procedure or definition and on `argue` on one of fact or justification. A drawing move carries
       one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A map's rungs are read at the
       first rung of a rite's `issues` only (`sigma.py`, `rite.issues[0]`); `sigma._rank_key` reads the single-id rows.
-      [ASSUMPTION; Jordan to correct: `impugn` and `press` draw on `argue` on every rung -- basis: an attack on a source is made to the room, not
-      to the rung (HCAP "What draws on what"); revert: a map for the row.]
+      [ASSUMPTION; Jordan to correct: every drawing move reads one skill at a rung, `press` and `impugn` too -- basis: ED-FA-0158's page (what a law or treaty means suits who knows the
+      law); `Present.rank` is one number a sitting; revert: `argue` on those two rows, and no rite may open on `definition`.]
     rows:
       - {id: argue,   effect: track,   draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
-      - {id: press,   effect: strike,  draw: true,  capability: argue}
+      - {id: press,   effect: strike,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
       - {id: concede, effect: yield,   draw: false, descends: true}
       - {id: rest,    effect: none,    draw: false}
       - {id: present, effect: exhibit, draw: false}
       - {id: answer,  effect: answer,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
-      - {id: impugn,  effect: impugn,  draw: true,  capability: argue}
+      - {id: impugn,  effect: impugn,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
       - {id: rule,    effect: rule,    draw: false}
       - {id: adjourn, effect: adjourn, draw: false}
 
