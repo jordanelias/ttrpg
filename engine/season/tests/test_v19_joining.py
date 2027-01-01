@@ -177,6 +177,12 @@ def test_what_a_person_has_weighs_against_an_offer_and_a_second_post_loses_to_a_
     p = w.persons[king]
     fit = lambda to: fit_term(p, SimpleNamespace(verb="confer", subject="off_spymaster", operands={"to": to}), fx, deliberation_memo(p, fx))
     assert fit(king) < fit("p_of_off_spymaster"), "who holds a post already beats a stranger to a second"
+    # and among themselves by liking and ability, as anybody is (ED-FA-0158)
+    p.capability, by_rank = dict(p.capability), []
+    for rank in (0, 2, 6):
+        p.capability["deceit"] = p.capability["inquiry"] = rank
+        by_rank.append(fit(king))
+    assert by_rank == sorted(set(by_rank)) and by_rank[-1] < fit("p_of_off_spymaster"), by_rank
 
 
 def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():

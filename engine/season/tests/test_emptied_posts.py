@@ -127,7 +127,7 @@ def test_two_refusals_of_one_day_are_told_apart():
     assert any(c.predicate == "confer.put_off" for c in p.ledger) and not declined_post(p, "off_riskbreaker_commander"), "not yet is no refusal"
 
 
-def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for():
+def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for(monkeypatch):
     w = _vacancy_world()
     p = w.persons["p_king"]
     p.ledger = [c for c in p.ledger if c.subject not in ("p_mid", "p_low")]
@@ -145,6 +145,14 @@ def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for():
     assert asked() == ["p_of_off_other"]
     p.stance = [("p_of_off_other", -3, 3)]
     assert asked() == [f"p_of_{_OFFICE}"], "one they dislike is passed over"
+    # somebody in the room is asked first, unless they are of another house and not liked enough to make up for it
+    _hears(p, "p_low", "exists:Person", 0)
+    monkeypatch.setattr(CH, "present_persons", lambda claims, actor: ("p_low",))
+    assert asked() == ["p_low"], "one of their own, in the room, was not asked first"
+    monkeypatch.setattr(CH, "house_standing", lambda p, to, memo=None: CH.STRANGER_STANDING)
+    assert asked() == [f"p_of_{_OFFICE}"], "somebody of another house, in the room, kept anybody from being sent for"
+    p.stance = [*p.stance, ("p_low", 5, 5)]
+    assert asked() == ["p_low"], "somebody of another house whom they like well was not asked first"
 
 
 def test_whoever_comes_forward_is_good_at_a_part_of_the_post_and_whoever_sent_for_them_knows_about_how_good():
