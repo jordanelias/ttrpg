@@ -41,6 +41,8 @@ The same acts can also be reached by place (realm, duchy, province, town), by po
 
 The run also shows a gap. The vote on the King is in the record, and the Confessor's reason says "a motion had carried", but nothing links the two.
 
+**A strife that stands from the first day**, such as the contest of the three rulers (`ED-FA-0128`, `ED-FA-0129`), opens with the world. Its page shows each step up or down in order, with the act that made it. The steps themselves belong to that design.
+
 **What is left out of a strife's page:** acts that changed no post, land, law, life or side are a count that can be opened. Nothing is left out of *Every act*.
 
 ## 2. Where states and thresholds live
@@ -71,7 +73,7 @@ Writing the amount onto every event would also work. It touches every act in the
 
 **The rule this changes.** The code rules say a total may be worked out but not held as a value of its own. One sentence is added: *a dated reading of a total, written once at a season's close and never edited, is a record of the past and may be kept; nothing in play reads it.* It goes in three places: `01_AXIOMS.md` T-a, and `holonic_ARCHITECTURE.md` section 22 in the table's last row and in 22.4, clause 4. Nobody in play is told a reading, and an era's crossing reaches no character. The cost is small: about 30 kilobytes and half a second a season, where a saved world of three seasons is already 134 megabytes.
 
-**No line without a count.** A line is set only after it has been counted over three worlds. One crossed in the same season in every world is a date, and is struck. The Church's influence looks like one: 33, 38, 43 and 48 in both worlds read for a full year.
+**No line without a count.** A line is set only after it has been counted over three worlds. One crossed in the same season in every world is a date, and is struck. The Church's influence looks like one: 33, 38, 43 and 48 in both worlds read for a full year. The cause is known. Each thing a churchman proclaims adds 1, believed or not, so acts add 9 to 31 a season against a ceiling of 5, and the ceiling is all that shows.
 
 ## 3. How it leans
 
