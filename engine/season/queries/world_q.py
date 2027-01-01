@@ -12359,7 +12359,7 @@ def _answers_a_petition(w: World, rec) -> bool:
     return paper is not None and paper.kind == PETITION_RECORD_KIND
 
 
-def gave_up(w: World, man: str, rec) -> bool:
+def yielded_against(w: World, man: str, rec) -> bool:
     """HAS `man` YIELDED THE TOWN THE ORDER `rec` TOLD THEM TO HOLD, from the season it was given until its time ran out, as `deed_seen` bounds a deed (ED-SE-0123)."""
     by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick + 1)
     return any(made_at(w, rec.id) <= e.emitted_at < by and (a := causing_act(w, e)) is not None and a.actor == man and subject_of(a) == rec.subject_matter.get("at") for _i, e in w.log.of_kinds(("place.surrendered",)))
@@ -12388,7 +12388,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     if is_amends(rec):      # amends are made by being there in the order's time, never by a word that one obeys; a town that stands no longer can be gone to by nobody
         return None if order_destination(w, rid) is None or _made_amends(w, addressee, rec) else (issuer, addressee)
-    if rec.subject_matter.get("order") == "hold" and gave_up(w, addressee, rec):      # ED-SE-0123: whatever they said, and though they stand there still
+    if rec.subject_matter.get("order") == "hold" and yielded_against(w, addressee, rec):      # ED-SE-0123: whatever they said, and though they stand there still
         return issuer, addressee
     if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger) or deed_seen(w, addressee, rec):
         return None
