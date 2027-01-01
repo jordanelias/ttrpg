@@ -473,6 +473,7 @@ rosters:
       duel.yielded: settlement
       duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
       card.spread: province      # a card on a province (or a land no province lies over) is news to everyone in it
+      strife.told: realm         # a strife's card is made known to the world (ED-WR-0126), by rider like any public news
       card.spell: province       # and so is the year's turning poor
       # v19 RISING: A TOWN THAT WILL NOT ANSWER, AND A RIOT WON OR PUT DOWN, GO BY THE ROADS to every town, the lord's among them: nobody is moved by a trouble they have not heard of (ED-WR-0124)
       # [ASSUMPTION; medium; Jordan to correct; revert: delete these three rows]
@@ -2018,7 +2019,8 @@ rosters:
       declares (`data/verbs.py` refuses one that is not, so a misspelling cannot skip nothing).
       B25.14: `interview.refused`, the refusal kind `interview` took in place of `inquiry.refused` when it became contested (S2C §3), so a
       refused interview still makes no event-kind claim.
-    values: ["finding.none", "inquiry.refused", "interview.refused"]
+    # `strife.told`: a strife's card says which trouble it is of in what it shows; a second claim that the place had a card would say nothing and take room
+    values: ["finding.none", "inquiry.refused", "interview.refused", "strife.told"]
 
   finding_none_deposit_arms:
     source: >-
