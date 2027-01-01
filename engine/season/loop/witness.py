@@ -58,7 +58,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said, subject_of
@@ -115,7 +115,7 @@ ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival a `comply` that sends i
 
 
 def _orders_done_by(w, act, kind: str) -> list:
-    """ORDERS `mend`, `muster`: `(id, Record)` for each order of `kind` to `act`'s actor that his deed answers to (a mend: at the site's rung), less those he refused."""
+    """ORDERS `mend`, `muster`, `drill`: `(id, Record)` for each order of `kind` to `act`'s actor that his deed answers to (a mend: at the site's rung), less those he refused."""
     site = w.sites.get(subject_of(act)) if kind == "mend" else None
     if kind == "mend" and site is None:
         return []
@@ -227,7 +227,7 @@ def _argued_point(w, act, conf) -> tuple:
     if prop is None:
         return ()
     said = prop.predicate or (prop.mood.lower() if prop.mood in (world_q.WAR_MOOD, world_q.CLAIM_MOOD) else "")
-    return (Said(prop.subject, _wish(said) if prop.mood == "OUGHT" else said, prop.value, conf),) if said else ()
+    return (Said(prop.subject, _wish(said) if prop.mood == "OUGHT" else said, prop.value, conf, as_of=(prop.when, 0)),) if said else ()
 
 
 def _told_items(w, e: Event, act, conf) -> tuple:
@@ -342,9 +342,9 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
 
     ⚠ B11.55 (`16_PESSIMIST_SC_E` edit 1): THIS BRANCH READS THE HEARER'S OWN LEDGER, which `04` §A.2's list of WITNESS's reads ("this tick's log, presence
     cache, channel predicates, the act store") omits -- the departure is named here, not hidden. WITNESS already reads that ledger at this deposit (the
-    exact-triple guard that follows the call), so no new read class is opened. A hearer holding the cell FIRSTHAND (`Claim.firsthand`) is handed the
-    figure he holds (`LedgerReader.belief_among` over those claims), not a drifted one, while `Fixtures knower_hears_true` is `True`; his own claim is
-    not written, and the teller's `record` with him is not moved by a copy he could check and that was only garbled in transit.
+    exact-triple guard that follows the call), so no new read class is opened. A hearer holding the cell FIRSTHAND (`Claim.firsthand`) hears
+    the figure as it was said, not a drifted one, while `Fixtures knower_hears_true` is `True`: the teller's `record` with him is not moved by a copy that was
+    only garbled in transit, and a lie told him is a lie he can catch (LIES: a half-good one was heard as his own figure, and never caught).
 
     ⚠ ANYTHING ELSE -- a bare `True`/`False` from an event-kind claim, an `epistemic.Seen` struct,
     any value with neither an addressee key nor a plain number -- carries nothing either branch
@@ -372,15 +372,13 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
         stem = str(held.predicate).partition(":")[0]
     # v12 B26.07: THE SHAPE DISPATCH -- one dropped `to` id (§A.10.1) or one drifted amount (§A.10.2), else verbatim -- is `person_q.lossy_copy`,
     # shared with the written copy (`create_record`'s `account`). What is the HEARER'S alone stays here: his own id is never dropped (`spare`),
-    # and B11.55 (`16_PESSIMIST_SC_E` edit 1): A HEARER WHO HOLDS THE FIGURE FIRSTHAND HEARS IT AS HE HOLDS IT (`knower_hears_true`; `False` is
-    # the control, the drifted copy). The copy is then his own claim and the exact-triple guard at the deposit drops it.
+    # and B11.55 (`16_PESSIMIST_SC_E` edit 1): A HEARER WHO HOLDS THE FIGURE FIRSTHAND HEARS WHAT WAS SAID, NOT A GARBLED COPY (`knower_hears_true`; `False` is
+    # the control, the drifted copy). Where it is his own figure the exact-triple guard at the deposit drops it; where it is not (LIES) he has caught a lie or old news.
     if isinstance(held.value, (int, float)) and not isinstance(held.value, bool) and stem in QUANTITY_STEMS:
         own = [c for c in w.persons[pid].ledger
                if c.firsthand and c.subject == held.subject and c.predicate == held.predicate]
-        if own and w.fixtures.get("knower_hears_true"):
-            mine = LedgerReader(own).belief_among().value
-            if not look or mine == held.value:
-                return mine
+        if own and w.fixtures.get("knower_hears_true") and (not look or LedgerReader(own).belief_among().value == held.value):
+            return held.value
     return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid, ceiling=w.fixtures.get("condition_scale"))
 
 
@@ -1145,7 +1143,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 world_q.issuer_of(w, rid) == p.id for rid, _rec in _orders_done_by(w, act, "mend")):
             _deposit(p, replace(c, id=H(w.world_seed, w.tick, p.id, f"still:{e.id}:{c.subject}"), predicate=world_q.SITE_WORN_PREDICATE, value=site.condition, doer=None), e, also, found)
     # B11 close (Phase 3, F-A4): THE CELLS THIS CALL'S ENDINGS WRITE, per person -- a same-call READ of one (an earlier Event's gating `exists:Person` at 1) is not deposited, so
-    # the ending is the ONE same-call claim on the cell. Both at one `when`, `LedgerReader._best` keeps the first appended on a tie and `_believed_gone` the last, so a read
+    # the ending is the ONE same-call claim on the cell. Both at one `when`, `LedgerReader._best` keeps the first appended on a tie and `believed_gone` the last, so a read
     # deposited beside the ending made the two readers of one cell disagree (the witness read the victim alive and believed him gone).
     touches: dict = {}          # v19 OWN DEED: `(event id, anchor) -> (deed_touch, contest_mark)`
     _ended_by_event = {e.id: tuple(_ended_entities(w, e)) for e in {id(e): e for _p, e, _c in fan}.values()}
@@ -1559,7 +1557,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if any(h.subject == c.subject and h.predicate == c.predicate and h.value == c.value and (not h.chain or h.chain[0] == chain[0]) for h in p.ledger):
                         continue
                     mc = Claim(H(w.world_seed, w.tick, pid, f"mend:{e.id}:{rec.id}:{i}"), pid, c.subject, c.predicate, c.value, w.tick,
-                               "told_by", c.confidence, "own", e.day, chain=chain, touched=c.touched)
+                               "told_by", c.confidence, "own", e.day, chain=chain, touched=c.touched, as_of=c.seen_at)
                     if refracting:
                         mc = _refract(mc, p, channel, gain, fx=cfx)
                     if regime:
@@ -1692,7 +1690,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     tc = Claim(_told_hash or H(w.world_seed, w.tick, pid, _tid),
                                pid, _held.subject, _held.predicate, _told_val, w.tick,
                                "told_by", _held.confidence, _circle or "own", e.day,
-                               chain=_held.chain + (_act.actor,), touched=_held.touched)
+                               chain=_held.chain + (_act.actor,), touched=_held.touched, as_of=_held.as_of)
                     if hearing:
                         tc = _refract(tc, p, channel, gain, fx=cfx)
                     # v11 CR-79 (`H-275`): the credit term, after refraction and whether or not it
@@ -1760,7 +1758,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
                    and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
                 continue
             ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}"), pid, _said.subject, _said.predicate, _said.value, w.tick,
-                       "told_by", _said.confidence, "own", e.day, chain=_chain, touched=_said.touched)
+                       "told_by", _said.confidence, "own", e.day, chain=_chain, touched=_said.touched, as_of=_said.as_of)
+            if shown_false(p, ac):
+                continue                    # LIES (KNOW-035): a figure he knows better than the paper is a slip of the pen, as one garbled in speech is
             if refracting:
                 ac = _refract(ac, p, channel, gain, fx=cfx)
             if regime:

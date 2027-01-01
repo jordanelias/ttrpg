@@ -130,11 +130,13 @@ def test_d2_a_two_seat_lord_writes_to_a_seated_man_through_the_seat_that_command
     assert {"p_npc_050", "p_npc_052", "p_npc_070"} <= through["off_king"], through["off_king"]
 
 
-def _forget_commands(w, pid):
+def _forget_commands(w, pid, strangers=False):
     """Strip what the build told `pid` of whom his seats command (`boot/realm.py::seed_command_knowledge`'s `duty.taken` and
-    `hold` claims), so a test reads the narrowing on the claims it plants alone."""
+    `hold` claims), so a test reads the narrowing on the claims it plants alone. `strangers`: and everyone he has met or been told of
+    (`known_persons`), for an order may go to anyone he knows of whom his seat commands (`world_q.men_to_order`)."""
     p = w.persons[pid]
-    p.ledger[:] = [c for c in p.ledger if c.predicate not in ("duty.taken", "hold")]
+    met = set(known_persons(p.ledger, pid)) if strangers else set()
+    p.ledger[:] = [c for c in p.ledger if c.predicate not in ("duty.taken", "hold") and c.subject not in met and getattr(c.value, "who", None) not in met and not met & set(c.chain)]
     return w
 
 
@@ -146,11 +148,15 @@ def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command():
     stripped first (`_forget_commands`), so what he reads is what this test plants."""
     w = _forget_commands(build_realm(1), "p_npc_020")
     assert "p_npc_050" in world_q.establishment_of(w, "off_king")
-    assert _orders(_forget_commands(build_realm(1), "p_npc_020"), "p_npc_020") == [], \
+    assert _orders(_forget_commands(build_realm(1), "p_npc_020", strangers=True), "p_npc_020") == [], \
         "a writ formed on a man the King reads nothing of"
+    # CONTROL: it is the knowing that was stripped. He dislikes the Empire beside him from the first day (#1182), a reason to have his commanders drill, and as built he may order those he knows
+    built = build_realm(1)
+    may = {m for m, *_ in world_q.drills_due(built, built.persons["p_npc_020"])}
+    assert may and may <= {a for v, a in _orders(built, "p_npc_020") if v == "dispatch"} and all(_commanded_by_a_seat(built, "p_npc_020", m) for m in may)
     king = _orders(w, "p_npc_020", [("p_npc_050", "duty.taken")])
     assert [a for v, a in king if v == "issue"], "no writ formed to the man the King reads as sworn: the assertions below observe nothing"
-    assert {a for _, a in king} == {"p_npc_050"}
+    assert {a for v, a in king if v == "issue"} == {"p_npc_050"}      # an order may also go to those he only knows of, and every one is commanded (below)
     assert all(_commanded_by_a_seat(w, "p_npc_020", a) for _, a in king)
 
     w2 = build_realm(1)

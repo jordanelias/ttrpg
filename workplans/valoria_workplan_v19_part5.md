@@ -40,8 +40,8 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
   and RETELLING's counts. A failing reading names a fault, never a
   number to tune. Each fault it finds is written as one line for the next plan.
 - **Run.** Itself, beside FIRST LONG RUN and the runs at points 1 to 3.
-- **Owns.** `harness/soak.py` gains the readings it lacks; `harness/spans.py`, which already reports eras, regimes, strife and
-  arcs, gains the story column it leaves empty, by following what prompted each act. No new tool.
+- **Owns.** `harness/soak.py` gains the readings it lacks; `harness/whole_view.py`, which already shows strife,
+  people's pursuits and what prompted each act, gains each story it does not name. No new tool.
 - **Wrong if.** All eight read healthy and the seasons read alike (stillness, against ruling A-80); or a player doing
   nothing for twelve years finds no trouble worth answering.
 - **Rests on.** B7; R19, R20; ED-IN-0339 and ED-IN-0341 (stakes should rise, not run down).

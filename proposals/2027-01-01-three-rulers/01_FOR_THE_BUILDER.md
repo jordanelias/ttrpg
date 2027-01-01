@@ -1,6 +1,6 @@
 # Three rulers: for whoever builds it
 
-## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0144`), with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Not yet built. Every number is an assumption, for Jordan to correct.
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0144`), with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Parts A and K are built; the rest is not yet. Every number is an assumption, for Jordan to correct.
 
 Rulings answered: `ED-FA-0127` to `0140`; `0141` and `0142` (filling posts) are decided and built elsewhere. **The three models lead** (Bismarck, Henry VIII, Richelieu with von Lohengramm). Jordan's Parliament scene is illustrative and sets no rule of behaviour; the archived papers come second (section 8). Nothing here names a person in code. What differs between the three is their rows.
 
