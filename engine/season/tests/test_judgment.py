@@ -8,7 +8,7 @@ from ..decision.choose import house_term, occasion_of
 from ..epistemic import Seen
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q as Q
-from ..state.carriers import Act, Candidate, Claim, Event
+from ..state.carriers import Act, Candidate, Claim, Event, Tenure
 from .test_in10_record_operands import _formed
 
 KING, DUCHESS, DUKE, CONFESSOR = "p_npc_020", "p_npc_050", "p_npc_052", "p_npc_021"
@@ -88,6 +88,11 @@ def test_a_duchess_using_the_church_turns_on_it_when_it_judges_her():
     _heard(w, CONFESSOR, DUCHESS, "requisition.taken", DUKE)
     _declares(w, _judgments(w, CONFESSOR)[0][1])
     assert person_q.last_use(duchess, CONFESSOR) == -1
+    duchess.tenures.append(Tenure("t_sworn", DUCHESS, "fac_church_of_solmund", "commit", w.tick))
+    next(t for t in duchess.tenures if t.kind == "commit" and t.object == "fac_hafenmark").until = w.tick
+    w.tick += 1
+    _heard(w, CONFESSOR, DUCHESS, "requisition.taken", DUKE, 1)
+    assert [c.subject for _q, c in _judgments(w, CONFESSOR)] == [DUCHESS], "sworn to the Church, she heads another house and is not spared"
 
 
 def test_a_judgment_on_a_killing_says_whose_hand_it_was():
