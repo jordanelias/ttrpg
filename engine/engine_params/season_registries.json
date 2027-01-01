@@ -7625,7 +7625,9 @@
             "approach_deferred": "approach.deferred",
             "approach_lapsed": "approach.lapsed",
             "motion_lapsed": "motion.lapsed",
-            "vote_uncast": "vote.uncast"
+            "vote_uncast": "vote.uncast",
+            "sitting_put_off": "sitting.put_off",
+            "sitting_unkept": "sitting.unkept"
           }
         },
         "logged_kinds": {

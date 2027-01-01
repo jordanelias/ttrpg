@@ -1004,7 +1004,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     contradicted = belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades, why=said_no)
                     if contradicted and ruled is not None and said_no[0] is not None:      # no name and no read: no reason to give
                         ruled.append((verb, subject, said_no[0]))
-                if contradicted:
+                if contradicted and not ((subject, st) in hearings and BENCH_STEM in bench_stems and said_no[0] == "party"):      # a judge told the accused is dead still hears the one whose case is before them
                     continue
                 # AN ARMY ORDER IS OFFERED ONLY ON AN ARMY WITH SOMETHING FOR IT TO DO (`rosters.yaml: army_asks`): the commander knows his own men (`world_q.army_needs`), and men still to drill are a thing to do (`ED-IN-0627`).
                 if verb in ARMY_ASKS and (subject, ARMY_ASKS[verb]) not in q.occasions and not (verb == "order_unit" and (subject, "drill") in q.occasions):
