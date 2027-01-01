@@ -224,3 +224,20 @@ def test_empty_mints_one_empty_army_per_faction_leader():
     assert armies and {r.subject_matter["faction"] for r in armies} <= waging and len(armies) == len({r.subject_matter["faction"] for r in armies}), "one per faction"
     assert all(not r.subject_matter["trained"] and not r.subject_matter["units"] for r in armies)
     assert all(world_q.army_of(w, r.subject_matter["faction"]) == r.id for r in armies), "each is held"
+
+
+def test_an_army_at_the_least_it_may_hold_has_no_man_to_spare_and_none_is_offered():
+    """game-state. The Church's army stands at the floor and over its peace target: it is offered no discharge, and one asked for by hand is refused. CONTROL: a great lord's army, given a thousand men over
+    its target, has men to spare, and they go home."""
+    w = build_realm(0)
+    church, hafenmark = "army_fac_church_of_solmund_0", "army_fac_hafenmark_0"
+    assert world_q.army_men(w.records[church].subject_matter) == world_q.army_floor(), "premise: it stands at the floor"
+    great = w.records[hafenmark]
+    cohort = next(c for sf in great.subject_matter["units"] for c, _n in sf["assigned"])
+    great.subject_matter = {**great.subject_matter, "trained": [*great.subject_matter["trained"], [cohort, "levy", 1000]]}
+    w.discard_caches()
+    for rid, seat, spares in ((church, "off_senior_inquisitor", False), (hafenmark, "off_duchess_hafenmark", True)):
+        holder = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == rid)
+        assert (rid in dict(world_q.army_needs(w, w.persons[holder]))["surplus"]) is spares, rid
+        with undrawn(w):
+            assert _fold(w, Act(f"a_{rid}", holder, "discharge_troops", via=seat, payload={"subject": rid})) == ["army.discharged" if spares else "discharge_troops.refused"], rid
