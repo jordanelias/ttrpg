@@ -686,7 +686,8 @@ verbs:
     regard_sign: 0
     regard_sign_note: "ED-IN-0606: it neither helps nor harms the one it is about."
     stratum:     "binding_decision"
-    eligibility: ["remit:dispatch"]
+    eligibility: ["remit:dispatch", "remit:issue"]
+    eligibility_note: "ED-IN-0622: an instruction to do something is an order, so whoever may put one in writing may give one: a town's lord, the Confessor, the steward. [ASSUMPTION; Jordan to correct]"
     beneficiary: "none"
     counterparty: subject
     brute:       "seat"

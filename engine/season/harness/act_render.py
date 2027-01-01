@@ -423,7 +423,7 @@ class Words:
             return f"{who} killed {whom}" if kind == "person.died" else self.fact(kind, who, whom, "")
         if kind in ("tenure.opened", "tenure.closed", "tenure.revoked") and d.get("to"):
             to = self.name(d["to"])
-        if kind == "order.given" and d.get("deed") in (orders := {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men"}):      # an order says what it orders
+        if kind == "order.given" and d.get("deed") in (orders := {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men", "drill": "drill their men at {}"}):      # an order says what it orders
             return f"{who} ordered {whom} to " + orders[d["deed"]].format(self.name(d.get("dest")))
         if kind in ("travel.moved", "travel.set_out") and about in self.w.records:       # the journey an order sent them on, not a journey to a paper
             return f"{who} set out under {whom}" if kind == "travel.set_out" else f"{who} travelled as {whom} asked"
