@@ -169,11 +169,11 @@ def test_a_lord_who_sends_to_look_answers_after():
     with pytest.MonkeyPatch.context() as m:
         m.setattr(world_q, "opening", lambda _w: (w.tick, stretch_days(w.fixtures, int(w.fixtures.get("season_laps")) - 1)[0]))
         assert (answer().shut, answer().form) == (False, REPLY), "the last stretch: the answer may be given, word or none, and costs no letter for having waited"
-    shipped = w.fixtures
+    shipped, remembered = w.fixtures, list(lord.ledger)
     w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # a full memory
     _run(w, d, Act(id="more", actor=asker, verb="petition", payload={"record": "another", "subject": asker, "to": LORD, "from": world_q.place_of(w, asker)}))
     assert "pet" in world_q.pleas_held(w, lord), "a complaint that waits is not forgotten"
-    w.fixtures = shipped
+    w.fixtures, lord.ledger[:] = shipped, remembered
     # the one sent refuses; a newer complaint of the same person, the season after, has somebody sent again; the older one has waited its season and does not wait for that
     w.tick += 1
     d.matter(mint_token(w, WriteClass.MATTER), [])
