@@ -34,6 +34,10 @@ lanes:
         added: 1
         behaviour: >-
           nobody orders, offers or pledges for the other side's cause as readily as for their own, and the choice stays there
+      - batch: the faith and the Empire contended (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the realm is at odds over the faith, or over the Empire, where powers on both sides give orders for their own, until one side has given none for four seasons
       - batch: whoever leads a house openly is known for it (2027-01-01)
         added: 2
         behaviour: >-

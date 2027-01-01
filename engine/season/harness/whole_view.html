@@ -76,6 +76,7 @@ const title = t => {
 };
 const lineOf = l => {
   const parts = [];
+  if (l.axis) return `powers on both sides of it ordering for their own within ${l.within} seasons`;
   if (l.within && !l.many) return `more refused than obeyed in ${l.within} seasons, and at least ${l.least}`;
   if (l.least && !l.of) return `${l.least} kinds of trouble at once`;
   if (l.of) parts.push(`${words(l.of)}, in ${l.share[0] ? `more than ${l.share[0]} in ${l.share[1]}` : 'any'} of the places it can stand in one ${l.over.join(' or ')}, and at least ${l.least}`);
@@ -87,7 +88,7 @@ const lineOf = l => {
 };
 const ends = list => [Math.min(...list.map(t => t.opened)), list.some(t => t.closed == null) ? null : Math.max(...list.map(t => t.closed))];
 const larger = (a, b) => within(b).length - within(a).length || (a.closed != null) - (b.closed != null) || b.opened - a.opened;
-const strifeRow = r => { const all = within(r); return row(`<b>${link('strife', r.i, title(r))}</b>`, span(...ends(all)), `${esc(nameOf(r.place))}. ${all.length > 1 ? `${all.length} troubles in it` : esc(cap(words(r.kind)))}`); };
+const strifeRow = r => { const all = within(r); return row(`<b>${link('strife', r.i, title(r))}</b>`, span(...ends(all)), `${esc(r.place ? nameOf(r.place) : 'The realm')}. ${all.length > 1 ? `${all.length} troubles in it` : esc(cap(words(r.kind)))}`); };
 const troubleRow = t => row(`<b>${link('strife', t.root, title(t))}</b>`, span(t.opened, t.closed));
 
 // -- figures
@@ -168,10 +169,10 @@ const PARTS = {
 const ONE = {
   strife(id) {
     const r = troubles[id], all = r && within(r).sort((a, b) => a.opened - b.opened);
-    return r && ['strife', `<h2>${esc(title(r))}</h2><p>${DECK[r.deck]}. ${esc(nameOf(r.place))}. ${span(...ends(all))}.</p>` + all.map(t => {
+    return r && ['strife', `<h2>${esc(title(r))}</h2><p>${DECK[r.deck]}. ${esc(r.place ? nameOf(r.place) : 'The realm')}. ${span(...ends(all))}.</p>` + all.map(t => {
       const a = D.acts[t.opener], next = followed[t.opener] || [];
-      const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : t.closer === t.opener ? 'By the same act that opened it' : act(t.closer);
-      return `<h3>${esc(title(t))}</h3><dl><dt>Where and when</dt><dd>${thing(t.place)}; ${span(t.opened, t.closed)}</dd><dt>Who</dt><dd>${t.sides.map(thing).join('; ') || 'nobody'}</dd>
+      const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : D.acts[t.closer]?.season < t.closed ? `Time ended it. The last of it: ${act(t.closer)}` : t.closer === t.opener ? 'By the same act that opened it' : act(t.closer);
+      return `<h3>${esc(title(t))}</h3><dl><dt>Where and when</dt><dd>${t.place ? thing(t.place) : 'The realm'}; ${span(t.opened, t.closed)}</dd><dt>Who</dt><dd>${t.sides.map(thing).join('; ') || 'nobody'}</dd>
         <dt>Its line</dt><dd>${esc(lineOf(D.trouble_kinds[t.kind].line))}${t.past ? `: <span class="hit">passed${t.line_season == null ? '' : ', ' + esc(season(t.line_season))}</span>; plays <i>${esc(t.card || 'no card')}</i>` : t.past === false ? ': not passed' : ''}${t.closed == null && t.deadline != null ? `. Time runs out: ${esc(season(t.deadline))}` : ''}</dd>
         ${t.told?.length ? `<dt>Made known</dt><dd>${t.told.map(u => `<div>${act(u)}</div>`).join('')}</dd>` : ''}
         <dt>Following from</dt><dd>${(a?.led || []).slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${more(a?.led || [], 6)}</dd>

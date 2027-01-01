@@ -83,6 +83,8 @@ troubles:
   foreign_war:      {deck: foreign_rule, card: null, clock: null, line: {stood: 0}}
   church_took:      {deck: faith, card: The Church takes ground, clock: null, line: {stood: 0}, says: "the Church took {whom}"}
   church_asks:      {deck: faith, card: The Church asks for ground, clock: null, line: {stood: 1}, says: "the Church has asked about {whom} and had no answer from {sides}"}
+  faith_contended:  {deck: faith, card: null, clock: null, line: {axis: faith, within: 4}}
+  empire_contended: {deck: foreign_rule, card: null, clock: null, line: {axis: empire, within: 4}}
   risen:            {deck: rank, card: The town in arms, clock: recall_suspicion, line: {stood: 0}}
   land_risen:       {deck: rank, card: The province in arms, clock: null, line: {of: risen, over: [territory, duchy], share: [1, 2], least: 2}, says: "most of {whom} has risen"}
   lower_plea:       {deck: rank, card: The plea of those held lower, clock: recall_suspicion, line: {stood: 2, asker: southern_einhir}, says: "those held lower in {whom} have asked and had no answer from {sides}"}
