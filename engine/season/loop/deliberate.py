@@ -193,6 +193,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             ridden = {opportunity_key(verb, court, {"subject": court, "to": court}) for verb in JOURNEY_VERBS}
             taken, closed = taken - ridden, {k for k in closed if k[0] not in ridden}
         deciders[p.id] = me, v
+        if self._follow is not None and self._follow(p.id) is not None:
+            self._minds[p.id] = v.questions          # FIELDWORK: what was on a player's mind as they chose, which is what they may raise on a visit
         # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
         # thing goes on around a meeting.
         to_their_own = court is not None and any(w.dates[did].get("caller") == p.id for did, _when in courts)       # they set out to a court they called on the first day, whatever they had agreed to since

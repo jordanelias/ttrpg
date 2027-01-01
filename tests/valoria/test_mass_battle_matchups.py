@@ -430,3 +430,33 @@ def test_a_storm_is_fought_with_one_hand_until_there_is_a_breach():
     whole, breach = falls(4500, raised, None, 10), falls(4500, raised, 0, 10)
     print(f'\ntown falls: to 1,000 {few} of 10, to 10,000 {many} of 3; raised heavy foot to 4,500: whole wall {whole} of 10, breach {breach} of 10')
     assert few <= 1 and many == 3 and breach >= 8 and whole <= breach - 4
+
+
+def test_an_overwhelming_storm_goes_on_to_its_end(monkeypatch):
+    """Game-state, lane mass_battle, ~25 s. One of the storms a forced war threw away (seed 1, season 7): 13,944 men, half of them levy, against 4,534 townspeople behind a whole wall. They carry it, and it costs
+    them more than twice what the same field costs through a breach. While a wall covered its men to the end of the battle, whoever still stood on it, they were beaten. All the while no man still in the fight stands in an enemy, or
+    in a friend of another unit who is still in it, though the broken slip back between their friends. Falsifier: `Unit.wall_carried` False, and the storm is lost."""
+    from modules.mass_battle import orchestration
+    kit = (('cavalry', 920), ('cavalry', 900), ('crossbow', 1154), ('crossbow', 1130), ('heavy_infantry', 1123), ('heavy_infantry', 1122), ('heavy_infantry', 1122), ('levy', 6473))
+    rows = tuple(UnitRow(f'{t}-{i}', t, n, role={'cavalry': 'Flanker', 'crossbow': 'Support', 'levy': 'Reserve'}.get(t)) for i, (t, n) in enumerate(kit))
+    resolve, closest = orchestration.resolve_engagements, []
+
+    def watched(unit_a, unit_b, pairs, t=None):
+        stand = [(side, i, p) for side, army in enumerate((unit_a, unit_b)) for i, u in enumerate(army.units) if u.present and not u.routed for p in u.cells_float()]
+        near = {}
+        for side, i, p in stand:
+            near.setdefault((int(p[0] // 2), int(p[1] // 2)), []).append((side, i, p))
+        closest.append(min((math.dist(p, q) for (r, c), here in near.items() for dr in (-1, 0, 1) for dc in (-1, 0, 1) for side, i, p in here
+                            for s2, i2, q in near.get((r + dr, c + dc), ()) if (side, i) != (s2, i2)), default=9.0))
+        return resolve(unit_a, unit_b, pairs, t=t)
+    monkeypatch.setattr(orchestration, 'resolve_engagements', watched)
+
+    def field(walls, seed):
+        inp = MassBattleInput(weights=((13.944,), (4.534,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE,
+                              orders_of_battle=(OrderOfBattle(rows, drawn=tuple((u.name, u.name, u.troops) for u in rows)), None), max_bouts=table.deployment()['max_bouts'], entry_stamina=(0.85, 1.0))
+        return massbattle.resolve_field(inp, _draw.seeded(_draw.H2('eight', seed)))
+    walled, breached = [field(3, s) for s in (0, 1)], field(0, 0)
+    print(f'\nlost of a thousand: at the wall {[_SCALE - f.attacker.share for f in walled]}, through a breach {_SCALE - breached.attacker.share}; the closest two came {min(closest):.3f}')
+    assert [field_degree(f) for f in (*walled, breached)] == [WON] * 3
+    assert min(_SCALE - f.attacker.share for f in walled) > 2 * (_SCALE - breached.attacker.share)
+    assert len(closest) > 60 and min(closest) > 0.99, min(closest)      # men a pitch apart, less the float guard

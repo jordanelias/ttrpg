@@ -58,7 +58,7 @@ from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 from ...substrate.descriptors import ATTRIBUTE_GLOSSES, CAPABILITIES, attribute_key
 from ..data.days import MET, Reach
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.verbs import spends_form
+from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, spends_form
 from ..data.rosters import (AFFILIATIONS, PERSON_DIED, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_FAILING, PORTENT_GONE_QUIET, PORTENT_KINDS, PORTENT_UNREST,
                             SEASONS_OF_YEAR, SEEN_PREDICATE, STRIFE_KINDS)
 from ..gaps import Forbidden
@@ -181,6 +181,12 @@ def holdings_pairs(tenures: Sequence[Any]) -> tuple:
     return tuple((t.kind, t.object) for t in tenures if t.live)
 
 
+class Picks(list):
+    """A player's picks, and where they go round the town they are in, whom they call on first and on what (`calls`, a `choose.FollowUp`): one scene and one day, which holds whatever else they
+    picked that a visit can, and the questions they go on to ask (`loop/resolve.py::_follow_ups`)."""
+    calls: Any = None
+
+
 def development_space(fx: Any, mint: Callable[[str, str, str], str],
                       pick: Callable[[DevelopmentSheet], Sequence[int]],
                       verbs: Optional[frozenset] = None,
@@ -234,7 +240,9 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                                  tuple(tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)) for c in cands),
                                  tuple(d for d in declined if verbs is None or d[0] in verbs),
                                  tuple(d for d in ruled if verbs is None or d[0] in verbs), p.lines, len(held))
-        chosen = [int(i) for i in pick(sheet)]
+        picks = pick(sheet)
+        calls = getattr(picks, "calls", None)
+        chosen = [int(i) for i in picks]
         if len(set(chosen)) != len(chosen) or any(not 0 <= i < len(cands) for i in chosen):
             raise Forbidden(f"{p.id}'s pick {chosen} is not a selection from the {len(cands)} candidates "
                             f"his opening set formed", "IN-47 rule 1", law=_LAW)
@@ -247,6 +255,9 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         else:
             picked = Ranked(cands[i] for i in chosen)
             picked.forgone_of = ranked.forgone_of
+        if calls is not None:
+            picked = Ranked((Candidate(KIND_VERB[ASKED_KIND], calls.who, {TOPIC_OPERAND: calls.on}), *picked))
+            picked.forgone_of, picked.visit = ranked.forgone_of, True
         return release(p, picked, n, fx, mint, q)
     return space
 

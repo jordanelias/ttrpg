@@ -18,6 +18,7 @@ from typing import Optional
 from ..data.requires import CLAUSE_STEM, Observation
 from ..data.rosters import is_season_count, task_share
 from ..gaps import Forbidden, InstrumentDefect
+from ..state.attribution import live_cover
 from ..state.carriers import Person, Tenure, Term, Underway, subject_of
 from ..state.gate import NO_CHANGE, Token, declined
 from ..state.ids import H
@@ -225,6 +226,11 @@ def set_under_way(w, token: Token, p: Person, u: Optional[Underway]) -> None:
     if u is None:
         w._ended.append((p.id, p.under_way))
     w.write("under_way", token, lambda: setattr(p, "under_way", u), record_kind="Person", fieldname="under_way", driver="Act", actor=p.id)
+
+
+def signed(w, a) -> dict:
+    """WHO AN ORDER'S PAPER SAYS GAVE IT: `{"by": the giver}`, or nothing where they act under a cover, which their own hand would undo."""
+    return {} if live_cover(w, a.actor) is not None else {"by": a.actor}
 
 
 def short_of(a: "Act", why: str, *reads: "Observation") -> "Change":

@@ -22,7 +22,7 @@ from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
 from ..queries import world_q
-from .effects_shared import short_of
+from .effects_shared import short_of, signed
 from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
@@ -66,7 +66,9 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second."""
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed")}, _seat_rung(w, a))
+    # mustering is done to the towns the commander would draw men from; the other deeds are done to nobody
+    towns = sorted({t for c, *_ in world_q.levy_cohorts(w, man) if not world_q.barred_from_raising(w, world_q.faction_holding(w, man), c) and (t := world_q.settlement_at(w, world_q.lives_in(w.persons[c]))) is not None}) if d.get("deed") == "muster" else []
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed"), **signed(w, a), "touches": towns}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":
@@ -647,12 +649,13 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     whoever it touches are written to. Any other is named at the post's seat of land, on the earliest day those called can ride in (`earliest_sitting`): the plot's members and those sworn to the post.
     On that day (`loop/calendar.py::fall_due`) this act COUNTS, and nothing is rolled. A plot's is counted by its mover, and coming is the vote; a cohort is one. Parliament's is counted by whoever presides, whether or not
     its mover is there: one vote a town (`votes_held`), by those who have heard of it and are no prisoners (`motion_side`), once it has been argued (`loop/resolve.py::_debated`; `res` is that sitting): what was said
-    may move a voter. More for than against carries, where at least `rosters.yaml: motion_quorum` people voted.
+    may move a voter. More for than against carries, where at least `rosters.yaml: motion_quorum` people voted. The first against a king fails whatever the votes (`world_q.throne_held_over`);
+    where most were against him that is its own news, `throne.censured`, and not a motion lost.
     CARRIED: a post of the realm is empty; on any other post a `resolution` names the post and the holder; leave is a `resolution` in the hand of whoever presides, naming the land and whoever asked (`consented`).
     FAILED: a plot's names go out (`epistemic.py`), and the holder keeps a grudge against its members and whoever voted for. Either way every member's word to the mover's plot ends.
     [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
     subject = _operand(a, "subject")
-    scheduled, carried, failed, for_, against, grant, deny, emptied = VERB_TABLE[a.verb].emits
+    scheduled, carried, failed, for_, against, grant, deny, emptied, censured = VERB_TABLE[a.verb].emits
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
     now = (w.tick, a.day or FIRST_DAY)
     if did is None:
@@ -688,6 +691,8 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     votes = {x: side for x in cast if x in w.persons and world_q.motion_present(w, x, did) and (side := world_q.motion_side(w, x, did, moved.get(x, 0.0)))}
     cast = {x: cast[x] for x in votes}
     passed = len(votes) >= MOTION_QUORUM and sum(n if votes[x] == "for" else -n for x, n in cast.items()) > 0
+    if passed and world_q.throne_held_over(w, did):      # the count went against the King and he keeps the throne: told as that, and no ordinary loss
+        passed, failed = False, censured
     members = world_q.plot_members(w, of) if of in w.propositions else []
     words = [t for x in members for t in w.persons[x].tenures if t.kind == "commit" and t.object == of and t.live]
     record = f"rec:{a.id}" if d.get("leave") else world_q.motion_record(w, seat, holder)

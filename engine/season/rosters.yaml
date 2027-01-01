@@ -294,7 +294,8 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form, warrant, order, amends, names_vote]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
+      # `by`: the person who gave an order, beside the seat it was given through; `touches`: whom the deed it asks is done to, persons or towns. An empty list says nobody, no key that the paper does not say.
+      dispensation: [form, warrant, order, amends, names_vote, by, touches, also]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
@@ -536,6 +537,20 @@ rosters:
     note: >-
       THE ACTS OF WAR THAT CAN SAVE A PLACE AS WELL AS TAKE IT. Toward one the actor knows another power holds by force or besieges (`person_q.beset`), what they feel for it pulls toward the act and not away.
     values: [march, seize, seize_place]
+
+  promise_signs:
+    source: "ED-FA-0144 (three rulers, part D: yes, on a condition); the coordinating session's word, 2027-01-01: ask for what this person most lacks or fears now"
+    note: >-
+      WHAT MAKES EACH PROMISE WORTH ASKING OF WHOEVER OFFERS ONE TERMS (`person_q.reasons_to_ask`): news, still fresh, of any of these kinds befalling the one asking or theirs, or done by the maker to anybody.
+      With no such news nothing is asked. A claimant (`succession.claimed`, their own) fears another set over what they claim. `deed:` kinds and stems alike are claim predicates. [ASSUMPTION; Jordan to correct: every line]
+    values:
+      case.opened: [case.opened, arrest.made, warrant.issued]
+      march.declared: [march.declared, war.declared, demand.made, army.arrived, siege.pressed]
+      requisition.taken: [requisition.taken, requisition.resisted]
+      rung.seized: [rung.seized, rung.razed, siege.pressed]
+      tenure.closed: [tenure.revoked, motion.carried, motion.failed]
+      tenure.opened: [succession.claimed, succession.contested]
+      transfer.made: [hunger.began, dearth.began, shortfall, army.unpaid]
 
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
@@ -3253,24 +3268,28 @@ rosters:
       THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows.
       `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and
       hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between
-      one of them and the King; `to_head` lists kinds that count only toward the head of
-      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. A CLAIM ON THE EMPTY THRONE (a seat of `successions`) is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144).
+      one of them and the King; `to_house` lists kinds that count only toward the house itself; `to_head` lists kinds that count only toward the head of
+      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. `follows` (ED-FA-0144): whoever the goal is about is to be used and not put down. Whether to curb them or to favour them follows the last thing they did to the house (`person_q.last_use`);
+      until they have done something it pulls neither way. What others think of such a deed is as on `against`. `helps` lists the kinds that are a help there, beside `rule`'s; a harm is any of `harm_grades`, of `rule`'s
+      `hurts`, a judgment or a war declared. A CLAIM ON THE EMPTY THRONE (a seat of `successions`) is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144).
       FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had
       hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.]
       The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one.
       NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place
       sacked, damaged or raised (each names its town and not the building).
-    values: [rule, against, safe, shelter, keep, mend, take, unity, orthodoxy]
+    values: [rule, against, use, safe, shelter, keep, mend, take, unity, orthodoxy]
     rows:
       rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
       against:    {serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # no blow struck at them: to curb a rival is not to kill one
+      use:        {follows: true, serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # `against`, but it pulls the house's own only by what was last done to them
       safe:       {serves: [detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
       shelter:    {serves: [body.tended, detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
       keep:       {serves: [transfer.made, site.built, site.restored], hurts: [requisition.taken, rung.razed, site.razed, site.ravaged, site.damaged], arms: [army.arrived, siege.pressed, rung.seized]}
       mend:       {serves: [site.built, site.restored], hurts: [requisition.taken, rung.razed, site.razed, site.ravaged, site.damaged], arms: [army.arrived, siege.pressed, rung.seized]}
       take:       {serves: [], hurts: [], arms: [army.arrived, siege.pressed, rung.seized], ends: true}
       unity:      {any: realm, serves: [stance.moved, duty.taken, detention.ended], hurts: [war.declared, commitment.ended, tenure.closed, petition.ignored, tenure.revoked], to_head: [duty.taken, tenure.closed]}
-      orthodoxy:  {any: own, serves: [commitment.made, site.restored], hurts: [commitment.ended, person.died, person.captured, arrest.made]}
+      orthodoxy:  {any: own, serves: [commitment.made, site.restored], hurts: [commitment.ended, person.died, person.captured, arrest.made], to_house: [commitment.ended]}      # leaving the Church; a bargain with a churchman is not the faith
+    helps: [transfer.made, tenure.opened, matter.dismissed]
     houses: ["Valorsmark", "Hafenmark", "Varfell", "Löwenritter"]
     holy: [worship]
 
@@ -4945,16 +4964,16 @@ rosters:
       and `answer` draw on `law` on a rung of procedure or definition and on `argue` on one of fact or justification. A drawing move carries
       one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A map's rungs are read at the
       first rung of a rite's `issues` only (`sigma.py`, `rite.issues[0]`); `sigma._rank_key` reads the single-id rows.
-      [ASSUMPTION; Jordan to correct: `impugn` and `press` draw on `argue` on every rung -- basis: an attack on a source is made to the room, not
-      to the rung (HCAP "What draws on what"); revert: a map for the row.]
+      [ASSUMPTION; Jordan to correct: every drawing move reads one skill at a rung, `press` and `impugn` too -- basis: ED-FA-0158's page (what a law or treaty means suits who knows the
+      law); `Present.rank` is one number a sitting; revert: `argue` on those two rows, and no rite may open on `definition`.]
     rows:
       - {id: argue,   effect: track,   draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
-      - {id: press,   effect: strike,  draw: true,  capability: argue}
+      - {id: press,   effect: strike,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
       - {id: concede, effect: yield,   draw: false, descends: true}
       - {id: rest,    effect: none,    draw: false}
       - {id: present, effect: exhibit, draw: false}
       - {id: answer,  effect: answer,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
-      - {id: impugn,  effect: impugn,  draw: true,  capability: argue}
+      - {id: impugn,  effect: impugn,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
       - {id: rule,    effect: rule,    draw: false}
       - {id: adjourn, effect: adjourn, draw: false}
 
@@ -5361,7 +5380,7 @@ rosters:
       v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` §2; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.
     note: >-
       BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`,
-      `unseated`, `town`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he
+      `unseated`, `accused`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he
       touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a
       row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is
       his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
@@ -5369,8 +5388,8 @@ rosters:
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
-             raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, lie.called]
+             raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5386,11 +5405,12 @@ rosters:
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
+      matter.dismissed:    {by: determine, doer: actor, touched: accused, weigh: none, patient: false, wrong: false}      # ED-FA-0144: a judge who throws out a case has helped the accused
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
       tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}
       bond.refused:        {doer: to, touched: actor, weigh: harm}
-      commitment.ended:    {doer: actor, touched: house, weigh: harm, patient: false}
+      commitment.ended:    {doer: actor, touched: promised, weigh: harm, patient: false}
       tenure.closed:       {by: release, doer: actor, touched: lord, weigh: none, patient: false}
       bond.formed:         {doer: actor, touched: to, weigh: none, patient: false}
       war.declared:        {doer: actor, touched: war_target, weigh: none, patient: false}
@@ -5411,6 +5431,7 @@ rosters:
       site.ravaged:        {doer: actor, touched: subject, weigh: none}
       site.damaged:        {doer: actor, touched: town, weigh: none}
       requisition.taken:   {doer: actor, touched: subject, weigh: none}
+      men.levied:          {doer: actor, touched: places, weigh: none}      # ORDERS: each town men were raised from
       siege.pressed:       {doer: actor, touched: subject, weigh: none}
       person.captured:     {doer: actor, touched: subject, weigh: none}
 
@@ -5869,6 +5890,9 @@ rosters:
     dearth_leave:     {answered_by: [migrate], cohorts_only: true}    # `questions_for` names it to no cohort: the common people do not move before they are hungry (Jordan, 2026-12-24)
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    # ED-FA-0144: an offer of theirs would be taken with one more promise (`world_q.asked_back`): sending it again with that promise answers it. `steps: 0`: being asked is no reason of its own to
+    # agree, so they do where they think enough of the one asking to bear what the promise costs (`person_q.promise_cost`). [ASSUMPTION; Jordan to correct; revert: delete the row]
+    asked_back:  {answered_by: [covenant], slot: answers, asking: true, steps: 0}
     terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
@@ -5901,6 +5925,10 @@ rosters:
     # may open on them, `tell` their answer (slot `to`, so its own row). No `challenge` or `forgive`: both form only on a wrong already held. [ASSUMPTION; Jordan to correct; revert: delete both rows and the term]
     spoken_of:     {answered_by: [interview, open_case]}
     spoken_answer: {answered_by: [tell], slot: to}
+    # ED-FA-0144: a question of Parliament's they have brought, or that is about their post or land, is worked for beforehand: word of the people it is between, told to a member who will vote (`world_q.canvassing`).
+    # `tell` alone, since a vote turns on what the member holds of those people (`motion_side`); one telling a stretch for each of them.
+    # [ASSUMPTION; Jordan to correct: at the common worth; revert: delete the row, its term and its `telling.yaml` line]
+    canvass:       {answered_by: [tell], once: true, to_named: [tell]}
     # v19 STRAWS, LAST STRAW (`world_q.strawed`): a wrong or an unanswered plea against a lord, then fresh word of one of `straws` below. `petition` asks again, `conspire` plots, `riot` forms for the hungry alone. A refusal is
     # already `petition_refused`; leaving is not weighted (`migrate`'s subject is where one goes, not whom one leaves). [ASSUMPTION; Jordan to correct; revert: delete this row, `straws`, the `last_straw` term and its `telling.yaml` line]
     last_straw:    {answered_by: [petition, conspire, riot]}
