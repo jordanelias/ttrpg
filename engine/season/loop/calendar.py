@@ -297,7 +297,7 @@ def _without_their_caller(self, token: Token, day: int) -> list:
             continue
         caller, why = d["caller"], world_q.why_absent(w, d)
         matters = [i for i in w.docket if i.get("date") == did and i.get("matter") is not None]
-        judges = {x for i in matters for x in world_q.judging_set(w, d["venue"], i["matter"]) if did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) and world_q.hearings_before(w, w.persons[x], (i["matter"],))}
+        judges = {x for i in matters for x in world_q.judges_at(w, did, i["matter"])}
         if caller in judges or (why is None and (judges or d.get("motion"))) or ("list" in d and not matters):       # held as it was called, or nothing is left to hear
             continue
         why, later = why or "no_judge", None
