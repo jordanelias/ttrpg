@@ -2,22 +2,37 @@
 
 ## Status: PROPOSED and HELD, 2027-01-01. Nothing here is built. It answers your words in `ED-FA-0128` to `0133`.
 
-**In short.** All three gain nearly every season, at the cost of the people beneath them, and each gain presses the other two. Nobody says no; each takes what was just done and ties something to it. So the quarrel only climbs, until talk, Parliament and the courts are used up and there is a war. You know each by what they are after, what they will not hand over, and how they answer a loss. Today the game has the three people and some of the tools. It has no climb.
+**In short.** Each ruler is a way of behaving, taken from a historical model: Almqvist from Bismarck, Baralta from Henry VIII, Vaynard from Richelieu, with Reinhard von Lohengramm beside him. What they do in any one situation follows from the model, from what they want, and from what they know that day. All three gain nearly every season, at the cost of the people beneath them, and each gain presses the other two, so the quarrel climbs until talk, Parliament and the courts are used up and there is a war. Today the game has the three people and some of the tools. It has no climb.
 
-## The three
+*Your Parliament scene is read here as one day among many: it shows the manner of the thing and is not a rule for what any of them must do. The entries below are leanings. Each can act against type when the reasons are strong enough.*
 
-| | **King Almud Almqvist** | **Duchess Inge Baralta** | **Duke Magnus Vaynard** |
+## Three models of behaviour
+
+| | **King Almud Almqvist** *as Bismarck* | **Duchess Inge Baralta** *as Henry VIII* | **Duke Magnus Vaynard** *as Richelieu, with something of von Lohengramm* |
 |---|---|---|---|
-| **Wants** | the realm whole, and the last word in it his | the throne, by a right the law itself declares | the throne; then the caste ended, the Church gone, no Altonian hand in the realm |
-| **Works by** | letting a thing pass and tying a condition to it. Changes partner without shame | making it law. Counts heads first, then asks. Uses the Church, and pays her friends with what it loses | knowing first. Gives way on the matter in front of him for the one behind it; strikes once, late, at the top |
-| **The Church grows strong** | leans toward whichever duke it frightens, and grants it something small | raises it while it blesses her claim; when it judges her, turns Parliament and her courts on it, a step at a time | lets it overreach, then reads out who profited |
-| **Altonia offers help** | takes the trade, promises little, and lets both dukes know he could have had more | takes coin and grain. Refuses its soldiers in her towns and any oath to it | refuses aloud, and asks who else was offered |
-| **A famine** | feeds the town nearest to rising, whoever's it is, and has the lords share the cost | has Parliament order the barns opened, hers last | publishes whose barns are full |
-| **A rival is caught in a wrong** | holds it over them | has them condemned in full form | waits until the leader cannot escape, and lets the followers go |
-| **Loses a town, a vote, a war** | settles while he still has something to give | gives way at once, blames the adviser who urged it, and comes back with a law | obeys to the letter and finds out who failed him |
-| **Never** | lets a quarrel in his realm be settled without him | does it without a lawful form, or lets anyone outside the realm hold something over her | takes Altonia's help, or moves before he has the proof |
-| **Undone by** | both dukes wanting the same thing on the same day; promises falling due together | the Church denying her right in public; having no heir | losing the King's trust; the Restoration learning that he means to rule |
-| **Their house believes** | order is kept by those who can bend | the throne is for whoever has earned it, and the Church serves it | the realm must be remade, by one hand |
+| **Wants** | the realm whole, and the last word in it his | the throne, and a sovereign above the Church | the throne; then the caste ended, the Church gone, no Altonian hand in the realm |
+| **The heart of the model** | keep every rival from joining another; have more than one way open; take the least bad choice and make use of it | make her will the law of the land, then hold everyone to the law | serve the crown openly, and break every power that could stand in the way, one at a time. Richelieu gives the method; von Lohengramm the end: to sweep away the old order of birth and rule in its place by merit |
+| **When things go well** | stops early, and leaves the beaten party something to live with | presses on, a step heavier each time, sure that she is in the right | says little and gets ready for the next one; when the moment is right, moves boldly and all at once |
+| **When blocked** | drops the line that failed, changes partner, takes up part of the other side's cause | looks for a lawful road round it; yields if resistance is broad, and punishes later; the blame falls on a servant | holds his place, waits, gathers proof, and comes back through whoever has power over him |
+| **With rivals** | bargains, and plays one off against another | has those with a rival claim condemned in due form | makes an example of the leader, and spares those who submit |
+| **With the Church** | fights it when it reaches into rule, and settles when the fight costs too much | defends its faith and takes its authority; raises or limits it as her claim needs | works against it from within the law, and would leave people their private worship until he rules |
+| **With Altonia** | trades, treats, and promises as little as he can | uses it against the others, and takes nothing that gives it a hold over her | against it always; gets others to do the fighting first |
+| **In a famine** *(partly a guess)* | acts where unrest is nearest, and shares out the cost | sends officers to open the barns, by order | feeds his own people first, and is hard on any rising |
+| **After losing a town, a vote or a war** | makes terms quickly, and works with yesterday's enemy | refuses to call it a defeat, and changes the law it was lost under | shaken, then patient; finds the weak link |
+| **Would not** | give up the last word, or stake the realm on one throw | accept a judge above her, or act without some lawful form | take Altonia's help, or rebel before he is ready |
+| **Is undone by** | rivals who join hands; the one source of his power failing him | having no heir; spending the people who serve her; the Church denying her right | losing the King's trust; the hatred he stores up; allies who learn that he means to rule |
+
+## What the older papers add
+
+*Secondary to the models above, and used only where they agree. They were written before your recent words.*
+
+- **Almqvist** has managed six pressures at once for 27 years, so his restraint looks like doing nothing from any one side. He privately doubts that the caste is just, and has never decided; his not deciding keeps it standing.
+- **Baralta** believes in Solmund and denies that only the Church may speak for him. Her success is to her a sign of his favour. She has no successor: Hafenmark is hers in person and could split without her. She would put down the Restoration harder than the Church would, and does not see the caste as a wrong.
+- **Vaynard** comes of the people who are blamed for the Calamity. His ambition and his wish for reform are one and the same thing to him, and pride is part of both: this is von Lohengramm's share in him.
+
+**How they misread one another.** The King takes the Duke for a grievance to be managed, and does not see that he means to overturn the realm; he suspects the Duchess's ambition but is unsure how far it goes. The Duchess takes the King's doubt for weakness and the Duke for a breaker of rules. The Duke thinks the King competent at the wrong thing, yet needs the calm the King keeps. Duchess and Duke are the furthest apart and may still need each other if the throne weakens.
+
+**Where the older papers give way.** The Duke does not know that the Thread is real. He is not only a conqueror: Richelieu's patience governs until he is ready. The King bends; he no longer "never flinches". The Duchess does not only hold the Church down: she also raises it.
 
 ## What each holds against the others on the first day
 
@@ -29,16 +44,9 @@
 
 ## How it climbs
 
-| the move, lightest first | how it is answered: taken, and bent | what stays behind |
-|---|---|---|
-| a letter or an envoy | with thanks, and a copy to the third | the third knows |
-| an offer, a loan, a marriage | accepted on a condition | something owed |
-| a lesser lord or a guild won over | another is won back | somebody exposed on each side |
-| the Church's blessing or its censure | a gift to the Church, or a case against one priest | the Church raised or lowered |
-| a motion in Parliament | let through, with a condition | a lasting right, and the names of all who voted |
-| a case at law | a second case | a judgment that stands |
-| dues or orders withheld | a post taken away | a grievance grave enough to start a war |
-| **a formal demand** | | **here the build-up to war begins, as you approved it** |
+Lightest first: **a letter or envoy; an offer, a loan or a marriage; a lesser lord or guild won over; the Church's blessing or censure; a motion in Parliament; a case at law; dues or orders withheld or a post taken away; a formal demand.** With the demand, the build-up to war that you approved begins.
+
+Any move may be accepted, refused, let pass with a condition, answered in kind, or turned on a third party. Which of these a ruler leans to comes from the model: the King conditions and trades, the Duchess answers with something more binding, the Duke gives way and prepares.
 
 **What makes the next move heavier:** the lighter one has been tried on this matter and did not settle it. Nothing counts up by itself. **Why there is no relief:** a verdict, a vote or a marriage closes the matter and not the quarrel, because what was won stays won and presses on whoever lost it.
 
@@ -58,13 +66,20 @@ For the first eight seasons an attack, a duel or an illness may wound, shame or 
 
 ## What the game does today
 
-MEASURED
+Four worlds, a year each; four more are still playing to eight seasons, and their figures will be added here.
+
+- **They can be told apart by habit, and hardly by aim.** A reader given the year's deeds without names sorted all twelve sheets correctly, but could name only the King with any confidence, because kings grant more. It saw no Altonia, no caste, and nobody using the Church for an end.
+- **The King** did nearly all the dealing among the three: dozens of the same few agreements sent to both dukes, and some cases and warrants. Little came back, so nothing climbed.
+- **The Duchess** refused or ignored all 63 royal orders she answered and accepted no terms from anyone.
+- **The Duke** spread news, lied and forged. In one world he called the vote that removed the King. The Queen inherited, and the Duchess did nothing.
+- **None of the three died, and no war was declared.** None had any dealing with an Altonian.
+- **The Church's influence** rose by the same amount every season in every world.
 
 ## What would change, and what it costs
 
 1. **Steps toward an aim count as steps** (medium). Today no deed counts as a step toward the throne.
 2. **Being gained on is a wrong** (small): a judgment, a vote, a lord won away. Strife's build-up then reads it.
-3. **Accept, and bend** (medium): a condition on a motion, a grant or an offer.
+3. **An answer between yes and no** (medium): yes, on a condition, to a motion, a grant or an offer.
 4. **Seeing people beforehand** (small): an open motion gives both sides a reason to visit those who will vote.
 5. **The first day's papers** (small), once you have corrected them.
 6. **Who they are, rewritten** (small). Tried alone, it changed their habits and not what they were after.
@@ -78,4 +93,4 @@ The Church's influence, which now only rises, is being mended in the Chronicle's
 1. **Must every season be a gain, or nearly every one?** *Recommended: nearly.* If they win because they choose well, one of the three will now and then have a bad season: I would call it wrong at more than one in eight. If it must be every season without fail, the world has to lean in their favour, and that is a hand on the scale for three named people, which your other rulings forbid.
 2. **Can a player ever bring the strain down?** *Recommended: no, only slow it and choose who pays.* The war comes, and the player decides when, over what, and who is ready. The other way, a player who works at it for years can keep the peace, which makes a game about preventing a war and no longer one about surviving it.
 
-TAIL
+**Taken unless you say otherwise:** the King is of the central Einhir, as you said on 30 December, and not the northern, as the timeline says.

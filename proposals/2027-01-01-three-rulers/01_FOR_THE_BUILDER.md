@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED and HELD, 2027-01-01, with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Building is paused. Every number is an assumption, for Jordan to correct.
 
-Rulings answered: `ED-FA-0128` to `0133`, `ED-FA-0127`. Nothing here names a person in code. What differs between the three is their rows.
+Rulings answered: `ED-FA-0128` to `0135`, `ED-FA-0127`. **The three models lead** (Bismarck, Henry VIII, Richelieu with von Lohengramm). Jordan's Parliament scene is illustrative and sets no rule of behaviour; the archived papers come second (section 8). Nothing here names a person in code. What differs between the three is their rows.
 
 ## 1. What was run
 
@@ -21,7 +21,7 @@ MEASURED_B
 | **A. Steps toward an aim** | `goals.yaml`: both dukes' "takes the Crown" have as object the house's *own* seat, and `goal_deeds: rule` lists only oaths, releases and harms to whoever sits there. `person_q._cause` already turns what someone's deeds did for one's house into regard | on `rule`: a claim made, a vote, a judgment, a blessing, a right granted to the claimant. Unseating the King is no step by itself (`07_axes.md`: hurting one house is no help to another). Check first that each kind records for whom it was done | rows, perhaps one field |
 | **B. Favour that follows use** | A gives `_cause` something to read. In the way: the Duchess's fixed sides (`goal_hafenmark_church_influence_suppressed`, `stance: -1`; a feud with Cardinal Olafsson) | that ambition becomes *the Church serves Hafenmark's claim and does not judge it*, with deeds both ways; a deed done by right of a post is also laid at its house (change H of `05_factions.md`, approved) | H as planned; one goal row |
 | **C. Being gained on** | `rosters.yaml: harm_grades`, which Strife's `harms_between` reads (branch `claude/v19-war`). `tenure.revoked` and `arrest.made` are there at 2 | at a third: a judgment found against you, a motion carried against you, a sworn lord won away. **Never one's own refused demand** (ruled) | each needs a `deed_touches` row. `harm_grades` also feeds how everybody feels, so play it with and without |
-| **D. Accept, and bend** | `instruments.yaml` forms already have `due` clauses, something a named person must be seen to do. An offer can be answered only yes, no, or by another offer | one answer, *yes, on condition*: a motion, a plea or an offer is granted with one `due` clause attached. A missed condition is a broken promise, as now | the largest part |
+| **D. Yes, on a condition** | `instruments.yaml` forms already have `due` clauses, something a named person must be seen to do. An offer can be answered only yes, no, or by another offer | one more answer among the others, *yes, on a condition*, which the King's model leans to most: a motion, a plea or an offer is granted with one `due` clause attached. A missed condition is a broken promise, as now | the largest part |
 | **E. Seeing people beforehand** | `argue`, `tell` and `covenant` with a voter; `motion_side` decides each vote by wrongs, oaths and regard | one occasion: an open motion prompts its mover and whoever it touches to see those who will vote | one `occasion_answers` row and its stamp |
 | **F. First-day papers** | open cases, petitions, oaths, refused bonds, papers | rows, once Jordan has corrected the three pairs | content |
 | **G. Staying alive** | `world_q.mortal_terms`, the one place a felled or stricken body is judged | see section 4 | small |
@@ -44,7 +44,7 @@ MEASURED_B
 |---|---|---|
 | King | "...by never flinching", held as a grudge against the Duchess; virtue .45 | *keep the realm whole and the last word in it mine*; stability first, practical, virtue small (canon's doubt about the caste) |
 | Duchess | set against the King and the Confessor; stability .50, justice .30; will not conspire or forge | against the King until she holds the throne; the Church as in B. Temper little changed: Henry VIII fits what is written. Lines kept: **law is both what she believes and what she fights with**, so she has people condemned and does not plot |
-| Duke | against one cardinal (for "expel the Church"); for the Queen (for "break the caste") | *take the throne*, then the Church, then the caste; patient and hard to argue round |
+| Duke | against one cardinal (for "expel the Church"); for the Queen (for "break the caste") | *take the throne*, then the Church, then the caste; patient and hard to argue round (Richelieu), proud and for merit over birth (von Lohengramm) |
 
 `goal_crown_realm_united` has no object, so nobody is committed to it, though its deeds weigh. Leave it. Queen Lenneth is unchanged.
 
@@ -83,7 +83,7 @@ Three worlds or more, eight seasons, unless a row says otherwise.
 5. **Swapped aims**, the control. Give the Duke the Duchess's aims and lines and leave his temper: if the reader still calls him the Duke, only habit shows.
 6. **The Duchess and the Church.** Two copies of one world: its court finds for her in one, against her in the other. She treats it the same next season; or she is never seen to do both in any world.
 7. **An empty throne.** Unseat the King by hand. A season later the Duchess has done nothing about it.
-8. **Bending.** Fewer than one answer in four between the three is a conditional yes; or conditions are never kept, or never broken.
+8. **Conditions.** No answer among the three is ever a conditional yes, or all three give it alike; or conditions are never kept, or never broken.
 9. **Cost by a player.** Take one thing from a ruler by hand: they make no move to recover it in two seasons. Take three at once: they do not end that season weaker.
 10. **Informants.** An informant reports what they could not have seen or heard; none is ever found out; the Duke keeps no more than the others; or a house that stops paying goes on hearing.
 11. **Everybody else.** No other named person's favour ever follows use, or a rule is found that reads who the three are.
@@ -93,7 +93,8 @@ Three worlds or more, eight seasons, unless a row says otherwise.
 | | taken here |
 |---|---|
 | **Where Parliament sits**, for the coordinator to settle | the running code holds its yearly sitting "at the realm", in no town (`_eff_motion`). `venues.yaml` gives Parliament's seat as Gransol; `proposals/2026-12-30-parliament.md` says Valorsplatz; `06_house_ambitions.md` row 9 says Gransol |
-| von Lohengramm for Vaynard in the timeline | replaced by Richelieu (`ED-FA-0128`); canon to be corrected on approval. Henry VIII and Catherine stand as canon has them |
+| von Lohengramm for Vaynard in the timeline | stands (`ED-FA-0135`), beside Richelieu, who leads; canon to gain Richelieu and Bismarck on approval. Henry VIII and Catherine stand as canon has them |
+| The archived character papers (bare names, intent only: `npc_foils_v30_infill.md`, `npc_character_analyses_v30.md` and its infill, `npc_behavior_v30.md`, `baralta_v30.md`, `baralta_crown_claim_v30_infill.md`) | used at Jordan's word (`ED-FA-0134`), second to the models. They also name Manuel I Komnenos for the King, and Isabella I and Theodora for the Duchess: colour, not models. **Not carried:** the King's "not flinching"; the Duke's and the King's knowledge of the Thread (`ED-IN-0611`); the Duchess as only ever curbing the Church |
 | The King is northern Einhir in the timeline; `ED-IN-0611` gives Valorsmark as central | the later word [ASSUMPTION; Jordan to correct: what is said of the house is true of its King] |
 | `ED-FA-0112` ends a war when its aim is met | untouched; war is Strife's |
 
@@ -106,6 +107,8 @@ Approach, not biography. Extracts and passages only, gathered by three sessions;
 **Richelieu.** *Holds:* fought the Habsburgs through "a complex constellation of proxies" before open war in 1635; had fortresses away from the frontier destroyed; at Alès took the Huguenots' political privileges and largely left their worship, often pardoning leaders who submitted ([Rehman 2019](http://tnsr.org/2019/06/raison-detat-richelieus-grand-strategy-during-the-thirty-years-war/)). The *Testament politique* ranks punishment above reward and would have one negotiate everywhere without cease ([1764 edition](https://archive.org/download/maximesdtatout02richuoft/maximesdtatout02richuoft.pdf); its authorship is argued over). *Qualified:* he also worked to ally with the great nobles and not only to break them ([Gregory 2012](https://ora.ox.ac.uk/objects/uuid:e730d78f-e11c-4f8d-b14f-f073924f3780/files/m025bfaf3bb29bc92e0f16eb0262e5ca5)). He served a king and never sought a throne: that part is Vaynard's own. *Hurt by* dependence on the King's favour, and by tax revolts (Rehman).
 
 **Bismarck.** *Holds:* used Austria in 1864 and fought it in 1866, then treated it leniently so that little hostility should remain ([Headlam 1899](https://www.gutenberg.org/files/12400/12400-h/12400-h.htm)); fought the Catholic Church, failed, and settled, keeping some of his laws ([bpb 2015](https://www.bpb.de/kurz-knapp/hintergrund-aktuell/209483/vor-135-jahren-das-ende-des-kulturkampfes/)); called himself an "honest broker" in 1878 ([speech](https://www.gutenberg.org/cache/epub/13056/pg13056-images.html)). *Qualified:* his 1879 alliance with Austria lasted; and he was no lover of peace as such, since he sharpened the Ems telegram to bring on war in 1870 ([documents](https://germanhistorydocs.org/en/forging-an-empire-bismarckian-germany-1866-1890/original-and-edited-versions-of-the-ems-dispatch-july-13-1870)). "No open war" is therefore Almqvist's, from Jordan's words. *Hurt by* dependence on one monarch, who let him go in 1890, and by the enemies he made of Catholics and socialists.
+
+**Von Lohengramm** is fiction (*Legend of the Galactic Heroes*). What is taken from him is what the repository's own papers say: he destroys the old aristocratic order to put "competent autocracy" in its place, his reforms and his ambition being one thing. I checked no other source.
 
 **Not found or not verified:** how Richelieu or Bismarck met a famine; Bismarck's saying about waiting for the steps of God, for which no first source was seen.
 
