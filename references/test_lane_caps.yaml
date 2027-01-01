@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a head leans against a peace that leaves a lost town with the enemy, and to it once the war is weary, a ruler is held or a town of theirs is besieged; the player is offered it throughout
       - batch: LIES (workplan v19 part 4, 2027-01-01)
         added: 15
         behaviour: >-
@@ -72,6 +76,11 @@ lanes:
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: FIELDWORK, the visit and the answer (`ED-FI-0059`, `ED-FI-0060`, `ED-IN-0615`, 2027-01-01)
+        added: 19
+        behaviour: >-
+          a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
       - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
         added: 8
         behaviour: >-

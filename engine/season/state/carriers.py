@@ -645,6 +645,7 @@ class Question:
     flock: tuple = field(default=(), metadata={"unhashed": True})      # v19 HOLY PLACES: `((question, persons, spoken), ...)`, whom he may address on each (`world_q.pulpit`)
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
+    peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
@@ -767,6 +768,8 @@ class Scene:
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what the person's own lines struck that he ranked above his lead act, and any it crosses; the docstring names it
+    visit: bool = False    # ED-FI-0059: a day about a whole town, with as many people as he would speak to, for one of his five
+    noes: dict = field(default_factory=dict)       # of a visit: `{who would not see him that day: their `Asked`}`, a no or another day, settled as `asked` is
 
     @property
     def slots(self) -> int:
@@ -793,7 +796,7 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(spends_form(a.form, a.verb) == MET for a in self.acts))
+        return int(self.visit or any(spends_form(a.form, a.verb) == MET for a in self.acts))
 
     @property
     def talk(self) -> int:
@@ -862,6 +865,9 @@ class Act:
     form: str = field(default="", kw_only=True)
     # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it as the stretch opened (`queries/world_q.py::other_party`). `None` for any other act.
     sent_to: Optional[str] = field(default=None, kw_only=True)
+    # FIELDWORK: WHERE IT WAS SAID, for an act done with somebody its doer went to in their town (`queries/world_q.py::calls_on`), settled as it is folded, since either may be elsewhere,
+    # held or dead by the time it is witnessed; `None`, where its doer stood. Out of equality, as `prompt` is. KEYWORD-ONLY.
+    at: Optional[str] = field(default=None, compare=False, kw_only=True, metadata={"unhashed": True})
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,
