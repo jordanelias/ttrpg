@@ -2,13 +2,15 @@
 
 Falsifiers: somebody never told of the aim, or told of it and far away, hears it was given up; a house left reaches nobody but those there; one letting go is held as two claims.
 """
+import pytest
+
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..epistemic import _ch_reach, aims_given_up, announced
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import world_q
+from ..queries import person_q, world_q
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Claim, Event, Receipt, Tenure
+from ..state.carriers import Act, Claim, Event, Receipt, Record, Tenure
 
 ENDINGS = ("commitment.ended", "tenure.closed")
 
@@ -95,9 +97,11 @@ def test_a_courts_business_is_its_towns_news_and_a_sitting_of_parliament_the_rea
     assert heard("date.scheduled", "d_court") == ([True, True], True)
 
 
-def test_whoever_is_in_the_room_sees_a_warrant_written_and_not_whom_it_names():
+@pytest.mark.parametrize("covered", [False, True])
+def test_whoever_is_in_the_room_sees_a_warrant_written_and_not_whom_it_names(covered):
     """ED-IN-0639: the person wanted, standing by, holds that the King wrote a paper, and nothing that is called a warrant or names them. CONTROLS: the officer it is addressed to knows it for a warrant; an order
-    the King gives in the same room is proclaimed, and everybody there has its words."""
+    the King gives in the same room is proclaimed, and everybody there has its words. `covered`: the King writes
+    it under a worn cover, and whoever saw his hand still holds that it was he."""
     w = build_realm(0)
     d = SeasonDriver(w)
     king = world_q.hold_force(w, "off_king").subject
@@ -111,20 +115,32 @@ def test_whoever_is_in_the_room_sees_a_warrant_written_and_not_whom_it_names():
         w.add_tenure(Tenure(f"t_in_{p}", p, here, "contain", w.tick))
     w.persons[king].ledger.append(Claim("c_order", king, "goal_crown_peninsular_sovereignty", "exists:Proposition", 1, w.tick, "firsthand", 100, "own"))      # what the order is about
     w.discard_caches()
+    if covered:
+        w.records["rec:cover"] = Record("rec:cover", here, "cover", subject_matter={"terms": king, "as": None}, stages=[("worn", w.tick + 4)])
+        w.add_tenure(Tenure("t_cover", king, "rec:cover", "hold", w.tick))
+        w.discard_caches()
     held = {}
+    near = (wanted, other)
     for verb, subject in (("warrant", wanted), ("issue", "goal_crown_peninsular_sovereignty")):
         before = {c.id for p in w.persons.values() for c in p.ledger}
+        regard = {p: person_q.regard(w.persons[p], king, w.fixtures) for p in near}
         w.step, w.frozen = Step.RESOLVE, False
         act = w.acts.append(Act(id=f"a_{verb}", actor=king, verb=verb, via="off_king", payload={"subject": subject, "to": officer}))
         out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
         rid = f"rec:{act.id}"
         assert rid in w.records, [(e.kind, e.observed) for e in out]
         w.log.extend(out)
+        d.act_of.update({e.id: act for e in out})          # as `resolve` records it
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        if verb == "warrant":
+            sights = [c.value for p in near for c in w.persons[p].ledger if c.id not in before and c.predicate == "seen"]
+            assert sights and all(s.stratum is None for s in sights), "a sight of it calls it a binding paper"
+            assert {p: person_q.regard(w.persons[p], king, w.fixtures) for p in near} == regard, "nobody thinks otherwise of him for a paper they have not read"
         held[verb] = {p: {(c.predicate, c.subject) for c in w.persons[p].ledger if c.id not in before and c.predicate != "seen"} for p in (wanted, officer, other)}, rid
     got, paper = held["warrant"]
-    assert got[wanted] <= {("record.created", paper), ("record.created", king)} and got[other] <= got[wanted] | {("record.created", king), ("record.created", paper)}, got
-    assert got[wanted] or got[other], "nobody in the room noticed: the test observes nothing"
+    wrote = {("paper.written", paper), ("paper.written", king)}
+    assert got[wanted] <= wrote and got[other] <= wrote, got
+    assert wrote in (got[wanted], got[other]), "nobody in the room saw the paper and its writer: the test observes nothing"
     assert ("warrant.issued", paper) in got[officer] and ("content:dispensation", paper) in got[officer], got[officer]
     got, paper = held["issue"]
     assert any(("content:dispensation", paper) in got[p] for p in (wanted, other)), got

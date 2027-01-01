@@ -1294,7 +1294,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         outside = papers is not None and only is None and pid not in parties and (pid, e.id) not in taken
         what = WRITTEN_AS if outside else e.kind
         if outside:
-            subjects = [x for x in subjects if x in papers or x == anchor_of(w, e)]
+            subjects = [x for x in subjects if x in papers or x == deposit_anchor(w, e, hand_seen)]
         # v19 OWN DEED: WHOSE DEED IT IS AND WHOM IT TOUCHED ride the event-kind claim (`Claim.touched`); the doer is claimed beside what the Event changed. A half-notice that
         # withholds the actor withholds both where either is him.
         did = lost = None
@@ -1549,7 +1549,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         _seen = None if (pid, e.id) in doubled else seen_by.get((pid, e.id))
         if _seen is not None:
             sc = Claim(H(w.world_seed, w.tick, pid, f"seen:{e.id}"),
-                       pid, _seen[0], SEEN_PREDICATE, _seen[1], w.tick, src, conf, "own",
+                       pid, _seen[0], SEEN_PREDICATE, replace(_seen[1], stratum=None) if outside else _seen[1], w.tick, src, conf, "own",
                        e.day, doer=doer)   # `U2`: see the first deposit
             if refracting:
                 sc = _refract(sc, p, channel, gain, prior_act, prior_weigh, cfx)
