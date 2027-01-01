@@ -46,10 +46,12 @@ from ..data.content import gravity, offences              # v17 CRT-1: the offen
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
+from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
 from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
+from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
@@ -679,19 +681,24 @@ MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.uno
 MARCHES = MARCH_FIELDS | {MARCH_ARRIVED}
 
 
+def worst_bodily_wrong(p: Person, against: str, fx) -> float:
+    """THE WEIGHT OF THE WORST SINGLE UNANSWERED DEATH OR WOUND `against` did `p` or their kin, as it was done (`serious_wrong`, which says what counts); 0 where there is none."""
+    own = {p.id} | (_kin(p) if fx.get("kin_bond") else set())
+    worst = max((weight for claims, weight in
+                 _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                             1, fx.get("kin_bond"))       # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
+                 if claims[0].predicate in BODILY_HARM and claims[0].subject in own), default=0.0)
+    # [canonical: ED-SC-0106] the digits only clear floating-point dust from a sum
+    return round(worst, 6)
+
+
 def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
     """v19 DUELS (ED-SC-0106): has `against` done `p` or theirs a serious wrong that is unanswered? THE SINGLE WORST ONE, AS IT WAS DONE: one deed of `_deed_wrongs`' measure that
     was a death or a wound to them or their kin (`_own_wrongs`; nothing else is serious), unfaded and undiscounted for doubt (the deed as done, to anyone who
     holds a claim of it at all), at `Fixtures.serious_wrong`. A court's judgement answers nothing here yet: no claim says which wrong was judged. Many small ones do not add up to it, and it does not wear off (fading goes on governing regard,
     forgiveness and who bothers to call out); it is answered by being forgiven or fought over (the forgiveness mark, `forgiven_since`), and a grudge kept after the deed is
     forgotten is no one deed. Rounded so a wrong that comes to the line by addition reaches it. `tick` is taken for the readers' one shape."""
-    own = {p.id} | (_kin(p) if fx.get("kin_bond") else set())
-    worst = max((weight for claims, weight in
-                 _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
-                             1, fx.get("kin_bond"))       # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
-                 if claims[0].predicate in BODILY_HARM and claims[0].subject in own), default=0.0)
-    # [canonical: ED-SC-0106; the line is `Fixtures.serious_wrong`] the digits only clear floating-point dust from a sum
-    return round(worst, 6) >= fx.get("serious_wrong")
+    return worst_bodily_wrong(p, against, fx) >= fx.get("serious_wrong")
 
 
 TENURE_CLOSED = "tenure.closed"             # a hold, an oath or a commitment ended
@@ -1116,6 +1123,18 @@ def _touched_worth(p: Person, c, lean: float, sworn_bond: float = 0.0, kin_bond:
 def _toward(p: Person, other: str) -> float:
     """What `p` feels for `other` on `[-1, +1]`, stored half only (as `_bond` reads it); his own self is `+1`."""
     return 1.0 if other == p.id else max(-1.0, min(1.0, stance_toward(p, other) / STANCE_MAX))
+
+
+#: The kinds that say an order was given: what the verbs that proclaim one emit (`rosters.yaml: proclaimed`), never spelt.
+ORDER_GIVEN_KINDS = tuple(sorted({k for verbs in PROCLAIMED.values() for v in verbs for k in VERB_TABLE[v].emits} & set(_verbs.DEED_KINDS)))
+
+
+def giver_seen(ledger, order: str) -> Optional[str]:
+    """WHO THE HOLDER SAW GIVE `order`, by their own ledger alone (AX-2), or `None`: the hand their sighting of the giving names (`_named_hand`). Whoever only handed the paper on is never
+    named, nor is the judge of an order a sentence carries, whose sighting is filed under the sentenced."""
+    filed = _filed(ledger)
+    given = next((c for k in ORDER_GIVEN_KINDS for c in filed.cell(order, k) if c.firsthand), None)
+    return None if given is None else _named_hand(filed.seen[0].get((order, given.when, given.lap), ()), order, _KIND_STRATA[given.predicate])
 
 
 def done_to_holder(c) -> bool:
@@ -2757,8 +2776,8 @@ def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
 # proportionally) and 3+ (crisis, terminal). IN-08 H9 reads THRESHOLD 2 ONLY: threshold 1 has no
 # mechanism anywhere, and 3 is H13's (G-Q6, `conviction_after_crisis` below). Each count is the
 # ruled threshold, not a swept value.
-SCAR_WEIGHT_SHIFT_AT = 2  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 2 as the weight shift; the fraction shifted is the swept `scar_weight_shift`]
-SCAR_CRISIS_AT = 3  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
+SCAR_WEIGHT_SHIFT_AT = state_line("scars", "weakens")  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 2 as the weight shift; the fraction shifted is the swept `scar_weight_shift`]
+SCAR_CRISIS_AT = state_line("scars", "crisis")  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
 
 
 #: v9 IN-71 (H-188, deleted at R02.ch; read at `71db060bc`; Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious

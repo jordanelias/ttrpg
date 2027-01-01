@@ -87,6 +87,7 @@ SOURCE_353_MD = ARCH_DIR / "holonic_ARCHITECTURE.md"
 # ---------------------------------------------------------------------------
 WRITE_MATRIX_YAML = PACKAGE_DIR / "write_matrix.yaml"
 ROSTERS_YAML = PACKAGE_DIR / "rosters.yaml"
+STATES_YAML = PACKAGE_DIR / "states.yaml"
 VERB_TABLE_YAML = PACKAGE_DIR / "verb_table.yaml"
 HOLE_REGISTER_YAML = PACKAGE_DIR / "hole_register.yaml"
 REQUIREMENTS_YAML = PACKAGE_DIR / "requirements.yaml"
