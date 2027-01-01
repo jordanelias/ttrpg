@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..epistemic import told_of
 from ..queries import world_q
 from ..data import verbs as V
 from ..data.fixtures import DEFAULT_FIXTURES
@@ -113,6 +114,8 @@ def test_failed_determination_publishes_no_accused_after_sc_p6():
     else:
         pytest.fail("no Failure drawn at the shipped judge")
     case = next(c for c in w.records if c in {ch.subject for ch in out[0].changes})
+    brought = w.records[case].subject_matter["accuser"]
+    assert {PARTY, brought} <= told_of(w, out[0]), "the one judged and whoever brought it are served, though the verdict has cleared the docket"
     _witnessed(w, d, out)
     named = [(pid, c.predicate) for pid, p in w.persons.items() for c in p.ledger if c.subject == PARTY and c.predicate.startswith("matter.")]
     assert named == [], named

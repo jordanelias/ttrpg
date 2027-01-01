@@ -88,5 +88,7 @@ def test_a_courts_business_is_its_towns_news_and_a_sitting_of_parliament_the_rea
         return [_ch_reach(w, e, p) for p in (near[0], far)], announced(w, e)
     for kind, subject in (("date.scheduled", "d_court"), ("matter.dismissed", near[1]), ("office.unrecognised", "off_nobody_took")):
         assert heard(kind, subject) == ([True, False], False), kind
-    w.dates["d_court"]["motion"] = "prop_leave"
+    w.dates["d_court"].update(motion="plot", leave=None, seat="off_guard_captain")          # a plot's, on a lesser post
+    assert heard("date.scheduled", "d_court") == ([True, False], False)
+    w.dates["d_court"].update(motion="prop_leave", leave="give")
     assert heard("date.scheduled", "d_court") == ([True, True], True)

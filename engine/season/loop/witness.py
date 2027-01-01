@@ -1085,7 +1085,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
     post = Post([], [], [], {})
     owed: dict = {}
     if mode != "total":
-        owed.update((e.id, told) for e in events if (told := told_of(w, e)))      # AFTERMATH (v19): sent to them by name, by rider where they are not there
+        owed.update((e.id, told) for e in events if (told := {pid for pid in told_of(w, e) if (pid, e.id) not in forestalled}))      # a paper taken on the road is not served twice
+           # AFTERMATH (v19): sent to them by name, by rider where they are not there
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         fan += [(pid, e, DELIVERY_CHANNEL) for e in events for pid in sorted(owed.get(e.id, ())) if (pid, e.id) not in admitted]
         fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id)) or _bench_warrant(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,

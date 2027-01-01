@@ -51,7 +51,7 @@ from .data.rosters import (
     WITNESS_CHANNELS, require_member, roster, shown_post)
 
 AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
-from .data.verbs import WISH_STEM, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import DOCKET_PETITION, WISH_STEM, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -1111,6 +1111,8 @@ def _town_news_place(w: "World", e: "Event") -> Optional[str]:
     """SITES: the rung the Site a town-news Event (`rosters.yaml: town_news`) is about stands on, or `None` for any other Event."""
     if e.kind not in TOWN_NEWS_KINDS:
         return None
+    if e.kind == "matter.docketed" and (petition := anchor_of(w, e)) in w.records:      # the court's town, not the town of whoever keeps the petition
+        return world_q.court_of(w, world_q.carried_matter(w, petition))
     return next((w.sites[c.subject].rung for c in e.changes if c.subject in w.sites), None)
 
 
@@ -1164,33 +1166,39 @@ def announced(w: "World", e: "Event") -> bool:
 
 
 def _for_parliament(w: "World", e: "Event") -> bool:
-    """Is `e` the calling of a sitting of Parliament, a Date that holds a motion? The realm hears of it."""
-    return e.kind == SCHEDULED_KIND and any("motion" in w.dates.get(c.subject, {}) for c in e.changes)
+    """Is `e` the calling of a sitting of Parliament (`world_q.for_parliament`)? The realm hears of it; a plot's motion on a lesser post is its town's news."""
+    return e.kind == SCHEDULED_KIND and any(c.subject in w.dates and world_q.for_parliament(w, w.dates[c.subject]) for c in e.changes)
 
 
+SERVICE_RUN_OUT = "duty.lapsed"      # `loop/matter.py::TERM_LAPSED`, the close of a matured oath
 #: ED-IN-0637: the kinds served by name on those they concern, whatever else the town hears.
 COURT_KINDS = frozenset(("matter.docketed", "matter.dismissed", "matter.undetermined", "matter.voided", SCHEDULED_KIND))
 
 
 def _served(w: "World", e: "Event") -> set:
-    """ON WHOM `e` IS SERVED BY NAME: a warrant, on whoever it is addressed to, never on the one it is for; a court's business, on the one whose matter it is, whoever brought it, the judge it was addressed to and the judges who are at that court; a term
-    of service run out, on the one sworn and the holder of the seat they served."""
-    act = causing_act(w, e)
+    """ON WHOM `e` IS SERVED BY NAME: a warrant, on whoever it is addressed to, never on the one it is for; a court's business, on the one whose matter it is, whoever brought it or keeps its file, the judge
+    its petition was addressed to and the judges who are at that court; a term of service run out, on the one sworn and the holder of the seat they served."""
+    records = [r for c in e.changes if (r := w.records.get(c.subject)) is not None and isinstance(r.subject_matter, dict)]
     if e.kind == "warrant.issued":
-        said = [r.subject_matter for c in e.changes if (r := w.records.get(c.subject)) is not None]
-        return {a for sm in said for a in addressees_of(sm)} - {sm.get("terms") for sm in said}
-    if e.kind == "duty.lapsed":
+        return {a for r in records for a in addressees_of(r.subject_matter)} - {r.subject_matter.get("terms") for r in records}
+    if e.kind == SERVICE_RUN_OUT:
         edges = [t for c in e.changes if (t := edge_named(w, c.subject)) is not None]
         return {t.subject for t in edges} | {h.subject for t in edges if (h := world_q.hold_force(w, t.object)) is not None}
     if e.kind not in COURT_KINDS or _for_parliament(w, e):
         return set()
+    # the matters, read off the papers the Event names (a verdict has cleared the docket by now) and off the docket
     dates = {c.subject for c in e.changes if c.subject in w.dates}
-    named = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else anchor_of(w, e)
-    matters = {d["matter"] for d in w.docket if d.get("date") in dates} | {world_q.carried_matter(w, named) if named in w.records else named}
-    out = set(addressees_of(w.records[named].subject_matter)) if named in w.records and isinstance(w.records[named].subject_matter, dict) else set()
-    for m in matters - {None}:
+    docketing = w.records.get(anchor_of(w, e)) if e.kind == "matter.docketed" else None
+    papers = {r.id: r for r in (*records, docketing) if r is not None}
+    matters = {None if docketing is None else world_q.carried_matter(w, docketing.id)} | {d["matter"] for d in w.docket if d.get("date") in dates} | {r.subject_matter.get("terms") for r in papers.values()} - {None}
+    out: set = set()
+    for m in matters:
+        papers.update((r.id, r) for d in world_q.docketed(w, m) for r in (w.records.get(world_q.case_file_of(w, d)), w.records.get(d.get(DOCKET_PETITION))) if r is not None)
         court = world_q.court_of(w, m)
-        out |= {m, world_q.bringer_of(w, m)} | (set(world_q.bench_present(w, world_q.judging_set(w, court, m), m)) if court is not None else set())
+        out |= {m} | (set(world_q.bench_present(w, world_q.judging_set(w, court, m), m)) if court is not None else set())
+    for r in papers.values():
+        said, kept = r.subject_matter if isinstance(r.subject_matter, dict) else {}, world_q.hold_force(w, r.id)
+        out |= {said.get("accuser"), said.get("from"), None if kept is None else kept.subject} | (set(addressees_of(said)) if r.kind == "petition" else set())
     return out
 
 
