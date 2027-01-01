@@ -946,7 +946,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             chance.append(odds(act, bands))
         return chance[0]
     ask = None if odds is None else once
-    # ED-SE-0127: A MARCH IS WEIGHED BY WHAT ITS COMMANDER BELIEVES OF THE ENEMY'S NUMBERS, in every reason FOR it, hatred included, and in none against it: a hopeless march is no more to be wanted by who is loth to march
+    # ED-SE-0128: A MARCH IS WEIGHED BY WHAT ITS COMMANDER BELIEVES OF THE ENEMY'S NUMBERS, in every reason FOR it, hatred included, and in none against it: a hopeless march is no more to be wanted by who is loth to march
     field = None
     if ask is not None and INVESTED in (_writing_bands(c) or ()):
         field, ask = ask, None

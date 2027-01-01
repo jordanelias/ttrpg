@@ -1568,7 +1568,7 @@ rosters:
     values: ["off", withdraw]     # quoted: bare `off` is YAML 1.1 False
 
   march_hope:
-    source: "ED-SE-0127 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]"
+    source: "ED-SE-0128 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]"
     at:    {many: 1.5, even: 1}                    # their men to one of those they believe would defend it: so many or more
     hope:  {many: 0.95, even: 0.5, fewer: 0.05}    # the share of the reasons for marching that is left: never certain, never barred
     wary:  {more: 1.25}                            # with no word, the men usual in a town of that size, and a quarter more

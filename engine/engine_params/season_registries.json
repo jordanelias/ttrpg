@@ -7354,7 +7354,7 @@
           ]
         },
         "march_hope": {
-          "source": "ED-SE-0127 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]",
+          "source": "ED-SE-0128 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]",
           "at": {
             "many": 1.5,
             "even": 1

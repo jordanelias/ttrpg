@@ -391,7 +391,7 @@ def test_an_army_at_drill_leaves_it_to_relieve_a_town_of_its_own():
 
 
 def test_a_commander_marches_by_what_they_believe_of_the_enemys_numbers(monkeypatch):
-    """ED-SE-0127, game-state. With no word a commander supposes what is usual in a town of that size and a quarter more; told a number they go by it, true or not, and it drifts back as the word ages. Half as many men again or more leaves
+    """ED-SE-0128, game-state. With no word a commander supposes what is usual in a town of that size and a quarter more; told a number they go by it, true or not, and it drifts back as the word ages. Half as many men again or more leaves
     nearly all of the reasons for a march, about even half of them, fewer hardly any; what speaks against it is untouched. A relief is not weighed so."""
     from ..decision import choose as C
     from ..queries.person_q import STRENGTH_CLAIM

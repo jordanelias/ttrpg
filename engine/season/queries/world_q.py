@@ -5445,7 +5445,7 @@ def numbers_shown(w: World, rung: Optional[str], side: Optional[str] = None) -> 
 
 
 def believed_defenders(w: World, p: Person, town: str) -> float:
-    """ED-SE-0127: HOW MANY MEN `p` BELIEVES WOULD DEFEND `town`: with no word of it, what is common knowledge, the men a town of its size usually has (`rosters.cohort_weights`, its people as the map has them) and a share more for
+    """ED-SE-0128: HOW MANY MEN `p` BELIEVES WOULD DEFEND `town`: with no word of it, what is common knowledge, the men a town of its size usually has (`rosters.cohort_weights`, its people as the map has them) and a share more for
     wariness; with word (`STRENGTH_CLAIM`), that number, drifting back to the supposed one as the claim ages. Their own ledger and the map, never who is there now."""
     usual = sum(n for rung, n in cohort_weights().items() if settlement_at(w, rung) == town) * _module_of_role(ARMY_ORDER).under_arms_cap(1) * roster_map("march_hope", "wary")["more"]
     at = (w.tick, w.fixtures.claim_decay())
@@ -5457,7 +5457,7 @@ def believed_defenders(w: World, p: Person, town: str) -> float:
 
 
 def march_hope(w: World, p: Person, via: Optional[str], target: str) -> Optional[float]:
-    """ED-SE-0127: WHAT SHARE OF THE REASONS FOR A MARCH ON `target` IS LEFT, by the men `p` would set out with against those they believe would defend it (`rosters.yaml: march_hope`). `None` where nothing is to be weighed: nobody
+    """ED-SE-0128: WHAT SHARE OF THE REASONS FOR A MARCH ON `target` IS LEFT, by the men `p` would set out with against those they believe would defend it (`rosters.yaml: march_hope`). `None` where nothing is to be weighed: nobody
     would meet it, or whoever would is an army and not the town whose place it is (a relief, or a town of their own side or of nobody's that an enemy stands in): no number of theirs is known."""
     mine = seat_faction(w, via) if via else None
     foe = field_defender(w, via, target) if mine is not None else None

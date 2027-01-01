@@ -1562,7 +1562,7 @@ def test_no_claim_no_estimate():
     assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
     assert _chance(_told(_small_field(0, 2), strength=0.9), ("Unopposed",)) == 0 and _chance(_told(_small_field(0, 2), strength=0), ("Unopposed",)) == 1      # nine hundred men are not nobody
     assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
-    assert _chance(told, ("Won", "Invested")) in (0.95, 0.5, 0.05)                                 # asked of a whole march, the three grades (ED-SE-0127)
+    assert _chance(told, ("Won", "Invested")) in (0.95, 0.5, 0.05)                                 # asked of a whole march, the three grades (ED-SE-0128)
 
 
 def test_an_unchosen_estimate_leaves_the_hash():
