@@ -200,6 +200,33 @@ def test_an_altonian_march_on_a_realm_town_goes_through_a_pass_and_meets_the_pas
     assert {first, goes_by(held)} == passes
 
 
+def _offered(w, pid) -> set:
+    return {r for q in world_q.questions_for(w, w.persons[pid]) for r, cls in q.classes if cls == "Haven"}
+
+
+def test_an_altonian_goes_into_the_realm_by_a_pass_and_home_again():
+    """People cross the border, soldiers or no (ED-WR-0079: envoys and trade). The Katepano has heard of the realm and of no town in it, so he is offered the two
+    pass towns; he sets out, and from the pass he may go on, or home. CONTROL: a journey to the realm itself is still refused, and nobody is offered one."""
+    w, passes = build_realm(0), {"set_s_007", "set_s_021"}
+    assert _offered(w, KATEPANO) == passes
+    assert not any("r_valoria" in _offered(w, pid) for pid in w.persons)
+    assert [e.kind for e in _fold_one(w, Act("in36_to_no_town", KATEPANO, "move", payload={"to": "r_valoria"}))] == ["travel.blocked"]
+    assert [e.kind for e in _fold_one(w, Act("in36_to_the_pass", KATEPANO, "move", payload={"to": "set_s_007"}))] == ["travel.set_out"]
+    there = build_realm(0)
+    next(t for t in there.persons[KATEPANO].tenures if t.kind == "contain" and t.live).object = "set_s_007"
+    assert world_q.place_of(there, KATEPANO) == "set_s_007"
+    assert _offered(there, KATEPANO) >= {_beyond()} and "set_s_021" not in _offered(there, KATEPANO)
+    assert [e.kind for e in _fold_one(there, Act("in36_home", KATEPANO, "move", payload={"to": _beyond()}))] == ["travel.set_out"]
+
+
+def test_the_road_from_beyond_the_border_runs_through_the_nearer_pass(foreign):
+    """One leg to the pass, and the road on from it, the same both ways. FALSIFIER: the capital is as near to the empire as the pass town is."""
+    leg, out = foreign.fixtures.get("days_per_leg_traveller"), _beyond()
+    assert world_q.road_days(foreign, out, "set_s_007") == world_q.road_days(foreign, out, "set_s_021") == leg
+    on = min(world_q.road_days(foreign, town, CAPITAL) for town in ("set_s_007", "set_s_021"))
+    assert on > 0 and world_q.road_days(foreign, out, CAPITAL) == world_q.road_days(foreign, CAPITAL, out) == leg + on
+
+
 def test_two_seats_are_held_and_the_head_alone_may_march(foreign):
     assert [r["faction"] for r in FOREIGN_SEATS] == [EMPIRE, EMPIRE]
     held = {t.object: t.subject for t in foreign.tenures if t.kind == "hold" and t.live
