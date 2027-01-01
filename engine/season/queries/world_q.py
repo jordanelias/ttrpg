@@ -7398,6 +7398,17 @@ def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
     return tuple(sorted(out, key=lambda k: (out[k], k)))
 
 
+def harms_kept(w: World, p: Person) -> frozenset:
+    """THE CLAIMS A HEAD DOES NOT FORGET WHILE A QUARREL BUILDS: for each other power, the gravest harm of each season they have heard of (`harms_between`). Peace or forgiveness lets them go. Empty for who heads nothing."""
+    kept: dict = {}
+    for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id):
+        for target in FACTION_BY_PROP:
+            for when, grade, i in harms_between(w, p, own, target) if target != own else ():
+                if grade > kept.get((own, target, when), (0, None))[0]:
+                    kept[own, target, when] = grade, i
+    return frozenset(i for _grade, i in kept.values())
+
+
 def built_up(w: World, harms: tuple) -> bool:
     """HAS THE QUARREL BUILT UP: the first of `harms` is `WAR_BUILD` seasons old and they came in `WAR_HARM_SEASONS` different seasons."""
     return bool(harms) and w.tick - harms[0][0] >= WAR_BUILD and len({when for when, _grade, _id in harms}) >= WAR_HARM_SEASONS

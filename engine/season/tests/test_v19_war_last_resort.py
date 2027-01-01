@@ -7,7 +7,7 @@ from dataclasses import replace
 import pytest
 
 from ..boot.realm import build_realm
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble, options
@@ -441,3 +441,19 @@ def test_a_grave_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kin
         heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == hurt]
         assert bool(heard) == (case != "own house"), (case, "the head was not told")
         assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case == "other house" else []), case
+
+
+def test_a_head_remembers_what_a_quarrel_is_built_on():
+    """A flood of small news fills the Duke's memory: the harms his quarrel rests on stay, and nobody else's do. CONTROL: once forgiven they may go like any old news."""
+    for forgiven in (False, True):
+        w = build_realm(0)
+        duke = w.persons[DUKE]
+        _wronged(w, DUKE, DUCHESS)
+        held = {i for _when, _grade, i in Q.harms_between(w, duke, VAR, HAF)}
+        assert Q.harms_kept(w, duke) == held and len(held) == 2 and Q.harms_kept(w, w.persons["p_npc_033"]) == frozenset()
+        if forgiven:
+            duke.stance = [*(duke.stance or []), (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
+        duke.ledger.extend(Claim(f"c_{n}", DUKE, f"nobody_{n}", "news.told", True, w.tick, "told_by", 100, "own") for n in range(300))
+        w.step = Step.WITNESS
+        forget(w, mint_token(w, WriteClass.INTERIOR), duke, 300, frozenset())
+        assert len(duke.ledger) == 300 and (held <= {c.id for c in duke.ledger}) == (not forgiven), forgiven
