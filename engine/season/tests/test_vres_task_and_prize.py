@@ -143,12 +143,12 @@ _TELLER, _AT = "p_low", "Hh"          # `p_low` stands in `Hh`; `p_king` stands 
 
 def _tell_season(subject, hearer, jailed=False, **fx):
     """One season in which `_TELLER` (holding one claim, about `Hh`) is handed a `tell` of `subject` to `hearer` every time he is asked, and nobody
-    else chooses anything. Returns the world and the refusal Events in log order. `jailed`: he is in custody, and so sends no letter (LETTERS: anybody else's word to one who is not there goes by post)."""
+    else chooses anything. Returns the world and the refusal Events in log order."""
     fixtures = DEFAULT_FIXTURES
     for name, value in fx.items():
         fixtures = fixtures.sweep(name, value)
     w = P.tiny_world(fixtures)
-    if jailed:
+    if jailed:                                  # a prisoner sends no letter, so there is a refusal to look at
         w.add_tenure(Tenure("t_held", _TELLER, "off_duke", "detain", since=0))
     d = SeasonDriver(w)
     w.persons[_TELLER].ledger.append(Claim("c_held", _TELLER, _AT, "stores:grain", 8, 0, "firsthand", 80, "own"))

@@ -13,7 +13,7 @@ from ..state import gate as G
 from ._gov_fixtures import vacate
 
 CHURCH_ELECTORS = ("off_cardinal_justice", "off_cardinal_fortitude", "off_cardinal_prudence", "off_cardinal_temperance")
-VARFELL_ELECTORS = ("off_senior_jarl_west", "off_skald_chief", "off_military_jarl")
+VARFELL_ELECTORS = ("off_senior_jarl_west", "off_skald_chief", "off_military_jarl", "off_jarl_southern_farms")
 
 
 def _holder(w, seat):

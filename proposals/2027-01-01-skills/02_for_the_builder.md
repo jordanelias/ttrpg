@@ -48,7 +48,7 @@ Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *meas
 | none, and right | `tie` (from `copying`), `give` (a hand-over), `carry`, `destroy_record`, `sabotage`, `move`, `migrate`, `work`, `restore` (hands, not the lord's), `riot`, `commit`, `forgive`; `march` (the field reads `command`); `construe`, `marshal`, `order_unit` (nothing is rolled) | |
 | left open | `train`: a teacher's skill was dropped from v19 (`part7`, GOODS/3); section 7 reads the teacher's rank as a limit only | |
 
-**What resists.** Whoever an act is done to resists with their own rank in the same skill, except in `law`, `management` and `deceit` (`resisted: false`): a good steward is no harder to command.
+**What resists.** Whoever an act is done to resists with their own rank in the same skill, or in `rebut` where the act makes a case (`argue`), in a sitting and out of one; except in `law`, `management` and `deceit` (`resisted: false`): a good steward is no harder to command.
 
 **Attributes moved with them.** `issue`, `requisition`, `warrant`: Reason and Presence (today Presence alone). **Grace** (ED-FA-0148) joins Presence where the act is done before company that expects form: `confer`, `oblige`, `succeed`. In a sitting Grace already meets the room's `standard`; an `audience` is the loosest there is (`plain`), so raise it to `routine`, and to `demanding` before a ruler or a cardinal. Parliament and the council are `routine`; read them again once the feelings session's work lands.
 
@@ -89,11 +89,25 @@ How often the one questioned holds out, six turns, against a questioner with `in
 
 Against a questioner with none, 74 to 84. Put the two values on the debating and questioning rites as cells, not on every sitting. `press_ob` 0 is outside its registered sweep (0.625 to 2.5), so the sweep widens, or the answerer is favoured another way.
 
+**As built.** The module reads a skill by what the speaker does, at the rung being argued (`proceeding.rank`; the cells are `rosters.yaml: proceeding_moves`, where `argue` has one skill for a new point and another, `answering`, for meeting one). Whoever a speech is meant to move stands against it with that skill of answering. The side that questions in an interrogation draws on `inquiry` (`arrangements.yaml`, `questions:`). Somebody argued with to their face who gives no ground has practised answering. The values go on the rows of `parliamentary_debate` and `council_of_state` (`settings:`): the two this section names were too weak in the game's own sittings (the speaker still won 53 in 100), and two more turned it: `rattle_gain` 6 (from 1.5), what it costs to be caught out under pressure, and `contempt_step` 3 (from 1), what it costs to leave a point unanswered. Measured through the host's builder, 500 sittings a cell (1,000 a figure, standard error about 1.5), a judge who favours neither, each debater opening half the time:
+
+| sitting | the good speaker beats the good answerer |
+|---|---|
+| set speeches | 59 |
+| council, no settings of its own | 56 |
+| council, as built | 44 |
+
+What those two do to a council between people of equal skill (800 sittings; 400 for the others): the motion carries 41 times in 100, where it carried 28; a sitting still lasts every turn it has; somebody is caught out in 57 sittings in 100 (45 before). Nobody is finished by it: where the other side is caught out first the mover wins 60, so the side caught out still wins 40. Somebody middling beats somebody better 39 in 100 (44 before). `rattle_gain` 4 alone left the speaker ahead (53); 8 alone gave 40, with somebody caught out in 84 sittings of 100.
+
+**In played worlds the motions carried do not rise.** Three worlds, four seasons: 11 carried with these settings, 10 without. Seven of the debates in those worlds replayed 200 times each, the votes counted each time: 62 in 100 carried with them, 64 without. Parliament votes, and a debate only adds to what each voter thinks already; the 28 to 41 above is one judge deciding. But who is good at what does tell: on one real motion the mover carries 98 as the good speaker and 90 as the good answerer without the settings, 80 and 93 with them. How often a mover who is caught out first recovers is unknown, since it hardly ever happens.
+
+Questioned by somebody good at finding out, the speaker gives way 44 times in 100 and the answerer 30 (with no settings of its own, as built); questioned by somebody with no such skill, 17 and 15. Whoever opens is at a disadvantage everywhere, as before.
+
 **Whose part is whose** (ED-FA-0147; agreed with session_01Ub36iMc3JfTGmMputamewY, 2027-01-01): a skill adds dice to the one acting; a feeling changes how this listener takes it. No skill frightens, and none adds liking or respect.
 
 ## 5. Posts
 
-**As built:** `offices.yaml: post_kinds` names, for each kind, the skill its work mostly turns on (`main`), the others it asks for (`also`) and the posts of that kind; a part is its skill, so no list of parts was needed, and no seat row names a kind. The loader refuses a post in no kind or in two. The unused per-row `capability:` key and `seat_capability` are gone. `council` waits for `rebut`. Three posts this table missed: Knight of the Peace (judge), Royal Investigator (finder), Riskbreaker Commander (agent).
+**As built:** `offices.yaml: post_kinds` names, for each kind, the skill its work mostly turns on (`main`), the others it asks for (`also`) and the posts of that kind; a part is its skill, so no list of parts was needed, and no seat row names a kind. The loader refuses a post in no kind or in two. The unused per-row `capability:` key and `seat_capability` are gone. `council` is `rebut`, among what a judge and a spokesman are asked for. Three posts this table missed: Knight of the Peace (judge), Royal Investigator (finder), Riskbreaker Commander (agent).
 
 | part | attributes | skill | shown by |
 |---|---|---|---|
