@@ -11591,11 +11591,12 @@
           },
           "canvass": {
             "answered_by": [
-              "tell",
-              "argue",
-              "covenant"
+              "tell"
             ],
-            "slot": "to"
+            "once": true,
+            "to_named": [
+              "tell"
+            ]
           },
           "last_straw": {
             "answered_by": [

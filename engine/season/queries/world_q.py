@@ -11169,18 +11169,26 @@ def at_stake(w: World, d: dict) -> tuple:
     return tuple(dict.fromkeys(t.subject for t in held if t is not None and t.subject != d["caller"]))
 
 
-def voters_to_see(w: World, p: Person) -> tuple:
-    """ED-FA-0144: WHOM `p` WOULD SEE BEFORE THE DAY: everybody else who votes on a question of Parliament's still to be counted that `p` has brought, or whose land or post it is about and who has heard of it, less whoever
-    else has a stake in it. Who sits is public; how each would vote is theirs, and is not read."""
-    if p.is_cohort:
+def questions_open(w: World) -> list:
+    """`[(date id, its row, (who asks, whoever's land or post it is about...)), ...]`: PARLIAMENT'S QUESTIONS STILL TO BE COUNTED, and the people each is between."""
+    return [(did, d, tuple(dict.fromkeys((d["caller"], *at_stake(w, d))))) for did, d in w.dates.items()
+            if for_parliament(w, d) and "votes" not in d and (d["due_at"], due_day(d)) >= opening(w)]
+
+
+def canvassing(w: World, p: Person) -> tuple:
+    """ED-FA-0144: WHAT `p` WOULD SAY TO THOSE WHO VOTE, BEFORE THE DAY: `((person the question is between, members to be told of them), ...)` for each question still to be counted that `p` has brought, or whose land or
+    post it is about and who has heard of it. A vote turns on what the member holds of those people (`motion_side`), so word of them is what counts. Who sits is public; how each would vote is theirs, and is not read.
+    A member `p` has already told of that person this season is not gone to again."""
+    asked = [(d, between) for did, d, between in questions_open(w) if p.id == d["caller"] or p.id in between and any(tells_of_sitting(w, c, did) for c in p.ledger)] if not p.is_cohort else []
+    if not asked:
         return ()
+    told = {(act.payload.get("subject"), act.payload.get("to")) for c in p.ledger if c.doer == p.id and c.when == w.tick
+            and (act := _act_behind(w, c)) is not None and act.verb == "tell" and isinstance(act.payload, dict)}
     out: dict = {}
-    for did, d in w.dates.items():
-        if for_parliament(w, d) and "votes" not in d and (d["due_at"], due_day(d)) >= opening(w):
-            stake = at_stake(w, d)
-            if p.id == d["caller"] or p.id in stake and any(tells_of_sitting(w, c, did) for c in p.ledger):
-                out.update(dict.fromkeys(x for x in members_of(w) if x not in (p.id, d["caller"], *stake)))
-    return tuple(out)
+    for _d, between in asked:
+        for x in between:
+            out.setdefault(x, {}).update(dict.fromkeys(m for m in members_of(w) if m != p.id and m not in between and (x, m) not in told))
+    return tuple((x, tuple(ms)) for x, ms in out.items() if ms)
 
 
 def presiding(w: World, did: str) -> Optional[tuple]:
@@ -12842,7 +12850,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
-    "canvass",                                     # ED-FA-0144: who votes on a question of Parliament's that is theirs to win or lose (`voters_to_see`)
+    "canvass",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -13632,7 +13640,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if card:
         if not out:
             out.append(Question(f"q:need:{card[1][0]}", "need", (), card[1][0]))
-        out[0] = replace(out[0], card=card[1], told_to=card[3], card_done=card[4])
+        out[0] = replace(out[0], card=card[1], told_to=tuple(((card[0], i), card[3]) for i in card[1]), card_done=card[4])
     talkers = talked_of(w, p, floor)      # v19 STRAWS: read once: two terms and `Accusable`
     straws = strawed(w, p, floor)
     failed = failed_towns(w, p)
@@ -13706,7 +13714,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("carried", motions_to_act_on(w, p, told)),
              # v19 STRAWS, SPOKEN OF: THE TELLER OF TALK AGAINST HIM (`talked_of`), as `Person` -- `interview` forms on him. Two names, one row per slot: `spoken_of` is the answer
              # whose SUBJECT is the teller, `spoken_answer` the telling addressed `to` him.
-             ("spoken_of", talkers), ("spoken_answer", talkers), ("canvass", voters_to_see(w, p)),
+             ("spoken_of", talkers), ("spoken_answer", talkers),
              # v19 TORN GROUND, APPENDED LAST: the towns of his whose harvest failed, and the ways out of them.
              ("dearth_leave", tuple(r for r in settlements if r not in failed) if failed and not p.is_cohort else ()),
              *army_needs(w, p))     # what his own army has for an order to do: a name the army verbs form on, no reason of its own
@@ -13926,6 +13934,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v19 TORN GROUND: AND THE SEALED PAPER THEY HOLD, NAMED ONLY, as a peace offered is: a `Record` class stamp would put a writ's answers on it.
     if out and sealed:
         out[0] = _stamped(out[0], (), w, named=tuple((r, "instructed") for r in sealed))
+    # ED-FA-0144: AND THOSE A QUESTION OF PARLIAMENT'S IS BETWEEN, NAMED ONLY, each with the members to be told of them: `tell` forms on them as on a card's people, and no class puts another verb's answers on them.
+    if canvass := canvassing(w, p):
+        people = tuple(x for x, _ms in canvass)
+        if not out:
+            out.append(Question(f"q:need:{people[0]}", "need", (), people[0]))
+        out[0] = _stamped(replace(out[0], card=tuple(dict.fromkeys(out[0].card + people)), told_to=out[0].told_to + tuple((("canvass", x), ms) for x, ms in canvass)),
+                          (), w, named=tuple((x, "canvass") for x in people))
     # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
     if plans := plans_open(w, p):
         if not out:

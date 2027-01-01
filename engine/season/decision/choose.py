@@ -750,7 +750,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
         slot = c.subject if row["slot"] == "subject" else (c.operands or {}).get(row["slot"])
         if slot != oid:
             continue
-        if c.verb in row["to_named"] and (c.operands or {}).get("to") not in q.told_to:      # v19: "tell the accused": said to anyone else it is ordinary talk
+        if c.verb in row["to_named"] and (c.operands or {}).get("to") not in dict(q.told_to).get((name, oid), ()):      # v19: "tell the accused": said to anyone else it is ordinary talk
             continue
         if row["once"] and (c.verb, oid) in q.card_done:      # v19: said or done once this season: the card stands, and doing it again is ordinary business
             continue
