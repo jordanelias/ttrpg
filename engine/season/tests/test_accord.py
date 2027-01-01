@@ -15,9 +15,11 @@ from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH, options
 from ..harness.populated import build_realm
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import world_q as Q
+from ..epistemic import deed_touch
+from ..queries import person_q, world_q as Q
+from ..queries.person_q import terms_worth
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Candidate, Person, Proposition, Tenure
+from ..state.carriers import Act, Candidate, Claim, Person, Proposition, Tenure
 
 from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
 
@@ -303,3 +305,50 @@ def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothi
         assert heads[0] == heads[1], "the order of the list decided which way led"
         led[heads[0]] += 1
     assert led["homage"] > led["farm"] > 20, f"the better way must lead more often and the other still sometimes: {led}"
+
+
+def test_a_promise_costs_what_it_commits_the_giver_to():
+    """ED-FA-0144. Accepting somebody binds one's land to their house, so the same duchess reads the same paper as dearer from the King, whose house would have the throne hers would, than from one of no house; and it is
+    land made over from anybody. CONTROL: homage, which asks a gift and binds no land, is worth the same to her from either."""
+    w = build_realm(0)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[h]).subject for h in ("Valorsmark", "Hafenmark"))
+    nobody = next(p.id for p in w.persons.values() if not p.is_cohort and not any(p.id in person_q._sat(w.persons[duchess], s) for s in w.offices))
+
+    def worth(form, maker):
+        return terms_worth(w.persons[duchess], {"form": form}, None, maker, w.fixtures)
+    assert worth("accord", king) == worth("accord", nobody) - w.fixtures.get("ambition_steps")
+    assert worth("homage", king) == worth("homage", nobody)
+
+
+def _let_go(w, d, who, day):
+    w.step, w.frozen = Step.RESOLVE, False
+    act = Act(f"a_rel_{who}", who, "release", payload={"subject": "prop_accord"}, day=day)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    e = next(e for e in out if e.kind == "commitment.ended")
+    return lambda: deed_touch(w, e, act, who)
+
+
+@pytest.mark.parametrize("leaver", ["acceptor", "maker"])
+def test_letting_an_agreement_go_wrongs_the_one_it_was_made_with(leaver):
+    """ED-FA-0144. Whichever side goes back on it, the other holds a broken promise against them, though both have left by the time it is told. CONTROL: once one side has left, nobody is wronged by the other leaving too."""
+    w = _accord()
+    d = SeasonDriver(w)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[h]).subject for h in ("Valorsmark", "Hafenmark"))
+    goes, stays = (duchess, king) if leaver == "acceptor" else (king, duchess)
+    first, second = _let_go(w, d, goes, 2), _let_go(w, d, stays, 3)
+    assert first()[:2] == (goes, stays)
+    assert second() is None
+
+
+@pytest.mark.parametrize("never", ["the term has run", "it was refused", "it never reached her"])
+def test_what_no_longer_binds_or_never_did_is_no_broken_promise(never):
+    """ED-FA-0144. CONTROL: the test above, where the same letting go is one."""
+    w = _accord(form="farm" if never == "the term has run" else "accord", handed=never != "it never reached her")
+    d = SeasonDriver(w)
+    duchess = Q.hold_force(w, HEAD_SEAT["Hafenmark"]).subject
+    if never == "the term has run":
+        w.tick += 4
+    if never == "it was refused":
+        w.persons[duchess].ledger.append(Claim("c_no", duchess, "rec:a_cov", "terms.declined", True, w.tick, "firsthand", 100, "own", doer=duchess))
+    assert _let_go(w, d, duchess, 2)() is None
