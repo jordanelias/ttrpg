@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: v19 rulers' safety (ED-FA-0129, 2027-01-01)
+        added: 5
+        behaviour: >-
+          the three rulers do not die of a dealt blow or an illness while they are largely immune; after eight seasons only an old plot lets a hand take one; what an attacker believes is unchanged; after a successor is taken up, a ruled-against forger has not won the inquiry and a seat of no faction does not lose the field
       - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
         added: 2
         behaviour: >-
