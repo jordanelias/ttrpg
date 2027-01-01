@@ -78,6 +78,8 @@ sentences:
   approach.deferred: "{who}'s meeting with {whom} was put off"
   approach.lapsed: "{who} waited to see {whom} and the chance passed"
   motion.lapsed: "{who} put a motion about {whom} and it came to nothing"
+  sitting.put_off: "the sitting {who} had called over {whom} was put off to another day"
+  sitting.unkept: "{who} did not hold the sitting they had called over {whom}"
   vote.uncast: "{who}'s motion about {whom} was counted, and some of their towns cast no vote"
   approach.refused: "{whom} would not see {who}"
   argument.held: "{who} argued with {whom} and neither gave way"
@@ -438,7 +440,7 @@ stems:
 
 # The forms an order or an offer of terms takes (`instruments.yaml`), and the words for a challenge's terms (`rosters.yaml: challenge_terms`).
 forms:
-  homage: "took homage from {to} for {about}"
+  homage: "offered to take {about}"
   land_grant: "granted {to} land under {about}"
   march: "made {to} warden of a borderland under {about}"
   peace: "offered {to} peace over {about}"
@@ -459,7 +461,7 @@ stakes:
 
 # A paper of each such form by name (`act_render.Words.record`), `{about}` the matter it rests on.
 papers:
-  homage: "the call for homage for {about}"
+  homage: "the offer to take {about}"
   land_grant: "the grant of land under {about}"
   march: "the keeping of a borderland under {about}"
   peace: "the offer of peace over {about}"
@@ -695,6 +697,8 @@ unattributed:
   act.refused: "an attempt concerning {whom} was refused"
   approach.lapsed: "a wait to see {whom} came to nothing"
   motion.lapsed: "a motion about {whom} came to nothing"
+  sitting.put_off: "a sitting called over {whom} was put off to another day"
+  sitting.unkept: "a sitting was called over {whom}, and whoever called it did not hold it"
   vote.uncast: "a motion about {whom} was counted, and some towns cast no vote"
   approach.deferred: "{whom} was put off"
   appointment.resisted: "an appointment to {whom} was resisted"

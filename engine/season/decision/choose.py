@@ -831,6 +831,12 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
     return None
 
 
+def occasion_worth(fx: "Fixtures", steps: float) -> float:
+    """WHAT `steps` ON THE OCCASION LADDER ARE WORTH, in a score's unit, before any chance or doubt is set against it (`occasion_term`)."""
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * steps
+
+
 def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
     """WHAT ANSWERING A NAMED OCCASION IS WORTH TO A CANDIDATE (v14 B48.03, D-3, D-7), at `Fixtures.occasion_steps` valence steps: `(1 + stance_gain) * (stance_scale /
     STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight`, where `occasion_of` finds the occasion the candidate answers, and `0.0` where it finds none. Stance
@@ -851,10 +857,9 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
     hit = occasion_of(p, c, q, fx, memo)
     if hit is None:
         return 0.0
-    g, share = stance_scalers(fx)
     # v19 PLEA: THAT A PERSON ASKED IS CERTAIN, so no remembered refusal discounts the worth of answering a petition (doubt that a grant will succeed still weighs its other terms)
     doubt = 1.0 if hit[1] == "petition_held" else admission_weight(p, c, fx, memo)
-    return (1.0 + g) * share * VALENCE_STEP * hit[2] * odds_weight(p, c, fx, odds) * doubt
+    return occasion_worth(fx, hit[2]) * odds_weight(p, c, fx, odds) * doubt
 
 
 def score_total(terms: tuple) -> float:
@@ -1699,6 +1704,7 @@ class Ranked(list):
     The ranker's strike is the carrier's one writer; a list that is not a `Ranked` packs Scenes whose `forgone` is `()`; a `Ranked` without `forgone_of` does the same."""
     decide: Optional[Callable[[Candidate], str]] = None
     leans: Optional[Callable[[Candidate], bool]] = None         # v17 M.C: does the computed chooser lean to it (a score above 0)? `None` off a player's pick
+    score: Optional[Callable[[Candidate], float]] = None        # the computed chooser's score of it; `None` off a player's pick
     forgone_of: Optional[Callable[[Candidate, list], tuple]] = None
     visit: bool = False     # FIELDWORK: a player means to go round the town, whomever they have named for it (`decision/sheet.py`)
     held: tuple = ()        # `((candidate, its terms), ...)`: what the person's own lines struck, best first, for the player's sheet, which still offers it (`decision/sheet.py`)
@@ -1749,13 +1755,23 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         if q is None:
             return []
         allow = ask_budget()
-        return release(p, road_to_court(rank(p, v), getattr(allow, "court", None)), allow, fx, mint, q)
+        return release(p, road_to_court(rank(p, v), getattr(allow, "court", None), p, allow, fx), allow, fx, mint, q)
     return choose
 
 
-def road_to_court(ranked: list, court: Optional[str]) -> list:
+def road_to_court(ranked: list, court: Optional[str], p: Optional[Person] = None, allow: Any = None, fx: "Fixtures" = None) -> list:
     """`ranked` with the road to `court` before anything he would rather do (v17 M.D6; `Allowance.court`, the place of a sitting he is called to and must set out for in this stretch, `None`
-    where there is none). It is weighed by nothing. A player is shown it first in his offer and may leave it out (`decision/sheet.py`)."""
+    where there is none). It is weighed by nothing. A player is shown it first in his offer and may leave it out (`decision/sheet.py`).
+
+    AND A DAY THEY CALLED OTHERS TO IS WEIGHED AGAINST WHAT WOULD KEEP THEM FROM IT (`Reach.misses`: long work, or a journey of their own, that ends too late; an order that sends them off is a graver summons and is not): such a thing is wanted only where it is worth more to
+    them than calling the sitting was (`rosters.yaml: occasion_answers`, `matter`). One that is worth less goes last and is not leaned to, so nobody is barred from it and a player may still pick it.
+    [ASSUMPTION; Jordan to correct: a day named is worth what naming a court is worth, whatever was called]"""
+    if getattr(allow, "named", False):
+        leaned, worth = ranked.leans, occasion_worth(fx, OCCASION_ANSWERS["matter"]["steps"])
+        late = [c for c in ranked if VERB_TABLE[c.verb].how in ("place", "journey") and ranked.score(c) <= worth and allow.reach(c.verb, _payload_of(c), seat_of(p, c)).misses]
+        put_last = {id(c) for c in late}
+        ranked[:] = [*(c for c in ranked if id(c) not in put_last), *late]
+        ranked.leans = lambda c: id(c) not in put_last and leaned(c)
     if court is not None:
         ranked.insert(0, Candidate("move", court, {"to": court}))
     return ranked
@@ -1870,7 +1886,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         out.decide = decide
         out.forgone_of = forgone_of
         out.held = tuple((c, _terms[id(c)]) for c in held)
-        out.leans = lambda c: _scores[id(c)] > 0
+        out.score = lambda c: _scores[id(c)]
+        out.leans = lambda c: out.score(c) > 0
         return out
     return rank
 
