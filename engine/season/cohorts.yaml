@@ -245,7 +245,7 @@ temperaments:
 #
 # FIELDS
 #   seat    an `offices.yaml: seats` id. The POSTING is not authored: it is where the seat's holder is present at
-#           the build (`world_q.home_of`), so a re-exported `npcs.yaml` cannot strand a guard at a stale rung.
+#           the build (`world_q.home_of`), so a home changed in `npcs.yaml` cannot strand a guard at a stale rung.
 #   weight  the sworn weight, an int `> 1`, never above the capacity of the settlement the cohort RESIDES in
 #           (the nearest settlement above the posting: a guard is posted at a door and lives in the town).
 #

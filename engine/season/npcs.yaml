@@ -1,7 +1,6 @@
 # THE NPC ROSTER — who exists, where they live, and whom or what each one wants something of.
 #
-# Bootstrapped by `tools/export_npc_roster.py --build` from `engine/season/cases/NPC*.yaml`, then HAND-EDITED: `--build` keeps every
-# hand-written column (`age_years`, `concerns`, `stance`, `second`, `met`).
+# WRITTEN BY HAND; nothing writes it. `tools/export_npc_roster.py --check` fails where a row names a case, a place or a person that is not there.
 #
 # THE SENTENCE of a want is NOT here: it is the first of the person's `goals:` (else `beliefs:`) in `references/npc_registry.yaml`, and the
 # second want's sentence is the second of its `goals:`. This file says whom or what it is about.
@@ -21,10 +20,6 @@
 # [ASSUMPTION; Jordan to correct] EVERY `concerns`, `stance`, `second` AND `met` CELL BELOW is a session's reading of the written sentence.
 # Revert: the columns as `git log` holds them.
 
-meta:
-  source: engine/season/cases/NPC*.yaml
-  generator: tools/export_npc_roster.py
-  count: 46
 npcs:
 - case: NPC-088
   name: Carin Vedel
