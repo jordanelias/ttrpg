@@ -22,9 +22,26 @@ The four standing issues have a page and a session of their own; what was measur
 
 **What makes a card weigh towards a demand** is strife's rule, unchanged: a wrong done to the house, in two seasons, the first at least a year before. Cards 2, 9 and 15 carry that, **at different ages**, so that not every quarrel is ripe on the first day: 9 at four and two seasons before (a demand may be made in the first season), 15 at three and two (from the second), 2 at three and one (from the second). Card 11 carries one old wrong. Card 7 is close to a court, and not to a demand, since the Church holds no house's quarrel; so every deal must hold one of 2, 9 and 15. The others are a memory on both sides and one aim.
 
-**The quiet cards.** As a memory and an aim alone, five cards gave nobody anything to do (section 4). A plea laid down before the first day is **not** the cure, though strife and the Chronicle would like an event there: `fold_prehistory` runs an act at the world's own first tick, so it has no earlier date; `asks.yaml` has no ask for a toll, a book or a town roll; and a refused plea is no harm in strife's reckoning. *Untried, and to be tried on one card before the rest:* the wronged ruler opens the first season with the matter written as an offer (`covenant`), which the other answers yes, no or by another offer, as any offer is. If that does no better, a quiet card stays as talk and argument, and the deal leans on the others.
+**The quiet cards.** As a memory and an aim alone, five cards gave nobody anything to do. Two cures were tried in world 1, all five dealt at once.
 
-**Which cards could lead to war.** Not by themselves: strife's rule wants a demand that stands unmet, and then a fresh grave wrong. 2, 9 and 15 open the way to a demand. 11 is one small wrong short of it. 3, 4 and 6 set the same two against each other and may bring that wrong. 7, 8, 12 and 13 are with the Church, which fights no war. 1, 5, 10 and 14 are talk until somebody acts on them.
+- **An offer in writing, waiting on the first day** (`covenant`, form `accord`): fails. All five were accepted in the first season by the one accused, who then pressed others to pledge to it too. *A yes costs nothing*, and nothing holds them to it. This bears on any terms, a peace included.
+- **One old wrong of a kind the game counts** (three seasons, beside the same five cards without): the Duke demanded of the Duchess in season 1, where without them there was no demand; he spoke of her or to her 58 times against 11. That is two cards against her adding up (1 and 10). Against the King and the Confessor, one wrong each, little differed.
+
+So each carries one, small, as a seeded fact in the Duke's memory:
+
+| card | who did it | the deed (`predicate`) | to whom (`touched`) | seasons ago |
+|---|---|---|---|---|
+| 1 | the Duchess | `site.damaged` | Sundfjord | 2 |
+| 3 | the King | `commitment.ended` | Varfell | 8 |
+| 8 | the Confessor | `requisition.taken` | Grauwald | 16 |
+| 10 | the Duchess | `requisition.taken` | Sundfjord, where the families live | 8 |
+| 14 | the King | `petition.ignored` | the Duke, who holds it | 16 |
+
+*In the trial 1 was a post taken and 8 a place damaged*; these are smaller, or unlike their neighbours, and are to be played again when built. The old plea is no harm in strife's reckoning, but one left unheard may bring a motion against a king (`world_q.motion_side`). Two of these wrongs by one ruler against the other open the way to a demand, as 2, 9 and 15 do alone.
+
+A plea laid down before the first day is not a cure either: `fold_prehistory` runs an act at the world's own first tick, `asks.yaml` has no ask for a toll, a book or a town roll, and a refused plea is no harm.
+
+**Which cards could lead to war.** Not by themselves: strife's rule wants a demand that stands unmet, and then a fresh grave wrong. 2, 9 and 15 open the way to a demand. 11 is one small wrong short of it. 3, 4 and 6 set the same two against each other and may bring that wrong. 7, 8, 12 and 13 are with the Church, which fights no war. 1 and 10, dealt together, do as well. 5 and 14 are talk until somebody acts on them.
 
 **To stand as a trouble on the first day** a card needs a dated event in the log, which neither the card's form nor `fold_prehistory` gives today. The memory itself can carry a true date (`seasons_ago`), and that is what the Chronicle can show as "since when".
 
@@ -87,4 +104,4 @@ Six worlds, eight seasons.
 |---|---|---|
 | Premise check | the trial, section 4 | the first deal pressed the King twice at once in one world; it was spread and tried again |
 | One Opus critic, one round | on commit `916860aa3` | ten findings, all taken: no real case was cited for ten cards (`ED-IN-0610`); a plea before the first day would not work; the comparison lacked a world; a deal could leave no demand in reach; card 2's dates; cards 4 and 12 against canon; card 9's missing fact; the table |
-| After the critic | the cases read, world 2 played without the deck | not reviewed again |
+| After the critic | the cases read; world 2 played without the deck; the two cures tried | not reviewed again |
