@@ -26,7 +26,7 @@ The same acts can also be reached by place (realm, duchy, province, town), by po
 | Level | What is entered |
 |---|---|
 | Era | The six questions of `ED-IN-0607`. For each: how divided the towns are, how far apart the powers' rules are, how far rule lies from belief, and which side rules. Never peace or war |
-| Regime of truth | The rules by which things count as true, for people who never agreed to them: what can be true, by what proof, who may say so, which courts and rites apply them, whom they reach, who is shut out. Two heads of one faith, as the Duchess may bring about (`ED-FA-0137`), are two entries: same teaching, rival voices |
+| Regime of truth | The rules by which things count as true, for people who never agreed to them: what can be true, by what proof, who may say so, which courts and rites apply them, whom they reach, who is shut out. |
 | Strife | One quarrel under its deck, with every trouble that grew from it. Wars and land taken are here, once |
 | Trouble | Where and when; who; its line and when it was passed; what it follows from; what opened it; what followed; how it ended, or that it stands |
 | Act | Who, when, where; why, as they saw it; what led to it; what it changed; how many know of it; and whether the Chronicle put the matter before them |
@@ -42,6 +42,14 @@ The same acts can also be reached by place (realm, duchy, province, town), by po
 The run also shows a gap. The vote on the King is in the record, and the Confessor's reason says "a motion had carried", but nothing links the two.
 
 **A strife that stands from the first day**, such as the contest of the three rulers (`ED-FA-0128`, `ED-FA-0129`), opens with the world. Its page shows each step up or down in order, with the act that made it. The steps themselves belong to that design.
+
+**If the Church splits** over the Duchess's divine right (`ED-FA-0137` to `0139`), the two sides differ on one article: whether God speaks with the chosen sovereign too, or with the Confessor alone. The record would hold:
+
+- two regimes of truth, alike but for who may speak with divinity;
+- what the Duchess and the Confessor each claim, when, and who believes which, town by town. It never says whether either is right;
+- a strife of faith, opened by the act that first set her claim against the Confessor's, with every step after it.
+
+The split alone is not a new era. It is a dispute inside the present one, on question 6. An era turns only when the courts and rites that bind people take up the other answer and hold to it for two seasons, or when one side prevails and the dispute stays settled as long. Counting who follows whom needs something new: today both sides would be counted as Solmund.
 
 **What is left out of a strife's page:** acts that changed no post, land, law, life or side are a count that can be opened. Nothing is left out of *Every act*.
 
