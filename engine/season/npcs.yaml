@@ -162,9 +162,9 @@ npcs:
   age_years: 52   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 58`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:138 gives the King "Early 50s" at game start (245 AG); the role draft read 58, outside canon
   institution: null
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_cottage`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
-  concerns: NPC-050
-  stance: against
-  second: {concerns: NPC-031, stance: for}
+  concerns: r_valoria
+  stance: for
+  second: {concerns: NPC-031, stance: for}      # wakes only if the first is given up: a want about a place is never met. Torben is meanwhile their house's aim (`goal_crown_resist_altonia`)
 - case: NPC-021
   name: Arne Himlensendt
   age_years: 66   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Confessor
@@ -188,9 +188,10 @@ npcs:
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
   home: b_s_031_jarls_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence) PLC-3: the court is dropped at Sigurdshelm, so the ducal residence is the jarls' hall
-  concerns: NPC-013
+  concerns: NPC-020
   stance: against
-  second: {concerns: NPC-032, stance: for}
+  second: {concerns: NPC-021, stance: against}
+  met: off_king
 - case: NPC-070
   name: Lisbeth Ehrenwall
   age_years: 57   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Grandmaster

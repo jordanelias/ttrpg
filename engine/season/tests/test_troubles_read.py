@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import TROUBLE_KINDS
+from ..data.states import TROUBLE_KINDS
 from ..harness import populated
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _write_body
+from ..queries import trouble_q as Q
 from ..queries import world_q as W
 from ..state.carriers import Act, Claim, Event
 from ..state.ids import ROOT
@@ -41,33 +42,33 @@ def test_an_occupied_town_that_starves_names_who_keeps_the_food_from_it(monkeypa
     w = _contested(march_realm(0))
     for e in _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT)):
         w.log.append(e)
-    assert not _of(W.every_trouble(w), "hunger") and not _of(W.every_trouble(w), "kept_from_food"), "the control: the town is fed"
+    assert not _of(Q.every_trouble(w), "hunger") and not _of(Q.every_trouble(w), "kept_from_food"), "the control: the town is fed"
     for kind in W.demanded(w, FIELD):
         w.rungs[FIELD].stores[kind] = 0
     monkeypatch.setattr(W, "SITE_YIELD", {})
     began = w.tick
     _barrier(w, SeasonDriver(w))
     before = w.content_hash()
-    rows = W.every_trouble(w)
+    rows = Q.every_trouble(w)
     (hunger,), (kept,) = ([t for t in _of(rows, k) if t.place == FIELD] for k in ("hunger", "kept_from_food"))
-    assert kept.sides == (OWN,) and kept.opened == hunger.opened and W.trouble_over(w, kept, rows) == hunger
-    assert W.trouble_over(w, hunger, rows) is None or W.trouble_over(w, hunger, rows).kind == "occupation"
-    assert W.past_line(hunger, began) and not W.past_line(kept, began) and W.past_line(kept, began + 1), "a hunger is told at once, and who keeps it up only once it has stood"
+    assert kept.sides == (OWN,) and kept.opened == hunger.opened and Q.trouble_over(w, kept, rows) == hunger
+    assert Q.trouble_over(w, hunger, rows) is None or Q.trouble_over(w, hunger, rows).kind == "occupation"
+    assert Q.past_line(hunger, began) and not Q.past_line(kept, began) and Q.past_line(kept, began + 1), "a hunger is told at once, and who keeps it up only once it has stood"
     assert w.content_hash() == before
     (held,) = _of(rows, "occupation")
     first = w.log[0]
     war = held._replace(kind="civil_war", place=None, sides=held.sides[::-1], opened=first.id, opened_season=first.emitted_at)
-    assert W.trouble_over(w, held, [war, *rows]) == war, "the two powers are at war, and the town one took from the other is part of it"
-    assert W.trouble_over(w, held, [war._replace(sides=(held.sides[0], "fac_guilds")), *rows]) != war, "the control: a war with somebody else"
-    assert W.trouble_over(w, held, [war._replace(closed=first.id, closed_season=first.emitted_at), *rows]) != war, "the control: a war already over"
+    assert Q.trouble_over(w, held, [war, *rows]) == war, "the two powers are at war, and the town one took from the other is part of it"
+    assert Q.trouble_over(w, held, [war._replace(sides=(held.sides[0], "fac_guilds")), *rows]) != war, "the control: a war with somebody else"
+    assert Q.trouble_over(w, held, [war._replace(closed=first.id, closed_season=first.emitted_at), *rows]) != war, "the control: a war already over"
     before_it = hunger._replace(place=W.enclosing_territory(w, FIELD), opened=first.id, opened_season=first.emitted_at)      # another hunger, standing already, on ground of the same power
-    assert W.strife_of(w, hunger, [war, before_it, hunger]) == before_it, "one power's hungers are one strife, of their own kind, beside the war"
-    assert W.strife_of(w, hunger, [war, before_it._replace(place="set_alt_1"), hunger]) == hunger, "the control: a hunger on another power's ground"
+    assert Q.strife_of(w, hunger, [war, before_it, hunger]) == before_it, "one power's hungers are one strife, of their own kind, beside the war"
+    assert Q.strife_of(w, hunger, [war, before_it._replace(place="set_alt_1"), hunger]) == hunger, "the control: a hunger on another power's ground"
     lord = next(p for p in w.persons.values() if not p.is_cohort and p.id != MARCHER)
     lord.ledger[:] = [Claim("c_later", lord.id, MARCHER, "army.arrived", True, held.opened_season + 1, "told_by", 90, "own")]
-    assert W.troubles_known(w, lord, [held]) == [], "word of another march by the same commander was taken for this one"
+    assert Q.troubles_known(w, lord, [held]) == [], "word of another march by the same commander was taken for this one"
     lord.ledger.append(Claim("c_this", lord.id, FIELD, "army.arrived", True, held.opened_season + 1, "told_by", 90, "own"))
-    assert W.troubles_known(w, lord, [held]) == [(held, held.opened_season + 1)]
+    assert Q.troubles_known(w, lord, [held]) == [(held, held.opened_season + 1)]
 
 
 def test_nobody_knows_of_a_hunger_before_they_have_heard(monkeypatch):
@@ -77,37 +78,37 @@ def test_nobody_knows_of_a_hunger_before_they_have_heard(monkeypatch):
     for r in w.rungs.values():
         r.stores = {k: 0 for k in (r.stores or {})}
     _barrier(w, SeasonDriver(w))
-    rows = [t for t in W.every_trouble(w) if t.kind == "hunger" and t.place == FIELD]
+    rows = [t for t in Q.every_trouble(w) if t.kind == "hunger" and t.place == FIELD]
     lord.ledger[:] = [Claim("c_other", lord.id, "set_s_001", "shortfall:grain", 3, w.tick, "told_by", 90, "own")]
-    assert rows and W.troubles_known(w, lord, rows) == []
+    assert rows and Q.troubles_known(w, lord, rows) == []
     lord.ledger.append(Claim("c_word", lord.id, FIELD, "shortfall:grain", 3, w.tick, "told_by", 90, "own"))
-    assert W.troubles_known(w, lord, rows) == [(rows[0], w.tick)]
+    assert Q.troubles_known(w, lord, rows) == [(rows[0], w.tick)]
 
 
 def test_a_chair_laid_down_is_empty_until_it_is_filled_and_half_a_lands_chairs_are_counted():
     w = build_realm(0)
-    assert not _of(W.every_trouble(w), "empty_chair"), "a post nobody ever filled is no empty chair"
+    assert not _of(Q.every_trouble(w), "empty_chair"), "a post nobody ever filled is no empty chair"
     _lay_down(w, LORD_SEAT)
-    (chair,) = _of(W.every_trouble(w), "empty_chair")
-    assert chair.sides == (LORD_SEAT,) and chair.closed is None and W.deadline_of(w, chair) == w.tick
-    assert not _of(W.every_trouble(w), "seats_unfilled"), "one chair is not most of them"
+    (chair,) = _of(Q.every_trouble(w), "empty_chair")
+    assert chair.sides == (LORD_SEAT,) and chair.closed is None and Q.deadline_of(w, chair) == w.tick
+    assert not _of(Q.every_trouble(w), "seats_unfilled"), "one chair is not most of them"
     line = TROUBLE_KINDS["seats_unfilled"].line
     land = W.enclosing_territory(w, w.offices[LORD_SEAT].rung)
     held = [s for s, o in w.offices.items() if o.rung == land and s != LORD_SEAT and W.hold_force(w, s) is not None]
     assert len(held) >= line["least"], "premise: the land has more chairs to empty"
     for seat in held:
         _lay_down(w, seat)
-    assert [t.place for t in _of(W.every_trouble(w), "seats_unfilled")] == [land]
+    assert [t.place for t in _of(Q.every_trouble(w), "seats_unfilled")] == [land]
 
 
 def test_a_thing_that_comes_again_is_one_spell_until_the_seasons_forget_it():
     """Taken from in seasons 0, 2 and 3: twice in four seasons from season 2, once more is the same spell, and it is over once only one of them is left in the four."""
     hits = [Event(id=f"e{n}", kind="requisition.taken", changes=[], causes=[ROOT], emitted_at=n) for n in (0, 2, 3)]
     line = {"many": 2, "within": 4}
-    (spell,) = W._many("uneven_levy", FIELD, (), hits, line, 5)
+    (spell,) = Q._many("uneven_levy", FIELD, (), hits, line, 5)
     assert (spell.opened_season, spell.closed_season) == (2, None)
-    assert W._many("uneven_levy", FIELD, (), hits, line, 6)[0].closed_season == 6
-    assert W._many("uneven_levy", FIELD, (), hits[:1], line, 5) == []
+    assert Q._many("uneven_levy", FIELD, (), hits, line, 6)[0].closed_season == 6
+    assert Q._many("uneven_levy", FIELD, (), hits[:1], line, 5) == []
 
 
 def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
@@ -116,12 +117,19 @@ def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
 
     def after(w) -> None:
         now = w.tick - 1
-        rows = {(t.kind, t.sides, t.opened): t for t in W.every_trouble(w, now)}
+        rows = {(t.kind, t.sides, t.opened): t for t in Q.every_trouble(w, now)}
         assert not (gone := [k for k in stood if k not in rows]), f"season {now}: {gone} stood before and left no end"
         assert not (early := [k for k, at in stood.items() if rows[k].closed_season is not None and rows[k].closed_season < at]), f"season {now}: {early} ended while they stood"
         assert not (moved := [k for k, end in ends.items() if (rows[k].closed, rows[k].closed_season) != end]), f"season {now}: the end of {moved} moved"
         stood.update({k: now for k, t in rows.items() if t.closed_season is None})
         ends.update({k: (rows[k].closed, rows[k].closed_season) for k in stood if rows[k].closed_season is not None})
+        # ONE ENDING BROUGHT ABOUT, NOT WAITED FOR (ED-IN-0635; by chance one came in 1 of 16 such worlds): a lord is badly hurt as the second season opens, and is whole as the third does
+        if now < 2:
+            step, w.step = w.step, Step.MATTER
+            who = next(h.subject for o in sorted(w.offices) if o.startswith("off_lord_terr_") and (h := W.hold_force(w, o)) is not None)
+            body = w.persons[who].body_ceiling * (1 if now == 0 else 10) // 10
+            _write_body(w, mint_token(w, WriteClass.MATTER), who, w.persons[who], body, observed=(Observation(who, "body", body),))
+            w.step = step
     populated.run(3, 0, cap=15, on_season=after)
     assert ends, "nothing that stood at a season's close ended in the run, so it shows nothing"
 
@@ -134,7 +142,7 @@ def test_a_failing_holder_is_dated_from_the_first_fall_and_ends_when_they_mend()
 
     def to(body):
         _write_body(w, token, who, p, body, observed=(Observation(who, "body", body),))
-        return [t for t in _of(W.every_trouble(w), "failing_holder") if t.sides[0] == who]
+        return [t for t in _of(Q.every_trouble(w), "failing_holder") if t.sides[0] == who]
     assert to(p.body_ceiling * 6 // 10) == [], "the control: hurt, and not below half"
     (fell,) = to(p.body_ceiling * 4 // 10)
     (worse,) = to(p.body_ceiling // 10)
@@ -146,20 +154,20 @@ def test_a_failing_holder_is_dated_from_the_first_fall_and_ends_when_they_mend()
 
 def test_a_case_stops_waiting_when_it_is_given_a_day_or_judged(monkeypatch):
     def waiting(w):
-        return [(t.sides, t.closed is None) for t in _of(W.every_trouble(w), "case_waiting")]
+        return [(t.sides, t.closed is None) for t in _of(Q.every_trouble(w), "case_waiting")]
     w = _town(monkeypatch)
     assert waiting(w) == [((PARTY,), True)]
     _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40))])
     formed = next(e for e in w.log if e.kind == "docket.formed")
-    (case,) = _of(W.every_trouble(w), "case_waiting")
+    (case,) = _of(Q.every_trouble(w), "case_waiting")
     assert _judged(w) and case.closed == formed.id, "it has its day, and the judgment after it moves no end"
     w.docket.clear()
-    assert _of(W.every_trouble(w), "case_waiting") == [case], "nor does its leaving the court's list"
+    assert _of(Q.every_trouble(w), "case_waiting") == [case], "nor does its leaving the court's list"
     w, d = _u7_world()
     _fold(w, d, _open("o2"))
     _fold(w, d, _determine("j2"))
     ruled = next(e for e in reversed(w.log) if e.kind in ("matter.determined", "matter.dismissed"))
-    (case,) = _of(W.every_trouble(w), "case_waiting")
+    (case,) = _of(Q.every_trouble(w), "case_waiting")
     assert case.closed == ruled.id and not W.docketed(w, PARTY), "judged with no day set: the judgment ends the wait"
 
 
@@ -171,7 +179,7 @@ def test_a_plea_and_the_rising_over_it_keep_their_ends_whatever_comes_after():
     town = W.settlement_at(w, W.containing_rung_of(w.persons[pid]))
 
     def read(kind):
-        return [t for t in _of(W.every_trouble(w), kind) if t.place == town]
+        return [t for t in _of(Q.every_trouble(w), kind) if t.place == town]
     (plea,) = read("plea_unanswered") + read("lower_plea")
     assert plea.closed is None and plea.sides == (lord,)
     _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(_answers(w, lord, "pet0")["evade / defy"].operands)))
