@@ -427,6 +427,8 @@ def place_posts(specs: list, posts: list, formation: str, side: str, row: int, a
     for k in sorted(lines):
         if prev is None:
             rows[k] = row
+        elif waves[lines[k][0]]:                      # a later wave stands behind everybody laid so far, a wing held back among them; only A storms, so behind is +row
+            rows[k] = 1 + max(rows[l] - (0 if waves[i] else frame[posts[i]].get('forward', 0)) + _rows_of(specs[i]) for l in rows for i in lines[l])
         else:
             centre = [i for i in lines[k] if _is_centre(frame[posts[i]])] or lines[k]
             pcentre = [i for i in lines[prev] if _is_centre(frame[posts[i]])] or lines[prev]
@@ -492,12 +494,14 @@ def _posts_for(classes: list, explicit: list, formation: str) -> list:
 
 
 def line_width(oob: OrderOfBattle) -> int:
-    """How many files the units of an army cover side by side, every one of them counted wherever it stands."""
-    return sum(hi - lo + 1 for lo, hi in (_spec_span(_spec_for(sf, oob.strategy)) for sf in oob.units))
+    """How many files an army's first line covers, its units side by side, the horse beside it among them."""
+    frame = _troops.formation(oob.formation)['posts']
+    names = _posts_for([class_of(sf.troop_type) for sf in oob.units], [sf.post for sf in oob.units], oob.formation)
+    return sum(hi - lo + 1 for lo, hi in (_spec_span(_spec_for(sf, oob.strategy)) for sf, name in zip(oob.units, names) if frame[name]['rank_line'] == 0))
 
 
 def _waves(specs: list, first: list, wall: int) -> list:
-    """The line of a storm each unit goes up in, 0 the first. The units of the first line (`first`, in the army's order) are dealt into as many lines as they need, each as near the width of the enemy's whole line (`wall`) as its units allow:
+    """The line of a storm each unit goes up in, 0 the first. The units of the first line (`first`, in the army's order) are dealt into as many lines as they need, each as near the width of the enemy's own first line (`wall`) as its units allow:
     nobody can go round a wall, so men who stand past its ends stand idle, and whoever is behind goes up when those before him are spent (the coordinating session, 2027-01-01, `ED-MB-0193`)."""
     waves, wave, front = [0] * len(specs), 0, 0
     for i in first:
@@ -535,7 +539,7 @@ def _place(specs: list, classes: list, side: str, explicit: Optional[list] = Non
     pos = place_posts(specs, names, formation, side, row, waves=None if wall is None else _waves(specs, first, wall))
     for i, (r, c) in pos.items():
         cmin, cmax = _spec_span(specs[i])
-        if c + cmin < _MIN_COL or c + cmax > _MAX_COL:
+        if c + cmin < _MIN_COL or c + cmax > _MAX_COL or r + _rows_of(specs[i]) > BATTLEFIELD_SIZE:
             # Does not fit the layout: degrade to ONE centred line on the front row (`_centered_line_cols` fits or
             # compresses it to the field), keeping the opening distance, rather than raise.
             pos = {i: (row, c) for i, c in enumerate(_centered_line_cols(specs, _ANCHOR_COL))}

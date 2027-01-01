@@ -496,8 +496,11 @@ def test_a_wall_is_stormed_in_waves(monkeypatch):
     rows = OrderOfBattle(tuple(UnitRow(f'{t}-{i}', t, float(n)) for i, (t, n) in enumerate(kit)))
     fields = []
     monkeypatch.setattr(massbattle, '_run_and_grade', lambda a, b, *_a, **_k: fields.append((a, b)))
-    for walls in (3, 0):
-        massbattle.resolve_field(MassBattleInput(weights=((30.312,), (6.057,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE, orders_of_battle=(rows, None)))
+
+    def storm(mine, theirs, walls=3):
+        massbattle.resolve_field(MassBattleInput(weights=((30.312,), (6.057,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE, orders_of_battle=(mine, theirs)))
+    storm(rows, None)
+    storm(rows, None, 0)
 
     def foot(army):
         """Where each unit of the first line's foot stands: its front row, its first file and its last."""
@@ -509,6 +512,11 @@ def test_a_wall_is_stormed_in_waves(monkeypatch):
     assert front[0][0] == front[1][0] == front[2][0] < front[3][0] < front[4][0]
     assert abs((front[2][2] - front[0][1]) - (max(line) - min(line))) < 11 and abs((front[2][2] + front[0][1]) - (max(line) + min(line))) <= 2
     assert abs((front[3][1] + front[3][2]) - (front[4][1] + front[4][2])) <= 2, 'each wave is centred on the one before'
-    stand = [p for u in stormers.units for p in u.cell_positions().values()]
-    assert len(set(stand)) == len(stand)
+    # A wing held back stands clear of the waves, and a garrison is as wide as its foot, not as its foot and the archers behind them.
+    storm(OrderOfBattle((UnitRow('a', 'heavy_infantry', 3000.0), UnitRow('b', 'crossbow', 1000.0), UnitRow('c', 'cavalry', 1000.0), UnitRow('d', 'levy', 3000.0)), 'refused_flank'), OrderOfBattle((UnitRow('s', 'spearmen', 3000.0),)))
+    storm(OrderOfBattle(tuple(UnitRow(f'u{i}', 'heavy_infantry', 3000.0) for i in range(3))), OrderOfBattle((UnitRow('s', 'spearmen', 3000.0), UnitRow('t', 'archers', 3000.0))))
+    for army, _town in (fields[0], *fields[2:]):
+        stand = [p for u in army.units for p in u.cell_positions().values()]
+        assert len(set(stand)) == len(stand)
+    assert len({row for row, _lo, _hi in foot(fields[-1][0])}) == 3
     assert len({row for row, _lo, _hi in foot(through)}) == 1
