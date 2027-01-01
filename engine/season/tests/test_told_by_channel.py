@@ -443,8 +443,8 @@ def test_t3_unplanted_members_with_opposite_loyalty_reach_different_verdicts(mon
             f"(stance {toward[leader][hostile]:+}) reached the same verdict on {leader}'s word at "
             f"regard_gain 0.5: {verdict}")
         assert verdict[fond][0] is True and verdict[hostile][0] is False, verdict
-        assert verdict[fond][1] == verdict[hostile][1] is True, (
-            f"at the control regard_gain 0 the two must agree, and believe the newer claim: {verdict}")
+        assert verdict[fond][1] is True and verdict[hostile][1] is False, (      # LIES: one who thinks that ill of a teller gives his word no credit, whatever the gain (`person_q.distrusts`)
+            f"at the control regard_gain 0 the one who does not think ill of him believes the newer claim: {verdict}")
         checked += 1
     assert checked >= 1
 
@@ -528,7 +528,7 @@ def test_t3_opening_set_hands_clause_4_the_teller_weight(monkeypatch):
     seen.clear()
     p.ledger[:] = [Claim("c_seen", p.id, "Hh", "stores:grain", 5, 1, "firsthand", 100, "own"),
                    Claim("c_told", p.id, "Hh", "stores:grain", 0, 2, "told_by", 100, "own",
-                         chain=("x",))]
+                         chain=("x",), as_of=(1, 0))]      # LIES: of the day he looked himself; word of another season is no lie
     O.opening_set(p, v, q, w.fixtures)
     assert seen, "opening_set never reached clause 4 -- the spy observed nothing"
     probe = Claim("c_probe", "h", "S", "stores:grain", 0, 0, "told_by", 100, "own", chain=("x",))
@@ -702,7 +702,7 @@ def test_t3_regard_decides_between_two_told_claims_at_the_shipped_weights():
     """REGARD, OBSERVED AT THE SHIPPED `told_weight` 0.5. The hearer's stance rows toward `f` and `h`
     are `(f, +5, 5)` and `(h, -5, 5)`, i.e. regard +25 / -25 = +-STANCE_MAX. `f` and `h` each tell
     a DIFFERENT value, equal `when` and `confidence`: at the shipped gains (0.5) `f` weighs
-    0.5 x 1.5 = 0.75 and `h` 0.5 x 0.5 = 0.25, so `f`'s value wins WHICHEVER IS LISTED FIRST; at
+    0.5 x 1.5 = 0.75 and `h` nothing (LIES: a hated teller is not believed), so `f`'s value wins WHICHEVER IS LISTED FIRST; at
     the CONTROL (told_weight 1.0, both gains 0) they tie and the first-listed decides. This is the
     observation `H-179` claims and `test_t3_unplanted_members_...` cannot make, because that one
     holds `told_weight` at 1.0 to reach a firsthand claim."""
@@ -717,12 +717,13 @@ def test_t3_regard_decides_between_two_told_claims_at_the_shipped_weights():
         val = {"f": 5, "h": 0}
         claims = _t3_cell_claims(p, [(f"c_{t}", val[t], (t,)) for t in order])
         shipped = teller_weight(p, _t3_fx(0.5, 0.5, 0.5))
-        assert {c.chain[0]: shipped(c) for c in claims} == {"f": 0.75, "h": 0.25}
+        assert {c.chain[0]: shipped(c) for c in claims} == {"f": 0.75, "h": 0.0}      # LIES: 0.25 until a hated teller was doubted from the start
         assert LedgerReader(claims, shipped).read("Hh", "stores:grain") == 5, (
             f"regard did not decide between two told claims at the shipped weights ({order})")
         checked += 1
     first_5 = _t3_cell_claims(p, [("c_f", 5, ("f",)), ("c_h", 0, ("h",))])
     first_0 = list(reversed(first_5))
+    p.stance = []      # LIES: a hated teller is not believed at any gain, so the tie is asked of two he thinks nothing of
     control = teller_weight(p, _t3_fx(1.0, 0.0, 0.0))
     assert LedgerReader(first_5, control).read("Hh", "stores:grain") == 5
     assert LedgerReader(first_0, control).read("Hh", "stores:grain") == 0, (
@@ -1232,7 +1233,7 @@ def _t6_claims(p, firsthand, told):
     p.ledger[:] = (
         [Claim(f"c_own_{s}", p.id, s, "stores:grain", v, 1, "firsthand", 100, "own")
          for s, v in firsthand]
-        + [Claim(cid, p.id, s, "stores:grain", v, 2, "told_by", 100, "own", chain=(t,))
+        + [Claim(cid, p.id, s, "stores:grain", v, 2, "told_by", 100, "own", chain=(t,), as_of=(1, 0))      # LIES: word of when he looked himself
            for cid, s, v, t in told])
 
 
@@ -1366,7 +1367,7 @@ def test_t6_record_reads_the_hearers_own_ledger_only():
     low, mid = w.persons["p_low"], w.persons["p_mid"]
     own_claim = lambda pid: Claim(f"c_own_{pid}", pid, "Hh", "stores:grain", 5, 1, "firsthand", 100, "own")
     told_x = lambda pid: Claim(f"c_x_{pid}", pid, "Hh", "stores:grain", 0, 2, "told_by", 100, "own",
-                               chain=("x",))
+                               chain=("x",), as_of=(1, 0))
     low.ledger[:] = [told_x(low.id)]
     mid.ledger[:] = [own_claim(mid.id), told_x(mid.id)]
     assert record(mid, "x", fx) == 0.5, "the pair in p_mid's own ledger does not register"
@@ -1428,7 +1429,7 @@ def test_t6_a_seen_pair_and_an_event_kind_pair_are_not_scored():
         p = P.tiny_world().persons["p_low"]
         p.ledger[:] = [
             Claim("c_own", p.id, "Hh", predicate, own_value, 1, source, 100, "own"),
-            Claim("c_told", p.id, "Hh", predicate, told_value, 2, "told_by", 100, "own", chain=("x",))]
+            Claim("c_told", p.id, "Hh", predicate, told_value, 2, "told_by", 100, "own", chain=("x",), as_of=(1, 0))]
         return record(p, "x", fx)
 
     a = Seen(stratum="social", marks=("tall",), who="p_x")
@@ -1849,7 +1850,7 @@ def _g6_world(rate):
                 if (c.subject, c.predicate, c.value) == (_G6_SUBJECT, _G6_PRED, _G6_VALUE)]
         assert len(mine) == 1, f"{teller} holds {len(mine)} copies of the cell"
         c = mine[0]
-        said = Said(c.subject, c.predicate, c.value, c.confidence, c.chain)
+        said = Said(c.subject, c.predicate, c.value, c.confidence, c.chain, as_of=c.seen_at)
         if n[0] == 1:              # the first telling: the pick `opening_set` makes, observed equal
             assert said_of(w.persons[teller].ledger, _G6_SUBJECT, w.fixtures) == said
         act = Act(id=f"a_g6_{n[0]}", actor=teller, verb="tell",

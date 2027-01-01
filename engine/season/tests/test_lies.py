@@ -116,6 +116,9 @@ def test_his_own_wrong_is_put_on_somebody_he_thinks_ill_of(monkeypatch):
     _claim(t, KING, ALIVE, 1, 3)
     monkeypatch.setattr(PQ, "regard", lambda p, x, fx=None: -2.0 if x == KING else 0.0)
     monkeypatch.setattr("engine.season.decision.options.regard", PQ.regard)
+    assert not _lies(w, KING), "done here, with those he would tell about the place: no use"
+    _claim(t, T, sorted(PQ.MOVE_KINDS)[0], True, 15)
+    _saw(t, HEARS, 16)
     got = _lies(w, KING)
     assert got and {(c.operands["said"].predicate, c.operands["said"].subject, c.operands["gain"]) for c in got} == {("record.forged", KING, PQ.HIDES)}, got
     said = got[0].operands["said"]

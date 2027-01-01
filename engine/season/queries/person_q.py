@@ -3526,7 +3526,6 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
                 pool = hit
                 break
     reader =LedgerReader(pool, weigh, tick=tick, decay=0 if fx is None else fx.claim_decay())
-    # ABSENT: H-198 deception  (an `absent` hole row, read by harness/register.py; nothing reads this marker)
     # The pool holds the subject's claims, and at `told_pairing` `on` the deeds he did: its members are what is asked, so no second subject test is made.
     c = reader._best(lambda c: c.predicate != SEEN_PREDICATE) or reader.belief_among()
     if c is None:
@@ -3651,8 +3650,8 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
         no id at CHOOSE, so none is built; it would be a WITNESS-side change).
       * anything else -- a value that is neither -- has no roster: `()`.
     A claim that is no CELL (`data/requires.py: CELL_STEMS`: a deed kind, a `seen` sighting, a `content:` or
-    `shortfall:` claim) is never lied about: the pool is cells only, so the DEED lie (H-198 rule (ii)) stays
-    unbuilt. The chain is EMPTY: the liar is the origin of what he says, so the hearer's claim reads
+    `shortfall:` claim) is never lied about: the pool is cells only, a lie about who did a deed is
+    `lies_worth_telling`'s. The chain is EMPTY: the liar is the origin of what he says, so the hearer's claim reads
     `(liar,)` and a falsehood is never fathered on whoever told the liar the truth.
 
     ⚠ A FALSE VALUE IS NEVER THE HELD ONE, so the hearer's exact-triple guard (`loop/witness.py`) does not
@@ -3741,7 +3740,7 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
       * A STORE: what he keeps in a place of his own, said to be less than it is to somebody of a higher office than his (`delays` what they would ask of it).
 
     `knows` is his belief of what the hearer, or anybody else about him, already has (`decision/options.py::_known_about`): nobody lies before somebody he takes to have seen the truth, nor
-    puts a deed on somebody who is there to deny it, nor lies again in the season he was caught at it; `feels` is his regard for a person. Each `Said` carries the time
+    puts a deed on somebody who is there to deny it, nor speaks of what was done where they both are to one who was about then, nor lies again in the season he was caught at it; `feels` is his regard for a person. Each `Said` carries the time
     of what the liar truly knows, so whoever looked later knows better. [ASSUMPTION; Jordan to correct: these gains and their conditions; NOT BUILT: a lie to win a post or a favour.]"""
     if hearer is None or subject is None or any(c.predicate == LIE_CALLED and c.doer == p.id and c.when == tick for c in p.ledger):
         return ()
@@ -3751,7 +3750,10 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
     others = [x for x in people if x not in (hearer, subject)]
     foe = (min((x for x in others if x not in here), key=lambda x: (feels(x), x), default=None) if any(c.subject == subject and c.predicate in PAIRED_KINDS for c in p.ledger) else None)
     wrongs = []
+    moved, met = _last_moved(p.ledger, p.id) or (-1 << 60, 0), min((c.seen_at for c in p.ledger if c.firsthand and getattr(c.value, KNOWN_PERSON_CLAIM.get("seen_term"), None) == hearer), default=None)
     for c in p.ledger:
+        if met is not None and met <= c.seen_at >= moved:
+            continue                        # done here, and the hearer was about the place by then
         if not is_deed(c) or c.chain or not c.firsthand:
             continue
         rank = next((n for n, o in enumerate(offences()) if c.predicate in o.events), None)
@@ -5004,7 +5006,7 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
     ledger with no teller in it reads none of them. `weigh_confidence` and, when it is on, `confidence_default` and the
     decay rate are read once, at the closure's build.
     ⚠ AT THE CONTROL VALUES (`told_weight` 1.0, `rank_gain`, `regard_gain`, `rival_gain` and `record_gain` all
-    0) EVERY CLAIM WEIGHS EXACTLY 1.0.
+    0) EVERY CLAIM WEIGHS EXACTLY 1.0, save one from a teller he gives no credit (`distrusts`, LIES), which weighs 0 at any setting and is not believed.
     ⚠ THE ONE-HOP BOUND. `told_weight` x `relation` x `record` is clamped at 1.0, and a one-hop claim
     at the shipped 0.5 stays strictly below a firsthand claim's 1.0 only while `relation` x `record`
     stays below 2. At NEUTRAL regard a good record ALONE gives 0.5 x 1 x 1.5 = 0.75 (< 1); 1.0 needs
