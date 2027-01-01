@@ -581,7 +581,7 @@ rosters:
       `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]
     ends: [person.died, rung.razed]          # the harms that end the one they are done to
     unsent: [plot.laid, record.forged, lie.called]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words
-    values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
+    values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, place.surrendered: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
             requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33,
             plot.laid: 1, record.forged: 1, lie.called: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar
 
@@ -4059,7 +4059,7 @@ rosters:
       behind `Fixtures cohort_moves_on`; B38.88 turned the switch on). A-56's "comply or refuse" is the two rows `comply` and `evade / defy` (the verb table has no `refuse` row; `evade / defy` is the
       refusal of a writ's terms). `riot` is A-56's seventh move; it joined with its verb row (B38.84).
       [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry; `riot` alone: drop the member with its row.]
-    values: [petition, migrate, work, restore, tend, comply, "evade / defy", riot]
+    values: [petition, migrate, work, restore, tend, comply, "evade / defy", riot, surrender]      # ED-SE-0126: `surrender`, their own town's gates (`world_q.gates_to_open`)
 
   stand_in_moves:
     source: "ED-FA-0126 (Jordan, 30 December); the coordinator's reading of the post's ordinary work: hear what comes before it, answer petitions, carry out orders."
@@ -5444,7 +5444,7 @@ rosters:
     values: [deed.condemned, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled, record.forged]
+             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled, record.forged, place.surrendered]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5497,6 +5497,7 @@ rosters:
       person.captured:     {doer: actor, touched: subject, weigh: none}
       matter.determined:   {doer: actor, touched: subject, weigh: harm}       # ED-SC-0109: the news of a sentence says on whom it was passed, so nobody takes the judge for the one sentenced
       arrest.made:         {doer: actor, touched: subject, weigh: none}       # and of an arrest, whom it took
+      place.surrendered:   {by: surrender, doer: actor, touched: defied, weigh: none, patient: false}      # ED-SE-0126: a town's people who open its gates wrong its lord, as gravely as whoever seizes one (`harm_grades`); an officer's yielding touches nobody
 
   contest_marks:
     source: >-
@@ -6011,7 +6012,7 @@ rosters:
     field:       {answered_by: [march], steps: 6}
     # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
     # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
-    # ED-SE-0126: twice a field's worth. At six, the King won a town, had better things to do and travelled on; it was won three times before anybody kept it. [ASSUMPTION; Jordan to correct]
+    # ED-SE-0127: twice a field's worth. At six, the King won a town, had better things to do and travelled on; it was won three times before anybody kept it. [ASSUMPTION; Jordan to correct]
     occupation:  {answered_by: [seize_place], steps: 12}
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020): a deed whose doer his own ledger does not name (`queries/world_q.py::leads_named`), its id the one the deed was done to. Every
     # answering row takes it as its `subject`, each on its own class: `interview` the man it was done to (Person), `reconstruct` reasoning about him, `examine` a Site,

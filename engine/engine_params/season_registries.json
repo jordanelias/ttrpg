@@ -6668,6 +6668,7 @@
             "person.captured": 2,
             "arrest.made": 2,
             "rung.seized": 2,
+            "place.surrendered": 2,
             "tenure.revoked": 2,
             "body.changed": 1,
             "siege.pressed": 1,
@@ -9449,7 +9450,8 @@
             "tend",
             "comply",
             "evade / defy",
-            "riot"
+            "riot",
+            "surrender"
           ]
         },
         "stand_in_moves": {
@@ -10784,7 +10786,8 @@
             "matter.determined",
             "arrest.made",
             "date.scheduled",
-            "record.forged"
+            "record.forged",
+            "place.surrendered"
           ],
           "rows": {
             "army.arrived": {
@@ -11085,6 +11088,13 @@
               "doer": "actor",
               "touched": "subject",
               "weigh": "none"
+            },
+            "place.surrendered": {
+              "by": "surrender",
+              "doer": "actor",
+              "touched": "defied",
+              "weigh": "none",
+              "patient": false
             }
           }
         },
@@ -18956,7 +18966,8 @@
           "regard_sign_note": "ED-IN-0606: it gives the place away.",
           "stratum": "binding_decision",
           "eligibility": [
-            "remit:dispatch"
+            "remit:dispatch",
+            "own"
           ],
           "beneficiary": "none",
           "brute": "seat",
@@ -18965,7 +18976,7 @@
           "beneficiary_note": "`seize`'s column, for the same reason mirrored: the place passes to the person who pressed the siege, who is no operand of this act (nothing in the row binds him; he is read off the threat), and the yielder gains no more than the end of the war's cost, which no operand carries.",
           "referent_class": "Rung",
           "referent_class_note": "IT FORMS ONLY ON A TOWN THE `siege` OCCASION NAMES (`rosters.yaml: occasion_answers`, `narrows: true`): hungry and besieged a season. v11 CP-T04-07: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s and `marshal`'s class, so a seat granting `dispatch` is offered the same Rungs for all three and the fold disposes (`surrender.unauthorized`: the exercised seat's purview must reach the place; `surrender.refused`: the effect declines a place that is no settlement, is not held, is under no siege that stands, or is held by a faction other than the seat's). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `cession` and `siege_pressed_by`, and a town changes hands only by blood or by `give`.]",
-          "requires": "the exercised seat's purview reaches the subject, a settlement, or its holder stands inside it or heads the house that holds it",
+          "requires": "the exercised seat's purview reaches the subject, a settlement, or its holder stands inside it or heads the house that holds it; or they are the town's own people",
           "requires_typed": {
             "form": "basis",
             "of": "subject",

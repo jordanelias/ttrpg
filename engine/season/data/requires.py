@@ -527,7 +527,7 @@ class Basis(Requirement):
     `purview_or_occupation` (B23.04, v14 f5 D-18; GOVERN-047) is `purview` OR the seat's faction occupies the subject (`world_q.occupying_faction` with `unheld=True`, the one
     owner of occupation, as `_seize_rung` asks it): `seize_place`'s authority, so the precondition stops refusing what the effect admits. WORLD-ONLY for `command`'s reason
     (who stands where NOW is the world's to decide; a deposited stale reading would stop a later seizure from being formed on).
-    `purview_or_within` (ED-SE-0123) is `purview` OR the actor stands inside the subject (`state/gate.py::commands_within`): `surrender`'s. WORLD-ONLY for the same reason.
+    `purview_or_within` (ED-SE-0123) is `purview` OR the actor stands inside the subject (`state/gate.py::commands_within`): `surrender`'s. WORLD-ONLY for the same reason. Alone of these it is asked of an act through no seat, of a town's own people (ED-SE-0126).
     `command` (B21.20, A-22) is `world_q.commands`: whom the seat may order (the sworn, the holder of a seat it may
     revoke, an unseated person in its land), which is not the purview of the person's place. Each is
     a `REQUIRES_STEMS` member, so a misspelt rule refuses at load rather than reading UNKNOWN forever.
@@ -561,6 +561,8 @@ class Basis(Requirement):
 
     def check(self, reader, binding, observed):
         subj, seat = _bound(binding, self.of), _bound(binding, VIA)
+        if seat is UNKNOWN and self.basis == "purview_or_within":      # ED-SE-0126: the one basis an act through no seat may meet, the actor being within (`gate.at_their_gates`)
+            seat = ""
         if subj is UNKNOWN or seat is UNKNOWN:
             return UNKNOWN
         v = _observe(reader, subj, f"{self.basis}:{seat}", observed)

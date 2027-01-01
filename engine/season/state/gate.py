@@ -1608,9 +1608,14 @@ def _committed_to(w: "World", person: Optional[str], fac: str) -> bool:
 
 
 def commands_within(w: "World", actor: Optional[str], seat: Office, rung: Optional[str]) -> bool:
-    """ED-SE-0123: DOES `seat` COMMAND `rung` FOR WHOEVER SITS IN IT AS A CASTELLAN DOES: its purview reaches the place (`purview_reaches`), or `actor` stands inside it, or (ED-SE-0126) it is the
+    """ED-SE-0123: DOES `seat` COMMAND `rung` FOR WHOEVER SITS IN IT AS A CASTELLAN DOES: its purview reaches the place (`purview_reaches`), or `actor` stands inside it, or (ED-SE-0127) it is the
     head's seat of a house, who may act for whatever the house holds, on another's land too. That the house holds the place is asked by its callers (`world_q.towns_to_yield`, `_eff_surrender`)."""
     return purview_reaches(w, seat, rung) or seat.id in HEAD_SEATS or (at := ground_of(w, actor)) is not None and rung in ancestry(w, at)
+
+
+def at_their_gates(w: "World", actor: Optional[str], place: Optional[str]) -> bool:
+    """ED-SE-0126: MAY `actor` OPEN THE GATES OF `place` AS ITS PEOPLE DO, through no seat: a body of townspeople standing in it. That they are starved, and nobody of rank is within, is asked by `world_q.gates_to_open`."""
+    return actor in w.persons and w.persons[actor].is_cohort and (at := ground_of(w, actor)) is not None and place in ancestry(w, at)
 
 
 def may_cede(w: "World", actor: Optional[str], via: Optional[str], place: Optional[str], *,
@@ -2088,8 +2093,9 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # yielding; the pairing is the effect's, as `seizure` leaves the warrant to `_eff_seize`.
     if (t.kind == "hold" and seat is None and owner != actor and (opened or closed)
             and t.object in w.rungs and w.rungs[t.object].kind in MARCH_TARGET_KINDS
-            and (may_cede(w, actor, via, t.object, to=owner) if opened
-                 else may_cede(w, actor, via, t.object, yielder=owner))):
+            and (via is None and at_their_gates(w, actor, t.object)          # ED-SE-0126
+                 or (may_cede(w, actor, via, t.object, to=owner) if opened
+                     else may_cede(w, actor, via, t.object, yielder=owner)))):
         return CESSION
     # v9 IN-31 (H-100): A REVOCATION'S BAN, licensed by the `T-o` closure of the same man's seat-`hold`
     # in this write (`revoked`, computed by `refuse_unauthored`, `handover`'s two-pass shape). Before
