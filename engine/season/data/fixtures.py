@@ -392,8 +392,8 @@ DEFAULT_FIXTURES = Fixtures(
     #
     # ⚠ THE VALUE IS CHOSEN ON A SWEEP BY A RULE, NOT ASSERTED: tau is the LARGEST grid value at
     # which REM-12's split (`harness/decision_spread.py --decisions`, the built realm) reads the
-    # sampler's top as the strict score leader in MORE THAN ONE HALF of the readings, among persons
-    # holding a pursuit vector, AND `test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_
+    # sampler's top as the strict score leader in MORE THAN ONE HALF of the readings that have one (a
+    # person offered one option is no reading: no temperature could change it), AND `test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_
     # temperature_control` passes. Between-world variety falls MONOTONICALLY with temperature,
     # because a hotter draw makes every world sample the same broad mixture.
     #

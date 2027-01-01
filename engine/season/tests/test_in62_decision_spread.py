@@ -324,13 +324,17 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
 def test_in62_people_with_their_own_pursuits_part_and_people_given_the_average_mostly_do_not():
     """S-R06.ch.03: R-06.d's failing arm. Every two of the cast are handed the same options over the same referents; how many take different tops by
     the score alone, with their own pursuits and under `--control` (everyone holds the realm's mean). Read 2027-01-01 at seeds 0-2: 3932, 3941 and 4012 of
-    6210 pairs, against 774 each. It read the share of tops a pursuit decides until #751: that says how far the leading option leads, not whether two
-    people differ, and the mean leads as far as anyone's own."""
+    6210 pairs, against 774 each. The requirement's own share, tops a pursuit decides out of those a pursuit or the draw does, is above the control's too, by little: 144 of 229,
+    136 of 229 and 141 of 228, against 155, 150 and 148 of 258. Until 2027-01-01 the test took it out of every reading, one-option ones among them, and had been red since #751; a small lead says how far the leading option leads, and the pairs
+    say that people differ."""
     shipped = DS.read_decisions(build_realm(0))
     with DS.no_goals():
         control = DS.read_decisions(DS._build(0, True))
     cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast"]
     assert all(row["common"] > 2 for row in cast(shipped) + cast(control)), "the cast's common set is back to the cohorts' narrow one"
+    won = lambda read: [sum(row["deciders"].get(d, 0) for row in cast(read)) for d in ("pursuit", "draw")]
+    (by_own, drawn), (by_mean, drawn_mean) = won(shipped), won(control)
+    assert by_own * (by_mean + drawn_mean) > by_mean * (by_own + drawn), (by_own, drawn, by_mean, drawn_mean)
     (pairs, own), (same, mean) = (tuple(sum(row[k] for row in read["pairwise"].values()) for k in (0, 1)) for read in (shipped, control))
     assert pairs == same >= 5000, (pairs, same)
     assert own * 2 > pairs > mean * 4, (own, mean, pairs)      # more than half part with their own pursuits, fewer than a quarter with the mean

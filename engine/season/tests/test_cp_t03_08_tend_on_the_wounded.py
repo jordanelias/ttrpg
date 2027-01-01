@@ -147,10 +147,11 @@ def test_a_believed_wound_beside_him_forms_tend_on_the_other_through_questions_f
 
 def test_hunger_is_mended_by_food_and_not_by_care():
     """THE REALM READING (seed 0, one season, `uniform` endowment: every larder empty at build, so the common people go short, which the shipped realm leaves nobody in its first season).
-    Hunger lowers the bodies of those it reaches, and none of them is mended: a tend asks that the hurt person has had their ration (B12b.42). Whoever is mended was hurt by something, had
-    eaten, and gets back `tend_share` of what they lacked, rounded down and at least 1.
+    Hunger lowers the bodies of those it reaches, and none of them is mended by care. Two rules see to it: a crowd is tended only where the stores can give it its whole ration (B12b.42,
+    `cohort_ration`, asked of the stores as they stand), and a town's crowd only by a churchman where a church stands, never by itself (v19 HOLY PLACES, #1107). Whoever is mended was hurt by something and gets back `tend_share` of
+    what they lacked, rounded down and at least 1.
     UNTIL 2027-01-01 THIS PINNED HOW MANY OF THE SHORT WERE TENDED, (54, 30) at the last. It was red from #920, and the count was kept up by `labour_mode` `off`, a control #966 (v19 FIELDS)
-    retired with the arm: with the fields worked, none of the 54 is mended at any of seeds 0, 1 and 2."""
+    retired with the arm: 52 were mended the merge before it and none at it, and none is now at any of seeds 0, 1 and 2."""
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     run(1, 0, w=w)
     short = {pid for pid in w._subsistence_shortfall if pid in w.persons}
@@ -163,4 +164,4 @@ def test_hunger_is_mended_by_food_and_not_by_care():
     assert all(c.delta[1][1] == c.delta[0][1] + max(int((w.persons[c.subject].body_ceiling - c.delta[0][1]) * share), 1) > c.delta[0][1] for _, c in healed), healed
     refused = [{o.predicate: o.value for o in e.observed} for e in w.log if e.kind == "tend.refused"]
     unfed = [seen for seen in refused if "ration.asked" in seen and seen["ration.taken"] < seen["ration.asked"]]
-    assert unfed, "the control: nobody unfed was offered care, so the ration was never asked"
+    assert unfed, "the control: nobody the stores cannot feed was offered care, so the ration was never asked"
