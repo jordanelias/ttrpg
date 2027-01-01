@@ -10378,9 +10378,7 @@ def test_the_npc_roster_is_read_and_not_merely_shipped(monkeypatch, tmp_path):
     # which is the point of `data/files.py`'s docstring (one anchor, checkable by grep).
     roster_path = files.REPO_ROOT / ROSTER
     assert roster_path.exists(), (
-        f"{ROSTER} is missing. Regenerate with `python tools/export_npc_roster.py --build`; "
-        "the harness falls back to deriving, so its absence is silent at runtime and is exactly "
-        "why it is asserted here")
+        f"{ROSTER} is missing: it is written by hand, and no realm is built without it")
 
     data = _yaml.safe_load(roster_path.read_text(encoding="utf-8"))
     rows = data["npcs"]
