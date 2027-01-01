@@ -334,6 +334,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
     if role == "town":                            # the town the thing or place named stands in, else the place itself
         at = w.sites[subject].rung if subject in w.sites else subject
         return world_q.settlement_at(w, at) or at
+    if role == "places":                          # every place the Event names, where the deed is done to several at once
+        return tuple(c.subject for c in e.changes if c.subject in w.rungs) or None
     if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named
         return held(subject)
     if role == "unseated":                        # who lost the seat
@@ -969,6 +971,11 @@ def told_of(w: "World", e) -> frozenset:
         out = _who_fills(w, _seats_of(w, e))
     elif e.kind == world_q.TENURE_OPENED:
         out = _who_fills(w, _seats_of(w, e), filled=True)
+    elif e.kind == "men.levied":      # ORDERS: each town men were raised from, and whoever holds or judges in it, wherever they are
+        act = causing_act(w, e)
+        towns = {c.subject for c in e.changes if c.subject in w.rungs}
+        crowds = {pid for pid, home in world_q.residence_of(w).items() if pid in w.persons and w.persons[pid].is_cohort and world_q.settlement_at(w, home) in towns}      # and the people they were taken from
+        return frozenset(crowds | {p for t in towns for p in _lords_of(w, t, e.emitted_at, act.actor, None) if p in w.persons and not w.persons[p].is_cohort})
     elif e.kind in CAPTIVE_KINDS:
         edges = {c.subject for c in e.changes}
         taken = {t.subject for t in w.tenures if t.kind == DETAIN_KIND and t.id in edges}

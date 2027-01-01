@@ -12,7 +12,7 @@ from ..state.gate import is_sworn_to
 from ._dispatch_realm import undrawn
 from .test_in10_record_operands import _resolve
 from .test_order_faults import _reached
-from .test_vm_mil_d_order_of_battle import DUKE, _ready_to_drill, _rec
+from .test_vm_mil_d_order_of_battle import DUKE, _army, _ready_to_drill, _rec, _step
 
 import pytest
 
@@ -124,3 +124,22 @@ def test_an_order_says_who_gave_it_and_whom_it_touches(monkeypatch):
     paper = lambda rid: w.records[rid].subject_matter
     assert paper("rec:o1")["by"] == paper("rec:o2")["by"] == KING
     assert paper("rec:o1")["touches"] == [TOWN, "set_s_031"] and paper("rec:o2")["touches"] == []
+
+
+def test_a_muster_is_known_in_each_town_it_drew_men_from():
+    """One act raises men from several towns: each town's people learn it, with how many came, who raised them and that it was done to their town. CONTROL: the crowd of a town no man came from learns nothing."""
+    w, rid = _army()
+    with undrawn(w):
+        out = _step(w, rid, "recruit")
+    news = next(e for e in out if e.kind == "men.levied")
+    towns = {c.subject for c in news.changes}
+    counted = {o.subject: o.value for o in news.observed if o.predicate == "levied"}
+    drawn = sum(n for _c, _t, n in _rec(w, rid)["trained"]) + sum(n for u in _rec(w, rid)["units"] for _c, n in u["assigned"])
+    assert len(towns) > 1 and set(counted) == towns and sum(counted.values()) == drawn > 0
+    d = SeasonDriver(w)
+    d.act_of.update({e.id: w.acts.get(e.causes[0]) for e in out})
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    crowds = {p.id: world_q.settlement_at(w, world_q.lives_in(p)) for p in w.persons.values() if p.is_cohort}
+    learned = {pid: {(c.subject, c.touched) for c in w.persons[pid].ledger if c.predicate == "men.levied"} for pid in crowds}
+    assert all({(t, t), (DUKE, t)} <= learned[pid] for pid, t in crowds.items() if t in towns)
+    assert not any(learned[pid] for pid, t in crowds.items() if t not in towns)

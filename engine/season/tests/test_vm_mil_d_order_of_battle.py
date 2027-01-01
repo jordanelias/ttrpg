@@ -71,7 +71,7 @@ def test_the_four_stems_read_army_state():
     reader = world_q.WorldReader(w, DUKE)
     assert [_state(w, rid)[s] for s in STEMS] == [False] * 4, "an empty army has nothing for the four verbs to do"
     # men put in the trained pool by a spoken command (the doctrine's step forms and assigns its own, v19 ARMIES)
-    assert [e.kind for e in _step(w, rid, "recruit", cohort="cohort_set_s_026", troop_type="levy", count=100)] == ["army.recruited"]
+    assert [e.kind for e in _step(w, rid, "recruit", cohort="cohort_set_s_026", troop_type="levy", count=100)] == ["army.recruited", "men.levied"]
     assert [_state(w, rid)[s] for s in STEMS] == [True, False, False, False]
     assert [e.kind for e in _step(w, rid, "form_unit")] == ["army.formed"]
     assert [_state(w, rid)[s] for s in STEMS] == [False, True, False, False], "the unit is formed with its doctrine role, empty, and the men wait for it (not understrength: the assign step fills it)"

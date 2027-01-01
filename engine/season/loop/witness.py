@@ -1278,7 +1278,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 did = (*did, did[1])
             if did and did[0] is not None and did[1] is not None and did[0] not in subjects:
                 subjects = list(subjects) + [did[0]]
-        for n, subj in enumerate(subjects):
+        about = [(s, None if did is None else did[1] if s == did[0] else s if s == did[3] and did[2] else None) for s in subjects]
+        if did and isinstance(did[1], tuple):      # a deed done to several: one claim of each, and one of its doer for each
+            about = [(s, s if s in did[1] and did[2] else None) for s in subjects if s != did[0]] + [(did[0], x) for x in did[1] if did[0] is not None]
+        for n, (subj, touched) in enumerate(about):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue
             cid = (e.id if via_knot and n == 0
@@ -1289,7 +1292,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
-            touched = None if did is None else did[1] if subj == did[0] else subj if subj == did[3] and did[2] else None
             c = Claim(cid, pid, subj, e.kind, True, w.tick, src, conf, "own", e.day,
                       doer=doer, touched=touched)
             if refracting:

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 521,
+  "count": 522,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -285,6 +285,7 @@
     "event.matter.turned": "matter turned against the speaker",
     "event.matter.undetermined": "matter undecided",
     "event.matter.voided": "matter voided",
+    "event.men.levied": "men levied",
     "event.migrate.refused": "move of house refused",
     "event.motion.carried": "motion carried",
     "event.motion.failed": "motion failed",

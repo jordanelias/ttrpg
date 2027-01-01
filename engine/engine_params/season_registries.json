@@ -10282,7 +10282,7 @@
         },
         "deed_touches": {
           "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
-          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `town`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `town`, `places` (several), `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
           "values": [
             "tenure.opened",
             "tenure.revoked",
@@ -10309,6 +10309,7 @@
             "site.ravaged",
             "site.damaged",
             "requisition.taken",
+            "men.levied",
             "siege.pressed",
             "person.captured",
             "army.arrived",
@@ -10531,6 +10532,11 @@
             "requisition.taken": {
               "doer": "actor",
               "touched": "subject",
+              "weigh": "none"
+            },
+            "men.levied": {
+              "doer": "actor",
+              "touched": "places",
               "weigh": "none"
             },
             "siege.pressed": {
@@ -21034,7 +21040,8 @@
           ],
           "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_recruit` RAISES troops on the army's `subject_matter` through `armyrecord.apply`, `share` the band's `task_fraction` (1, 1, 0.5; a failed draw writes nothing and emits `levy.shirked`). A payload naming `cohort`, `troop_type` and `count` is one spoken levy into the trained pool, bounded by the cohort's cap and Sites (`troop_types/recruitment.py::recruit_limit`). v19 ARMIES: ONE ORDER RAISES A UNIT -- a payload naming `troop_type`, `count` and `from` (a territory or town; `name` optional) raises the band's share of the count, no more than its people can give, into a new unit; none named is the doctrine's step (`armyrecord.step`: the army's target less what it holds, from the cohorts the seat may levy, `world_q.army_state`), its men formed and assigned in the same act, so none waits on paper. [ASSUMPTION; medium; Jordan to correct; revert: the flat write without the draw.]",
           "emits": [
-            "army.recruited"
+            "army.recruited",
+            "men.levied"
           ],
           "emits_on_refusal": {
             "eligibility": [
@@ -22070,7 +22077,7 @@
           "class": "ACTS",
           "social": "true",
           "by": "ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_unit` (`loop/effects_army.py`) replace an `army` Record's content with the one `modules/mass_battle/armyrecord.py` returns for that command, so the row that said `subject_matter` is written once, inside `(Record, exists)`'s gate, no longer holds for this kind. Every other kind stays write-once: each effect declines a Record that is not an `army`. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the four verbs, and mint an army afresh for every change.]",
-          "emits": "`army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.drilled` \u00b7 `army.disbanded` \u00b7 `army.discharged`"
+          "emits": "`army.recruited` \u00b7 `men.levied` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.drilled` \u00b7 `army.disbanded` \u00b7 `army.discharged`"
         },
         {
           "kind": "Rung",

@@ -46,6 +46,10 @@ lanes:
         added: 5
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
+      - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          gossip pushes out neither who serves under a lord nor that a post stands empty; an order names its giver and whom it touches; a muster is known in each town it drew men from and in no other
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 10
         behaviour: >-

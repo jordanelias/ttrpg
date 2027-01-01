@@ -33,7 +33,7 @@ from ..data.requires import ARMY_STATE_STEMS, Observation
 from ..queries import world_q
 from ..queries.world_q import DESERTED_STEM, faction_holding
 from ..queries.inputs import ArmyCommand, ArmyOptionsQuery
-from ..state.gate import NO_CHANGE, Change, Subject, may_levy
+from ..state.gate import ENTITY, NO_CHANGE, Change, Subject, may_levy
 from .effects_shared import _operand, _scaled, _share, effect_for, short_of
 
 #: The ladder's own `Degree` of each token an act's `res.degree` carries (`DEGREE_LABEL` read backwards: one table, not a second one).
@@ -82,7 +82,7 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
 
     def perform() -> None:
         rec.subject_matter = new
-    return Change((Subject.entity("records", rec.id, kind, observed=observed),), perform)
+    return Change((Subject.entity("records", rec.id, kind, observed=observed), *(_towns_levied(w, rec.id, base, new) if op == "recruit" else ())), perform)
 
 
 def _levied_through_seat(w: "World", a: "Act", faction: str, raising: bool = False) -> tuple:
@@ -145,7 +145,25 @@ def _raise(w: "World", a: "Act", rec, args: dict, res: "Resolution | None") -> C
 
     def perform() -> None:
         rec.subject_matter = new
-    return Change((Subject.entity("records", rec.id, "army.recruited", observed=observed),), perform)
+    return Change((Subject.entity("records", rec.id, "army.recruited", observed=observed), *_towns_levied(w, rec.id, base, new)), perform)
+
+
+#: What a town learns of men raised from it: how many.
+LEVIED_STEM = "levied"
+
+
+def _towns_levied(w: "World", rid: str, base: dict, new: dict) -> tuple:
+    """THE TOWNS AN ACT RAISED MEN FROM, one subject each, named by the town, with how many men of it came (ORDERS: a muster draws on several in one act, and each is to know it). What moves is the army's paper, as for a
+    death that empties a seat (`state/gate.py::Subject.seat`): the town's own row is not written, its people only stand under arms."""
+    def men(record: dict) -> dict:
+        out: dict = {}
+        for c, n in (*((c, n) for c, _t, n in record["trained"]), *(row for u in record["units"] for row in u["assigned"])):
+            if (town := world_q.settlement_at(w, world_q.lives_in(w.persons[c])) if c in w.persons else None) is not None:
+                out[town] = out.get(town, 0) + n
+        return out
+    before, after = men(base), men(new)
+    return tuple(Subject(t, (ENTITY, "records", rid, None), "men.levied", (Observation(t, LEVIED_STEM, after[t] - before.get(t, 0)),))
+                 for t in sorted(after) if after[t] > before.get(t, 0))
 
 
 @effect_for("recruit")
