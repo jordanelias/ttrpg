@@ -415,6 +415,9 @@ def test_an_officer_across_the_realm_holds_the_warrants_text(monkeypatch):
     assert world_q.hold_force(w, rec.id).subject == DUKE, "the paper stays with its maker"
     assert [c.value for c in _content(w, FAR, rec)] == [WIT.content_value(rec.subject_matter)]
     assert _content(w, ACCUSED, rec) == [], "the accused is not the warrant's addressee"
+    heard = {p.id for p in w.persons.values() if any(c.predicate == "warrant.issued" for c in p.ledger)}      # ED-IN-0637: nor does he, or anybody not in the room, hear of it
+    there = {p for p in w.persons if world_q.place_of(w, p) == world_q.place_of(w, DUKE)}
+    assert {DUKE, FAR} <= heard <= there | {FAR} and ACCUSED not in heard, heard
 
 
 def test_the_accused_of_a_case_holds_its_citation():

@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4202
     warrants:
+      - batch: who hears of warrants, courts and service (`ED-IN-0637`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a court called, a matter dismissed and a founding nobody accepted reach their own town and no other; a sitting of Parliament reaches the realm
       - batch: who struck them is forgotten last (`ED-IN-0636`, 2027-01-01)
         added: 1
         behaviour: >-

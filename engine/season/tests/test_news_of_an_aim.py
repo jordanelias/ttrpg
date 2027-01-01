@@ -7,7 +7,7 @@ from ..data.matrix import Step, WriteClass
 from ..epistemic import _ch_reach, aims_given_up, announced
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Act, Claim
+from ..state.carriers import Act, Claim, Event, Receipt
 
 ENDINGS = ("commitment.ended", "tenure.closed")
 
@@ -74,3 +74,19 @@ def test_a_house_left_is_news_of_the_realm_and_is_heard_of_once():
     got = {p: {c.predicate for c in w.persons[p].ledger if c.id not in before[p] and c.predicate in ENDINGS} for p in there}
     heard = {p: k for p, k in got.items() if k}
     assert heard and all(k == {"commitment.ended"} for k in heard.values()), heard
+
+
+def test_a_courts_business_is_its_towns_news_and_a_sitting_of_parliament_the_realms():
+    """ED-IN-0637. CONTROL: the same calling of a court with a motion on it, which makes it Parliament's, reaches the far town."""
+    w = build_realm(0)
+    who, _aim, near, far = _wanter(w)
+    w.acts.append(Act(id="a_call", actor=who, verb="convene", payload={"subject": world_q.place_of(w, who)}))
+    w.dates["d_court"] = {"venue": world_q.place_of(w, who), "called": ()}
+
+    def heard(kind, subject):
+        e = Event(f"e_{kind}", kind, [Receipt(subject, "set", "Act", "exists")], ["a_call"], w.tick)
+        return [_ch_reach(w, e, p) for p in (near[0], far)], announced(w, e)
+    for kind, subject in (("date.scheduled", "d_court"), ("matter.dismissed", near[1]), ("office.unrecognised", "off_nobody_took")):
+        assert heard(kind, subject) == ([True, False], False), kind
+    w.dates["d_court"]["motion"] = "prop_leave"
+    assert heard("date.scheduled", "d_court") == ([True, True], True)
