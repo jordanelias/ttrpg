@@ -25,7 +25,7 @@ import math
 from collections import Counter, namedtuple
 from dataclasses import dataclass, fields, replace
 from fractions import Fraction
-from typing import Any, Callable, NamedTuple, Optional
+from typing import Any, Callable, Iterable, NamedTuple, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree, degree_from_net
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
@@ -6545,6 +6545,19 @@ def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str]) -> O
     if here is None or there is None or here == there or gathered(w, here) != gathered(w, there):
         return None
     return there if not held_in_place(w, who) and admits_audience(w, who, there) else None
+
+
+def about_town(w: World, pid: str, heard: Iterable[str] = ()) -> tuple:
+    """FIELDWORK: WHOM `pid` MAY CALL ON, GOING ROUND THE TOWN THEY ARE IN: each living person they know of (`heard`: or have just been told of) who is in it, nobody they believe stands above them (who is asked beforehand, or not at
+    all), no crowd; in id order. In a town one sees who is about it."""
+    above = officers_heard_of(w, w.persons[pid])
+    return tuple(x for x in dict.fromkeys((*heard, *known_persons(w.persons[pid].ledger, pid))) if x != pid and x in w.persons and x not in above and not w.persons[x].is_cohort and in_the_same_town(w, pid, x))
+
+
+def matters(w: World, questions: Iterable[Question], known: frozenset) -> tuple:
+    """FIELDWORK: WHAT SOMEBODY WOULD RAISE WITH ANOTHER: what the `questions` on their mind are about, the most pressing first, as many as they hold in view. `known`: whom they know of,
+    since one of them may have died without their hearing."""
+    return tuple(dict.fromkeys(q.referents[0] for q in list(questions)[:w.fixtures.get("view_k")] if q.referents and _class_as_asker_holds(w, q.referents[0], known) is not None))
 
 
 def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:

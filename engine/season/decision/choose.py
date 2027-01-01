@@ -1030,6 +1030,7 @@ def settle_answers(ranked: list) -> list:
     out.decide = getattr(ranked, "decide", None)
     out.forgone_of = getattr(ranked, "forgone_of", None)
     out.leans = getattr(ranked, "leans", None)
+    out.visit = getattr(ranked, "visit", False)
     return out
 
 
@@ -1076,6 +1077,23 @@ def feeling_toward(p: Person, other: str, fx: "Fixtures") -> float:
     (ED-FA-0147: fear and respect join here)."""
     gain, share = stance_scalers(fx)
     return (1.0 + gain) * share * _bounded(regard(p, other, fx), fx.get("stance_clamp"))
+
+
+class FollowUp(NamedTuple):
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`."""
+    who: str
+    on: str
+
+
+def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
+    """HOW MANY QUESTIONS `p` TAKES FROM SOMEBODY IN A DAY: `talk_patience`, and more or fewer by what they feel about them; one they would not answer wears them twice (`loop/resolve.py::_follow_ups`)."""
+    return max(1, fx.get("talk_patience") + round(feeling_toward(p, asker, fx)))
+
+
+def named_in(said: Any) -> tuple:
+    """WHAT AN ANSWER NAMES BESIDE WHAT WAS ASKED ABOUT, in the order heard: whose hand it was, who or what it touched, what it was said to be, and whom the speaker had it from."""
+    hand = getattr(said.pairing, "who", None)
+    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
 
 
 def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None) -> Any:
@@ -1606,6 +1624,7 @@ class Ranked(list):
     decide: Optional[Callable[[Candidate], str]] = None
     leans: Optional[Callable[[Candidate], bool]] = None         # v17 M.C: does the computed chooser lean to it (a score above 0)? `None` off a player's pick
     forgone_of: Optional[Callable[[Candidate, list], tuple]] = None
+    visit: bool = False     # FIELDWORK: a player means to go round the town, whomever they have named for it (`decision/sheet.py`)
     held: tuple = ()        # `((candidate, its terms), ...)`: what the person's own lines struck, best first, for the player's sheet, which still offers it (`decision/sheet.py`)
 
 
@@ -1870,6 +1889,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     aim up to fill his five. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
+    visit = visit or getattr(ranked, "visit", False)
     order = ranked              # as it was handed in: a second packing needs what it carries (`Ranked.leans`), which the filters below drop
     rule = fx.get("scene_packing_rule")
     require_member(

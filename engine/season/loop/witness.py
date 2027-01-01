@@ -1342,16 +1342,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `(questioner, questioned_about, <the question's subject>)`, with the act's own `when`, through the observation deposit (`observation_deposit_mode`: `none` deposits nothing, the control).
         # The topic is the one the act carried (`on`), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
         # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
-        # De-duplicated on `(questioner, questioned_about, day)` through `seen_obs`, as every observation is.
+        # De-duplicated on `(questioner, questioned_about, day, topic)` through `seen_obs`, as every observation is.
         asking = self.act_of.get(e.id)
         if (obs_mode != "none" and only is None and asking is not None and (asking.verb == KIND_VERB[ASKED_KIND] or QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ()))
                 and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
             qrow = VERB_TABLE[asking.verb]
             asked_kinds = {k for ks in qrow.emits_by_degree.values() for k in ks}      # the kinds of an act that was folded and asked him: a refusal, a lost draw or a fold's own `act.ineligible` is none of them
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
-            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day) not in seen_obs:
-                seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day))
-                topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
+            topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
+            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day, topic) not in seen_obs:
+                seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day, topic))
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
