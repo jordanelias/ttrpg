@@ -186,6 +186,12 @@ def test_a_demand_refused_goes_on_pressing_both_houses_and_waiting_wins_no_town(
     w.tick -= 9
     w.records["rec_no_court"] = Record("rec_no_court", TOWN, "case", subject_matter={"terms": DUCHESS, "accuser": DUKE, "charge": None, "arrangement": None, "unheard": "no court"})
     assert dict((v, s) for v, _x, s in Q.presses(w, duke, about)) == {"petition": 3.0}, "pressed to a case he has been told no court will hear"
+    with monkeypatch.context() as tipped:      # and to the war itself, once it is open and for the one who asked alone
+        tipped.setattr(Q, "war_stage", lambda w, p, own, target: Q.WAR_OPEN if {own, target} == {VAR, HAF} else None)
+        assert ("declare", HAF, 3.0) in Q.presses(w, duke, about) and "declare" not in {v for v, _x, _s in Q.presses(w, duchess, about)}
+        q = next(q for q in Q.questions_for(w, duke) if (HAF, "war_aim") in q.occasions)
+        assert choose.occasion_of(duke, next(c for c in _formed(w, DUKE, q) if c.verb == "declare" and c.subject == HAF), q, w.fixtures) == (HAF, "war_aim", w.fixtures.get("occasion_steps") + 3.0), "it never reached the choice"
+    assert "declare" not in {v for v, _x, _s in Q.presses(w, duke, about)}, "pressed to a war that is not open"
     straw = _harmed(w, DUCHESS, DUKE, "tenure.revoked", w.tick)
     _harmed(w, DUCHESS, DUKE, "arrest.made", w.tick)      # told again, or another that season: the worst of it counts
     assert ("surrender", asked.value, 2) in Q.presses(w, duchess, about) and straw, "pressed on, she has no more reason to yield"

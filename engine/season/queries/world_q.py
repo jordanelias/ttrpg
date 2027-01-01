@@ -8675,7 +8675,7 @@ def _harm_of(verb: str) -> float:
 def presses(w: World, p: Person, classes) -> tuple:
     """A REFUSED DEMAND GOES ON PRESSING BOTH HOUSES: `((verb, id, steps), ...)`, what it adds, in occasion steps, to each act `rosters.yaml: occasion_answers` lists under `demand_refused` that a head `p` could already do (`classes`, the ids
     their questions carry for it) to the other house: to its people, its posts and its stores, and to raise their own men. It grows a step for each season the demand stands (`_pressed_since`), up to what an occasion is worth, less what the act itself
-    does to the other (`_harm_of`): so a word, a case or a motion is thought of first and a post taken later, and each is still weighed with what it costs them. And to giving up what is asked of them it adds the harm they have heard of the asker's house
+    does to the other (`_harm_of`): so a word, a case or a motion is thought of first and a post taken later, and each is still weighed with what it costs them. So it does to the war itself, for the head who asked, once war is open to them (`war_stage`; ED-FA-0127: it builds up over time, then tips). And to giving up what is asked of them it adds the harm they have heard of the asker's house
     doing theirs since it asked, the worst of each season, never the mere waiting: nobody gets a town by asking. `()` for who heads nothing."""
     worth: dict = {}
     for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id):
@@ -8691,6 +8691,8 @@ def presses(w: World, p: Person, classes) -> tuple:
                     for x in {i for i, c in classes if c == VERB_TABLE[verb].referent_class} if steps > 0 else ():
                         if _presses_on(w, p, own, verb, x, other) and steps > worth.get((verb, x), 0.0):
                             worth[verb, x] = steps
+                if house == other and war_stage(w, p, own, other) == WAR_OPEN:
+                    worth["declare", other] = max(stood, worth.get(("declare", other), 0.0))
                 gravest: dict = {}      # the worst of each season they heard of any: one deed may be told them twice
                 for when, grade, _i in harms_between(w, p, own, asker) if house == own else ():
                     if when > asked.when:
