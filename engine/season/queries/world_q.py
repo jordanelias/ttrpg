@@ -142,7 +142,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
+from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, once_as_they_stand, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
@@ -7253,7 +7253,7 @@ def faction_regarded(w: World, p: Person, faction: str) -> tuple:
               else creed.subject if (creed is not None and HEAD_SEAT.get(name) is None and creed.subject in w.persons) else None)
     return tuple(x for x in dict.fromkeys(
         ((leader,) if leader is not None else ())
-        + tuple(d for d in deed_doers(p.ledger, {"kinds": DEED_KINDS}, p.id) if d in inside)
+        + tuple(d for d in once_as_they_stand(p, "doers of any deed", lambda: deed_doers(p.ledger, {"kinds": DEED_KINDS}, p.id)) if d in inside)      # asked for every faction
         + tuple(d for d in p.remembered if d in inside))
         if x != p.id)
 
@@ -8073,15 +8073,15 @@ def terms_in_hand(w: World, p: Person) -> tuple:
     out = set()
     lost = frozenset((*VERB_TABLE["commit"].emits_on_refusal, *VERB_TABLE["commit"].draw_kinds))
     # v19 ASKED: of one maker's papers on the same terms only the newest he has read stands; an older one is replaced, to be neither accepted nor refused (a refused newer one does not revive it)
-    newest = {}
-    for c in p.ledger:
+    newest, contents = {}, _filed(p.ledger).contents
+    for c in contents:
         said = content_said(c) if c.subject in held or c.subject in posted else None
         if said and c.subject in w.records and addressed_to(said, p.id) and (maker := issuer_of(w, c.subject)) is not None:
             age = (made_at(w, c.subject) or 0, _made_day(w, c.subject), c.subject)
             newest[maker, said.get("terms")] = max(age, newest.get((maker, said.get("terms")), age))
-    replaced = {c.subject for c in p.ledger if c.subject in w.records and (said := content_said(c)) and (maker := issuer_of(w, c.subject)) is not None
+    replaced = {c.subject for c in contents if c.subject in w.records and (said := content_said(c)) and (maker := issuer_of(w, c.subject)) is not None
                 and (top := newest.get((maker, said.get("terms")))) and top[2] != c.subject}
-    for c in p.ledger:
+    for c in contents:
         said = content_said(c) if c.subject in held or (c.subject in posted and not _in_person(content_said(c))) else None
         form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
         if c.subject in refused or c.subject in replaced or form is None or form.made_by not in TERMS_DRAFTED or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id):
@@ -10201,7 +10201,7 @@ def _instruments_known(w: World, p: Person) -> tuple:
     """THE FORMED INSTRUMENTS `p` KNOWS OF, sorted (FA-P1's `writs_addressed` test, COL_A edit 5): those he holds on a live `hold`, and those whose content claim his
     own ledger holds."""
     ids = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
-    ids |= {c.subject for c in p.ledger if content_kind(c) == FORM_KIND and c.subject in w.records}
+    ids |= {c.subject for c in _filed(p.ledger).contents if content_kind(c) == FORM_KIND and c.subject in w.records}
     return tuple(sorted(rid for rid in ids if instrument_of(w, rid) is not None))
 
 
@@ -10297,9 +10297,10 @@ DESTROYED_PAPER = VERB_TABLE["destroy_record"].emits[0]      # `destroy_record`'
 def _broken(w: World, p: Person):
     """`(instrument, content, the other side)` for each instrument `p` is party to -- its maker, or a person its `to` names -- and reads as broken from his own ledger's content claim: in force with
     `person_q.kept` below 0 over it, or (v19 STRAWS) its paper gone and him holding word that its maker destroyed it while its term ran. The judgement is his ledger's alone; the world supplies only who made it, when, and whether it stands."""
-    lost = {c.subject for c in p.ledger if content_kind(c) == FORM_KIND and c.subject not in w.records}
+    papers = _filed(p.ledger).papers
+    lost = {rid for rid, said in papers.items() if rid not in w.records and any(content_kind(c) == FORM_KIND for c in said)}
     for rid in (*_instruments_known(w, p), *sorted(lost)):
-        content = next((content_said(c) for c in reversed(p.ledger) if c.subject == rid and content_kind(c) == FORM_KIND), None)
+        content = next((content_said(c) for c in reversed(papers.get(rid, ())) if content_kind(c) == FORM_KIND), None)
         maker = issuer_of(w, rid)
         if content is None or not (_burnt_by(w, p, rid, content, maker) if rid in lost else in_force(w, w.records[rid])):
             continue

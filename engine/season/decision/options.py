@@ -66,7 +66,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
+    teller_weight, petition_addressee, vacant_named, charge_offence, _filed, _Filed, once_as_they_stand, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -153,11 +153,11 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     if hearer not in fresh_to:
         fresh_to[hearer] = _believed_known(p, hearer), None
     known, news = fresh_to[hearer]
-    stale = {c.predicate for c in pool if c.subject == subject and known(c)}
+    stale = {c.predicate for c in _filed(pool).about_subject(subject) if known(c)}
     if not any(x.predicate in stale for x in said):
         return said
     if news is None:
-        news = [c for c in pool if not known(c) and is_news(c)]
+        news = _Filed((c for c in _filed(pool).news.claims if not known(c)), only_news=True)
         fresh_to[hearer] = known, news
     fresh = tuple(x for x in again(news) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
     taken = {x.predicate for x in fresh}
@@ -1861,7 +1861,7 @@ def document_read(p: Person, rid, tick: int = 0, decay: int = 0) -> Optional["Cl
     """`p`'s OWN READING OF DOCUMENT `rid`: the newest `content:<kind>` claim on it in his ledger (`LedgerReader`'s
     comparator, `held_record_claims`' rule), whether he holds the Record or only read it made before him; `None`
     where he holds no reading. Person-side and World-free (AX-2)."""
-    return LedgerReader([c for c in p.ledger if c.subject == rid and content_said(c) is not None
+    return LedgerReader([c for c in _filed(p.ledger).papers.get(rid, ()) if content_said(c) is not None
                          and content_kind(c) in RECORD_SOURCED_OPERANDS], tick=tick, decay=decay).belief_among()
 
 
@@ -1872,7 +1872,7 @@ def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tupl
     test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
     its content to an addressee who witnessed the making or was told. Person-side and World-free (AX-2); in the ledger's order, one per document."""
     out = []
-    rids = dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind)
+    rids = dict.fromkeys(c.subject for c in _filed(p.ledger).contents if content_kind(c) == kind)
     false = doubted(p.ledger) if rids else ()     # a paper he knows is forged names nothing to him (his own forgery too)
     for rid in (r for r in rids if r not in false):
         c = document_read(p, rid, tick, decay)
@@ -2372,6 +2372,13 @@ class _Offer:
 
     def __init__(self, p: Person, granted: frozenset, foes: frozenset = frozenset()):
         self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
+        self.__dict__.update(once_as_they_stand(p, "offers", lambda: vars(_Standing(p))))      # one reading of themself, whatever the seat, the matter and the wars
+
+
+class _Standing:
+    """What a person knows of their own place that the reasons for a form turn on."""
+
+    def __init__(self, p: Person):
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
