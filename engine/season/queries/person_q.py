@@ -2905,14 +2905,14 @@ def stands_for(p: Person, reading: str) -> tuple:
 
 def _descent_held_against(p: Person, q: str, descent: str, most: float, fx) -> float:
     """WHAT `p` HOLDS AGAINST SOMEBODY OF `descent` AS ONE OF THEIR PEOPLE, in stance steps, `most` at the most. Nothing against their own people, and nothing for a creed or for what they think of a
-    government: one is a faith, the other indifference. Of a descent the caste holds down: `most`, where `p` is of a house that keeps the caste (`rosters.yaml: political_axes`). Of another power's people:
+    government: one is a faith, the other indifference. Of a descent the caste holds down: `most`, where `p` is of a house that keeps the caste (`rosters.yaml: political_axes`) and has not stayed undecided on it themself (`npcs.yaml: undecided`). Of another power's people:
     `most`, where `p` has heard of a war between that power and their house in the last `estimate_window_seasons`; else the worst that another of that people, seen for such, has done `p` or theirs
     (`_harms`; what `q` did is weighed already)."""
     houses, power = _member_of(p), PEOPLE_OF.get(descent)
     if descent == p.heritage or power in houses:
         return 0.0
     if descent in HELD_LOW:
-        return most if any("keep" in AXIS_SIDES.get(house, {}).get("caste", {}) for house in houses) else 0.0
+        return most if "caste" not in p.undecided and any("keep" in AXIS_SIDES.get(house, {}).get("caste", {}) for house in houses) else 0.0
     if power is None:
         return 0.0
     if faction_prop_id(power) in foes_declared(p, houses, fx.get("estimate_window_seasons")):
@@ -5101,6 +5101,14 @@ def _names_a_house(c) -> bool:
     return c.predicate in (JOINED_KIND, RELEASE_KIND) and c.touched is not None and is_faction_proposition(c.touched)
 
 
+def house_joined(ledger, who: str) -> frozenset:
+    """The house `who` was last heard to join and not to leave, by the holder's own claims: empty where there is none."""
+    moves = _filed(ledger).moves.get(who, ())
+    last = max(((c.when, c.lap) for c in moves), default=None)
+    joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
+    return frozenset(joined - left)
+
+
 def _factions_named(ledger, who, held) -> frozenset:
     """THE FACTION PROPOSITIONS THE HOLDER'S OWN CLAIMS GIVE `who`: those paired with him by a claim of a kind a `commit` opener emits (the subjects of
     the claims of that kind deposited at his claim's `(when, lap)` that are rostered factions, `is_faction_proposition`: an emerged creed is not
@@ -5109,12 +5117,7 @@ def _factions_named(ledger, who, held) -> frozenset:
     that word of a joining carries); a post outranks it, since whoever takes up a cause may keep their seat, and old news told late is the last heard. `held` is `{seat: holders_named(ledger, seat)}`, read once by the caller."""
     out = set(_filed(ledger).joined.get(who, ()))
     out |= {faction_prop_id(f) for f, seats in SEATS_OF_FACTION.items() if any(who in held[s] for s in seats)}
-    if not out:
-        moves = _filed(ledger).moves.get(who, ())
-        last = max(((c.when, c.lap) for c in moves), default=None)
-        joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
-        out = joined - left
-    return frozenset(out)
+    return frozenset(out or house_joined(ledger, who))
 
 
 class SeatHolders(dict):

@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: whoever is asked to take somebody in weighs whose they are (2027-01-01)
+        added: 1
+        behaviour: >-
+          one known for another house is held back from a yes, and one of an enemy's house further, beside what the one asked thinks of them; neither is barred, and somebody of no known house is not held back
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
