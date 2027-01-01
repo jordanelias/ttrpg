@@ -380,10 +380,8 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     CONTROL, below: the same realm with `body_step` swept back to the control arm moves no body, so
     the fall is the shipped arm's. PINNED TO `granary_seasons` 0 (B12a.55): under the shipped 4 no cohort is short at season 0, so there is no fall to read. PINNED TO
     `hunger_severity_draw` `False` (B12a.62): the fall asserted is `step x shortfall`, the undrawn arm's arithmetic.
-    v11 CP-T03-08 (`tend` forms on the wounded) is read at its revert: with it live, every short cohort is stamped for
-    itself below its ceiling and tends itself whole in the same season (MEASURED, seed 0: 37 of 37 tended, `fell` 0), so the
-    fall this test observes would be erased before the season's end. Its own effect is pinned in
-    `test_cp_t03_08_tend_on_the_wounded.py::test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige`."""
+    v11 CP-T03-08 (`tend` forms on the wounded) is read at its revert, so that nobody's tend can hide the fall; what care does for the hungry is
+    `test_cp_t03_08_tend_on_the_wounded.py::test_hunger_is_mended_by_food_and_not_by_care`."""
     from .test_cp_t03_08_tend_on_the_wounded import revert_cp_t03_08
     revert_cp_t03_08(monkeypatch)
     from .test_b11a_duel_reach import revert_b11a
