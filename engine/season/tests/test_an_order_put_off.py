@@ -10,7 +10,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.verbs import ALIGNMENT, WRIT_ANSWERS, align_kind
 from ..decision.budget import Allowance
-from ..decision.choose import Ranked, make_ranker, pack_scenes
+from ..decision.choose import Ranked, make_ranker, pack_scenes, put_off_first
 from ..decision.questions import assemble
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
@@ -59,6 +59,21 @@ def test_one_already_put_off_is_not_put_off_again_and_a_refusal_with_no_day_send
     p = Person(ME, ledger=[Claim("c", ME, "o1", COMPLIANCE_DEFERRED, True, 0, "firsthand", 100, "own", 3, doer=ME)])
     assert _pack(_orders(3), p, day=5, last=4) == [(COMPLY, "o0", True, 0), (COMPLY, "o2", True, 0)]
     assert _pack([Candidate(DEFY, "o0")], day=5, last=4) == []
+
+
+def test_what_was_put_off_is_answered_before_anything_new_the_longest_put_off_first():
+    """Whether or not he leans to it, and with whichever answer he ranks the higher. CONTROLS: one answered since; a player's own order, left as they named it; the road to a court, which still comes first."""
+    put = lambda n, rid, kind, lap: Claim(n, ME, rid, kind, True, 0, "firsthand", 100, "own", lap, doer=ME)
+    p = Person(ME, ledger=[put("a", "late", COMPLIANCE_DEFERRED, 5), put("b", "early", COMPLIANCE_DEFERRED, 3), put("c", "done", COMPLIANCE_DEFERRED, 1), put("d", "done", "compliance.given", 2)])
+    allow = lambda **kw: Allowance(5, wrote=5, day=1, last=18, end=90, reach=_reach, **kw)
+    named = [Candidate(v, s) for v, s in (("move", "court"), ("survey", "s_1"), (COMPLY, "done"), (COMPLY, "late"), (DEFY, "early"), (COMPLY, "early"))]
+    ranked = Ranked(named)
+    assert [c.subject for c in put_off_first(p, ranked, allow())] == [c.subject for c in named], "CONTROL: a player's"
+    ranked.leans = lambda c: False
+    out = put_off_first(p, ranked, allow())
+    assert [(c.verb, c.subject) for c in out][:3] == [(DEFY, "early"), (COMPLY, "late"), ("move", "court")] and len(out) == len(named)
+    assert [out.leans(c) for c in out[:3]] == [True, True, False]
+    assert put_off_first(p, ranked, allow(court="court"))[0].verb == "move"
 
 
 def test_two_orders_to_two_places_one_is_obeyed_and_word_of_the_other_goes_before_they_leave():

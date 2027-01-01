@@ -13,6 +13,10 @@ lanes:
         added: 1
         behaviour: >-
           a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
+      - batch: WHAT WAS PUT OFF COMES FIRST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever put an order off answers it, one way or the other, before any new business when they next choose
       - batch: NO RIDING TO AND FRO (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-

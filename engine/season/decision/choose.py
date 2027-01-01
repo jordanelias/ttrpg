@@ -1891,7 +1891,22 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
     # §26.3: the PERSON triages: what is packed is his own choice of what to leave undone, taken against an allowance he ASKED for (`n_scenes`, `ask_budget()`'s
     # `Allowance`) -- not an engine truncating a tail. v17 M.C: he chooses what he will do in this stretch, and all of it is released.
-    return pack_scenes(p, owed_first(p, settle_answers(ranked), n_scenes, fx, q), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
+    return pack_scenes(p, put_off_first(p, owed_first(p, settle_answers(ranked), n_scenes, fx, q), n_scenes), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
+
+
+def put_off_first(p: Person, ranked: list, allow) -> list:
+    """WHAT HE PUT OFF COMES FIRST WHEN HE NEXT CHOOSES: an order he sent word of that it waits, and has not answered since, is answered before any new business, the longest put off first, whichever of obeying and refusing
+    he ranks the higher: or "not now" would be a no that nobody hears. The road to a court still comes before it. A player's own order (no `leans`) is left as they named it."""
+    leans = getattr(ranked, "leans", None)
+    last = {c.subject: c for c in p.ledger if c.doer == p.id and c.predicate in (*WRIT_ANSWERED_KINDS, COMPLIANCE_DEFERRED)} if leans is not None else {}
+    waits = sorted((c for c in last.values() if c.predicate == COMPLIANCE_DEFERRED), key=lambda c: (c.when, c.lap))
+    answers = [a for c in waits if (a := next((x for x in ranked if x.verb in ANSWER_VERBS and x.subject == c.subject), None)) is not None]
+    if not answers:
+        return ranked
+    first = 1 if getattr(allow, "court", None) is not None else 0
+    out = Ranked([*ranked[:first], *answers, *(c for c in ranked[first:] if not any(c is a for a in answers))])
+    out.decide, out.forgone_of, out.leans = ranked.decide, ranked.forgone_of, lambda c: any(c is a for a in answers) or leans(c)
+    return out
 
 
 def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") -> list:
