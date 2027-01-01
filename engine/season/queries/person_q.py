@@ -150,8 +150,8 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
-    known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    known (`over`: the wars the holder has heard are over), for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
+    could not offer terms; and for the newest word of the house each person joined or left, which outlasts the first day as a post does. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -163,6 +163,10 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     for c in p.ledger:
         if c.subject in HEAD_SEATS and c.predicate in seating:
             last[c.subject] = max(last.get(c.subject, (c.when, c.lap)), (c.when, c.lap))
+    sides: dict = {}                      # `{person: when they were last heard to join a house or leave one}`
+    for c in p.ledger:
+        if _names_a_house(c):
+            sides[c.subject] = max(sides.get(c.subject, (c.when, c.lap)), (c.when, c.lap))
     changed = set(last.values())
     held = {id(c): c.value for s in HEAD_SEATS if (c := believed_holder_claim(p, s)) is not None}
     leaders = {c.subject for c in p.ledger if c.predicate in seating and (c.when, c.lap) in changed} | set(held.values())
@@ -172,6 +176,8 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
         if c.predicate == WAR_DECLARED_KIND and (c.when, c.lap, c.chain) not in past:
             return 2
         if id(c) in held or (c.predicate in seating and (c.when, c.lap) in changed) or (c.subject in leaders and c.predicate in (KNOWN_PERSON_CLAIM.get("predicate"), PERSON_DIED)):
+            return 2
+        if _names_a_house(c) and sides[c.subject] == (c.when, c.lap):
             return 2
         if is_cited(c) or (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap) in moments):
             return 2
@@ -725,6 +731,7 @@ def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
 
 TENURE_CLOSED = "tenure.closed"             # a hold, an oath or a commitment ended
 RELEASE_KIND = "commitment.ended"           # `release`'s kind: a commitment let go (`data/verbs.py` holds its row)
+JOINED_KIND = "commitment.made"             # `commit`'s: a commitment taken up
 GIVEN_UP_KINDS = frozenset(("commit", "oblige", "hold", "tie", "knot", "succeed"))     # the edges `release` closes, by kind
 
 _CONTROL_CONFIDENCE = DEFAULT_FIXTURES.get("confidence_default")     # [canonical: engine/season/data/fixtures.py §confidence_default]
@@ -4251,6 +4258,10 @@ _HOLD_EMITS, _HOLD_EXCLUSIVE = _kinds_of_tenure("hold")
 HOLD_OPEN_KINDS = _HOLD_EXCLUSIVE - frozenset(k for r in _verbs.VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks)
 _OPENS_SOME = frozenset(v for vs in _verbs._OPENERS_FROM_EFFECTS.values() for v in vs)
 HOLD_CLOSE_KINDS = _HOLD_EMITS & _emitted_by(v for v, r in _verbs.VERB_TABLE.items() if "Tenure.until" in r.writes and v not in _OPENS_SOME)
+TENURE_OPENED = "tenure.opened"
+#: A SEAT IS TAKEN BY AN OPENING (`confer`'s `tenure.opened`) OR BY AN HEIR'S CLAIM (`_eff_succeed` opens its `hold` under `succession.claimed`, never `tenure.opened`).
+SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
+SEAT_PREFIX = "off_"           # how every Office's id begins
 #: THE KINDS OF A PERSON'S OWN MOVEMENT, derived the same way from the `contain` openers (`move`, `march`, `migrate`, ...).
 MOVE_KINDS = _kinds_of_tenure("contain")[1]
 
@@ -4285,10 +4296,12 @@ def holders_named(ledger, obj) -> tuple:
     ledger alone, so the seat itself is excluded and every other subject of the Event is named -- the conferrer beside the man
     conferred on (`claim_subjects`' `both`), and, when one person witnesses two seat changes in one lap, both holders. The reader
     that needs persons only (`world_q`'s call sites) drops the ids the world knows to be something else; it asks nothing of any
-    person's state. Each holder once."""
+    person's state. Each holder once.
+    A SEAT is held by what fills one (`SEAT_OPENING_KINDS`): a ruling also opens a hold, on its paper, and names the judge's seat beside whoever it was given on, who holds no seat by it."""
     filed = _filed(ledger)
     if obj in filed.holders:
         return filed.holders[obj]
+    opening = SEAT_OPENING_KINDS if str(obj).startswith(SEAT_PREFIX) else HOLD_OPEN_KINDS
     news = filed.holding
     # A closing claim ends the SEAT's holders at its `(when, lap)` (`seat_end`: the newest closing or death claim about `obj` itself -- the Event's one pass, the pairing key the
     # opener side uses; a witness of K's release of ANOTHER commitment holds `(K, tenure.closed, True)` at a newer key and says nothing of the seat). A holder's own closing claim
@@ -4300,7 +4313,7 @@ def holders_named(ledger, obj) -> tuple:
             ends[c.subject] = (c.when, c.lap)
     named: dict = {}
     for c in news:
-        if c.subject != obj or c.predicate not in HOLD_OPEN_KINDS:
+        if c.subject != obj or c.predicate not in opening:
             continue
         key = (c.when, c.lap)
         if seat_end is not None and seat_end > key:
@@ -4320,15 +4333,26 @@ def holders_named(ledger, obj) -> tuple:
 _COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0] - HOLD_CLOSE_KINDS     # v19 JOINING: a tie closing, which a joining emits for a post laid down, gives nobody a house
 
 
+def _names_a_house(c) -> bool:
+    """Whether the claim `c` says its subject joined a house, or left one, and names it (`Claim.touched`)."""
+    return c.predicate in (JOINED_KIND, RELEASE_KIND) and c.touched is not None and is_faction_proposition(c.touched)
+
+
 def _factions_named(ledger, who, held) -> frozenset:
     """THE FACTION PROPOSITIONS THE HOLDER'S OWN CLAIMS GIVE `who`: those paired with him by a claim of a kind a `commit` opener emits (the subjects of
     the claims of that kind deposited at his claim's `(when, lap)` that are rostered factions, `is_faction_proposition`: an emerged creed is not
     recognised by its id alone), and the faction of each rostered seat the claims name him holding (`holders_named`, `org_faction`'s rule through
-    `SEATS_OF_FACTION`: a seat founded in play has no row, a stated limit). `held` is `{seat: holders_named(ledger, seat)}`, read once by the caller."""
+    `SEATS_OF_FACTION`: a seat founded in play has no row, a stated limit). Where those give none, the house he was last heard to join and not to leave (`Claim.touched`, all
+    that word of a joining carries); a post outranks it, since whoever takes up a cause may keep their seat, and old news told late is the last heard. `held` is `{seat: holders_named(ledger, seat)}`, read once by the caller."""
     keys = {(c.when, c.lap, c.predicate) for c in ledger if c.subject == who and c.predicate in _COMMIT_OPEN_KINDS}
     out = {c.subject for c in ledger if c.predicate in _COMMIT_OPEN_KINDS and (c.when, c.lap, c.predicate) in keys
            and c.subject != who and is_faction_proposition(c.subject)}
     out |= {faction_prop_id(f) for f, seats in SEATS_OF_FACTION.items() if any(who in held[s] for s in seats)}
+    if not out:
+        moves = [c for c in ledger if c.subject == who and _names_a_house(c)]
+        last = max(((c.when, c.lap) for c in moves), default=None)
+        joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
+        out = joined - left
     return frozenset(out)
 
 

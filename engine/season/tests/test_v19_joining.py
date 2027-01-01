@@ -4,6 +4,7 @@ Falsifiers: a letter answered no lands; the person asked may not admit; a holder
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 from ..data.rosters import is_stand_in
@@ -14,7 +15,7 @@ from ..decision.choose import deliberation_memo, fit_term, leaving_term
 from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import world_q
+from ..queries import person_q, world_q
 from ..state.carriers import Act, Scene
 
 GUILDS = "fac_guilds"
@@ -266,3 +267,64 @@ def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeyp
     assert church in world_q.terms_in_hand(w, p), "one of no house may say yes to a house they think at all well of"
     monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
     assert set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}, "control: nobody could ever be won over by letter"
+
+
+def test_whoever_leads_a_house_openly_is_known_for_it_on_the_first_day_and_its_other_people_are_not():
+    """FALSIFIERS: the Confessor, an inquisitor, the head of a house or a neighbour cannot say whose the Restoration's leaders are; the realm at large can, unheard; somebody of the movement who leads nothing is known."""
+    from ..boot.realm import _settlement_of
+    from ..data.rosters import HEAD_SEAT
+    w = build_realm(0)
+    movement, leaders = "fac_restoration_movement", {"p_npc_003", "p_npc_041"}
+    knows = lambda who: {p for p in w.persons if p != who and world_q.house_named(w.persons[p].ledger, who) == movement}
+    homes = world_q.home_of(w)
+    sitting = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in {*HEAD_SEAT.values(), "off_cardinal_justice", "off_senior_inquisitor"}}
+    for who in leaders:
+        town = _settlement_of(w, homes.get(who))
+        neighbours = {p for p in w.persons if _settlement_of(w, homes.get(p)) == town}
+        assert town is not None and len(sitting) >= 8 and sitting | neighbours <= knows(who) | {who}, (who, (sitting | neighbours) - knows(who))
+    assert len(knows("p_npc_041")) < len(w.persons) / 2, "he holds no post, and everybody knew him"
+    quiet = set(world_q.members(w, movement)) - leaders
+    assert quiet and not any(knows(who) for who in quiet), {who: knows(who) for who in quiet}
+
+
+def test_word_of_whose_somebody_is_passes_on_and_the_last_heard_stands_where_no_post_says():
+    """One told of a joining knows the house by it. FALSIFIERS: a telling drops the house; one since heard to leave a house, or to join another, is still taken for its own; a promise to something that is
+    no house reads as one; a lord heard to take up a cause is no longer known for the house whose seat they sit in."""
+    from ..queries.person_q import said_of
+    from ..state.carriers import Event
+    from ..state.ids import H
+    w = build_realm(0)
+    who, church, movement, teller = "p_npc_041", "fac_church_of_solmund", "fac_restoration_movement", "p_npc_020"      # the King, whose town has not heard
+    w.persons[teller].ledger = [c for c in w.persons[teller].ledger if c.subject == who and c.predicate == "commitment.made"]      # all he has to say of him
+    act = Act(id="a_tell", actor=teller, verb="tell", payload={"subject": who, "said": said_of(w.persons[teller].ledger, who, w.fixtures)})
+    w.acts.append(act)
+    ev = Event(H(w.world_seed, w.tick, teller, "ev:news.told:a_tell"), "news.told", [], [act.id], w.tick, "Success", ())
+    w.log.append(ev)
+    d = SeasonDriver(w)
+    d.act_of[ev.id] = act
+    unheard = {p for p in w.persons if world_q.house_named(w.persons[p].ledger, who) is None}
+    d.witness(mint_token(w, WriteClass.INTERIOR), [ev])
+    told = [(p, c) for p in sorted(unheard) for c in w.persons[p].ledger if c.subject == who and c.predicate == "commitment.made" and c.chain == (teller,)]
+    assert told and all(world_q.house_named(w.persons[p].ledger, who) == movement for p, _ in told), told
+
+    hearer, word = told[0]
+    said = lambda kind, house, when, whom=who: replace(word, id=f"c_{kind}_{when}", subject=whom, predicate=kind, touched=house, when=when)
+    read = lambda *claims, whom=who: world_q.house_named([*w.persons[hearer].ledger, *claims], whom)
+    assert read(said("commitment.ended", movement, 2)) is None
+    assert read(said("commitment.made", movement, 2), said("commitment.ended", movement, 2)) is None
+    assert read(said("commitment.ended", movement, 2), said("commitment.made", church, 2)) == church
+    assert read(said("commitment.made", "prop_npc_041", 2)) == movement
+    duke = world_q.hold_force(w, "off_duke_varfell").subject
+    assert read(whom=duke) == read(said("commitment.made", church, 2, duke), whom=duke) == "fac_varfell"
+    # what a ruling says of the one it was given on: the judge's seat is not theirs
+    bench = "off_cardinal_justice"
+    ruled = [replace(word, id=f"c_ruled_{x}", subject=x, predicate="matter.determined", value=True, touched=None, when=3) for x in (bench, who)]
+    assert read(*ruled) == movement and who not in person_q.holders_named([*w.persons[hearer].ledger, *ruled], bench), "the condemned was taken for the judge"
+    seated = [replace(c, predicate="tenure.opened") for c in ruled]
+    assert read(*seated) == church, "control: a seat given names its house"
+    # and it is not the first thing forgotten, as the rest of what was known on the first day is
+    q = w.persons[hearer]
+    q.ledger = [*q.ledger, replace(word, id="c_old", predicate="calamity_blamed_on", touched=None, when=-2), replace(word, id="c_first", when=-2)]
+    rank = person_q.held_longer(q, frozenset(), 9)
+    newest = [c for c in q.ledger if c.subject == who and c.predicate == "commitment.made"]
+    assert {c.id: rank(c) for c in newest}[word.id] == 2 > rank(next(c for c in q.ledger if c.id == "c_first")) == rank(next(c for c in q.ledger if c.id == "c_old"))
