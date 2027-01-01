@@ -45,8 +45,7 @@ def test_take_ranked_reproduces_the_automated_hash(seed):
     out = SC.run("season", seed, 2)
     assert out["hash"] == headless.run(2, seed)["hash"]
     assert out["seat_deliberations"] >= 1, "the seated person was never asked; the equality shows nothing about the seat"
-    alive = out["seat"] in out["world"].persons        # v17 M.C: in ninety days the seat may be killed (seed 2), and the row then says so
-    assert (out["ending"], out["kind"], out["seasons"]) == (("time", "drawn", 2) if alive else ("line_extinct", "lost", 2))
+    assert (out["ending"], out["kind"], out["seasons"]) == ("time", "drawn", 2)      # a seat killed on the way (seed 2) is another's by then (ED-WR-0137)
 
 
 def test_a_scripted_deviation_moves_the_hash(tmp_path):
@@ -68,9 +67,9 @@ def test_a_played_season_replays_from_its_script(tmp_path):
     assert SC.run("season", 0, 2, pick=_script(tmp_path, lines))["hash"] == base["hash"]
 
 
-def test_the_run_stops_on_an_ending_or_a_dead_seat_with_no_continuation(monkeypatch):
-    """Two planted worlds. (1) The seat dies before the first season and the headless world holds no tie to carry his line on:
-    `line_extinct`, after the one season. (2) a victory is reached at build: `realm_ended`, before any season."""
+def test_the_run_stops_on_an_ending_or_with_nobody_left_to_play(monkeypatch):
+    """Two planted worlds. (1) The seat dies before the first season in a world with no named adult left: `line_extinct`, after the one season. (2) a victory is reached at
+    build: `realm_ended`, before any season."""
     row = SC.SCENARIOS["season"]
     dead = []
 
@@ -78,6 +77,7 @@ def test_the_run_stops_on_an_ending_or_a_dead_seat_with_no_continuation(monkeypa
         if not dead:
             dead.append(pid)
             w.step, w._emitted_by_write = Step.MATTER, []
+            w.fixtures = w.fixtures.sweep("majority_years", 1000)      # nobody is of age
             _die(w, mint_token(w, WriteClass.MATTER), pid)
         return row.ending(w, pid, left)
     monkeypatch.setitem(SC.SCENARIOS, "planted", SC.Scenario(build=row.build, seat=row.seat, ending=ending, kinds=row.kinds))
@@ -182,37 +182,34 @@ def test_a_met_ambition_ends_the_life_as_fulfilled():
 
 
 @pytest.mark.stretches(1)
-def test_a_dead_seat_is_offered_its_ties_and_an_empty_offer_ends_the_line(monkeypatch):
-    """GAME-STATE, lane season_loop. The seat dies after the first reading of his ties (planted through the row's `ending`, as the matter step would kill him).
-    (1) His living ties are OFFERED, in `continuation_ties` order, and the pick taken is the one the seat becomes (`passed`). (2) The same death with every tie dead too:
+def test_a_dead_seat_is_offered_the_dead_ones_ties_and_then_anyone(monkeypatch):
+    """GAME-STATE, lane season_loop (ED-WR-0137). The seat dies after the first reading of its ties (planted through the row's `ending`, as the matter step would kill them).
+    (1) The tied are OFFERED first, in `continuation_ties` order, then everyone else, and the pick taken is who the seat becomes (`passed`). (2) The same death with no named adult left:
     the offer is empty, `line_extinct` (`lost`)."""
     w = build_realm(0)
-    pid = next(p for p in sorted(w.persons) if len(world_q.continuations(w, w.persons[p])) >= 2)
+    pid = next(p for p in world_q.playable(w) if world_q.continuations(w, w.persons[p])[0].tie != "anyone")
     ties = world_q.continuations(w, w.persons[pid])
     row = SC.SCENARIOS["life"]
     state = {}
 
-    def kill(world, who, doomed):
-        world.step, world._emitted_by_write = Step.MATTER, []
-        for victim in doomed:
-            if victim in world.persons:
-                _die(world, mint_token(world, WriteClass.MATTER), victim)
-
-    def planted(doomed):
+    def planted(nobody_left):
         def ending(world, who, left):
             if not state.get("done"):
                 state["done"] = True
-                kill(world, who, doomed)
+                if nobody_left:
+                    world.fixtures = world.fixtures.sweep("majority_years", 1000)      # nobody is of age
+                world.step, world._emitted_by_write = Step.MATTER, []
+                _die(world, mint_token(world, WriteClass.MATTER), pid)
             return row.ending(world, who, left)
         return SC.Scenario(build=lambda seed: build_realm(seed), seat=None, ending=ending, kinds=row.kinds)
 
-    monkeypatch.setitem(SC.SCENARIOS, "life_dying", planted([pid]))
+    monkeypatch.setitem(SC.SCENARIOS, "life_dying", planted(False))
     offers = []
-    out = SC.run("life_dying", 0, 1, person=pid, tie=lambda offer: (offers.append(offer), offer[-1])[1])
-    assert len(offers) == 1 and [c.person for c in offers[0]] == [c.person for c in ties if c.person in out["world"].persons]
-    assert out["passed"] == (pid, ties[-1].person) and out["seat"] == ties[-1].person and pid not in out["world"].persons
+    out = SC.run("life_dying", 0, 2, person=pid, tie=lambda offer: (offers.append(offer), offer[-1])[1])
+    assert len(offers) == 1 and offers[0][0] == ties[0] and offers[0][-1].tie == "anyone" and pid not in [c.person for c in offers[0]]
+    assert out["passed"] == (pid, offers[0][-1].person) and out["seat"] == offers[0][-1].person and pid not in out["world"].persons
 
     state.clear()
-    monkeypatch.setitem(SC.SCENARIOS, "life_dying", planted([pid] + [c.person for c in ties]))
-    out = SC.run("life_dying", 0, 1, person=pid)
+    monkeypatch.setitem(SC.SCENARIOS, "life_dying", planted(True))
+    out = SC.run("life_dying", 0, 2, person=pid)
     assert (out["ending"], out["kind"], out["seat"], out["passed"]) == ("line_extinct", "lost", None, (pid,))

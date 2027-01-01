@@ -27,6 +27,7 @@ CLI:
 from __future__ import annotations
 import argparse
 import ast
+import copy
 import os
 import re
 import json
@@ -42,7 +43,7 @@ import ci_common  # noqa: E402
 ROOT = Path(ci_common.REPO)
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from engine.season.data import files  # noqa: E402  -- the one owner of the builder's path
+from engine.season.data import files, states  # noqa: E402  -- the one owner of the builder's path
 OUT = ROOT / "engine" / "engine_params" / "sim_params.json"
 
 
@@ -60,11 +61,21 @@ def _scan_dirs() -> list[str]:
             for p in ci_common.sim_reference_roots(str(ROOT))]
 
 
+class _StateLines(ast.NodeTransformer):
+    """Each `state_line("figure", "line")` call as the literal the list of states holds."""
+
+    def visit_Call(self, node):
+        if isinstance(node.func, ast.Name) and node.func.id == "state_line":
+            return ast.parse(repr(states.state_line(*map(ast.literal_eval, node.args))), mode="eval").body
+        return node
+
+
 def _literal(node):
     """Return the Python value if node is a pure literal (num/str/bool/None or a collection of
-    those), else None. ast.literal_eval is the anti-fabrication guard — non-literals are skipped."""
+    those), else None. ast.literal_eval is the anti-fabrication guard — non-literals are skipped.
+    `state_line("figure", "line")` stands for the value `engine/season/states.yaml` gives that line, and is read from there."""
     try:
-        return ast.literal_eval(node)
+        return ast.literal_eval(_StateLines().visit(copy.deepcopy(node)))
     except (ValueError, SyntaxError, TypeError):
         return None
 

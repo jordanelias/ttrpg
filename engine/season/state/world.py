@@ -40,6 +40,7 @@ from ..data.matrix import Step, WriteClass, matrix_row, partition_lookup
 from ..data.requires import UNKNOWN, Observation
 from ..data.verbs import EVENT_KINDS
 from ..data.rosters import (
+    FACTION_BY_PROP,
     COVERT_KINDS, ESTATE_OBJECT_KINDS, HOLD_OBJECT_KINDS, HOLD_SUBJECT_KINDS, RUNG_KINDS, TENURE_KINDS, ladder_stamp)
 from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, Unspecified
 from ..trace_log import TRACE
@@ -462,7 +463,7 @@ def encode(w: "World", scenario: "str | None" = None) -> bytes:
               ("fixtures", fixtures_digest(w.fixtures)), ("scenario", scenario), ("unowned", list(w._unowned)),
               ("log", list(w.log)), ("covers_logged", w._covers_logged),
               ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall),
-              ("scenes", _scenes_still_read(w))]
+              ("scenes", _scenes_still_read(w)), ("readings", list(w.readings))]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
     return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
@@ -623,6 +624,7 @@ def _world_from(frames: dict, fixtures: Fixtures) -> "World":
     for n in World._STATE_SEQUENCES:
         getattr(w, n)[:] = frames[n]
     w._unowned[:] = frames["unowned"]
+    w.readings[:] = frames["readings"]
     w._tenure_version += 1
     for a in frames["acts"]:
         w.acts.append(a)
@@ -743,6 +745,9 @@ class World:
         # game state, so in `_STATE_COLLECTIONS` (a dict entry, `dates`' shape, so the entity snapshot reads it). Nothing is deposited by it.
         # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `state/gate.py::heir_of`.
         self.estates: dict[str, dict] = {}
+        # THE CHRONICLE (ED-WR-0132): WHAT EVERY STATE OF THE LIST READ AT EACH SEASON'S CLOSE, and once before the first season, oldest first (`queries/states_q.py::season_reading`): a record of the
+        # past, appended by `SeasonDriver.season` and never edited. Saved with the world; out of the content hash, because nothing in play reads it and a world with it is the same world.
+        self.readings: list[dict] = []
         self.docket: list[dict] = []
         # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
         # (`"occasion"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
@@ -1426,8 +1431,10 @@ class World:
         if quarrel is not None:
             heir = _gate.quarrel_heir_of(self, who, quarrel[0], tuple(o for o in estate if o in self.offices))
             quarrel = None if heir is None else (heir, quarrel[1])
-        if (estate or bound or quarrel) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
-            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel}
+        ties = tuple((t.kind, t.object, t.since, t.until) for t in self.persons[who].tenures      # v19 WAR AND PEACE: and whose they were, season by season (`world_q.house_then`)
+                     if t.kind == "commit" and t.object in FACTION_BY_PROP or t.kind == "hold" and t.object in self.offices)
+        if (estate or bound or quarrel or ties) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
+            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel, "ties": ties}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:
