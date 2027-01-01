@@ -224,3 +224,10 @@ def test_a_judge_who_believes_the_accused_dead_still_rules_on_the_case_before_th
         q = Question("q", "need", (PARTY,), PARTY, classes=((PARTY, PARTY_CLASS),), hearings=hearings)
         formed = {c.verb for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)}
         assert ("determine" in formed) is offered
+
+
+def test_a_day_is_named_with_the_road_from_their_other_named_days_left_free(monkeypatch):
+    w = _called(monkeypatch, 30, VENUE)
+    first = lambda on, venue: world_q.first_court_day(w, DUKE, (0, on), venue)
+    assert [first(on, ELSEWHERE) for on in (20, 21, 33)] == [(0, 20), (0, 40), (0, 40)], "a week each way, and three days to sit"
+    assert first(21, VENUE) == (0, 21) and first(28, VENUE) == (0, 33)

@@ -1233,7 +1233,7 @@ def _held_over(w: "World", a: "Act", party: str, sat: "Optional[Outcome]", by: s
     if was is not None:
         old = w.dates[was]
         called = tuple(dict.fromkeys(y for y in (*judging_set(w, old["venue"], party), a.actor, party, bringer_of(w, party)) if y is not None))      # this matter's own people, no other's
-        due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called))
+        due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called), old["venue"])
         did = H(w.world_seed, w.tick, a.actor, f"adjourn:{was}:{a.id}")
         # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
         new = {"id": did, "venue": old["venue"], "holder": old["holder"], "due_at": due[0], "due_day": due[1], "called": called, "list": (party,),

@@ -303,7 +303,7 @@ def _without_their_caller(self, token: Token, day: int) -> list:
         kind = SITTING_UNKEPT
         if not judges and why in world_q.PUT_OFF_FOR and "adjourned_from" not in d:
             kind = SITTING_PUT_OFF
-            due = world_q.first_court_day(w, caller, world_q.earliest_sitting(w, caller, d["venue"], (w.tick, day), list(d["called"])))
+            due = world_q.first_court_day(w, caller, world_q.earliest_sitting(w, caller, d["venue"], (w.tick, day), list(d["called"])), d["venue"])
             # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
             later = {**d, "id": H(w.world_seed, w.tick, caller, f"put_off:{did}"), "due_at": due[0], "due_day": due[1], "fired": False, "adjourned_from": (did,)}
         told = [x for x in d["called"] if world_q._heard_of_court(w, x, did)]

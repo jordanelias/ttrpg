@@ -6858,9 +6858,14 @@ def clear_of_sittings(w: World, asker: str, asked: str, when: tuple, days: int) 
     return first_free(w.fixtures, sittings | booked.get(asker, set()) | booked.get(asked, set()), when, days)
 
 
-def first_court_day(w: World, caller: str, lawful: tuple) -> tuple:
-    """The first day from `lawful` on which `caller` has the days of a sitting free (`(season, day)`): the one reckoning, for a court he calls and for one he adjourns."""
-    return first_free(w.fixtures, booked_days(w).get(caller, set()) | days_called(w, caller), lawful, COURT_DAYS)
+def first_court_day(w: World, caller: str, lawful: tuple, venue: Optional[str]) -> tuple:
+    """The first day from `lawful` on which `caller` has the days of a sitting at `venue` free (`(season, day)`): the one reckoning, for a court he calls and for one he adjourns. The roads between it and the
+    other days he has named are not free: nobody calls people to two towns on days he cannot ride between."""
+    fx, town, roads = w.fixtures, road_to_sitting(w, place_of(w, caller), venue)[1], set()
+    for when, other in days_named(w, caller):
+        road = road_to_sitting(w, town, other)[0] or 0
+        roads |= {day_after(fx, when, n) for n in range(-road, COURT_DAYS + road)}
+    return first_free(fx, booked_days(w).get(caller, set()) | days_called(w, caller) | roads, lawful, COURT_DAYS)
 
 
 def opening(w: World) -> tuple:

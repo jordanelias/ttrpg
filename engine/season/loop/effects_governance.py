@@ -617,9 +617,9 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
-        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
+        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful, venue)
         if named is not None and due[0] != int(named):
-            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)))
+            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)), venue)
             return short_of(a, TOO_SOON) if own[0] == int(named) else NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
     scheduled, voided = VERB_TABLE[a.verb].emits
@@ -669,7 +669,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         else:
             venue = w.offices[seat].rung
             called = tuple(dict.fromkeys([a.actor, *world_q.plot_members(w, plot), *world_q.sworn_men(w, seat)]))
-            due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, now, called))      # a day they have free, as a court they call
+            due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, now, called), venue)      # a day they have free, as a court they call
         did = H(w.world_seed, w.tick, a.actor, f"motion:{new['motion']}:{due[0]}.{due[1]}")
 
         def name_day() -> None:
