@@ -6012,8 +6012,7 @@ rosters:
     field:       {answered_by: [march], steps: 6}
     # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
     # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
-    # ED-SE-0127: twice a field's worth. At six, the King won a town, had better things to do and travelled on; it was won three times before anybody kept it. [ASSUMPTION; Jordan to correct]
-    occupation:  {answered_by: [seize_place], steps: 12}
+    occupation:  {answered_by: [seize_place], steps: 6}
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020): a deed whose doer his own ledger does not name (`queries/world_q.py::leads_named`), its id the one the deed was done to. Every
     # answering row takes it as its `subject`, each on its own class: `interview` the man it was done to (Person), `reconstruct` reasoning about him, `examine` a Site,
     # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot
