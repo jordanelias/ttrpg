@@ -16391,6 +16391,8 @@
         },
         {
           "verb": "covenant",
+          "weighs_lean": true,
+          "weighs_lean_note": "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`).",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -17533,6 +17535,8 @@
         },
         {
           "verb": "issue",
+          "weighs_lean": true,
+          "weighs_lean_note": "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`).",
           "public": true,
           "regard_sign": 0,
           "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",

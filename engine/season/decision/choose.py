@@ -57,7 +57,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -910,6 +910,11 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
     if row is not None and row.weighs_lean and q is not None:      # v19 ROLLS: nor is a word given as readily to what he leans against
         stance -= fx.get("lean_cost_step") * word_against(p, dict(q.sworn).get(c.subject), (c.operands or {}).get(ISSUER_SEAT_KEY))
+        if ("cause", c.subject) not in memo:
+            memo["cause", c.subject] = cause_against(p, c.subject, fx)
+        if against := memo["cause", c.subject]:      # and nobody puts their name to the other side's cause as readily as to their own
+            g, share = stance_scalers(fx)
+            stance -= (1.0 + g) * share * VALENCE_STEP * against
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)
