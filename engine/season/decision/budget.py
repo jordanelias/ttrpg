@@ -85,17 +85,17 @@ class Allowance(int):
     last day of the season, which nothing but long work may run past; `held`, the last day the long work he is in holds him (0: he is in none; past `end` it is the next season's, M.D8),
     all counted over the days he has free, as if those promised (v17 M.D3) were not there; and two questions he may ask, `reach(verb, payload, via)`, how an act would
     reach (`data/days.py::Reach`), and `done(verb, payload, via)`, whether he has done it already this season or been refused it with nothing new heard since. `court`: the place of a sitting he is called to and must set out for now,
-    or be late; `away`: he is on his way to one, and may choose only what he will do at it (v17 M.D6).
+    or be late; `away`: he is on his way to one, and may choose only what he will do at it (v17 M.D6); `named`: a sitting he called others to is still to come.
 
     Person-side: it holds numbers and two bound queries, as `View.odds` does, and no World. A plain number handed to `pack_scenes` reads as `of` has it."""
 
     def __new__(cls, met: int, *, wrote: int, day: int, last: int, end: int, held: int = 0, reach: Optional[Callable[..., Reach]] = None,
-                done: Optional[Callable[..., bool]] = None, court: Optional[str] = None, away: bool = False, talks: Optional[int] = None) -> "Allowance":
+                done: Optional[Callable[..., bool]] = None, court: Optional[str] = None, away: bool = False, named: bool = False, talks: Optional[int] = None) -> "Allowance":
         self = super().__new__(cls, met)
         self.wrote, self.day, self.last, self.end, self.held = wrote, day, last, end, held
         self.talks = int(met) if talks is None else talks       # a hand-built allowance: as many small meetings as scenes
         self.reach = reach or row_reach
-        self.court, self.away = court, away
+        self.court, self.away, self.named = court, away, named
         self.done = done or (lambda verb, payload, via: False)
         return self
 
