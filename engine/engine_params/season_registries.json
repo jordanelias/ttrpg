@@ -4177,7 +4177,7 @@
           "made_by": "covenant",
           "in_person": false,
           "grantor_act": "issue",
-          "offered_when": "holds_land",
+          "offered_when": "leases",
           "term": 4,
           "lapse": "reverts",
           "due": [
