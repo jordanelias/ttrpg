@@ -172,7 +172,8 @@ PEACE_LETTER = "peace_letter"                 # the peace that is delivered; `pe
 PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows whose terms are a war: the fold and the chooser ask for them by name
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
-assert ACCORD_FORM in INSTRUMENTS, "instruments.yaml lost its `accord` row"
+LEASE_FORM = "farm"
+assert {ACCORD_FORM, LEASE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord` or `farm` row"
 
 #: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
 #: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Any promise a form here already has a maker make to the one it is made with may be asked.
