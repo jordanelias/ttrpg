@@ -1,7 +1,7 @@
 """`season.queries.trouble_q` -- EVERY TROUBLE OF THE REALM, read off the record when asked (the Chronicle, `proposals/2027-01-01-chronicle.md` section 5; strife decks S1).
 
 A trouble is a hunger, an empty seat, dues refused, a war: what stands between people or over a place, from the Event that opened it to the one that ended it. The kinds, the strife each belongs to and
-the line past which each plays its card are `states.yaml: troubles`; the reader of each kind is a row of `TROUBLE_READERS`. `world_q.troubles` reads the seven the era asks about, and this file reads
+the line past which each plays its card are `states.yaml: troubles`; the reader of each kind is a row of `TROUBLE_READERS`. `world_q.troubles` reads those the era asks about, and this file reads
 them all: `every_trouble`, then which grew from which (`trouble_over`, `strife_of`), which are past their line, and which one person knows of (`troubles_known`).
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from typing import Callable, Optional
 from ..data.requires import SHORTFALL_PREDICATE, STOCK_PREDICATE
 from ..data.rosters import DECLARED, DRAWN, FACTION_BY_PROP, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
 from ..data.states import TROUBLE_KINDS
-from ..data.tensions import CARD_KINDS, card_of, deck
+from ..data.tensions import CARD_KINDS, card_of
 from ..data.verbs import DOCKETING_KINDS, DOCKET_PETITION, SCHEDULED_KIND, VERB_TABLE
 from ..gaps import Unspecified
 from ..state.attribution import anchor_of, causing_act
