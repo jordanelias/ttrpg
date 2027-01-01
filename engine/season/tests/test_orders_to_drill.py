@@ -39,7 +39,7 @@ def _told(monkeypatch):
 
 def test_a_lord_orders_a_commander_to_drill_and_learns_that_it_was_done(monkeypatch):
     """The order is formed for raw men with nobody feared, by a giver who no longer remembers the seat; it gives the one told a reason to drill; the drill done answers it and reaches the giver.
-    CONTROLS: no order beside one that stands, none for men who are not raw, and no reason to drill for one who refused."""
+    CONTROLS: no order beside one that stands."""
     w, rid, d = _told(monkeypatch)
     king, duke = w.persons[KING], w.persons[DUKE]
     assert DUKE not in person_q.commanded_read(king, KING_SEAT) and (DUKE, TOWN, KING_SEAT) in world_q.drills_due(w, king)
@@ -49,12 +49,35 @@ def test_a_lord_orders_a_commander_to_drill_and_learns_that_it_was_done(monkeypa
     assert _do(w, d, Act(id="o1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "dest": TOWN, "deed": "drill"})) == ["order.given"]
     order = w.records["rec:o1"]
     assert DUKE not in {m for m, *_ in world_q.drills_due(w, king)}, "told once"
+    king.ledger.append(Claim("c_yes", KING, order.id, "compliance.given", True, w.tick, "firsthand", 100, "own", doer=DUKE))
+    assert DUKE not in {m for m, *_ in world_q.drills_due(w, king)}, "nor again when he has said yes and not yet done it"
     _reached(w, DUKE, order.id)      # the post brings it
     assert world_q.armies_to_drill(w, duke) == (rid,) and not world_q.deed_seen(w, DUKE, order)
     heard = len(king.ledger)
-    assert _do(w, d, Act(id="u1", actor=DUKE, verb="order_unit", payload={"subject": rid})) == ["army.ordered"]
+    assert _do(w, d, Act(id="u1", actor=DUKE, verb="order_unit", payload={"subject": rid})) == ["army.drilled"]
     assert _rec(w, rid)["units"][0].get("drill", 0) == 0 and world_q.deed_seen(w, DUKE, order)
-    assert any(c.predicate == "army.ordered" for c in king.ledger[heard:]), "the giver learns of the deed"
+    assert any(c.predicate == "army.drilled" for c in king.ledger[heard:]), "the giver learns of the deed"
+    assert order.id not in world_q.writs_addressed(w, duke), "what is done is not still to be answered"
+    assert _do(w, d, Act(id="n1", actor=DUKE, verb="evade / defy", payload={"subject": order.id})) != ["compliance.withheld"], "nor refused"
+
+
+def test_who_is_not_told_to_drill(monkeypatch):
+    """Each alone stops the order: nobody is raw and nobody feared (and fear alone brings it back), the commander has left the army's house, is held, or his home has risen against the King's."""
+    w, rid, _d = _told(monkeypatch)
+    king = w.persons[KING]
+    due = lambda: DUKE in {m for m, *_ in world_q.drills_due(w, king)}
+    assert due(), "CONTROL"
+    base = _rec(w, rid)
+    w.records[rid].subject_matter = {**base, "units": [{k: v for k, v in u.items() if k != "drill"} for u in base["units"]]}
+    assert not due(), "as raised, and nobody feared"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "unfriendly_near", lambda *_a: True)
+        assert due()
+    w.records[rid].subject_matter = base
+    for name, answer in (("faction_holding", lambda *_a: None), ("held_in_place", lambda *_a: True), ("commands", lambda *_a, **_k: False)):
+        with monkeypatch.context() as m:
+            m.setattr(world_q, name, answer)
+            assert not due(), name
 
 
 def test_one_who_refused_to_drill_is_given_no_reason_by_the_order(monkeypatch):

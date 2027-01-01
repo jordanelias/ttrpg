@@ -117,7 +117,7 @@ ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival a `comply` that sends i
 def _orders_done_by(w, act, kind: str) -> list:
     """ORDERS `mend`, `muster`, `drill`: `(id, Record)` for each order of `kind` to `act`'s actor that his deed answers to (a mend: at the site's rung), less those he refused."""
     site = w.sites.get(subject_of(act)) if kind == "mend" else None
-    if kind == "mend" and site is None or kind == "drill" and not any(u.get("drilled") == w.tick for u in w.records[subject_of(act)].subject_matter["units"]):      # an army is ordered in other ways than drill
+    if kind == "mend" and site is None:
         return []
     refused = {x.subject for x in w.persons[act.actor].ledger if x.doer == act.actor and x.predicate == COMPLIANCE_WITHHELD} if act.actor in w.persons else set()
     return [(rid, rec) for rid, rec in sorted(w.records.items()) if rec.kind == "dispensation" and rec.subject_matter.get("order") == kind and rid not in refused

@@ -10,4 +10,4 @@ order_kinds:
   - {id: mend, deed: restore, args: [person, building], obeyed: "site.restored or a work done on the building"}
   - {id: attend, deed: move, args: [person, date], obeyed: "the person arrives at the venue of the sitting"}
   - {id: muster, deed: recruit, args: [person], obeyed: "army.recruited: men are raised into the commander's army"}
-  - {id: drill, deed: order_unit, args: [person, place], obeyed: "army.ordered: a unit of the commander's army had a season's drill while the order ran"}
+  - {id: drill, deed: order_unit, args: [person, place], obeyed: "army.drilled: the commander gave a unit of his army a season's drill"}
