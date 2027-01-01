@@ -688,7 +688,7 @@ def keep_holders(self, events: list) -> None:
 
 def _of_house(w, house: str) -> frozenset:
     """Whoever is of `house`, and its dead: who was of it when they died (`World.estates`)."""
-    return frozenset(world_q.members(w, house)) | {d for d, e in w.estates.items() if any(k == "commit" and o == house and until in (None, e["tick"]) for k, o, _since, until in e.get("ties", ()))}
+    return frozenset(world_q.members(w, house)) | {d for d, e in w.estates.items() if any(t[0] == "commit" and t[1] == house and t[3] in (None, e["tick"]) for t in e.get("ties", ()))}
 
 
 def forget(w, token, p, cap: int, cited) -> None:
