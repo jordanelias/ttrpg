@@ -5570,13 +5570,15 @@ def road_cards(w: World, a: Optional[str], b: str, knower: Optional[str] = None,
 
 
 def _map_days(w: World, a: Optional[str], b: str, kind: str) -> Optional[int]:
-    """`road_days` before any card. A road that crosses the border goes by one of its two passes, whichever is the shorter: a leg to the pass, and the road on from it."""
+    """`road_days` before any card. A road that crosses the border goes by one of its two passes, whichever is the shorter: a leg to the pass, and the road on from it
+    (going out, the road to it and a leg). The days alone: `route` still names no path across the border, so a card on the pass, or an enemy beside that road, delays nobody on it. A ruined pass town stops nobody."""
     na, nb = _town(w, a), _town(w, b)
     per_leg = w.fixtures.get(f"days_per_leg_{kind}")
     inside = nb if beyond_border(w, a) else na if beyond_border(w, b) else None
     if inside is not None:
-        gates = [_town(w, town) for town, _land in geo_data.altonian_passes() if town in w.rungs]
-        onward = [n for g in gates if (n := geo_data.days_between(g, inside, kind, fixtures=w.fixtures)) is not None]
+        gates = [_town(w, town) for town, _land in geo_data.altonian_passes()]
+        ways = [(inside, g) if beyond_border(w, b) else (g, inside) for g in gates]
+        onward = [n for way in ways if (n := geo_data.days_between(*way, kind, fixtures=w.fixtures)) is not None]
         return per_leg + min(onward) if onward else None
     return per_leg if na is None or nb is None else geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
 
@@ -14110,7 +14112,7 @@ class WorldReader:
             if subject == arg:
                 return False           # a node is not a path to itself
             if arg != REALM_RUNG and beyond_border(self._w, subject) != beyond_border(self._w, arg):
-                return True            # people cross the border (ED-IN-0609, ED-WR-0079: envoys and trade); which way in is the road's (`road_days`)
+                return True            # people cross the border (ED-IN-0609, ED-WR-0079: envoys and trade); which way in is the road's (`road_days`). Schoenland is open to the Empire by this and still shut to the realm [ASSUMPTION; Jordan to correct]
             return bool(set(self._ancestry(subject)) & set(self._ancestry(arg)))
         if stem == "held_by":
             return any(t.kind == "hold" and t.subject == arg and t.object == subject and t.live

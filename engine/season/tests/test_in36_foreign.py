@@ -220,11 +220,25 @@ def test_an_altonian_goes_into_the_realm_by_a_pass_and_home_again():
 
 
 def test_the_road_from_beyond_the_border_runs_through_the_nearer_pass(foreign):
-    """One leg to the pass, and the road on from it, the same both ways. FALSIFIER: the capital is as near to the empire as the pass town is."""
+    """One leg to the pass and the road on from it, or the road to it and a leg: a road is priced by the ground it enters, so the two may differ, as Stillhelm's do.
+    FALSIFIERS: the capital is as near to the empire as the pass town is; the way home is the way out."""
     leg, out = foreign.fixtures.get("days_per_leg_traveller"), _beyond()
     assert world_q.road_days(foreign, out, "set_s_007") == world_q.road_days(foreign, out, "set_s_021") == leg
-    on = min(world_q.road_days(foreign, town, CAPITAL) for town in ("set_s_007", "set_s_021"))
-    assert on > 0 and world_q.road_days(foreign, out, CAPITAL) == world_q.road_days(foreign, CAPITAL, out) == leg + on
+    passes, days = ("set_s_007", "set_s_021"), {}
+    for town in (CAPITAL, "set_s_012"):
+        came, went = (min(world_q.road_days(foreign, *way) for way in ways) for ways in ([(g, town) for g in passes], [(town, g) for g in passes]))
+        days[town] = world_q.road_days(foreign, out, town), world_q.road_days(foreign, town, out)
+        assert came > 0 and days[town] == (leg + came, leg + went), town
+    assert days["set_s_012"][0] != days["set_s_012"][1], "premise: a road that is longer one way than the other"
+
+
+def test_a_ruined_pass_town_stops_no_traveller():
+    w = build_realm(0)
+    before = world_q.road_days(w, _beyond(), CAPITAL)
+    for town in ("set_s_007", "set_s_021"):
+        del w.rungs[town]
+    w.discard_caches()
+    assert world_q.road_days(w, _beyond(), CAPITAL) == before
 
 
 def test_two_seats_are_held_and_the_head_alone_may_march(foreign):
