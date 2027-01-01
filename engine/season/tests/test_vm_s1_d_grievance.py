@@ -203,6 +203,10 @@ def test_nobody_signs_as_readily_for_the_other_side_s_cause(monkeypatch):
     against = person_q.cause_against
     assert against(confessor, theirs, w.fixtures) > against(confessor, "goal_restoration_caste_ended", w.fixtures) > against(confessor, own, w.fixtures) == 0.0
     assert against(w.persons["p_npc_003"], own, w.fixtures) > 1.0 and against(confessor, "set_s_001", w.fixtures) == 0.0
+    king = w.persons["p_npc_020"]
+    assert king.undecided == ("caste",) and against(king, "goal_restoration_caste_ended", w.fixtures) == 0.0 < against(king, theirs, w.fixtures), "he has never decided on the caste, and his house's side is not his"
+    king.undecided = ()
+    assert against(king, "goal_restoration_caste_ended", w.fixtures) > 0.0
     q = Question("q:x", "need", (theirs, own), theirs)
 
     def stances(verb):

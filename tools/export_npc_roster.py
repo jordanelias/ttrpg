@@ -59,7 +59,7 @@ ROOT = Path(REPO)
 ROSTER = ROOT / "engine" / "season" / "npcs.yaml"
 
 #: The columns a human writes and the derivation cannot: kept from the file on `--build`.
-HAND_WRITTEN = ("age_years", "concerns", "stance", "second", "met")
+HAND_WRITTEN = ("age_years", "lines", "undecided", "concerns", "stance", "second", "met")
 
 
 def _header() -> str:

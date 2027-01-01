@@ -670,6 +670,14 @@ def _authored_lines(row: dict) -> tuple:
     return tuple(lines)
 
 
+def _authored_undecided(row: dict) -> tuple:
+    """`npcs.yaml`'s `undecided` for one roster row, `()` where it authors none: the quarrels (`rosters.yaml: political_axes`) they have taken no side in. Refused, naming the row, where one is no quarrel or listed twice."""
+    axes = row.get("undecided", ())
+    if not isinstance(axes, (list, tuple)) or len(set(map(str, axes))) != len(axes) or not set(map(str, axes)) <= set(site_roster("political_axes")):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} is undecided on {axes!r}", "ED-FA-0144", law="a quarrel somebody is undecided on is one of `rosters.yaml: political_axes`, listed once")
+    return tuple(axes)
+
+
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
                  **fields) -> Person:
     """PLACE ONE PERSON: the `Person`, its person `Rung`, the `contain` Tenure `t_<pid>_in` at `rung` and
@@ -2063,7 +2071,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), undecided=_authored_undecided(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw
