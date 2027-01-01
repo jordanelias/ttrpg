@@ -53,7 +53,7 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -664,10 +664,13 @@ def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
     return (1.0 + g) * share * VALENCE_STEP * min(0.0, stood - THEIRS_WORTH["town"])
 
 
-def haste_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
+def haste_term(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
     """ED-FA-0174 (Jordan, 2027-01-01): WHAT WEIGHS AGAINST A WAR ON A HOUSE ON WHICH TWO SOFT MEANS HAVE NOT BEEN TRIED (`world_q.means_untried`): as much as the quarrel itself is a reason for it (`occasion_answers: war_aim`), so that only what
-    else drives them, their feeling and their ambitions, can carry it. `0.0` once two have been, and no bar. [ASSUMPTION; Jordan to correct: how much]"""
-    if q is None or c.verb not in OCCASION_ANSWERS["war_aim"]["answered_by"] or (c.subject, "untried") not in q.occasions:
+    else drives them, their feeling and their ambitions, can carry it. `0.0` once two have been, and no bar. Somebody who heads two powers weighs it on the war of the one through whose seat they would declare. [ASSUMPTION; Jordan to correct: how much]"""
+    if q is None or c.verb not in OCCASION_ANSWERS["war_aim"]["answered_by"]:
+        return 0.0
+    hasty = [own for i, name in q.occasions if name == "untried" for own, _, target in (i.partition(ERRAND_SEP),) if target == c.subject]
+    if not hasty or not any(seat_of(p, c) in SEATS_OF_FACTION.get(FACTION_BY_PROP[own], ()) for own in hasty):
         return 0.0
     steps = OCCASION_ANSWERS["war_aim"]["steps"]
     return -occasion_worth(fx, fx.get("occasion_steps") if steps is None else steps)
@@ -960,7 +963,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q) + haste_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q) + haste_term(p, c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])

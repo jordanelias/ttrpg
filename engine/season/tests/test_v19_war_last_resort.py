@@ -787,7 +787,7 @@ def test_two_soft_means_untried_weigh_against_a_war_and_forbid_none(monkeypatch)
     monkeypatch.setattr(Q, "harms_between", lambda w, p, own, target: ((0, 1, "c_first"),) if target == HAF else ())
     monkeypatch.setattr(Q, "built_up", lambda w, harms: bool(harms))
     monkeypatch.setattr(Q, "war_aim", lambda *a: "a_town")
-    monkeypatch.setattr(Q, "demand_standing", lambda w, own, target: SimpleNamespace(id="prop_d", when=w.tick - 1, scope=HAF, value="a_town", subject=VAR) if (own, target) == (VAR, HAF) else None)
+    monkeypatch.setattr(Q, "demand_standing", lambda w, own, target: SimpleNamespace(id="prop_d", when=w.tick - 1, scope=HAF, value="a_town", predicate="redress", subject=VAR) if (own, target) == (VAR, HAF) else None)
     monkeypatch.setattr(Q, "_king_apart", lambda *a: None)
     monkeypatch.setattr(Q, "last_straw", lambda *a: ("c_straw", "c_first"))
     monkeypatch.setattr(Q, "unsettled", lambda *a: ())
@@ -795,8 +795,9 @@ def test_two_soft_means_untried_weigh_against_a_war_and_forbid_none(monkeypatch)
     def weighs():
         q = next(q for q in Q.questions_for(w, duke) if (HAF, "war_aim") in q.occasions)
         war = next(c for c in _formed(w, DUKE, q) if c.verb == "declare" and c.subject == HAF)
-        assert ((DUCHESS, "war_means") in q.occasions) == ((HAF, "untried") in q.occasions)
-        return choose.haste_term(war, w.fixtures, q), sum(choose.score_terms(duke, war, w.fixtures, choose.deliberation_memo(duke, w.fixtures), None, q)), choose.haste_term(replace(war, verb="petition"), w.fixtures, q)
+        assert ((DUCHESS, "war_means") in q.occasions) == ((f"{VAR}|{HAF}", "untried") in q.occasions)
+        assert choose.haste_term(duke, replace(war, operands={**war.operands, "via": SEATS[CROWN]}), w.fixtures, q) == 0.0, "a war of another power they head"
+        return choose.haste_term(duke, war, w.fixtures, q), sum(choose.score_terms(duke, war, w.fixtures, choose.deliberation_memo(duke, w.fixtures), None, q)), choose.haste_term(duke, replace(war, verb="petition"), w.fixtures, q)
     _tried(w, DUKE, KING, "petition", "argue", "open_case")
     _tried(w, DUKE, DUCHESS, "motion", kind="motion.refused")
     full = -choose.occasion_worth(w.fixtures, w.fixtures.get("occasion_steps"))
@@ -812,8 +813,9 @@ def test_two_soft_means_untried_weigh_against_a_war_and_forbid_none(monkeypatch)
     duke = w.persons[DUKE]
     calm = weighs()[1]
     _hates(w, DUKE, DUCHESS), w.discard_caches()
-    assert weighs()[1] > calm, "untried, and no ill will could ever outweigh it"
-    for kind, untried in (("requisition.taken", ((HAF, DUCHESS),)), ("siege.pressed", ())):      # whoever is attacked first may answer
+    assert weighs()[1] > max(calm, 0.0), "untried, and no ill will could ever outweigh it"
+    assert "war.declared" in _declare(w, DUKE, VAR, HAF), "chosen, and then refused"
+    for kind, untried in (("requisition.taken", ((VAR, HAF, DUCHESS),)), ("siege.pressed", ())):      # whoever is attacked first may answer
         w = build_realm(0)
         w.persons[DUKE].ledger.append(Claim("c_first", DUKE, DUCHESS, kind, True, 0, "told_by", 100, "own", touched=DUKE))
         assert Q.means_untried(w, w.persons[DUKE], (HAF,)) == untried, kind

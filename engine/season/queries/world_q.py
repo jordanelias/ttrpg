@@ -8010,9 +8010,9 @@ def _struck_first(p: Person, harms: tuple) -> bool:
 
 
 def means_untried(w: World, p: Person, targets) -> tuple:
-    """`((power, its head), ...)`: OF `targets`, THE POWERS `p` MAY NOW DECLARE WAR ON WITHOUT HAVING TRIED `WAR_MEANS` SOFT MEANS ON THEM SINCE THE FIRST HARM (`means_tried`). It is a strong reason against the war and no ban (Jordan, 2027-01-01, ED-FA-0174; `choose.haste_term`), and an occasion to try
+    """`((the power of `p`'s whose war it would be, the other power, its head), ...)`: OF `targets`, THE POWERS `p` MAY NOW DECLARE WAR ON WITHOUT HAVING TRIED `WAR_MEANS` SOFT MEANS ON THEM SINCE THE FIRST HARM (`means_tried`). It is a strong reason against the war and no ban (Jordan, 2027-01-01, ED-FA-0174; `choose.haste_term`), and an occasion to try
     them (`war_means`). None of it where that power has besieged or taken ground of theirs (`_struck_first`)."""
-    return tuple((t, head(w, t)) for own in declares_for(w, p) for t in targets if war_stage(w, p, own, t) == WAR_OPEN and (harms := harms_between(w, p, own, t))
+    return tuple((own, t, head(w, t)) for own in declares_for(w, p) for t in targets if war_stage(w, p, own, t) == WAR_OPEN and (harms := harms_between(w, p, own, t))
                  and not _struck_first(p, harms) and len(means_tried(w, p, t, harms[0][0])) < WAR_MEANS)
 
 
@@ -14740,7 +14740,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + tuple((ERRAND_SEP.join(row), "tithe_over") for row in refusers)     # v19 PARISH: whom a refused tithe is carried to, a seat over the refuser
                            + tuple((ERRAND_SEP.join(row), "war_foe") for row in (*war_foes(w, p), *(u[:2] for u in between)))      # v19 WAR AND PEACE: with whom each war is to be ended, and each demand settled
-                           + tuple(pair for t, h in means_untried(w, p, quarrel[0]) for pair in ((t, "untried"), (h, "war_means")) if pair[0])      # ED-FA-0144: the soft means not yet tried on a house they may go to war with, which weigh against the war and are an occasion to try them
+                           + tuple(pair for own, t, h in means_untried(w, p, quarrel[0]) for pair in ((ERRAND_SEP.join((own, t)), "untried"), (h, "war_means")) if pair[0])      # ED-FA-0144: the soft means not yet tried on a house they may go to war with, which weigh against the war and are an occasion to try them
                            # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
                            + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)
                            + tuple((ERRAND_SEP.join((m, x)), "pardon_at") for x, _s, o in straws if x in w.persons and o in w.records and pleads_for(w, p, m := _petition_terms(w.records[o].subject_matter)))      # a friend's plea raised again goes to the same holder
