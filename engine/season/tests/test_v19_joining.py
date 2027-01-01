@@ -284,7 +284,7 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
     w.discard_caches()
     d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
-    tie = homage_to(cardinal)
+    tie = homage_to(cardinal, who)
     assert set(world_q.terms_in_hand(w, p)) == {tie, "rec:letter"}
     house = world_q.faction_of(w, who)
     assert "commitment.made" in [e.kind for e in _resolve(w, d, Act(id="yes", actor=who, verb="commit", payload={"subject": tie}))]

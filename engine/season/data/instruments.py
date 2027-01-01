@@ -176,9 +176,9 @@ LEASE_FORM = "farm"
 HOMAGE_FORM, HOMAGE_PREDICATE = "homage", "homage"
 
 
-def homage_to(lord: str) -> str:
-    """ED-FA-0144: WHAT HOMAGE RESTS ON, the Proposition that one is `lord`'s sworn man: one for each who takes homage, and no house, so a yes ties one person to another and moves nobody from theirs."""
-    return f"{HOMAGE_PREDICATE}:{lord}"
+def homage_to(lord: str, man: str) -> str:
+    """ED-FA-0144: WHAT HOMAGE RESTS ON, the Proposition that `man` is `lord`'s sworn man: one for each pair, and no house, so a yes ties one person to another, moves nobody from their house, and is nothing to the lord's other men."""
+    return f"{HOMAGE_PREDICATE}:{lord}:{man}"
 
 
 assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm` or `homage` row"

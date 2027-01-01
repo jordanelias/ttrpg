@@ -404,13 +404,35 @@ def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     for form in ("farm", "accord") if post else ():
         assert "covenant.offered" not in _draw(w, d, house, form=form, key=f"cv_{form}")
     assert _draw(w, d, house, form="homage") == ["covenant.offered"]
-    tie = homage_to(DUKE)
+    tie = homage_to(DUKE, OTHER)
     assert w.records["rec:cv_c"].subject_matter["terms"] == tie and w.propositions[tie].subject == DUKE
     assert not covenant_in_force(w, "rec:cv_c") and _commits_formed(w, tie) and _commits_formed(w, house) == []
     assert _accepts(w, d, tie) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c")
     assert _live(w, OTHER, "prop:own").count("commit") == 1 and "commit" not in _live(w, OTHER, house)
     assert _accepts(w, d, tie) == ["commitment.refused"]
+    third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))          # the lord lets him go, and takes another: nobody else's oath is touched, and his does not come back
+    next(t for t in w.persons[DUKE].tenures if t.kind == "commit" and t.object == tie and t.live).until = w.tick
+    w.discard_caches()
+    assert not covenant_in_force(w, "rec:cv_c")
+    _resolve(w, d, Act(id="cv_t", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": house, "to": third, "form": "homage"}))
+    assert w.records["rec:cv_t"].subject_matter["terms"] == homage_to(DUKE, third) and not covenant_in_force(w, "rec:cv_c")
+
+
+def test_homage_is_offered_to_people_of_any_house_by_one_of_the_house_they_speak_for():
+    """ED-FA-0144. CONTROL: a maker who is not of the house offers none on it."""
+    mine, other = sorted(FACTION_BY_PROP)[:2]
+    joined = sorted(_COMMIT_OPEN_KINDS)[0]
+    for their in (other, mine, None):
+        w, _d = _world()
+        duke = w.persons[DUKE]
+        duke.tenures.append(Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0))
+        if their is not None:
+            duke.ledger += [Claim("k", DUKE, OTHER, joined, True, 0, "firsthand", 100, "own"), Claim("k2", DUKE, their, joined, True, 0, "firsthand", 100, "own")]
+        forms = lambda: [b.get("form") for b in _form_fan(duke, VERB_TABLE["covenant"], [{"subject": mine, "to": OTHER}], SEAT)]
+        assert "homage" not in forms()
+        duke.tenures.append(Tenure("own", DUKE, mine, "commit", since=0))
+        assert "homage" in forms(), their
 
 
 def test_an_offer_already_made_is_not_made_again_to_the_same_person():

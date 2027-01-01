@@ -304,7 +304,7 @@ class Words:
             faction = p.value if isinstance(p.value, str) else str(p.subject)
             return f"the {faction}" if faction in self.t.with_the else faction
         if p.predicate == HOMAGE_PREDICATE:
-            return f"homage to {self.name(p.subject)}"
+            return f"the homage of {self.name(p.value)} to {self.name(p.subject)}"
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:

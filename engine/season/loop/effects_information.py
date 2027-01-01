@@ -488,13 +488,16 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
-    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith(f"{PLOT_PREDICATE}:"))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot
+    if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:")))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot, or to take on another's oath
         return NO_CHANGE
     sworn = None          # ED-FA-0144: homage on a house is done to whoever takes it, and is a tie between the two: nobody leaves their house, or joins one, by it
     if form == HOMAGE_FORM and creed:
-        terms, creed = homage_to(a.actor), False
+        man = next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+        if man is None:
+            return NO_CHANGE
+        terms, creed = homage_to(a.actor, man), False
         if terms not in w.propositions:
-            sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, True, w.tick)
+            sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
     made = _mint_dispensation(w, a, None, {"terms": terms})
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).

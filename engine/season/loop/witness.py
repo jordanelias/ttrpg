@@ -626,7 +626,8 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
         last = beats[-1]
         if row["close"] == "consent" and sitting.ended == "yielded" and last.side == against_side and PROCEEDING_MOVES[last.move]["effect"] == EFFECT_YIELD:
             act = causing_act(w, e)
-            terms = topic_of(act, None) if act is not None else None
+            paper = next((w.records[c.subject].subject_matter for c in e.changes if c.subject in w.records), None)
+            terms = (paper.get("terms") if isinstance(paper, dict) else None) or (topic_of(act, None) if act is not None else None)          # ED-FA-0144: what the paper rests on, which for homage is no house
             if terms is not None:
                 facts.append(("accepted", terms, last.mover, None, None))
     bench = world_q.ending_bench(e)

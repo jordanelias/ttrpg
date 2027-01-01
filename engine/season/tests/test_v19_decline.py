@@ -264,7 +264,7 @@ def test_one_more_promise_costs_whoever_makes_it():
 
 
 def test_no_lease_is_offered_while_none_can_name_what_it_would_yield():
-    """ED-FA-0144. A yes to a paper is a pledge to what it rests on, and no paper can name a town: the Confessor's lease on the Church took the Duchess out of her own house, and a lease on an aim gave its taker nothing for a rent.
+    """ED-FA-0144. A yes to a paper is a pledge to what it rests on, and no offer of terms can name a town: the Confessor's lease on the Church took the Duchess out of her own house, and a lease on an aim gave its taker nothing for a rent.
     On the first day the King and the Confessor draw up papers, and no lease among them."""
     w = build_realm(0)
     for who in ("p_npc_020", "p_npc_021"):
