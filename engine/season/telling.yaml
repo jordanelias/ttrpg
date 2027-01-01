@@ -726,7 +726,7 @@ unattributed:
   argument.lost@person: "{whom} was in an argument, and whoever began it lost"
   army.recruited@person: "{whom} raised men"
   arrest.made@person: "there was an arrest, and {whom} was in it"
-  body.changed@either: "someone was hurt in a fight, and {whom} was in it"
+  body.changed@either: "someone was hurt or weakened, and {whom} had to do with it"
   person.died@either: "someone was killed, and {whom} was in it"
   capability.raised@person: "{whom} was at a lesson that left someone more skilled"
   commitment.ended@person: "{whom} gave up a promise"
