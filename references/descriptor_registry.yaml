@@ -91,7 +91,7 @@ capabilities:
     # `seam/wrappers/mass_battle.py::command_record`. No `base:` and no `opposed_by:` (the export refuses both, B05.25: a skill names no attribute): the governing
     # attributes are two `edge` rows at the `field` site (Presence, Reason) and nothing opposes an order -- the task's difficulty does (`MassBattleInput.obey_task`).
     command: {kind: skill, gloss: "Gets a body of armed men to do what was ordered, when it was ordered.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "A-59; Jordan directive 2026-06-02 (Charisma primary, Cognition secondary); 27_MB_A §1"}
-    # `management` and `deceit` (ED-FA-0158, the approved skills page; `proposals/2027-01-01-skills/`). `deceit` is what `deception` was to be (ED-IN-0378 dropped it for want of a
+    # `management` and `deceit` (the skills page Jordan approved, `proposals/2027-01-01-skills/`). `deceit` is what `deception` was to be (ED-IN-0378 dropped it for want of a
     # draw that detects a lie; ED-FI-0061 supplies one): it hides, and never makes a lie more persuasive (a lie stays an `argue`). `management` is no pursuit: `stewardship` is care of
     # the dependent. `rebut`, the page's tenth, lands with the contest's reader of it, so no row here moves nothing.
     management: {kind: skill, gloss: "Runs stores, works, accounts and orders so that little is lost and things get done.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "ED-FA-0158"}
