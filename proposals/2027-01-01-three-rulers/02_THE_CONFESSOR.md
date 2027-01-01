@@ -42,7 +42,7 @@ So they do not divide into the devout and the corrupt. Two of the strongest argu
 ## What it does to the three rulers
 
 - **The King** reigns by a settlement the Church signed. Its agreement is already needed to unseat him. Mending what he is judged for costs him little each time and adds up to a habit of asking leave.
-- **The Duchess** is the likeliest to lose control here. She raises the Church while it serves her claim, and the same rise feeds a claim above hers. She wants its blessing and denies its right to judge her; it need not refuse her outright to make her wait.
+- **The Duchess** is the likeliest to lose control here. She raises the Church while it serves her claim, and the same rise feeds a claim above hers. She wants its blessing and denies its right to judge her; it need not refuse her outright to make her wait. If it does refuse, she may claim to head the faith herself (`00_FOR_JORDAN.md`, "The Duchess's right"), and then the Cardinals have somewhere to go: Klapp's record gives the Crown a share in the old settlement as well as the Church, and Jarnstal would sooner serve a queen than become one's equal.
 - **The Duke** gains when it overreaches, and agrees with it, awkwardly, whenever it condemns the Crown for neglecting the south.
 - **Altonia** wants the Church strong, as a tool.
 

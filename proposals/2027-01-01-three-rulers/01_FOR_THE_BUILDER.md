@@ -50,6 +50,20 @@ MEASURED_B
 
 Not a clock: nobody turns because a number is reached, but because of what each has seen ignored. Axis 6 already says the wish to rule is faint at first.
 
+### The Duchess's right, and a second head of the faith (`ED-FA-0137`)
+
+| rests on | the least to add |
+|---|---|
+| a proposition can be proclaimed, believed by those present, argued and retold (`utter`, `argue`, `tell`). In four worlds of a year the Duchess argued only for her house, was mostly refused a hearing, and never spoke of her right | her claim as a written proposition on the first day, which she and her believers can proclaim and argue; an aim that gives her reason to |
+| presence: `charisma` 5 in her row | nothing. No bonus for being her |
+| deeds colour what people think of whoever did them | a success or failure of hers bears on belief in *this* proposition, for those who hold it or weigh it |
+| a creed can be founded in play, and a member's allegiance moves by `commit` (`is_faction_proposition`) | a founding that says it is a second headship of an existing faith: same teaching, other head. Everyone of the old allegiance who hears of it is asked which they hold to. General: anyone with the believers could do it |
+| the consecration of a ruler | does not exist in play: one rite, by a churchman with the right to it, or by the claimant, and who did it is remembered |
+
+`ED-IN-0611` holds: Hafenmark stays strong in Solmund's faith. Check with the Chronicle: era `schism` is drafted in v19 part 10 and nothing opens it; this could.
+
+**Wrong if:** the belief reaches everyone who meets her; it never falls after her failures; a second headship arises in most worlds, or in none of twenty; or nobody of rank in the Church ever goes over, or all do.
+
 ## 3. Who they are
 
 | | today | would read |

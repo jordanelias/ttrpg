@@ -34,6 +34,17 @@
 
 **Where the older papers give way.** The Duke does not know that the Thread is real. He is not only a conqueror: Richelieu's patience governs until he is ready. The King bends; he no longer "never flinches". The Duchess does not only hold the Church down: she also raises it.
 
+## The Duchess's right
+
+She believes God chose her to rule. She does not argue it as a hope; she behaves as though it were settled, and that is what people respond to. Her court comes to believe it first, then the towns she governs well, and some who have only heard of her.
+
+- **It spreads as any belief does**: from person to person, by what she says, what they see, and who repeats it. It is no power of hers, and people who dislike her, or hold hard to the Church, may never take it up.
+- **Her successes are her evidence.** So a lost town or a hungry one is evidence too, and her believers must explain it or leave her.
+- **They can outrun her.** People who think her chosen ask for things: a blessing, a judgment on a priest, a healing. Each time she must accept or decline, in public.
+- **The rite.** A right of this kind is shown by who performs it. The Almqvists were consecrated by the Church. If the Confessor will not do the same for her, she can go without, have a willing Cardinal do it, or do it herself.
+
+**Where it may lead, in some worlds and not most:** she claims the crown and the headship of the faith together, against the Confessor the Cardinals chose. Two heads, one faith: every priest, town and lord must answer which of them they hold to. It needs the Confessor's refusal, believers of her own in more than one town, and at least one churchman of rank who will go over. She changes nothing in the teaching, only who speaks for it; that is Henry VIII, who kept most of the old doctrine. The headship would be hers for life, and she has no heir to either.
+
 ## What each holds against the others on the first day
 
 *Invented, for you to correct. Each is a paper, an oath or a case the game can already hold.*
