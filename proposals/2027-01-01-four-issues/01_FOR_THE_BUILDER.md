@@ -110,7 +110,7 @@ Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHON
 1. Most refusals were of an argument, a plot, a gift or news (world 0: 25 arguments, 10 plots, 9 offers of terms, 5 of care). None was of a guild, an oath or a hearing. Five were of a post that a southerner *offered*; none of one a southerner asked for. Hence 7.
 2. In world 0 two people make 59% of them, 21 of the 54 by Frieda Kessler, whom the trial wrote as for the caste. Guild masters should lean so only where the newcomer would be their rival.
 3. No churchman saw a rite, so nobody was charged. Most parishes begin with no priest (filling them is decided, `ED-FA-0141` and `0142`, and not built). **9 is silent until they are filled, and should land after them.** That a case forms from a rite seen was checked only on the charge itself, by hand.
-4. One churchman in each world (Linder, Tormann, Linder) kept the old rite himself: most likely the known fault by which a shaken faith turns a person to what they stood against (not traced here). Mend that before 9 or 12.
+4. One churchman in each world (Linder, Tormann, Linder) kept the old rite himself: most likely the known fault by which a shaken faith turns a person to what they stood against (not traced here). It was mended on main by pull request 1157 after these runs; see that no churchman does it in the first worlds of the build.
 5. A hidden rite in a large household was seen by all nine of it, the King among them.
 6. The witness's claim does not say what the rite was for.
 7. No shrine was shut in any run, so hidden rites were few, and the turn from open to hidden was not seen in play.

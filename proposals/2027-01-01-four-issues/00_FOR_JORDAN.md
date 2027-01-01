@@ -58,7 +58,7 @@ Three worlds of four seasons, with and without a rough build of part of this.
 - **Caste showed.** In each world 52 to 62 refusals were decided by southern birth, about a fifth of all that southerners met, by 8 to 11 people. In one, the King's two children turned the Duke away 14 times. But most were refusals to talk, to plot or to take a gift. None was about a hearing or a post that a southerner wanted, so asking for a post is on the list.
 - **Births alone went wrong.** The game now judges a southerner by what one thinks of the *old faith*, and the King, who doubts the caste, refused southerners most. That is mended first.
 - **The rites were kept** for 8 to 11 causes in each world, mostly over strange happenings and bad weather. One season in twelve had none. **Nobody was charged:** no churchman had seen one, and most parishes have no priest yet. Until there are priests, heresy will stay quiet.
-- **One churchman in each world kept the old rite himself,** most likely by a fault already known. That too is mended first.
+- **One churchman in each world kept the old rite himself,** most likely by a fault that has been mended since I played these worlds.
 - **Altonia came alive from mending the road.** Before, the three Altonians dealt with one person in the realm, Princess Elske, the wife of one of them (16 to 37 times). After, they dealt with many (114 to 623).
 
 ## For you
