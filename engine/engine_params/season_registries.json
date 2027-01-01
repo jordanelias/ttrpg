@@ -6570,6 +6570,15 @@
             "friend": 2
           }
         },
+        "worth_a_ride": {
+          "source": "the coordinating session's word, 2027-01-01: whoever wants a thing badly enough from someone in another town may ride there to ask it or argue it",
+          "note": "THE OCCASIONS THAT ARE CAUSE TO RIDE TO SOMEBODY (`world_q.worth_the_road`), and to call on them on coming in: they said no, they spoke against one, or a harm was done them by nobody knows whom. Not a plot, which is no business to be seen riding about. [ASSUMPTION; Jordan to correct]",
+          "values": [
+            "had_out",
+            "spoken_of",
+            "lead"
+          ]
+        },
         "relief_acts": {
           "source": "ED-IN-0606 (what one feels for a place weighs on what is done to it; the coordinating session's word, 2026-12-30)",
           "note": "THE ACTS OF WAR THAT CAN SAVE A PLACE AS WELL AS TAKE IT. Toward one the actor knows another power holds by force or besieges (`person_q.beset`), what they feel for it pulls toward the act and not away.",

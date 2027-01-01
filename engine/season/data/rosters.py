@@ -2545,6 +2545,10 @@ if QUESTIONED_ABOUT not in PERSON_PREDICATES:
                       needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")
 
 
+#: FIELDWORK: the occasions that are cause to ride to somebody in another town (`world_q.worth_the_road`), each a row of `occasion_answers` that a call on them answers.
+WORTH_A_RIDE = roster("worth_a_ride")
+
+
 def pressed(payload) -> bool:
     """WHETHER AN ACT'S PAYLOAD CARRIES `questioning: press` -- the one reader of the key, for the `approach` source, the regard cost and the questioned man's own read."""
     return isinstance(payload, dict) and payload.get(QUESTIONING_KEY) == PRESS

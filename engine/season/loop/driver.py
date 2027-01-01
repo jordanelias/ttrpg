@@ -19,12 +19,12 @@ from typing import Any, Callable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import ROAD, YES, season_days, stretch_days
+from ..data.days import MET, NO, ROAD, YES, season_days, stretch_days
 from ..data.rosters import APPROACH_KINDS, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, is_warrant
-from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
+from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import a_stage_unmatured, causing_act
-from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
+from ..state.carriers import DETAIN_KIND, Act, Asked, Event, Scene, put_off, subject_of
 from ..state.containment import file_edges, home_map
 from ..state.gate import WARRANT_ACT, Token, may_warrant, purview_reaches
 from ..state.world import World
@@ -400,6 +400,32 @@ class SeasonDriver:
             out.extend(self._serve(a.actor, writ, e.id, depth, arriving=True))
         return out
 
+    def call_on_them(self, came: list) -> list:
+        """FIELDWORK, TRAVELLING TO SOMEBODY: THE VISIT OF EACH PERSON WHO HAS COME IN FROM A ROAD OF THEIR OWN CHOOSING TODAY and has cause to call on somebody in that town (`world_q.calls_on_arrival`): one day and one of their five,
+        like any visit, with its one press. Whoever they call on may turn them away, as anybody may. They are not asked again whether to call, as an officer come in on a warrant is not. A played person chooses whom to call on for themselves."""
+        w, out = self.w, []
+        for e in came:
+            a = self.act_of.get(e.id)
+            if a is None or e.kind != MOVED or a.verb != "move" or "serving" in a.payload or a.actor not in w.persons or held_in_place(w, a.actor) or (self._follow is not None and self._follow(a.actor) is not None):
+                continue
+            if (found := world_q.calls_on_arrival(w, w.persons[a.actor])) is None:
+                continue
+            q, calls = found
+            sid = H(w.world_seed, w.tick, a.actor, f"scene:rode:{a.id}")
+            acts = [Act(H(w.world_seed, w.tick, a.actor, f"calls_on:{a.id}:{who}"), a.actor, KIND_VERB[ASKED_KIND], payload={"subject": who, TOPIC_OPERAND: on}, day=self.day, form=MET, scene=sid) for who, on in calls.items()]
+            for x in acts:
+                self._why[x.id] = [e.id]
+            sc = Scene(sid, a.actor, acts, occasion=q, day=self.day, days=1, visit=True)
+            for x in acts:
+                if self._asks(x) != YES:
+                    who = subject_of(x)
+                    sc.noes[who] = Asked(who, NO, None, 1, world_q.gathered(w, world_q.place_of(w, a.actor)))
+            out.append(sc)
+            for form, n in sc.spends.items():
+                self._spent[a.actor, form] = self._spent.get((a.actor, form), 0) + n
+            self._busy.setdefault(a.actor, set()).add(self.day)
+        return out
+
     def pursue_warrants(self, depth: Optional[int]) -> list:
         """v19 ARREST: A WARRANT IS FOR A PERSON, NOT A TOWN. Until it ends (a stage still to ripen), an officer who obeyed it goes where their own ledger last puts the person, whenever
         that is somewhere else; where they stand there already they arrest them if present, and otherwise wait to hear."""
@@ -426,10 +452,13 @@ class SeasonDriver:
         w = self.w
         mine, theirs = world_q.company_counts(w, officer, wanted)
         act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "outnumbered": mine > theirs}, day=self.day)
-        p = w.persons[wanted]
-        me = deepcopy(p)
-        answer = self._answer or (lambda person, view, a: answer_request(person, view, a, w.fixtures))
-        return answer(me, decision.assemble(me, None, w.fixtures.get("view_k")), act) == YES
+        return self._asks(act) == YES
+
+    def _asks(self, act: Act) -> str:
+        """WHAT WHOEVER `act` IS DONE TO SAYS TO IT THERE AND THEN, a player by their own callback."""
+        me = deepcopy(self.w.persons[subject_of(act)])
+        answer = self._answer or (lambda person, view, a: answer_request(person, view, a, self.w.fixtures))
+        return answer(me, decision.assemble(me, None, self.w.fixtures.get("view_k")), act)
 
     def _serve(self, officer: str, writ, cause: Optional[str], depth: Optional[int], arriving: bool) -> list:
         """ONE OFFICER ON ONE WARRANT. In the town their knowledge points to (or, on arriving, the town they came to): a `move` to the person within it, which a shut door refuses, and an
@@ -613,6 +642,8 @@ class SeasonDriver:
                 happened.extend(came)
                 happened.extend(self.happen(self.serve_warrants(came, contest_max_depth)))
                 todays, _mark = by_day.get(self.day, {}), len(w.log)
+                for sc in self.call_on_them(came):      # FIELDWORK: and whoever rode here to see somebody calls on them today
+                    todays[sc.id] = sc
                 # v17 M.D3: WHAT HAD BEEN SET FOR THIS DAY COMES FIRST: a meeting put off to it joins the day's scenes and is one of its asker's five from here.
                 fallen, held = self.fall_due(mint_token(w, WriteClass.ACTS), self.day)
                 for sc in held:
