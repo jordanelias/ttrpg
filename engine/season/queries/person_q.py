@@ -1118,6 +1118,17 @@ def _toward(p: Person, other: str) -> float:
     return 1.0 if other == p.id else max(-1.0, min(1.0, stance_toward(p, other) / STANCE_MAX))
 
 
+def maker_seen(ledger, paper: str) -> Optional[str]:
+    """WHO THE HOLDER SAW MAKE `paper`, off the first deed they know of it (an order read is an order somebody gave): the hand its own sighting names (`_named_hand`), or `None` where
+    nobody was seen. Their own ledger alone (AX-2)."""
+    filed = _filed(ledger)
+    made = next((c for c in filed.claims if c.subject == paper and is_deed(c) and c.predicate not in COVERT_KINDS), None)
+    if made is None:
+        return None
+    at = (paper, made.when, made.lap)
+    return _named_hand(filed.seen[4].get((*at, made.chain), ()) if made.chain else filed.seen[0].get(at, ()), paper, _KIND_STRATA[made.predicate])
+
+
 def done_to_holder(c) -> bool:
     """IS THE CLAIM `c` A DEED DONE TO ITS HOLDER (v12 B25.23): an UNTOLD claim (no chain) of a `rosters.yaml: done_to_holder` kind -- an unpaired kind whose untold
     copy WITNESS deposits to the one it was done to alone (`petition.ignored`: the petition's holder), so the holder is the deed's counterparty and `_bond`'s self rule
