@@ -113,9 +113,9 @@ def test_a_thing_that_comes_again_is_one_spell_until_the_seasons_forget_it():
     assert Q._many("uneven_levy", FIELD, (), hits[:1], line, 5) == []
 
 
-@pytest.mark.parametrize("seasons,seed,among", [(3, 0, None), (5, 39, "land_risen")])
+@pytest.mark.parametrize("seasons,seed,among", [(4, 0, None), (5, 39, "land_risen")])
 def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends(seasons, seed, among):
-    """The Chronicle (`proposals/2027-01-01-chronicle.md`, section 6): every trouble that stood at a season's close is in every later reading, its opening unmoved and, once it is over, with its end. A realm of fifteen, three seasons."""
+    """The Chronicle (`proposals/2027-01-01-chronicle.md`, section 6): every trouble that stood at a season's close is in every later reading, its opening unmoved and, once it is over, with its end. A realm of fifteen, four seasons and five."""
     stood, ends = {}, {}
 
     def after(w) -> None:

@@ -936,6 +936,22 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: 0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2386 -- `site: Fixtures site_news_step`, graded `assumption`; no document sets it, so it is injected and swept 0 / 100 / 200]
     site_news_step=200,                # `H-2386`, swept 0 / 100 / 200 (SHIPPED)
+    # ---- what people are good at (ED-FA-0158, `proposals/2027-01-01-skills/`): every number of it is here, and the list of skills is `references/descriptor_registry.yaml: capabilities`.
+    # `lesson_ceiling`: the rank a lesson lifts to; above it a rank comes of the work (`resolve._learns_by_doing`), and of a fight survived once a year. [ASSUMPTION; Jordan to correct; revert: 7]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2431 -- site: Fixtures lesson_ceiling, graded `assumption`; the approved page gives 3 as a guess, swept 2 / 3 / 7]
+    lesson_ceiling=3,                  # `H-2431`, swept 2 / 3 (SHIPPED) / 7 (any rank can be taught)
+    # `rise_by_use`: good results a year asked for each rank of the rank being reached. 0: nobody learns by doing, the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2432 -- site: Fixtures rise_by_use, graded `assumption`; no document gives it; at 1 the realm gained as many ranks as it did before lessons had limits, swept 0 / 1 / 2]
+    rise_by_use=2,                     # `H-2432`, swept 0 (control) / 1 / 2 (SHIPPED)
+    # `judge_law`: what a judge makes of the proof, `(at no rank in law, for each rank)`, a share of what it is worth; `(1.0, 0.0)` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2433 -- site: Fixtures judge_law, graded `assumption`; the builder's page gives 0.7 and 0.1, swept (1, 0) / (0.7, 0.1) / (0.4, 0.2)]
+    judge_law=(0.7, 0.1),              # `H-2433`, swept (1.0, 0.0) (control) / (0.7, 0.1) (SHIPPED) / (0.4, 0.2)
+    # `skill_known`: what people know of one another's skill as the world is made, `(the rank known across the realm, the chance a housemate has it one off)`; `None` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2434 -- site: Fixtures skill_known, graded `assumption`; the builder's page gives 5 and one in three, swept None / (5, 1/3) / (4, 1/2)]
+    skill_known=(5, 1 / 3),            # `H-2434`, swept None (control) / (5, 1/3) (SHIPPED) / (4, 1/2)
+    # `skill_seen`: the rank a stranger is put at on seen work, `(done badly, done very well)`; known already, the figure moves one. `None` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2435 -- site: Fixtures skill_seen, graded `assumption`; the builder's page gives 1 and 4, swept None / (1, 4) / (0, 5)]
+    skill_seen=(1, 4),                 # `H-2435`, swept None (control) / (1, 4) (SHIPPED) / (0, 5)
     # B12a.64: THE OBSTACLE'S BASE, what holds a strained Site before any sound fabric beside it is counted (each Site of its own territory standing in its top band adds one).
     # The pool and the base were sized on the whole-dice sampler: re-read at the joint calibration of A-5/A-6 before the weight leaves 0.
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
@@ -2173,7 +2189,7 @@ DEFAULT_FIXTURES = Fixtures(
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
     # B12c.18 (CP-T08-08 as AM-E-19 repairs it). HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP: a holder whose own ledger holds a `duty.taken` claim for a man sworn to a seat of his, whose
     # claimed season plus `oblige_term` falls within this many seasons of his newest claim and for whom he holds no later `term.renewed` claim, is asked the payment (`world_q.upkeep_due`: a `transfer` through the seat, from its rung, to where the
-    # man stands, for obligees x upkeep of the kind `default_store_kind`), and the oath's news reaches the holder of the seat it names (`epistemic._ch_post_remit`). `None` is the CONTROL and is SHIPPED: no question, no widened deposit, and every
+    # man stands, for obligees x upkeep of the kind `default_store_kind`). That the oath was sworn reaches the holder whatever this says (`loop/witness.py`). `None` is the CONTROL and is SHIPPED: no question, and every
     # hash is as before. Otherwise a whole number of seasons, at least 1 (refused at the reader). The flip is B98's.
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]

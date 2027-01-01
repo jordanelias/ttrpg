@@ -13,6 +13,34 @@ lanes:
         added: 1
         behaviour: >-
           a town's plea whose paper its lord burns keeps its opening and ends with the burning
+      - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          a lesson needs a better teacher and ends at trained; past that a rank comes of good work, one a year; seen work shows its doer's skill; people open the game knowing and misjudging one another's; a judge who knows the law makes more of the proof; every skill is drawn on somewhere
+      - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          gossip pushes out neither who serves under a lord nor that a post stands empty; an order names its giver and whom it touches; a muster is known in each town it drew men from and in no other
+      - batch: how a king is unseated (`ED-FA-0119`, `ED-FA-0144`, 2027-01-01, #1201)
+        added: 5
+        behaviour: >-
+          the King has a season to mend a wrong before it moves anybody against the throne, and one forgiven lends no age to another; the first count against him carries nothing while the houses are at peace, a later one may, and one may in war
+      - batch: favour follows use (`ED-FA-0144`, 2027-01-01, #1199)
+        added: 2
+        behaviour: >-
+          a post-holder of a house that uses somebody favours or opposes them by the last thing they did to it, and turns within a season; whoever was tried knows who sentenced them and who let them off
+      - batch: canvassing (`ED-FA-0144`, 2027-01-01, #1204)
+        added: 1
+        behaviour: >-
+          whoever brought a question to Parliament, and whoever it is about once they have heard, tells those who will vote of the people it is between, and nobody else is gone to
+      - batch: the price of a promise (`ED-FA-0144`, 2027-01-01, #1205)
+        added: 6
+        behaviour: >-
+          accepting somebody costs what it does to one's own house; letting an agreement go wrongs whoever still keeps their side, and one whose term has run, or that was refused or never came, is no broken promise
+      - batch: yes, on a condition (`ED-FA-0144`, 2027-01-01, #1207)
+        added: 4
+        behaviour: >-
+          an offer a little short of worth taking is refused unless one thing is promised, asked once and for what the asker now fears or lacks, only of somebody who could do it, and the promise costs whoever makes it
       - batch: troubles counted and compared (ED-FA-0156, 2027-01-01)
         added: 2
         behaviour: >-
