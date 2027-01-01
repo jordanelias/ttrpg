@@ -4,6 +4,7 @@ Lane: the mass-battle suite (`references/season_test_suites.yaml`).
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 from unittest import mock
 
@@ -282,7 +283,8 @@ def test_who_commands_inside_a_starving_town_may_yield_it_and_answers_for_it(mon
     army to send each weigh once more; their lord's order to hold weighs against and bars nothing, and having said yes to it they have still broken it by yielding."""
     from .test_dispatch_sends import _resolve, _witnessed
     from .test_order_faults import _reached, _stand
-    captain = "p_npc_035"
+    from ..harness import probes as P
+    captain, real = "p_npc_035", world_q.place_of
     w, d = _world()
     w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000
     assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
@@ -306,6 +308,19 @@ def test_who_commands_inside_a_starving_town_may_yield_it_and_answers_for_it(mon
     with monkeypatch.context() as m:
         m.setattr(world_q, "_armies_held", lambda w_: [])
         assert weigh() == 2, "no army to send"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "has_men", lambda w_, rid: False)
+        assert weigh() == 2, "nor one with no men in it"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "place_of", lambda w_, x, *a, **k: None if x != captain else real(w_, x, *a, **k))
+        assert weigh() == 1, "an army on the road is coming"
+    w.acts.append(Act("relief", KING, "march", payload={"subject": CROWN_TOWN}, via=DUKE_SEAT))
+    sad = copy.deepcopy(w)
+    weighed = lambda: world_q.reasons_to_yield(sad, sad.persons[captain], CROWN_TOWN)
+    sad.log.append(Event("e_thin", "weight.changed", [P.apparatus_receipt(sad, world_q.townsfolk(sad, CROWN_TOWN)[0], "set", "Event", "exists")], ["ROOT"], sad.tick))
+    assert weighed() == 2, "its dead"
+    sad.log.append(Event("e_beaten", "field.lost", [P.apparatus_receipt(sad, KING, "set", "Event", "exists")], ["relief"], sad.tick))
+    assert weighed() == 3, "a relief beaten under its walls"
     asked = lambda: next(q for q in world_q.questions_for(w, p) if (CROWN_TOWN, "siege") in q.occasions)
     from ..decision.choose import occasion_of
     give = next(c for c in O.opening_set(p, View(captain, [], w.fixtures.get("view_k"), asked()), asked(), w.fixtures) if c.verb == "surrender" and c.subject == CROWN_TOWN)
@@ -325,3 +340,6 @@ def test_who_commands_inside_a_starving_town_may_yield_it_and_answers_for_it(mon
         assert "place.surrendered" in [e.kind for e in _resolve(w, d, Act(id="give1", actor=captain, verb="surrender", via="off_guard_captain", payload={"subject": CROWN_TOWN}))]
         assert world_q.holder_faction_of(w, CROWN_TOWN) == HAFENMARK
         assert world_q.order_ignored_by(w, rec) == (KING, captain)
+    w.tick, d.lap = w.tick + 1, 0
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert world_q.place_of(w, captain) == CROWN_TOWN and not any(c.subject == rec and c.predicate == "order.held" for c in w.persons[KING].ledger), "standing in a town they yielded is not holding it"

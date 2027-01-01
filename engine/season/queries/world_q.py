@@ -5308,6 +5308,11 @@ def host_men(w: World, ids, faction: Optional[str]) -> int:
     return sum(free_men(w, p, enrolled) if w.persons[p].is_cohort else 1 for p in here) + (army_men(army_read(w, w.records[army])[0]) if army else 0)
 
 
+def has_men(w: World, army: str) -> bool:
+    """HAS THE ARMY `army` A MAN IN ANY OF ITS UNITS."""
+    return any(n > 0 for sf in army_read(w, w.records[army])[0]["units"] for _c, n in sf["assigned"])
+
+
 def has_soldiers(w: World, faction: Optional[str], people) -> bool:
     """DO `people` HAVE MEN (WAR/4: "nobody without men is offered a march"; A1: a person of name is one fighter): a cohort among them (a guard, a levy, a town's people) with anyone not away
     under arms, or the commander of `faction`'s army with men in its units."""
@@ -5317,7 +5322,7 @@ def has_soldiers(w: World, faction: Optional[str], people) -> bool:
         if any(free_men(w, p, enrolled) > 0 for p in cohorts):
             return True
     army, _ = army_commander(w, faction, people)        # men on the roll but in no unit cannot take a field
-    return bool(army) and any(n > 0 for sf in army_read(w, w.records[army])[0]["units"] for _c, n in sf["assigned"])
+    return bool(army) and has_men(w, army)
 
 
 def may_march(w: World, faction: Optional[str], host) -> bool:
@@ -12355,9 +12360,10 @@ def _answers_a_petition(w: World, rec) -> bool:
     return paper is not None and paper.kind == PETITION_RECORD_KIND
 
 
-def _gave_up(w: World, man: str, rec) -> bool:
-    """HAS `man` YIELDED THE TOWN THE ORDER `rec` TOLD THEM TO HOLD, since it was given (ED-SE-0123)."""
-    return any(e.emitted_at >= made_at(w, rec.id) and (a := causing_act(w, e)) is not None and a.actor == man and subject_of(a) == rec.subject_matter.get("at") for _i, e in w.log.of_kinds(("place.surrendered",)))
+def gave_up(w: World, man: str, rec) -> bool:
+    """HAS `man` YIELDED THE TOWN THE ORDER `rec` TOLD THEM TO HOLD, from the season it was given until its time ran out, as `deed_seen` bounds a deed (ED-SE-0123)."""
+    by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick + 1)
+    return any(made_at(w, rec.id) <= e.emitted_at < by and (a := causing_act(w, e)) is not None and a.actor == man and subject_of(a) == rec.subject_matter.get("at") for _i, e in w.log.of_kinds(("place.surrendered",)))
 
 
 def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
@@ -12383,7 +12389,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     if is_amends(rec):      # amends are made by being there in the order's time, never by a word that one obeys; a town that stands no longer can be gone to by nobody
         return None if order_destination(w, rid) is None or _made_amends(w, addressee, rec) else (issuer, addressee)
-    if rec.subject_matter.get("order") == "hold" and _gave_up(w, addressee, rec):      # ED-SE-0123: whatever they said, and though they stand there still
+    if rec.subject_matter.get("order") == "hold" and gave_up(w, addressee, rec):      # ED-SE-0123: whatever they said, and though they stand there still
         return issuer, addressee
     if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger) or deed_seen(w, addressee, rec):
         return None
@@ -12559,13 +12565,15 @@ def towns_to_yield(w: World, p: Person) -> tuple:
 
 def reasons_to_yield(w: World, p: Person, town: str) -> int:
     """ED-SE-0123: HOW MANY REASONS `p` HAS TO YIELD `town`, each worth the occasion `siege` once (`Question.pressed`): every season it has gone without bread, this one's want counting as the first; one for its people
-    dead since; one where they have heard a relief was beaten, or their side has no army at large to send. A lord's order to hold it, read and not refused, takes one away: it weighs and does not bar.
+    dead since; one where a relief was beaten that they heard of or stood inside for, or their side has no army with men in it at large to send. A lord's order to hold it, read and not refused, takes one away: it weighs and does not bar.
     [ASSUMPTION; the coordinator's ruling, Jordan's to overturn]"""
-    began, holder, folk = hunger_since(w, town), holder_faction_of(w, town), set(townsfolk(w, town))
+    began, holder, folk, here = hunger_since(w, town), holder_faction_of(w, town), set(townsfolk(w, town)), ancestry(w, place_of(w, p.id) or p.id)
     dead = began is not None and any(e.emitted_at >= began and any(c.subject in folk for c in e.changes) for _i, e in w.log.of_kinds(("weight.changed",)))
     shut = min((b.under_way.begun[0] for b in besiegers(w) if town in towns_shut_by(w, subject_of(b.under_way.act))), default=w.tick)
-    beaten = any(march_place(w, subject_of(a)) == march_place(w, town) and seat_faction(w, a.via) == holder for _c, a in _heard_acts(w, p, ("field.lost",), shut))
-    at_large = any(faction == holder and town not in ancestry(w, place_of(w, man) or town) and not held_in_place(w, man) for man, faction, _rid in _armies_held(w))
+    told = {c.subject for c in p.ledger if c.predicate == "field.lost" and c.when >= shut}
+    beaten = any(e.emitted_at >= shut and (a := causing_act(w, e)) is not None and march_place(w, subject_of(a)) == march_place(w, town) and seat_faction(w, a.via) == holder
+                 and (town in here or told & {subject_of(a), a.actor, *(c.subject for c in e.changes)}) for _i, e in w.log.of_kinds(("field.lost",)))
+    at_large = any(faction == holder and town not in ancestry(w, place_of(w, man) or man) and not held_in_place(w, man) and has_men(w, rid) for man, faction, rid in _armies_held(w))      # one on the road is coming
     return max(1, w.tick - began if began is not None else 1) + dead + (beaten or not at_large) - told_to(w, p, "hold", town)
 
 
