@@ -145,3 +145,35 @@ def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for():
     assert asked() == ["p_of_off_other"]
     p.stance = [("p_of_off_other", -3, 3)]
     assert asked() == [f"p_of_{_OFFICE}"], "one they dislike is passed over"
+
+
+def test_whoever_comes_forward_is_good_at_a_part_of_the_post_and_whoever_sent_for_them_knows_about_how_good():
+    """ED-FA-0167's page: one or two of the skills the post asks for, mostly 1 to 3; the sender's own claim of each, now and then one off, and of a secret one nothing. CONTROL: at `None` they are drawn a life whatever the post."""
+    from engine.substrate.descriptors import capability
+
+    from ..data.rosters import post_skills
+    from ..queries.person_q import believed_capability
+    w = build_realm(0)
+    king, at = w.persons["p_npc_020"], "set_s_001"
+    for seat in ("off_lord_terr_T1", "off_spymaster", "off_royal_marshal"):
+        main, also = post_skills(seat)
+        got, off = [], 0
+        for n in range(60):
+            pid = f"p_of_{seat}#{n + 20}"
+            _individuate(w, pid, at, king.id)
+            skills = w.persons[pid].capability
+            got.append(skills)
+            assert 1 <= len(skills) <= 2 and set(skills) <= {main, *also}, (seat, skills)
+            for skill, rank in skills.items():
+                said = believed_capability(king, pid, skill)
+                assert (said is None) == capability(skill).secret and (said is None or said >= 1 and abs(said - rank) <= 1)
+                off += said is not None and said != rank
+        ranks = [r for s in got for r in s.values()]
+        assert sum(main in s for s in got) > 20 and {len(s) for s in got} == {1, 2} and set(ranks) == {1, 2, 3, 4} and 0 < ranks.count(4) < len(ranks) / 4
+        assert 0 < off < len(ranks) * 2 / 3
+    w.fixtures = w.fixtures.sweep("newcomer_skill", None)
+    lives = []
+    for n in range(40):
+        _individuate(w, f"p_of_off_royal_marshal#{n + 200}", at, king.id)
+        lives.append(w.persons[f"p_of_off_royal_marshal#{n + 200}"].capability)
+    assert any(set(s) - {"command", "management"} for s in lives)

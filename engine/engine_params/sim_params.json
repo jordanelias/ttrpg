@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 645,
-    "uncited": 523,
+    "total": 646,
+    "uncited": 524,
     "of_which_assumption_grade": 7
   },
-  "count": 645,
+  "count": 646,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 77,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 340,
+    "engine.season.settings": 341,
     "engine.season.realm": 10
   },
   "params": [
@@ -4546,6 +4546,20 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2433`, swept (1.0, 0.0) (control) / (0.7, 0.1) (SHIPPED) / (0.4, 0.2)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.newcomer_skill",
+      "name": "newcomer_skill",
+      "value": [
+        3,
+        0.1
+      ],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2438`, swept None (control) / (3, 0.1) (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
