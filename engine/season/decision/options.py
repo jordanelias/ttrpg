@@ -28,7 +28,7 @@ from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it
 from ..data.rosters import ADMIT_ACT, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
-from ..data.rosters import NAMES_VOTE_KEY
+from ..data.rosters import NAMES_VOTE_KEY, WARNING_KINDS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
@@ -145,6 +145,11 @@ def _believed_known(p: Person, hearer: str) -> Callable:
     return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
 
 
+def _warnings(p: Person, doer: Optional[str]) -> list:
+    """The claims `p` holds that `doer` did what is a warning to somebody (`rosters.yaml: warning_kinds`) and that say to whom; none of `p`'s own doing."""
+    return [c for c in p.ledger if c.subject == doer and c.predicate in WARNING_KINDS and c.touched not in (None, doer) and doer != p.id]
+
+
 def _known_about(p: Person, hearer: str) -> Callable:
     """`_believed_known` of `hearer` or of anybody `p` has seen about him since he last moved: what is said aloud is heard by all of them (LIES)."""
     tests = [_believed_known(p, x) for x in dict.fromkeys((hearer, *present_persons(p.ledger, p.id)))]
@@ -163,6 +168,15 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     fresh = tuple(x for x in again([c for c in pool if not known(c) and is_news(c)]) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
     taken = {x.predicate for x in fresh}
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
+
+
+def _warning_first(said: tuple, warning: "tuple", away: bool) -> tuple:
+    """`said` with the warning a teller holds of somebody put first, and as many choices as before; to one who is elsewhere the `warning` alone, since nothing else is put in a letter."""
+    if away:
+        return warning
+    if not warning:
+        return said
+    return (*warning, *(x for x in said if x.predicate != warning[0].predicate))[:max(len(said), 1)]
 
 
 def _covenant_paper(said) -> bool:
@@ -847,12 +861,15 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 duty_seats = tuple(st for st in duty_seats if st in case_at[subject])
                 if not duty_seats:
                     continue
-            fanned = None
+            fanned, written = None, frozenset()          # `written`: who is written to, being elsewhere
             if row.known_person_operands():
                 if _hears_by_presence(row):
                     if hearers is None:
                         hearers = present_persons(p.ledger, p.id)
                     fanned = hearers
+                    if row.small and SAID_KEY in CHOICE_SOURCED.get(verb, ()) and verb not in LIE_VERBS and _warnings(p, subject):       # whom the card says to warn is written to where he is elsewhere
+                        written = frozenset(x for (_name, about), whom in (q.told_to if q is not None else ()) if about == subject for x in whom if x not in hearers)
+                        fanned = (*hearers, *sorted(written))
                 else:
                     if people is None:
                         people = known_persons(p.ledger, p.id)
@@ -882,7 +899,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
-                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone or ops.get("to") in written]
             if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
                 bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
@@ -1041,6 +1058,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             heard, entity, fx, p, pick=said_of, tick=tick, weigh=weigh,
                             choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
                                 pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
+                        if hearer is not None and hearer != entity and verb not in LIE_VERBS and row.small:
+                            said_of_entity[key] = _warning_first(said_of_entity[key], said_set(_warnings(p, entity), entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=False),
+                                                                 hearer in written)
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none

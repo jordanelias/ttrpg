@@ -40,7 +40,7 @@ from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, 
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import interior_of
 from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer, FollowUp, named_in, patience_for
-from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, refusal_key
+from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, refusal_key, warns_by_letter
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -562,7 +562,8 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None), binding_from_act(a))
+            cell = row.without_presence() if warns_by_letter(a.form, a.payload) else row.admitting_cell(a.payload)
+            verdict = evaluate(cell, WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -1874,6 +1875,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
             if sc is None or not sc.visit:          # of a visit, once the day's business is done (`resolve`)
                 out += _follow_ups(self, w, token, a, [(a, list(out))])
         return out
+    if warns_by_letter(a.form, a.payload):      # read and not talked over: what its reader makes of it is theirs (`person_q.teller_weight`)
+        return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:

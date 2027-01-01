@@ -1850,6 +1850,7 @@ if set(NEVER_NEWS) != {"stems", "kinds", "refused", "own_failed"}:
 #: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
 #: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
 TOLD_ON_KINDS = roster("told_on_kinds")
+WARNING_KINDS = roster("warning_kinds")      # what is a warning to whoever it touches
 
 
 def check_told_on_kinds(kinds, event_kinds) -> frozenset:

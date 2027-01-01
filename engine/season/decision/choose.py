@@ -52,7 +52,7 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import RELIEF_ACTS, SHOWN_KEY, WARNING_KINDS
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -324,6 +324,11 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         return r
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    said = (getattr(c, "operands", None) or {}).get(SAID_KEY)
+    if c.verb not in LIE_VERBS and row.counterparty == "to" and said is not None and said.predicate in WARNING_KINDS and said.touched is not None and (c.operands or {}).get("to") != said.subject:
+        # A WARNING: for the one threatened (themselves above all), against whoever threatens, and less gladly where that one stands above them [ASSUMPTION; medium; Jordan to correct: one step for the fear]
+        for_whom = STANCE_MAX if said.touched == p.id else regard(p, said.touched, fx)
+        return _bounded(for_whom - regard(p, said.subject, fx) - (VALENCE_STEP if named_station(p.ledger, said.subject) > own_station(p) else 0.0), clamp)
     if c.verb in LIE_VERBS:
         # LIES: what it gains him is worth a step, and told against somebody it is wanted by how ill he thinks of them [ASSUMPTION; Jordan to correct: one step]
         return (VALENCE_STEP if (getattr(c, "operands", None) or {}).get(LIE_GAIN_KEY) else 0.0) - (r if subject else 0.0)

@@ -762,6 +762,14 @@ rosters:
       v17 NEWS/1 (W5): `interview.disclosed` left the roster -- the person interviewed is not handed the asker's own claim as news.
     values: [proposition.believed, argument.won]     # v17 NEWS/4: a won argument leaves the point argued (`loop/witness.py::_told_items`)
 
+  warning_kinds:
+    source: "Jordan's standing rule as the coordinator put it, 2027-01-01 (ED-IN-0634): whoever knows of a plot may tell of it, face to face or by letter, the one it is against above all."
+    note: >-
+      THE DEED KINDS THAT ARE A WARNING TO WHOEVER THEY TOUCH (`Claim.touched`). Of somebody who did one, it is what a teller says first (`decision/options.py::_warning_first`); it is the one
+      thing said that may go by letter to a person who is elsewhere (`data/verbs.py::warns_by_letter`); and the telling is weighed by who is threatened against who threatens
+      (`decision/choose.py::_toward_arm`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]
+    values: [plot.laid]
+
   referent_classes:
     source: "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)"
     open: false
@@ -5998,7 +6006,7 @@ rosters:
     friend:          {answered_by: [speak, petition, move, tell], tie: [kin, friend]}
     two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
-    plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
+    plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}      # anyone may be told; the one it is against and the head of their house are written to where they are elsewhere (`world_q._to_warn`)
     word_due:        {answered_by: [tell, transfer, restore], tie: [kin, friend, sworn, bound]}
     last_order:      {answered_by: [comply, "evade / defy", construe, tell, move], tie: [kin, friend, sworn, bound]}
     # v19 OFFICE CARDS (workplan v19 part 13): each called by the post a person holds now (`world_q`'s `_card_*`), one card at a time with the private ones; an answer the post's powers do not allow is
