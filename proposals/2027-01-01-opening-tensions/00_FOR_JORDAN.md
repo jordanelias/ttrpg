@@ -2,46 +2,22 @@
 
 ## Status: PROPOSED, for Jordan's approval. Nothing here is built. It answers `ED-FA-0151` to `0157`. Sources, costs and the trial are in `01_FOR_THE_BUILDER.md`.
 
-**Two layers, as you ruled.** Einhir heritage, Altonian influence, the Church and caste are live in every world. On top of them, a few cards from a starting deck are played. **A card not played did not happen in that world.** No outcome is written for anything here.
+**A few cards are dealt when a world is made.** A card that is dealt is true in that world: it happened, and those who would know of it remember it. **A card not dealt did not happen there.** After that it is ordinary politics, and no outcome is written for any of them.
 
-## The four, always present
-
-What the game does with each today, in four worlds played for a year:
-
-| | who holds a side on the first day | what comes of it |
-|---|---|---|
-| **The Church** | 11 of 46 named people and most towns stand for it | the liveliest: argued hundreds of times. But its courts ban almost only its own members |
-| **Einhir heritage** | 10 named people and 15 crowds stand for it | much argued and pledged over, by others. Of the three rulers, only the King touches it, in offers and orders |
-| **Caste** | only 4 of the 46 have a birth written down, so nobody can hold it against them | almost nothing. The Duke wants it ended, and the game counts only *armies* towards that, so he did nothing |
-| **Altonian influence** | three people, all in the Empire, and one crowd at the eastern pass | nothing reaches the realm. Its envoy tries the road once and is turned back |
-
-**Each becomes an open question that people take sides on.** It can be argued at table, in court, in church and in Parliament, and it is never finished. Everyone begins with a side, or none, by their birth, faith, house and trade.
-
-| the question | the King | the Duchess | the Duke |
-|---|---|---|---|
-| **Caste:** may a southern Einhir hold any post? | says nothing openly; he doubts the caste is just and has never decided | no: northern birth is the more legitimate | yes, by merit |
-| **Heritage:** may the old rites be kept and the old texts read openly? | no: a realm that does not stir them is easier to keep. The Queen says yes | no: that road led to the Calamity | yes |
-| **Altonian influence:** do the Empire's law, tutors and traders belong here? | traders yes, a tutor for his son no | yes: her law and trade grew up beside it | no, none of it |
-| **The Church:** may it judge rulers and their people, or only matters of faith? | only faith | only faith, and under the sovereign | only its own believers, if it must be here at all |
-
-**What people would do because of it**
-- **Caste.** Every named person is given a birth. A southerner named to a post pleases some and offends others, by their side. If birth was the reason for a refusal, the refusal says so and is remembered as that. A lord who refuses a southern town's plea is remembered for it, as one who ignores it is now.
-- **Heritage.** A hedge-school, a copyist's shop or an old holy place can be sheltered, licensed or shut by whoever holds the town, and everyone with a side judges them for it.
-- **Altonian influence.** It lives in people, law and trade, for the Empire sends no armies. Stephanos Doukas, who keeps its old trade treaties, lives at Löwenskyst, the eastern pass, and not in the Empire. The Emperor's letters come to him, and he deals with rulers, guilds and the heir's household. Guild traders, some royal clerks and the Duchess's lawyers lean to Altonian ways; the Löwenritter, the Restoration and the Duke's people are against them. So a ruler can court him, tax him, try him or send him home.
-- **The Church.** It may summon laymen on a ruler's land, and each ruler may allow or forbid that.
+Einhir heritage, Altonian influence, the Church and caste are live in every world whatever is dealt; another page brings you those. Here they appear only as what a card is often about.
 
 ## Standing in every world, and so no card
 
-Her oath to the King. Halvardshelm, between the Duchess and the Duke (designed elsewhere). Stillhelm, a mostly southern province under the Crown. Her partial proof against Cardinal Olafsson. The Church's consecration of the Crown. The direct trade with Altonia since 238, and Elske's marriage that sealed it. The King's father killed while hunting: nobody knows by whom, and no card touches it.
+Her oath to the King. Halvardshelm, between the Duchess and the Duke (designed elsewhere). Stillhelm, a mostly southern town under the Crown. Her partial proof against Cardinal Olafsson. The Church's consecration of the Crown. The direct trade with Altonia since 238, and Elske's marriage that sealed it. The King's father killed while hunting: nobody knows by whom, and no card touches it.
 
-## The starting deck: fifteen cards, four played
+## The deck: fifteen cards, four dealt
 
 **Every particular event below is invented, for you to correct**, unless a line says otherwise. The places, people and disputes beneath are the game's own.
 
 | | between | what happened | what each holds | how near |
 |---|---|---|---|---|
 | **1. The grain count** | Duchess, Duke | last autumn the Duke's people counted more grain leaving by the southern harbours than her guild friends had reported. *After your scene* | He: the count was lowered to keep the duty low. She: a Varfell count is worth nothing until someone else checks it | letters sent |
-| **2. Feldmark's granary** | King, Duchess | twice, a year ago and last spring, the King's officers held back grain that Hafenmark's towns had paid for | He: the realm's store fed the realm first. She: he keeps a hand on her throat | **close** |
+| **2. Feldmark's granary** | King, Duchess | twice, a year ago and last spring, the King's officers held back grain that Hafenmark's towns had paid for | He: the realm's store fed the realm first. She: he means to hold her towns by their bread | **close** |
 | **3. The ford's toll** | King, Duke | nine years ago the King borrowed from the Duke to pay the garrison at Löwenskyst, and pledged him the toll at Goldenfurt. Two years ago he stopped the payments | He: the toll has repaid the loan twice over. The Duke: the toll was for the use of the money, and the loan stands | letters sent |
 | **4. By what right** | King, Duchess | the King's judges asked by what right she holds her own courts. She showed an Altonian charter, older than the Crown | He: the Empire's gifts ended with the Empire. She: then so did everyone's | letters sent |
 | **5. The judge at the pass** | King, Duke | the King let the Empire's traders at Löwenskyst be tried by their own judge, who took a Varfell carter's goods for a debt | He: that was the price of the trade. The Duke: a foreign court sits in the realm | cold |
@@ -60,7 +36,11 @@ Her oath to the King. Halvardshelm, between the Duchess and the Duke (designed e
 
 **What can be done about them:** what anyone can do already. Write, offer, argue, take it to a court, put a motion, win over the people caught in it, give way, forgive, and in the end demand. Any of them may be settled, grow worse or lie still.
 
-**The deal.** Four cards, chosen by the world's own chance, so that each ruler is in at least one, at least one is close to breaking, and the four are not all between the same two. Cards 7 and 13 are never played together: both set the same two against each other over the same thing.
+**Trade is thin for now.** The game has no tolls, duties or markets yet. The cards about trade rest on what there is: grain, the oaths of guild people, posts, and papers of account.
+
+**Two cards wait** for something the other page brings: 5, for an Altonian to live at the pass, and 13, for a school to be something that can be shut. Until then thirteen are in the deck.
+
+**The deal.** Four cards, chosen by the world's own chance, so that each ruler is in at least one, at least one is close to breaking, and the four are not all between the same two. Cards 7 and 13 are never dealt together: both set the same two against each other over the same thing.
 
 | | caste | heritage | Altonian influence | Church | who rules by right | trade | land | grant or oath | money | a court's reach |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -72,4 +52,4 @@ Her oath to the King. Halvardshelm, between the Duchess and the Duke (designed e
 ## For you
 
 1. **Are these the right quarrels?** Strike, change or add any. *Taken otherwise: all fifteen.*
-2. **Four played, or another number?** *Taken otherwise: four.*
+2. **Four dealt, or another number?** *Taken otherwise: four.*
