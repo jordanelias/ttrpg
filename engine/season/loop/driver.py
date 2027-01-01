@@ -424,8 +424,7 @@ class SeasonDriver:
     def _goes_quietly(self, officer: str, wanted: str, payload: dict) -> bool:
         """THE ONE WANTED IS ASKED, as anybody come to is (`choose.answer`: a player's own callback answers for them): `YES` goes with the officer, anything else resists. Nobody rolls to choose it."""
         w = self.w
-        mine, theirs = world_q.company_counts(w, officer, wanted)
-        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "outnumbered": mine > theirs}, day=self.day)
+        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "company": world_q.company_counts(w, officer, wanted)}, day=self.day)
         p = w.persons[wanted]
         me = deepcopy(p)
         answer = self._answer or (lambda person, view, a: answer_request(person, view, a, w.fixtures))

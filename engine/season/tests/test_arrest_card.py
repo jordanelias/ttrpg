@@ -222,7 +222,7 @@ def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contest
     from ..decision.choose import answer_request
     from ..state.carriers import Act
     w = _gone_world()
-    act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "outnumbered": False})
+    act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "company": (0, 0)})
     me = w.persons[WANTED]
     view = assemble(me, None, w.fixtures.get("view_k"))
     me.stance.append((JUDGE, 5.0, 5))
@@ -234,6 +234,31 @@ def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contest
     assert not d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
     d._answer = lambda p, v, a: "yes"
     assert d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
+
+
+def test_the_head_of_a_house_weighs_the_loss_of_their_rule_most_among_their_own():
+    """THE HEAD OF A HOUSE does not go for a small matter as anybody else would, and less among their own people; it is a weight, so one who would far sooner obey still goes. CONTROL: the same person ruling nothing goes."""
+    from ..data.rosters import HEAD_SEAT
+    from ..decision.choose import answer_request
+    from ..state.carriers import Act
+    w = _gone_world()
+    me = w.persons[WANTED]
+
+    def says(regard, company):
+        me.stance[:] = [(JUDGE, regard, 1)]
+        act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "company": company})
+        return answer_request(me, assemble(me, None, w.fixtures.get("view_k")), act, w.fixtures)
+
+    steps = range(0, 41)
+    least = {}
+    for lab, company in (("nobody", (0, 0)), ("theirs", (0, 9))):
+        assert says(1.0, company) == "yes", "control: whoever rules nothing goes"
+    seat = next(iter(HEAD_SEAT.values()))
+    me.tenures.append(Tenure("t_rule", WANTED, seat, "hold", since=0))
+    for lab, company in (("nobody", (0, 0)), ("theirs", (0, 9))):
+        least[lab] = next((n for n in steps if says(float(n), company) == "yes"), None)
+    assert None not in least.values() and 1 < least["nobody"] < least["theirs"], least
+    assert says(1.0, (9, 1)) == "yes", "outnumbered, and with no ill will to whoever issued it, they do not fight"
 
 
 def test_a_telling_is_said_before_its_hearer_goes():

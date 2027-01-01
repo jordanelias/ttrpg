@@ -1158,15 +1158,21 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     """v19 ARREST: WHAT `p` SAYS TO AN OFFICER COME TO TAKE THEM: `YES` goes with them, `NO` resists. It is the ranking of obeying: resisting only where they would rather defy the warrant
     than obey it, with their regard for the officer and for whoever issued it on the side of going; and where more stand with the officer than with them, only against an issuer they
-    think ill of [ASSUMPTION; medium; Jordan to correct: whether they believe themselves guilty is not weighed]."""
+    think ill of [ASSUMPTION; medium; Jordan to correct: whether they believe themselves guilty is not weighed].
+    The head of a house stands to lose their rule: that weighs against going as a post of one's own does (`theirs_worth: post`), and up to twice as much as more of those present are theirs,
+    so most on their own ground [ASSUMPTION; Jordan to correct]. It is a weight and no bar: a ruler who would sooner obey still goes."""
     memo = deliberation_memo(p, fx)
     memo[_ANSWERING] = True
     writ, issuer = act.payload["serving"], act.payload.get("issuer")
     go, stay = (score_total(score_terms(p, Candidate(verb, writ, {}), fx, memo)) for verb in ("comply", "evade / defy"))
     go += sum(feeling_toward(p, who, fx) for who in (act.actor, issuer) if who is not None)
+    with_officer, with_them = act.payload.get("company", (0, 0))
+    if any(t.kind == "hold" and t.live and t.object in HEAD_SEAT.values() for t in p.tenures):
+        g, share = stance_scalers(fx)
+        stay += (1.0 + g) * share * VALENCE_STEP * THEIRS_WORTH["post"] * (1.0 + with_them / max(1, with_officer + with_them))
     if stay <= go:
         return YES
-    return YES if act.payload.get("outnumbered") and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
+    return YES if with_officer > with_them and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
 
 
 REFUSED, UNKNOWN = "refused", "unknown"      # what a person asked may do beside saying something: say they will not, or that they do not know
