@@ -159,6 +159,8 @@ const PARTS = {
     + `<h3>Troubles</h3>` + table(['Trouble', 'Strife', 'Its line', 'Card it plays', 'In this world'], Object.entries(D.trouble_kinds).map(([k, r]) => {
       const seen = troubles.filter(t => t.kind === k); return [`<b>${esc(cap(words(k)))}</b>`, DECK[r.deck], esc(lineOf(r.line)), esc(r.card || 'none'), seen.length ? `${seen.length}, ${seen.filter(t => t.past).length} past the line` : '<span class="dim">none</span>'];
     }))],
+  believed: ['What they believed', () => `<h2>What they believed, beside what was so</h2><p>Of who did a thing, who holds a post or a place, and who is dead. What did not agree comes first.</p>`
+    + table(['Whose belief', 'What they held', 'What was so'], [...D.believed].sort((a, b) => a[3] - b[3]).map(([who, held, so, agrees]) => [esc(who), agrees ? esc(held) : `<span class="hit">${esc(held)}</span>`, esc(so)]))],
   acts: ['Every act', () => `<h2>Every act</h2><p>${keys.length.toLocaleString('en-CA')} acts and happenings.</p><input id="find" aria-label="Search the acts" placeholder="Search by person, place or deed"><div id="found"></div>`],
 };
 
@@ -216,8 +218,8 @@ function find() {
   $('found').innerHTML = `<p class="dim">${hits.length.toLocaleString('en-CA')} found</p>${largest(hits, 60)}`;
 }
 function go() {
-  const [part, id] = location.hash.slice(1).split('/').map(decodeURIComponent), one = id != null && ONE[part]?.(id), top = one ? one[0] : PARTS[part] ? part : 'era';
-  $('nav').innerHTML = Object.entries(PARTS).map(([k, [n]]) => `<a href="#${k}" ${k === top ? 'aria-current="page"' : ''}>${n}</a>`).join('');
+  const [part, id] = location.hash.slice(1).split('/').map(decodeURIComponent), one = id != null && ONE[part]?.(id), top = one ? one[0] : PARTS[part] && (part !== 'believed' || D.believed) ? part : 'era';
+  $('nav').innerHTML = Object.entries(PARTS).filter(([k]) => k !== 'believed' || D.believed).map(([k, [n]]) => `<a href="#${k}" ${k === top ? 'aria-current="page"' : ''}>${n}</a>`).join('');
   $('trail').innerHTML = one ? `${link('era', null, 'Era')} › ${link(top, null, PARTS[top][0])}` : '';
   $('view').innerHTML = one ? one[1] : PARTS[top][1]();
   if (!one && top === 'acts') { $('find').oninput = find; find(); }

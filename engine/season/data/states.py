@@ -2,11 +2,11 @@
 here, and by `queries/states_q.py`, which reads the figures."""
 from __future__ import annotations
 
-from typing import NamedTuple
+from typing import NamedTuple, Optional
 
 from ..gaps import Unspecified
 from . import files
-from .rosters import load_yaml
+from .rosters import load_yaml, require_member
 
 LEVELS = ("realm", "war", "house", "town", "store", "building", "court", "post", "army", "person")
 
@@ -33,6 +33,26 @@ def read_figures(text: str) -> dict:
 
 
 FIGURES = read_figures(files.STATES_YAML.read_text())
+
+
+class TroubleKind(NamedTuple):
+    """One row of `states.yaml: troubles`; the comment above them says what each field means."""
+    deck: str
+    card: Optional[str]
+    clock: "int | str | None"
+    line: dict
+
+
+def read_troubles(text: str) -> dict:
+    """`{kind of trouble: TroubleKind}` in the file's order. A row naming no deck of the file's, or a field the class has not, is refused."""
+    held = load_yaml(text)
+    out = {k: TroubleKind(**row) for k, row in held["troubles"].items()}
+    for k, row in out.items():
+        require_member(row.deck, held["decks"], f"trouble kind {k!r} is of deck {row.deck!r}", "strife decks S1", law="states.yaml -- decks")
+    return out
+
+
+TROUBLE_KINDS = read_troubles(files.STATES_YAML.read_text())
 
 
 def state_line(figure: str, name: str):
