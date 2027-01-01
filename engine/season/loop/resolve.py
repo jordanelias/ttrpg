@@ -1078,7 +1078,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # conditional-emission column, and `04 §A.3` says of one more column "A seventh column has no such
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
-    if WRONG_TOLD in kinds and a.actor in w.persons and (given := gives_away(w.persons[a.actor], a.payload.get("to"), a.payload["said"])):
+    if WRONG_TOLD in kinds and a.actor in w.persons and a.payload.get("said") is not None and (given := gives_away(w.persons[a.actor], a.payload.get("to"), a.payload["said"])):
         a.payload[GAVE_AWAY_KEY] = given
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
     kinds = tuple(k for k in kinds if k != WRONG_TOLD or _wrong_told(w, a))

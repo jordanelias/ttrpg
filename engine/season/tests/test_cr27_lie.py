@@ -236,17 +236,18 @@ def test_the_offer_is_gated_in_opening_set_and_not_in_resolvable_verbs():
 # ---- the row ------------------------------------------------------------------------------------
 
 def _less_own_kind(col):
-    """A column less `scruple.overridden` (B10.24), since `lie` may be a line of somebody's, and less `lie.called` (LIES), a lie caught out loud: the two kinds of its own."""
+    """A column less `scruple.overridden` (B10.24), since `lie` may be a line of somebody's, and less `lie.called` (LIES), a lie caught out loud: the two kinds of its own; and less `wrong.told` (FIELDWORK), `tell`'s alone: a lie tells on nobody."""
     if isinstance(col, dict):
         return {k: _less_own_kind(v) for k, v in col.items()}
-    return type(col)(k for k in col if k not in ("scruple.overridden", "lie.called")) if isinstance(col, (tuple, list)) else col
+    return type(col)(k for k in col if k not in ("scruple.overridden", "lie.called", "wrong.told")) if isinstance(col, (tuple, list)) else col
 
 
 def test_the_row_shares_tells_cell_and_kinds_and_mints_one_kind_of_its_own_for_being_caught():
     lie, tell = VERB_TABLE["lie"], VERB_TABLE["tell"]
     for col in ("eligibility", "beneficiary", "counterparty", "contests", "requires_typed", "emits",
                 "emits_on_refusal", "writes", "emits_by_degree", "refusals_by_clause"):
-        assert _less_own_kind(getattr(lie, col)) == getattr(tell, col), col
+        assert _less_own_kind(getattr(lie, col)) == _less_own_kind(getattr(tell, col)), col
+    assert "wrong.told" in tell.emits and "wrong.told" not in lie.emits
     assert LIE_VERBS == {"lie"}
     assert {k for r in VERB_TABLE.values() for k in (*r.emits, *r.emits_on_refusal) if k.startswith("lie")} == {"lie.called"}
 
