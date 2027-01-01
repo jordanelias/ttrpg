@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from ..data.days import FIRST_DAY, MET, NO_END, WORK, YES, day_after, day_from, due_day, stretch_days
+from ..data.days import FIRST_DAY, MET, NO_END, SITTING, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.days import REPLY
 from ..data.matrix import Step
 from ..data.requires import Observation
@@ -22,7 +22,7 @@ from ..data.verbs import SITS, VERB_TABLE
 from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED, MOTION_QUORUM, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Act, Asked, Event, Scene, in_custody
+from ..state.carriers import Act, Asked, Event, Scene, in_custody, subject_of
 from ..state.gate import Token
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
@@ -79,6 +79,7 @@ def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
     w.step, w.frozen = Step.RESOLVE, False
     w.discard_caches()
     w._last_watch.clear()
+    scenes = {sid: sc for sid, sc in scenes.items() if all(a.form != SITTING or world_q.sits_today(w, subject_of(a), day) for a in sc.acts)}       # nobody is heard at a court that is not held (`_without_their_caller`)
     held = {}
     for p in w.persons.values():
         if p.under_way is None or p.under_way.place is None:        # a journey (M.D1) is held in no place
@@ -288,27 +289,30 @@ def _without_their_caller(self, token: Token, day: int) -> list:
     which, and why the caller was away. [ASSUMPTION; Jordan to correct: put off once, to the first day the caller can keep]"""
     w, out = self.w, []
     for did, d in list(w.dates.items()):
-        if (d["due_at"], due_day(d)) != (w.tick, day) or d.get("closed") or "named_by" not in d or world_q.for_parliament(w, d) or (why := world_q.why_absent(w, d["caller"], d["venue"])) is None:
+        if (d["due_at"], due_day(d)) != (w.tick, day) or d.get("closed") or "named_by" not in d or world_q.for_parliament(w, d) or (why := world_q.why_absent(w, d)) is None:
             continue
         caller, old = d["caller"], [i for i in w.docket if i.get("date") == did]
         if d.get("motion"):
             held = sum(x in w.persons and world_q.motion_present(w, x, did) for x in d["called"]) >= MOTION_QUORUM
         else:
-            held = any(x != caller and did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) for i in old for x in world_q.judging_set(w, d["venue"], i["matter"]))
+            held = any(x != caller and did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) and world_q.hearings_before(w, w.persons[x], (i["matter"],))
+                       for i in old for x in world_q.judging_set(w, d["venue"], i["matter"]))
         put_off = not held and why not in world_q.NOT_COMING and "adjourned_from" not in d
+        later = None
         if put_off:
             due = world_q.first_court_day(w, caller, world_q.earliest_sitting(w, caller, d["venue"], (w.tick, day), list(d["called"])))
             new = H(w.world_seed, w.tick, caller, f"put_off:{did}")
             # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
             later = {**d, "id": new, "due_at": due[0], "due_day": due[1], "fired": False, "adjourned_from": (did,)}
-
-            def move(d=d, later=later, old=old) -> None:
+        if put_off or (not held and not d.get("motion")):
+            def close(d=d, later=later, old=old) -> None:
                 d["closed"] = True
-                w.dates[later["id"]] = later
-                for item in old:
-                    item["date"] = later["id"]
+                if later is not None:
+                    w.dates[later["id"]] = later
+                    for item in old:
+                        item["date"] = later["id"]
             w.step, w.frozen = Step.RESOLVE, False          # as `fall_due`'s own writes
-            w.write("Date", token, move, record_kind="Date", fieldname="due_at", driver="Act", actor=caller)
+            w.write("Date", token, close, record_kind="Date", fieldname="due_at", driver="Act", actor=caller)
             w.discard_caches()
         out += _tell(self, SITTING_PUT_OFF if put_off else SITTING_UNKEPT, did, d, d["called"], (Observation(caller, SITTING_PUT_OFF if put_off else SITTING_UNKEPT, why),))
     return out

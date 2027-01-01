@@ -6748,16 +6748,19 @@ def too_late_for(w: World, until: tuple, at: Optional[str], days: list) -> bool:
     return any((comes := there(venue)) is None or comes > when for when, venue in days)
 
 
-NOT_COMING = ("dead", "held", "besieging", "marching")      # what keeps somebody away with no day they could name in its place
+NOT_COMING = ("dead", "held", "unseated", "besieging", "marching")      # what keeps somebody away with no day they could name in its place
 
 
-def why_absent(w: World, pid: str, venue: str) -> Optional[str]:
-    """Why `pid` is not at the sitting they called at `venue` on the day being folded; `None` where they are there."""
+def why_absent(w: World, d: dict) -> Optional[str]:
+    """Why the caller of the Date `d` is not at it on the day being folded, or is there with no seat left to judge from; `None` where they are there and may sit."""
+    pid, venue = d["caller"], d["venue"]
     p = w.persons.get(pid)
     if p is None:
         return "dead"
     if in_custody(p.tenures):
         return "held"
+    if "list" in d and pid not in judging_set(w, venue):
+        return "unseated"
     if in_court(w, pid, venue):
         return None
     if held_in_place(w, pid):
@@ -6766,6 +6769,12 @@ def why_absent(w: World, pid: str, venue: str) -> Optional[str]:
     if u is None:
         return "elsewhere"
     return "besieging" if u.until == NO_END else "marching" if u.act.verb == "march" else "sent" if u.act.verb == "comply" else "working" if u.place is not None else "travelling"
+
+
+def sits_today(w: World, matter: Optional[str], day: int) -> bool:
+    """Is a matter on a called court's list heard on `day` of this season: not where the court was closed unheld, or has moved to another day. A matter on no such list asks nothing."""
+    d = next((w.dates[i["date"]] for i in docketed(w, matter) if "list" in w.dates.get(i.get("date"), {})), None)
+    return d is None or (not d.get("closed") and (d["due_at"], due_day(d)) <= (w.tick, day))
 
 
 def clear_of_sittings(w: World, asker: str, asked: str, when: tuple, days: int) -> tuple:

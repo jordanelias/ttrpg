@@ -100,3 +100,21 @@ def test_a_meeting_agreed_for_a_day_of_the_road_keeps_nobody_from_a_court_they_c
     w.persons[DUKE].ledger.append(Claim("c", DUKE, "d", "date.scheduled", True, 0, "told_by", 100, "own"))
     w.booked.append({"act": "x", "asker": PARTY, "asked": DUKE, "season": 0, "day": 24, "days": 1, "at": ELSEWHERE, "acts": [], "occasion": (), "forgone": ()})
     assert [did for did, _when in world_q.courts_of(w, w.persons[DUKE], (0, 19))] == ["d"] * goes
+
+
+@pytest.mark.parametrize("why", ["unseated", "dead"])
+def test_a_court_whose_caller_cannot_sit_is_not_held_and_nobody_is_heard_at_it(monkeypatch, why):
+    w = _town(monkeypatch, legs=1)
+
+    def unseated(w, d):
+        if d.day == 37 and DUKE in w.persons:
+            for t in w.seat_holds(DUKE):
+                t.until = w.tick
+            if why == "dead":
+                del w.persons[DUKE]
+            w.discard_caches()
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), (DUKE, 37, _act("x", "survey", via=None, subject="x")),
+              (PARTY, 40, _act("sp", "speak", actor=PARTY, via=None, subject=PARTY))], watch=unseated)
+    assert [(e.kind, e.observed[0].value) for e in w.log if e.kind.startswith("sitting.")][:1] == [("sitting.unkept", why)]
+    assert _date(w)["closed"] and not any(a.verb == "speak" for a in w.acts) and not _judged(w)
+    assert world_q.waiting_matters(w, VENUE) == [PARTY], "his case waits for another court"
