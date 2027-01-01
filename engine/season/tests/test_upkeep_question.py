@@ -127,7 +127,7 @@ def test_no_group_at_the_seats_own_rung():
 
 
 def test_with_the_dial_off_the_source_forms_nothing():
-    """THE CONTROL (`upkeep_lead` None, shipped): the same oath, the same clock, no question and no deposit through the widened clause."""
+    """THE CONTROL (`upkeep_lead` None, shipped): the same oath, the same clock, and no question; that the oath was sworn is known all the same."""
     w, _ = _sworn(lead=None)
     reeve = w.persons[S.REEVE]
     assert world_q.upkeep_due(w, reeve) == ()
