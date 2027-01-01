@@ -28,7 +28,7 @@ def _eager():
     return hand
 
 
-def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell", matters=()):
+def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell", matters=(), beside=(), thinks_ill=0, host=None, before=(), on_world=None):
     """ASKER, in S, asks TOLD_BY, in its hearth, about the hearth's store, which they had from SOURCE, who is elsewhere in the town; `hand` is ASKER's. Everybody answers with the truth where they can."""
     w, d = _town()
     w.persons[TOLD_BY].ledger.clear()
@@ -37,7 +37,13 @@ def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell",
         _knows(w, pid, f"c_{pid}_{subject}", subject, value)
     a = Act("a_ask", ASKER, "interview", payload={"subject": TOLD_BY, "on": "Hh"}, day=1, form="met", scene="sc")
     w.acts.append(a)
-    w.acts.add_scene(Scene("sc", ASKER, [a], day=1, visit=visit))
+    w.acts.add_scene(Scene("sc", ASKER, [a, *beside], day=1, visit=visit))
+    if thinks_ill:
+        w.persons[TOLD_BY].stance.append((ASKER, -1, thinks_ill))
+    d._host = host
+    d._realised.setdefault(ASKER, set()).update(before)
+    if on_world is not None:
+        on_world(w)
     if held:
         w.add_tenure(Tenure("t_held", ASKER, "off_duke", "detain", since=0))
     if patience is not None:
@@ -45,9 +51,9 @@ def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell",
     for m in matters:
         _knows(w, TOLD_BY, f"c_m_{m}", m, 5)
     d.day, d._minds = 1, {ASKER: [Question(f"q_{m}", "claim_landed", (m,), None) for m in matters]}
-    d._reply = lambda p, asked, options: next((o for o in options if getattr(o, "verb", o) == says), "refused")
+    d._reply = None if says is None else lambda p, asked, options: next((o for o in options if getattr(o, "verb", o) == says), "refused")
     d._follow = (lambda pid: hand if pid == ASKER else None) if hand is not None else None
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [a, *beside], contest_max_depth=w.fixtures.get("contest_max_depth"))
     return w, d, out
 
 
