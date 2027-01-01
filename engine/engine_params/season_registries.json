@@ -6415,6 +6415,41 @@
             ]
           }
         },
+        "quarrel_gains": {
+          "source": "ED-FA-0144 (three rulers, part C: being gained on)",
+          "note": "THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which says to whom each is laid). They build a quarrel, are never its last straw (`WAR_STRAW_GRADE`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]",
+          "values": {
+            "matter.determined": 0.33,
+            "motion.carried": 0.33,
+            "duty.taken": 0.33,
+            "retain.accepted": 0.33
+          }
+        },
+        "soft_means": {
+          "source": "ED-FA-0144 (three rulers, where the ladder ends)",
+          "note": "THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]",
+          "values": {
+            "petition": [
+              "subject",
+              "to"
+            ],
+            "motion": [
+              "subject"
+            ],
+            "open_case": [
+              "subject"
+            ],
+            "covenant": [
+              "to"
+            ],
+            "argue": [
+              "to"
+            ],
+            "transfer": [
+              "to"
+            ]
+          }
+        },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
           "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
@@ -11485,6 +11520,13 @@
           "war_appeal": {
             "answered_by": [
               "petition"
+            ]
+          },
+          "war_means": {
+            "answered_by": [
+              "petition",
+              "motion",
+              "open_case"
             ]
           },
           "demanded": {
