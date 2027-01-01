@@ -73,7 +73,7 @@ def _kinds_by(w, who: str) -> set:
     return out
 
 
-SEED = 0        # a seed at which his creed shows both examples; FIELDWORK, neighbours knowing one another: was 1, the one seed of 0 to 7 that now holds no act of his own creed alone. FORMS (v19): was 3; with ways drawn, seeds 0, 3 and 7 of 0 to 7 hold no act he does on his own creed alone (his creed still changes what he does at all eight)
+SEED = 0        # a seed at which his creed shows both examples. 2027-01-01: was 1, which lost its example when orders and skills landed; of 0 to 7 every other seed holds both. FORMS (v19): was 3; with ways drawn, seeds 0, 3 and 7 of 0 to 7 hold no act he does on his own creed alone (his creed still changes what he does at all eight)
 
 
 def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path, monkeypatch):

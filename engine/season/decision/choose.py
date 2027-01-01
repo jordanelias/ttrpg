@@ -62,7 +62,7 @@ from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_again
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -175,8 +175,6 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it.
-HOLD_NEWS = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
 
 
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
@@ -201,7 +199,7 @@ def _sender_of(p: Person, seat: str, fx: "Fixtures", memo: Optional[dict]) -> st
         else:
             key = (said.when, said.lap)
             since = [c for c in p.ledger if (c.when, c.lap) > key]
-            if any(c.subject == seat and c.predicate in HOLD_NEWS for c in since):
+            if any(c.subject == seat and (c.predicate in opening_kinds(seat) or c.predicate in HOLD_CLOSE_KINDS) for c in since):
                 held = holders_named(since, seat)
             else:
                 held = () if heard_dead(p, said.value, key, fx) else (said.value,)
@@ -1837,10 +1835,13 @@ def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") ->
     if not owes:
         return ranked
     allow = Allowance.of(allow, fx)
-    written = [i for i, c in enumerate(ranked) if spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE]
-    owed = set(owes) & set(written)
+    def writes(c) -> bool:
+        return spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE
+
+    owed = {i for i in owes if writes(ranked[i])}
     if not owed:
         return ranked
+    written = [i for i, c in enumerate(ranked) if i in owed or writes(c)]
     out = Ranked(ranked)
     for slot, i in zip(written, [*(i for i in written if i in owed), *(i for i in written if i not in owed)]):
         out[slot] = ranked[i]
