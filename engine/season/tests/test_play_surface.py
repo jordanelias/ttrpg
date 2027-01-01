@@ -1125,7 +1125,7 @@ def test_ones_own_blow_is_told_as_ones_own():
     """The claim of their own deed that is about themselves tells it the right way round. CONTROL: a blow they took in their own fight is told as one they took."""
     from ..harness import play_surface as PS, scenarios as SC
     from ..state.carriers import Event
-    for struck, line in (("p_bench_b", "The bench a wounded the bench b."), ("p_bench_a", "The bench b wounded the bench a.")):
+    for struck, line in (("p_bench_b", "They wounded the bench b."), ("p_bench_a", "The bench b wounded them.")):
         w = SC.inquiry_world(0)
         page, me = PS.Pages(w), w.persons["p_bench_a"]
         w.acts.append(Act(id="blow", actor=me.id, verb="fight", payload={"subject": "p_bench_b"}))
@@ -1134,6 +1134,45 @@ def test_ones_own_blow_is_told_as_ones_own():
         w.log.append(Event("ev_dep", PS.DEPOSITED, [P.apparatus_receipt(w, "c_blow", "append", "Claim")], ["ev_blow"], w.tick))
         page.words = page.words_for(me)
         assert line in page.news(me), page.news(me)
+
+
+def test_news_of_the_reader_says_they_and_what_says_little_waits_for_more():
+    """Their name reads as `they`, `them`, `their` in news told to them and nobody else's does; a line that leaves out who or what is no line of the page's few."""
+    from ..harness import play_surface as PS
+    say = lambda text: PS.as_they(text, "the steward")
+    assert say("the steward was dismissed from a post") == "they were dismissed from a post"
+    assert say("the miller would not answer the steward's questions") == "the miller would not answer their questions"
+    assert say("Bo says that the steward has a new standing") == "Bo says that they have a new standing"
+    assert say("the miller challenged the steward") == "the miller challenged them"
+    w = build_realm(0)
+    page = PS.Pages(w)
+    page.words, page.pid = page.words_for(None), SEATED
+    page.fresh = ["The miller proclaimed something.", "They lost an argument with Bo.", "Bo died."]
+    assert page.shown_news(3) == ["They lost an argument with Bo.", "Bo died."]
+
+
+def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypatch):
+    """The played speaker reads what is in issue, how the room leans and what they may say, with no code; `more` shows the rest; a slip is asked again; a number says what it reads as, and a blank what
+    they think best. Every move, ground and issue the rosters hold has its words."""
+    from ..data.rosters import GROUNDS, ISSUE_RUNGS, PROCEEDING_MOVES
+    from ..harness import governance_spine as G, scenarios as SC
+    from ..harness.chronicle import telling
+    from .test_sc_hearing_sitting import _sit
+    rows = set(telling().sitting)
+    assert {*PROCEEDING_MOVES, *(f"ground.{g}" for g in GROUNDS), *(f"issue.{i}" for i in ISSUE_RUNGS)} <= rows
+    made, lines, seen, real = [], [], [], G.build_hearing
+    monkeypatch.setattr(G, "build_hearing", lambda *a: (made.append(SC.Pages(w := real(*a))), w)[1])
+    replies = iter(["more", "zz", "1 2", "14"])
+    host = SC.played_host(G.ACCUSER, read=lambda prompt: next(replies, ""), out=lines.append, pages=lambda: made[0])
+    _sit(2, decide=lambda v: (seen.append((v, c := host.deciders["social_contest.proceeding"](v))), c)[1])
+    assert len(seen) == 2 and "In issue: what happened. Turns left to them: 2." in lines and lines.count("They may:") == 2
+    assert "'zz' is not a choice." in lines and "One thing is said at a time." in lines
+    first, second = seen
+    assert first[1].move == first[0].options[14].move == "present" and any(x.startswith("   [14] lay a record before the court") for x in lines)
+    assert second[0].board and any(x.startswith("Before the court: ") for x in lines)
+    best = max(second[0].options, key=lambda o: o.ev)
+    assert (second[1].move, second[1].ground, second[1].item) == (best.move, best.ground, best.item)
+    assert not [x for x in lines if CODE.search(x)]
 
 
 def test_every_ending_a_scenario_can_reach_has_its_words():

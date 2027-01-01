@@ -70,6 +70,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, fields, is_dataclass, replace
@@ -732,6 +733,8 @@ def stop_reasons(p: Any, kept: Kept, since: Optional[Kept]) -> tuple:
 #: word away (`PAGE_MORE`). About a dozen lines a page with its head.
 # [JUSTIFIED: how much one printed page shows, a matter of reading and not of the game; nothing in play reads it]
 MATTERS_SHOWN, ASKS_SHOWN, CHOICES_SHOWN = 4, 2, 5
+#: What marks a line of news that leaves out who or what: it waits under `news`, and the page's few go to lines that say something.
+_VAGUE = re.compile(r"\b(?:some(?:one|body|thing)|another|a paper|no(?:body|thing))\b|had to do with|(?:was|were) in it|had a part|rose or fell|there (?:was|is) (?:news|a proclamation)", re.I)
 #: How many of those who may be taken up after a death are shown before `more`.
 HEIRS_SHOWN = 10
 #: What a player may ask for beyond the page, and what answers it.
@@ -742,6 +745,15 @@ _UNSAID = (SEEN_PREDICATE, "content", "exists", "self", "with", "present_at", "s
 
 def _sentence(text: str) -> str:
     return text[:1].upper() + text[1:] + "."
+
+
+def as_they(text: str, name: str) -> str:
+    """A line of news told to the one it names: `they`, `them` and `their` in place of their name."""
+    me = re.escape(name)
+    text = re.sub(rf"\b{me}'s\b", "their", text, flags=re.I)
+    text = re.sub(rf"(^|\bthat |\band |\bwhen |\bwhere ){me} (was|is|has)\b", lambda m: f"{m[1]}they {dict(was='were', has='have')[m[2]] if m[2] != 'is' else 'are'}", text, flags=re.I)
+    text = re.sub(rf"(^|\bthat |, and |\bwhen |\bwhere ){me}\b", r"\1they", text, flags=re.I)
+    return re.sub(rf"\b{me}\b", "them", text, flags=re.I)
 
 
 class NobodyCalled(Forbidden):
@@ -805,6 +817,8 @@ class Pages:
             c, stem = r.claim, str(r.claim.predicate).partition(":")[0]
             if c.id in known or (stem in _UNSAID and not (stem == "exists" and not c.value)) or not (c.predicate in self.t.sentences or stem in self.t.stems) or self.words.name(c.subject) in ("something", "someone"):
                 continue
+            if p.id in (c.subject, c.doer, str(c.predicate).partition(":")[2], c.value) and (c.teller is not None or c.predicate not in self.t.sentences):
+                continue                               # what others say of them, and how things stand with them, they knew
             if c.predicate not in self.t.sentences and newest[c.subject, stem if stem == HELD_BY_PREDICATE else c.predicate] != c.id:
                 continue                               # how a thing stood, and they have heard since how it stands
             e = link.get(c.id) if r.own else None
@@ -817,6 +831,7 @@ class Pages:
                 text = self.words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if r.own else ""), c.touched)
             if c.teller is not None and c.teller != p.id:
                 text = f"{self.words.name(c.teller)} says that {text}"
+            text = as_they(text, self.words.name(p.id))
             rank = (not r.own, -self.t.weights.get(c.predicate, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
         fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
@@ -825,9 +840,9 @@ class Pages:
 
     def shown_news(self, room: int = MATTERS_SHOWN) -> list:
         """The page's few: one line of what came of their own doing, and the rest what they have heard."""
-        me = self.words.name(self.pid)
-        mine = [x for x in self.fresh if x.startswith(("They ", me[:1].upper() + me[1:]))]
-        return (mine[:1] + [x for x in self.fresh if x not in mine])[:room]
+        fresh = [x for x in self.fresh if not _VAGUE.search(x)]
+        mine = [x for x in fresh if x.startswith("They ")]
+        return (mine[:1] + [x for x in fresh if x not in mine])[:room]
 
     # -- what is asked of them ------------------------------------------------------------------
 
@@ -856,7 +871,7 @@ class Pages:
     def choice(self, i: int) -> str:
         c = self.off.rows[i].candidate
         seat = self.w.offices.get(seat_of(self.p, c))
-        return self.words.choice(c.verb, c.subject, c.operands, self.pid) + (f", as {seat.post}" if seat is not None else "")
+        return self.words.choice(c.verb, c.subject, c.operands, self.pid) + (f", as {self.words.post(seat)}" if seat is not None else "")
 
     def hint(self, i: int) -> str:
         """Why it might appeal to them and how it might go: what spoke for it in their own judgement (`choose.spoken_for`), or that nothing does, and their own guess at the chance in
@@ -868,12 +883,15 @@ class Pages:
         elif out:
             out = ["because " + ", and because ".join(out)]
         if r.odds is not None:
-            out.append(page["likely" if 3 * r.odds >= 2 else "even" if 3 * r.odds >= 1 else "unlikely"])
+            out.append(self.chance(r.odds))
         if r.reach.days > 1:
             out.append(f"it takes {r.reach.days} days")
         if r.reach.shut:
             out.append(page["court" if VERB_TABLE[r.candidate.verb].how == "sitting" else "shut"])
         return "; ".join([*out, *([page["line"]] if r.line else [])])
+
+    def chance(self, odds: float) -> str:
+        return self.t.page["likely" if 3 * odds >= 2 else "even" if 3 * odds >= 1 else "unlikely"]
 
     def row(self, i: int) -> str:
         hint = self.hint(i)
@@ -917,7 +935,8 @@ class Pages:
         shown = self.shown_news(MATTERS_SHOWN - len(asked))
         rest = len(self.fresh) - len(shown)
         lines += [f"{'They remember' if self.first and self.pid in self.taken_up else 'Heard'}: {x}" for x in shown]
-        if shown and rest > 0:
+        if rest > 0:
+            lines += [] if shown else ["Heard: nothing that says much."]
             lines[-1] += f" ({rest} more under news)"
         lines += asked
         self.page = fold_page(w, self.p, self.off, self.asked)
@@ -1016,6 +1035,45 @@ class Pages:
         if not few:
             return ["They let the days go by."]
         return [("They follow their own judgement, and mean first to " if own else "They mean to ") + "; then to ".join(few[:3]) + (f"; and {len(few) - 3} things after." if len(few) > 3 else ".")]
+
+    # -- a sitting they speak in ------------------------------------------------------------------
+
+    def sitting(self, v: Any, everything: bool = False) -> list:
+        """One turn of a sitting (`queries/inputs.py::View`), as its speaker reads it: what is in issue, how the room leans, what stands against them and what lies before the court, and then what they
+        may say, the best of each kind by their own reading, or `everything`. The numbers are `View.options`' own."""
+        w, t = self.w, self.t.sitting
+        words = self.words_for(w.persons[v.mover])
+
+        def shown(x: Any) -> str:
+            item = next((i for i in (*v.hand, *(i for i, _state in v.board)) if i.id == x), None)
+            named = words.name(x)
+            return named if item is None or not _VAGUE.search(named) else f"a {item.kind}" + (" of the other side" if item.side not in (None, v.side) else "")
+
+        def said(o: Any) -> str:
+            frame = o.frame if o.move == "argue" else None
+            ground = (t.get(f"ground.{o.ground}@frame") if frame else None) or t.get(f"ground.{o.ground}", "")
+            item = shown(o.item) if o.item else "what was shown"
+            text = (t.get(f"{o.move}@{o.relation}") or t[o.move]).format(ground=ground.format(item=item, frame=str(frame).replace("_", " ")), item=item)
+            return text + (f" ({self.chance(o.p)})" if o.p is not None else "")
+        rows = list(dict.fromkeys(said(o) for o in v.options))
+        at = {text: [i for i, o in enumerate(v.options) if said(o) == text] for text in rows}
+        if everything:
+            return [f"   [{i[0]}] {text}" + (f" (also {', '.join(map(str, i[1:]))})" if i[1:] else "") for text, i in at.items()]
+        name = words.name(v.mover)
+        lines = ["", _sentence(f"{name} speaks for {t[v.side]}"), f"In issue: {t['issue.' + v.issue]}. Turns left to them: {v.turns_left}.",
+                 t["leans" if 3 * v.mood >= 1 else "doubts" if 3 * v.mood <= -1 else "listens"] + "."]
+        if v.live_theirs is not None:
+            _point, ground, item, _strength = v.live_theirs
+            lines.append("Unanswered: the other side has argued from " + t[f"ground.{ground}"].format(item=shown(item) if item else "what was shown") + ".")
+        before = [shown(i.id) for i, state in v.board if state == "stands"]
+        if before:
+            lines.append(_sentence("before the court: " + ", ".join(dict.fromkeys(before))))
+        best: dict = {}
+        for i in sorted(range(len(v.options)), key=lambda i: -v.options[i].ev):
+            best.setdefault((v.options[i].move, v.options[i].relation), i)
+        first = list(best.values())[:CHOICES_SHOWN]
+        left = len(rows) - len(first)
+        return [*lines, "They may:", *(f"   [{i}] {said(v.options[i])}" for i in first[:-1]), f"   [{first[-1]}] {said(v.options[first[-1]])}" + (f"  ({left} more under more)" if left > 0 else "")]
 
     def passed(self, was: str, now: str) -> list:
         self.words = self.words_for(None)

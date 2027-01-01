@@ -81,8 +81,8 @@ def main() -> int:
     ap.add_argument("--world", help="a name in `harness/scenarios.py::SCENARIOS`; plays it with that registry's `run` instead of Carin's case")
     how = ap.add_mutually_exclusive_group()
     how.add_argument("--auto", action="store_true", help="with --world: every decider in a sitting is the engine's (the default; named so a command line says which)")
-    how.add_argument("--play", nargs="?", const="", metavar="ID", help="with --world: the person ID (default: the row's seat) makes his own moves in a sitting, one option index a line from "
-                                                                         "stdin (blank: the first); every other decider and every act of the season is the engine's")
+    how.add_argument("--play", nargs="?", const="", metavar="NAME", help="with --world: the person NAMEd (or by id; default: the row's seat) makes his own moves in a sitting, read in words, one number a line from "
+                                                                         "stdin (blank: what he thinks best); every other decider and every act of the season is the engine's")
     a = ap.parse_args()
     if a.world is None and (a.auto or a.play is not None):
         raise SystemExit("--auto and --play are modes of a scenario: name one with --world")
@@ -96,7 +96,12 @@ def main() -> int:
             who = a.play or (None if row.seat is None else row.seat(row.build(a.seed)))
             if who is None:
                 raise SystemExit(f"{a.world} has no default seat: --play takes a person id")
-        r = scenarios.run(a.world, a.seed, a.seasons, host=None if who is None else scenarios.played_host(who), person=who)
+        pages: list = []                           # the player's, made as the world is built
+        r = scenarios.run(a.world, a.seed, a.seasons, person=who, on_build=None if who is None else lambda w: pages.append(scenarios.Pages(w, scenarios.person_called(w, who))),
+                          host=None if who is None else lambda pid: scenarios.played_host(pid, pages=lambda: pages[0]))
+        if who is not None:
+            print("\n".join(["", *pages[0].close(r["seat"], r["ending"], r["kind"])]))
+            return 0
         reading = scenarios.SCENARIOS[a.world].reading           # the row's own figure for its summary line (the hearing's: its exchanges and the durable writes of its Events)
         print(f"{a.world} · {r['seasons']} season(s) · seed {a.seed} · tick {r['tick']} · ending {r['ending']} · kind {r['kind']}"
               + ("" if reading is None else f" · {reading(r['world'], r['seat'])}"))

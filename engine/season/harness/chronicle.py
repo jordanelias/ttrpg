@@ -257,6 +257,7 @@ class Telling(NamedTuple):
     demands: dict              # v19 WAR AND PEACE: what a power asked of another, by its reason
     choices: dict              # the player's page: a phrase a verb (`play_surface.Pages`)
     page: dict
+    sitting: dict
     endings: dict
     weights: dict
     with_the: dict
@@ -264,7 +265,7 @@ class Telling(NamedTuple):
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "choices", "page", "endings", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "choices", "page", "sitting", "endings", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -337,7 +338,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
     if len(set(told.values())) != len(told):
         _refuse_telling("two Event kinds share a sentence", "sentences", "a sentence of its own for each kind")
     for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about")), ("demands", ("whom", "what")),
-                         ("choices", ("whom", "to", "said", "how")), ("page", ("what",)), ("endings", ())):
+                         ("choices", ("whom", "to", "said", "how")), ("page", ("what",)), ("sitting", ("ground", "item", "frame")), ("endings", ())):
         for key, text in doc[name].items():
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
