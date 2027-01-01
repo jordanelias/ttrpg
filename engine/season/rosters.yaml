@@ -3844,15 +3844,12 @@ rosters:
       `copying`, `argue` and `inquiry`, #453 K-20's range). A verb named here forms ONE Candidate per vocation in
       that range, the key riding on the named operand (`decision/options.py::opening_set`) -- the
       `kind` operand #453 §9.4's blocker names, which `_derive_operand` would otherwise answer with a
-      store kind. ⚠ THE ACTOR'S OWN CAPABILITY IS NOT READ, AND THAT IS THE POINT: capability GATES
-      NOTHING (#353 §9.2; `harness/probes.py` P11 zeroes it and asks that the option set not move), so
-      J-13 (iii)'s *"`train` forms ... only where a case names a vocation"* is built as its WRITE half
-      only -- the effect (`loop/effects_combat.py::_eff_train`) raises the key only where the SUBJECT
-      already holds it, and is refused everywhere else. ONE LOADER, `data/verbs.py::VOCATION_SOURCED`,
-      refused at import when a line names a verb the table lacks, a verb that writes no
-      `Person.capability`, or an operand outside `requires_operands`. [ASSUMPTION; medium; Jordan to
-      correct; revert: a formation decline on the actor's own vocations (the plan's *"forms"* half),
-      which first needs P11 / #353 §9.2 re-ruled for `train`.]
+      store kind. ⚠ THE ACTOR'S OWN CAPABILITY IS READ HERE AND NOWHERE ELSE IN FORMATION (ED-FA-0168): a person offers to
+      teach what they have some rank in, and not to a pupil they believe has as much of it, or as much as lessons teach
+      (`person_q.believed_capability`; one they know nothing of is offered). Capability gates no other verb (#353 §9.2;
+      `harness/probes.py` P11). ONE LOADER, `data/verbs.py::VOCATION_SOURCED`, refused at import when a line names a verb the
+      table lacks, a verb that writes no `Person.capability`, or an operand outside `requires_operands`. [Revert: in
+      `opening_set`, every vocation again, whoever the pupil.]
     values:
       train: kind
 
