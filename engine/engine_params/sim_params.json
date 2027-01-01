@@ -6897,17 +6897,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.gap_cost_steps",
-      "name": "gap_cost_steps",
-      "value": 1.0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.lean_cost_step",
       "name": "lean_cost_step",
       "value": 0.1,
@@ -6915,6 +6904,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.gap_cost_steps",
+      "name": "gap_cost_steps",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },

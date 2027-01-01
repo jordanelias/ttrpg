@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: a house left is not still answered for (ED-IN-0615, 2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody asked about after joining a house, and again after word of their leaving it, is no longer said to be of it
       - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
         added: 3
         behaviour: >-
