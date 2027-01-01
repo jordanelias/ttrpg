@@ -82,15 +82,15 @@ def reading(w: World) -> Optional[str]:
     draw = world_q.subsistence_draw(w)
     if any(world_q.hunger(w, sid, draw)[0] == world_q.HUNGER_EMPTY for sid in _settlements(w)):
         return "emptied"
-    if not held_seat(w):
+    if STEWARD in w.persons and not held_seat(w):      # a death unseats nobody: it ends neither the world nor the game (ED-WR-0137)
         return "unseated"
     return "held" if w.tick >= HELD_SEASONS else None
 
 
 def ending(w: World, pid: Optional[str] = None, seasons_left: Optional[int] = None) -> Optional[str]:
     """THE ROW'S `ending` (`scenarios.Scenario.ending`'s shape): `reading(w)`'s name, else `time` once the run has no season left (`seasons_left`, the count the
-    caller asked for, as the `season` row ends on `time`), else `None`. `pid` is unread: the seat is the steward's by name (`STEWARD`), and a seat his line
-    carries on is no reason for the valley to read differently. `sheet(w)["ending"]` is `reading(w)`, since the sheet knows no count."""
+    caller asked for, as the `season` row ends on `time`), else `None`. `pid` is unread: the seat is the steward's by name (`STEWARD`); once they have died the
+    valley plays on to `emptied`, `held` or `time`. `sheet(w)["ending"]` is `reading(w)`, since the sheet knows no count."""
     named = reading(w)
     if named is not None:
         return named
