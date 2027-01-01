@@ -39,6 +39,7 @@ from .effects_combat import body_observed
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
+from .keeping import keeping, news as keeping_news, share as kept_share
 from .money import PER_MILLE, money
 from ..trace_log import TRACE
 from engine.substrate import composition
@@ -79,7 +80,7 @@ def _step_call(role: str):
 STOCK_REPORTS = roster("stock_reports")
 
 
-def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict, spoiled: bool = False) -> tuple:
+def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict, kept: dict, spoiled: bool = False) -> tuple:
     """THE STOCK REPORT ON A RUNG'S LAST MATTER WRITE (v10 CR-23, M17 taken (a), [ASSUMPTION; medium;
     Jordan to correct; revert: `stock_report = off`]): `(Observation(rid, "stores:<kind>", units),)` or
     `()`. `kind` is the fixtures' `default_store_kind` and `units` what the write leaves (the rung's stores
@@ -105,7 +106,7 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
         # B12c.03 + B12c.34 (terminal critique F1): the spoilage write at the barrier's end attaches its own report, and WITNESS keeps ONE `stores:<kind>` Observation per (rung, kind) per call, which
         # one by hash order; so a report on a write BEFORE the spoilage reads the level AFTER it (`spoiled` False projects it, the spoilage write's own report is already net and passes True), and
         # either report that is kept is the level the rung ends the season with.
-        rate = 0 if spoiled else _spoilage().get(kind, 0)
+        rate = 0 if spoiled else _spoils(w, kept, rid, kind)
         if rate and units:
             units -= -(-units * rate // PER_MILLE)
         out += (Observation(rid, f"stores:{kind}", units),)
@@ -165,6 +166,11 @@ def _spoilage() -> dict:
             raise Unspecified(f"store_spoil rate for {kind!r} is {rate!r}, not an integer per-mille from 0 to 1000", "rosters.yaml: store_spoil",
                               needs="an integer 0..1000 (per-mille of the stock lost per season)")
     return {kind: rate for kind, rate in sorted(rates.items()) if rate}
+
+
+def _spoils(w: "World", kept: dict, rid: str, kind: str) -> int:
+    """PER MILLE OF `rid`'s STOCK OF `kind` THAT SPOILS THIS SEASON: the kind's rate, by how well the place was kept (`loop/keeping.py`, ED-FA-0158)."""
+    return min(PER_MILLE, _spoilage().get(kind, 0) * kept_share(w, kept, rid, "rot") // 100)
 
 
 # -- MATTER -- barrier 2 -- THE WORLD FREEZES AT ITS END (S25) -----------
@@ -730,7 +736,7 @@ def _card_store_share(w: "World", token: Token, place: str, args: dict, cause: s
         rung = w.rungs[rid]
         left = {kind: -most - lost}
         # A store emptied has no later debit or spoilage write to report it, so this one does.
-        seen = _stock_report(w, rid, left, w.fixtures.get("stock_report"), {}, spoiled=True) if not left[kind] else ()
+        seen = _stock_report(w, rid, left, w.fixtures.get("stock_report"), {}, {}, spoiled=True) if not left[kind] else ()
         w.write("stores", token, lambda: rung.stores.update(left), record_kind="Rung", fieldname="stores", driver="Event",
                 emits="stores.changed", subject=rid, causes=[cause], observed=seen)
     return []
@@ -949,6 +955,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # `requisitionable` is read at the barrier's entry, before the cards and the debit write any `Rung.stores`.
     stock_mode = w.fixtures.get("stock_report")
+    kept = keeping(w)           # ED-FA-0158: how well each lord kept their town this season, asked once, before the first write
     require_member(stock_mode, STOCK_REPORTS, f"stock report {stock_mode!r} is not in the roster", "H-243",
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading `off` would "
                        "make the sweep report the control twice")
@@ -1482,7 +1489,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             seen = short_seen.get(rid, ())
             if rid not in own and rid not in sent:
                 seen = seen + _stock_report(w, rid, after, stock_mode,
-                                            stocked_before)
+                                            stocked_before, kept)
             w.write("stores", token,
                     lambda r=r, after=after: r.stores.update(after),
                     record_kind="Rung", fieldname="stores", driver="Event",
@@ -1525,7 +1532,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 emits="stores.changed", subject=rid,
                 causes=[prior_s] if prior_s else [ROOT],
                 observed=_stock_report(w, rid, credited, stock_mode,
-                                       stocked_before))
+                                       stocked_before, kept))
 
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")
@@ -1581,7 +1588,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     if spoil:
         for rid in sorted(w.rungs):
             r = w.rungs[rid]
-            lost = {kind: -(-(r.stores or {}).get(kind, 0) * rate // PER_MILLE) for kind, rate in spoil.items()}
+            lost = {kind: -(-(r.stores or {}).get(kind, 0) * _spoils(w, kept, rid, kind) // PER_MILLE) for kind in spoil}
             left = {kind: r.stores[kind] - gone for kind, gone in sorted(lost.items()) if gone}
             if not left:
                 continue
@@ -1591,7 +1598,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                     record_kind="Rung", fieldname="stores", driver="Event",
                     emits="stores.changed", subject=rid,
                     causes=[prior_s] if prior_s else [ROOT],
-                    observed=_stock_report(w, rid, left, stock_mode, stocked_before, spoiled=True))
+                    observed=_stock_report(w, rid, left, stock_mode, stocked_before, kept, spoiled=True))
     # ⚠ THE EMISSIONS `write()` MADE ARE PART OF WHAT MATTER PRODUCED. `emitted` is built by hand
     # from explicit `append`s, and `write()` appends to `w.log` and to this buffer but not to the
     # list `season()` hands to WITNESS; left out, `condition.worn` would be
@@ -1605,10 +1612,11 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
     # -- THE SEASON'S COIN (v19 MONEY): earnings, the tithe and the house's share, food paid for, armies kept; off what the draw gave.
-    unpaid = money(w, token, sub)
+    unpaid = money(w, token, sub, kept)
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
     emitted.extend(unpaid)
+    emitted.extend(keeping_news(w, kept))
     # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
     _hardship_crossings(w)
     TRACE.step("MATTER", "leave")

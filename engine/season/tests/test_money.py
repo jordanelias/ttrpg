@@ -38,7 +38,7 @@ def test_a_town_earns_what_its_people_eat_the_house_takes_half_and_walked_food_i
     w.rungs[buyer].stores = {**(w.rungs[buyer].stores or {}), M.COIN: 1000}
     before = {r: _coin(w, r) for r in (buyer, seller, lord)}
     w.fixtures = w.fixtures.sweep("keep_per_hundred", 0).sweep("tithe_per_mille", 0)
-    M.money(w, mint_token(w, WriteClass.MATTER), _sub((buyer, 100, seller)))
+    M.money(w, mint_token(w, WriteClass.MATTER), _sub((buyer, 100, seller)), {})
     assert _coin(w, lord) - before[lord] == 50
     assert _coin(w, seller) - before[seller] == 100 and _coin(w, buyer) - before[buyer] == 50 - 100      # earns 100, pays half to the lord, then a coin a unit walked
 
@@ -50,7 +50,7 @@ def test_the_church_takes_a_tenth_in_proportion_to_the_townspeople_of_its_creed(
     chapter = M.house_rung(w, "fac_church_of_solmund")
     before = _coin(w, chapter)
     w.fixtures = w.fixtures.sweep("keep_per_hundred", 0)
-    M.money(w, mint_token(w, WriteClass.MATTER), _sub((town, 1000, town)))
+    M.money(w, mint_token(w, WriteClass.MATTER), _sub((town, 1000, town)), {})
     assert _coin(w, chapter) - before == int(1000 * world_q.creed_shares(w, town)["solmund_orthodoxy"] * 100) // 1000 > 0
 
 
@@ -62,11 +62,11 @@ def test_men_a_house_cannot_pay_are_named_and_the_second_season_their_units_go_h
     men = lambda: sum(n for _u, n in M.units_of(world_q.army_read(w, w.records[army])[0]))
     at_start = men()
     w.tick = 1
-    first = M.money(w, mint_token(w, WriteClass.MATTER), _sub())
+    first = M.money(w, mint_token(w, WriteClass.MATTER), _sub(), {})
     assert {o.value for ev in first for o in ev.observed if o.subject == army} == {1} and men() == at_start
     w.tick = 2
     w.rungs[purse].stores[M.COIN] = 0
-    second = M.money(w, mint_token(w, WriteClass.MATTER), _sub())
+    second = M.money(w, mint_token(w, WriteClass.MATTER), _sub(), {})
     assert men() == 0
     commander = world_q.hold_force(w, army).subject
     news = next(ev for ev in second if ev.observed[0].subject == army)
@@ -102,6 +102,7 @@ def test_over_one_real_season_coin_after_is_coin_before_plus_what_was_earned_les
 
     monkeypatch.setattr(M, "earnings", earnings)
     monkeypatch.setattr(M, "_keep", keep)
+    monkeypatch.setattr(M, "kept_share", lambda *_: 100)      # every town kept well enough to lose no dues (what a poor lord loses: `test_skills.py`)
     populated.run(1, 0, w=w)
     assert len(earned) == 1 and earned[0] > 0 and sum(paid) > 0
     assert total() == before + earned[0] - sum(paid)
