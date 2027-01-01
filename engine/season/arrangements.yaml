@@ -534,7 +534,7 @@ arrangements:
     disposes:           none
     standard:           plain
 
-  # ── pressing — what somebody would not answer, had out with them (FIELDWORK, ED-FI-0060; HAVE IT OUT, workplan v19) ─────────
+  # ── pressing — what somebody would not answer, or an offer they turned down, had out with them (FIELDWORK, ED-FI-0060; HAVE IT OUT, workplan v19) ─────────
   # Whoever is pressed is a side and decides; nothing is decided by it in the realm: how far it brought them is one reason among theirs when they
   # choose again whether to answer (`loop/resolve.py::_press`, `decision/choose.py::what_they_answer`).
   - id:               pressing

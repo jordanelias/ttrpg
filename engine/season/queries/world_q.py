@@ -43,7 +43,7 @@ from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16:
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.cast import MEMBER_BAND
-from ..data.rosters import HARM_GRADES, QUARREL_GAINS, SOFT_MEANS, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
+from ..data.rosters import HARM_GRADES, OWN_WORTH, QUARREL_GAINS, SOFT_MEANS, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
@@ -72,7 +72,8 @@ from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFER
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
 from ..data.states import state_line      # the Chronicle: a line no setting varies
-from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
+from ..data.verbs import KIND_VERB, PLEDGE_SOURCED, TOPIC_OPERAND
+from ..data.rosters import pressed
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
@@ -4124,6 +4125,12 @@ def members(w: World, faction: str) -> list[str]:
     return sorted(t.subject for t in edges_to(w, "commit", faction) if t.live and t.subject in w.persons)
 
 
+def serves_already(w: World, person: str, prop: str) -> bool:
+    """IS `prop` THE CREED OF THE HOUSE THAT A HOUSE `person` HEADS OR IS SWORN TO SERVES (v19 JOINING; `factions.serves`)? Then they serve it already, and a pledge to it is no joining."""
+    mine = (*headed_houses(w, person), *(t.object for t in w.persons[person].tenures if t.kind == "commit" and t.live))
+    return prop in FACTION_BY_PROP and any(SERVES.get(FACTION_BY_PROP.get(h)) == FACTION_BY_PROP[prop] for h in mine)
+
+
 def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> bool:
     """MAY `person`'S `commit` TO `prop` STAND AS A JOINING? (B21.63 rebuilt at v19 JOINING, decision C2; `admitted`, the `requires` stem, and `_eff_commit`.) TRUE when
       * `prop` is no rostered faction Proposition -- any other `commit` is not a joining; or
@@ -7554,6 +7561,11 @@ def own_factions(w: World, p: Person) -> tuple:
     return tuple(sorted({t.object for t in p.tenures if t.kind == "commit" and t.live and t.object in factions}))
 
 
+def _own_house_opinion(w: World, p: Person, mine: Iterable[str]) -> float:
+    """What `p` thinks of the best of the houses they are in, `mine`, and no less than `INDIFFERENCE`: what another must better for them to look its way."""
+    return max((INDIFFERENCE,) + tuple(opinion_of(w, p, f) for f in mine))
+
+
 def joinable(w: World, p: Person, heard: tuple) -> tuple:
     """`heard` (`propositions_heard`'s output) WITH THE CREEDS HE DOES NOT FAVOUR TAKEN OUT (B21b.08, CP-T09-01 (rulings sheet R9): *join is a filter,
     not a route*; [ASSUMPTION; medium; Jordan to correct; revert: `questions_for` appends `propositions_heard` unfiltered]). A rival creed -- a faction
@@ -7566,7 +7578,7 @@ def joinable(w: World, p: Person, heard: tuple) -> tuple:
     rivals = [o for o in heard if o in factions and o not in mine]
     if not rivals:
         return heard
-    bar = max((INDIFFERENCE,) + tuple(opinion_of(w, p, f) for f in mine))
+    bar = _own_house_opinion(w, p, mine)
     keep = {o for o in rivals if opinion_of(w, p, o) > bar}
     return tuple(o for o in heard if o not in rivals or o in keep)
 
@@ -8567,8 +8579,7 @@ def terms_in_hand(w: World, p: Person) -> tuple:
         if any(_word_answers(w, t, c.when) for t in words) or any(d.subject == terms and (d.when, d.lap) in failed for d in since):
             continue
         out.add(c.subject)      # the paper: `evade / defy` answers it (v19 DECLINE)
-        # A HOUSE THEY THINK NO BETTER OF THAN THEIR OWN IS NOT TAKEN BECAUSE A LETTER ASKS (`joinable`'s rule, by the other road), unless family of theirs is known to be in it: they may still say no
-        if joinable(w, p, (terms,)) or any(house_named(p.ledger, t.object) == terms for t in p.tenures if t.kind == "kin" and t.live):
+        if may_take_up(w, p, terms):      # where not, they may still say no
             out.add(terms)
     return tuple(sorted(out))
 
@@ -10621,6 +10632,40 @@ def refused_this_season(w: World, pid: str, terms: str) -> bool:
     return any(_answered_already(w, pid, rid) for _tick, _day, rid in newest.values())
 
 
+def may_take_up(w: World, p: Person, terms: str) -> bool:
+    """MAY `p` GIVE THEIR WORD ON `terms` OFFERED THEM: a house they think no better of than their own is not taken because somebody asks (`joinable`'s rule, by the other road), unless family of
+    theirs is known to be in it."""
+    return bool(joinable(w, p, (terms,))) or any(house_named(p.ledger, t.object) == terms for t in p.tenures if t.kind == "kin" and t.live)
+
+
+def loath_to_take_up(w: World, p: Person, terms: str) -> float:
+    """HOW MUCH `p` WOULD GIVE UP BY GIVING THEIR WORD ON `terms` (FIELDWORK, HAVE IT OUT): 0 where they may take it up (`may_take_up`), else what a friend is worth
+    (`OWN_WORTH`) where they have a house to leave, and by how much they think better of it than of the one that asks: nobody goes over to another house because a letter asks, but somebody brought most of the way round
+    may be argued into it, and the more they think of their own the harder it is. [ASSUMPTION; Jordan to correct]"""
+    mine = own_factions(w, p)
+    return 0.0 if may_take_up(w, p, terms) else (OWN_WORTH["friend"] if mine else 0.0) + _own_house_opinion(w, p, mine) - opinion_of(w, p, terms)
+
+
+def offers_turned_down(w: World, p: Person) -> tuple:
+    """`((who, the paper, its terms), ...)`, the last heard of first: THE OFFERS OF `p`'S OWN THAT THEY HAVE HEARD WERE TURNED DOWN (FIELDWORK, HAVE IT OUT), which they may go back to whoever said no about: papers of terms
+    made to one person, never a petition or a peace, and of one person's refusals on the same terms the last. Of their own ledger, and the paper must still be there. To swear to a house is had out
+    only by somebody who may take them into it (`admitted_to`), with whoever does not serve it already. An oath, a plot or a friendship refused is no paper,
+    and is not had out [ASSUMPTION; Jordan to correct]."""
+    out: dict = {}
+    for c in sorted((c for c in p.ledger if c.predicate == TERMS_DECLINED and c.subject in w.records), key=lambda c: (c.when, c.lap, c.subject), reverse=True):
+        said = w.records[c.subject].subject_matter
+        whom = addressees_of(said)
+        if minting_verb(w, c.subject) in TERMS_DRAFTED and said.get(FORM_KEY) not in PEACE_FORMS and issuer_of(w, c.subject) == p.id and len(whom) == 1 and not covenant_in_force(w, c.subject):
+            out.setdefault((whom[0], said.get("terms")), c.subject)
+    return tuple((who, rid, terms) for (who, terms), rid in out.items() if who in w.persons and admitted_to(w, who, terms, p.id) and not serves_already(w, who, terms))
+
+
+def given_when_pressed(w: World, a: "Act | None") -> Optional[str]:
+    """THE PAPER THAT `a`, A WORD GIVEN, TOOK UP AFTER ALL (FIELDWORK, HAVE IT OUT): the offer its giver was being pressed on as they gave it (`Act.prompt`), or `None`. What they had said of it before stands against it no longer."""
+    asked = w.acts.get(a.prompt) if a is not None and a.prompt is not None and a.verb in PLEDGE_SOURCED else None
+    return asked.payload.get(TOPIC_OPERAND) if asked is not None and pressed(asked.payload) else None
+
+
 def covenant_asks(w: World, pid: str, terms: str) -> bool:
     """DOES A COVENANT ON `terms` STILL ASK `pid` FOR HIS WORD: one addressed to him, whose terms are no faction's creed and no war, that no live `commit` of his answers (`_word_answers`)?
     The fold's question where he holds an older word (`loop/effects_information.py::_eff_commit`): given again, it answers the paper."""
@@ -10634,8 +10679,9 @@ def covenant_asks(w: World, pid: str, terms: str) -> bool:
 def _reached_and_unrefused(w: World, rid: str, asked) -> bool:
     """HAS THE PAPER `rid` REACHED EACH OF THE PEOPLE `asked`, AND HAS NONE OF THEM SAID NO TO IT? One who did, or never had it, is bound by no word on its terms."""
     content = w.records[rid].subject_matter
-    # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later
-    if any(c.doer == x and c.subject == rid and c.predicate == TERMS_DECLINED for x in asked if x in w.persons for c in w.persons[x].ledger):
+    # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later, but for a word given to that very paper when it was had out (FIELDWORK)
+    if any(c.doer == x and c.subject == rid and c.predicate == TERMS_DECLINED for x in asked if x in w.persons for c in w.persons[x].ledger
+           if not any(t.kind == "commit" and t.live and t.object == content.get("terms") and given_when_pressed(w, _creating_act(w, t.id)) == rid for t in w.persons[x].tenures)):
         return False
     # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT NEVER REACHED HIM -- each has held the paper, holds it now, or has read it as it was sent (DELIVERED; a peace by letter is not asked)
     unhanded = set(asked) - {t.subject for t in edges_to(w, "hold", rid)}

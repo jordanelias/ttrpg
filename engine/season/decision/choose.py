@@ -1121,10 +1121,10 @@ class FollowUp(NamedTuple):
     hints: tuple = ()       # what whoever asks noticed of the answer they would press on (ED-FI-0061)
 
 
-def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:
+def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures", offer: Optional[str] = None) -> bool:
     """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, OR ANSWERED SO THAT SOMETHING SEEMED AMISS, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
     [ASSUMPTION; medium; Jordan to correct]"""
-    c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on})
+    c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on}) if offer is None else Candidate(min(TERMS_DRAFTED), offer, {"to": other})      # `offer`: the terms they had offered `other`, who turned them down
     return score_total(score_terms(p, c, fx, deliberation_memo(p, fx), None, q)) > max(0.0, feeling_toward(p, other, fx))
 
 
@@ -1185,6 +1185,27 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     tau = fx.get("choice_temperature")
     lean = lambda n: (worth[id(cands[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}{'' if landed is None else ':pressed'}") if tau else 0.0)
     return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
+
+
+def on_second_thoughts(p: Person, maker: str, paper: str, terms: str, loath: float, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: float = 0.0) -> Candidate:
+    """FIELDWORK (HAVE IT OUT): WHAT `p`, WHO TURNED DOWN `maker`'S OFFER, SAYS ONCE THEY HAVE HAD IT OUT: a Candidate that gives their word on its `terms`, or one that turns it down again. The two are
+    scored as they were when it came to them, but that what they feel about `maker`, who stands before them, is the one feeling weighed (as in `answer_request`), for the yes, with how far it brought them round (`landed`, on [-1, 1], worth what
+    it is worth to somebody pressed for an answer, `press_weighs`); and `loath`, how much better they think of their own house than of the one that asks (`world_q.loath_to_take_up`), for the no. `pick` is a played person's own hand.
+    [ASSUMPTION; medium; Jordan to correct]"""
+    memo = deliberation_memo(p, fx)
+    memo[_ANSWERING] = True
+    no, yes = Candidate(min(REFUSING_ANSWERS), paper, {}), Candidate("commit", terms, {"to": maker} if terms in FACTION_BY_PROP else {})      # a house is sworn to before somebody who may take them in
+    if not strike_scruples(p, [yes], fx, draw, lambda _c: 0.0)[0]:
+        return no
+    if pick is not None and (taken := pick((yes, no))) is not None:
+        if taken not in (yes, no):
+            raise Forbidden(f"{p.id} was asked again about {paper} and the answer was {taken!r}, which is none offered", "decision/choose.py::on_second_thoughts", needs="one of `options`, or `None`", law="FIELDWORK")
+        return taken
+    gain, share = stance_scalers(fx)
+    (own, _, *more), (other, _, *rest) = score_terms(p, yes, fx, memo), score_terms(p, no, fx, memo)
+    lean = score_total((own, feeling_toward(p, maker, fx), *more)) - score_total((other, 0.0, *rest)) + (1.0 + gain) * share * (fx.get("press_weighs") * landed - loath)
+    tau = fx.get("choice_temperature")
+    return yes if lean + (tau * (_gumbel(draw, p.id, f"takes_up:{paper}:yes") - _gumbel(draw, p.id, f"takes_up:{paper}:no")) if tau else 0.0) > 0 else no
 
 
 class Request(NamedTuple):
