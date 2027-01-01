@@ -50,7 +50,7 @@ from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, D
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
-from ..queries.world_q import admitted_to, faction_props, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
+from ..queries.world_q import admitted_to, faction_props, headed_houses, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
 from ..queries.world_q import names_town
 from ..queries.world_q import (asker_of, works_under_way,
     reception,
@@ -2250,12 +2250,6 @@ def _peace_held(w: "World", actor: str, war: str) -> Optional[str]:
                 and addressed_to(said, actor)):
             return t.object
     return None
-
-
-def headed_houses(w: "World", pid: str) -> list:
-    """THE HOUSES (not causes, `rosters.yaml: cause_templates`) WHOSE HEAD SEAT `pid` HOLDS, as their Propositions."""
-    mine = {t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live}
-    return [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in mine]
 
 
 def house_left(w: "World", a: "Act", houses: list) -> tuple:

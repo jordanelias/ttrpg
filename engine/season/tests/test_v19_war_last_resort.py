@@ -325,6 +325,9 @@ def test_the_town_a_head_asks_for_says_why_they_want_it():
     duke, crown = w.persons[DUKE], Q._borders(w, VAR, CROWN)
     towns = Q._borders(w, VAR, HAF)
     assert len(towns) > 1 and len(crown) > 1, "premise: there is a choice to make"
+    assert Q._town_wanted(w, duke, VAR, HAF) == ("set_s_028", "people"), "Halvardshelm, whose people are mostly of his faith (ED-SE-0119)"
+    for c in Q.townspeople(w, "set_s_028"):      # and with them of the ruler's faith, the other reasons are heard
+        c.conviction = {"solmund_orthodoxy": 4}
     near, why = Q._town_wanted(w, duke, VAR, HAF)
     seat = w.offices[SEATS[VAR]].rung
     assert why == "redress" and Q.road_days(w, seat, near) == min(Q.road_days(w, seat, t) for t in towns)

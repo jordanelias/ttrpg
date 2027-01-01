@@ -1,4 +1,4 @@
-# PLC-2 (workplan v17 part 4): what each Hafenmark settlement, S-016 to S-025, has beside its type's buildings (`venues.yaml`).
+# PLC-2 (workplan v17 part 4): what each Hafenmark settlement, S-016 to S-025 and S-028 to S-030, has beside its type's buildings (`venues.yaml`).
 # AUTHORED FOR PLAY, NOT CANON. No row mints a training kind (barracks, stable, archery range, siege workshop): `recruit` reads them.
 # [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`.
 # No parliament chamber at Gransol: there is one parliament (ED-IN-0353). Every building serves an institution (see `crown.yaml`).
@@ -37,3 +37,12 @@ settlements:
   S-025:   # Schmiedhof: smithing village
     buildings:
       - {slug: forge, name: "Village Forge", quarter: common, serves: [Guild], site: {kind: smithy, condition: 650}}
+  S-028:   # Halvardshelm: central fjord settlement
+    buildings:
+      - {slug: boat_smithy, name: "Boatwright's Smithy", quarter: backstreets, serves: [Guild], site: {kind: smithy, condition: 650}}
+  S-029:   # Geirsvik: fjord-inlet fishing village
+    buildings:
+      - {slug: boat_sheds, name: "Boat Sheds", quarter: common, serves: [Guild]}
+  S-030:   # Yrnastead: Norse-Einhir hillside stead
+    buildings:
+      - {slug: law_mound, name: "Law Mound", quarter: common, serves: [Einhir]}
