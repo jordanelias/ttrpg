@@ -111,8 +111,10 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 # and 17; main's [0, 2] holds under the merged tree and is kept. A selected-seed existence claim, not a rate.
 # RE-PICKED AT WAR AS A LAST RESORT (ED-FA-0125), seeds [0, 2] -> [3, 13]: the only rolls at 0 and 2 were a capture in a war opened in the first season, and no war opens then now. THE
 # SWEEP, this test's own body, seeds 0 to 17, run once and not kept: it holds at 3, 6, 7, 13 and 16 (no roll is read at the others); 3 rolls on challenges, 13 on an enmity fight.
+# RE-PICKED WITH THE 31 NEW PEOPLE AND WHO HEARS OF WHAT (ED-WR-0130, ED-IN-0635 to 0639), seeds [3, 13] -> [0, 13]: nobody fights at 3 in the first season. THE SWEEP, this test's own body,
+# seeds 0 to 17, run once and not kept: it holds at 0, 12, 13, 15 and 17 (no roll is read at the others). A selected-seed existence claim, not a rate.
 @pytest.mark.stretches(3)
-@pytest.mark.parametrize("seed", [3, 13])
+@pytest.mark.parametrize("seed", [0, 13])
 def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authored_holder_is_party(seed, monkeypatch):
     """BA1.99 re-point (was: every roll reads pool 8 against Ob 1.0). On the world with no attribute seated (B11 lane A's persons-hold-scores
     at its revert: a drawn sheet moves a pool and an Ob by itself, and the falsifier is about the seam's read, not the sheets), a roll reads
