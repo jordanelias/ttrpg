@@ -3,6 +3,8 @@
 A leaf: `harness/storybar.py` renders a story or an overlap instance through `render` and may not import `chronicle`, which imports it. Pure."""
 from __future__ import annotations
 
+import re
+
 from ..data.geography import place_names
 from ..data.instruments import ALSO_KEY, UNLESS_KEY
 from ..data.verbs import counterparty_of
@@ -262,7 +264,13 @@ class Words:
         if o is None:
             return "an office"
         at = self.place(o.rung) if o.rung and not o.rung.startswith("r_") else ""
-        return f"the office of {o.post}" + (f" of {at.removeprefix('the duchy of ')}" if at and not o.post.endswith(at) else "")
+        post = self.post(o)
+        return f"the office of {post}" + (f" of {at.removeprefix('the duchy of ')}" if at and not post.endswith(at) else "")
+
+    @staticmethod
+    def post(o) -> str:
+        """An office's post as it is spoken of: the cast sheet's own notes on it, in brackets or as the letters before it, are no part of the name."""
+        return re.sub(r"\s*\([^)]*\)|^TS ", "", o.post)
 
     def proposition(self, pid: str) -> str:
         p = self.w.propositions.get(pid)
