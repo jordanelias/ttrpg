@@ -81,6 +81,7 @@ from engine.dice_engine.sigma_leverage import levels_to_net_sigma
 
 from ...data.rosters import ESTIMATE_OUTCOMES, FELLED, SEEN_COMING_KEY, WOUND_QUANTITIES, capability_rows, require_use_site, when_holds
 from ...data.rosters import CONTEXT_KEY
+from engine.dice_engine.dice_engine import Degree
 from ...data.verbs import CONTEXT_TERMS, DETAINEE_CLASS, DUEL_TERMS_BY_VERB, ENEMY_CLASS
 from ...decision import body_band_penalty
 from ...gaps import Forbidden, Unspecified
@@ -89,7 +90,7 @@ from ...gaps import Forbidden, Unspecified
 from ...manifest.providers import provider
 from ...queries import person_q
 from ...queries.inputs import DECIDE_ROLE, CombatOutcome, MortalResult, PartyWounds, PersonalCombatInput, PlayHost
-from ...queries.world_q import detainees_held, enemies_heard, home_of, kit_of, mortal_terms, stakes_of
+from ...queries.world_q import detainees_held, enemies_heard, home_of, kit_of, mortal_terms, ruler_spared, stakes_of
 from ...decision.options import expected_by
 from ...state.carriers import Question, interior_of
 from ....substrate import combat_kit, composition
@@ -667,7 +668,10 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     decide = played_by(host, DECIDE_ROLE, (a_id, b_id))
     got = entry.fn(inp, rng) if decide is None else entry.fn(inp, rng, decide=decide)
     # B15.07: a felled party's `felled` and `wounds` are the module's mortal-wound draw's (`got.mortal`), mapped, never computed here
-    _wounds = {pid: _wound_state(got.wounds.get(pid), got.mortal.get(pid)) for pid in (a_id, b_id)}
+    # ED-FA-0129: a ruler who is largely immune is felled, wounded and exposed as anyone, and left for dead where the draw would have killed them. Here, where the blow dealt is
+    # settled, and never in `fight_estimate`, whose draws are what an attacker believes.
+    mortal = {pid: dataclasses.replace(m, mortal=False, degree=Degree.PARTIAL.value) if m.mortal and ruler_spared(w, pid, True) else m for pid, m in got.mortal.items()}
+    _wounds = {pid: _wound_state(got.wounds.get(pid), mortal.get(pid)) for pid in (a_id, b_id)}
 
     return dict(status="RESOLVED", module=_PROVIDER, resolver="d_sigma",
                 terms=inp.terms,        # WOUNDS: what was agreed decides who may be marked for life or left near death (`_eff_kill`)
@@ -679,7 +683,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
                 wound_state=_wounds,
                 # B42.01 (H-577): each felled party's mortal-draw BAND, lifted from the module's field (`MortalResult.degree`), computed
                 # nowhere here: `_wounds` above has overwritten `felled` with the draw, so this is where a spared man stays readable.
-                mortal={pid: got.mortal[pid].degree for pid in got.mortal},
+                mortal={pid: m.degree for pid, m in mortal.items()},
                 # §11.4: `None` unless a yield ended the scene (nobody felled, the yielder standing).
                 surrender=None if got.surrender is None else dataclasses.asdict(got.surrender),
                 # THE WOUND THAT ENDED IT: `None` when nobody was felled.

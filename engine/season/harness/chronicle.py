@@ -340,12 +340,12 @@ def load_telling(text: Optional[str] = None) -> Telling:
     if len(set(told.values())) != len(told):
         _refuse_telling("two Event kinds share a sentence", "sentences", "a sentence of its own for each kind")
     for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about")), ("demands", ("whom", "what")),
-                         ("choices", ("whom", "to", "said", "how")), ("page", ("what",)), ("sitting", ("ground", "item", "frame")), ("promises", ()), ("endings", ())):
+                         ("choices", ("whom", "to", "said", "how")), ("page", ("what",)), ("sitting", ("ground", "item", "frame", "who", "what")), ("promises", ()), ("endings", ())):
         for key, text in doc[name].items():
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
-    strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed"}))
+    strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed", "faith"}))
     strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS)) + sorted(set(doc["promises"]) ^ PROMISES)
     strays += sorted({k.partition("@")[0] for k in doc["choices"]} - set(VERB_TABLE)) + sorted(set(VERB_TABLE) - set(doc["choices"]))
     if strays:

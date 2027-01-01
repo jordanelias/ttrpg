@@ -81,8 +81,8 @@ def main() -> int:
     ap.add_argument("--world", help="a name in `harness/scenarios.py::SCENARIOS`; plays it with that registry's `run` instead of Carin's case")
     how = ap.add_mutually_exclusive_group()
     how.add_argument("--auto", action="store_true", help="with --world: every decider in a sitting is the engine's (the default; named so a command line says which)")
-    how.add_argument("--play", nargs="?", const="", metavar="NAME", help="with --world: the person NAMEd (or by id; default: the row's seat) makes his own moves in a sitting, read in words, one number a line from "
-                                                                         "stdin (blank: what he thinks best); every other decider and every act of the season is the engine's")
+    how.add_argument("--play", nargs="?", const="", metavar="NAME", help="with --world: the person NAMEd (or by id; default: the row's seat) makes his own moves in a sitting, and in any other talk that matters to him or is a long one, read in words, one number a line from "
+                                                                         "stdin (blank: his own judgement); every other decider and every act of the season is the engine's")
     a = ap.parse_args()
     if a.world is None and (a.auto or a.play is not None):
         raise SystemExit("--auto and --play are modes of a scenario: name one with --world")

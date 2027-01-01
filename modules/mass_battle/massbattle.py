@@ -772,7 +772,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         # contact draw reads armour from the troop row, never a subtracted DR.
         walls = WALLS_DEFENDER_DR if walls_dr is None else walls_dr
         unit_b.cover = max(0.0, 1.0 - (1.0 - COVER_WALLS) * walls / WALLS_DEFENDER_DR)
-        # A MAN STORMING A STANDING WALL HAS ONE HAND FOR HIS WEAPON; the men on it use what they carry. A wall worn until it covers nobody (`walls` 0: `field_walls_dr` times its condition,
+        # A MAN STORMING A STANDING WALL HAS ONE HAND FOR HIS WEAPON until it is carried where he storms it (`Unit.wall_carried`); the men on it use what they carry. A wall worn until it covers nobody (`walls` 0: `field_walls_dr` times its condition,
         # floored, so below a third) is a breach, stormed as the open field is. [ASSUMPTION; Jordan to correct; revert: `climbing` False]
         unit_a.climbing = walls > 0
     else:
