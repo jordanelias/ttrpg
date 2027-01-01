@@ -95,7 +95,7 @@ from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer, deed_doer_claims, deed_doers, dossier, holders_named, is_deed, present_persons
+from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -738,7 +738,7 @@ _VAGUE = re.compile(r"\b(?:some(?:body|thing)|someone(?! was dismissed)|another|
 #: How many of those who may be taken up after a death are shown before `more`.
 HEIRS_SHOWN = 10
 #: What a player may ask for beyond the page, and what answers it.
-PAGE_MORE = {"more": "choices", "news": "all_news", "known": "all_known", "calendar": "calendar", "towns": "towns", "self": "self_lines"}
+PAGE_MORE = {"more": "choices", "news": "all_news", "known": "all_known", "calendar": "calendar", "towns": "towns", "self": "self_lines", "talks": "talks"}
 #: The stems of claims that say nothing a reader can follow by themselves: who was seen stands beside the deed, and what a paper says is told where the paper is named.
 _UNSAID = (SEEN_PREDICATE, "content", "exists", "self", "with", "present_at", "sitting", "stores.changed", "purse.changed")
 
@@ -787,6 +787,9 @@ class Pages:
         self.books: dict = {}                          # person -> their `Kept`
         self.told = {pid: {c.id for c in p.ledger} for pid, p in w.persons.items()}        # the ids of the claims they have been told of: what they knew when the run began is no news
         self.taken_up: set = set()                     # who was taken up when another died: what they know by then is their memory, and no news
+        self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
+        self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
+        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player)`
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
 
     def words_for(self, p: Any) -> Any:
@@ -1033,16 +1036,47 @@ class Pages:
         """What they will do, said back; what was offered is kept, so that what comes of it can be told by its own words."""
         keys = [plan_key(c.verb, c.subject, c.operands) for c in (self.off.rows[i].candidate for i in taken)]
         phrases = [self.choice(i) for i in taken]
+        own = len(taken) > 1 and list(taken) == list(take_ranked(self.sheet))
         self.meant.setdefault(self.pid, {}).update(zip(keys, phrases))
         self.told.setdefault(self.pid, set()).update(c.id for c in self.person.ledger)
         self.books[self.pid] = replace(self.kept, picks=tuple(dict.fromkeys(keys)), gone=(), ended=(), watch=tuple(dict.fromkeys((*keys, *(k for k in self.kept.watch if k not in self.kept.picks)))))
+        self.picked[self.pid] = set() if own else set(keys)
         few = list(dict.fromkeys(phrases))
-        own = len(taken) > 1 and list(taken) == list(take_ranked(self.sheet))
         if not few:
             return ["They let the days go by."]
         return [("They follow their own judgement, and mean first to " if own else "They mean to ") + "; then to ".join(few[:3]) + (f"; and {len(few) - 3} things after." if len(few) > 3 else ".")]
 
     # -- a sitting they speak in ------------------------------------------------------------------
+
+    def talks(self) -> list:
+        """The word that turns it round whether they speak in every talk of theirs or only where it matters."""
+        self.every_talk = not self.every_talk
+        return [_sentence(self.t.sitting["matters.all" if self.every_talk else "matters.few"])]
+
+    def talk(self, pid: str, inp: Any, act: Any) -> bool:
+        """WHETHER A TALK OF THEIRS IS PUT TO THE PLAYER (`PlayHost.asks`): a sitting always; any other talk where the player chose it by number, or it is about them, or touches an aim, a post or a kinsman
+        of theirs, or they face one who has wronged them; and every talk while they have asked for every one (`talks`). Any other they see to themselves, as with no player. Off what is theirs: their own
+        ties, aims and ledger. [ASSUMPTION; medium; Jordan to correct: what counts as mattering]"""
+        w, p = self.w, self.w.persons[pid]
+        others = [x.id for x in inp.room if x.side and x.id != pid]
+        prop = w.propositions.get(inp.matter)
+        named = {x for x in (inp.matter, *((prop.subject, prop.value, str(prop.predicate).partition("plot:")[2]) if prop is not None else ())) if isinstance(x, str) and x}
+        mine = lambda kind: {t.object for t in p.tenures if t.kind == kind and t.live}
+        kin = mine("kin") | {t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == pid}
+        key = None if act is None or act.actor != pid else plan_key(act.verb, subject_of(act), act.payload)
+        why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
+               else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if mine("hold") & named else "kin" if kin & (named | set(others))
+               else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "all" if self.every_talk else None)
+        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why)
+        return why is not None
+
+    def _opening(self, v: Any, words: Any) -> list:
+        """How a turn is announced: a talk of their own by whom it is with and why it was put to them, a sitting by the side they speak for and what is in issue."""
+        t, name = self.t.sitting, words.name
+        if self.now is not None and self.now[0] == v.mover and (row := t.get(f"talk.{self.now[3]}.{v.side}")) is not None:
+            _pid, other, matter, _rite, why = self.now
+            return [_sentence(row.format(who=name(other) if other else "those present", what=name(matter))), t[f"matters.{why}"] + f". Turns left to them: {v.turns_left}."]
+        return [_sentence(f"{name(v.mover)} speaks {t[v.side]}"), f"In issue: {t.get(f'issue.{v.issue}') or name(v.issue)}. Turns left to them: {v.turns_left}."]
 
     def sitting(self, v: Any, everything: bool = False) -> list:
         """One turn of a sitting (`queries/inputs.py::View`), as its speaker reads it: what is in issue, how the room leans, what stands against them and what lies before the court, and then what they
@@ -1071,12 +1105,13 @@ class Pages:
         at = {text: [i for i, o in enumerate(v.options) if said(o) == text] for text in rows}
         if everything:
             return [f"   [{i[0]}] {text}" + (f" (also {', '.join(map(str, i[1:]))})" if i[1:] else "") for text, i in at.items()]
-        name = words.name(v.mover)
-        lines = ["", _sentence(f"{name} speaks {t[v.side]}"), f"In issue: {t.get(f'issue.{v.issue}') or words.name(v.issue)}. Turns left to them: {v.turns_left}.",
-                 t["leans" if 3 * v.mood >= 1 else "doubts" if 3 * v.mood <= -1 else "listens"] + "."]
+        lines = ["", *self._opening(v, words),
+                 _sentence(t[("talk." if self.now is not None and self.now[1] else "") + ("leans" if 3 * v.mood >= 1 else "doubts" if 3 * v.mood <= -1 else "listens")].format(
+                     who=words.name(self.now[1]) if self.now is not None and self.now[1] else ""))]
         if v.live_theirs is not None and v.live_theirs[3] > 0:                       # a point that still stands
             _point, ground, item, _strength = v.live_theirs
-            lines.append("Unanswered: the other side has argued from " + t[f"ground.{ground}"].format(item=shown(item) if item else "what was shown") + ".")
+            proof = shown(item) if item else "what was shown"
+            lines.append("Unanswered: the other side has argued from " + (t[f"ground.{ground}"].format(item=proof) if proof not in ("something", "a paper") else t["ground.evidence@own"]) + ".")
         before = [shown(i.id) for i, state in v.board if state == "stands"]
         if before:
             lines.append(_sentence("brought out so far: " + ", ".join(dict.fromkeys(before))))

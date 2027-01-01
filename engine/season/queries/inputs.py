@@ -1020,6 +1020,7 @@ class PlayHost:
     Nothing records the mode: no Event, id purpose, carrier or `RESOLVED` field names it."""
     persons: frozenset
     deciders: Mapping[str, Callable] = field(default_factory=dict)
+    asks: Optional[Callable[[str, Any, Any], bool]] = None      # `(person, Input, act) -> bool`: whether this talk is put to the player at all; where it is not, the person speaks for themselves, as with no host. `None`: always
 
     def decider_for(self, role: str) -> Optional[Callable]:
         """The host's decider for `role`, or `None` (the role is AUTOMATED for this host)."""

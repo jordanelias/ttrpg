@@ -142,7 +142,7 @@ def grade(w: World, claimants: list[str], causes: list[str], route: dict, *,
 
 
 def sit(w: World, act: Any, *, rng: Any, topic: Optional[str], effort: int = 0,
-        parties: Optional[tuple] = None, proceeds: Optional[tuple] = None, house: Optional[tuple] = None) -> Optional[dict]:
+        parties: Optional[tuple] = None, proceeds: Optional[tuple] = None, house: Optional[tuple] = None, host: Any = None) -> Optional[dict]:
     """B28.13 (`IS-B2-SC-05` steps 2, 3): THE SITTING AN ACT THAT NAMES NO PRIZE OPENS -- the provider's result for the proceeding the act's `proceeds:` cell names
     (`world_q.proceeding_row`), or `None` where the provider refused the room (`refused[<key>]`: a party gone, a row unlawful under the constitution in force): the act
     then stands alone (also for a `PARTY-GAP`). The two sides are the maker (the bearer) and the person on the row's counterparty operand (`VerbRow.opponent_operand`); the matter
@@ -160,7 +160,7 @@ def sit(w: World, act: Any, *, rng: Any, topic: Optional[str], effort: int = 0,
     payload = act.payload if isinstance(act.payload, dict) else {}
     first_heard, cited, over = hearing_terms(w, act)
     out = _run(w, list(parties or (act.actor, payload.get(row.opponent_operand()))), [act.id], None, verb=act.verb, subject=payload.get("subject"), rng=rng,
-               effort=effort, proceeds=proceeds or proceeding_row(w, act), topic=topic, first_heard=first_heard, cited=cited, answered_over=over, act=act, house=house)
+               effort=effort, proceeds=proceeds or proceeding_row(w, act), topic=topic, first_heard=first_heard, cited=cited, answered_over=over, act=act, house=house, host=host)
     return out if out.get("status") in ("RESOLVED", "IMPASSE") else None      # a sitting held (an accept, a withdrawal, or nobody accepted); any other status held none
 
 

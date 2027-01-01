@@ -272,6 +272,7 @@ class SeasonDriver:
         self._holders: dict = {}
         # v17 M.C: `{person: {day, ...}}`, the days of this season each has something on (v17 M.D3: a day given to somebody who came to them among them).
         self._busy: dict = {}
+        self._host: Optional[Any] = None        # who plays whom, this season's
         # v17 M.D4: `{(person, day): how many callers they hear on it}`, of the days of this season in `_busy` they have given to others: such a day may still have room for another.
         self._heard: dict = {}
         # v17 M.D8: `{person: days}` he gives to others from the day being folded: what long work begun today is lengthened by (`loop/resolve.py::_hold_to`).
@@ -503,8 +504,8 @@ class SeasonDriver:
         ⚠ **THE CONTROL IS `season_laps` 1**: one stretch of the whole season.
 
         ⚠ `host` (v10 REM-31, IN-46: the grid mode's suspension) IS THE PLAYABLE MODE'S ONE ARGUMENT
-        (`queries/inputs.py::PlayHost`), and it reaches ENCOUNTER ALONE: RESOLVE is called without it, so
-        the season can suspend at one step only, inside one provider call for one deferred act. `None` is
+        (`queries/inputs.py::PlayHost`). It reaches ENCOUNTER, and RESOLVE where an act opens a talk
+        (`loop/resolve.py::_contest`, `_sitting`, `_debated`, off `_host`), each inside one provider call for one act. `None` is
         AUTOMATED, every fight engine-decided. The suspension is a CALL-OUT: the lap's `acts`, `events`
         and `pending_matter` stay in this frame, and ENCOUNTER's token is minted ONCE, in the argument
         expression below, never kept, never re-minted on resume -- there is no resume but the decider's
@@ -513,6 +514,7 @@ class SeasonDriver:
         DELIBERATE's per-person map, which must not depend on the order it visits persons
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
+        self._host = host
         w = self.w
         # ⚠⚠ **THE DEPTH CAP IS THE CALLER'S AND THE DRIVER MUST NOT FILL IT IN.** `H-87`'s
         # `owner:` is *"the harness (the caller of `resolve`), per S39.3"* and its `site:` is
