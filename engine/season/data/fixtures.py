@@ -2106,6 +2106,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct: the approved design's "about six turns for the whole day".]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2424 -- `site: Fixtures talk_patience`, graded `assumption`; the design says "about six" and marks it a guess]
     talk_patience=6,                  # `H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12
+    # `press_weighs`: what being brought wholly round by a pressing is worth to the one pressed, in steps of regard, when they choose again whether to answer (`decision/choose.py::what_they_answer`).
+    # [ASSUMPTION; Jordan to correct: one step: it carries somebody who is cool toward the asker, and nobody who dislikes them.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2425 -- `site: Fixtures press_weighs`, graded `assumption`]
+    press_weighs=1.0,                 # `H-2425`, swept 0 (pressing changes nobody's answer, the control) / 1 (SHIPPED) / 3
     # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
     # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
     # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]
@@ -2158,7 +2162,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures wrong_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.05 / 0.1 (SHIPPED)]
     wrong_cost_step=0.1,              # `H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)
     # v19 ROLLS (ED-IN-0615; was B28.08's `violated` obstacle term on a pledge). HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT, in score per unit of
-    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`, `issue`, `covenant`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
     lean_cost_step=0.1,               # `H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
     # B28.04 (S1-D §1, "Exact edits" 3; OBS §2 member 23's fixture). HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION, in obstacle: the term `backlog` is `backlog_step x` the count of matters already before the room the petition

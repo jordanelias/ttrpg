@@ -60,15 +60,17 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
 from ..data.instruments import UNLESS_KEY
-from ..queries.person_q import CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import _filed, known_persons, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
-from ..state.containment import edge_named
+from ..state.containment import ancestry, edge_named
 from ..state.carriers import Claim, Event, Said, subject_of
+from ..state.containment import file_edges
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .post import BY_NEWS, Post, deliver, road_of, send
+from .census import acquaintance
 from .resolve import _milli
 from ..seam.wrappers.sigma import bench_reading, topic_of
 from .effects_migration import LATE_STEM
@@ -727,6 +729,27 @@ def forget(w, token, p, cap: int, cited) -> None:
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
+def settled_in(w: "World", token: Token, season_over: bool = True) -> None:
+    """FIELDWORK: WHO LIVES SOMEWHERE COMES TO BE KNOWN THERE, as a stretch ends: of two people of name who live in one town, whichever does not know the other does now, at once where either keeps a post over the
+    place, else as the season ends (`season_over`) and both have been there since an earlier one. By name and face, which is no liking (`census.acquaintance`). [ASSUMPTION; Jordan to correct: a season]"""
+    towns: dict = {}
+    for pid in sorted(w.persons):
+        p, town = w.persons[pid], None if w.persons[pid].is_cohort else world_q.home_town(w, pid)
+        if town is None or world_q.settlement_at(w, world_q.place_of(w, pid)) != town:
+            continue                # the crowd, one of no town, or one away from home
+        over = {town, *ancestry(w, town)}         # a lord's or a clerk's post is of the land the town is on
+        posted = any(t.kind == "hold" and t.live and (off := w.offices.get(t.object)) is not None and off.rung is not None and off.rung in over for t in p.tenures)
+        stayed = any(t.kind in (world_q.RESIDE_KIND, "contain") and t.since < w.tick and t.until in (None, w.tick) and world_q.settlement_at(w, t.object) == town for t in p.tenures)     # a walk across the town is no leaving it
+        towns.setdefault(town, []).append((pid, posted, stayed))
+    for here in towns.values():
+        for pid, posted, stayed in here:
+            known = set(known_persons(w.persons[pid].ledger, pid))
+            for x, x_posted, x_stayed in here:
+                if x != pid and x not in known and (posted or stayed) and (x_posted or x_stayed) and (season_over or posted or x_posted):
+                    w.write("claim_ledger", token, lambda c=acquaintance(w, pid, x), p=w.persons[pid]: p.ledger.append(c),
+                            record_kind="Person", fieldname="claim_ledger", driver="Event")          # no Event: nothing happened but time
+
+
 def witness(self, token: Token, events: list[Event]) -> int:
     w = self.w
     w.step = Step.WITNESS
@@ -1192,6 +1215,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
                  for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                  if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
+    file_edges(w)
     w._in_parallel_map = True
     judged: set = set()                # ED-FA-0158: `(witness, doer, act id)` whose skill this witness has weighed: an act may leave several Events
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
@@ -1568,8 +1592,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             pred = f"{content_stem}:{rec.kind}"
             said = content_value(rec.subject_matter)
-            if any(c.subject == rec.id and c.predicate == pred and c.value == said
-                   for c in p.ledger):
+            if any(c.value == said for c in _filed(p.ledger).cell(rec.id, pred)):
                 continue
             dc = Claim(H(w.world_seed, w.tick, pid, f"content:{e.id}:{rec.id}"),
                        pid, rec.id, pred, said, w.tick, src, conf,
@@ -1696,10 +1719,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # two independent tellers come to outweigh one. The incoming chain is
                 # `_held.chain + (_act.actor,)`, so its origin is `_held.chain[0]`, else the teller.
                 _origin = _held.chain[0] if _held.chain else _act.actor
-                if not any(c.subject == _held.subject and c.predicate == _held.predicate
-                           and c.value == _told_val and c.touched == _held.touched
+                if not any(c.value == _told_val and c.touched == _held.touched
                            and (not c.chain or c.chain[0] == _origin)
-                           and not (c.predicate in BESIEGED_KINDS and c.when < w.tick) for c in p.ledger):      # an old siege's word does not stand for a new one
+                           and not (c.predicate in BESIEGED_KINDS and c.when < w.tick) for c in _filed(p.ledger).cell(_held.subject, _held.predicate)):      # an old siege's word does not stand for a new one
                     # ⚠ NO SECOND DEDUP SET HERE: `World.write` applies synchronously
                     # (`world.py:408`), so a deposit made earlier in this barrier is ALREADY in
                     # `p.ledger` and the exact-triple guard above catches it. A set mirroring

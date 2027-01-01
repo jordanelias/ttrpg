@@ -58,11 +58,11 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -79,7 +79,7 @@ from ..trace_log import TRACE
 from .budget import Allowance, days_taken, first_reply
 from .questions import assemble
 from ..data.verbs import CHOICE_SOURCED
-from ..data.verbs import ASKED_SOURCE, ASKER_CLASS
+from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND
 from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -175,8 +175,6 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it.
-HOLD_NEWS = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
 
 
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
@@ -201,7 +199,7 @@ def _sender_of(p: Person, seat: str, fx: "Fixtures", memo: Optional[dict]) -> st
         else:
             key = (said.when, said.lap)
             since = [c for c in p.ledger if (c.when, c.lap) > key]
-            if any(c.subject == seat and c.predicate in HOLD_NEWS for c in since):
+            if any(c.subject == seat and (c.predicate in opening_kinds(seat) or c.predicate in HOLD_CLOSE_KINDS) for c in since):
                 held = holders_named(since, seat)
             else:
                 held = () if heard_dead(p, said.value, key, fx) else (said.value,)
@@ -869,7 +867,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         person's projected pursuits, `odds_weight` CR-17's believed-chance factor on a contested candidate (exactly 1.0 at
         `odds_weighting` `none`, for an uncontested candidate, and when `odds` is `None`), and
         `admission_weight` the factor a remembered refusal puts on it (exactly 1.0 at `refusal_memory` `0.0`, B09.03);
-      * `stance` -- `stance_term(p, c, fx, memo)`, by `Fixtures.stance_polarity`, at gain `1 + g`, less `wrong_cost_step x wrong_size` on a row that `weighs_wrong` and `lean_cost_step x word_against` on one that `weighs_lean` (v19 ROLLS);
+      * `stance` -- `stance_term(p, c, fx, memo)`, by `Fixtures.stance_polarity`, at gain `1 + g`, less `wrong_cost_step x wrong_size` on a row that `weighs_wrong` and `lean_cost_step x word_against` and what the cause is to them (`cause_against`, on stance's ladder) on one that `weighs_lean` (v19 ROLLS);
       * `fit` -- `fit_term(p, c, fx)`: the conferrer's view of the candidate a seating row names in `to`;
       * `aim` -- `aim_term(p, c, fx, memo, odds, q)`: the lean of the goal `q` was raised by, on that goal's own question only (B10.30);
       * `duty` -- `duty_term(p, c, fx, memo, odds, q)`: what holding an office adds, his faction's goal's lean on its own question and the price of
@@ -917,6 +915,12 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
     if row is not None and row.weighs_lean and q is not None:      # v19 ROLLS: nor is a word given as readily to what he leans against
         stance -= fx.get("lean_cost_step") * word_against(p, dict(q.sworn).get(c.subject), (c.operands or {}).get(ISSUER_SEAT_KEY))
+        joins = c.verb == "commit" and is_faction_proposition(c.subject)      # `leaving_term` has weighed a house joined, its faith with it
+        if not joins and ("cause", c.subject) not in memo:
+            memo["cause", c.subject] = cause_against(p, c.subject, fx)
+        if against := 0.0 if joins else memo["cause", c.subject]:      # and nobody puts their name to the other side's cause as readily as to their own
+            g, share = stance_scalers(fx)
+            stance -= (1.0 + g) * share * VALENCE_STEP * against
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)
@@ -1084,9 +1088,18 @@ def feeling_toward(p: Person, other: str, fx: "Fixtures") -> float:
 
 
 class FollowUp(NamedTuple):
-    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`."""
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, and are pressed (once in a visit, ED-FI-0060)."""
     who: str
     on: str
+    press: bool = False
+    above: bool = False     # they stand above whoever asks, who may ask to see them and be refused
+
+
+def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:
+    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
+    [ASSUMPTION; medium; Jordan to correct]"""
+    c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on})
+    return score_total(score_terms(p, c, fx, deliberation_memo(p, fx), None, q)) > max(0.0, feeling_toward(p, other, fx))
 
 
 def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
@@ -1100,11 +1113,12 @@ def named_in(said: Any) -> tuple:
     return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
 
 
-def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None) -> Any:
+def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: Optional[float] = None) -> Any:
     """FIELDWORK (`proposals/2027-01-01-fieldwork-visit/` section 5): WHAT `p` SAYS, THERE AND THEN, TO `asker` WHO ASKS ABOUT `on`: a Candidate that tells them something or lies to them,
     `REFUSED`, or `UNKNOWN` where they remember nothing of it. Nobody rolls to answer (ED-IN-0615). The Candidates are the ones the question `asked` forms, scored and struck as any choice of
     theirs is; what they feel about the asker counts toward telling them the truth, and liking them against a lie (dislike is no reason for one), and saying nothing is worth nothing. It leans and is not certain, at the temperature of every other choice.
-    `pick(options)`, a played person's own hand, is given the same options and takes one.
+    `pick(options)`, a played person's own hand, is given the same options and takes one. `landed`, on [-1, 1]: how far being pressed on it has brought them round (`loop/resolve.py::_press`):
+    one reason to tell the truth among the rest, worth at its full what `press_weighs` steps of regard are. They choose afresh, so they may refuse again, or lie.
     [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" and a part of the truth are not formed yet]"""
     if not any(x.subject == on for x in p.ledger):
         return UNKNOWN
@@ -1115,7 +1129,9 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
         return UNKNOWN                  # what they remember of it is nothing anybody could pass on
     memo = deliberation_memo(p, fx)
     feels = feeling_toward(p, asker, fx)
-    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels) for x in cands}
+    gain, share = stance_scalers(fx)
+    brought = (1.0 + gain) * share * fx.get("press_weighs") * (landed or 0.0)
+    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels + brought) for x in cands}
     cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
     options = [*cands, REFUSED]
     if pick is not None and (taken := pick(tuple(options))) is not None:
@@ -1123,7 +1139,7 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
             raise Forbidden(f"{p.id} was asked about {on} and the answer was {taken!r}, which is none offered", "decision/choose.py::what_they_answer", needs="one of `options`, or `None`", law="FIELDWORK")
         return taken
     tau = fx.get("choice_temperature")
-    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}") if tau else 0.0)
+    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}{'' if landed is None else ':pressed'}") if tau else 0.0)
     return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
 
 
@@ -1825,10 +1841,13 @@ def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") ->
     if not owes:
         return ranked
     allow = Allowance.of(allow, fx)
-    written = [i for i, c in enumerate(ranked) if spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE]
-    owed = set(owes) & set(written)
+    def writes(c) -> bool:
+        return spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE
+
+    owed = {i for i in owes if writes(ranked[i])}
     if not owed:
         return ranked
+    written = [i for i, c in enumerate(ranked) if i in owed or writes(c)]
     out = Ranked(ranked)
     for slot, i in zip(written, [*(i for i in written if i in owed), *(i for i in written if i not in owed)]):
         out[slot] = ranked[i]

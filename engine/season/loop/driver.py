@@ -12,6 +12,8 @@ binds the seven steps onto `SeasonDriver` and owns `resolvable_verbs`.
 """
 from __future__ import annotations
 
+import gc
+from contextlib import contextmanager
 from copy import deepcopy
 from typing import Any, Callable, Optional
 
@@ -23,7 +25,7 @@ from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunit
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import a_stage_unmatured, causing_act
 from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
-from ..state.containment import home_map
+from ..state.containment import file_edges, home_map
 from ..state.gate import WARRANT_ACT, Token, may_warrant, purview_reaches
 from ..state.world import World
 from ..queries import cache, world_q
@@ -163,6 +165,19 @@ def _may_recur(w: World, a) -> bool:
     matter still on the docket after it (held over, or heard and not ruled), which its next court hears."""
     row = VERB_TABLE.get(a.verb)
     return row is not None and (world_q.SITS in row.writes or (row.how == "sitting" and bool(world_q.docketed(w, subject_of(a)))))
+
+
+@contextmanager
+def _unswept():
+    """A stretch in which Python does not go looking for dead loops of objects. Each sweep reads over everything the world holds and a season sets off thousands, while nearly all it lets go is freed
+    without one. Nothing in the game reads when memory is freed."""
+    was = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was:
+            gc.enable()
 
 
 class SeasonDriver:
@@ -479,11 +494,14 @@ class SeasonDriver:
         DELIBERATE passed when it made this call itself."""
         w = self.w
         world_q.practice_index(w)       # built here, before the choosing: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.sat_through(w)          # likewise
+        file_edges(w)                   # likewise
         with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
             return {p.id: questions_for(w, p, self._deliberated_at.get(p.id))
                     for p in w.persons.values()}
 
     # -- one season --------------------------------------------------------
+    @_unswept()
     def season(self, choose, question,
                actorless: Optional[list[Event]] = None,
                contest_max_depth: Optional[int] = None,
@@ -654,7 +672,8 @@ class SeasonDriver:
                                 _no.add(a.id)
                     else:
                         _acted.add(a.id)
-                for a in acts:
+                ids = {a.id for a in acts}
+                for a in (*acts, *(x for sc in todays.values() for x in sc.acts if x.id in _no and x.id not in ids)):      # those asked on the way round a town, too
                     if a.id in _acted and a.id not in _refused_acts and not put_off(a.payload) and not _may_recur(w, a):       # v17 M.D5: an order put off is still to be answered
                         done = w.acts.get(a.id) or a      # ED-IN-0609: a march from beyond the border is stored as the march on the pass, so the town aimed at is still to be marched on
                         _key = opportunity_key(done.verb, subject_of(done), done.payload)
@@ -691,6 +710,7 @@ class SeasonDriver:
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
             _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
+            settled_in(w, mint_token(w, WriteClass.INTERIOR), last == season_days(w.fixtures))
             self.stamp_day(_mark, last)             # what WITNESS logged (its deposits), at the stretch's end
             pending_matter = []
             n_events += len(happened)
@@ -710,7 +730,7 @@ class SeasonDriver:
         # SEASON-LEVEL FIGURE and no Event carries a lap (`D-21`: the lap index is a driver
         # local; `Claim.lap` is the one carrier field, because `questions_for`'s `since` reads it).
         return dict(acts=n_acts, events=n_events, rounds=laps,
-                    deposits=deposits, hash=w.content_hash(), endings=endings, near=near)
+                    deposits=deposits, endings=endings, near=near)
 
 # ---------------------------------------------------------------------------
 # THE SEVEN STEPS, BOUND BACK ONTO THE CLASS (unit L5, ED-IN-0206; the seventh, `encounter`,
@@ -739,7 +759,7 @@ from .encounter import encounter                                         # noqa:
 from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa: E402
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
-from .witness import keep_holders, witness                                              # noqa: E402
+from .witness import keep_holders, settled_in, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
 SeasonDriver.arrivals, SeasonDriver.fall_due = arrivals, fall_due

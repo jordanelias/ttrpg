@@ -8974,6 +8974,19 @@ rows:
     cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 5, *A stranger gives you about six turns for the whole day (A)*. FALSIFIER: `engine/season/tests/test_fieldwork_follow_up.py`, where the one asked stops taking questions"
     source:    "ED-IN-0631 (the design's approval)"
 
+  - id:        H-2425
+    tier:      1
+    hole:      "WHAT BEING BROUGHT ROUND WEIGHS -- `press_weighs`, in steps of regard: how strong a reason to answer a pressing is at its full, beside what the one pressed feels and wants."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.press_weighs` the one home. READER: `decision/choose.py::what_they_answer`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED with pressing [ASSUMPTION; Jordan to correct]. Moves a world only where somebody has been pressed"
+    site:      "Fixtures press_weighs, read by `decision/choose.py::what_they_answer`"
+    sweep:     [0.0, 1.0, 3.0]
+    unblocks:  "a refusal that may be changed by argument and is not settled by it"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 6, *What lands is weighed with everything else, and then they choose*. MEASURED over 304 refusals had out between people of one town as worlds 0 and 1 open, at 0.25, 1 and 3: whoever was brought round answered and whoever was pushed away (but 4 of 101 at 0.25) did not, because nobody there yet has feelings or a secret for it to weigh against. CONTROL: 0.0. FALSIFIER: `engine/season/tests/test_fieldwork_pressing.py`"
+    source:    "ED-IN-0631 (the design's approval)"
+
   - id:        H-1362
     tier:      1
     hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."
@@ -9028,7 +9041,7 @@ rows:
 
   - id:        H-1265
     tier:      1
-    hole:      "HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT. `Fixtures.lean_cost_step`, the score one unit of hostile lean on the Proposition's predicate takes off an act whose verb row `weighs_lean` (`commit`). No document gives a value. v19 ROLLS (ED-IN-0615) removed the draw on which the lean raised the obstacle."
+    hole:      "HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT. `Fixtures.lean_cost_step`, the score one unit of hostile lean on the Proposition's predicate takes off an act whose verb row `weighs_lean` (`commit`, `issue`, `covenant`). No document gives a value. v19 ROLLS (ED-IN-0615) removed the draw on which the lean raised the obstacle."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.lean_cost_step` the one home. READER: `engine/season/decision/choose.py::score_terms`, the lean read by `queries/person_q.py::word_against`"
     grade:     "assumption"
@@ -9197,7 +9210,7 @@ rows:
 
   - id:        H-1204
     tier:      1
-    hole:      "ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
+    hole:      "PARTLY CLOSED 2027-01-01 (ED-IN-0638): her goal's first step waited on a court case naming the king, which no court may hear while he holds the throne (#805); it now waits on news of a motion against him, which reaches her in play. She petitions him and the lords now, with the news or without it, so nothing shows she acts because of it. AS IT STOOD: ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
     kind:      "MECHANISM"
     owner:     "`engine/season/data/verbs.py` and the seat rows' `remit_acts` (`issue` needs `remit:issue`); the `petition` referent class (`Complaint` only); `boot/realm.py::seed_seat_news`; the case runner's `harness/corpus_run.py::fold_prehistory` and `PREHISTORY_KEYS`"
     grade:     "measured"

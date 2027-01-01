@@ -487,6 +487,8 @@ verbs:
     grade:       "ruled"
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "covenant"
+    weighs_lean: true
+    weighs_lean_note: "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`)."
     public:      false
     stratum:     "social"
     eligibility: ["remit:issue"]
@@ -1121,6 +1123,8 @@ verbs:
     grade_note:  "RATIFIED PROGRAM POSITION 16 -- *one two-party verb ... `own` + `hold:<record>` eligibility, writing the holder's `hold` closed and the receiver's open* -- named against `architecture/VOCABULARY.md` (no row for give, grant, hand, convey or deliver; checked again at the build), and the gate's basis for the receiver's edge settled at G3's pre-flight (`ED-IN-0277`). `hold:<record>` is a PLACEHOLDER and declines on both sides (`H-75`); `own` admits first, as `transfer`'s `own | hold:<store>` does."
     source:      "plan `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md` position 16 (≡ `15a`); r2 `proposals/2026-09-17-governance-and-holdings-r2/02_THE_WRIT_AND_THE_WORD.md` §A.7 (the row, the predicate, the name); `hole_register.yaml` H-84"
   - verb:        "issue"
+    weighs_lean: true
+    weighs_lean_note: "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`)."
     public:      true
     regard_sign: 0
     regard_sign_note: "ED-IN-0606: it neither helps nor harms the one it is about."
@@ -2927,7 +2931,7 @@ verbs:
     opposed_attribute: attr.spirit.will
     governing_note: "B25.14 (S2C §3: whether the questioned man engages is drawn) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: `proposals/2026-11-05-verb-attribute-map.md`'s `interview` row names Attunement (primary, no secondary); the opposing Will is `issue`'s, `retain`'s and `oblige`'s, the man who may keep his own counsel. revert: `brute: counterparty` with its note, and no `contests:`, `difficulty:` or `capability:`]. It left B05.25's `brute: counterparty` here: a brute row never rolls."
     contests:    "a standing"
-    contests_note: "THE ROUTE BY WHICH THE ACT REACHES THE ONE ASKED (`loop/resolve.py::_contest`), no roll: FIELDWORK, ED-IN-0615. Pressing somebody who will not answer is a contest of its own, not built (`proposals/2027-01-01-fieldwork-visit/`)."
+    contests_note: "THE ROUTE BY WHICH THE ACT REACHES THE ONE ASKED (`loop/resolve.py::_contest`), no roll: FIELDWORK, ED-IN-0615. One pressed on what they refused (`questioning: press`, formed by `loop/resolve.py::_press` alone) is the sitting `arrangements.yaml: pressing`, on `interview.pressed`."
     requires:    "the person questioned exists and the actor is an individual"
     referent_class: Person
     referent_class_note: "v12 B25.02 (`14_VERBS_SOCIAL2_A` edit 5; [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `counterparty`, the `present` conjunct and its refusal key]): FORMED ONLY ON A `Person`-CLASSED REFERENT -- a rung, a Record or a Proposition is never questioned (the audit's 14 of 19 refused on a non-person)."
@@ -2957,7 +2961,7 @@ verbs:
     emits:
       Overwhelming: ["interview.asked"]
       Success:      ["interview.asked"]
-      Partial:      ["interview.asked"]
+      Partial:      ["interview.pressed"]
       Failure:      ["interview.declined", "interview.unknown"]
     emits_note: "FIELDWORK (ED-IN-0615): NOBODY ROLLS TO ASK OR TO ANSWER. The question is put, at Success (`loop/resolve.py::_contest`), and whoever is asked answers there by their own `tell` or `lie` (`_replies`, `decision/choose.py::what_they_answer`), or says nothing of it: `interview.declined` where they will not, `interview.unknown` where they know nothing. Each kind deposits on those present like any Event. `finding.made` is not the row's (the question is not a finding)."
     emits_on_refusal:
