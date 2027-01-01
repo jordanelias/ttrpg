@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4205
     warrants:
+      - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a claim on the empty throne and land given to a house's head serve that house's aim; a deed is credited to the house its doer stood for when they did it; a first-day dislike does not hide a grudge earned in play
       - batch: a trouble records its end (`ED-IN-0631`, 2027-01-01, landed by #1165)
         added: 4
         behaviour: >-
