@@ -12,10 +12,12 @@ from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING, SEEN_PREDICATE
+from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE
+from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
 from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
+from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, card_named
 from ..state.attribution import causing_act
 from ..state.carriers import subject_of
 
@@ -196,7 +198,7 @@ SOMEONE = "someone"
 
 
 #: What an order says it orders, over the place it names.
-ORDERS = {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men", "drill": "drill their men at {}"}
+ORDERS = {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men", "drill": "drill their men at {}", "see": "go to {} and find out about a complaint"}
 #: The operands that say in what manner a thing is done, each value a plain word (`Words.choice`).
 MANNERS = ("form", "posture", "questioning", "kind")
 #: The claim stems whose value is a measure of goods, the goods named after the colon.
@@ -227,6 +229,10 @@ def as_they(text: str, name: str) -> str:
     text = re.sub(rf"^(.+?) and {me} (?=became|fought)", r"they and \1 ", text, flags=re.I)
     text = re.sub(rf"(^|\bthat |, and |\bwhen |\bwhere ){me}\b", r"\1they", text, flags=re.I)
     return re.sub(rf"\b{me}\b", "them", text, flags=re.I)
+
+
+def season_name(tick: int) -> str:
+    return f"{SEASONS_OF_YEAR[tick % len(SEASONS_OF_YEAR)]} of year {tick // len(SEASONS_OF_YEAR)}"
 
 
 class Words:
@@ -398,6 +404,19 @@ class Words:
             return f"something happened to {whom or 'someone'}"
         return template.format(who=who or SOMEONE, whom=whom or "something", to=to or "another")
 
+    def strife(self, place, predicate, told) -> str:
+        """A strife's card in words (`states.yaml: troubles`, `says`): the trouble, since when, who holds the place, and the last season to act in, as it stood when it was told."""
+        kind, sides = card_named(predicate)
+        says, _, with_sides = TROUBLE_KINDS[kind].says.partition("|")
+        text = (says + with_sides * bool(sides)).format(whom=self.name(place), sides=" and ".join(map(self.name, sides)) or SOMEONE)
+        if told.state == OVER:
+            return f"this is over: {text}"
+        if told.state == STANDS:
+            text += f", since {season_name(told.since)}"
+        if told.lord is not None:
+            text += f"; {self.name(told.lord)} holds it and is looked to"
+        return text + (f", before {season_name(told.by)} is out" if told.by is not None else "")
+
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
         stem, _, rest = str(predicate).partition(":")
@@ -422,6 +441,8 @@ class Words:
             return self.fact(str(predicate), who, whom, "")
         if stem == "ought" and rest:
             return "it ought to be that " + self.claim(subject, rest, value, doer)
+        if stem == STRIFE_STEM:
+            return self.strife(subject, predicate, value)
         v = self.name(value) if isinstance(value, str) else str(value)
         if isinstance(value, bool) or value is None:                                 # a yes or a no about the one named after the colon
             v = self.name(rest)

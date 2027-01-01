@@ -272,8 +272,8 @@ def river_crossed(origin, tid, *, geography):
 #: A.9's Walls row, the one number it gives: the DEFENDER's damage reduction rises by this much. Since B19.12 (MBA §1.4) the
 #: contact draw subtracts no DR: walls are the defender's COVER on its exposure (`troops.yaml: contact.exposure.cover.walls`),
 #: and this number is the full-wall reference the season's `walls_dr` sweep is read against (`massbattle._run_and_grade`
-#: scales the cover's deficit by `walls_dr / WALLS_DEFENDER_DR`). The row's other two clauses ("no flanking; Slow cannot
-#: advance") are NOT applied -- `massbattle.py::_run_and_grade`'s docstring says why.
+#: scales the cover's deficit by `walls_dr / WALLS_DEFENDER_DR`). Of the row's other two clauses, "no flanking" is
+#: `hierarchy/units.py::Unit.behind_wall` and "Slow cannot advance" is NOT applied.
 WALLS_DEFENDER_DR = 3  # [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL MODIFIERS — "Walls / fortifications | Defender +3 DR"]
 
 #: MB-05. A.9's two dice rows, as DICE -- A.6's currency (`Off dice | Def dice`). They land on

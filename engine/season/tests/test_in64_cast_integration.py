@@ -179,7 +179,7 @@ def _drawn():
 
 def test_in64_every_cast_person_holds_fifteen_pursuits_and_every_concern_and_none_is_drawn(_drawn):
     w, calls = _drawn
-    assert calls == ["off_priest_terr_T11"], f"{len(calls)} cast person(s) fell back to the seed_pursuits draw: {calls}"
+    assert calls == [], f"{len(calls)} cast person(s) fell back to the seed_pursuits draw: {calls}"
     checked = 0
     for pid, p in w.persons.items():
         if not pid.startswith("p_npc_"):
@@ -216,6 +216,6 @@ def test_in64_a_case_with_no_row_still_falls_back_to_seed_pursuits(monkeypatch):
                         lambda seed, c, p: calls.append((c, p)) or real_draw(seed, c, p))
     monkeypatch.setattr(cast, "row", lambda c: None if c == cid else real_row(c))
     w = build_realm(0)
-    assert calls == [(cid, pid), ("off_priest_terr_T11", "p_of_off_priest_terr_T11")], calls      # and the priest raised before the game, of no case (ED-SE-0119)
+    assert calls == [(cid, pid)], calls
     assert w.persons[pid].pursuits == real_draw(0, cid, pid) and w.persons[pid].pursuits
     assert w.persons[pid].conviction == {}

@@ -37,7 +37,7 @@ from ..queries.world_q import held_in_place, questions_for, restrained
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
 from ..loop.effects import EFFECTS
 from ..loop import effects_combat
-from ..loop.effects_information import last_known
+from ..queries.world_q import last_known
 from ..loop.effects_migration import MOVED
 from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
@@ -709,6 +709,9 @@ class SeasonDriver:
                 n_acts += len(acts) - len(ended)            # counted on the day it began
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
             _mark = len(w.log)
+            happened.extend(self.tell_strife(mint_token(w, WriteClass.CALENDAR)))      # the Chronicle: a trouble past its line is made known as the stretch ends
+            self.stamp_day(_mark, self.day)
+            _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
             settled_in(w, mint_token(w, WriteClass.INTERIOR), last == season_days(w.fixtures))
             self.stamp_day(_mark, last)             # what WITNESS logged (its deposits), at the stretch's end
@@ -759,6 +762,7 @@ from .encounter import encounter                                         # noqa:
 from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa: E402
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
+from .strife_cards import tell_strife                                     # noqa: E402
 from .witness import keep_holders, settled_in, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
@@ -768,6 +772,7 @@ SeasonDriver.deliberate = deliberate
 SeasonDriver.resolve = resolve
 # `SeasonDriver.encounter` IS `encounter.encounter` after this line, not a delegating stub.
 SeasonDriver.encounter = encounter
+SeasonDriver.tell_strife = tell_strife
 SeasonDriver.witness = witness
 SeasonDriver.keep_holders = keep_holders
 SeasonDriver.census = census

@@ -151,7 +151,7 @@ def test_every_kind_of_place_is_found_and_each_card_falls_where_its_condition_ho
         w = build_realm(0, tensions=False, wound=True)
         if condition == "hungry_and_lived_in":
             for r in w.rungs.values():                 # PLANTED HUNGER, as `test_each_condition_refuses_some_place_of_its_kind` plants it
-                r.stores = {k: n // 4 for k, n in (r.stores or {}).items()}
+                r.stores = {k: n // 8 for k, n in (r.stores or {}).items()}
         d = SeasonDriver(w)
         with tensions.deck_replaced(_deck(_card("c_k", kind=kind, condition=condition, scale=scale))):
             _matter(w, d, 8)                             # two years: a year of poor spells everywhere is possible
@@ -165,8 +165,8 @@ def test_each_condition_refuses_some_place_of_its_kind():
     for kind, condition, scale in (("territory", "borders_broken_site", "territory"), ("settlement", "stores_above_two_seasons", "settlement"),
                                    ("household", "hungry_and_lived_in", "household")):
         if condition == "hungry_and_lived_in":
-            for r in w.rungs.values():                                 # a realm on a quarter of its stock: some towns are short and some are not (ED-SE-0098)
-                r.stores = {k: n // 4 for k, n in (r.stores or {}).items()}
+            for r in w.rungs.values():                                 # a realm on an eighth of its stock: some towns are short of bread and some are not (ED-SE-0098; at a quarter they want only salt, which is no hunger, ED-SE-0122)
+                r.stores = {k: n // 8 for k, n in (r.stores or {}).items()}
             w.rungs[full].stores = {}
         card, = _deck(_card("c_k", kind=kind, condition=condition, scale=scale))
         held = matter._places_for(w, card, {})
