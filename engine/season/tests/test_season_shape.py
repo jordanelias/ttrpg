@@ -10051,11 +10051,13 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # beside it. A cohort is no NPC season loop, wants nothing, commits to nothing and belongs to no
     # faction, so the cast's invariants are asserted over `cast`, and the cohorts are counted
     # against their own file rather than folded into the NPC lane's count.
-    cast = {pid for pid, p in w.persons.items() if not p.is_cohort}
+    raised = {pid for pid in w.persons if pid.startswith("p_of_")}      # ED-SE-0119: whoever was raised to a post before the game, of no case
+    assert raised == {"p_of_off_priest_terr_T11"}
+    cast = {pid for pid, p in w.persons.items() if not p.is_cohort and pid not in raised}
     n_cast = len(cast)
     from ..boot.realm import guard_rows            # ED-IN-0317: `guards` ships ON, and a guard is a cohort (`cohorts.yaml: guards`) beside the settlements'
     authored = len(cohort_rows()) + len(guard_rows())
-    assert c["cohorts"] == authored and c["persons"] == n_cast + c["cohorts"], (
+    assert c["cohorts"] == authored and c["persons"] == n_cast + len(raised) + c["cohorts"], (
         f"{c['cohorts']} cohorts against {authored} authored rows")
     assert n_cast == len(load_cases("NPC")), (
         f"{n_cast} persons seated against {len(load_cases('NPC'))} NPC cases. One person "
@@ -10115,7 +10117,7 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # filing them under a plausible neighbour.
     assert factions_held, "no faction Propositions: `members`/`leaders`/`footprint` return nothing"
     member_edges = {t.subject for t in w.tenures
-                    if t.kind == "commit" and t.live and t.object in factions_held}
+                    if t.kind == "commit" and t.live and t.object in factions_held and t.subject not in raised}
     assert member_edges, "no `commit` edge points at a faction — membership is unbuilt"
     assert len(member_edges) + len(w._unplaced_cast) == n_cast, (
         f"{len(member_edges)} placed + {len(w._unplaced_cast)} unplaced != {n_cast} persons. "

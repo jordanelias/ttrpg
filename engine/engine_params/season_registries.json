@@ -1256,6 +1256,25 @@
           "source": "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
         },
         {
+          "id": "voter_028",
+          "holders": [
+            "NPC-050"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "set_s_028",
+              "to": [
+                "p_npc_072"
+              ],
+              "at": null,
+              "force": null,
+              "names_vote": true
+            }
+          },
+          "source": "Whoever this names casts the town's vote in Parliament. ED-IN-0612, ED-SE-0119. [ASSUMPTION; Jordan to correct: the person]"
+        },
+        {
           "id": "voter_031",
           "holders": [
             "NPC-052"
@@ -2275,28 +2294,18 @@
         },
         {
           "rung": "set_s_028",
-          "weight": 2,
-          "heritage": "northern_einhir",
+          "weight": 4,
+          "heritage": "southern_einhir",
           "conviction": {
-            "solmund_orthodoxy": 4,
-            "einhir_restoration": 1,
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
             "altonian_civics": 1
           }
         },
         {
           "rung": "set_s_028",
           "weight": 2,
-          "label": "southern",
-          "heritage": "southern_einhir",
-          "conviction": {
-            "solmund_orthodoxy": 1,
-            "einhir_restoration": 3,
-            "altonian_civics": 1
-          }
-        },
-        {
-          "rung": "set_s_029",
-          "weight": 2,
+          "label": "northern",
           "heritage": "northern_einhir",
           "conviction": {
             "solmund_orthodoxy": 4,
@@ -2306,8 +2315,7 @@
         },
         {
           "rung": "set_s_029",
-          "weight": 2,
-          "label": "southern",
+          "weight": 4,
           "heritage": "southern_einhir",
           "conviction": {
             "solmund_orthodoxy": 1,
@@ -2322,17 +2330,6 @@
           "conviction": {
             "solmund_orthodoxy": 4,
             "einhir_restoration": 1,
-            "altonian_civics": 1
-          }
-        },
-        {
-          "rung": "set_s_030",
-          "weight": 2,
-          "label": "southern",
-          "heritage": "southern_einhir",
-          "conviction": {
-            "solmund_orthodoxy": 1,
-            "einhir_restoration": 3,
             "altonian_civics": 1
           }
         },
@@ -3478,6 +3475,24 @@
           "source": "Intent only: `faction_state_authoring_v30` \u00a74 (parliamentary and procedural acts; the most rigid, procedural culture of the six); `faction_canon_v30` \u00a77 axis 3 (constitutional monarchy against theocratic governance). [ASSUMPTION; medium; Jordan to correct -- the weights.]"
         },
         {
+          "id": "goal_hafenmark_keeps_halvardshelm",
+          "org": {
+            "faction": "Hafenmark"
+          },
+          "text": "Hafenmark keeps Halvardshelm, which Varfell says is wrongly held",
+          "object": {
+            "kind": "rung",
+            "rung": "set_s_028"
+          },
+          "deeds": "keep",
+          "pursuits": {
+            "stewardship": 0.4,
+            "honour": 0.3,
+            "stability": 0.3
+          },
+          "source": "`ED-SE-0119` (Jordan, 2027-01-01): a town of Hafenmark's whose ownership is disputed. [ASSUMPTION; Jordan to correct: the weights]"
+        },
+        {
           "id": "goal_hafenmark_church_influence_suppressed",
           "org": {
             "faction": "Hafenmark"
@@ -3555,6 +3570,24 @@
             "kind": "influences"
           },
           "source": "Intent only: `valoria_geography_v30.yaml` T13 Oastad (\"Varfell southern gate to Askeheim\"), the foot of the Southernmost dominion. `influences`: the dominion goal still binds the persons who hold the gate. [ASSUMPTION; medium; Jordan to correct -- the second referent; the weights.]"
+        },
+        {
+          "id": "goal_varfell_halvardshelm_back",
+          "org": {
+            "faction": "Varfell"
+          },
+          "text": "Varfell has Halvardshelm back, and with it the whole of Sigurdshelm province",
+          "object": {
+            "kind": "rung",
+            "rung": "terr_T11"
+          },
+          "deeds": "take",
+          "pursuits": {
+            "justice": 0.4,
+            "honour": 0.4,
+            "stewardship": 0.2
+          },
+          "source": "`ED-SE-0119` (Jordan, 2027-01-01): the dispute over the town, over which there could be war. [ASSUMPTION; Jordan to correct: the weights]"
         },
         {
           "id": "goal_varfell_takes_the_crown",
@@ -4960,7 +4993,7 @@
             "territory": "T11"
           },
           "body": null,
-          "faction": "Varfell",
+          "faction": "Hafenmark",
           "remit_acts": [
             "determine",
             "convene",
@@ -4969,7 +5002,7 @@
           "modifier": "minor",
           "conferral": "appointed",
           "revocation": "rung_above_same_faction",
-          "holder": "NPC-082",
+          "holder": null,
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
           "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
@@ -5766,9 +5799,10 @@
           "conferral": "appointed",
           "revocation": null,
           "holder": null,
+          "raised_by": "NPC-050",
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
-          "note": "v19 PARISH."
+          "note": "v19 PARISH. ED-SE-0119: the Duchess had the Church installed here."
         },
         {
           "id": "off_priest_terr_T12",
@@ -15340,34 +15374,6 @@
               }
             }
           ]
-        }
-      }
-    },
-    "engine/season/venues/varfell.yaml": {
-      "settlements": {
-        "S-026": {
-          "buildings": [
-            {
-              "slug": "hidden_lodge",
-              "name": "Hidden Lodge",
-              "quarter": "backstreets",
-              "serves": [
-                "Einhir"
-              ]
-            }
-          ]
-        },
-        "S-027": {
-          "buildings": [
-            {
-              "slug": "weaving_house",
-              "name": "Weaving Circle House",
-              "quarter": "common",
-              "serves": [
-                "Einhir"
-              ]
-            }
-          ]
         },
         "S-028": {
           "buildings": [
@@ -15402,6 +15408,34 @@
             {
               "slug": "law_mound",
               "name": "Law Mound",
+              "quarter": "common",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "engine/season/venues/varfell.yaml": {
+      "settlements": {
+        "S-026": {
+          "buildings": [
+            {
+              "slug": "hidden_lodge",
+              "name": "Hidden Lodge",
+              "quarter": "backstreets",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-027": {
+          "buildings": [
+            {
+              "slug": "weaving_house",
+              "name": "Weaving Circle House",
               "quarter": "common",
               "serves": [
                 "Einhir"
@@ -27996,7 +28030,7 @@
           "name": "Halvardshelm",
           "wood": "some",
           "iron": "none",
-          "faction": "Varfell",
+          "faction": "Hafenmark",
           "region": "Central Fjords",
           "sub": "Central Fjords",
           "anchor": [
@@ -28029,7 +28063,7 @@
             "S-029",
             "S-030"
           ],
-          "description": "Varfell central fjords. North-of-lake. Spartfell border contact."
+          "description": "Central fjords, held by Hafenmark and claimed by Varfell (ED-SE-0119). North-of-lake. Spartfell border contact."
         },
         "T12": {
           "name": "Sigurdshelm",
@@ -28717,7 +28751,7 @@
           "name": "Halvardshelm",
           "territory": "T11",
           "type": "Town",
-          "controller": "Varfell",
+          "controller": "Hafenmark",
           "coords": [
             440,
             1280
@@ -28727,14 +28761,14 @@
             0,
             2
           ],
-          "description": "Central fjord settlement."
+          "description": "Central fjord settlement. Hafenmark holds it and Varfell says it is wrongly held; its people are mostly southern Einhir (ED-SE-0119)."
         },
         "S-029": {
           "place_of": "S-028",
           "name": "Geirsvik",
           "territory": "T11",
           "type": "Village",
-          "controller": "Varfell",
+          "controller": "Hafenmark",
           "coords": [
             400,
             1240
@@ -28751,7 +28785,7 @@
           "name": "Yrnastead",
           "territory": "T11",
           "type": "Village",
-          "controller": "Varfell",
+          "controller": "Hafenmark",
           "coords": [
             480,
             1340
