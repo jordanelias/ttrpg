@@ -97,6 +97,7 @@ Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHON
 | by how many people, of how many | 8, of 5 | 11, of 9 | 10, of 5 |
 | the two who refused most, share | 59% | 40% | 35% |
 | old rites: causes in the year, by season | 9: 2, 3, 3, 1 | 8: 3, 3, 1, 1 | 11: 2, 3, 6, 0 |
+| what the 28 were over, all worlds | 12 tears, 9 weather, 4 hunger, 3 sickness; no death | | |
 | keepers' acts: open, hidden | 17, 2 | 13, 4 | 23, 3 |
 | heresy charged | 0 | 0 | 0 |
 | shrines shut | 0 | 0 | 0 |
