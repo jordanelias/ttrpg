@@ -144,7 +144,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
+from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, once_as_they_stand, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
@@ -1409,24 +1409,40 @@ def ending_rattles(event, person: str) -> int:
     return sum(1 for b in ending_beats(event) if b.rattled == person)
 
 
+_BEAT_RATTLED, _SITTING_COND = 1 + EndedBeat._fields.index("rattled"), 1 + written(Sitting).index("cond")      # where a written beat and a written sitting hold them, after the tag
+
+
+def sat_through(w: World) -> dict:
+    """`{person: {act: how many rattles landed on them in the sitting it opened}}` over THIS SEASON's proceedings, the sitting logged last standing last: what `rattled_since` asks for each
+    person of each room. An act's Events are one sitting, read off the newest that holds one. KEPT FOR THE BARRIER AND THE SEASON, AND BROUGHT UP TO THE LOG AT EACH ASK: it rests on `EventLog.ended()` alone,
+    which is only added to (a logged Event is not edited), so what was filed stays true and only the Events since are read. Inside a parallel map nothing is logged and nothing may be
+    built: one that is not there, or is behind, is read afresh."""
+    ended, key = w.log.ended(), f"sat_through:{w.tick}"
+    kept = w.barrier_cache_get(key)
+    if kept is None or (w.in_parallel_map and kept[0] != len(ended)):
+        fresh = [next((n for n in range(len(ended), 0, -1) if ended[n - 1].emitted_at < w.tick), 0), {}, {}]
+        kept = fresh if w.in_parallel_map else w.cache_at_barrier(key, lambda: fresh)
+    upto, by_person, sat = kept
+    for e in ended[upto:]:
+        held = _tagged(e, ENDING_SITTING)
+        if not held:
+            continue
+        act = e.causes[0]
+        for who in sat.pop(act, ()):
+            del by_person[who][act]
+        landed = Counter(b[_BEAT_RATTLED] for b in _tagged(e, ENDING_BEAT))
+        sat[act] = tuple(dict.fromkeys(who for who, _c in held[0][_SITTING_COND]))
+        for who in sat[act]:
+            by_person.setdefault(who, {})[act] = landed[who]
+    kept[0] = len(ended)
+    return by_person
+
+
 def rattled_since(w: World, person: str) -> tuple:
     """`(scenes since, ...)`, one for each rattle that landed on `person` in a proceeding THIS SEASON, freshest first: what `person_q.strain_carried` reads
     (V2 p2 §A.4, a derived read of his own acts' endings). A scene is a proceeding act in which he sat (the sitting's `cond` holds him); an act's Events
-    are one scene, counted once. Read off `w.log` newest first, stopping where the season ends; stores nothing."""
-    out, scenes, seen = [], 0, set()
-    for e in reversed(w.log.ended()):
-        if e.emitted_at < w.tick:
-            break
-        if e.causes[0] in seen:
-            continue
-        sitting = ending_sitting(e)
-        if sitting is None:
-            continue
-        seen.add(e.causes[0])
-        if any(who == person for who, _c in sitting.cond):
-            out.extend([scenes] * ending_rattles(e, person))
-            scenes += 1
-    return tuple(out)
+    are one scene, counted once. Read off `w.log` (`sat_through`), newest first; stores nothing."""
+    return tuple(since for since, landed in enumerate(reversed(sat_through(w).get(person, {}).values())) for _ in range(landed))
 
 
 # ===========================================================================
@@ -4406,7 +4422,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
     holders are committed"); either's `release` closes it. A peace grants none, nor does any paper between two who fight on the two sides of the war it names: their
     commits are to the war and no consent to the paper. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
     TRACE.query("passage_granted", "resolver")
-    pair = {faction, holder_faction}
+    pair, named = {faction, holder_faction}, {faction, rung, march_place(w, rung), hold_rung(w, rung)}
     for rid, rec in w.records.items():          # an any-reading: the order of the records cannot move the answer
         if rec.kind != "dispensation":
             continue
@@ -4414,7 +4430,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         if not isinstance(content, dict) or content.get(FORM_KEY) in PEACE_FORMS:      # a peace offers to end a war: the oaths on its terms are the war's
             continue
         terms = w.propositions.get(content.get("terms"))
-        if terms is None or not ({terms.subject, terms.value} & {faction, rung, march_place(w, rung), hold_rung(w, rung)}):
+        if terms is None or not ({terms.subject, terms.value} & named):
             continue
         maker = _creating_act(w, rid)
         if getattr(maker, "verb", None) != "covenant":
@@ -6332,6 +6348,7 @@ def opened_by_acts(w: World, edges: tuple) -> dict:
     return out
 
 
+@kept_while_reading
 def establishment_of(w: World, office_id: str) -> list[str]:
     """§11 -- *"the named persons the office employs. Finite, contested, durable."* -- AS A QUERY
     OVER LIVE `oblige` TENURES, the persons obliged to this seat, in `w.tenures` order.
@@ -7379,7 +7396,7 @@ def faction_regarded(w: World, p: Person, faction: str) -> tuple:
               else creed.subject if (creed is not None and HEAD_SEAT.get(name) is None and creed.subject in w.persons) else None)
     return tuple(x for x in dict.fromkeys(
         ((leader,) if leader is not None else ())
-        + tuple(d for d in deed_doers(p.ledger, {"kinds": DEED_KINDS}, p.id) if d in inside)
+        + tuple(d for d in once_as_they_stand(p, "doers of any deed", lambda: deed_doers(p.ledger, {"kinds": DEED_KINDS}, p.id)) if d in inside)      # asked for every faction
         + tuple(d for d in p.remembered if d in inside))
         if x != p.id)
 
@@ -8437,15 +8454,15 @@ def terms_in_hand(w: World, p: Person) -> tuple:
     out = set()
     lost = frozenset((*VERB_TABLE["commit"].emits_on_refusal, *VERB_TABLE["commit"].draw_kinds))
     # v19 ASKED: of one maker's papers on the same terms only the newest he has read stands; an older one is replaced, to be neither accepted nor refused (a refused newer one does not revive it)
-    newest = {}
-    for c in p.ledger:
+    newest, contents = {}, _filed(p.ledger).contents
+    for c in contents:
         said = content_said(c) if c.subject in held or c.subject in posted else None
         if said and c.subject in w.records and addressed_to(said, p.id) and (maker := issuer_of(w, c.subject)) is not None:
             age = (made_at(w, c.subject) or 0, _made_day(w, c.subject), c.subject)
             newest[maker, said.get("terms")] = max(age, newest.get((maker, said.get("terms")), age))
-    replaced = {c.subject for c in p.ledger if c.subject in w.records and (said := content_said(c)) and (maker := issuer_of(w, c.subject)) is not None
+    replaced = {c.subject for c in contents if c.subject in w.records and (said := content_said(c)) and (maker := issuer_of(w, c.subject)) is not None
                 and (top := newest.get((maker, said.get("terms")))) and top[2] != c.subject}
-    for c in p.ledger:
+    for c in contents:
         said = content_said(c) if c.subject in held or (c.subject in posted and not _in_person(content_said(c))) else None
         form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
         if c.subject in refused or c.subject in replaced or form is None or form.made_by not in TERMS_DRAFTED or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id):
@@ -10719,7 +10736,7 @@ def _instruments_known(w: World, p: Person) -> tuple:
     """THE FORMED INSTRUMENTS `p` KNOWS OF, sorted (FA-P1's `writs_addressed` test, COL_A edit 5): those he holds on a live `hold`, and those whose content claim his
     own ledger holds."""
     ids = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
-    ids |= {c.subject for c in p.ledger if content_kind(c) == FORM_KIND and c.subject in w.records}
+    ids |= {c.subject for c in _filed(p.ledger).contents if content_kind(c) == FORM_KIND and c.subject in w.records}
     return tuple(sorted(rid for rid in ids if instrument_of(w, rid) is not None))
 
 
@@ -10817,9 +10834,10 @@ DESTROYED_PAPER = VERB_TABLE["destroy_record"].emits[0]      # `destroy_record`'
 def _broken(w: World, p: Person):
     """`(instrument, content, the other side)` for each instrument `p` is party to -- its maker, or a person its `to` names -- and reads as broken from his own ledger's content claim: in force with
     `person_q.kept` below 0 over it, or (v19 STRAWS) its paper gone and him holding word that its maker destroyed it while its term ran. The judgement is his ledger's alone; the world supplies only who made it, when, and whether it stands."""
-    lost = {c.subject for c in p.ledger if content_kind(c) == FORM_KIND and c.subject not in w.records}
+    papers = _filed(p.ledger).papers
+    lost = {rid for rid, said in papers.items() if rid not in w.records and any(content_kind(c) == FORM_KIND for c in said)}
     for rid in (*_instruments_known(w, p), *sorted(lost)):
-        content = next((content_said(c) for c in reversed(p.ledger) if c.subject == rid and content_kind(c) == FORM_KIND), None)
+        content = next((content_said(c) for c in reversed(papers.get(rid, ())) if content_kind(c) == FORM_KIND), None)
         maker = issuer_of(w, rid)
         if content is None or not (_burnt_by(w, p, rid, content, maker) if rid in lost else in_force(w, w.records[rid])):
             continue

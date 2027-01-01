@@ -38,6 +38,19 @@ def geography() -> dict:
     return _CACHE
 
 
+def _read_once(read):
+    """A reading of the map alone, made once for the map that stands and read by all (nobody writes into what it gives)."""
+    kept: list = [None, None]
+
+    @functools.wraps(read)
+    def ask():
+        if kept[0] is not geography():
+            kept[:] = geography(), read()
+        return kept[1]
+    return ask
+
+
+@_read_once
 def material_levels() -> dict:
     """v19 MATERIALS: `{area code: {material: level}}`, the file's `wood` and `iron` per old area (`areas:`). A row lacking one, or naming a level `material_levels` does not
     hold, is refused: nothing about an area's wood or iron is defaulted."""
@@ -78,6 +91,7 @@ def area_of(rung_id: Optional[str]) -> Optional[str]:
     return next((area for area, row in geo["areas"].items() if any(rows[sid]["territory"] == code for sid in row["settlements"])), code or None)
 
 
+@_read_once
 def town_lands() -> dict:
     """`{territory rung id: settlement rung id}` for every territory that is ONE town and its land (ED-SE-0112): one peopled town, its places apart. The town is where an
     army marches; the territory is what is held."""

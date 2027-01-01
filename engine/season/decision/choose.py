@@ -1825,10 +1825,13 @@ def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") ->
     if not owes:
         return ranked
     allow = Allowance.of(allow, fx)
-    written = [i for i, c in enumerate(ranked) if spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE]
-    owed = set(owes) & set(written)
+    def writes(c) -> bool:
+        return spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE
+
+    owed = {i for i in owes if writes(ranked[i])}
     if not owed:
         return ranked
+    written = [i for i, c in enumerate(ranked) if i in owed or writes(c)]
     out = Ranked(ranked)
     for slot, i in zip(written, [*(i for i in written if i in owed), *(i for i in written if i not in owed)]):
         out[slot] = ranked[i]
