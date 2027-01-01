@@ -14,6 +14,10 @@ lanes:
         behaviour: >-
           word of a harm done to one of a house reaches its head and says who did it (a wound, an arrest, a marriage refused, a post taken); a head remembers the harms a quarrel is built on; a harm is laid to the house its
           doer was of that day; wrongs from before the first day build a quarrel and tip none
+      - batch: a trouble records its end (`ED-IN-0631`, 2027-01-01, landed by #1165)
+        added: 4
+        behaviour: >-
+          a trouble is still read after it ends; a failing holder is dated from the first fall until they mend; a case stops waiting when it is given a day or judged; a plea and the rising over it keep their ends
       - batch: v19 player death (ED-WR-0137, 2027-01-01)
         added: 2
         behaviour: >-
