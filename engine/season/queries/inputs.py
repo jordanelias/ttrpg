@@ -41,7 +41,7 @@ v9 IN-07 E2 adds `SubsistInput` in, `SubsistOutcome`/`BodyFall` out, for `settle
 v9 IN-07 E3 adds `ProduceInput` in, `ProduceRow`/`ProduceOutcome` out, for `settlements.produce`.
 v9 IN-07 E4..E6 add `HousingInput`/`Housing`, `FabricInput`/`Fabric` and `FortInput` (its entry returns a
 `float`), for `settlements.housing`, `settlements.fabric` and `settlements.fortification`.
-v9 IN-52 adds `ProvisionInput` in, `Provision` out, for `settlements.provision` (the levy-to-field feed).
+v9 IN-52 adds `ProvisionInput` in, `Provision` out, for `settlements.provision` (what an army abroad eats).
 v10 REM-31 (IN-46) adds, beside `PersonalCombatInput`, the PLAYABLE fight's pair: `PlayHost` (the host's one
 optional argument) and `CombatRoundView` (what its per-round decider reads, handed outward by the module entry).
 """
@@ -1677,30 +1677,22 @@ class ArmyPresetQuery:
     doctrine: str = 'balanced'      # B20.10: a key of `references/troops.yaml: doctrines`; B22 (SCN §E) sets it from the faction's own, until then every army is planned on `balanced`, which gives no order
 
 
-# v9 IN-52: the `settlements.provision` query's records -- the levy-to-field feed. Built per side by
-# `seam/wrappers/mass_battle.py::provision_input`, read by `modules/settlements/provision.py`; the field
-# adapter hands `troops` to the mass-battle entry and `_eff_march` debits `consumed` from the treasury.
+# The `settlements.provision` query's records: what an army abroad eats from its lord's store (`loop/matter.py::_standing_ration`), and whether the store can feed it (`world_q.unfed`).
 
 @dataclass(frozen=True)
 class ProvisionInput:
-    """What `settlements.provision` reads, and nothing else. Built by
-    `seam/wrappers/mass_battle.py::provision_input`, once per side:
-      * `weight` -- the side's Σ `Person.weight` (what the field fields today);
-      * `stores` -- `((kind, units), ...)`: the side's treasury, in its own `Rung.stores` order, `()`
-                    for a side with no treasury rung;
-      * `ration` -- `((kind, units per weight), ...)`: `world_q.field_ration` (the `subsistence_weight` fixture cut to
-                    `field_ration_kinds`), sorted by kind -- the larder's own ladder, so a field eats as the people it is made of eat;
-      * `on`     -- the `field_provisioning` fixture. `False` is the control arm, today's field."""
+    """What `settlements.provision` reads, and nothing else:
+      * `weight` -- the weight units that eat;
+      * `stores` -- `((kind, units), ...)`: the store they eat from, in its own `Rung.stores` order;
+      * `ration` -- `((kind, units per weight), ...)`: `world_q.field_ration`, sorted by kind."""
     weight: int
     stores: tuple
     ration: tuple
-    on: bool
 
 
 @dataclass(frozen=True)
 class Provision:
-    """What `settlements.provision` returns: `troops`, the side's fielded troops, and `consumed`,
-    `((kind, units), ...)` in `ration` order, what fielding them eats from the treasury (`()` when the
-    arm is off)."""
+    """What `settlements.provision` returns: `troops`, the weight units the store can feed, and `consumed`,
+    `((kind, units), ...)` in `ration` order, what feeding them takes from it."""
     troops: int
     consumed: tuple

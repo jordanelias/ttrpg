@@ -301,7 +301,7 @@ SUBUNIT_ARMS = ('side', 'person')
 
 def _person_troops(weights, fed):
     """CP-T04-01: each commanding person's troops, `under_arms_cap` of his own weight (B17.01's one scale), floored at `_MIN_TROOPS`
-    as `_weighted_unit` floors the side. `fed`, when the host provisioned the field (v9 IN-52), is the side's fielded troops
+    as `_weighted_unit` floors the side. `fed`, when the host counted the side itself, is its fielded troops
     standing in for Σ weight, spread over the persons in proportion to their weights, so the side's total is what it was."""
     total = float(sum(weights))
     share = (float(fed) / total) if (fed is not None and total > 0) else 1.0
@@ -959,13 +959,11 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
       `geography` -- the parsed geography file both lookups read, the HOST's (read once per process by
           `engine/season/data/geography.py`). This module opens no file and never writes into it.
 
-    v9 IN-52 (the levy-to-field feed): `troops_a`/`troops_b` are each side's FIELDED troops when the host
-    provisioned the field (`settlements.provision`, read by the adapter), `None` -- the default -- meaning
-    the side's Σ weight, the field before the feed. They size the Army in the weight's place and nothing
-    else; `_MIN_TROOPS`' floor still applies, so an unprovisioned side (`0`) fields the crash floor.
+    `troops_a`/`troops_b` are each side's strength in weight units where the host counted it itself, `None` -- the default --
+    meaning the side's Σ weight. They size the Army in the weight's place and nothing else; `_MIN_TROOPS`' floor still applies.
 
-    B17.01: a headcount side is sized by `under_arms_cap` of whatever stands in the weight's place -- Σ weight or the fed
-    troops (provision bounds in weight units, so the cap applies after the bound). A side with an order of battle is
+    B17.01: a headcount side is sized by `under_arms_cap` of whatever stands in the weight's place -- Σ weight or the
+    host's count, both in weight units. A side with an order of battle is
     sized by that order's own headcounts; the headcount side facing it is sized by the same cap, so there is one scale.
 
     CP-T04-01 (`H-359`): `inp.units` is the `field_units` fixture. `side`, shipped, is the side as it was. `person`
@@ -1023,7 +1021,7 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     namers = (None, None)
     if not armies and inp.units == 'person':
         # CP-T04-01: one unit per commanding person. `members` is `weights`' own order, so zip pairs a person with
-        # his weight. A provisioned side (`troops_a`/`troops_b`) is spread over its persons by weight.
+        # his weight. A side the host counted (`troops_a`/`troops_b`) is spread over its persons by weight.
         unit_a = _person_unit("side_a", inp.weights[0], inp.members[0], 'A', morale_a, troops_a, role_a, retreat_a)
         unit_b = _person_unit("side_b", inp.weights[1], inp.members[1], 'B', morale_b, troops_b, role_b, retreat_b)
         namers = (_person_namer(inp.members[0], _person_owners(inp.weights[0], troops_a)),
@@ -1033,7 +1031,7 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
         unit_b = _weighted_unit("side_b", weight_b, 'B', morale_b, role_b, retreat_b)
     else:
         # ED-IN-0306: a side with an order of battle fights as that order says. Its headcounts are authoritative,
-        # so `troops_a`/`troops_b` (the provisioning feed) are not applied to it -- recruiting is what bounds an
+        # so `troops_a`/`troops_b` (the host's count) are not applied to it -- recruiting is what bounds an
         # order of battle's size (phase 2), and scaling it here would silently overrule that.
         unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b, retreat_a)
         unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a, retreat_b)

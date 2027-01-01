@@ -95,14 +95,10 @@ NULLABLE_VALUE = 'contact.exposure.base'
 TROOP_COLUMNS = ('skill', 'discipline', 'morale', 'strength', 'mounted', 'charge', 'wheel', 'default_role', 'cell_cap',
                  'depth', 'primary', 'secondary', 'armour', 'roles', 'training_site', 'min_site_condition', 'upkeep')
 STAT_COLUMNS = ('skill', 'discipline', 'morale')
-#: The `fatigue` rows (B19.28: `lull_recover`; B22.03: `carry` and `carry_laps`; B31.06 adds the rest). Each is a bare number, never null, but `carry`: one of `FATIGUE_CARRY`
-#: (`off`, the control, a field is always entered at full stamina; `on`, a unit that fought lately is entered at what it ended with, `world_q`'s `entry_stamina`). `carry_laps` is how many
-#: seasons after a unit's last field the carry still reads (0: the season it fought in only); the season's pass, `lap`, is a driver local the World does not hold, so the season is its measure.
-FATIGUE_COLUMNS = ('lull_recover', 'carry', 'carry_laps')
-#: The `drill` row (B22.24, 27_MB_A's `unsteady` step): `raw_discipline_step`, the whole number of points a RAW unit (a unit newly formed, or swollen past its drill: `armyrecord`'s `raw` column) is built one
-#: less steady by, its Discipline floored at 1 (`orderofbattle._spec_for`, the one reader).
-DRILL_COLUMNS = ('raw_discipline_step',)
-FATIGUE_CARRY = ('off', 'on')
+#: The `fatigue` rows, each a bare number of the 0..`STAMINA_MAX` scale: `lull_recover` (B19.28), and what `armyrecord.entering` reads.
+FATIGUE_COLUMNS = ('lull_recover', 'day_rest', 'road_leg', 'road_most', 'hungry')
+#: The `drill` row (`ED-IN-0627`): the least and the most a unit's drill adds to the Discipline of its kind (`armyrecord`'s `drill` column), and the share of new men, one in `new_one_in`, that costs it a step.
+DRILL_COLUMNS = ('lowest', 'highest', 'new_one_in')
 #: The `aftermath` block (B22.04, 27E-3): what a battle's losses become on a unit row and how they come back. `recuperation` (`off`: today's loop, the control, the body alone carries a loss; `on`:
 #: `_eff_march` writes each part's loss by kind on the row, `armyrecord.lose`), `return` (`unprompted`: absent men may return of themselves, A-78; `off`: nobody does, the test's control), four tables of a share (0..1) by the band of a draw, `window` (the seasons absent men are drawn for before the
 #: injured are struck and the fled read as deserted), and `terms`: the obstacle each odds term of a draw adds (`AFTERMATH_TERMS`; `fled_rally`, the band the part's last rally draw landed in).
@@ -509,15 +505,13 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     _check_matchups(data['matchups'])
     _columns('fatigue', data['fatigue'], FATIGUE_COLUMNS, FATIGUE_COLUMNS)
     for key, value in data['fatigue'].items():
-        if key == 'carry':
-            _member('fatigue.carry', value, FATIGUE_CARRY, 'carry', nullable=False)
-        elif isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise TroopFileError(f"fatigue.{key}: a number of at least 0 is required; got {value!r}")
     _check_aftermath(data['aftermath'])
     _columns('drill', data['drill'], DRILL_COLUMNS, DRILL_COLUMNS)
-    step = data['drill']['raw_discipline_step']
-    if isinstance(step, bool) or not isinstance(step, int) or step < 0:
-        raise TroopFileError(f"drill.raw_discipline_step: a whole number of at least 0 is required; got {step!r}")
+    dr = data['drill']
+    if any(isinstance(v, bool) or not isinstance(v, int) for v in dr.values()) or not dr['lowest'] <= 0 <= dr['highest'] or dr['new_one_in'] < 1:
+        raise TroopFileError(f"drill: whole numbers with lowest <= 0 <= highest and new_one_in at least 1 are required; got {dr!r}")
     dep = data['deployment']
     _columns('deployment', dep, DEPLOYMENT_COLUMNS, DEPLOYMENT_COLUMNS)
     if isinstance(dep['cell_troops'], bool) or not isinstance(dep['cell_troops'], int) or dep['cell_troops'] < 1:
@@ -675,7 +669,7 @@ def fatigue() -> dict:
 
 
 def drill() -> dict:
-    """The `drill` block as a fresh dict, `{raw_discipline_step}` (B22.24: the Discipline a raw unit is built without)."""
+    """The `drill` block as a fresh dict (`DRILL_COLUMNS`)."""
     return dict(_data()['drill'])
 
 

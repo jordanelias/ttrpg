@@ -546,11 +546,15 @@
   ],
   "fatigue": {
     "lull_recover": 30,
-    "carry": "off",
-    "carry_laps": 0
+    "day_rest": 30,
+    "road_leg": 5,
+    "road_most": 15,
+    "hungry": 85
   },
   "drill": {
-    "raw_discipline_step": 1
+    "lowest": -1,
+    "highest": 1,
+    "new_one_in": 3
   },
   "deployment": {
     "cell_troops": 50,

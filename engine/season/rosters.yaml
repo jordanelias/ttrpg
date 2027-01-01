@@ -1450,7 +1450,7 @@ rosters:
       (`seam/wrappers/mass_battle.py`), as `Unopposed` is read off `unopposed`.
       B17.01 APPENDS `Drawn` LAST, AFTER `Invested`, so the five positions above do not move: the band of a fought field in
       which both sides are out (routed or conceded) or neither is when the ticks ran down (`seam/ladder.py::field_degree`,
-      the one owner of the rule). It writes each side's `body` by its own share and the ration debit, no stance row, and
+      the one owner of the rule). It writes each side's `body` by its own share, no stance row, and
       leaves every army at its station (`loop/effects_combat.py::_eff_march`).
     values: [Declared, Won, Lost, Unopposed, Invested, Drawn]
 
@@ -3972,9 +3972,8 @@ rosters:
   army_asks:
     source: "B22.21, B22.25 (`14_VERBS_MILITARY_C` Edit 4, `_D` Edit 2; G-04 `audits/25_GROUNDING_ENGINE.md`)"
     note: >-
-      WHICH STEM EACH ARMY VERB IS ASKED OF THE ARMY AT FORMATION, `{verb: stem}`, the stems `data/requires.py::ARMY_STATE_STEMS`. A person forms the verb on an army he holds only unless his OWN ledger says the stem is
-      false of it (`decision/options.py::opening_set`: `person_q.belief_denies`, `belief_contradicts`'s polarity: no belief is no decline) -- a commander who raised the army to its doctrine, and learned it from the Event that
-      said so (`(army, "muster_room:<actor>", False)` on `Event.observed`, deposited to the actor), does not call the levy again, nor form a unit he knows none is wanted. NOT A TYPED CONJUNCT (G-04): a typed
+      WHICH STEM EACH ARMY VERB IS ASKED OF THE ARMY AT FORMATION, `{verb: stem}`, the stems `data/requires.py::ARMY_STATE_STEMS`. A person forms the verb on an army he commands only where the stem is
+      true of it (`world_q.army_needs`, `decision/options.py::opening_set`): a commander knows what men he has, so he does not form a unit no trained man waits for. NOT A TYPED CONJUNCT (G-04): a typed
       clause carries no waiver for a spoken command, which may exceed the doctrine; the effect asks the same stem of a payload-less act (the module's step has nothing to do: `army_state`) and refuses it under
       `write`. ONE LOADER, `data/verbs.py::ARMY_ASKS`, refused at import for a verb that is no army verb or a stem that is none of `ARMY_STATE_STEMS`.
       [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and a payload-less army act is formed every season it is open and refused in the fold]
@@ -6018,6 +6017,8 @@ rosters:
     # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under
     # arms off his town's walls. [ASSUMPTION; Jordan to correct; revert: delete the row and the `muster` term]
     muster:      {answered_by: [recruit], steps: 6}
+    # `ED-IN-0627`: an army he commands with a unit not yet trained beside him, and an unfriendly power near (`world_q.armies_to_drill`); `order_unit` answers it, at `muster`'s worth. [ASSUMPTION; Jordan to correct]
+    drill:       {answered_by: [order_unit], steps: 6}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
