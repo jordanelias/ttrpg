@@ -7,8 +7,12 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4208
+    base: 4205
     warrants:
+      - batch: v19 player death (ED-WR-0137, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a dead player's friend is shown before strangers and a stand-in never; the pipe offers the choice at a death and plays whoever is taken
       - batch: v19 DRILL, the joined batch's mends (`ED-IN-0627`, 2027-01-01)
         added: 4
         behaviour: >-
