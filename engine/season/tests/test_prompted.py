@@ -123,7 +123,7 @@ def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_d
     origin, dep = _unrelated(w0)
     q = Question("q", "claim_landed", (), "claim_other", classes=(("off_duke", "Office"),))
     w, d = _world(w0, q, origin, dep, death, dismissal, freed)
-    a = Act(id="a_fill", actor=ACTOR, verb="confer", payload={"subject": "off_duke", "to": "p_mid"}, scene=SCENE)
+    a = Act(id="a_fill", actor=ACTOR, verb="confer", payload={"subject": "off_duke", "to": "p_king"}, scene=SCENE)        # in no town of hers, so nothing is conferred: what is read is what prompted it
     out = _fold_one(w, d, a)
     assert out and prompt_of(w, a) == dismissal.id, (prompt_of(w, a), [e.causes for e in out])
     oath = Act(id="a_oath", actor=ACTOR, verb="oblige", payload={"subject": "off_duke"}, scene=SCENE)

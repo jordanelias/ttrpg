@@ -332,8 +332,8 @@ class VerbRow:
 
     @property
     def presses(self) -> bool:
-        """FIELDWORK (ED-FI-0060): IS IT A POINT PRESSED ON SOMEBODY -- a conversation argued in full, and not a word said in passing?"""
-        return any(row == "conversation" and form == "full" for _when, row, form, *_rest in self.proceeds)
+        """FIELDWORK (ED-FI-0060): IS IT A POINT PRESSED ON SOMEBODY -- argued in full, and not a word said in passing?"""
+        return any(form == "full" for _when, _row, form, *_rest in self.proceeds)
 
     def dealt_by_sitting(self) -> bool:
         """B24p.19: THE ACT'S DICE ARE ITS SITTING'S -- the row proceeds. Asked by the pool reader (`seam/wrappers/pool.py::governing_score`), the believed odds

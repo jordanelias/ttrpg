@@ -442,7 +442,8 @@ def _case_h118_content_hash_folds_every_game_state_collection():
     reclassified, so there is no longer a name here for it to occupy."""
     w = _w()
     declared = set(World._STATE_COLLECTIONS) | set(World._STATE_SEQUENCES) | {"tenures"}
-    INFRASTRUCTURE = {"log", "writes", "manifest", "fixtures", "docket_seen"}
+    INFRASTRUCTURE = {"log", "writes", "manifest", "fixtures", "docket_seen",
+                      "readings"}       # the Chronicle's dated readings: a record of the past nothing in play reads
     missed = []
     for name, val in vars(w).items():
         if name.startswith("_") or name in INFRASTRUCTURE or name in declared:
