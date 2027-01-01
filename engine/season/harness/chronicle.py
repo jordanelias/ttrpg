@@ -250,6 +250,7 @@ class Telling(NamedTuple):
     unattributed: dict
     stems: dict
     forms: dict
+    papers: dict               # what a paper of each form is called
     stakes: dict
     reasons: dict
     feelings: dict
@@ -267,7 +268,7 @@ class Telling(NamedTuple):
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "promises", "choices", "page", "sitting", "endings", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "papers", "stakes", "reasons", "feelings", "occasions", "pursuits", "demands", "promises", "choices", "page", "sitting", "endings", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -339,8 +340,8 @@ def load_telling(text: Optional[str] = None) -> Telling:
                         "sentences", "one sentence for each Event kind (`data/verbs.py::EVENT_KINDS`)")
     if len(set(told.values())) != len(told):
         _refuse_telling("two Event kinds share a sentence", "sentences", "a sentence of its own for each kind")
-    for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about")), ("demands", ("whom", "what")),
-                         ("choices", ("whom", "to", "said", "how")), ("page", ("what",)), ("sitting", ("ground", "item", "frame", "who", "what")), ("promises", ()), ("endings", ())):
+    for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about")), ("papers", ("about",)), ("demands", ("whom", "what")),
+                         ("choices", ("whom", "to", "said", "how")), ("page", ("what", "who", "whom", "met", "talk", "wrote")), ("sitting", ("ground", "item", "frame", "who", "what")), ("promises", ()), ("endings", ())):
         for key, text in doc[name].items():
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")

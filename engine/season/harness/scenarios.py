@@ -646,7 +646,7 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
     """THE HOST THAT PLAYS `person` IN A SITTING (`headless --world hearing --play <id>`; `queries/inputs.py::PlayHost`, B24.05): his exchanges are read from `read` -- one line
     each, the index of the `Option` he makes (blank: the first) -- after the board, his hand and his options are printed through `out`. The rest of the world, the season's
     own acts included, is the shipped chooser's: the played form of the sitting is the automatic form with one decider swapped (REM-31's shape: no Event, carrier or id records
-    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a blank leaves it to their own judgement (`None`: whatever decides for them unplayed), and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
+    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a word of the page (`play_surface.PAGE_MORE`) is answered as there, a blank leaves it to their own judgement (`None`: whatever decides for them unplayed), and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
     from ..queries.inputs import Choice, PlayHost
     from ..seam.wrappers.sigma import PROCEEDING_ROLE
 
@@ -657,7 +657,7 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
             for line in pages().sitting(view):
                 out(line)
             while True:
-                text = _typed("They say (a number; blank, their own judgement; leave, the rest of it to them; or more): ", read)
+                text = _typed("They say (a number; blank, their own judgement; leave, the rest of it to them; more; or a word of their page: news, known, self): ", read)
                 if text.strip().casefold() == "more":
                     for line in pages().sitting(view, everything=True):
                         out(line)
@@ -665,6 +665,9 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
                 if text.strip().casefold() == "leave":
                     pages().left = True
                     return None
+                if (told := pages().ask(text)) is not None:
+                    out("\n".join(told))
+                    continue
                 chosen = picked(text, len(view.options))
                 if chosen is None:
                     return None

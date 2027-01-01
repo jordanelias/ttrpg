@@ -2979,6 +2979,10 @@ rosters:
     # (`loop/effects_information.py::_eff_commit`); only service with somebody else is (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
     serves:
       "Löwenritter": "Valorsmark"
+    # WHO LEADS A HOUSE OPENLY, `faction name: [cast ids]`: known for its own on the first day (`boot/realm.py::seed_open_leaders` says by whom), whether or not they hold a post. Its other
+    # people stay unknown. `faction_canon_v30`: "Yrsa Vossen + Aldric Hann as visible leadership". A house whose leaders all sit in posts needs no row: the post says it.
+    openly_led_by:
+      "Restoration Movement": [NPC-003, NPC-041]
     # B21b.05 (IN-30): THE SHAPE OF A CREED PROPOSITION -- the mood and predicate a faction's own Proposition carries. `boot/realm.py`
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
