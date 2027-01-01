@@ -24,6 +24,7 @@ from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.rosters import SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import is_stand_in
@@ -1718,7 +1719,13 @@ def _resolved_sheet(w: "World", a: "Act") -> Optional[dict]:
 
 @effect_for("forge")
 def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v12 B26.09 (`14_VERBS_MATERIAL_D` §3) -- A FALSE COPY OF A PAPER THE FORGER HOLDS: the exemplar (the act's `subject`) copied whole, its one key `rosters.yaml: forged_key` names set to
+    """FORGERIES (ED-FA-0160): A LETTER THAT SAYS WHAT SERVES ITS FORGER, in the hand of whoever wrote the paper he copies (`issuer_of` the act's `subject`): an `account` of the act's `to`, saying the
+    act's `said` (`person_q.words_worth_forging`), made for the act's `show`. Whoever reads it may believe it (`loop/witness.py`).
+    Declined, beyond what every forgery is, where nobody or the forger wrote the copied paper, or the one it is made for, who knows their own hand.
+
+    An act carrying no `said` (built by hand; the realm forms none) makes the older forgery, below.
+
+    v12 B26.09 (`14_VERBS_MATERIAL_D` §3) -- A FALSE COPY OF A PAPER THE FORGER HOLDS: the exemplar (the act's `subject`) copied whole, its one key `rosters.yaml: forged_key` names set to
     the act's `to` (the person the false paper names -- a sheet's `head`, a writ's, petition's, account's or case file's `terms`), and the copy minted through `_mint_document`, the one mint, as a Record of
     the exemplar's own kind, in the forger's hand, carrying the band's `rosters.yaml: forge_quality` (an examination's roll reads it as its obstacle, `seam/wrappers/sigma.py::contest_input`;
     a better forgery is harder to find). The rest is TRUE AT THE MOMENT OF COPYING: a forgery a reader could check against the world on every key but one is the convincing kind. The copy winds no
@@ -1736,6 +1743,14 @@ def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if (rec is None or rec.kind not in FORGEABLE_KINDS or not isinstance(rec.subject_matter, dict) or to is None
             or not any(t.subject == a.actor and t.object == rec.id and t.kind == "hold" and t.live for t in w.tenures)):
         return NO_CHANGE
+    said = a.payload.get(SAID_KEY)
+    if isinstance(said, Said):      # FORGERIES: a letter that says what serves him, in the hand of whoever wrote the paper he copies
+        quality, held = forge_quality_at(None if res is None else res.degree), rec.subject_matter.get(ACCOUNT_SAID_KEY)
+        # a forged letter's hand is its feigned writer's: who truly made it is nobody's to know by it
+        writer = held["chain"][-1] if world_q.forged(w, rec.id) and isinstance(held, dict) and held.get("chain") else world_q.issuer_of(w, rec.id)
+        if quality is None or writer in (None, a.actor, a.payload.get(SHOWN_KEY)):
+            return NO_CHANGE
+        return _mint_document(w, a, ACCOUNT_KIND, {**_content_of(a, ACCOUNT_KIND), "terms": to, ACCOUNT_SAID_KEY: said._replace(chain=(writer,))._asdict()}, rec.rung, forgery_quality=quality, stages=[])
     key = FORGED_KEY[rec.kind]
     if _as_ids(rec.subject_matter.get(key)) == _as_ids(to):
         return NO_CHANGE

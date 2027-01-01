@@ -3808,15 +3808,15 @@ rows:
 
   - id:        H-198
     tier:      1
-    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of, a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there whose own eyes show it false, where he reads it as a lie"
+    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of, a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there who firmly believes otherwise, where he reads it as a lie, which he may do of an honest teller too. AND WHAT A FORGED LETTER SAYS (`ED-FA-0160`): the forger's own wrong put on the one it names, a promise broken to the house they share with the reader, a secret bargain against the reader"
     kind:      "RULING"
-    owner:     "`queries/person_q.py::lies_worth_telling`, `::shown_false`, `::distrusts`; `loop/resolve.py::_lie_called_by`"
+    owner:     "`queries/person_q.py::lies_worth_telling`, `::words_worth_forging`, `::believes_otherwise`, `::distrusts`; `loop/resolve.py::_lie_called_by`; `seam/wrappers/sigma.py::sees_the_forgery`"
     grade:     "assumption"
-    default:   "[ASSUMPTION; Jordan to correct]: the three gains and their conditions; each worth one step in the choice; one step of ill regard makes a teller doubted; whoever was heard called a liar is given no credit while it is remembered"
+    default:   "[ASSUMPTION; Jordan to correct]: the three gains and their conditions; each worth one step in the choice; one step of ill regard makes a teller doubted; whoever was heard called a liar by somebody thought no less of is given no credit while it is remembered; a plain success sees through the poorest forgery, one success more for each step of its quality"
     site:      "queries/person_q.py::lies_worth_telling; decision/choose.py::_toward_arm"
     sweep:     []
-    unblocks:  "a lie to win a post or a favour, which is not built"
-    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`. A lie about a deed is that deed told with another hand, not a deed held `False`. LIMITS: an amount that truly changed within the season makes an honest word of it look false to whoever looked that season (`shown_false`), and so does a garbled copy read before the reader looked; who holds a seat is not weighed by trust (`believed_holder_claim`)."
+    unblocks:  "a lie to win a post or a favour (nobody in the game wants a post for themself, and every kindness it records is done to somebody who knows who did it); and a forged debt, order, claim to land or birth, or troop's place: none is built"
+    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`, `test_forgery.py`. A lie about a deed is that deed told with another hand, not a deed held `False`. LIMITS: an amount that truly changed within the season makes an honest word of it look false to whoever looked that season (`shown_false`), and so does a garbled copy read before the reader looked; who was told a forged letter's word by its reader keeps it when the paper is found out, never having read it; who holds a seat is not weighed by trust (`believed_holder_claim`)."
     source:    "v9 IN-18 G7 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §5, `ED-IN-0282`, 2026-10-09"
   - id:        H-199
     tier:      1
@@ -5107,18 +5107,6 @@ rows:
     unblocks:  "following a lead to a second finding, or a ruling that a trail is one hop"
     cite:      "MEASURED by the agent (slice S3), not re-run by the author. Neighbours: H-218 and H-45 (the investigation acts' deposits). [T0.03: H-45 left the register as closed; see git history]"
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S3; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
-  - id:        H-316
-    tier:      1
-    hole:      "THE ONLY TRAIL THERE IS CANNOT BE REACHED IN A SEEDED REALM, BECAUSE A FORGED RECORD IS NEVER HANDED ON (premise-check, trail). `trail_of` is read for a person who holds the Record, and a Record reaches another holder only by a separate `give`. In `build_realm` seeds 0 to 3, two seasons each, the forgers made 34, 36, 42 and 26 Records and none was handed on; found-trail deposits were 0 in every seed. In seed 0, 5 of 73 `research` acts targeted a forged Record, all by its own forger, all Failure. NOT OBSERVED, because unreachable by construction and not shown inert."
-    kind:      "WIRING"
-    owner:     "`engine/season/decision/options.py` (where `give` is formed); `engine/season/epistemic.py::trail_of`"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "an investigation that can find a forgery in a played season"
-    cite:      "MEASURED by the agent (slice S3). The author read the agents' realm outputs for seeds 0 to 2 (0 found deposits) and reproduced seed 0's world hash a7cc09abe2 in three independent runs; the counts above were not re-run. Neighbours: H-203 (a writ reaches its addressee only by `give`), H-210 (the plant)."
-    source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S3; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: the seed-0 hash only. Reproduce by the call described, not by any scratch script."
   - id:        H-317
     tier:      1
     hole:      "A FINDING RAISES ITS QUESTION ONLY IN THE DELIBERATION WINDOW RIGHT AFTER IT LANDS, AND AN UNFOLLOWED LEAD LAPSES WITHOUT A MARK (premise-check, finding becomes knowledge). In the tiny-world fixture the investigator holding a found trail deliberated 5 times a season for 4 seasons and 0 times on the trail; the trail question stood at positions 2 and 8 of 13 in round 0 and 3 and 13 of 34 in round 1 and was absent from round 2 on. With pursuits set, 2 of 6 seasons deliberated on it; without, 0 of 6. With the real chooser the lead was taken in 2 of 20 seeded seasons. No Event marks a lead gone cold."

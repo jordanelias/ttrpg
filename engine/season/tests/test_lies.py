@@ -9,7 +9,8 @@ from ..epistemic import Seen
 from ..harness import probes as P
 from ..loop import resolve
 from ..queries import person_q as PQ, world_q
-from ..state.carriers import Claim
+from ..seam.wrappers import sigma
+from ..state.carriers import Act, Claim, Said
 from .test_cr27_lie import CELL, HOLDER as KNOWS, KNOWNOT as HEARS, T, _cands, _season, _world
 
 ALIVE = PQ.KNOWN_PERSON_CLAIM["predicate"]
@@ -70,7 +71,7 @@ def test_what_his_eyes_have_disproved_is_neither_acted_on_nor_passed_on():
     assert PQ.stores_said(p, "Hh", fx) == {"grain": 20}
     _claim(p, *CELL, 6, 60, chain=(T,), as_of=(0, 55))
     assert PQ.stores_said(p, "Hh", fx) == {"grain": 6}
-    _claim(p, T, PQ.LIE_CALLED, True, 61)
+    _claim(p, KNOWS, PQ.LIE_CALLED, True, 61, touched=T)
     assert PQ.stores_said(p, "Hh", fx) == {"grain": 20}, "nor is a known liar's word acted on"
 
 
@@ -158,7 +159,7 @@ def test_his_own_wrong_is_put_on_somebody_he_thinks_ill_of(monkeypatch):
 def test_a_bystander_who_knows_better_calls_the_lie_before_everybody_there_and_it_is_remembered(monkeypatch):
     for reads_it in (True, False):
         w = _world()
-        monkeypatch.setattr(resolve, "reads_the_lie", lambda w, x, a, r=reads_it: r)
+        monkeypatch.setattr(resolve, "reads_as_lying", lambda w, x, a, lying, r=reads_it: r)
         _season(monkeypatch, w, "lie", HEARS)
         called = [e for e in w.log if e.kind == PQ.LIE_CALLED]
         assert bool(called) is reads_it
@@ -174,7 +175,7 @@ def test_a_bystander_who_knows_better_calls_the_lie_before_everybody_there_and_i
 def test_nobody_calls_a_lie_nobody_there_knows_to_be_one_nor_a_true_telling(monkeypatch):
     w = _world()
     w.persons[KNOWS].ledger[:] = [c for c in w.persons[KNOWS].ledger if (c.subject, c.predicate) != CELL]
-    monkeypatch.setattr(resolve, "reads_the_lie", lambda *a: True)
+    monkeypatch.setattr(resolve, "reads_as_lying", lambda *a: True)
     _season(monkeypatch, w, "lie", HEARS)
     assert not [e for e in w.log if e.kind == PQ.LIE_CALLED]
     w = _world()
@@ -201,3 +202,48 @@ def test_an_honest_repeat_of_old_news_is_no_lie():
         _claim(p, *CELL, 8, 20, when=5, chain=chain, as_of=as_of)
         assert [tuple(q.referents) for q in world_q.contradicted_tellers(w, p, since=(5, 15))] == charged, as_of
         assert (PQ.record(p, T, w.fixtures, 5) < 1.0) is bool(charged)
+
+
+def test_who_saw_it_was_so_makes_nothing_of_the_accusation(monkeypatch):
+    w = _world()
+    for c in [c for c in w.persons[KNOWS].ledger if (c.subject, c.predicate) == CELL]:
+        w.persons[KNOWS].ledger.remove(c)
+    _claim(w.persons[KNOWS], *CELL, 5, 1)
+    _claim(w.persons[HEARS], *CELL, 8, 1)
+    monkeypatch.setattr(resolve, "reads_as_lying", lambda w, x, a, lying: not lying)
+    _season(monkeypatch, w, "tell", HEARS)
+    assert [e for e in w.log if e.kind == PQ.LIE_CALLED], "control: T is called a liar"
+    assert not PQ.distrusts(w.persons[HEARS], T, w.fixtures)
+
+
+def test_a_teller_is_taken_for_a_liar_now_and_then_and_a_liar_oftener():
+    w = _world()
+    read = {lying: sum(sigma.reads_as_lying(w, KNOWS, Act(f"a{n}", T, "tell", payload={}), lying) for n in range(400)) for lying in (True, False)}
+    assert 0 < read[False] < read[True] < 400, read
+
+
+def test_news_of_his_own_deed_that_was_long_on_the_road_is_no_lie():
+    w = _world()
+    p = w.persons[KNOWS]
+    _claim(p, KNOWS, "site.ravaged", True, 3)
+    assert not PQ.shown_false(p, Said(KNOWS, "site.ravaged", True, 90, as_of=(0, 9)))
+    assert PQ.shown_false(p, Said(KNOWS, "site.ravaged", True, 90, as_of=(0, 2))), "control: before he did it, it was not so"
+
+
+def test_an_honest_teller_is_called_a_liar_by_one_who_believes_otherwise_and_is_believed_by_those_who_think_no_less_of_them(monkeypatch):
+    """ED-FI-0061, the coordinator's ruling: an accusation says what the accuser believes. T truly says 8; KNOWS counted 5 that day and takes T for a liar."""
+    w = _world()
+    for c in [c for c in w.persons[KNOWS].ledger if (c.subject, c.predicate) == CELL]:
+        w.persons[KNOWS].ledger.remove(c)
+    _claim(w.persons[KNOWS], *CELL, 5, 1)
+    before = PQ.regard(w.persons[T], KNOWS, w.fixtures)
+    monkeypatch.setattr(resolve, "reads_as_lying", lambda w, x, a, lying: not lying)
+    _season(monkeypatch, w, "tell", HEARS)
+    assert [e.kind for e in w.log if e.kind == PQ.LIE_CALLED] == [PQ.LIE_CALLED]
+    teller, hears, fx = w.persons[T], w.persons[HEARS], w.fixtures
+    held = [c for c in teller.ledger if c.predicate == PQ.LIE_CALLED and c.subject != c.touched]
+    assert [(c.subject, c.touched) for c in held] == [(KNOWS, T)], "the accuser's deed, done to T"
+    assert PQ.regard(teller, KNOWS, fx) < before, "and T holds it against them"
+    assert PQ.distrusts(hears, T, fx), "one who thinks no less of the accuser gives T no credit"
+    hears.stance = [*hears.stance, (T, 2.0, 2.0)]
+    assert not PQ.distrusts(hears, T, fx), "and one who thinks better of T takes T's part"

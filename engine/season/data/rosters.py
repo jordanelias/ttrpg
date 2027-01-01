@@ -1800,6 +1800,7 @@ AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves",
 REALM_HOUSES = frozenset(roster_list("goal_deeds", "houses"))
 AXIS_SIDES = roster_map("political_axes", "bodies")          # ED-IN-0611: `{body: {axis: {side: strong | mild}}}`
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
+UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
