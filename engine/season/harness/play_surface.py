@@ -1034,11 +1034,12 @@ class Pages:
 
     # -- a sitting they speak in ------------------------------------------------------------------
 
-    def caller(self, act: Any) -> list:
-        """That somebody has come to them, and for what (`act`, as the one who came would have it); of a word they bring, only what it is about."""
-        words, about = self.words_for(self.w.persons[self.seat]), subject_of(act)
-        row, what = ("caller_word", words.name(about)) if "said" in act.payload else ("caller", words.choice(act.verb, about, {k: x for k, x in act.payload.items() if k != "subject"}, act.actor))
-        return ["", _sentence(as_they(self.t.page[row].format(who=words.name(act.actor), what=what), words.name(self.seat)))]
+    def caller(self, pid: str, act: Any) -> list:
+        """That somebody has come to `pid`, and for what (`act`, as the one who came would have it); of a word they bring, only what it is about, and of a matter with a row of its own (`caller@conspire`) only what that says."""
+        words, about = self.words_for(self.w.persons[pid]), subject_of(act)
+        row = own if (own := f"caller@{act.verb}") in self.t.page else "caller_word" if "said" in act.payload else "caller"
+        what = words.choice(act.verb, about, {k: x for k, x in act.payload.items() if k != "subject"}, act.actor) if row == "caller" else words.name(about)
+        return ["", _sentence(as_they(self.t.page[row].format(who=words.name(act.actor), what=what), words.name(pid)))]
 
     def talks(self) -> list:
         """The word that turns it round whether they speak in every talk of theirs or only where it matters."""

@@ -7,6 +7,7 @@ from ..data.matrix import WriteClass
 from ..decision.choose import FollowUp, patience_for
 from ..harness import probes as P
 from ..loop.driver import mint_token
+from ..queries import world_q
 from ..state.carriers import Act, Claim, Question, Scene, Tenure
 from .test_fieldwork_calls_on import _town
 
@@ -28,7 +29,7 @@ def _eager():
     return hand
 
 
-def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell", matters=(), beside=(), thinks_ill=0, host=None, before=(), on_world=None, noes=None, heard={}):
+def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell", matters=(), beside=(), thinks_ill=0, host=None, before=(), on_world=None, noes=None, asked=None, heard={}):
     """ASKER, in S, asks TOLD_BY, in its hearth, about the hearth's store, which they had from SOURCE, who is elsewhere in the town; `hand` is ASKER's. Everybody answers with the truth where they can."""
     w, d = _town()
     w.persons[TOLD_BY].ledger.clear()
@@ -39,6 +40,7 @@ def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell",
     w.acts.append(a)
     sc = Scene("sc", ASKER, [a, *beside], day=1, visit=visit)
     sc.noes.update(noes or {})
+    sc.asked = asked
     if noes is None:                # the fold adds the scenes it is given
         w.acts.add_scene(sc)
     if thinks_ill:
@@ -57,7 +59,7 @@ def _sitting(hand, visit=True, knows=(), held=False, patience=None, says="tell",
     d.day, d._minds = 1, {ASKER: [Question(f"q_{m}", "claim_landed", (m,), None) for m in matters]}
     d._reply = None if says is None else lambda p, asked, options: next((o for o in options if getattr(o, "verb", o) == says), "refused")
     d._follow = (lambda pid: hand if pid == ASKER else None) if hand is not None else None
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [a, *beside], contest_max_depth=w.fixtures.get("contest_max_depth"), scenes={"sc": sc} if noes else None)
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [a, *beside], contest_max_depth=w.fixtures.get("contest_max_depth"), scenes={"sc": sc} if noes is not None else None)
     return w, d, out
 
 
@@ -169,27 +171,37 @@ def test_a_player_goes_round_the_town_over_their_own_line(monkeypatch, gone):
 ABOVE, THEIRS = "p_a", "p_b"
 
 
-def _court(stance, full=False, first=False, theirs=True):
+def _court(stance, full=False, first=False, theirs=True, guarded=False, visit=True, hand=None, **more):
     """ASKER believes ABOVE holds the highest seat; THEIRS, by ABOVE, is sworn to it. `first`: it is ABOVE the day's visit is begun with, and who says no. What ABOVE feels is `stance`."""
     from dataclasses import replace
     from ..data.days import NO
     from ..data.rosters import SEAT_ROW_BY_ID, seat_rank
     from ..state.carriers import Asked
     seat = max(SEAT_ROW_BY_ID, key=seat_rank)
-    hand = _script(*([] if first else [FollowUp(ABOVE, "Hh", above=True)]))
+    hand = hand or _script(*([] if first else [FollowUp(ABOVE, "Hh", above=True)]))
 
     def on_world(w):
         w.offices[seat] = replace(P.tiny_world().offices["off_duke"], id=seat)
         w.add_tenure(Tenure("t_king", ABOVE, seat, "hold", since=0))
         w.persons[ASKER].ledger.append(Claim("c_king", ASKER, seat, "held_by", ABOVE, 0, "firsthand", 90, "own"))
+        w.persons[ASKER].ledger.append(Claim("c_theirs", ASKER, THEIRS, "exists:Person", 1, 0, "firsthand", 90, "own"))
         w.persons[ABOVE].stance.append((ASKER, 1 if stance > 0 else -1, abs(stance)))
         if theirs:
             w.add_tenure(Tenure("t_sworn", THEIRS, seat, "oblige", since=0))
+        if guarded:             # ABOVE keeps to the hearth, and a guard sworn to them with them: nobody else may enter it
+            for t in w.tenures:
+                if t.kind == "contain" and t.subject in (ABOVE, THEIRS):
+                    t.until = 0
+            for pid in (ABOVE, THEIRS):
+                w.add_tenure(Tenure(f"t_in_{pid}", pid, "Hh", "contain", since=0))
+            assert world_q.calls_on(w, "interview", ASKER, ABOVE) is None, "the door is shut to them"
         if full:
             w.fixtures = w.fixtures.sweep("callers_heard_at", {})
         if first:
             w.acts.get("a_ask").payload["subject"] = ABOVE
-    w, d, out = _sitting(hand, knows=[(ABOVE, "Hh", 8), (THEIRS, "Hh", 8)], on_world=on_world, noes={ABOVE: Asked(ABOVE, NO, at="S")} if first else None, heard={(ABOVE, 1): 1} if full else {})
+    no = Asked(ABOVE, NO, at="S")
+    w, d, out = _sitting(hand, knows=[(ABOVE, "Hh", 8), (THEIRS, "Hh", 8)], on_world=on_world, visit=visit, noes=({ABOVE: no} if visit else {}) if first else None,
+                         asked=no if first and not visit else None, heard={(ABOVE, 1): 1} if full else {}, **more)
     return hand, [(e.kind, d.act_of[e.id].actor, d.act_of[e.id].payload.get("subject")) for e in out], out
 
 
@@ -205,11 +217,26 @@ def test_somebody_above_is_asked_for_and_sees_them_or_one_of_theirs_hears_them()
     assert _court(-25, theirs=False)[1][-1] == ("approach.refused", ASKER, ABOVE)
 
 
-def test_one_of_theirs_hears_whoever_set_out_to_see_them():
-    """The first call of a day, refused when it was settled. The question is heard once, and the day goes on from what was answered."""
-    hand, kinds, _ = _court(-25, first=True)
+def test_whoever_is_seen_is_let_in_and_so_is_whoever_the_door_answers():
+    """With a guard where ABOVE is. CONTROL: `_court` holds the door shut to ASKER without leave."""
+    assert _court(25, guarded=True)[1][-2:] == [("interview.asked", ASKER, ABOVE), ("news.told", ABOVE, "Hh")]
+    assert _court(-25, guarded=True)[1][-2:] == [("interview.asked", ASKER, THEIRS), ("news.told", THEIRS, "Hh")]
+
+
+def test_one_who_has_been_asked_enough_answers_no_door():
+    """THEIRS is asked until they have had enough (`talk_patience`, here 1), then ABOVE is asked for and will not see them. CONTROL: asked for first, THEIRS answers."""
+    worn = _script(FollowUp(THEIRS, THEIRS), FollowUp(ABOVE, "Hh", above=True))
+    assert _court(-25, hand=worn, patience=1)[1][-1] == ("approach.refused", ASKER, ABOVE)
+    assert _court(-25, patience=1)[1][-1] == ("news.told", THEIRS, "Hh")
+
+
+@pytest.mark.parametrize("visit", [True, False])
+def test_one_of_theirs_hears_whoever_set_out_to_see_them(visit):
+    """The first call of a day, refused when it was settled. The question is heard once. In a visit the day goes on from what was answered; a meeting of its own (`visit` False, all that anybody not played has) ends there."""
+    hand, kinds, _ = _court(-25, first=True, visit=visit)
     assert kinds == [("approach.refused", ASKER, ABOVE), ("interview.asked", ASKER, THEIRS), ("news.told", THEIRS, "Hh")]
-    assert hand.seen[0][0] == THEIRS and hand.seen[0][1].value == 8
+    if visit:
+        assert hand.seen[0][0] == THEIRS and hand.seen[0][1].value == 8
 
 
 @pytest.mark.stretches(5)

@@ -158,12 +158,12 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
 
 def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None, host=None,
            person: Optional[str] = None, tie: Optional[Callable[[tuple], object]] = None,
-           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None) -> "dict | SnapshotRefused":
+           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None, answer: Optional[Callable] = None) -> "dict | SnapshotRefused":
     """Continue a saved run for at most `seasons` more (`IS-B3-GO-03`): `state.world.decode` the `snapshot`, look the name it holds up in `SCENARIOS`, and play `run`'s loop
     (`_play`) from the decoded world, with no `build`. A snapshot `decode` refuses comes back as `decode`'s own `SnapshotRefused`; a snapshot whose name is not a key of
     `SCENARIOS` (a world no scenario built holds `None`) comes back as `SnapshotRefused("scenario", ...)`: by value, as `decode`'s refusals are, since the port loads saves.
     The seat is not saved: it is the row's `seat` of the decoded world, or `person`, the client's own choice (`run`'s; a row with no `seat` refuses a call with no `person`).
-    `tie` and `ask` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
+    `tie`, `ask` and `answer` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
     The returned dict is `run`'s; its `premise` is the acts the snapshot held, so the run's own are the others, and `seasons` counts those played since the resume.
     `fixtures` is forwarded to `decode`: the fixtures the saved world was built under, which the snapshot holds only as a digest. Left `None`, `DEFAULT_FIXTURES` (every
     hand-built row) is tried, then the fixtures of the realm the snapshot's `world_seed` builds (`life`: `build_realm(seed)`, uncapped), so a client need not know which
@@ -185,7 +185,7 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::resume",
                         needs="`person`: a `CreationRow.id` of the saved world", law="IS-B3-GO-03 -- the seat is not saved")
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    return _play(name, row, w, seasons, pick, host, person, tie, ask, answer)
 
 
 def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask, answer=None) -> dict:
@@ -818,11 +818,12 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         print(f"   pick {chosen}")
         return chosen
 
-    def answer(_p, _v, act) -> Optional[str]:
-        """Somebody has come to them (v17 M.D3): whether they are seen."""
-        for line in pick.pages.caller(act):
+    def answer(p, _v, act) -> Optional[str]:
+        """Somebody has come to them (v17 M.D3): whether they are seen; or, an officer with a warrant, whether they go with them."""
+        for line in pick.pages.caller(p.id, act):
             print(line)
-        while (text := _typed("They say (yes; no; later, another day; blank, their own judgement): ").strip().casefold()) not in (YES, NO, LATER, ""):
+        taken = act.verb == "arrest"
+        while (text := _typed(f"They say ({'yes, and go with them; no, and resist' if taken else 'yes; no; later, another day'}; blank, their own judgement): ").strip().casefold()) not in (YES, NO, "", *(() if taken else (LATER,))):
             print(f"{text!r} is not an answer.")
         return text or None
     pick.tie, pick.pages, pick.answer = tie, None, answer if player else None

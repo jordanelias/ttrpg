@@ -171,8 +171,7 @@ def _keep_posts(w, token: Token) -> None:
         def come(pid=pid, name=name, at=at, oid=oid):
             _individuate(w, pid, at)
             w.persons[pid].name = name
-            near = world_q.neighbours(w, pid)          # whoever keeps a post is known to the town at once, and knows it; anybody else once they have lived there a season (`witness.settled_in`)
-            seed_acquaintances(w, [*((pid, x) for x in near), *((x, pid) for x in near)])
+            seed_acquaintances(w, [(pid, x) for x in world_q.neighbours(w, pid)])      # they are of the town; it knows them as the next stretch ends (`witness.settled_in`)
             w.add_tenure(Tenure(H(w.world_seed, w.tick, pid, f"hold:{oid}"), pid, oid, "hold", w.tick))
         w.write("exists", token, come, record_kind="Person", fieldname="exists", driver="Event",
                 emits="person.individuated", subject=pid, causes=[ROOT])
@@ -193,7 +192,7 @@ def seed_acquaintances(w, pairs) -> list:
     three sources, the carrier CR-03's arm used (observed by `test_cr81_realm_acquaintances.py`):
     no new carrier, no new Claim field, no roster of acquaintances (AX-2). The season it is written in (0 at build), source `firsthand`, at
     `confidence_default`. Returns the claim ids written, in pair order.
-    Also of a stand-in for a post and of those who live in its town (`_keep_posts`).
+    Also what a stand-in for a post knows of its town (`_keep_posts`).
     ⚠ A CLAIM AT `when` 0 RANKS LOWEST UNDER `state/ledgers.py::eviction_key` (`confidence * (when + 1)`), so
     when a ledger reaches `ledger_cap` these are the first claims evicted, and `claim_decay_per_season` wears
     them like any other. Written at build into empty ledgers, they evict nothing then.
@@ -204,14 +203,16 @@ def seed_acquaintances(w, pairs) -> list:
     The acquaintance claims fade like any build-time claim: this is the ledger's forgetting rule
     (`state/ledgers.py`, S20/S34) and is not special-cased; a DURABLE acquaintance would need a carrier
     eviction does not reach, which is not ruled and is not built here."""
-    kind = KNOWN_PERSON_CLAIM["predicate"]
-    conf = w.fixtures.get("confidence_default")
     written = []
     for who, other in pairs:
-        cid = f"c_acq_{who}_{other}"
-        w.persons[who].ledger.append(Claim(cid, who, other, kind, 1, w.tick, "firsthand", conf, "own"))
-        written.append(cid)
+        w.persons[who].ledger.append(c := acquaintance(w, who, other))
+        written.append(c.id)
     return written
+
+
+def acquaintance(w, who: str, other: str) -> Claim:
+    """THE CLAIM THAT `who` KNOWS `other` by name and face, made this season."""
+    return Claim(f"c_acq_{who}_{other}" + (f"_{w.tick}" if w.tick else ""), who, other, KNOWN_PERSON_CLAIM["predicate"], 1, w.tick, "firsthand", w.fixtures.get("confidence_default"), "own")
 
 
 def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:

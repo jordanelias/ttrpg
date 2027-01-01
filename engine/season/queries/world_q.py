@@ -6554,23 +6554,28 @@ def in_the_same_town(w: World, a: str, b: str) -> bool:
     return here is not None and there is not None and road_days(w, here, there) == 0
 
 
-def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str]) -> Optional[str]:
+def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str], let_in: bool = False) -> Optional[str]:
     """FIELDWORK (ED-IN-0630: walking inside a town is free): WHERE `who` GOES TO SPEAK TO `other`, AND COMES BACK FROM -- the place `other` is at, elsewhere in the town `who` is in; `None`
     where the act is not one done with somebody (`how` of `person` or `either`: force needs them in one spot; `utter` names whom it is OF and is said to whoever is by), they are in one
-    place already or in no one town, `who` is a crowd or cannot leave where they are, or may not enter there. Read as the act is done; `Act.at` keeps it. [ASSUMPTION; Jordan to correct: they go back, so a word with somebody moves nobody.]"""
+    place already or in no one town, `who` is a crowd or cannot leave where they are, or may not enter there (`let_in`: they have been told they may come in, so no guard stops them). Read as the act is done; `Act.at` keeps it. [ASSUMPTION; Jordan to correct: they go back, so a word with somebody moves nobody.]"""
     row = VERB_TABLE.get(verb)
     if row is None or row.how not in ("person", "either") or not (row.counterparty or row.how == "person") or who == other or who not in w.persons or other not in w.persons or w.persons[who].is_cohort:
         return None
     here, there = place_of(w, who), place_of(w, other)
     if here is None or there is None or here == there or gathered(w, here) != gathered(w, there):
         return None
-    return there if not held_in_place(w, who) and admits_audience(w, who, there) else None
+    return there if not held_in_place(w, who) and (let_in or admits_audience(w, who, there)) else None
+
+
+def home_town(w: World, pid: str) -> Optional[str]:
+    """THE TOWN `pid` LIVES IN: that of the house they keep (`lives_in`), else of where they stand; `None` where that is in no town."""
+    return settlement_at(w, lives_in(w.persons[pid]) or home_of_one(w, pid))
 
 
 def neighbours(w: World, pid: str) -> tuple:
-    """WHO LIVES IN THE TOWN `pid` LIVES IN, of name and not themselves, in id order: `()` for a crowd, or for somebody who lives in no town."""
-    town = None if w.persons[pid].is_cohort else settlement_at(w, home_of_one(w, pid))
-    return () if town is None else tuple(x for x in sorted(w.persons) if x != pid and not w.persons[x].is_cohort and settlement_at(w, home_of_one(w, x)) == town)
+    """WHO LIVES IN THE TOWN `pid` LIVES IN (`home_town`), of name and not themselves, in id order: `()` for a crowd, or for somebody who lives in no town."""
+    town = None if w.persons[pid].is_cohort else home_town(w, pid)
+    return () if town is None else tuple(x for x in sorted(w.persons) if x != pid and not w.persons[x].is_cohort and home_town(w, x) == town)
 
 
 def about_town(w: World, pid: str, heard: Iterable[str] = (), above: bool = False) -> tuple:
@@ -6580,13 +6585,14 @@ def about_town(w: World, pid: str, heard: Iterable[str] = (), above: bool = Fals
     return tuple(x for x in dict.fromkeys((*heard, *known_persons(w.persons[pid].ledger, pid), *sorted(over))) if x != pid and x in w.persons and (x in over) == above and not w.persons[x].is_cohort and in_the_same_town(w, pid, x))
 
 
-def answers_the_door(w: World, who: str, asker: str) -> Optional[str]:
-    """FIELDWORK: WHO ANSWERS AT THE DOOR FOR `who`, when they will not see `asker`: somebody of theirs about the same place, one sworn to a seat of theirs before one of their house, the first in id
-    order, and nobody `asker` takes to stand above them too; `None` where nobody is."""
+def answers_the_door(w: World, who: str, asker: str, spent: Iterable[str] = ()) -> Optional[str]:
+    """FIELDWORK: WHO ANSWERS AT THE DOOR FOR `who`, when they will not see `asker`: somebody of theirs about the same place and at liberty, one sworn to a seat of theirs before one of their house,
+    the first in id order, nobody `asker` takes to stand above them too, and none of `spent`, whom they can ask no more; `None` where nobody is."""
     seats = {t.object for t in w.persons[who].tenures if t.kind == "hold" and t.live}
     house = faction_holding(w, who)
-    near = [x for x in sorted(presence(w, place_of(w, who))) if x in w.persons and x not in (who, asker, *officers_heard_of(w, w.persons[asker])) and not w.persons[x].is_cohort]
-    sworn = [x for x in near if any(t.kind == "oblige" and t.live and t.object in seats for t in w.persons[x].tenures)]
+    barred = {who, asker, *spent, *officers_heard_of(w, w.persons[asker])}
+    near = [x for x in sorted(presence(w, place_of(w, who))) if x in w.persons and x not in barred and not w.persons[x].is_cohort and not in_custody(w.persons[x].tenures)]
+    sworn = [x for x in near if any(t.sworn and t.live and t.object in seats for t in w.persons[x].tenures)]
     return next(iter((*sworn, *(x for x in near if house is not None and faction_holding(w, x) == house))), None)
 
 
@@ -14361,10 +14367,11 @@ class WorldReader:
     predicates -- the strings `Observation` derives from the seven forms -- not verbs, entities or
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
-    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None):
+    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None, at: Optional[str] = None):
+        # FIELDWORK: `at` is where the act is done, settled already (`Act.at`): whoever it is done with saw them in (`loop/resolve.py`)
         # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
         # B50.02: `via` is the seat the act is exercised through, the `consent` stem's two-seat clause (`consented`); `None` for an act through no seat and for a reader built with no act
-        self._w, self._actor, self._waived, self._via, self._verb, self._plea = w, actor, waived, via, verb, plea
+        self._w, self._actor, self._waived, self._via, self._verb, self._plea, self._at = w, actor, waived, via, verb, plea, at
 
     def _ancestry(self, start: str) -> list:
         return ancestry(self._w, start)
@@ -14493,7 +14500,7 @@ class WorldReader:
             here, there = place_of(w, subject), place_of(w, arg)
             if here is not None and here != there and is_townspeople(w, subject) and subject in flock(w, arg):
                 return True            # v19 HOLY PLACES: the church's man speaks to and tends his town's crowds from its church, wherever in the town he stands
-            if here is not None and here != there and calls_on(w, self._verb, arg, subject) is not None:
+            if here is not None and here != there and calls_on(w, self._verb, arg, subject, let_in=self._at == here) is not None:
                 return True            # FIELDWORK: they go to where the other is, in the town they are both in
             return UNKNOWN if here is None or there is None else here == there
         if stem == "audience":
