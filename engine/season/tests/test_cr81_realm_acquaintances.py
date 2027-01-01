@@ -50,7 +50,7 @@ from ..queries.person_q import KNOWN_PERSON_CLAIM, known_persons
 from ..queries.world_q import faction_holding
 
 SEEDS = (0, 1, 2)
-PERSONS_AT_BUILD = 99            # ED-SE-0119: two cohorts fewer (the two villages of Halvardshelm have one each) and its priest more. B11F1.04: 51 authored cohort rows (the guard cohorts make 54 cohorts), 86 -> 100 persons; the 14 added cohorts know no one
+PERSONS_AT_BUILD = 130           # ED-WR-0130: 31 more named people, 99 -> 130; ED-SE-0119: two cohorts fewer (the two villages of Halvardshelm have one each) and its priest more. B11F1.04: 51 authored cohort rows (the guard cohorts make 54 cohorts), 86 -> 100 persons; the 14 added cohorts know no one
 KNOW_NONE_AT_BUILD = 52          # every cohort and nobody of name: neighbours know one another, and two people of name had known no one. ED-SE-0119: the same two cohorts fewer. Of 100 before that, every seed (read, see the docstring; 44 + the 14 cohorts B11F1.04 adds, less the two Wardens, who know each other since they are a body (ED-IN-0611): a cohort, like the 37, knows no one)
 JORDANS_EXAMPLE = frozenset({"King", "Queen", "Duke", "Duchess"})   # his words, an independent pin on the floor
 
@@ -88,7 +88,8 @@ def _assert_acquainted(w) -> int:
     pairs = _expected_pairs(w)
     for a, b in sorted(pairs):
         assert b in known_persons(w.persons[a].ledger, a), (a, b)
-    reached = {a for a, _ in pairs}
+    # WANTS: whoever wants something of a person is made to know them (`_want_acquaintances`), faction or none: NPC-118 of her father (ED-WR-0130)
+    reached = {a for a, _ in pairs} | {p for p, x in w.persons.items() for c in x.ledger if c.id in w._want_acquaintances}
     assert _know_none(w) == len(w.persons) - len(reached) == KNOW_NONE_AT_BUILD, _know_none(w)
     return len(pairs)
 
@@ -127,7 +128,7 @@ def test_the_realm_starts_with_acquaintances_on_every_seed(worlds):
         assert _know_none(off) == PERSONS_AT_BUILD - len(knowers), (_know_none(off), sorted(knowers))
         checked += _assert_acquainted(on)
         assert sorted(on._acquaintances) == sorted(f"c_acq_{a}_{b}" for a, b in _expected_pairs(on))
-    assert checked == 3 * 400, checked          # 252 before neighbours knew one another; ED-SE-0119: fourteen more, the seven of the Church and the priest at Halvardshelm; ED-IN-0611: the two Wardens know each other
+    assert checked == 3 * 1270, checked          # ED-WR-0130: 400 -> 1,270, each new person knowing and known by their own faction and their town; 252 before neighbours knew one another; ED-SE-0119: fourteen more, the seven of the Church and the priest at Halvardshelm; ED-IN-0611: the two Wardens know each other
 
 
 def test_the_high_status_set_is_the_throne_its_consort_and_the_duchy_seats(worlds):
@@ -154,7 +155,7 @@ def test_tell_forms_for_persons_it_formed_for_none():
     # v19 small offices: the Riskbreakers are sworn to the Grand Master, who is told of them, 5 -> 6
     # ED-IN-0611: Orm is sworn to the Warden-Chief, who is told of him, 6 -> 7
     assert _tell_formers(off) == len(_oath_knowers(off)) == 7, (_tell_formers(off), sorted(_oath_knowers(off)))
-    assert _tell_formers(on) == 47          # everybody of name, 45 before neighbours knew one another; ED-SE-0119: and Halvardshelm's priest has the Church's people; ED-IN-0611: the two Wardens, a body now, have each other to tell of
+    assert _tell_formers(on) == 78          # ED-WR-0130: and the 31, 47 -> 78; everybody of name, 45 before neighbours knew one another; ED-SE-0119: and Halvardshelm's priest has the Church's people; ED-IN-0611: the two Wardens, a body now, have each other to tell of
 
 
 def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_out(worlds):

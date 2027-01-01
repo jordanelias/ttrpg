@@ -946,6 +946,11 @@ _DOCUMENT_REACH = check_record_verb_rosters(
     {n: roster_map(n, "values") for n in ("read_to_addressee", "proclaimed")})
 READ_TO_ADDRESSEE = _DOCUMENT_REACH["read_to_addressee"]
 PROCLAIMED = _DOCUMENT_REACH["proclaimed"]
+SEALED_PAPERS = {kind: frozenset(verbs) for kind, verbs in roster_map("sealed_papers", "values").items()}      # ED-IN-0639: whose writing tells a bystander nothing but that it was written
+WRITTEN_AS = roster_map("sealed_papers", "bystander")["holds"]
+if not set(SEALED_PAPERS) <= set(RECORD_KINDS) or any(PROCLAIMED.get(k, frozenset()) & v for k, v in SEALED_PAPERS.items()):
+    raise Forbidden("`sealed_papers` names no record kind, or a paper `proclaimed` cries aloud", "rosters.yaml -- sealed_papers", needs="`record_kinds` members, under verbs `proclaimed` does not list",
+                    law="ED-IN-0639 -- a paper is a secret of its room or the realm's news, never both")
 # ⚠ ONE STEM READS BOTH VOCABULARIES, SO THEY MAY NOT SHARE A WORD. `exists:<kind>`
 # (`queries/world_q.py::WorldReader.read`) answers a `tenure_kinds` member as a live EDGE and a
 # `record_kinds` member as a Record OF THAT KIND; a word in both rosters would be answered by
@@ -2085,6 +2090,10 @@ KIN_ROLES = roster("kin_roles")
 # his own `kin` edge naming the dead man (`state/gate.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
 ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
 ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
+SEAT_HEIR_ORDER = roster("seat_heir_order", ordered=True)
+if set(SEAT_HEIR_ORDER) != set(ESTATE_HEIR_ORDER):
+    raise Unspecified("`rosters.yaml: seat_heir_order` names other roles than `estate_heir_order`", "rosters.yaml",
+                      needs=f"an order of {sorted(ESTATE_HEIR_ORDER)}", law="ED-FA-0162 -- one family, two orders")
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
     raise Unspecified(f"`rosters.yaml: estate_heir_order` names {sorted(set(ESTATE_HEIR_ORDER) - KIN_ROLES)!r}, no `kin_roles` member", "rosters.yaml",
                       needs=f"members of {sorted(KIN_ROLES)}", law="B37p.03 -- the heir's precedence is read off a kin edge's role")

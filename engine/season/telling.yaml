@@ -407,6 +407,7 @@ sentences:
 stems:
   challenge.over: "the call to fight in {whom} was let lapse"      # v19 DUELS: a claim about the paper, no Event kind
   seen: "{value} was seen at it with {whom}"
+  paper.written: "{value} wrote a paper"      # ED-IN-0639: what the room holds of a private paper, no Event kind
   held_by: "{whom} is held by {value}"
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"

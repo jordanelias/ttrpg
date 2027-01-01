@@ -150,17 +150,32 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
-def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
+def _was_dear(p: Person, x: Optional[str], when: int) -> bool:
+    """Was `x`, whom something was done to in season `when`, `p` themself, their kin, or a person they were tied to or sworn with (`BOUND_KINDS`, as `world_q.bereaved_by` reads it) or liked? The tie as it stood THEN:
+    a death ends every tie to the dead, and is the last thing to forget."""
+    return x is not None and (x == p.id or x in _filed(p.ledger).kin_and_sworn[0] or (x not in FACTION_BY_PROP and stance_toward(p, x) > 0)
+                              or any(t.object == x and t.kind in BOUND_KINDS and (t.live or t.until >= when) for t in p.tenures))
+
+
+BOUND_KINDS = ("kin", "tie", "knot", "oblige")
+
+
+def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. ED-IN-0636: and by WHOM A DEED WAS DONE TO (`_done_to`), for a graded harm or a kindness: 2, with its sighting and hand, where
+    that is the holder, their kin or somebody they were tied to or liked (`_was_dear`), so an idle sight goes long before who struck them; 1 for somebody of their `house`, its dead among them, and for their home or a place in their charge (`own_by`). After three seasons nobody held more than nine of the first,
+    so they cannot fill a memory. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
+    def touches(c) -> bool:
+        return c.predicate in HARM_GRADES or DEED_TOUCHES.get(c.predicate, {}).get("weigh") == "kindness"
+
     def is_cited(c) -> bool:
-        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
+        return (touches(c) and _was_dear(p, _done_to(c), c.when)) or c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
     seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
@@ -209,7 +224,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
             return 2
         if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
             return 2
-        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c))
+        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c) or (touches(c) and (_done_to(c) in house or _done_to(c) is not None and own_by(p, _done_to(c), c.when)[0] != "")))
     return rank
 
 

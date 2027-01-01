@@ -4647,7 +4647,8 @@
             "Lord Steward",
             "Guild Comptroller",
             "Kommerkiarios",
-            "Cardinal of Prudence"
+            "Cardinal of Prudence",
+            "Clerk of Accounts"
           ]
         },
         "commander": {
@@ -4675,6 +4676,7 @@
             "Chief Parliamentary Clerk",
             "Legal Advisor to Baralta",
             "Senior Jarl of the Western Highlands",
+            "Jarl of the southern farms",
             "Skald-Chief",
             "Knight of the Peace"
           ]
@@ -4749,7 +4751,7 @@
         "Warden-Chief"
       ],
       "meta": {
-        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
+        "source": "engine/season/offices.yaml -- the governance ladder's titles, and the authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH, two of the four cities' people at ED-WR-0130).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
         "rule": "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` \u00a75's hand-transcription hazard, one layer earlier."
       },
@@ -5419,6 +5421,22 @@
           "note": "[LIVE]. draft row DOUBLY superseded (r2 03 \u00a7A.13.2 ***): its own note records an unresolved cross-document conflict, and Peder Almstedt is one of five names the 2026-09-13 NPC-behaviour ruling drops from Hafenmark's council -- the live `Ministries`/Crown seating wins, not the draft's `Senior Parliamentary Chair`/Hafenmark reading."
         },
         {
+          "id": "off_clerk_of_accounts",
+          "post": "Clerk of Accounts",
+          "rung": {
+            "territory": "T1"
+          },
+          "body": "Ministries",
+          "faction": null,
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-093",
+          "obligees": [],
+          "source": "references/npc_registry.yaml NPC-093 (`Crown (Ministry)`, `Clerk of Accounts`)",
+          "note": "[LIVE], `proposed` status. ED-WR-0130."
+        },
+        {
           "id": "off_guard_captain",
           "post": "Royal Guard Captain",
           "rung": {
@@ -5765,6 +5783,25 @@
           "obligees": [],
           "source": "harness/populated.py -- no draft row",
           "note": "[LIVE], `proposed` status. Same marginal call as `off_commune_rep_hm`."
+        },
+        {
+          "id": "off_jarl_southern_farms",
+          "post": "Jarl of the southern farms",
+          "rung": {
+            "territory": "T12"
+          },
+          "body": "Jarl Council",
+          "faction": null,
+          "remit_acts": [
+            "determine"
+          ],
+          "modifier": "minor",
+          "conferral": "elected",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-110",
+          "obligees": [],
+          "source": "references/npc_registry.yaml NPC-110 (`Varfell (Jarl Council)`, `Jarl of the southern farms`)",
+          "note": "[LIVE], `proposed` status. ED-WR-0130."
         },
         {
           "id": "off_grand_master",
@@ -6527,9 +6564,14 @@
             "riot.made": "realm",
             "riot.put_down": "realm",
             "site.built": "settlement",
-            "duty.lapsed": "realm",
+            "duty.lapsed": "settlement",
             "from_strife": "settlement",
-            "matter.docketed": "realm",
+            "matter.docketed": "settlement",
+            "matter.dismissed": "settlement",
+            "matter.undetermined": "settlement",
+            "matter.voided": "settlement",
+            "date.scheduled": "settlement",
+            "office.unrecognised": "settlement",
             "town.kept_well": "settlement",
             "town.kept_badly": "settlement",
             "deed.condemned": "realm"
@@ -6538,9 +6580,16 @@
         "town_news": {
           "source": "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]",
           "open": false,
-          "note": "KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.",
+          "note": "KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's. ED-IN-0637: a kind that names no Site is measured from where it happened, and a docketing from its court (`epistemic.py::_town_news_place`).",
           "values": [
-            "site.built"
+            "site.built",
+            "matter.docketed",
+            "matter.dismissed",
+            "matter.undetermined",
+            "matter.voided",
+            "date.scheduled",
+            "office.unrecognised",
+            "duty.lapsed"
           ]
         },
         "matter_docketing_kinds": {
@@ -6757,7 +6806,41 @@
           "values": [
             "pursuit.moved",
             "dispensation.ignored",
-            "rung.ceded"
+            "rung.ceded",
+            "warrant.ignored",
+            "warrant.issued",
+            "tenure.payload_set"
+          ]
+        },
+        "sealed_papers": {
+          "source": "ED-IN-0639 (the coordinating session's ruling, 2027-01-01): whoever is in the room sees that a paper was written and by whom, and not what it says or whom it names",
+          "open": false,
+          "note": "`{record kind: [the verbs whose writing of it is nobody else's business]}`. A bystander of the writing holds that a paper was written (`bystander`, the one kind they know it by: a word of its own, which no act emits, so nobody is thought better or worse of for it) and by whom; the rest is for its writer, whoever it is addressed to or held by, and anyone it is shown, read or told to. NOT LISTED, because it is said aloud by its nature or is no secret: what is proclaimed (`proclaimed`: an order given, a decree), a case opened and its citation, a judgment, a motion, a challenge, an army or a building begun, a standing order to an army; and a forgery and a cover, which are deeds seen or not on their own rules. A petition passed up still tells the town which plea its lord sent on: that is the lord's answer to the plea (v19 PLEA), not the paper's words. Read by `loop/witness.py`. [ASSUMPTION; medium; Jordan to correct: which papers]",
+          "bystander": {
+            "holds": "paper.written"
+          },
+          "values": {
+            "account": [
+              "create_record"
+            ],
+            "dispensation": [
+              "covenant",
+              "warrant"
+            ],
+            "faction_sheet": [
+              "survey"
+            ],
+            "petition": [
+              "petition"
+            ]
+          }
+        },
+        "aim_told_kinds": {
+          "source": "ED-IN-0635 (the coordinating session's ruling, 2027-01-01): an aim given up is known to whoever near had been told of it by them",
+          "note": "THE KINDS BY WHICH SOMEBODY HEARS ANOTHER'S AIM FROM THE ONE WHOSE IT IS, beside a telling that began with them: an utterance of it, and a plot laid in their hearing. Whoever is in the plot knows it by that. Read by `epistemic.py::_told_of_aim`. [ASSUMPTION; medium; Jordan to correct]",
+          "values": [
+            "proposition.uttered",
+            "plot.laid"
           ]
         },
         "seat_founding_kinds": {
@@ -9772,7 +9855,7 @@
         },
         "estate_object_kinds": {
           "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). An Office is recorded too (v19 SUCCESSION) but is claimed as a seat, never as an estate object; Propositions are excluded.",
-          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]",
+          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his lands go with them and, for a seat that descends by blood, kin come first (`state/gate.py::may_claim`, ED-FA-0162). [ASSUMPTION; medium; Jordan to correct.]",
           "values": [
             "Record",
             "Rung",
@@ -9787,6 +9870,16 @@
             "parent",
             "sibling",
             "child"
+          ]
+        },
+        "seat_heir_order": {
+          "source": "ED-FA-0162: for a seat that descends by blood, the dead holder's child, sibling and parent come before their widow or widower.",
+          "note": "ORDERED, `estate_heir_order`'s sense (what the dead is to the heir). Read by `state/gate.py::may_claim` for a seat whose `conferral:` is `inheritance`; land and goods keep `estate_heir_order`, save those of whoever died in a great seat, which go with the seat (`world_q.inherited_from`). [ASSUMPTION; medium; Jordan to correct.]",
+          "values": [
+            "parent",
+            "sibling",
+            "child",
+            "spouse"
           ]
         },
         "relation_grounds": {
@@ -23441,6 +23534,12 @@
           "role": "Practitioner / Succession Fallback",
           "lifepath": "3-VA1",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-041",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": "Western fjords (near southern Einhir communities in Varfell territory)",
           "territory": null,
@@ -23655,6 +23754,12 @@
           "role": "Field Inquisitor (deployed at AP \u2265 3)",
           "lifepath": "3-CH5",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-087",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -23775,6 +23880,12 @@
           "role": "TS Riskbreaker (Covert)",
           "lifepath": "3-LO3",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-036",
+              "as": "parent"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -23884,6 +23995,12 @@
           "faction": "L\u00f6wenritter",
           "role": "Officer (Lions' Table)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-007",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": "Halvardshelm",
           "territory": null,
@@ -23993,6 +24110,16 @@
           "faction": "Guilds",
           "role": "Guilds Representative",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-034",
+              "as": "sibling"
+            },
+            {
+              "to": "NPC-006",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -24092,6 +24219,12 @@
           "faction": "Crown (Ministry)",
           "role": "Ministry Bureaucrat (Chief Parliamentary Clerk)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-085",
+              "as": "child"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -24195,6 +24328,12 @@
           "faction": "Crown",
           "role": "Crown Minister",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-084",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -24297,6 +24436,12 @@
           "faction": "Independent (Virke syndicate \u2014 Niflhel DISSOLVED)",
           "role": "Syndicate Broker",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-039",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -25416,6 +25561,12 @@
           "faction": "Church (dual-loyalty: Crown Inner Circle agent for Himlensendt)",
           "role": "Archbishop's Representative / Father",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-007",
+              "as": "sibling"
+            }
+          ],
           "title": "Father",
           "age": null,
           "birthplace": null,
@@ -25525,6 +25676,12 @@
           "faction": "Crown (Inner Circle) / L\u00f6wenritter Liaison",
           "role": "Royal Guard Captain",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-071",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -25631,6 +25788,12 @@
           "faction": "Crown (Inner Circle)",
           "role": "Royal Marshal",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-005",
+              "as": "child"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -25737,6 +25900,12 @@
           "faction": "Crown",
           "role": "Crown Minister",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-072",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -25836,6 +26005,12 @@
           "faction": "Church",
           "role": "Cardinal Justice (oversees Inquisition)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-073",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -25938,6 +26113,12 @@
           "faction": "Church",
           "role": "Cardinal (Temperance candidate)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-010",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -26034,6 +26215,12 @@
           "faction": "Church",
           "role": "Cardinal (Fortitude candidate)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-074",
+              "as": "sibling"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -26131,6 +26318,12 @@
           "faction": "Restoration Movement",
           "role": "RM Visible Leadership (alongside Yrsa Vossen)",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-002",
+              "as": "spouse"
+            }
+          ],
           "age": null,
           "birthplace": null,
           "territory": null,
@@ -26593,6 +26786,12 @@
           "faction": "Hafenmark (Inner Council)",
           "role": "Legal Advisor to Baralta",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-035",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "acuity": 5,
             "focus": 4
@@ -26697,6 +26896,12 @@
           "faction": "Hafenmark (Inner Council)",
           "role": "Military Commander",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-037",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "endurance": 4,
             "charisma": 4
@@ -26800,6 +27005,16 @@
           "faction": "Varfell (Jarl Council)",
           "role": "Senior Jarl of the Western Highlands",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-080",
+              "as": "child"
+            },
+            {
+              "to": "NPC-038",
+              "as": "sibling"
+            }
+          ],
           "certainty": 3,
           "resonant_style": "Consequence",
           "capabilities": {
@@ -26889,6 +27104,12 @@
           "faction": "Varfell (Jarl Council)",
           "role": "Skald-Chief",
           "status": "canonical",
+          "kin": [
+            {
+              "to": "NPC-040",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "charisma": 5
           },
@@ -27078,6 +27299,12 @@
           "role": "Riskbreaker (doctrine-following \u2014 foil to Torsvald)",
           "lifepath": "3-LO3",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-073",
+              "as": "parent"
+            }
+          ],
           "stats": {
             "agility": 5
           },
@@ -27176,6 +27403,12 @@
           "faction": "Hafenmark (Inner Council)",
           "role": "Commune Representative (Banneret)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-086",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "charisma": 4
           },
@@ -27265,6 +27498,12 @@
           "faction": "Varfell (Jarl Council)",
           "role": "Military Jarl",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-083",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "strength": 4
           },
@@ -27357,6 +27596,12 @@
           "faction": "Crown",
           "role": "Governor of Ehrenfeld (T14)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-082",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "acuity": 4,
             "focus": 4
@@ -27448,6 +27693,12 @@
           "faction": "Guilds",
           "role": "Zunftmeisterin (Guildmaster Council)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-009",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "charisma": 4
           },
@@ -27547,6 +27798,12 @@
           "faction": "Guilds",
           "role": "Guild Advocate (legal representative at Crown court)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-008",
+              "as": "parent"
+            }
+          ],
           "stats": {
             "acuity": 5,
             "charisma": 4
@@ -27641,6 +27898,12 @@
           "faction": "Guilds",
           "role": "Guild Surveyor (mapping maritime Forgetting boundary)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-081",
+              "as": "spouse"
+            }
+          ],
           "stats": {
             "perception": 5,
             "focus": 4
@@ -27733,6 +27996,12 @@
           "faction": "Restoration Movement",
           "role": "Buditel (hedge school teacher)",
           "status": "proposed",
+          "kin": [
+            {
+              "to": "NPC-004",
+              "as": "sibling"
+            }
+          ],
           "stats": {
             "acuity": 4,
             "charisma": 4
@@ -28099,6 +28368,3626 @@
             "altonian_civics": 4
           },
           "source": "proposed"
+        },
+        {
+          "id": "NPC-091",
+          "first_name": "Henning",
+          "last_name": "Brask",
+          "faction": "Crown",
+          "role": "Purveyor to the Palace",
+          "status": "proposed",
+          "heritage": "central_einhir",
+          "capabilities": {
+            "argue": 3
+          },
+          "stats": {
+            "acuity": 4,
+            "grace": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "wealth",
+                "weight": 0.5
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.15
+              },
+              {
+                "conviction": "family",
+                "weight": 0.12
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 3
+          },
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-009",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-092",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-093",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 1
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-095",
+              "as": "sibling"
+            }
+          ],
+          "goals": [
+            "Keep the palace table full and the notes uncounted",
+            "Retire rich before anyone adds them up"
+          ],
+          "beliefs": [
+            "A court that asked the price would not be a court",
+            "Nobody is hurt by a debt the Crown owes"
+          ],
+          "notes": "Met: Every trader on the riverside can point to the palace back gate and say when Brask will be there. Hides: Sells on a share of everything the palace takes.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-092",
+          "first_name": "Birgitta",
+          "last_name": "Lohse",
+          "faction": "Guilds",
+          "role": "Master Baker and the palace's largest creditor",
+          "status": "proposed",
+          "heritage": "central_einhir",
+          "capabilities": {
+            "argue": 3
+          },
+          "stats": {
+            "charisma": 4,
+            "will": 5
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "justice",
+                "weight": 0.35
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.25
+              },
+              {
+                "conviction": "family",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-091",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-012",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-085",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-096",
+              "as": "child"
+            }
+          ],
+          "goals": [
+            "Be paid in coin for every loaf the palace has eaten",
+            "Put the whole riverside's notes before the King at once"
+          ],
+          "beliefs": [
+            "A debt is a debt whoever owes it",
+            "The King does not know what is done in his name"
+          ],
+          "notes": "Met: Her bakery is the first light in the market every morning. Hides: Has borrowed against the notes from the Schoenland factor. If the Crown does not pay, a foreign merchant owns its debt.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-093",
+          "first_name": "Emil",
+          "last_name": "Nordholt",
+          "faction": "Crown (Ministry)",
+          "role": "Clerk of Accounts",
+          "status": "proposed",
+          "heritage": "southern_einhir",
+          "capabilities": {
+            "inquiry": 4,
+            "copying": 3
+          },
+          "stats": {
+            "focus": 5,
+            "charisma": 2
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "stability",
+                "weight": 0.3
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.25
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 2,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-091",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-037",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-032",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Get the true total in front of someone who will act on it",
+            "Keep the post and the name that goes with it"
+          ],
+          "beliefs": [
+            "I only add up what I am given",
+            "The figures sent up to the Treasurer are false",
+            "A man like me is believed only until somebody asks where he was born"
+          ],
+          "notes": "Met: Eats alone at the same market stall every evening. Hides: Was born Eyvind of Aschenbach, a southerner. The northern name on his papers is invented, and Brask knows.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-094",
+          "first_name": "Ulrik",
+          "last_name": "Sander",
+          "faction": "Church",
+          "role": "Dean of the capital's cathedral",
+          "status": "proposed",
+          "heritage": "central_einhir",
+          "capabilities": {
+            "argue": 4
+          },
+          "stats": {
+            "grace": 5,
+            "will": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "community",
+                "weight": 0.3
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.3
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.12
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 0,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-013",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-091",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "Have the Crown hand the care of the city's poor to the Church",
+            "Never turn anyone away from the bread line"
+          ],
+          "beliefs": [
+            "The hungry do not ask where bread came from and neither should I",
+            "A city fed by the Church will be governed by it in the end"
+          ],
+          "notes": "Met: Stands at the bread line himself each morning. Hides: Buys the dole's bread from Brask, and has seen the baker's mark on it.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-095",
+          "first_name": "Katrin",
+          "last_name": "Voll",
+          "faction": "Guilds",
+          "role": "Wharf-mistress",
+          "status": "proposed",
+          "heritage": "central_einhir",
+          "capabilities": {
+            "command": 3
+          },
+          "stats": {
+            "charisma": 4,
+            "perception": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "family",
+                "weight": 0.35
+              },
+              {
+                "conviction": "community",
+                "weight": 0.25
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.12
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-098",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-092",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-091",
+              "as": "sibling"
+            }
+          ],
+          "goals": [
+            "Keep the wharf in the hands of the families who work it",
+            "Keep her brother out of a cell"
+          ],
+          "beliefs": [
+            "The river feeds this city and the court only eats from it",
+            "A barge that is not written down was never here"
+          ],
+          "notes": "Met: Nothing is unloaded until she has looked at it. Hides: Lets her brother's night barges pass unrecorded.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-096",
+          "first_name": "Sverre",
+          "last_name": "Lohse",
+          "faction": "L\u00f6wenritter",
+          "role": "Serjeant of the city watch",
+          "status": "proposed",
+          "heritage": "central_einhir",
+          "capabilities": {
+            "arms": 4,
+            "law": 2
+          },
+          "stats": {
+            "endurance": 4,
+            "will": 3
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "honour",
+                "weight": 0.35
+              },
+              {
+                "conviction": "family",
+                "weight": 0.25
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-036",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-097",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-092",
+              "as": "parent"
+            }
+          ],
+          "goals": [
+            "Be known as a serjeant who cannot be bought",
+            "Keep his mother from being arrested"
+          ],
+          "beliefs": [
+            "Whatever holds at the wharf holds at the palace gate",
+            "I will be ordered to stop my own mother at that gate"
+          ],
+          "notes": "Met: Walks the riverside after dark, always the same way round. Hides: Royal Marshal Voss told him to leave the palace's night barges alone. He obeyed, and did not ask why.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-097",
+          "first_name": "Tilde",
+          "last_name": "Marsk",
+          "faction": "Crown",
+          "role": "Palace kitchen maid",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "stats": {
+            "perception": 4,
+            "charisma": 2
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "happiness",
+                "weight": 0.3
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.15
+              },
+              {
+                "conviction": "love",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-091",
+              "ground": "service",
+              "valence": -1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-096",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Get her wages for the last two seasons"
+          ],
+          "beliefs": [
+            "More comes in at the kitchen gate than we ever cook"
+          ],
+          "notes": "Met: Fetches water at the market pump. Hides: Has seen the carts go out again at night, and told the serjeant half of it.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-098",
+          "first_name": "Pelle",
+          "last_name": "Rask",
+          "faction": "Guilds",
+          "role": "River porter",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "stats": {
+            "perception": 5,
+            "endurance": 3
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "community",
+                "weight": 0.35
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.2
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-095",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-092",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-094",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "See the porters paid by the day again"
+          ],
+          "beliefs": [
+            "I know every keel on this river by its sound"
+          ],
+          "notes": "Met: Sits on the wharf steps and talks to anybody. Hides: Could name every night barge since spring, and has been paid in wine not to.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-099",
+          "first_name": "Griseldis",
+          "last_name": "Amtmann",
+          "faction": "Hafenmark",
+          "role": "Keeper of the Roll of Burghers",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "law": 4,
+            "copying": 5
+          },
+          "stats": {
+            "focus": 5,
+            "acuity": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "stability",
+                "weight": 0.3
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.25
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.2
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 0,
+            "altonian_civics": 2
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-100",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-106",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-105",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "Hand on a Roll that can be trusted",
+            "Set down one burden before she dies"
+          ],
+          "beliefs": [
+            "What is written in the Roll is so",
+            "I wrote one line that is not so"
+          ],
+          "notes": "Met: The archive is open to anyone who asks to see an entry. Hides: Wrote the false descent that made the Hallbergs burghers.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-100",
+          "first_name": "Ruprecht",
+          "last_name": "Hallberg",
+          "faction": "Hafenmark",
+          "role": "Alderman and salt merchant",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "argue": 4
+          },
+          "stats": {
+            "charisma": 4,
+            "grace": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "reputation",
+                "weight": 0.4
+              },
+              {
+                "conviction": "family",
+                "weight": 0.2
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.2
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 0,
+            "altonian_civics": 3
+          },
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-099",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-101",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-103",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-102",
+              "as": "child"
+            }
+          ],
+          "goals": [
+            "Close the Roll to newcomers",
+            "Be appointed to the realm's Parliament by the King"
+          ],
+          "beliefs": [
+            "A city that lets everyone in belongs to nobody",
+            "My family has been here as long as anyone can prove"
+          ],
+          "notes": "Met: Receives petitioners at the town house, and keeps them waiting. Hides: Knows his grandfather was a southern salt-panner, and who wrote it out of the Roll.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-101",
+          "first_name": "Signe",
+          "last_name": "Maurer",
+          "faction": "Guilds",
+          "role": "Master Armourer",
+          "status": "proposed",
+          "heritage": "southern_einhir",
+          "capabilities": {
+            "arms": 3,
+            "argue": 2
+          },
+          "stats": {
+            "strength": 5,
+            "focus": 5
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "justice",
+                "weight": 0.35
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.2
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 3,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-100",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-103",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-052",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-107",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Be entered on the Roll and own the forge she built",
+            "Testify in her own name"
+          ],
+          "beliefs": [
+            "They wear my steel and will not take my oath",
+            "I have met every condition the city ever set"
+          ],
+          "notes": "Met: Her forge can be heard from the guildhall steps. Hides: Has an offer from Varfell to move the forge there, and has not refused it.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-102",
+          "first_name": "Margrit",
+          "last_name": "Hallberg",
+          "faction": "Guilds",
+          "role": "Keeper of the Hallberg accounts",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "inquiry": 3
+          },
+          "stats": {
+            "acuity": 5,
+            "focus": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "family",
+                "weight": 0.35
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.2
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 2
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-101",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-100",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-103",
+              "as": "spouse"
+            }
+          ],
+          "goals": [
+            "Run the house of Hallberg in her own right",
+            "Stop her father before he is found out"
+          ],
+          "beliefs": [
+            "My father is building his gallows and calling it a wall",
+            "I was raised a burgher and I do not know how to be anything else"
+          ],
+          "notes": "Met: Does the day's business at the market in the mornings. Hides: Has found the old payment to the keeper of the Roll in the family accounts.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-103",
+          "first_name": "Dietrich",
+          "last_name": "Koller",
+          "faction": "Hafenmark",
+          "role": "Advocate for the armourer",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "law": 4,
+            "argue": 4
+          },
+          "stats": {
+            "charisma": 5,
+            "grace": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "reputation",
+                "weight": 0.45
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.15
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 2
+          },
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-101",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-100",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-008",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-102",
+              "as": "spouse"
+            }
+          ],
+          "goals": [
+            "Make his name on the armourer's case",
+            "Sit as an alderman beside his wife's father"
+          ],
+          "beliefs": [
+            "Nobody remembers who was right. They remember who spoke",
+            "A famous case is worth more lost than a quiet one won"
+          ],
+          "notes": "Met: Holds court at the hall steps before every hearing. Hides: Is paid by Signe to win and has promised Hallberg to lose.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-104",
+          "first_name": "Lothar",
+          "last_name": "Grimm",
+          "faction": "Guilds",
+          "role": "Harbour Master",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "argue": 3
+          },
+          "stats": {
+            "acuity": 4,
+            "attunement": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "wealth",
+                "weight": 0.5
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.12
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 0,
+            "altonian_civics": 3
+          },
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-100",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-012",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-101",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "Have the harbour dues granted to him for life",
+            "Keep every captain owing him something"
+          ],
+          "beliefs": [
+            "Everything in Gransol waits on a quay before it happens",
+            "A delay is the cheapest thing in the world to sell"
+          ],
+          "notes": "Met: Any captain will walk a stranger up to the harbour house. Hides: Is holding back the armourer's iron because Hallberg asked him to, and sells the harbour's lading lists to the Schoenland factor.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-105",
+          "first_name": "Ortlieb",
+          "last_name": "Hasse",
+          "faction": "Church",
+          "role": "Father of the Gransol chapel",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "argue": 3,
+            "inquiry": 3
+          },
+          "stats": {
+            "attunement": 5,
+            "grace": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "doctrine",
+                "weight": 0.5
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.12
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.1
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 0,
+            "altonian_civics": 2
+          },
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-038",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-050",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-099",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Bring the Duchess back under the Church",
+            "Carry what he hears to Cardinal Olafsson"
+          ],
+          "beliefs": [
+            "A ruler who says she needs no priest will soon say she needs no law",
+            "A confession weighs more than the man who carries it"
+          ],
+          "notes": "Met: Hears confession every evening, from anybody. Hides: Has heard the keeper of the Roll confess, and is deciding whether to use it.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-106",
+          "first_name": "Wenzel",
+          "last_name": "Pohl",
+          "faction": "Hafenmark",
+          "role": "Apprentice at the archive",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "copying": 3,
+            "inquiry": 2
+          },
+          "stats": {
+            "focus": 4,
+            "perception": 5
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "scholastics",
+                "weight": 0.35
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.15
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 2
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-099",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-103",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "Be the next keeper of the Roll"
+          ],
+          "beliefs": [
+            "One page of the Roll troubles me"
+          ],
+          "notes": "Met: Fetches the volumes when a visitor asks. Hides: Has seen that one page is in a younger ink than its neighbours. Koller has offered him money to lose it.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-107",
+          "first_name": "Ebba",
+          "last_name": "Krall",
+          "faction": "Guilds",
+          "role": "Fishwife, and the armourer's barred witness",
+          "status": "proposed",
+          "heritage": "southern_einhir",
+          "stats": {
+            "charisma": 5,
+            "grace": 1
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "justice",
+                "weight": 0.35
+              },
+              {
+                "conviction": "community",
+                "weight": 0.2
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 3,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-104",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-101",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 3
+            }
+          ],
+          "goals": [
+            "Be heard in a court"
+          ],
+          "beliefs": [
+            "I saw the armourer's iron in his shed, and no court will hear it from me"
+          ],
+          "notes": "Met: You will hear her before you see her. Hides: Has taken the harbour master's money to stop shouting, and has not stopped.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-108",
+          "first_name": "Halldora",
+          "last_name": "Ness",
+          "faction": "Varfell",
+          "role": "Keeper of the Duke's Collection",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "inquiry": 3,
+            "copying": 4
+          },
+          "stats": {
+            "acuity": 4,
+            "focus": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "stewardship",
+                "weight": 0.35
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.3
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-088",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-109",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Have the Collection in order before the Duke next asks to see it",
+            "Keep the Collection whole"
+          ],
+          "beliefs": [
+            "A book nobody guards is a book already burned",
+            "The old woman in the jarls' hall had every reason to take it"
+          ],
+          "notes": "Met: Shows visitors the Collection, except for one case, which is being cleaned. Hides: The oldest book is gone and she has told nobody. She also lets a copyist of the Restoration in at night.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-109",
+          "first_name": "Ragnfrid",
+          "last_name": "Aslaksdottir",
+          "faction": "Restoration Movement",
+          "role": "Elder and law-reciter of the southern Einhir",
+          "status": "proposed",
+          "heritage": "southern_einhir",
+          "capabilities": {
+            "law": 5,
+            "argue": 3
+          },
+          "stats": {
+            "acuity": 5,
+            "will": 5
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "community",
+                "weight": 0.35
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.25
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.12
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 0,
+            "einhir_restoration": 5,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-074",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-003",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-112",
+              "as": "child"
+            }
+          ],
+          "goals": [
+            "Carry her people's book home",
+            "Have southern law recited in the jarls' hall"
+          ],
+          "beliefs": [
+            "A copy is what they give you when they mean to keep the book",
+            "I have it all by heart, and that is why they let me grow old"
+          ],
+          "notes": "Met: Sits in the jarls' hall every day until somebody speaks to her. Hides: Is losing the words. Without the book, what she forgets is gone.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-110",
+          "first_name": "Styrbjorn",
+          "last_name": "Krag",
+          "faction": "Varfell (Jarl Council)",
+          "role": "Jarl of the southern farms",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "arms": 4,
+            "command": 4
+          },
+          "stats": {
+            "charisma": 5,
+            "endurance": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "wealth",
+                "weight": 0.25
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.25
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.2
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 0,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-082",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-115",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 1
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-111",
+              "as": "child"
+            }
+          ],
+          "goals": [
+            "Hold his land against the tenants who say it is theirs",
+            "See a duke who listens to his jarls"
+          ],
+          "beliefs": [
+            "A duke who gives away our land to be loved will be loved by nobody who can fight",
+            "My grandfather's tenants knew their place, and they ate"
+          ],
+          "notes": "Met: Keeps an open table in the hall, and likes a foreign guest at it. Hides: Has been asking the other jarls, one by one, whether they would follow somebody else.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-111",
+          "first_name": "Ove",
+          "last_name": "Krag",
+          "faction": "Varfell",
+          "role": "Officer of the Duke's guard",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "arms": 4
+          },
+          "stats": {
+            "agility": 5,
+            "will": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "love",
+                "weight": 0.4
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.2
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 2,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "oath",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-108",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-110",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-112",
+              "as": "spouse"
+            }
+          ],
+          "goals": [
+            "Live openly with his wife",
+            "Earn a name that is not his father's"
+          ],
+          "beliefs": [
+            "My father would rather see me dead than married as I am",
+            "The Duke means what he says about the caste"
+          ],
+          "notes": "Met: Guards the jarls' hall door. Hides: Is married to Liss Torv, a southerner. Nobody in his family knows.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-112",
+          "first_name": "Liss",
+          "last_name": "Torv",
+          "faction": "Varfell",
+          "role": "Tally clerk at the fjord wharf",
+          "status": "proposed",
+          "heritage": "southern_einhir",
+          "capabilities": {
+            "inquiry": 2,
+            "copying": 2
+          },
+          "stats": {
+            "focus": 5,
+            "perception": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "love",
+                "weight": 0.3
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.2
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-114",
+              "ground": "service",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-109",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-111",
+              "as": "spouse"
+            }
+          ],
+          "goals": [
+            "Keep a post no southerner has held before",
+            "Live openly with her husband"
+          ],
+          "beliefs": [
+            "They are all waiting for me to miscount",
+            "A crate for Himmelenger was paid for and never loaded"
+          ],
+          "notes": "Met: Counts every cargo in and out, in the open. Hides: Her marriage. And she said nothing about the crate, because a southerner who reports an error is blamed for it.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-113",
+          "first_name": "Evert",
+          "last_name": "Rosing",
+          "faction": "Church",
+          "role": "Provost of the Sigurdshelm cathedral",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "healing": 5,
+            "argue": 2
+          },
+          "stats": {
+            "attunement": 4,
+            "focus": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "virtue",
+                "weight": 0.3
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.2
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.2
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 2,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-038",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-039",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-114",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "Keep the infirmary open in a duchy that wants the Church gone",
+            "Do right by something left in his keeping"
+          ],
+          "beliefs": [
+            "I was told to send it to the fire and I read it instead",
+            "The Duke is wrong about the Church and not about its books"
+          ],
+          "notes": "Met: Is at the infirmary most nights, and will let a visitor help. Hides: Has the missing book, and the Cardinal's letter ordering it burned. He has begun to quote it without noticing.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-114",
+          "first_name": "Grim",
+          "last_name": "Aasen",
+          "faction": "Guilds",
+          "role": "Shipowner",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "argue": 3,
+            "command": 2
+          },
+          "stats": {
+            "charisma": 4,
+            "endurance": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "wealth",
+                "weight": 0.5
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          },
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-113",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-112",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Be the only carrier on the fjord",
+            "Be repaid by the Duke in land"
+          ],
+          "beliefs": [
+            "Everybody in this town owes me and the Duke owes me most",
+            "I carry crates and not questions"
+          ],
+          "notes": "Met: Drinks with every crew that lands. Hides: Was paid by the Church to fetch a crate from the Collection and ship it, then told on the quay to carry it to the cathedral. He keeps the receipt.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-115",
+          "first_name": "Mette",
+          "last_name": "Skov",
+          "faction": "Varfell",
+          "role": "Midwife",
+          "status": "proposed",
+          "heritage": "southern_einhir",
+          "capabilities": {
+            "healing": 4
+          },
+          "stats": {
+            "attunement": 5,
+            "grace": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "community",
+                "weight": 0.35
+              },
+              {
+                "conviction": "family",
+                "weight": 0.2
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-110",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-112",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-109",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Get the families Krag turned out back into their houses"
+          ],
+          "beliefs": [
+            "The Duke's promise has not reached a single door I knock on"
+          ],
+          "notes": "Met: Anyone at the market can send for her. Hides: Knows Liss Torv is expecting a child, and whose it is.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-116",
+          "first_name": "Agathe",
+          "last_name": "Winter",
+          "faction": "Church",
+          "role": "Mother Almoner",
+          "status": "proposed",
+          "heritage": "central_einhir",
+          "capabilities": {
+            "healing": 3,
+            "argue": 3
+          },
+          "stats": {
+            "will": 5,
+            "endurance": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "community",
+                "weight": 0.35
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.2
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Solidarity",
+          "relations": [
+            {
+              "to": "NPC-013",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-117",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-121",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Win back the almonry's endowment from the cathedral works",
+            "Keep the beds full and the soup hot"
+          ],
+          "beliefs": [
+            "A cardinal who counts the poor should be made to feed them",
+            "God will forgive an untidy ledger"
+          ],
+          "notes": "Met: The almonry door is never locked. Hides: Takes from the spring's offerings to keep the almonry open. She nursed Hanne through a fever before the cure, and saw her eyes follow the candle.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-117",
+          "first_name": "Lukas",
+          "last_name": "Ahrend",
+          "faction": "Church",
+          "role": "Brother keeper of the spring",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "healing": 2
+          },
+          "stats": {
+            "attunement": 4,
+            "will": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "doctrine",
+                "weight": 0.25
+              },
+              {
+                "conviction": "love",
+                "weight": 0.15
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.15
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 0,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-118",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-119",
+              "ground": "service",
+              "valence": -1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-004",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
+          "goals": [
+            "Protect the spring and those it has healed",
+            "Keep the inquisitor away from Hanne"
+          ],
+          "beliefs": [
+            "I have watched the sick go home well",
+            "I do not know that the first one was sick"
+          ],
+          "notes": "Met: Is at the spring from first light, among the pilgrims. Hides: Suspects the first healing was arranged, and has told nobody.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-118",
+          "first_name": "Hanne",
+          "last_name": "Bruck",
+          "faction": "Independent",
+          "role": "The girl healed at the spring",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "stats": {
+            "perception": 4,
+            "will": 2
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "liberty",
+                "weight": 0.35
+              },
+              {
+                "conviction": "family",
+                "weight": 0.15
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-117",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-121",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-119",
+              "as": "parent"
+            }
+          ],
+          "goals": [
+            "Leave Himmelenger and be nobody"
+          ],
+          "beliefs": [
+            "They touch my sleeve and weep and I have to stand there",
+            "If I tell the truth my father hangs"
+          ],
+          "notes": "Met: Is brought down to the pilgrims at noon. Otherwise somebody must open the door. Hides: Was never blind.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-119",
+          "first_name": "Bertram",
+          "last_name": "Bruck",
+          "faction": "Guilds",
+          "role": "Keeper of the pilgrim hostel",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "argue": 3
+          },
+          "stats": {
+            "charisma": 4,
+            "attunement": 5
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "wealth",
+                "weight": 0.4
+              },
+              {
+                "conviction": "family",
+                "weight": 0.2
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.15
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-013",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 2
+            },
+            {
+              "to": "NPC-120",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-004",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 3
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-118",
+              "as": "child"
+            }
+          ],
+          "goals": [
+            "Have the spring declared a holy place",
+            "Build a second hostel"
+          ],
+          "beliefs": [
+            "I told one lie and a hundred people walked home",
+            "Nobody in this city wants to know"
+          ],
+          "notes": "Met: Meets every traveller at the door, with a price. Hides: Came here two years ago with a daughter he said was blind, and then invented her cure.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-120",
+          "first_name": "Rurik",
+          "last_name": "Stahl",
+          "faction": "Church",
+          "role": "Templar Commander at the spring",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "capabilities": {
+            "arms": 5,
+            "command": 4
+          },
+          "stats": {
+            "strength": 5,
+            "will": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "honour",
+                "weight": 0.3
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.25
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.12
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "family",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 0,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-040",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-121",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 1
+            },
+            {
+              "to": "NPC-004",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "Keep his men out of the inquisitor's courtroom",
+            "See the Templars answer to nobody but the Confessor"
+          ],
+          "beliefs": [
+            "I have seen what a crowd does to a gate",
+            "My men were frightened and there were four of them"
+          ],
+          "notes": "Met: Posts the guard at the spring himself. Hides: His men beat a pilgrim to death in the spring crowds. He wrote it down as a fall.",
+          "source": "ED-WR-0130"
+        },
+        {
+          "id": "NPC-121",
+          "first_name": "Gerda",
+          "last_name": "Pfister",
+          "faction": "Independent",
+          "role": "Pilgrim and widow",
+          "status": "proposed",
+          "heritage": "northern_einhir",
+          "stats": {
+            "will": 5,
+            "endurance": 4
+          },
+          "convictions": {
+            "primary": [
+              {
+                "conviction": "family",
+                "weight": 0.35
+              },
+              {
+                "conviction": "justice",
+                "weight": 0.25
+              },
+              {
+                "conviction": "scholastics",
+                "weight": 0.03
+              },
+              {
+                "conviction": "doctrine",
+                "weight": 0.03
+              },
+              {
+                "conviction": "virtue",
+                "weight": 0.03
+              },
+              {
+                "conviction": "honour",
+                "weight": 0.03
+              },
+              {
+                "conviction": "liberty",
+                "weight": 0.03
+              },
+              {
+                "conviction": "wealth",
+                "weight": 0.03
+              },
+              {
+                "conviction": "reputation",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stability",
+                "weight": 0.03
+              },
+              {
+                "conviction": "individuality",
+                "weight": 0.03
+              },
+              {
+                "conviction": "community",
+                "weight": 0.03
+              },
+              {
+                "conviction": "happiness",
+                "weight": 0.03
+              },
+              {
+                "conviction": "love",
+                "weight": 0.03
+              },
+              {
+                "conviction": "stewardship",
+                "weight": 0.03
+              }
+            ]
+          },
+          "affiliations": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 0,
+            "altonian_civics": 0
+          },
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-120",
+              "ground": "feud",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-116",
+              "ground": "patronage",
+              "valence": 1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-118",
+              "ground": "service",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
+          "goals": [
+            "Have someone say how her son died"
+          ],
+          "beliefs": [
+            "He did not fall"
+          ],
+          "notes": "Met: Asks every stranger in the almonry whether they were there. Hides: Has his coat, with a soldier's buckle caught in it.",
+          "source": "ED-WR-0130"
         }
       ]
     },

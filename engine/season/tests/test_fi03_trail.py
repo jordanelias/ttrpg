@@ -1012,13 +1012,14 @@ def covered_convening(borrowed=True):
     return w, taking, e
 
 
-def test_a_borrowed_name_cover_frames_the_named_man_for_a_distant_learner():
+def test_a_borrowed_name_cover_frames_the_named_man_for_a_distant_learner(monkeypatch):
     """B11.64, F06's falsifier with AM-D-13's limit (1). The Duke takes a cover whose `as` is `p_mid`, then convenes: the convening
     anchors on `p_mid`, not on a Record id. The learner at `R` (`reach`, `told_by`) holds `(p_mid, date.scheduled, True)` and nothing
     naming the Duke; the stranger beside the Duke holds `seen{who: Duke}` and `(Duke, date.scheduled, True)`; `p_mid` holds
     `(Duke, date.scheduled, True)` through `witness_key`, and holds `(Duke, cover.assumed, True)` from the lap the cover was taken (its
     anchor too). CONTROL: the same world with a plain cover -- the learner holds `(cover, date.scheduled, True)` and nothing of the
     Duke or of `p_mid`."""
+    monkeypatch.setitem(epistemic.EVENT_REACH, "date.scheduled", "realm")      # a court called is its town's news since ED-IN-0637; what is read here is what ANY news of the realm says of a covered deed
     w, taking, e = covered_convening()
     cover = live_cover(w, DUKE)
     assert cover and w.records[cover].subject_matter == {"terms": DUKE, "as": NAMED}, w.records[cover].subject_matter
