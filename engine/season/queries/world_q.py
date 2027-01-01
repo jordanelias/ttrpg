@@ -7526,27 +7526,61 @@ def held_then(w: World, place: str, when: int) -> frozenset:
     return frozenset({holder_faction_of(w, place)} - {None})
 
 
-def gains_known(w: World, p: Person) -> tuple:
-    """ED-FA-0144, BEING GAINED ON: `((who brought it, its kind, whom it was done to, claim), ...)`: the quiet ways one house loses ground to another (`rosters.yaml: quarrel_gains`), as `p` has heard of them and not wholly
-    forgiven. Each is laid to whoever BROUGHT it, never to the judge or to whoever counted the votes: a judgment that binds somebody, to whoever opened the case; a motion carried, to its mover; an oath let go and sworn to
-    another house by the same lord in that season or the next, to whoever sits in the seat sworn to. They build a quarrel and feed no feeling (`person_q._harms` reads none of them)."""
-    out, seen = [], set()      # one gain an Event, however many claims of it
-    for c in p.ledger:
-        if c.predicate not in QUARREL_GAINS or (e := _event_behind(w, c)) is None or e.id in seen or (act := causing_act(w, e)) is None or not isinstance(act.payload, dict):
+def _brought_by(w: World, e: Event, judge: str) -> Optional[str]:
+    """WHO BROUGHT THE MATTER A JUDGMENT SETTLED: the maker of the petition it was docketed or opened on, else whoever opened the case; `None` where that was the judge, of their own motion, or nothing says."""
+    for cause in (event_by_id(w, k) for k in e.causes):
+        if cause is None:
             continue
-        by, touched = None, ()
-        if c.predicate == DETERMINED_KIND and c.subject in w.persons and any((t := edge_named(w, x.subject)) is not None and t.subject == c.subject and (t.kind in RESTRAINT_KINDS or t.imposed) for x in e.changes):
-            opened = [a.actor for _i, o in w.log.of_kinds(("case.opened",)) if o.emitted_at <= e.emitted_at and (a := causing_act(w, o)) is not None and subject_of(a) == c.subject]
-            by, touched = (opened[-1] if opened else None), (c.subject,)
-        elif c.predicate == "motion.carried" and (d := w.dates.get(act.payload.get(MOTION_KEY))) is not None:
-            by, touched = d["caller"], (d["against"],)
-        elif c.predicate == "duty.taken" and act.actor == c.subject and c.subject in w.persons:
-            left = {seat_faction(w, t.object) for t in w.persons[c.subject].tenures if t.kind == "oblige" and t.until is not None and not t.imposed and e.emitted_at - 1 <= t.until <= e.emitted_at}
-            lord = hold_force(w, subject_of(act))
-            by, touched = None if lord is None else lord.subject, tuple(sorted(left - {None, seat_faction(w, subject_of(act))}))
-        if by is not None and by != p.id and not any((c.when, c.lap) <= at and not left_of_it for at, left_of_it in forgiven_since(p, by)):
-            seen.add(e.id)
-            out += [(by, c.predicate, x, c) for x in touched]
+        opening = causing_act(w, cause) if cause.kind == "case.opened" else None
+        plea = opening.payload.get(DOCKET_PETITION) if opening is not None and isinstance(opening.payload, dict) else next(
+            (x.subject for x in cause.changes if getattr(w.records.get(x.subject), "kind", None) == PETITION_RECORD_KIND), None) if cause.kind in DOCKETING_KINDS else None
+        by = asker_of(w, plea) if plea in w.records else opening.actor if opening is not None else None
+        if by is not None:
+            return None if by == judge else by
+    return None
+
+
+@kept_while_reading
+def gains_done(w: World) -> tuple:
+    """ED-FA-0144, BEING GAINED ON: `((Event, who brought it, whom it was done to), ...)`: the quiet ways one house has lost ground to another (`rosters.yaml: quarrel_gains`), each laid to whoever BROUGHT it, never to the judge
+    or to whoever counted the votes: a judgment that binds somebody, to `_brought_by`; a motion carried, to its mover; a lord won away -- an oath to one house given up before its term, and one sworn to another by the same lord
+    that season or the next, asked for or offered (`retain`), with no tie left to the first -- to whoever sat in the seat sworn to. Read off the log, once a reading."""
+    out = []
+    for _i, e in w.log.of_kinds(tuple(QUARREL_GAINS)):
+        act = causing_act(w, e)
+        if act is None or not isinstance(act.payload, dict):
+            continue
+        if e.kind == DETERMINED_KIND:
+            man = subject_of(act)
+            if any((t := edge_named(w, x.subject)) is not None and t.subject == man and (t.kind in RESTRAINT_KINDS or t.imposed) for x in e.changes) and (by := _brought_by(w, e, act.actor)) is not None:
+                out.append((e, by, man))
+        elif act.verb == "motion":
+            if (d := w.dates.get(act.payload.get(MOTION_KEY))) is not None:
+                out.append((e, d["caller"], d["against"]))
+        else:
+            man, seat = (act.actor, subject_of(act)) if act.verb == "oblige" else (act.payload.get("to"), act.via)
+            if man not in w.persons or seat not in w.offices:
+                continue
+            ties = [(seat_faction(w, t.object) if t.kind == "oblige" else t.object, t) for t in w.persons[man].tenures if t.kind in ("oblige", "commit") and not t.imposed]
+            kept = {f for f, t in ties if t.since <= e.emitted_at and (t.until is None or t.until > e.emitted_at)}
+            left = {f for f, t in ties if t.kind == "oblige" and t.until is not None and e.emitted_at - 1 <= t.until <= e.emitted_at and (t.term is None or t.until < t.term.matures_at)}
+            lord = next((t.subject for t in sorted(edges_to(w, "hold", seat), key=lambda t: -t.since) if t.since <= e.emitted_at), None)
+            out += [(e, lord, f) for f in sorted(left - kept - {None, seat_faction(w, seat)}) if lord is not None]
+    return tuple(out)
+
+
+def gains_known(w: World, p: Person) -> tuple:
+    """`((who brought it, its kind, whom it was done to, claim), ...)`: of `gains_done`, those `p` has heard of, from the public record or from anybody, and not wholly forgiven: each by the first claim they hold of its kind about
+    anything or anyone in it, no older than the deed. They build a quarrel and feed no feeling (`person_q._harms` reads none of them)."""
+    heard = [c for c in p.ledger if c.predicate in QUARREL_GAINS]
+    out, done = [], gains_done(w) if heard else ()
+    for e, by, to in done:
+        act = causing_act(w, e)
+        about = {to, *(x.subject for x in e.changes), act.actor, act.payload.get("subject"), act.payload.get("to")}
+        later = min((o.emitted_at for o, _by, x in done if o.kind == e.kind and x == to and o.emitted_at > e.emitted_at), default=math.inf)      # word of a later loss of the same kind is no word of this one
+        c = next((c for c in heard if c.predicate == e.kind and c.subject in about and e.emitted_at <= c.when < max(later, e.emitted_at + 1)), None)
+        if c is not None and by != p.id and not any((c.when, c.lap) <= at and not left for at, left in forgiven_since(p, by)):
+            out.append((by, e.kind, to, c))
     return tuple(out)
 
 
@@ -7591,21 +7625,32 @@ def last_straw(w: World, harms: tuple, asked: Proposition) -> Optional[tuple]:
     return None if fresh is None or fresh == harms[0][2] else (fresh, harms[0][2])
 
 
-WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
+WAR_ASK, WAR_APPEAL, WAR_MEANS_OWED, WAR_OPEN = "ask", "appeal", "means", "open"
 WAR_WEARY = state_line("war_standing", "weary")          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
 
 
 def means_tried(w: World, p: Person, target: str, since: int) -> frozenset:
-    """ED-FA-0144: THE KINDS OF SOFT MEANS (`rosters.yaml: soft_means`) `p` HAS THEMSELVES USED TOWARD ANYONE OR ANY LAND OF `target` SINCE THE SEASON `since`, done and not only attempted, as their own ledger has it."""
+    """ED-FA-0144: THE KINDS OF SOFT MEANS `p` HAS THEMSELVES USED ON ANYONE OR ANY LAND OF `target` SINCE THE SEASON `since`: each act of `rosters.yaml: soft_means` that came to something (an Event its row emits, not a refusal),
+    where what that row says it is aimed at is theirs. What they did is so whether or not they remember it. Counting another's motion is no motion of one's own."""
     def theirs(x) -> bool:
         return isinstance(x, str) and (house_then(w, x, w.tick) if x in w.persons else holder_faction_of(w, x) if x in w.rungs else None) == target
-    acts = (act for c in p.ledger if c.doer == p.id and c.when >= since and (act := _act_behind(w, c)) is not None and act.verb in SOFT_MEANS and act.actor == p.id)
-    return frozenset(act.verb for act in acts if isinstance(act.payload, dict) and any(theirs(act.payload.get(k)) for k in ("subject", "to")))
+    done = set()
+    for verb, aimed_at in SOFT_MEANS.items():
+        for _i, e in w.log.of_kinds(tuple(VERB_TABLE[verb].emits or sorted({k for ks in VERB_TABLE[verb].emits_by_degree.values() for k in ks}))):
+            act = causing_act(w, e) if verb not in done and e.emitted_at >= since else None
+            if act is not None and act.verb == verb and act.actor == p.id and isinstance(act.payload, dict) and MOTION_KEY not in act.payload and any(theirs(act.payload.get(k)) for k in aimed_at):
+                done.add(verb)
+    return frozenset(done)
+
+
+def means_owed(w: World, p: Person) -> tuple:
+    """WHOSE HOUSE `p` COULD GO TO WAR WITH BUT FOR SOFT MEANS NOT YET TRIED (`WAR_MEANS_OWED`), by their heads: the occasion `war_means`, which says so to whoever plays them."""
+    return tuple(h for own in declares_for(w, p) for target in sorted(FACTION_BY_PROP) if war_stage(w, p, own, target) == WAR_MEANS_OWED and (h := head(w, target)) is not None)
 
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
     """HOW FAR THE QUARREL OF `own` WITH `target` HAS COME, for its head `p`: `ask`, a demand may be made; `appeal`, it is made and the King is to be asked; `open`, both have stood a season
-    unmet, they have tried two soft means on that house since the first harm (`means_tried`) and a last straw has fallen: war may be declared; `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
+    unmet, they have tried two soft means on that house since the first harm (`means_tried`) and a last straw has fallen: war may be declared; `means`, all but the two means; `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
     nor with or by one from outside the realm (ED-FA-0112, 0113)."""
     if own == target or head(w, target) == p.id or {own, target} & FOREIGN_FACTION_IDS or at_war(w, own, target) or not any(
             holder_faction_of(w, r) == target for r in w.rungs if w.rungs[r].kind in MARCH_TARGET_KINDS):
@@ -7618,7 +7663,9 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
         return WAR_ASK
     if _king_apart(w, own, target) not in (None, p.id) and not _king_asked(w, asked.id, w.tick):
         return None if _king_asked(w, asked.id, w.tick + 1) else WAR_APPEAL
-    return WAR_OPEN if asked.when < w.tick and last_straw(w, harms, asked) is not None and len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else None
+    if asked.when >= w.tick or last_straw(w, harms, asked) is None:
+        return None
+    return WAR_OPEN if len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else WAR_MEANS_OWED
 
 
 def war_straws(w: World, p: Person, targets) -> tuple:
@@ -12921,7 +12968,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_spent", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "war_spent", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
@@ -14017,6 +14064,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + tuple((ERRAND_SEP.join(row), "tithe_over") for row in refusers)     # v19 PARISH: whom a refused tithe is carried to, a seat over the refuser
                            + tuple((ERRAND_SEP.join(row), "war_foe") for row in war_foes(w, p))      # v19 WAR AND PEACE: with whom each war is to be ended
+                           + tuple((h, "war_means") for h in means_owed(w, p))      # ED-FA-0144: the soft means a war still waits on
                            # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
                            + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)
                            + tuple((ERRAND_SEP.join((m, x)), "pardon_at") for x, _s, o in straws if x in w.persons and o in w.records and pleads_for(w, p, m := _petition_terms(w.records[o].subject_matter)))      # a friend's plea raised again goes to the same holder

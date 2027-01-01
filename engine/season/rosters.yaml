@@ -542,13 +542,19 @@ rosters:
     note: >-
       THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which
       says to whom each is laid). They build a quarrel, are never its last straw (`WAR_STRAW_GRADE`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]
-    values: {matter.determined: 0.33, motion.carried: 0.33, duty.taken: 0.33}
+    values: {matter.determined: 0.33, motion.carried: 0.33, duty.taken: 0.33, retain.accepted: 0.33}
 
   soft_means:
     source: "ED-FA-0144 (three rulers, where the ladder ends)"
     note: >-
-      THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them. [ASSUMPTION; Jordan to correct: the list]
-    values: [petition, motion, open_case, covenant, argue, tell, give, transfer, confer]
+      THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]
+    values:      # each act, and which of its operands says at whom it is aimed
+      petition: [subject, to]
+      motion: [subject]
+      open_case: [subject]
+      covenant: [to]
+      argue: [to]
+      transfer: [to]
 
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
@@ -5960,6 +5966,8 @@ rosters:
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
+    # ED-FA-0144: the quarrel would allow war but that two soft means have not been tried on that house (`world_q.means_owed`, by its head). [ASSUMPTION; Jordan to correct: at the common worth]
+    war_means:   {answered_by: [petition, motion, open_case]}
     # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     war_spent:   {answered_by: [covenant], steps: 6}
