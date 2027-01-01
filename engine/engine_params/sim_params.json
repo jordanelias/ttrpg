@@ -6739,6 +6739,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.talk_patience",
+      "name": "talk_patience",
+      "value": 6,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.surveil_watch_rate",
       "name": "surveil_watch_rate",
       "value": {
