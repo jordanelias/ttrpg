@@ -1805,6 +1805,7 @@ REALM_HOUSES = frozenset(roster_list("goal_deeds", "houses"))
 AXIS_SIDES = roster_map("political_axes", "bodies")          # ED-IN-0611: `{body: {axis: {side: strong | mild}}}`
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
+SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:

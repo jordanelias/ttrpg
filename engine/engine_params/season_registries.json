@@ -6508,6 +6508,9 @@
             "person.died",
             "rung.razed"
           ],
+          "slights": [
+            "bond.refused"
+          ],
           "values": {
             "person.died": 3,
             "rung.razed": 3,
