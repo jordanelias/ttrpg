@@ -51,7 +51,7 @@ __all__ = ["install", "written_armies", "STARTING_ARMIES", "plan_for", "act_for"
 #: T1, which their Grand Master may levy. A faction not named (Altonia, Schoenland, Guilds, Restoration, Faction X) has no people in this world and no army. [ASSUMPTION; Jordan to correct]
 STARTING_ARMIES = {
     "fac_valorsmark": ("off_king", 10000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
-    "fac_varfell": ("off_duke_varfell", 8000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
+    "fac_varfell": ("off_duke_varfell", 6000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]; 8,000 until Halvardshelm went to Hafenmark (ED-SE-0120): a quarter of the people left is 6,500
     "fac_hafenmark": ("off_duchess_hafenmark", 5000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
     "fac_church_of_solmund": ("off_senior_inquisitor", 1000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
     "fac_löwenritter": ("off_grand_master", 1000, "terr_T1"),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
