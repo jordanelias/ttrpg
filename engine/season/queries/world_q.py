@@ -7357,10 +7357,10 @@ def speaks_for(w: World, pid: Optional[str], faction: Optional[str]) -> bool:
 
 def _still_theirs(w: World, aim: Optional[str], target: str) -> bool:
     """Is what `aim` names still to be had of `target`: a place it holds, or one of its people, living and free?"""
-    if aim in w.rungs:
-        return holder_faction_of(w, aim) == target
-    p = w.persons.get(aim)
-    return p is not None and faction_holding(w, aim) == target and not in_custody(p.tenures)
+    p = w.persons.get(aim)      # first: a person is a rung too, and is not of whatever ground they stand on
+    if p is not None:
+        return faction_holding(w, aim) == target and not in_custody(p.tenures)
+    return aim in w.rungs and holder_faction_of(w, aim) == target
 
 
 def _peaces(w: World) -> dict:
@@ -7381,7 +7381,12 @@ def demand_standing(w: World, own: str, target: str) -> Optional[Proposition]:
 
 
 def _taken_from(w: World, own: str, target: str) -> Optional[str]:
-    """A place `own` lost to force and `target` holds: title stays with the house that FIRST lost it until it is given up (ED-SE-0114), so whoever took it and lost it again was robbed of nothing."""
+    """The first of `_all_taken`, or `None`."""
+    return next(iter(_all_taken(w, own, target)), None)
+
+
+def _all_taken(w: World, own: str, target: str) -> list:
+    """The places `own` lost to force and `target` holds: title stays with the house that FIRST lost it until it is given up (ED-SE-0114), so whoever took it and lost it again was robbed of nothing."""
     title: dict = {}
     for _i, e in w.log.of_kinds((SEIZED_KIND, *HANDED_KINDS)):
         place = subject_of(causing_act(w, e)) if causing_act(w, e) is not None else None
@@ -7390,7 +7395,7 @@ def _taken_from(w: World, own: str, target: str) -> Optional[str]:
             title.pop(place, None)
         elif place in w.rungs and place not in title:
             title[place] = _dispossessed(w, e, place, {t.id: t for t in w.tenures if t.kind == "hold" and t.object in (place, hold_rung(w, place))})
-    return next((r for r, f in title.items() if f == own and holder_faction_of(w, r) == target), None)
+    return [r for r, f in title.items() if f == own and holder_faction_of(w, r) == target]
 
 
 def _borders(w: World, own: str, target: str) -> tuple:
@@ -8177,6 +8182,24 @@ def peace_offered(w: World, p: Person) -> tuple:
         if isinstance(said, dict) and said.get(FORM_KEY) in PEACE_FORMS and addressed_to(said, p.id):
             offered.add(said.get("terms"))
     return tuple(sorted(wars & offered))
+
+
+def peace_terms(w: World, p: Person, wars: tuple) -> tuple:
+    """WHAT EACH PEACE OFFERED THE HEAD OF A SIDE WOULD COST THEM, AND WHAT GOING ON DOES, one row a war (`Question.peaces`; weighed by `decision/choose.py::peace_term`): `(war, places left, places besieged, seasons stood,
+    a ruler held)`. A peace leaves each side with what it holds, so LEFT with the other are the places it took from them and what they went to war for and have not got, a town or a person to answer for a wrong (one thing, counted once). BESIEGED are their
+    places the other side sits before, as they have heard (`sieges_known`); a RULER HELD is either side's head in custody (`quarrels` reads the same). Nothing for one who leads neither side: they give up no town.
+    NOT READ, for the game has no reading of it: an army lost."""
+    out = []
+    for war in wars:
+        x = w.propositions[war]
+        sides = {head(w, x.subject): (x.subject, x.value), head(w, x.value): (x.value, x.subject)}
+        if p.id not in sides:
+            continue
+        own, foe = sides[p.id]
+        left = {*_all_taken(w, own, foe), *((x.scope,) if own == x.subject and x.scope is not None and _still_theirs(w, x.scope, foe) else ())}
+        risked = {t for b, shut in sieges_known(w, p) if seat_faction(w, b.under_way.act.via) == foe for t in shut if holder_faction_of(w, t) == own}
+        out.append((war, len(left), len(risked), w.tick - x.when, any(h in w.persons and in_custody(w.persons[h].tenures) for h in sides)))
+    return tuple(out)
 
 
 def _in_person(said: "dict | None") -> bool:
@@ -14048,7 +14071,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[0] = _stamped(replace(out[0], plans=plans), (), w, named=tuple((t, "unbuilt") for t in dict.fromkeys(t for t, _k in plans)))
     # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     if out and (offered := peace_offered(w, p)):
-        out[0] = _stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered))
+        out[0] = replace(_stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered)), peaces=peace_terms(w, p, offered))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     if out and hearings:      # HEAR/2: and, for each man before his bench, the seat that may hear him and the paper (`Question.hearings`)
