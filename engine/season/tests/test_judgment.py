@@ -216,6 +216,14 @@ def test_an_innocent_king_tells_the_confessor_so_is_believed_and_the_lie_falls_o
     assert occasion_of(w.persons[KING], cand, q, fx)[1] == "judged_falsely"
     assert "news.told" in _denied(w, KING, cand, 0)
     assert _answers(w, KING, DENIES_KEY) == [], "said once"
+    at, w.tick = w.tick, w.tick + 3
+    w.discard_caches()
+    assert _answers(w, KING, DENIES_KEY) == []
+    w.tick += 1
+    w.discard_caches()
+    assert _answers(w, KING, DENIES_KEY), "and again when a year has gone"
+    w.tick = at
+    w.discard_caches()
     back, _q = _answers(w, CONFESSOR, CLEARS_KEY)[0]
     blame = lambda p: person_q.regard_parts(p, KING, fx).harmed
     assert blame(heard) < 0.0 and blame(deaf) < 0.0

@@ -2308,12 +2308,12 @@ def deeds_to_judge(w: World, p: Person) -> tuple:
 
 def judgments_to_deny(w: World, p: Person) -> tuple:
     """ED-FA-0144, A LIE SHOWN FALSE: `((the act, whom to tell, the deed), ...)`: each judgment `p` has heard that they can say was not so (`denied_truly`): `tell` where that is true, `lie` for whoever did it. Told to whoever heads the
-    Church now, once; where they would not listen, once a season; not after it has been taken back."""
+    Church now, once in a year, whether they would not listen or did not believe it; not after it has been taken back. Another who saw it may come meanwhile. [ASSUMPTION; Jordan to correct: a year]"""
     judge = next((h for h in sorted(w.persons) if heads_church(w, h)), None)
     heard = {} if p.is_cohort or judge in (None, p.id) else {c.value: denied_truly(p, c.value) for c in p.ledger if c.predicate == CONDEMNS_KEY}
     if not any(x is not None for x in heard.values()):
         return ()
-    said = {a.payload.get(DENIES_KEY) for _i, e in w.log.of_kinds(("news.told", "news.untold")) if (e.kind == "news.told" or e.emitted_at == w.tick) and (a := causing_act(w, e)) is not None and a.actor == p.id and isinstance(a.payload, dict) and a.payload.get("to") == judge}
+    said = {a.payload.get(DENIES_KEY) for _i, e in w.log.of_kinds(("news.told", "news.untold")) if e.emitted_at > w.tick - len(SEASONS_OF_YEAR) and (a := causing_act(w, e)) is not None and a.actor == p.id and isinstance(a.payload, dict) and a.payload.get("to") == judge}
     done = said | {c.value for c in p.ledger if c.predicate == CLEARS_KEY}
     return tuple(("tell" if truly else "lie", judge, key) for key, truly in sorted(heard.items()) if truly is not None and key not in done)
 
