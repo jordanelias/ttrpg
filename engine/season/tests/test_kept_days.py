@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ..data.days import MET, ROAD, WORK
+from ..data.days import MET, ROAD, SITTING, WORK
 from ..data.matrix import WriteClass
 from ..data.verbs import PARTY_CLASS
 from ..decision import choose as C
@@ -235,11 +235,16 @@ def test_a_day_is_named_with_the_road_from_their_other_named_days_left_free(monk
 
 
 def test_a_case_nobody_there_may_judge_is_not_argued_and_waits_for_another_court(monkeypatch):
-    """A court is called over two cases. The one judge who comes may hear OUTSIDER's and not PARTY's."""
-    w = _town(monkeypatch)
-    whole = world_q.judges_at
-    monkeypatch.setattr(world_q, "judges_at", lambda w, did, matter: whole(w, did, matter) if matter != PARTY else set())
+    """Two cases are on one list. The one judge who comes may hear OUTSIDER's and not PARTY's."""
+    w = _called(monkeypatch, 30, VENUE)
+    w.dates["d"]["list"] = (PARTY, OUTSIDER)
+    for item in world_q.docketed(w, PARTY):
+        item["date"] = "d"
     w.docket.append({**world_q.docketed(w, PARTY)[0], "matter": OUTSIDER})
-    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), (PARTY, 40, _act("sp", "speak", actor=PARTY, via=None, subject=PARTY)),
-              (OUTSIDER, 40, _act("so", "speak", actor=OUTSIDER, via=None, subject=OUTSIDER))])
-    assert [a.actor for a in w.acts if a.verb == "speak"] == [OUTSIDER] and PARTY in world_q.waiting_matters(w, VENUE)
+    monkeypatch.setattr(world_q, "judges_at", lambda w, did, matter: {DUKE} if matter == OUTSIDER else set())
+    d = SeasonDriver(w)
+    d.day = 30
+    speaks = {who: Scene(who, who, [Act(who, who, "speak", payload={"subject": who}, form=SITTING)], day=30) for who in (PARTY, OUTSIDER)}
+    d.fall_due(mint_token(w, WriteClass.ACTS), 30)
+    kept, _ends, _given = work_due(w, mint_token(w, WriteClass.ACTS), 30, speaks, {})
+    assert set(kept) == {OUTSIDER} and not w.dates["d"].get("closed")
