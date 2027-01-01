@@ -922,7 +922,7 @@ class Pages:
 
     def open(self, sheet: Any) -> list:
         """The short page of this stop, and before it, where another had to be taken up, that it is so."""
-        before = [] if self.seat in (None, sheet.person_id) else self.passed(self.seat, sheet.person_id)
+        before = [] if self.seat is None or self.seat in self.w.persons else self.passed(self.seat, sheet.person_id)
         self.seat = sheet.person_id
         self._read(sheet)
         w, name = self.w, self.words.name
