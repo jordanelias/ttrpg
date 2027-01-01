@@ -42,7 +42,7 @@ _MARCH_KIND = VERB_TABLE["march"].emits_at(DECLARED)[0]
 _FIGHTING_KINDS = (_FIELD_WON, _FIELD_LOST, _MARCH_KIND, *(VERB_TABLE["march"].emits_at(b)[0] for b in (DRAWN, INVESTED)))
 _LEVY_RESISTED = VERB_TABLE["requisition"].draw_kinds
 _DISMISSED = VERB_TABLE["revoke"].emits[1]
-_ORDER_KIND = VERB_TABLE["issue"].emits[0]
+_ORDER_KINDS = VERB_TABLE["issue"].emits      # heeded or not, the order was given
 _BURNED_KIND = VERB_TABLE["destroy_record"].emits[0]
 _CHAIR_EMPTIED = (TENURE_CLOSED, _DISMISSED, PERSON_DIED)
 
@@ -554,10 +554,10 @@ def _sentenced(w, rd, now, line):
 
 def _contended(kind: str) -> Callable:
     def read(w, rd, now, line):
-        """The realm at odds over `line["axis"]` (`rosters.yaml: political_axes`): powers on both sides of it gave orders for their own side `within` so many seasons, from the order that made it both until one side has given none for
+        """The realm at odds over `line["axis"]` (`rosters.yaml: political_axes`): powers on both sides of it gave orders, heeded or not, for their own side `within` so many seasons, from the order that made it both until one side has given none for
         so long. An order for a side its giver's house does not take says nothing of the quarrel and is left out. Its sides: who gave the order that opened it, and whoever last ordered the other way."""
         last, out, until = {}, [], None
-        for _i, e in w.log.of_kinds((_ORDER_KIND,)):
+        for _i, e in w.log.of_kinds(_ORDER_KINDS):
             a = causing_act(w, e)
             goal = _goals.goal(subject_of(a), w.fixtures) if a is not None else None
             if goal is None or goal.axis is None or goal.axis[0] != line["axis"]:
