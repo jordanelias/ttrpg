@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 from engine.season.boot.realm import build_realm
 from engine.season.data.matrix import WriteClass
@@ -273,8 +274,12 @@ def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_le
     assert any(c.verb == "revoke" and c.subject == CROWN for q in Q.questions_for(w, w.persons[confessor]) for c in _formed(w, confessor, q))
     carrying = next(e.id for e in w.log if e.kind == "motion.carried")
     asked = next(q for q in Q.questions_for(w, w.persons[confessor]) if (CROWN, "carried") in q.occasions)
-    because = [resolve._opening_of(w, Act("a_why", confessor, "revoke", payload={"subject": x}, via="off_confessor"), asked, x, "carried") for x in (CROWN, king)]
-    assert because == [[carrying], [carrying]], "what a carried motion licenses names the motion as its cause"
+    strip = Act("a_why", confessor, "revoke", payload={"subject": CROWN}, via="off_confessor")
+    for occasions in (asked.occasions, ((CROWN, "recall"), *asked.occasions)):      # a seat may be up for recall too
+        monkeypatch.setattr(type(w.acts), "scene_of", lambda self, _id, q=replace(asked, occasions=occasions): SimpleNamespace(occasion=q))
+        assert resolve._occasion_ids(SimpleNamespace(_why={}), w, strip) == [carrying], "what a carried motion licenses names the motion as its cause"
+    monkeypatch.undo()
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, *a, **k: drawn.append(a[2].id) or real(self, *a, **k))
     assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["tenure.closed", "tenure.revoked"] and drawn == []
     assert {t.object for t in w.seat_holds(king)} == seats - {CROWN} and seats - {CROWN} and king in w.persons
 

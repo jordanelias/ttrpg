@@ -452,11 +452,13 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
         docked = docketing_event_of(w, paper)
         return [docked] if docked is not None else []
     name = name or next((n for i, n in occ.occasions if i == thing and a.verb in OCCASION_ANSWERS.get(n, {}).get("answered_by", ())), None)
+    if name == "recall" and (thing, "carried") in occ.occasions:
+        name = "carried"                                    # both are answered by the one act, and it is the motion that lets it be done
     if name in ("warrant", "errand", "carried"):
         if name == "warrant":
             about, kinds = warrants_for(w, a.actor, thing, a.verb), STANDING_OCCASION_OPENED_BY["Record"]
-        elif name == "carried":                             # the motion stands against a holding, whichever of the man and his seat the act names
-            about = tuple(world_q.MOTION_RECORD + t.id for t in (*edges_to(w, "hold", thing), *edges_of(w, "hold", thing)))
+        elif name == "carried":                             # the motion stands against the holding of the seat the act names
+            about = tuple(world_q.MOTION_RECORD + t.id for t in edges_to(w, "hold", thing))
             kinds = STANDING_OCCASION_OPENED_BY["Record.resolution"]
         else:                                               # an order to mend names the place (`decision/options.py::_errand_order`): its worn Sites opened the errand
             d = a.payload if isinstance(a.payload, dict) else {}
