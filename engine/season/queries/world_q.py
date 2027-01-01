@@ -2246,11 +2246,6 @@ def heads_church(w: World, pid: str) -> bool:
     return any(t.kind == "hold" and t.live and t.object == seat for t in w.persons[pid].tenures)
 
 
-def deed_key(doer: str, kind: str, to: str, when: int) -> str:
-    """ONE DEED, AS A JUDGMENT OF IT NAMES IT: who did it, what, to whom or what, and the season it was heard of."""
-    return ERRAND_SEP.join((doer, kind, to, str(when)))
-
-
 def condemned(w: World, doer: str) -> list:
     """`[(the judging Event, the deed it names), ...]` for every judgment given on a deed of `doer`'s, in order."""
     acts = ((e, causing_act(w, e)) for _i, e in w.log.of_kinds((CONDEMNED_KIND,)))
@@ -2258,22 +2253,25 @@ def condemned(w: World, doer: str) -> list:
 
 
 def deeds_to_judge(w: World, p: Person) -> tuple:
-    """ED-FA-0144, A JUDGMENT ON A DEED: `((deed, claim, "1" where its doer had been told such a deed was wrong and did it again), ...)`, the gravest first: for the head of the Church, whoever it is, each harm (`harms_known`) this
-    season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already. Nobody is judged for answering one of them, nor twice for one deed.
+    """ED-FA-0144, A JUDGMENT ON A DEED: `((deed, claim, "1" where its doer had been told such a deed was wrong and then did it), ...)`, such a one first and then the gravest: for the head of the Church, whoever it is, each harm
+    (`harms_known`) this season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already. A deed is `doer|kind|whom it was done to|season`, the season it
+    was DONE in where the log holds it (the doer's newest of that kind by the time it was heard of), so the same deed heard of twice is one; else the season it was heard of.
     [ASSUMPTION; Jordan to correct: the two seasons, and that the Church's own people are left to its courts]"""
     if p.is_cohort or not heads_church(w, p.id):
         return ()
     church = faction_prop_id(PARISH["faction"])
-    out = []
+    out = {}
     for doer, kind, to, c in harms_known(p):
         if c.when < w.tick - 1 or doer not in w.persons or not any(t.object in w.offices for t in w.seat_holds(doer)) or faction_of(w, doer) == church or to in w.persons and faction_of(w, to) == church:
             continue
-        key, before = deed_key(doer, kind, to, c.when), condemned(w, doer)
-        if any(k == key for _e, k in before):
+        done = next((e for _i, e in reversed(w.log.of_kinds((kind,))) if e.emitted_at <= c.when and getattr(causing_act(w, e), "actor", None) == doer), None)
+        key, before = ERRAND_SEP.join((doer, kind, to, str(c.when if done is None else done.emitted_at))), condemned(w, doer)
+        if key in out or any(k == key for _e, k in before):
             continue
-        again = any(k.split(ERRAND_SEP)[1] == kind and any(x.predicate == CONDEMNED_KIND and x.touched == doer and x.when <= c.when for x in w.persons[doer].ledger) for _e, k in before)
-        out.append((not again, -HARM_GRADES[kind], key, c.id))
-    return tuple((key, cid, "" if fresh else "1") for fresh, _grade, key, cid in sorted(out))
+        again = done is not None and any(k.split(ERRAND_SEP)[1] == kind and w.log.positions[e.id] < w.log.positions[done.id]
+                                         and any(x.predicate == CONDEMNED_KIND and x.touched == doer and e.emitted_at <= x.when <= done.emitted_at for x in w.persons[doer].ledger) for e, k in before)
+        out[key] = (not again, -HARM_GRADES[kind], key, c.id)
+    return tuple((key, cid, "" if fresh else "1") for fresh, _grade, key, cid in sorted(out.values()))
 
 
 def tithe_lords(w: World, pid: str) -> tuple:

@@ -2108,6 +2108,12 @@ def cited_said(c) -> Said:
     return Said(c.subject, c.predicate, c.value, c.confidence, c.chain, touched=c.touched)
 
 
+def deed_told(p: "Person", c, fx, tick: int) -> Said:
+    """THE `Said` THAT PASSES ON THE DEED OF THE ONE CLAIM `c` OF `p`'S, with whose hand they saw or were told of where its claim is about the one it was done to, at the confidence they hold it at now."""
+    pairing = paired_sighting(c, _seen_index(p.ledger)) if c.predicate in PAIRED_KINDS and is_deed(c) else None
+    return cited_said(c)._replace(pairing=pairing, confidence=LedgerReader(p.ledger, tick=tick, decay=fx.claim_decay()).present(c))
+
+
 def claim_origin(chain, holder: str) -> str:
     """THE ORIGIN OF A HELD CLAIM: the root of its `chain` where it was told, else `holder`, whose own it is (a firsthand claim). The one reading of it, for the support a claim has
     (`Reader._support`), the weight a filed claim carries (`world_q.filings`) and the item a held claim makes (`sigma._items_of`)."""

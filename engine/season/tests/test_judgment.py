@@ -4,16 +4,21 @@ from __future__ import annotations
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..data.verbs import AGAIN_KEY, CONDEMNED_KIND, CONDEMNS_KEY
-from ..decision.choose import occasion_of
+from ..decision.choose import house_term, occasion_of
+from ..epistemic import Seen
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q as Q
-from ..state.carriers import Act, Claim
+from ..state.carriers import Act, Candidate, Claim, Event
 from .test_in10_record_operands import _formed
 
 KING, DUCHESS, DUKE, CONFESSOR = "p_npc_020", "p_npc_050", "p_npc_052", "p_npc_021"
 
 
-def _heard(w, who, doer, kind, to, n=0):
+def _heard(w, who, doer, kind, to, n=0, done=True):
+    """`who` hears that `doer` did `kind` to `to`, which (`done`) was done just now and is on the log."""
+    if done:
+        w.acts.append(Act(f"a_{doer}_{kind}_{n}", doer, "requisition", payload={"subject": to}, day=1))
+        w.log.append(Event(f"ev_{doer}_{kind}_{n}", kind, [], [f"a_{doer}_{kind}_{n}"], w.tick, day=1))
     w.persons[who].ledger.append(c := Claim(f"c_{who}_{doer}_{kind}_{n}", who, doer, kind, True, w.tick, "told_by", 100, "own", touched=to))
     w.discard_caches()
     return c
@@ -40,7 +45,7 @@ def test_the_church_judges_one_deed_and_whose_it_was_and_the_realm_hears():
     town = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == "fac_hafenmark")
     assert _judgments(w, CONFESSOR) == [], "control"
     for who in (CONFESSOR, DUCHESS):
-        _heard(w, who, KING, "requisition.taken", town)
+        _heard(w, who, KING, "requisition.taken", town, done=who == CONFESSOR)
     assert _judgments(w, DUCHESS) == []
     (q, cand), = _judgments(w, CONFESSOR)
     assert cand.subject == KING and cand.operands["said"].predicate == "requisition.taken" and AGAIN_KEY not in cand.operands
@@ -53,14 +58,22 @@ def test_the_church_judges_one_deed_and_whose_it_was_and_the_realm_hears():
     assert any(c.predicate == CONDEMNED_KIND and c.touched == KING for c in w.persons[KING].ledger)
     assert person_q.regard(w.persons[KING], CONFESSOR, w.fixtures) < before[KING]
     assert _judgments(w, CONFESSOR) == [], "once for one deed"
+    w.tick += 1
+    _heard(w, CONFESSOR, KING, "requisition.taken", town, 9, done=False)
+    assert _judgments(w, CONFESSOR) == [], "though he hears of it again, from somebody else, a season on"
 
 
 def test_the_like_done_again_by_one_who_had_been_told_is_judged_as_that():
+    """CONTROLS: two such deeds done before he was told of either; another sort of deed."""
     w = build_realm(0)
+    _heard(w, CONFESSOR, KING, "requisition.taken", DUKE, 7)
     _heard(w, CONFESSOR, KING, "requisition.taken", DUCHESS)
     _declares(w, _judgments(w, CONFESSOR)[0][1])
     w.tick += 1
-    _heard(w, CONFESSOR, KING, "bond.refused", DUCHESS, 1)      # CONTROL: another sort of deed is no repeat
+    (left,) = _judgments(w, CONFESSOR)
+    assert AGAIN_KEY not in left[1].operands, "done before he was told"
+    _declares(w, left[1], 1)
+    _heard(w, CONFESSOR, KING, "bond.refused", DUCHESS, 1)
     assert [c.operands.get(AGAIN_KEY) for _q, c in _judgments(w, CONFESSOR)] == [None]
     _heard(w, CONFESSOR, KING, "requisition.taken", DUCHESS, 2)
     assert [(c.operands["said"].predicate, c.operands.get(AGAIN_KEY)) for _q, c in _judgments(w, CONFESSOR)] == [("requisition.taken", True)], "and it comes before the other"
@@ -74,3 +87,27 @@ def test_a_duchess_using_the_church_turns_on_it_when_it_judges_her():
     _heard(w, CONFESSOR, DUCHESS, "requisition.taken", DUKE)
     _declares(w, _judgments(w, CONFESSOR)[0][1])
     assert person_q.last_use(duchess, CONFESSOR) == -1
+
+
+def test_a_judgment_on_a_killing_says_whose_hand_it_was():
+    """The claim of a killing is about the one killed: those who hear the Confessor learn who did it as well, and nothing says the King is dead."""
+    w = build_realm(0)
+    dead = "p_npc_088"
+    confessor = w.persons[CONFESSOR]
+    for c in (Claim("c_dead", CONFESSOR, dead, "person.died", True, w.tick, "firsthand", 100, "own", 0), Claim("c_hand", CONFESSOR, dead, "seen", Seen(stratum="contested_physical", who=KING), w.tick, "firsthand", 100, "own", 0)):
+        confessor.ledger.append(c)
+    w.discard_caches()
+    (_q, cand), = _judgments(w, CONFESSOR)
+    assert cand.subject == KING and cand.operands["said"].subject == dead and cand.operands["said"].pairing.who == KING
+    _declares(w, cand)
+    far = w.persons[DUKE]
+    assert (KING, "person.died", dead) in {(by, kind, to) for by, kind, to, _c in person_q.harms_known(far)}
+    assert not any(x.subject == KING and x.predicate == "person.died" for x in w.propositions.values())
+
+
+def test_to_speak_of_somebody_is_no_judgment_on_them():
+    """Only a judgment weighs as a blow to the house of whoever it names. CONTROL: the same words as a judgment do."""
+    w = build_realm(0)
+    duchess = w.persons[DUCHESS]
+    word = lambda **more: house_term(duchess, Candidate("utter", DUCHESS, {"subject": DUCHESS, **more}), w.fixtures, {}, None)
+    assert word() == 0.0 > word(condemns="x|y|z|0")
