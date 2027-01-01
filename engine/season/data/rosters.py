@@ -1067,7 +1067,7 @@ def is_event_kind(k) -> bool:
 
 _FOLD_KEY_INELIGIBLE = "ineligible"
 _FOLD_KEY_REFUSED = "refused"
-_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast")      # v17 M.D3
+_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast", "sitting_put_off", "sitting_unkept")      # v17 M.D3
 
 
 def check_fold_kinds(mapping: dict) -> dict:
@@ -1097,7 +1097,7 @@ def check_fold_kinds(mapping: dict) -> dict:
 FOLD_KINDS = check_fold_kinds(roster_map("fold_kinds", "values"))
 FOLD_INELIGIBLE = FOLD_KINDS[_FOLD_KEY_INELIGIBLE]
 FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
-APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
+APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, SITTING_PUT_OFF, SITTING_UNKEPT = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
 
 
 def check_logged_kinds(mapping: dict) -> dict:
@@ -1812,6 +1812,7 @@ OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a pers
 PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
 QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
 SOFT_MEANS = {verb: tuple(at) for verb, at in roster_map("soft_means", "values").items()}
+BROKEN_OATH = roster_map("harm_grades", "broken_oath")      # ED-FA-0144: how grave a harm a broken oath is, by the form it was sworn in
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
 GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that serve an ambition or hurt it
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
@@ -1824,6 +1825,7 @@ RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war
 UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
+DEMAND_ID = "demand:"          # a demand's id begins with it (`loop/effects_information.py::_eff_declare`)
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:

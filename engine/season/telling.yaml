@@ -78,6 +78,8 @@ sentences:
   approach.deferred: "{who}'s meeting with {whom} was put off"
   approach.lapsed: "{who} waited to see {whom} and the chance passed"
   motion.lapsed: "{who} put a motion about {whom} and it came to nothing"
+  sitting.put_off: "the sitting {who} had called over {whom} was put off to another day"
+  sitting.unkept: "{who} did not hold the sitting they had called over {whom}"
   vote.uncast: "{who}'s motion about {whom} was counted, and some of their towns cast no vote"
   approach.refused: "{whom} would not see {who}"
   argument.held: "{who} argued with {whom} and neither gave way"
@@ -437,7 +439,7 @@ stems:
 
 # The forms an order or an offer of terms takes (`instruments.yaml`), and the words for a challenge's terms (`rosters.yaml: challenge_terms`).
 forms:
-  homage: "took homage from {to} for {about}"
+  homage: "offered to take {about}"
   land_grant: "granted {to} land under {about}"
   march: "made {to} warden of a borderland under {about}"
   peace: "offered {to} peace over {about}"
@@ -459,7 +461,7 @@ stakes:
 
 # A paper of each such form by name (`act_render.Words.record`), `{about}` the matter it rests on.
 papers:
-  homage: "the call for homage for {about}"
+  homage: "the offer to take {about}"
   land_grant: "the grant of land under {about}"
   march: "the keeping of a borderland under {about}"
   peace: "the offer of peace over {about}"
@@ -564,7 +566,7 @@ occasions:
   friend: "one they cared for had been taken, hurt or spoken against"
   field: "the war gave them somewhere to march"
   occupation: "their men stood in a place that was not yet theirs"
-  lead: "there was a wrong whose doer they did not know"
+  lead: "something had been done there, and they did not know by whom"
   fabric: "something beside them had fallen into disrepair"
   asked: "they had been asked"
   recall: "someone under them had defied them once too often"
@@ -696,6 +698,8 @@ unattributed:
   act.refused: "an attempt concerning {whom} was refused"
   approach.lapsed: "a wait to see {whom} came to nothing"
   motion.lapsed: "a motion about {whom} came to nothing"
+  sitting.put_off: "a sitting called over {whom} was put off to another day"
+  sitting.unkept: "a sitting was called over {whom}, and whoever called it did not hold it"
   vote.uncast: "a motion about {whom} was counted, and some towns cast no vote"
   approach.deferred: "{whom} was put off"
   appointment.resisted: "an appointment to {whom} was resisted"
@@ -1001,6 +1005,15 @@ page:
   left: "They have {met}, {talk} and {wrote} left to begin this season"
   offered: "{who} offers them {what}, for their pledge to {whom}"
   cares: "They care most now for {what}"
+  # going round a town and asking, and being asked
+  visit: "They could go round the town for a day and call on {what}"
+  visit.none: "There is nobody here they could call on now"
+  visit.set: "They will go round the town for a day, and first ask {who} about {whom}"
+  ask: "ask {who} about {whom}"
+  ask.above: "ask to see {who}, who stands above them, about {whom}"
+  press: "have it out with {who}, who would not speak of {whom}"
+  asked: "{who} asks them about {whom}"
+  silent: "say nothing of it"
   lapsed: "Nothing came of it when they went to {what}"
   kin: "of their family"                       # how whoever may be taken up after a death stood to the dead (`rosters.yaml: continuation_ties`; `anyone` stood in no such way)
   heir_title: "heir to what they held"
@@ -1043,6 +1056,10 @@ sitting:
   talk.rally.for: "They speak to {who} about {what}"
   talk.questioning.for: "They question {who}"                  # the matter is the one questioned
   talk.questioning.against: "{who} questions them"
+  # how it went, as it ends
+  most: "what told most was {who} from {ground}"
+  most.ill: "what told most was {who} from {ground}, and it told against them"
+  most.none: "nothing that was said moved anyone"
   matters.chosen: "They set out to have this talk"
   matters.self: "It is about them"
   matters.aim: "It touches what they are after"
