@@ -3253,14 +3253,15 @@ rosters:
       `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and
       hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between
       one of them and the King; `to_head` lists kinds that count only toward the head of
-      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had
+      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. A CLAIM ON THE EMPTY THRONE (a seat of `successions`) is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144).
+      FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had
       hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.]
       The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one.
       NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place
       sacked, damaged or raised (each names its town and not the building).
     values: [rule, against, safe, shelter, keep, mend, take, unity, orthodoxy]
     rows:
-      rule:       {serves: [duty.taken, detention.ended], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
+      rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
       against:    {serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # no blow struck at them: to curb a rival is not to kill one
       safe:       {serves: [detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
       shelter:    {serves: [body.tended, detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
@@ -5366,7 +5367,7 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
-             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended]
+             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5382,6 +5383,8 @@ rosters:
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
+      rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
+      succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
       tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}
@@ -5997,7 +6000,7 @@ rosters:
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     # v19 WAR AND PEACE: `commit` too, the yes a head gives for their power; at `field`'s worth, so peace weighs with a head what the next march does. [ASSUMPTION; Jordan to correct]
     peace_offered: {answered_by: [commit, release], steps: 6}
-    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: the first two at the common worth, the last at `field`'s]. `war_aim`: a power the head has a reason against, to ask first and, a season on, to go to war with;
+    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: the first two at the common worth, the last at `field`'s]. `war_aim`: a power whose harms to the head's house have built up (`built_up`), to ask first and, once a last straw falls (`last_straw`), to go to war with;
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
@@ -7479,8 +7482,8 @@ tables:
   # when asked and NEVER STORED: the store is `w.log`, so nothing is written twice and `write_matrix.yaml` has no row for a clock. Loaded and refused at load by
   # `data/rosters.py::clocks` (`_load_clocks`): a feeder `kind` outside `data/verbs.py::EMITTED_KINDS`, a `sign` outside {+1, -1}, a `start` outside `range`, a
   # faction outside `rosters: factions` (or `any`), a `weight` or `season_cap` that is no number not below 0; a band's `at` names a `Fixtures` field
-  # (`data/fixtures.py`), checked by `check_clock_bands` from `fixtures.py::load`. Folded by `queries/clock.py::clock_fold`; read world-side by
-  # `queries/world_q.py::clock` and person-side by `queries/person_q.py::believed_clock`. Nothing in the season loop reads a clock at B21d.02 (hash EQUAL).
+  # (`data/fixtures.py`), checked by `check_clock_bands` from `fixtures.py::load`. Folded by `queries/clock.py::clock_fold`; read by
+  # `queries/world_q.py::clock`. Nothing in the season loop reads a clock at B21d.02 (hash EQUAL).
   clocks:
     source: >-
       `proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b) (the form, the feeder table, the band table); workplan v12 B21d.02

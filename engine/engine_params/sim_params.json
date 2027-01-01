@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 632,
-    "uncited": 510,
+    "total": 635,
+    "uncited": 513,
     "of_which_assumption_grade": 7
   },
-  "count": 632,
+  "count": 635,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 73,
+    "engine.season": 76,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
@@ -643,6 +643,17 @@
       "citation_grade": "source"
     },
     {
+      "key": "engine.season.HEIRS_SHOWN",
+      "name": "HEIRS_SHOWN",
+      "value": 10,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/play_surface.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.SEASONS",
       "name": "SEASONS",
       "value": 2,
@@ -1000,6 +1011,28 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "[JUSTIFIED: the study's window for a windowed link, inherited, not fitted]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.WAR_HARM_SEASONS",
+      "name": "WAR_HARM_SEASONS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "and the different seasons harm must have come in, so that one bad season is no build-up [ASSUMPTION; Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.WAR_STRAW_GRADE",
+      "name": "WAR_STRAW_GRADE",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "the least grave harm that can be the last straw (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },

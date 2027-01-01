@@ -1365,10 +1365,14 @@ def _defence_context(p: Person, q: Question, r: str, records: list, memo: dict) 
     return r in memo["attackers"]
 
 
+def hostility(p: Person, r: str) -> float:
+    """HOW FAR `p` IS SET AGAINST `r`: their own rows against them (`held_against`), summed as `stance_toward` sums and read as a share of `STANCE_MAX`, from 0 to -1."""
+    return max(-1.0, sum(float(row[1]) * float(row[2]) for row in held_against(p, r)) / STANCE_MAX)
+
+
 def _hates(p: Person, r: str, fx: "Fixtures") -> bool:
-    """HOSTILITY: `p`'s own rows against `r`, summed as `stance_toward` sums and read as a share of `STANCE_MAX` clamped at -1, at or below `Fixtures enmity_floor`."""
-    against = held_against(p, r)
-    return bool(against) and max(-1.0, sum(float(row[1]) * float(row[2]) for row in against) / STANCE_MAX) <= fx.get("enmity_floor")
+    """Is `p` set against `r` at all, and their `hostility` at or below `Fixtures enmity_floor`?"""
+    return bool(held_against(p, r)) and hostility(p, r) <= fx.get("enmity_floor")
 
 
 @_context("enmity")

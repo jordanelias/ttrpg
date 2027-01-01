@@ -5,8 +5,9 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
+from ..data.rosters import HEAD_SEATS, SEASONS_OF_YEAR
 from ..data.states import FIGURES
-from ..decision.options import standing_gap
+from ..decision.options import hostility, standing_gap
 from ..gaps import Unspecified
 from ..state.world import World
 from . import person_q, world_q
@@ -32,13 +33,14 @@ def _named(w: World) -> list:
     return [p for _pid, p in sorted(w.persons.items()) if not p.is_cohort]
 
 
-def _faith_divide_realm(w: World) -> dict:
-    """`creed_divide`'s figure over every townsperson of the realm, each town's shares weighed by its heads."""
+def realm_creed_shares(w: World) -> dict:
+    """`world_q.creed_shares` over every townsperson of the realm, each town's shares weighed by its heads; `{}` where nobody is counted."""
     heads = {t: sum(p.weight for p in world_q.townspeople(w, t)) for t in _towns(w)}
-    shares = [world_q.creed_shares(w, t) for t in heads]
-    total = sum(heads.values())
-    creeds = {c for s in shares for c in s}
-    return {_realm(w): world_q.divide_of({c: sum(s.get(c, 0.0) * n for s, n in zip(shares, heads.values())) / total for c in creeds})} if total and creeds else {}
+    total, out = sum(heads.values()), {}
+    for t, n in heads.items():
+        for creed, share in world_q.creed_shares(w, t).items():
+            out[creed] = out.get(creed, 0.0) + share * n
+    return {creed: n / total for creed, n in out.items()}
 
 
 def _hunger(w: World) -> dict:
@@ -59,6 +61,11 @@ def _towns_hungry(w: World) -> dict:
 def _food_on_hand(w: World) -> dict:
     draw = world_q.subsistence_draw(w)
     return {t: float(cover) for t in _towns(w) if (cover := world_q.grown_cover(w, t, draw)) is not None}
+
+
+def _food_within_reach(w: World) -> dict:
+    reach = world_q.food_within_reach(w)
+    return {t: float(reach[t]) for t in _towns(w) if t in reach}
 
 
 def _quiet_seasons(w: World) -> int:
@@ -96,9 +103,36 @@ def _wrongs_by_own_side(w: World) -> dict:
             if (worst := max((person_q.grievance_against(p, h, w.fixtures, w.tick).total for h in person_q.officers_named(p, person_q.office_factions(p)) if h in w.persons), default=0)) > 0}
 
 
+def _oath_age(w: World) -> dict:
+    """By oath; `{}` while oaths run for no set term."""
+    term = w.fixtures.get("oblige_term")
+    return {t.id: term - (t.term.matures_at - w.tick) for t in w.tenures if t.sworn and t.live and t.term is not None} if term is not None else {}
+
+
+def _bodily_wrong(w: World) -> dict:
+    return {p.id: worst for p in _named(w)
+            if (worst := max((person_q.worst_bodily_wrong(p, x, w.fixtures) for x in person_q.deed_doers(p.ledger, {"kinds": sorted(person_q.BODILY_HARM)}, p.id) if x in w.persons), default=0)) > 0}
+
+
+def _hatred(w: World) -> dict:
+    return {p.id: worst for p in _named(w) if (worst := min((hostility(p, r) for r in {row[0] for row in p.stance} if r in w.persons), default=0)) < 0}
+
+
+def _ill_will(w: World) -> dict:
+    """Of each side's head, toward whom they take to be the heads of the others (`world_q.war_ground`'s reading)."""
+    out = {}
+    for seat in HEAD_SEATS:
+        held = world_q.hold_force(w, seat)
+        p = w.persons.get(held.subject) if held is not None else None
+        foes = {person_q.thought_to_hold(p, s) for s in HEAD_SEATS if s != seat} - {None, p.id} if p is not None else ()
+        if (worst := min((person_q.regard(p, x, w.fixtures) for x in foes), default=0)) < 0:
+            out[p.id] = worst
+    return out
+
+
 #: each figure of `states.yaml` and its reader, `w -> {whose: value}`; what stands at its ordinary value (a whole building, nobody's wrong) is left out of the answer where the row is long
 READERS = {
-    "faith_divide_realm": _faith_divide_realm,
+    "faith_divide_realm": lambda w: {_realm(w): world_q.divide_of(shares)} if (shares := realm_creed_shares(w)) else {},
     "church_influence": _of_realm(lambda w: world_q.clock(w, "church_influence", w.tick)),
     "towns_hungry": _towns_hungry,
     "quiet_seasons": _of_realm(_quiet_seasons),
@@ -118,6 +152,13 @@ READERS = {
     "scars": lambda w: {p.id: n for p in _named(w) if (n := max(p.scar.values(), default=0)) > 0},
     "wrongs": _wrongs,
     "wrongs_by_own_side": _wrongs_by_own_side,
+    "bodily_wrong": _bodily_wrong,
+    "hatred": _hatred,
+    "ill_will": _ill_will,
+    "war_standing": lambda w: {x.id: w.tick - x.when for x in w.propositions.values() if x.mood == world_q.WAR_MOOD and world_q._war_waged(w, x)},
+    "age": lambda w: {p.id: world_q.age_of(w, p.id) // len(SEASONS_OF_YEAR) for p in _named(w)},
+    "oath_age": _oath_age,
+    "food_within_reach": _food_within_reach,
     "standing": lambda w: {p.id: n for p in _named(w) if (n := standing_gap(p, w.fixtures, w.tick))},
 }
 if (_odd := set(READERS) ^ set(FIGURES)):

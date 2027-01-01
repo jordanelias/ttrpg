@@ -131,7 +131,9 @@ def test_a_row_done_or_turned_away_this_season_is_marked_spent():
             if "approach" in msg:
                 return json.dumps({"answer": None}) + "\n"
             pages.append(msg)
-            return "" if len(pages) > 1 else json.dumps({"pick": list(range(len(msg["offer"]["rows"]))), "halt": True}) + "\n"
+            rows = msg["offer"]["rows"]
+            sure = [i for i, r in enumerate(rows) if (r["candidate"]["verb"], r["candidate"]["subject"]) == ("revoke", "off_duchess_hafenmark")]      # first: no king may strip a duchy
+            return "" if len(pages) > 1 else json.dumps({"pick": [*sure, *(i for i in range(len(rows)) if i not in sure)], "halt": True}) + "\n"
 
     out = io.StringIO()
     serve(SEED, SEASONS, (seat,), Takes(out), out)
