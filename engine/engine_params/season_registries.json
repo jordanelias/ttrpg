@@ -4228,7 +4228,7 @@
           "made_by": "covenant",
           "in_person": false,
           "grantor_act": "issue",
-          "offered_when": "holds_land",
+          "offered_when": "leases",
           "term": 4,
           "lapse": "reverts",
           "due": [
@@ -16674,6 +16674,8 @@
         },
         {
           "verb": "covenant",
+          "weighs_lean": true,
+          "weighs_lean_note": "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`).",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -17816,6 +17818,8 @@
         },
         {
           "verb": "issue",
+          "weighs_lean": true,
+          "weighs_lean_note": "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`).",
           "public": true,
           "regard_sign": 0,
           "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
@@ -22242,6 +22246,15 @@
           "class": "\u2014",
           "social": "n/a",
           "by": "`ED-IN-0606` D: a tuple of `verb_table.yaml` verbs the person will not do, seated at world build from their `npcs.yaml` row's `lines:` (`boot/realm.py::_authored_lines`) and written NOWHERE in play: no step, so the gate refuses any write (`traits`' shape). Empty where unauthored. Read by `decision/choose.py::strike_scruples`",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Person",
+          "field": "undecided",
+          "steps": [],
+          "class": "\u2014",
+          "social": "n/a",
+          "by": "ED-FA-0144: the quarrels of the realm (`rosters.yaml: political_axes`) the person has taken no side in, seated at world build from their `npcs.yaml` row's `undecided:` (`boot/realm.py::_authored_undecided`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.cause_against`.",
           "emits": "\u2014"
         },
         {
