@@ -142,9 +142,9 @@ class ActStore:
     def get(self, act_id: str) -> Optional[Act]:
         return self._by_id.get(act_id)
 
-    def ids(self) -> frozenset:
-        """The id set, for the log's `causes[]` check. Frozen: the checker may not mutate it."""
-        return frozenset(self._by_id)
+    def ids(self):
+        """The ids, for the log's `causes[]` check: a view of them as they stand, which the checker cannot write through."""
+        return self._by_id.keys()
 
     def __iter__(self) -> Iterator[Act]:
         # A TUPLE COPY, NOT THE LIST. `iter(self._acts)` hands back an iterator over the live

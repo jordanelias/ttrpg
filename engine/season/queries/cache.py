@@ -40,7 +40,7 @@ FIRST -- CALENDAR, ENCOUNTER, MATTER, RESOLVE and WITNESS each do at entry -- so
 survives into a step that may have written Tenures since it was built (`04` AX-4: an object-side
 index is a barrier cache owned by Nobody; D-34: dropped at the next barrier). The one mid-step
 reader in production is `loop/resolve.py`'s scar fan, which calls `observers_for` immediately
-after its own `discard_caches()` with no Tenure write between; WITNESS discards at entry and writes
+after its own `discard_caches(unless_ties_stand=True)`, which drops this one unless no Tenure has been added, removed or edited since; WITNESS discards at entry and writes
 no Tenure. The worst case is the scan this replaced, once per barrier, not once per (event, person).
 
 WHAT IT DOES NOT COVER, said plainly -- THE SAME AS `presence_index`. A direct caller (a test, a
