@@ -194,7 +194,7 @@ SOMEONE = "someone"
 
 
 #: What an order says it orders, over the place it names.
-ORDERS = {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men"}
+ORDERS = {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men", "drill": "drill their men at {}"}
 #: The operands that say in what manner a thing is done, each value a plain word (`Words.choice`).
 MANNERS = ("form", "posture", "questioning", "kind")
 #: The claim stems whose value is a measure of goods, the goods named after the colon.
@@ -229,6 +229,7 @@ class Words:
             if t.kind == "contain":
                 self.stood.setdefault(t.subject, []).append(t)
         self.persons_named = frozenset(map(self.name, self.names))
+        self.factions_named = frozenset(self.proposition(pid) for pid in w.propositions if str(pid).startswith("fac_"))
 
     # -- names ---------------------------------------------------------------------------------
 
@@ -364,6 +365,8 @@ class Words:
         template = None
         if not who:                                                   # a post lost is not a post emptied
             template = (self.t.unattributed.get(f"{kind}@person") if whom in self.persons_named else None) or self.t.unattributed.get(kind)
+        if whom in self.factions_named:
+            template = self.t.unattributed.get(f"{kind}@faction") or template
         template = template or self.t.sentences.get(kind)
         if template is None:
             return f"something happened to {whom or 'someone'}"
@@ -432,7 +435,7 @@ class Words:
     def choice(self, verb: str, subject, operands, me: str = "") -> str:
         """What a person may do, as a phrase after "they may": `telling.yaml: choices`, the row for what the choice carries where there is one. `me` is the chooser."""
         ops = operands or {}
-        carried = {k for k, x in ops.items() if x is not None} | {x for x in ops.values() if isinstance(x, str)}
+        carried = ({"faction"} if str(subject).startswith("fac_") else set()) | {k for k, x in ops.items() if x is not None} | {x for x in ops.values() if isinstance(x, str)}
         template = next((text for key, text in self.t.choices.items() if key.startswith(f"{verb}@") and key.partition("@")[2] in carried), self.t.choices[verb])
         name = lambda x: "themselves" if x == me else self.name(x)
         plan = (ops.get("subject_matter") or {}).get("plan")

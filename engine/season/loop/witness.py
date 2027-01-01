@@ -116,7 +116,7 @@ ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival a `comply` that sends i
 
 
 def _orders_done_by(w, act, kind: str) -> list:
-    """ORDERS `mend`, `muster`: `(id, Record)` for each order of `kind` to `act`'s actor that his deed answers to (a mend: at the site's rung), less those he refused."""
+    """ORDERS `mend`, `muster`, `drill`: `(id, Record)` for each order of `kind` to `act`'s actor that his deed answers to (a mend: at the site's rung), less those he refused."""
     site = w.sites.get(subject_of(act)) if kind == "mend" else None
     if kind == "mend" and site is None:
         return []

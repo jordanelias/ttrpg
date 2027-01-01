@@ -1289,7 +1289,7 @@ def proceed(inp: Input, rng, decide: Optional[Callable] = None, deciders: Option
             n0 = rng.n
             v = view(inp, st, me, rng)
             fn = None if r.close == "exchange" else (deciders or {}).get(me.id, decide)
-            ch, frame = _taken(inp, st, v, me, fn(v, me) if fn else policy(inp, v, me))
+            ch, frame = _taken(inp, st, v, me, (fn(v, me) if fn else None) or policy(inp, v, me))      # a decider that gives no choice leaves it to them
             st, beat, heard_by = _exchange(inp, st, me, ch, rng, frame)
             _took(inp, rng, n0)
             beats.append(beat)

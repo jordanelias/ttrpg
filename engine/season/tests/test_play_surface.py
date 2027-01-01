@@ -757,7 +757,7 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 
 KING = "p_npc_020"
 #: One done at a meeting, one turned away, one long work: the three picks of the scripted seat.
-CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "p_npc_050"), ("research", "works_hearth_auerheim"))
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("revoke", "off_duchess_hafenmark"), ("research", "works_hearth_auerheim"))
 
 
 class _Seat:
@@ -812,7 +812,7 @@ def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
     if ran["fate"] == "waited":      # a day set with the other party: told the stretch it is held
         ran = next(f for f in seat_run.deliberations()[2]["fates"] if (f["verb"], f["about"][0]) == CHOSEN[0])
     assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
-    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "tie.refused", refused
+    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "revoke.unauthorized", refused
     assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits
     told = [(f["verb"], f["about"][0]) for m in seat_run.deliberations()[1:] for f in m["fates"] if f["fate"] != "waited"]
     assert len(told) == len(set(told)), "a thing that is over is told once"
@@ -1164,8 +1164,8 @@ def test_news_of_the_reader_says_they_and_what_says_little_waits_for_more():
 
 
 def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypatch):
-    """The played speaker reads what is in issue, how the room leans and what they may say, with no code; `more` shows the rest; a slip is asked again; a number says what it reads as, and a blank what
-    they think best. Every move, ground and issue the rosters hold has its words."""
+    """The played speaker reads what is in issue, how the room leans and what they may say, with no code; `more` shows the rest; a slip is asked again; a number says what it reads as, and a blank leaves
+    it to them. Every move, ground and issue the rosters hold has its words."""
     from ..data.rosters import GROUNDS, ISSUE_RUNGS, PROCEEDING_MOVES
     from ..harness import governance_spine as G, scenarios as SC
     from ..harness.chronicle import telling
@@ -1182,12 +1182,80 @@ def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypat
     first, second = seen
     assert first[1].move == first[0].options[14].move == "present" and any(x.startswith("   [14] bring out ") for x in lines)
     assert second[0].board and any(x.startswith("Brought out so far: ") for x in lines)
-    best = max(second[0].options, key=lambda o: o.ev)
-    assert (second[1].move, second[1].ground, second[1].item) == (best.move, best.ground, best.item)
+    assert second[1] is None                               # left to their own judgement
     # a talk that is no court has no rung in issue but the matter itself, and a point beaten down is no longer said to stand
     page = made[0].sitting(dataclasses.replace(second[0], issue=G.CHARGE, live_theirs=(0, "authority", None, 0.0)))
     assert any(x.startswith("In issue: the aim ") for x in page) and not any(x.startswith("Unanswered") for x in page)
     assert not [x for x in (*lines, *page) if CODE.search(x) or "court" in x]
+
+
+@pytest.mark.stretches(2)
+def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unplayed():
+    """An argument between two is put to the player of either, with no judge and no court. Every talk is asked for, so the season has some: blanks throughout leave the hash of the run nobody plays;
+    keeping silent throughout leaves another."""
+    from ..harness import play_surface as PS, scenarios as SC
+
+    def played(reply):
+        made, lines, asked = [], [], []
+
+        def pick(sheet):
+            page = made[0]
+            page.every_talk = True
+            page.open(sheet)
+            page.chose(taken := list(PS.take_ranked(sheet)))
+            return taken
+
+        def host(pid):
+            h = SC.played_host(pid, read=lambda prompt: reply(asked[-1]), out=lines.append, pages=lambda: made[0])
+            (role, decide), = h.deciders.items()
+            return dataclasses.replace(h, deciders={role: lambda v: (asked.append(v), decide(v))[1]})
+        r = SC.run("life", 0, 1, pick=pick, person="Aldric Tormann", host=host, on_build=lambda w: made.append(PS.Pages(w)))
+        return r["hash"], lines, asked
+    plain = SC.run("life", 0, 1, person="Aldric Tormann")["hash"]
+    left, lines, asked = played(lambda v: "")
+    silent, _, _ = played(lambda v: str(next(i for i, o in enumerate(v.options) if o.move == "rest")))
+    assert asked and left == plain and silent != plain, (len(asked), left, plain, silent)
+    assert any(" argue with " in x or " argues with them over " in x for x in lines), lines[:12]
+    assert not [x for x in lines if CODE.search(x) or "court" in x]
+
+
+def test_which_talks_are_put_to_the_player():
+    """What is about them, or touches an aim, a post or a kinsman of theirs, or one who wronged them, or what they chose by number; no other, unless they ask for every one. A sitting always."""
+    from types import SimpleNamespace as NS
+    from ..harness import play_surface as PS
+    from ..queries import world_q
+    from ..state.carriers import Proposition, Tenure
+    w = build_realm(0)
+    page, me = PS.Pages(w), w.persons[SEATED]
+    other = next(p.id for p in w.persons.values() if p.id != SEATED and not p.is_cohort and not any(t.kind == "kin" and me.id in (t.subject, t.object) for t in p.tenures))
+    for name, subject in (("idle", "set_s_020"), ("mine", SEATED), ("seat", next(t.object for t in me.tenures if t.kind == "hold"))):
+        w.propositions[name] = Proposition(name, "HOLDS", subject, "is spoken of", True, 0)
+    def talk(matter, rite="conversation", act=None, mine="for", theirs="against"):
+        """Why it is put to the player, or `None`."""
+        room = [NS(id=SEATED, side=mine, decides=mine == "against"), NS(id=other, side=theirs, decides=theirs == "against")]
+        put = page.talk(SEATED, NS(matter=matter, rite=NS(id=rite), room=room), act)
+        return None if not put else "sitting" if page.now is None else page.now[4]
+    assert [talk("idle"), talk("mine"), talk(world_q.ambitions(w, me)[0]), talk("seat"), talk("idle", rite="default")] == [None, "self", "aim", "post", "sitting"]
+    assert talk("mine") and page.now[5] == "talk." and talk("mine", mine="against", theirs="for") and page.now[5] == "own."      # whose mind is to be moved
+    argue = Act(id="a_talk", actor=SEATED, verb="argue", payload={"subject": "idle", "to": other})
+    assert not talk("idle", act=argue)
+    page.picked[SEATED] = {PS.plan_key("argue", "idle", argue.payload)}
+    assert talk("idle", act=argue) == "chosen" and not talk("idle")
+    assert page.talks() and talk("idle") == "all" and page.talks() and not talk("idle")
+    me.ledger.append(Claim("c_wrong", SEATED, other, "person.captured", True, w.tick, "firsthand", 100, "own", 1, touched=SEATED))
+    assert talk("idle") == "harmed"
+    w.add_tenure(Tenure("t_kin_talk", SEATED, other, "kin", since=0))
+    assert talk("idle") == "kin"
+
+
+def test_a_sitting_left_to_them_is_decided_as_it_is_unplayed():
+    """In the hearing the accuser decides by a draw over their own interior, and a turn the player leaves blank is theirs in the same way: one Event at one band, at each of several seeds. CONTROL: one
+    who only keeps silent comes to another somewhere among them."""
+    from ..harness import scenarios as SC
+    from ..queries.inputs import Choice
+    from .test_sc_hearing_sitting import _sit
+    seen = [[_sit(seed, decide=d)[4] for seed in range(6)] for d in (None, lambda v: None, lambda v: Choice("rest"))]
+    assert seen[0] == seen[1] != seen[2]
 
 
 def test_every_ending_a_scenario_can_reach_has_its_words():
