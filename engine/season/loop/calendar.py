@@ -17,11 +17,12 @@ from dataclasses import replace
 from ..data.days import FIRST_DAY, MET, NO_END, SITTING, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.days import REPLY
 from ..data.matrix import Step
-from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST
+from ..data.requires import Observation
+from ..data.rosters import ARMY_PASSED, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Act, Asked, Event, Scene, in_custody, subject_of
-from ..state.gate import Token
+from ..state.gate import Token, seat_faction
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
 from .deliberate import id_on_day
@@ -237,7 +238,8 @@ def due_days(w, first: int, last: int) -> set:
     sits = (when[1] for p in w.persons.values() if world_q.held_until(w, p) for _did, when in world_q.courts_of(w, p, (w.tick, first)) if when[0] == w.tick)         # a court calls a man from his long work for its days
     motions = (due_day(d) for d in w.dates.values() if "named_by" in d and not d.get("closed") and d["due_at"] == w.tick)     # v19 MOTION: a motion's day is folded to count it, and a court's to see whether its caller came
     lands = (due[1] for _sent, _act, due in on_the_road(w) if due is not None and due[0] == w.tick)      # v19 TRANSFER: the day goods are due
-    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits, *motions, *lands) if first <= day <= last}
+    passes = (day for p in w.persons.values() for day in world_q.passes(w, p))                     # v19: the day an army comes to a town on its road
+    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *passes, *sits, *motions, *lands) if first <= day <= last}
 
 
 def fall_due(self, token: Token, day: int) -> tuple:
@@ -354,6 +356,23 @@ def _motions(self, day: int) -> tuple:
 
 
 # -- v17 M.D1 -- what somebody was in the middle of falls due -----------------------------------------
+def _passing(self) -> list:
+    """v19 A TOWN CAN FALL: AN ARMY ON ITS ROAD COMES TO A TOWN TODAY AND IS SEEN THERE: one `army.passed` for each town between the ends of its road (`world_q.passes`), caused by the march and showing about how many soldiers
+    went by. Nothing is written: they do not stop. Once a town, however often the day is folded."""
+    w, out = self.w, []
+    for p in w.persons.values():
+        town = world_q.passes(w, p).get(self.day)
+        a = world_q.marching(p)
+        eid = H(w.world_seed, w.tick, p.id, f"{ARMY_PASSED}:{a.id}:{town}") if town in w.rungs else None
+        if eid is None or eid in self.act_of:
+            continue
+        men = world_q.host_men(w, [x.id for x in w.persons.values() if (on := world_q.marching(x)) is not None and on.id == a.id], seat_faction(w, a.via))
+        e = Event(eid, ARMY_PASSED, [], [a.id], w.tick, observed=(Observation(town, world_q.PASSING_STEM, world_q.one_figure(men)),))
+        self.act_of[eid] = a
+        out.append(e)
+    return out
+
+
 def arrivals(self, token: Token) -> list[Event]:
     """v17 M.D1: ON THE DAY BEING FOLDED (`SeasonDriver.day`), WHO ARRIVES, AND WHO IS STOPPED ON THE WAY. The driver calls it as each day opens and again as it closes, with the ACTS
     token: the arrival is the end of the act that set him out (`Underway.act`), and its Event cites that act, so what a `move` is read by reads this. Several who arrive on one
@@ -381,6 +400,7 @@ def arrivals(self, token: Token) -> list[Event]:
             e = Event(H(w.world_seed, w.tick, p.id, f"{s.earns}:{u.act.id}"), s.earns, [receipt], [u.act.id], w.tick, observed=s.observed, ending=change.ending)
             self.act_of[e.id] = u.act
             out.append(e)
+    out += _passing(self)
     for sent, act, change in deliveries(w, now):      # v19 TRANSFER: goods whose road ends today are set down
         if not out:
             w.step, w.frozen = Step.RESOLVE, False

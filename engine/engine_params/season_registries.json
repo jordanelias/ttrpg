@@ -7649,7 +7649,8 @@
             "dearth_ended": "dearth.ended",
             "army_unpaid": "army.unpaid",
             "kept_well": "town.kept_well",
-            "kept_badly": "town.kept_badly"
+            "kept_badly": "town.kept_badly",
+            "army_passed": "army.passed"
           }
         },
         "capabilities": {
@@ -10768,6 +10769,7 @@
             "confer.declined",
             "approach.refused",
             "army.arrived",
+            "army.passed",
             "transfer.made",
             "site.built",
             "site.restored",
@@ -10792,6 +10794,13 @@
               "touched": "subject",
               "weigh": "none",
               "patient": false
+            },
+            "army.passed": {
+              "doer": "actor",
+              "touched": "passed",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
             },
             "confer.declined": {
               "by": "confer",

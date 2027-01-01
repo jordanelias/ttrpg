@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import ARMY_PASSED, HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -271,7 +271,7 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         # told" does not describe a blow: `fight.declared` wrote nothing, so its referent was the struck man, and
         # `person_q.attributed_deeds` reads a claim's subject as the doer (H-192 (a)), so every witness held the VICTIM as the
         # wrongdoer. Such an Event keeps the actor (`out` above), which is the doer.
-        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS and e.kind not in ACTOR_DEED_KINDS):
+        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS and e.kind not in ACTOR_DEED_KINDS and e.kind != ARMY_PASSED):
             out = [r for r in (refs or ()) if r]
         # ED-FA-0059: AN ANSWER IS ALWAYS ABOUT ITS ORDER. A `comply` that opens no new obedience and moves only the man would leave no claim on the writ, so he could answer again and
         # would be counted as silent. The act's referents are added beside what the changes name.
@@ -332,6 +332,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
 
     if role in ("to", "subject"):
         return pay.get(role)
+    if role == "passed":                          # the town an army went by
+        return e.observed[0].subject
     if role == "town":                            # the town the thing or place named stands in, else the place itself
         at = w.sites[subject].rung if subject in w.sites else subject
         return world_q.settlement_at(w, at) or at

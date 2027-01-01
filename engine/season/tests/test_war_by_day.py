@@ -91,6 +91,28 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     assert world_q.place_of(w, SPY) == (AWAY if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
 
 
+def test_those_in_a_town_on_the_road_see_the_army_go_by_and_about_how_many():
+    """game-state (v19 A TOWN CAN FALL). Two legs from home there is a town between: on the day the army comes to it, and on no other, who stands in it learns who led soldiers past it and about how many, to one figure;
+    nobody in a town off the road does, and neither end of the road is passed. Once, however often the day is folded."""
+    w = _realm()
+    d = SeasonDriver(w)
+    _on(d, 1, _march(1, AWAY))
+    (day, town), = world_q.passes(w, w.persons[SPY]).items()
+    assert town not in (world_q.march_origin(w, SPY), AWAY) and day == 11 and day in due_days(w, 1, 90)
+    host, here = _army(w), [p.id for p in w.persons.values() if world_q.place_of(w, p.id) == town]
+    off = next(p.id for p in w.persons.values() if world_q.place_of(w, p.id) not in (town, None) and p.id not in host)
+    men = world_q.host_men(w, host, "fac_valorsmark")
+    assert here and not world_q.passes(w, w.persons[next(p for p in host if p != SPY)]) and _on(d, day - 1) == []
+    assert _on(d, day) == ["army.passed"] and _on(d, day) == [] == _on(d, day + 1)
+    seen, = [e for e in w.log if e.kind == "army.passed"]
+    assert seen.causes == ["m1"] and seen.day == day and world_q.event_place(w, seen) == town
+    d.witness(mint_token(w, WriteClass.INTERIOR), [seen])
+    knows = lambda p: {(c.subject, c.predicate, c.touched) for c in w.persons[p].ledger}
+    about = [c.value for c in w.persons[here[0]].ledger if (c.subject, c.predicate) == (town, world_q.PASSING_STEM)]
+    assert all((SPY, "army.passed", town) in knows(p) for p in here) and (SPY, "army.passed", town) not in knows(off), [x for x in knows(here[0]) if "pass" in x[1]]
+    assert about and abs(about[0] - men) <= 10 ** (len(str(men)) - 1) / 2 and not any(c.predicate == world_q.PASSING_STEM for c in w.persons[off].ledger)
+
+
 def test_the_season_brings_an_army_up_on_its_day(monkeypatch):
     """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand. v19 ROADS: a hard winter doubles the road, and each of them is told why
     (one taken in the field is not: he learns nothing of that day)."""
