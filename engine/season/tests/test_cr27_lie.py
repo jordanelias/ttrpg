@@ -60,7 +60,7 @@ def _world(lie_offered=True, record_gain=None):
     for pid in (T, HOLDER):               # each looked on day 1, and T saw neither of the others there then
         w.persons[pid].ledger.append(Claim(f"c_held_{pid}", pid, *CELL, TRUE_VALUE, 0, "firsthand", 80, "own", 1))
     # LIES: `Hh` is T's home, and to T's knowledge each hearer holds an office and could ask for what is in it: so a lie that there is less serves T
-    opened = sorted(PQ.HOLD_OPEN_KINDS)[0]
+    opened = PQ.TENURE_OPENED
     for day, (pid, seat) in enumerate(((HOLDER, "off_king"), (KNOWNOT, "off_senior_inquisitor")), 2):
         for x in (pid, seat):
             w.persons[T].ledger.append(Claim(f"c_seat_{x}", T, x, opened, True, 0, "firsthand", 80, "own", day))
@@ -236,17 +236,18 @@ def test_the_offer_is_gated_in_opening_set_and_not_in_resolvable_verbs():
 # ---- the row ------------------------------------------------------------------------------------
 
 def _less_own_kind(col):
-    """A column less `scruple.overridden` (B10.24), since `lie` may be a line of somebody's, and less `lie.called` (LIES), a lie caught out loud: the two kinds of its own."""
+    """A column less `scruple.overridden` (B10.24), since `lie` may be a line of somebody's, and less `lie.called` (LIES), a lie caught out loud: the two kinds of its own; and less `wrong.told` (FIELDWORK), `tell`'s alone: a lie tells on nobody."""
     if isinstance(col, dict):
         return {k: _less_own_kind(v) for k, v in col.items()}
-    return type(col)(k for k in col if k not in ("scruple.overridden", "lie.called")) if isinstance(col, (tuple, list)) else col
+    return type(col)(k for k in col if k not in ("scruple.overridden", "lie.called", "wrong.told")) if isinstance(col, (tuple, list)) else col
 
 
 def test_the_row_shares_tells_cell_and_kinds_and_mints_one_kind_of_its_own_for_being_caught():
     lie, tell = VERB_TABLE["lie"], VERB_TABLE["tell"]
     for col in ("eligibility", "beneficiary", "counterparty", "contests", "requires_typed", "emits",
                 "emits_on_refusal", "writes", "emits_by_degree", "refusals_by_clause"):
-        assert _less_own_kind(getattr(lie, col)) == getattr(tell, col), col
+        assert _less_own_kind(getattr(lie, col)) == _less_own_kind(getattr(tell, col)), col
+    assert "wrong.told" in tell.emits and "wrong.told" not in lie.emits
     assert LIE_VERBS == {"lie"}
     assert {k for r in VERB_TABLE.values() for k in (*r.emits, *r.emits_on_refusal) if k.startswith("lie")} == {"lie.called"}
 
