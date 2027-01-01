@@ -25,7 +25,7 @@ from typing import NamedTuple, Optional
 from . import files
 from ..gaps import Forbidden, Unspecified
 from engine.substrate.descriptors import (
-    ATTRIBUTES as _ATTRIBUTES, CAPABILITIES as _CAPABILITIES, PRACTITIONER_STATS as _PRACTITIONER_STATS, TRAITS as _TRAITS,
+    ATTRIBUTES as _ATTRIBUTES, CAPABILITIES as _CAPABILITIES, PEOPLE_OF, PRACTITIONER_STATS as _PRACTITIONER_STATS, TRAITS as _TRAITS,
     capability as _capability, rank_in_scale,
 )
 
@@ -249,17 +249,14 @@ def _load_offices() -> dict:
             law="`offices.yaml: meta: rule` -- one seat = one row; a repeated id is collapsed "
                 "by the seat index without a sound")
     _larder_reach_refusals([row for row in (*doc["seats"], *(doc.get("foreign_seats") or ())) if isinstance(row, dict)])
-    # A SEAT ROW MAY NAME THE SKILL ITS POST CALLS ON (B04.21): `capability: <a defined skill> | null`, row data and not a
-    # `Seat` field (the key is `capability:`, not `vocation:`). It is read through `seat_capability(id)`, below;
-    # a value that is not a member of `descriptors.CAPABILITIES` is refused here, naming the row.
-    for row in (*doc["seats"], *(doc.get("foreign_seats") or ())):
-        if isinstance(row, dict) and row.get("capability") is not None:
-            require_member(
-                row["capability"], _CAPABILITIES,
-                f"offices.yaml row {row.get('id')!r} names `capability: {row['capability']!r}`, which is not a defined skill",
-                "offices.yaml -- seats",
-                needs="a member of `descriptors.CAPABILITIES` (" + ", ".join(_CAPABILITIES) + ") or `null`",
-                law="`descriptors.CAPABILITIES` is the only skill definition in the engine; a seat row names one, it defines none")
+    # WHAT EACH POST ASKS FOR (ED-FA-0158): a kind's skills are defined ones, and every seat's post is in one kind, or in `unasked`, and in one alone.
+    kinds = doc.get("post_kinds") or {}
+    bad = sorted(k for k, row in kinds.items() if set(row) != {"main", "also", "posts"} or not {row["main"], *row["also"]} <= set(_CAPABILITIES) or row["main"] in row["also"])
+    named = [post for row in kinds.values() for post in row.get("posts", ())] + list(doc.get("unasked") or ())
+    amiss = sorted({str(s.get("post")) for s in (*doc["seats"], *(doc.get("foreign_seats") or ())) if isinstance(s, dict)} ^ set(named)) + sorted({x for x in named if named.count(x) > 1})
+    if bad or amiss:
+        raise Unspecified(f"offices.yaml `post_kinds:` is wrong at the kinds {bad} and the posts {amiss}", "offices.yaml -- post_kinds",
+                          needs="`{main: <skill>, also: [<other skills>], posts: [...]}` for each kind, and each seat's post in one kind or in `unasked`, once", law="ED-FA-0158 -- whoever fills a post weighs what it asks for")
     # A SEAT ROW MAY NAME THE ONE LEVEL AN ACT THROUGH IT BRINGS (B05.20, U1-D, D-U1-01a): `modifier: <a level> | null`, copied onto
     # `Office.modifier` by the realm builder and read by `seam/wrappers/sigma.py`'s `office` source alone. Absent or `null` is none.
     # A value that is no `sigma_leverage.LEVEL_SIGMA` name is refused here, naming the row: a typo would otherwise be a seat
@@ -533,6 +530,7 @@ DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v1
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+_POST_SKILLS = {post: (row["main"], tuple(row["also"])) for row in _OFFICES_DOC["post_kinds"].values() for post in row["posts"]}
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
 for _rs, _rw in REGENT_FOR.items():
@@ -1048,6 +1046,7 @@ COHORT_MOVES = roster("cohort_moves")
 # beside `_demand_earned` and a member here, in one edit.
 PERSON_DEMANDED = "person.demanded"
 ADMIT_ACT = "confer"      # the remit act whose holder names people to posts, and so may admit them to the house (`state/gate.py::may_admit`)
+WORD_KEY = "word"      # ORDERS, GO AND SEE: on a telling, the order to see that it answers (`world_q.word_for`)
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
 NEWCOMER_PREFIX = "p_of_"
@@ -1106,7 +1105,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1121,6 +1120,8 @@ LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
 ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
+KEPT_WELL, KEPT_BADLY = LOGGED_KINDS["kept_well"], LOGGED_KINDS["kept_badly"]      # ED-FA-0158
+KEPT_KINDS = frozenset({KEPT_WELL, KEPT_BADLY})
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
@@ -1190,6 +1191,19 @@ def check_season_band_factors(mapping: dict) -> dict:
 
 
 SEASON_BAND_FACTORS = check_season_band_factors(roster_map("season_band_factors", "values"))
+
+
+def check_keeping_bands(mapping: dict) -> dict:
+    """`rosters.yaml: keeping_bands` has one row for each band of the ladder, each a whole per cent of at least 0 for `rot` and, no more than 100 (nobody mints coin), for `dues`."""
+    labels = {d.name.capitalize() for d in _Degree}
+    bad = sorted(b for b in {*mapping, *labels} if set(row := mapping.get(b) or {}) != {"rot", "dues"} or b not in labels
+                 or any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in row.values()) or row["dues"] > 100)
+    if bad:
+        raise Unspecified(f"`keeping_bands` is wrong at {bad}", "rosters.yaml -- keeping_bands", needs="`{rot, dues}` in whole per cent for each band, `dues` no more than 100", law="ED-FA-0158")
+    return dict(mapping)
+
+
+KEEPING_BANDS = check_keeping_bands(roster_map("keeping_bands", "values"))
 
 
 def _check_scale_of_rung(mapping: dict, kinds) -> None:
@@ -1803,7 +1817,11 @@ GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that 
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
 REALM_HOUSES = frozenset(roster_list("goal_deeds", "houses"))
 AXIS_SIDES = roster_map("political_axes", "bodies")          # ED-IN-0611: `{body: {axis: {side: strong | mild}}}`
+for _people, _power in PEOPLE_OF.items():
+    require_member(_power, roster("factions"), f"`heritage_roster.people_of.{_people}` is {_power!r}, which is not a faction", "references/descriptor_registry.yaml -- heritage_roster",
+                   law="a people's power is a faction the roster names", needs="a `token_class: faction` name")
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
+UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
@@ -2244,7 +2262,6 @@ DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
 # B27.29: the deed kinds an Event that wrote nothing deposits ABOUT THE ACTOR, not about what the act named. Checked against the verb table's deed kinds at import, in `data/verbs.py::_check_actor_deed_kinds`; read by `epistemic.claim_subjects`.
 ACTOR_DEED_KINDS = roster("kinds_about_the_actor")
 GAVE_AWAY_KEY = "gave_away"       # FIELDWORK: what the fold writes on a telling that gave somebody away (`person_q.gives_away`), for WITNESS to name them by
-PRIVATE_HARMS = ACTOR_DEED_KINDS & frozenset(HARM_GRADES)      # FIELDWORK: a word passed on that gave somebody away: theirs to resent if they hear of it, and no house's
 # B27.03 (SC_C edit 2): the deed kinds a sentence's Event emits -- the claim's subject may be the one the deed was done TO. Checked against the verb table's deed kinds at import, in
 # `data/verbs.py::_check_counterparty_kinds`; unioned into `queries/person_q.py::PAIRED_KINDS`.
 COUNTERPARTY_KINDS = roster("counterparty_kinds")
@@ -3104,11 +3121,10 @@ CAPABILITY_USE_SITES = _capability_use_sites()
 _CAPABILITY_USES: Optional[tuple] = None
 
 
-def seat_capability(seat_id: str) -> Optional[str]:
-    """The skill a seat's post calls on (`offices.yaml`, `capability:`, B04.21), or `None`. The one declaration a decision
-    reads off a seat row: `decision/` reads the table's declarations (`04` §A.2), never the raw row, which also carries the
-    occupant authored at build (`holder:`)."""
-    return (SEAT_ROW_BY_ID.get(seat_id) or {}).get("capability")
+def post_skills(seat_id: str) -> tuple:
+    """WHAT THE POST OF THE SEAT `seat_id` ASKS FOR (`offices.yaml: post_kinds`, ED-FA-0158): `(its main skill, the others)`, or `()` where it asks for nothing in particular or no row authors the seat. The one declaration a decision
+    reads off a seat row: `decision/` reads the table's declarations (`04` §A.2), never the raw row, which also carries the occupant authored at build (`holder:`)."""
+    return _POST_SKILLS.get((SEAT_ROW_BY_ID.get(seat_id) or {}).get("post"), ())
 
 
 def require_use_site(site: str) -> str:

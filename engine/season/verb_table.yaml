@@ -452,6 +452,8 @@ verbs:
       basis:              ["confer.no_basis"]
       term:               ["confer.bad_term"]
       conferee:           ["confer.bad_conferee", "person.demanded"]
+      declined:           ["confer.declined"]      # ED-FA-0141: they were asked by letter and said no
+      put_off:            ["confer.put_off"]       # or not yet, which is remembered as no refusal
       banned:             ["confer.banned"]
       purview:            ["confer.unauthorized"]
       nomination:         ["confer.refused"]
@@ -827,7 +829,7 @@ verbs:
     beneficiary_note: "the forgery is minted into the FORGER's hand (`_mint_document`'s maker's `hold`), `survey`'s carrier: he holds it to plant it (`give`)."
     referent_class: Paper
     referent_class_note: "v12 B26.09 (`14_VERBS_MATERIAL_D` §3) [ASSUMPTION; medium; Jordan to correct; revert: the `own_ledger` cell and `referent_class: Record`]: FORMED ONLY ON A PAPER OF A FORGEABLE KIND HE HOLDS (`rosters.yaml: forgeable_kinds`; `queries/world_q.py::papers_held` stamps it as `Paper`, `data/verbs.py::PAPER_CLASS`, and NOT also as `Record`, so a writ he merely holds is no `comply`'s -- the card said `Record`, whose class is shared with `comply`, `carry`, `research`). The fold's `existence` and `held_by` stay the checks."
-    requires:    "the forger holds the paper he copies, knows the person it will name (or is that person), and is one person"
+    requires:    "the forger holds a paper in the hand he copies, knows the person the false letter speaks of (or is that person), and is one person"
     requires_typed:
       all:
         - form:      existence
@@ -844,9 +846,9 @@ verbs:
           relation:  individual
     requires_typed_note: "v12 B26.09 (`14_VERBS_MATERIAL_D` §3) [ASSUMPTION; medium; Jordan to correct; revert: v9 IN-45's `own_ledger` cell and sheet-only body]: A FALSE COPY OF A HELD PAPER. `subject` is a Record he holds (`existence` of kind `Record`, `held_by`: `give`'s and `carry`'s reading); `to` is whom the false paper names (`existence` of kind `Person`). Binding `to` beside `subject` puts `to` in `known_person_operands`, so `operand_bags` forms one Candidate per person the forger knows, himself included (`counterparty_may_be_self`: the old forgery's whole point was the forger as head). `individual` of `actor` is B10.60's: a population does not forge. The kind is the exemplar's, `rosters.yaml: forgeable_kinds`; the falsified key is `forged_key`'s; `_eff_forge` declines an exemplar gone, a kind not forgeable, or a `to` that is already the true value. NOT BUILT: the card's `Fixtures forge_names` bound on the fan (the newest N known persons): `known_persons` is a sorted id set with no recency."
     writes:      ["Record.exists", "Record.forgery_quality"]
-    writes_note: "v12 B26.09: one mint, `survey`'s: `loop/effects_information.py::_eff_forge` copies the exemplar (the act's `subject`, a paper he holds of a `rosters.yaml: forgeable_kinds` kind) whole, sets its one `forged_key` key to the act's `to`, and mints the copy through `_mint_document` as a Record of the exemplar's own kind, in the forger's hand (his `hold` riding on its receipt, `T-m`), winding no stage. `Record.forgery_quality` (check-only, the same mint), declared with its reader (`H-210`, v9 SC-02 `22b` step 25): the Record carries `rosters.yaml: forge_quality`'s value for its band (B07.02; `Fixtures.default_forgery_quality` is retired), and an inquiry examining it carries that quality into its roll's obstacle (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`). A pair written and read by nothing is `ID-13`'s defect, so the pair, its writer and its reader stand or go together. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair, the writer and the reader together.]"
+    writes_note: "FORGERIES (ED-FA-0160): the realm's forger writes a letter (`account`) saying what serves him of `to`, in the hand of the paper he copies (`_eff_forge`; `person_q.words_worth_forging`); what follows is the older body, for an act with no `said`. v12 B26.09: one mint, `survey`'s: `loop/effects_information.py::_eff_forge` copies the exemplar (the act's `subject`, a paper he holds of a `rosters.yaml: forgeable_kinds` kind) whole, sets its one `forged_key` key to the act's `to`, and mints the copy through `_mint_document` as a Record of the exemplar's own kind, in the forger's hand (his `hold` riding on its receipt, `T-m`), winding no stage. `Record.forgery_quality` (check-only, the same mint), declared with its reader (`H-210`, v9 SC-02 `22b` step 25): the Record carries `rosters.yaml: forge_quality`'s value for its band (B07.02; `Fixtures.default_forgery_quality` is retired), and an inquiry examining it carries that quality into its roll's obstacle (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`). A pair written and read by nothing is `ID-13`'s defect, so the pair, its writer and its reader stand or go together. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair, the writer and the reader together.]"
     emits:       ["record.forged", "scruple.overridden"]
-    emits_note: "v9 IN-45: `record.forged`, the kind the matrix names for a forgery (`write_matrix.yaml`'s `(Record, forgery_quality)` row), so the row and the matrix agree; it joins `(Record, exists)`'s `emits:` as `faction.surveyed` did for `survey`. Its own kind for `survey`'s reason (`faction.surveyed`'s `emits_note:`): a forgery is a private act, and neither broadcast channel reads it. Witnesses learn THAT a document was made; that it is false, nobody learns from the Event."
+    emits_note: "v9 IN-45: `record.forged`, the kind the matrix names for a forgery (`write_matrix.yaml`'s `(Record, forgery_quality)` row), so the row and the matrix agree; it joins `(Record, exists)`'s `emits:` as `faction.surveyed` did for `survey`. Its own kind for `survey`'s reason (`faction.surveyed`'s `emits_note:`): a forgery is a private act, and neither broadcast channel reads it. Witnesses learn THAT a document was made; that it is false, nobody learns from the Event. FORGERIES: whoever reads it may see it is false (`sigma.sees_the_forgery`), and then holds `record.forged` of the paper and of whoever gave it them."
     counterparty: to
     counterparty_note: "v12 B26.09: `to` is whom the false paper names; the fan reads it off the persons the forger knows and himself (`counterparty_may_be_self`), and the fold's counterparty clause refuses a hand-built act with none. The person named is a party, not a bystander: `epistemic.py`'s notice draw skips the person an act is aimed at (`counterparty_of(...) == pid`), as it skips the doer, so he holds the deed as the forger does and the act stays private to everyone else."
     counterparty_may_be_self: true
@@ -1716,11 +1718,11 @@ verbs:
     beneficiary_note: "`seize`'s column, for the same reason mirrored: the place passes to the person who pressed the siege, who is no operand of this act (nothing in the row binds him; he is read off the threat), and the yielder gains no more than the end of the war's cost, which no operand carries."
     referent_class: Rung
     referent_class_note: "IT FORMS ONLY ON A TOWN THE `siege` OCCASION NAMES (`rosters.yaml: occasion_answers`, `narrows: true`): hungry and besieged a season. v11 CP-T04-07: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s and `marshal`'s class, so a seat granting `dispatch` is offered the same Rungs for all three and the fold disposes (`surrender.unauthorized`: the exercised seat's purview must reach the place; `surrender.refused`: the effect declines a place that is no settlement, is not held, is under no siege that stands, or is held by a faction other than the seat's). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `cession` and `siege_pressed_by`, and a town changes hands only by blood or by `give`.]"
-    requires:    "the exercised seat's purview reaches the subject, a settlement"
+    requires:    "the exercised seat's purview reaches the subject, a settlement, or its holder stands inside it"
     requires_typed:
       form:      basis
       of:        subject
-      basis:     purview
+      basis:     purview_or_within
       conjunct:  authority
     requires_typed_note: "v11 CP-T04-07: `marshal`'s, `seize`'s and `requisition`'s ONE CONJUNCT, `authority` -- the exercised seat's purview reaches the subject's place (`state/gate.py::purview_reaches`). NO NEW STEM (AM-C-12): that the seat BELONGS TO `holder_faction_of(subject)` is asked by the EFFECT, through the cession basis's predicate (`state/gate.py::may_cede`, `may_warrant`'s shape), as `_eff_arrest` asks `may_warrant`; `data/requires.py` has no stem for a seat's faction and a typed conjunct for one would add a grammar. THE COST, STATED: Candidates form and are refused for seats of the wrong faction. [ASSUMPTION; medium; Jordan to correct; revert: the home's text, actor any member present.]"
     writes:      ["Tenure.until", "Tenure.since"]
@@ -2263,6 +2265,8 @@ verbs:
     grade:       "assumption"
     source:      "v19 MOTION part 2"
   - verb:        "revoke"
+    weighs_gap:  true
+    weighs_gap_note: "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post."
     public:      false
     stratum:     "binding_decision"
     eligibility: ["remit:revoke"]
@@ -2787,10 +2791,10 @@ verbs:
       Partial:      []
       Failure:      []
     emits:
-      Overwhelming: ["news.told", "confidence.broken", "wrong.told"]
-      Success:      ["news.told", "confidence.broken", "wrong.told"]
-      Partial:      ["news.told", "confidence.broken", "wrong.told"]
-      Failure:      ["news.untold"]
+      Overwhelming: ["news.told", "confidence.broken", "wrong.told", "lie.called"]
+      Success:      ["news.told", "confidence.broken", "wrong.told", "lie.called"]
+      Partial:      ["news.told", "confidence.broken", "wrong.told", "lie.called"]
+      Failure:      ["news.untold", "lie.called"]
     emits_note: "v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, an act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. FIELDWORK: it is held against the teller by whoever confided in them, asked or unasked (`rosters.yaml: harm_grades`). `wrong.told` rides the same bands and is kept only where the telling answers a question and says whose wrong something was (`loop/resolve.py::_wrong_told`)."
     contests_note: >-
       The prize is `a standing`, which is already rostered: loader invariant 9 (`04:467`) requires a
@@ -3604,10 +3608,10 @@ verbs:
       Failure:      ["Proposition.exists"]
     writes_note: "B25.06 (S2B §1): THE CELL IS THE `said` THE NAMED `holds` CONJUNCT CARRIES; THE MOOD IS `rosters.yaml: utter_mood_by_source`'s FOR THE QUESTION'S SOURCE; that he said it is not in doubt, so every band mints; whether the room believes it is the draw, and only `proposition.believed` triggers the told deposit (`rosters.yaml: told_on_kinds`, `loop/witness.py`). `_eff_utter` takes the Proposition's subject, predicate and value from `payload[\"said\"]` and its mood from `payload[\"mood\"]` (an explicit `predicate`/`value`/`mood` on the payload, the founder's creed, wins); `Fixtures utter_content: off` ignores both (the control). CARRIED FORWARD: v9 IN-11 (#453 §10.4 step 2): `_eff_utter` also opens the UTTERER'S `hold` on the new Proposition (the maker's-hold shape `create_record` already carries, and like it not a declared `writes:` pair -- the receipt is the Proposition's). It is what lets `commit` execute in computed play: a Proposition has no place, so only a live edge puts it in `reach`, and Q2 then raises the utterer's own claim about it as a question `commit`'s `existence` cell admits."
     emits:
-      Overwhelming: ["proposition.uttered", "proposition.believed"]
-      Success:      ["proposition.uttered", "proposition.believed"]
-      Partial:      ["proposition.uttered"]
-      Failure:      ["proposition.uttered"]
+      Overwhelming: ["proposition.uttered", "proposition.believed", "deed.condemned"]
+      Success:      ["proposition.uttered", "proposition.believed", "deed.condemned"]
+      Partial:      ["proposition.uttered", "deed.condemned"]
+      Failure:      ["proposition.uttered", "deed.condemned"]
     emits_note: "B25.06 (S2B §1): `proposition.believed` at Overwhelming and Success (the room took the word: the told copy lands on those present, the utterer on its chain), and at Partial and Failure only `proposition.uttered`, the ordinary deposit about the speaker."
     emits_on_refusal:
       holds:        ["utterance.empty"]

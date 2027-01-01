@@ -156,8 +156,7 @@ def test_g3_queens_seat_confer_opens():
     seat. Each row's `conferral` is read off the SHIPPED registry (`build_realm(0).offices`) onto a hand-built `_gov_world` (a realm
     costs about 0.6 s a seed, and the world is the one B21.14's band test draws on); then 40 world seeds are each drawn through
     the real `resolve`: never `confer.refused` (eligibility, the counterparty and the write admit the conferral; the band arms'
-    strict `kinds ==` read every other refusal), and the seat opens at Overwhelming, Success or Partial, `appointment.resisted` at
-    Failure with the seat still empty. FALSIFIER (run once, not kept): `conferral: null` on either row is refused at every seed --
+    strict `kinds ==` read every other refusal), and the seat opens without a die (ED-FA-0141). FALSIFIER (run once, not kept): `conferral: null` on either row is refused at every seed --
     since B21.80 with `confer.no_basis`, the `basis` clause's kind, which the strict `kinds ==` arms read."""
     from collections import Counter
 
@@ -183,12 +182,9 @@ def test_g3_queens_seat_confer_opens():
             assert "confer.refused" not in kinds, (seed, seat, row.conferral, kinds)
             band = out[0].degree
             bands[seat][band] += 1
-            if band == "Failure":
-                assert kinds == ["appointment.resisted"] and _hold(w, seat) is None, (seed, seat, kinds)
-            else:
-                assert kinds == ["tenure.opened"], (seed, seat, band, kinds)
-                h = _hold(w, seat)
-                assert h is not None and h.subject == "p_low", (seed, seat, band, h)
+            assert kinds == ["tenure.opened"], (seed, seat, band, kinds)
+            h = _hold(w, seat)
+            assert h is not None and h.subject == "p_low", (seed, seat, band, h)
             checked += 1
     assert checked >= 80, checked
     w, d = _gov_world()                                 # v19: the widow regent's title is handed to nobody
@@ -198,7 +194,7 @@ def test_g3_queens_seat_confer_opens():
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["confer.unauthorized"] and _hold(w, "off_widow_regent") is None
     for seat, c in bands.items():
-        assert c["Failure"] > 0 and sum(v for k, v in c.items() if k != "Failure") > 0, (seat, dict(c))
+        assert set(c) == {"Success"}, (seat, dict(c))      # ED-FA-0141: nobody holds it, so nobody resists
 
 
 # --- B21.16: ANY LISTED TITLE MAY CLAIM THE THRONE (HAPPENINGS-B edits 2-3, G1, G2) -------------
