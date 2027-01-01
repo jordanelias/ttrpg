@@ -41,6 +41,7 @@ class TroubleKind(NamedTuple):
     card: Optional[str]
     clock: "int | str | None"
     line: dict
+    says: Optional[str] = None
 
 
 def read_troubles(text: str) -> dict:

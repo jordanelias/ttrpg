@@ -114,6 +114,7 @@ sentences:
   card.drawn: "something befell {whom}"
   card.spell: "a season's weather settled on {whom}"
   card.spread: "the trouble spread to {whom}"
+  strife.told: "word of a strife at {whom} went out to the realm"
   carry.failed: "{who} failed to carry {whom} to its hearing"
   carry.refused: "{who} could not carry {whom} to a hearing"
   case.opened: "{who} opened a case against {whom}"
@@ -413,6 +414,7 @@ stems:
   levied: "{value} men were taken from {whom} for soldiers"
   lacks: "{whom} has no {value}"
   card: "at {whom}, {value}"                                       # the card's own text
+  strife: "word came of a strife at {whom}"                        # said whole by `states.yaml: troubles`, `says` (`act_render.Words.strife`)
   war: "{whom} is at war with {value}"
   at: "{whom} is at {value}"
   content: "{whom} is written down"
@@ -645,6 +647,7 @@ weights:
   army.unpaid: 50
   dearth.began: 50
   card.drawn: 50
+  strife.told: 50
   tenure.opened: 45
   tenure.closed: 45
   tenure.revoked: 46

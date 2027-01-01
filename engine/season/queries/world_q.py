@@ -4858,7 +4858,7 @@ def at_drill(w: World, faction: Optional[str], host) -> bool:
 
 
 def unit_to_drill(w: World, p: Person, rid: str) -> Optional[str]:
-    """`ED-IN-0627`: THE UNIT OF HIS ARMY `rid` THAT `p` CAN SPEND THIS SEASON DRILLING, the least drilled first, or `None`: he fears for his faction (`unfriendly_near`) or has been told to (`told_to_drill`), he is in a town some of its men come from, none of
+    """`ED-IN-0627`: THE UNIT OF HIS ARMY `rid` THAT `p` CAN SPEND THIS SEASON DRILLING, the least drilled first, or `None`: he fears for his faction (`unfriendly_near`) or has been told to (`told_to`), he is in a town some of its men come from, none of
     them is on the march nor has he marched this season, he sits before no town, and he has not drilled the army yet this season. A unit that fought this season has no season left to drill in. [ASSUMPTION; Jordan to correct:
     a unit is drawn from several towns, and its men come in to him]"""
     record = army_read(w, w.records[rid])[0]
