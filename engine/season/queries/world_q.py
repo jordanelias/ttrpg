@@ -35,7 +35,7 @@ from ..data.rosters import REALM_HOUSES, SAFE_HOUSES             # ED-FA-0129: `
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, WORKS_NEEDS, church_faction
+from ..data.rosters import ANSWERING_SKILL, AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import LIE_VERBS, aimed_at, reach_of
@@ -14998,14 +14998,14 @@ def done_well(verb: str, degree) -> bool:
 
 def practised(a, degree) -> tuple:
     """WHO PRACTISED WHAT AT AN ACT THAT ENDED AT `degree` (ED-FA-0158), `((person, skill), ...)`: its doer the skill its row names, where it was done well; and, where somebody was argued with to their face and gave no ground, they the
-    skill of answering, which is what they stood against it with (`rosters.yaml: proceeding_moves`, `answering`)."""
+    skill of answering, which is what they stood against it with (`data/rosters.py::ANSWERING_SKILL`)."""
     skill = VERB_CAPABILITY.get(a.verb)
     if not skill or (a.payload or {}).get("quiet"):      # v19 ARREST: nothing was contested, so nothing was practised
         return ()
     if done_well(a.verb, degree):
         return ((a.actor, skill),)
     other = counterparty_of(a.verb, a.payload or {}) if a.verb not in PASSING_VERBS and VERB_TABLE[a.verb].proceeds and DEGREE_STEP.get(degree) == DEGREE_STEP["Failure"] else None
-    return ((other, PROCEEDING_MOVES["argue"]["answering"]["fact"]),) if other else ()
+    return ((other, ANSWERING_SKILL),) if other else ()
 
 
 def _practice_credits(w: World) -> dict:

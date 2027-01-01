@@ -4656,7 +4656,8 @@
         "judge": {
           "main": "law",
           "also": [
-            "copying"
+            "copying",
+            "rebut"
           ],
           "posts": [
             "Cardinal of Justice",
@@ -4692,7 +4693,9 @@
         },
         "spokesman": {
           "main": "argue",
-          "also": [],
+          "also": [
+            "rebut"
+          ],
           "posts": [
             "Archbishop's Representative",
             "Guild Leader",
@@ -10155,7 +10158,7 @@
         "proceeding_moves": {
           "source": "V2 p2 \u00a7B (a move is read by its `effect`), \u00a7A.1 (`rank`, his rank in the proceeding's skill); V2 p4 \u00a7F 1 (the ploy is carried by `insincerity` on `argue` and `press`; `deceive` and `divert` are not built).",
           "cite": "B24p.01, R4",
-          "note": "THE MOVES A SPEAKER MAY MAKE, ONE ROW EACH, so that no move id is ever compared in code: the module reads `effect` and `draw`. `draw: true` moves roll the speaker's dice; `capability` is the skill whose rank joins them and is refused on a `draw: false` row. Whom a move is resisted by is not a cell: Will is the resisting attribute of every listener (A-137, V2 p4 \u00a7F 26). B24.03 added the hearing's `present`, `answer`, `impugn` and the bench's `rule`, `adjourn` to THIS roster, never a second one; `descends: true` (optional, a bool) says a yield also descends one rung of a type that has an issue ladder (`concede`'s). The sitting reads `descends` and the hearing's five rows; a rite lists the moves it admits, and the `default` and `inquisition` rites name them. `capability` is a skill id, or a map from EACH `issue_rungs` member to one: the rung argued is what is in issue (D-U1-03), so `argue` and `answer` draw on `law` on a rung of procedure or definition and on `argue` on one of fact or justification. A drawing move carries one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A sitting with no issue ladder is read at `fact`. `answering` (ED-FA-0158; `argue` alone has one) is the skill of an argument that answers the other side's point, where one that raises a new point reads `capability`. Whoever a speech is meant to move, and whoever is pressed, stand against it with that same skill of answering. The module reads the skill at the rung being argued, by what the speaker does (`proceeding.rank`). [ASSUMPTION; Jordan to correct]",
+          "note": "THE MOVES A SPEAKER MAY MAKE, ONE ROW EACH, so that no move id is ever compared in code: the module reads `effect` and `draw`. `draw: true` moves roll the speaker's dice; `capability` is the skill whose rank joins them and is refused on a `draw: false` row. Whom a move is resisted by is not a cell: Will is the resisting attribute of every listener (A-137, V2 p4 \u00a7F 26). B24.03 added the hearing's `present`, `answer`, `impugn` and the bench's `rule`, `adjourn` to THIS roster, never a second one; `descends: true` (optional, a bool) says a yield also descends one rung of a type that has an issue ladder (`concede`'s). The sitting reads `descends` and the hearing's five rows; a rite lists the moves it admits, and the `default` and `inquisition` rites name them. `capability` is a skill id, or a map from EACH `issue_rungs` member to one: the rung argued is what is in issue (D-U1-03), so every drawing move draws on `law` on a rung of procedure or definition; on one of fact or justification `argue` draws on `argue`, the rest on `rebut` (ED-FA-0158). A drawing move carries one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A sitting with no issue ladder is read at `fact`. An `argue` that answers the other side's point draws on `answer`'s skill, and one that raises a new point on its own. Whoever a speech is meant to move, and whoever is pressed, stand against it with `answer`'s skill too, and so does whoever an act that draws on `argue` is done to outside any sitting (`sigma._resisting_skill`). The module reads the skill at the rung being argued, by what the speaker does (`proceeding.rank`). [ASSUMPTION; Jordan to correct]",
           "rows": [
             {
               "id": "argue",
@@ -10166,12 +10169,6 @@
                 "definition": "law",
                 "fact": "argue",
                 "justification": "argue"
-              },
-              "answering": {
-                "procedure": "law",
-                "definition": "law",
-                "fact": "rebut",
-                "justification": "rebut"
               }
             },
             {

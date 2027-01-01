@@ -84,7 +84,7 @@ from ...data.rosters import pressed        # B26.01: the one reader of a questio
 from ...queries.person_q import holders_named
 from ...queries.person_q import present_persons                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
-from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
+from ...data.rosters import (ANSWERING_SKILL, ARGUING_SKILL, MOVE_SKILLS, AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, OCCASION_NARROWS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
 from ...data.verbs import VOCATION_SOURCED, DELIVERY_SOURCED, PETITION_CARRIED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
@@ -138,8 +138,11 @@ _RESOLVER = "d_sigma"
 
 
 def _resisting_skill(verb: str) -> Optional[str]:
-    """THE SKILL WHOEVER `verb` IS DONE TO RESISTS WITH: the verb's own, or none (the untrained score) where its row says it is not met in kind (`descriptors.CapabilityRow.resisted`, ED-FA-0158)."""
+    """THE SKILL WHOEVER `verb` IS DONE TO RESISTS WITH (ED-FA-0158): the verb's own; that of answering where the verb makes a case, as in any sitting; or none (the untrained score) where its row says it is not met in kind
+    (`descriptors.CapabilityRow.resisted`)."""
     key = VERB_CAPABILITY.get(verb)
+    if key == ARGUING_SKILL:
+        return ANSWERING_SKILL
     return key if key and descriptors.capability(key).resisted else None
 
 
@@ -2188,8 +2191,8 @@ def proceeding_dials(fx: Any) -> Any:
     beside the dice settings the proceeding shares with the single roll -- `pool_add` and `pool_floor` (`pool_pair`, the one reader of
     the `social_roll` site's `dice` row), `pool_default` and `opposition_rate` -- and the attribute scale's three numbers
     (`descriptors.ATTRIBUTE_FLOOR` and `ATTRIBUTE_CEILING`, and `pool.attribute_midpoint()`, the one mid-point), sixty-one names in all,
-    as a read-only mapping (sixty-five with B24.06's four). The fold's `fold_*` coefficients are not in it. `proceeding_input` (B24p.13) reads it and adds the two rosters
-    the module is handed (`moves`, `reads`), which are not settings. B24.06 adds the five `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
+    as a read-only mapping (sixty-five with B24.06's four). The fold's `fold_*` coefficients are not in it. `proceeding_input` (B24p.13) reads it and adds what
+    the module is handed beside them (`moves`, `reads`, `skills`, `questioner`), which are no settings, and lays over it the few an arrangement row sets for its own kind of sitting (`settings:`, ED-FA-0158). B24.06 adds the five `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
     pool_add, pool_floor = pool_pair(fx)
     d = {name: fx.get(name) for name in PROCEEDING_SETTINGS + HEARING_SETTINGS}
     d.update(pool_add=pool_add, pool_floor=pool_floor, pool_default=fx.get("pool_default"), opposition_rate=fx.get("opposition_rate"),
@@ -2433,17 +2436,6 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
                    strain=strain_carried(rattled_since(w, p.id) if w.persons.get(p.id) is p else (), fx))
 
 
-PLAIN_RUNG = "fact"      # an `issue_rungs` member: what a talk with no issue ladder is about
-
-
-def move_skills() -> Mapping:
-    """WHICH SKILL A SPEECH DRAWS ON (`rosters.yaml: proceeding_moves`; ED-FA-0158): `{what the speaker does: {the rung argued: skill}}`, for the four things that roll; `None` is a sitting with no issue ladder, read at `PLAIN_RUNG`:
-    what is in issue there is the thing said, and nobody disputes what a word means. Handed to the module, which reads it at the rung being argued (`proceeding.rank`)."""
-    cells = {"raises": PROCEEDING_MOVES["argue"]["capability"], "answers": PROCEEDING_MOVES["argue"]["answering"], "presses": PROCEEDING_MOVES["press"]["capability"], "impugns": PROCEEDING_MOVES["impugn"]["capability"]}
-    by_rung = {does: cell if isinstance(cell, Mapping) else dict.fromkeys(ISSUE_RUNGS, cell) for does, cell in cells.items()}
-    return MappingProxyType({does: MappingProxyType({**cell, None: cell[PLAIN_RUNG]}) for does, cell in by_rung.items()})
-
-
 #: The skill of the side that questions (`Rite.questions`): finding out what somebody knows, whatever they say to get it.
 QUESTIONERS_SKILL = "inquiry"
 
@@ -2634,9 +2626,9 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     filed = _filed_exhibits(w, verb, topic, knower) if exhibits is None else exhibits
     room, exhibits = _sitting_items(w, room, _on_axis(filed, _side_of(fid, subject)))
     dials = dict(proceeding_dials(fx))
-    dials["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}      # the two rosters the module is handed (its head)
+    dials["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}      # what the module is handed beside the settings (its head)
     dials["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
-    dials["skills"], dials["questioner"] = move_skills(), QUESTIONERS_SKILL
+    dials["skills"], dials["questioner"] = MOVE_SKILLS, QUESTIONERS_SKILL
     dials.update(row.get("settings") or {})        # what this kind of sitting sets otherwise (ED-FA-0158)
     inp = Input(rite=rite, matter=topic if topic is not None else (subject or ""), room=room,
                 grounds=tuple((g, r["reason"], era[g]) for g, r in GROUNDS.items()), dials=MappingProxyType(dials), state=state,

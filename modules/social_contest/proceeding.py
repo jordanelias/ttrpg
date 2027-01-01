@@ -4,11 +4,12 @@ A MODULE (A-25): it reads the typed `Input` and a keyed `Draw`, returns values, 
 It imports the dice engine, `fmath`, the record leaf (`engine/season/queries/inputs.py`), `.roll` and `.evidence`, nothing else. EVERY BRANCH READS A
 CELL: a rite's (`Rite.*`), a move's `effect` and `draw`, a ground's `reads`; no rite, move, ground or person id is compared.
 
-THE HOST HANDS THE TWO ROSTERS IN, `Input.dials` BEING THE ONE MAPPING THE RECORD HAS FOR THEM (a module holds no data, `FieldworkInput.terms`'s
+THE HOST HANDS ITS ROSTERS IN, `Input.dials` BEING THE ONE MAPPING THE RECORD HAS FOR THEM (a module holds no data, `FieldworkInput.terms`'s
 precedent): `dials["moves"]` is `{move id: (effect, draw)}` (`rosters.yaml: proceeding_moves`) and `dials["reads"]` is `{ground id: reads}`
 (`rosters.yaml: grounds`, `reads` in `item | want | hold | bond`). `want | hold | bond` are also the channel names of `Present.holds` and
-`Input.frames`, and the order of `Present.care` and `.stake`. [ASSUMPTION: `proceeding_dials` does not name them (B24p.04 landed 61 names); B24p.13's
-builder adds the two keys -- basis: the record has no field for a roster and this item may not edit it.]
+`Input.frames`, and the order of `Present.care` and `.stake`. `dials["skills"]` is `{what the speaker does: {rung, or None: skill}}` and
+`dials["questioner"]` the questioning side's skill (ED-FA-0158). [ASSUMPTION: `proceeding_dials` does not name them (B24p.04 landed 61 names); B24p.13's
+builder adds the keys -- basis: the record has no field for a roster and this item may not edit it.]
 DRAWS: every exchange takes `DRAWS_PER_EXCHANGE(G)` normals however it goes, in this order: `view` takes all but the last two, `exchange`
 takes the hold and then the speech. `exchange` asserts its two and, given `mark` (`rng.n` before the view), the whole count; the sitting
 (B24p.11's `proceed`) passes it.

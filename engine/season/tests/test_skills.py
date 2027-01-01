@@ -6,13 +6,13 @@ from dataclasses import replace
 
 from engine.substrate.descriptors import CAPABILITIES
 
-from ..data.verbs import VERB_CAPABILITY, VERB_TABLE
+from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATIONS
 from ..loop.effects_combat import _eff_train
 from ..loop.resolve import _learns_by_doing
 from ..loop.witness import _skill_shown
 from ..queries import world_q
 from ..queries.person_q import CAPABILITY_CLAIM, believed_capability
-from ..seam.wrappers.sigma import move_skills
+from ..data.rosters import MOVE_SKILLS
 from ..state.carriers import Act
 from ..state.gate import NO_CHANGE
 from .test_sc_proceeding_host import _world
@@ -149,8 +149,8 @@ def test_a_judge_who_knows_the_law_makes_more_of_the_proof_and_nothing_of_none(m
 
 
 def test_every_skill_is_drawn_on_somewhere():
-    spoken = {skill for does in move_skills().values() for skill in does.values()}
-    assert set(CAPABILITIES) == {*VERB_CAPABILITY.values(), *spoken} and "rebut" in spoken
+    spoken = {skill for does in MOVE_SKILLS.values() for skill in does.values()}
+    assert set(CAPABILITIES) == {*VERB_CAPABILITY.values(), *spoken} == VOCATIONS and "rebut" in spoken          # and every one of them can be taught
     rolled = {row.capability for row in VERB_TABLE.values() if row.governing}
     assert {"management", "law", "deceit", "argue", "command"} <= rolled
 
@@ -225,3 +225,37 @@ def test_what_a_poor_lord_lets_go_astray_of_the_dues_is_lost_and_not_the_towns()
         return [(w.rungs[r].stores or {}).get(M.COIN, 0) - b for r, b in zip(places, before)]
     (town_well, house_well), (town_badly, house_badly) = takings("Success"), takings("Failure")
     assert town_badly == town_well > 0 and house_badly == house_well * 75 // 100
+
+
+def test_whoever_is_argued_with_and_gives_no_ground_practises_answering(monkeypatch):
+    """ED-FA-0158: the skill they stood against it with. Not where they were moved, nor by a word in passing, nor where nothing was contested; and a crowd learns nothing."""
+    from ..data.matrix import Step
+    from ..loop import resolve as R
+    from ..loop.driver import mint_token
+    from ..state.gate import WriteClass
+
+    def after(verb="argue", degree="Failure", crowd=False, **payload):
+        w = _world()
+        w.step = Step.RESOLVE
+        p = w.persons["p_mid"]
+        p.capability = {"rebut": 3}
+        if crowd:
+            monkeypatch.setattr(type(p), "is_cohort", property(lambda _self: True))
+        monkeypatch.setattr(world_q, "practice_index", lambda _w: {(x, "rebut"): set(range(7)) for x in ("p_low", "p_mid")})
+        monkeypatch.setattr(R, "rose_lately", lambda _w, _p: False)
+        act = Act("a1", "p_low", verb, payload={"to": "p_mid", "subject": "m1", **payload})
+        w.acts.append(act)
+        _learns_by_doing(w, mint_token(w, WriteClass.ACTS), act, degree)
+        out = p.capability["rebut"], "rebut" in (w.persons["p_low"].capability or {})
+        monkeypatch.undo()
+        return out
+    assert after() == (4, False)
+    assert after(degree="Partial") == after(degree="Success") == after("tell") == after(crowd=True) == after(quiet=True) == (3, False)
+
+
+def test_whoever_is_won_over_outside_a_sitting_resists_as_they_would_in_one():
+    from ..seam.wrappers.sigma import _opposition_of
+    w = _world()
+    w.persons["p_mid"].capability = {"argue": 1, "rebut": 5, "management": 4}
+    assert _opposition_of(w, "p_mid", "retain") == _opposition_of(w, "p_mid", "argue") == 5.0
+    assert _opposition_of(w, "p_mid", "issue") == _opposition_of(w, "p_low", "issue")          # a good steward is no harder to command

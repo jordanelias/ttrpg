@@ -48,7 +48,7 @@ Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *meas
 | none, and right | `tie` (from `copying`), `give` (a hand-over), `carry`, `destroy_record`, `sabotage`, `move`, `migrate`, `work`, `restore` (hands, not the lord's), `riot`, `commit`, `forgive`; `march` (the field reads `command`); `construe`, `marshal`, `order_unit` (nothing is rolled) | |
 | left open | `train`: a teacher's skill was dropped from v19 (`part7`, GOODS/3); section 7 reads the teacher's rank as a limit only | |
 
-**What resists.** Whoever an act is done to resists with their own rank in the same skill, except in `law`, `management` and `deceit` (`resisted: false`): a good steward is no harder to command.
+**What resists.** Whoever an act is done to resists with their own rank in the same skill, or in `rebut` where the act makes a case (`argue`), in a sitting and out of one; except in `law`, `management` and `deceit` (`resisted: false`): a good steward is no harder to command.
 
 **Attributes moved with them.** `issue`, `requisition`, `warrant`: Reason and Presence (today Presence alone). **Grace** (ED-FA-0148) joins Presence where the act is done before company that expects form: `confer`, `oblige`, `succeed`. In a sitting Grace already meets the room's `standard`; an `audience` is the loosest there is (`plain`), so raise it to `routine`, and to `demanding` before a ruler or a cardinal. Parliament and the council are `routine`; read them again once the feelings session's work lands.
 
@@ -107,7 +107,7 @@ Questioned by somebody good at finding out, the speaker gives way 44 times in 10
 
 ## 5. Posts
 
-**As built:** `offices.yaml: post_kinds` names, for each kind, the skill its work mostly turns on (`main`), the others it asks for (`also`) and the posts of that kind; a part is its skill, so no list of parts was needed, and no seat row names a kind. The loader refuses a post in no kind or in two. The unused per-row `capability:` key and `seat_capability` are gone. `council` waits for `rebut`. Three posts this table missed: Knight of the Peace (judge), Royal Investigator (finder), Riskbreaker Commander (agent).
+**As built:** `offices.yaml: post_kinds` names, for each kind, the skill its work mostly turns on (`main`), the others it asks for (`also`) and the posts of that kind; a part is its skill, so no list of parts was needed, and no seat row names a kind. The loader refuses a post in no kind or in two. The unused per-row `capability:` key and `seat_capability` are gone. `council` is `rebut`, among what a judge and a spokesman are asked for. Three posts this table missed: Knight of the Peace (judge), Royal Investigator (finder), Riskbreaker Commander (agent).
 
 | part | attributes | skill | shown by |
 |---|---|---|---|

@@ -21,7 +21,8 @@ from ..data.arrangements import GROUNDS, PROCEEDING_MOVES, RITES
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import PROCEEDING_FAULTS, roster
 from ..queries.inputs import Choice, Cond, Input, Point, Present, Rite, SocialContestInput, Sitting
-from ..seam.wrappers.sigma import QUESTIONERS_SKILL, move_skills, proceeding_dials
+from ..data.rosters import MOVE_SKILLS
+from ..seam.wrappers.sigma import QUESTIONERS_SKILL, proceeding_dials
 
 FX = DEFAULT_FIXTURES
 
@@ -45,7 +46,7 @@ def _dials(fx=FX, **over) -> dict:
     d = dict(proceeding_dials(fx))
     d["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}
     d["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
-    d["skills"], d["questioner"] = move_skills(), QUESTIONERS_SKILL
+    d["skills"], d["questioner"] = MOVE_SKILLS, QUESTIONERS_SKILL
     d.update(over)
     return d
 
@@ -664,3 +665,22 @@ def test_the_view_shows_the_chooser_the_odds_of_an_ordinary_bench_on_his_reading
     assert P.view_odds(inp, replace(v, mood=0.9)) > P.view_odds(inp, replace(v, mood=-0.9))
     assert P.view_odds(inp, replace(v, side="against", mood=0.9)) < P.view_odds(inp, replace(v, side="for", mood=0.9))    # a room that leans HIS way is his loss on `against`
     assert P.view_odds(replace(inp, rite=replace(inp.rite, close="consent")), v) == 0.0
+
+
+def test_what_a_speech_draws_on_is_read_by_what_is_done_and_the_rung_it_is_done_on():
+    """ED-FA-0158. Four ranks that differ, so the one read is known: a new point reads the skill of making a case, an answer, a press and an attack on a source that of answering; on what a paper means everyone reads the law;
+    whoever questions reads finding out, whatever they say; and whoever hears or is pressed stands against it with answering."""
+    from dataclasses import replace
+    ranks = dict(ranks=(("argue", 1.0), ("inquiry", 2.0), ("law", 3.0), ("rebut", 4.0)))
+    room = [_p("a", "for", **ranks), _p("b", "against", **ranks), _p("j", decides=True, **ranks)]
+    read = lambda inp, st: [P.rank(inp, st, room[0], does) for does in ("raises", "answers", "presses", "impugns")]
+    plain = _inp(room)
+    assert read(plain, P.start(plain)) == [1.0, 4.0, 4.0, 4.0]
+    ladder = _inp(room, _rite(issues=("fact", "definition")))
+    assert read(ladder, P.start(ladder)) == [1.0, 4.0, 4.0, 4.0]
+    assert read(ladder, replace(P.start(ladder), issue=1)) == [3.0] * 4
+    asked = _inp(room, _rite(questions="for"))
+    assert read(asked, P.start(asked)) == [2.0] * 4 and P.rank(asked, P.start(asked), room[1], "answers") == 4.0
+    ground = plain.grounds[0][0]
+    opposing = lambda **kw: P.speech(plain, P.start(plain), room[0], room[0], room[2], ground, None, "raises", **kw)[2].opposition
+    assert opposing() == room[2].will + 4.0 and opposing(press_on=room[1]) == room[1].will + 4.0
