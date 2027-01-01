@@ -102,7 +102,7 @@ def test_hungry_cohort_thins_ten_five_three():
 
 
 def test_cohort_at_weight_three_thins_to_one_and_dies_only_there():
-    w, seen = _famine(3, 3, 2, 500)
+    w, seen = _famine(3, 5, 2, 500)
     assert seen[0][:2] == (2, 0), seen                                    # body 0 at weight 2: thinned, NOT dead
     assert seen[1] is None, "the cohort was not removed at weight 1 and body 0"
     tick1 = [e.kind for e in w.log if e.emitted_at == 1]
@@ -110,6 +110,6 @@ def test_cohort_at_weight_three_thins_to_one_and_dies_only_there():
 
 
 def test_famine_loss_zero_is_the_control():
-    w, seen = _famine(3, 3, 1, 0)
+    w, seen = _famine(3, 5, 1, 0)
     assert seen == [None], "at `famine_loss` 0 a cohort at body 0 did not die as it does today"
     assert not [e for e in w.log if e.kind == "weight.changed"]
