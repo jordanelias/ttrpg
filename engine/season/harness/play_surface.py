@@ -98,7 +98,7 @@ from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
 from ..queries.inputs import Choice, PlayHost
 from ..seam.wrappers.sigma import PROCEEDING_ROLE
-from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
+from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, opening_kinds, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -214,7 +214,7 @@ def held_against_true(w: Any, p: Any, link: Mapping) -> list:
         subject by [ASSUMPTION; H-192] and not by anything the ledger says (measured at seed 0, one season: `survey.failed`, `forge.failed` and `argument.lost` claims read their subject as doer and the Event's
         actor is another), so it would show the player a lie he never held; the world's answer is `actor_of` the
         Event the claim was deposited from. A TOLD claim has no Event of its own to read (its deposit's cause is the telling), so it is left out: no row, not a row that agrees.
-      * HOLDER: each seat or rung a claim of a `hold` opener's kind (`HOLD_OPEN_KINDS`) is about, `person_q.holders_named` (persons only, living or dead);
+      * HOLDER: each seat or rung a claim that somebody came to hold it (`person_q.opening_kinds`) is about, `person_q.holders_named` (persons only, living or dead);
         the world's answer is `world_q.hold_force`'s holder. `holders_named` is over-inclusive by its own account (the conferrer beside the man conferred on), so `agrees` is one-sided: the world's holder is among them.
       * DEATH: each `person.died` deed claim, read as its subject dead as `holders_named` reads it; the world's answer is that he is no longer in `w.persons`. [ASSUMPTION; medium; Jordan to correct;
         revert: leave the death rows out. A kill's claim may anchor on the killer (`person_q.deed_doer`'s note), who lives: such a row reads `agrees=False` though the ledger lied about nothing.]"""
@@ -229,7 +229,7 @@ def held_against_true(w: Any, p: Any, link: Mapping) -> list:
                 out.append(Held(p.id, cid, "doer", by_id[cid].subject, doer, so, doer == so))
     opener: dict = {}                                  # seat or rung -> the id of the first claim of a hold opener's kind about it
     for c in ledger:
-        if c.predicate in HOLD_OPEN_KINDS and w.class_of(c.subject) in ("Office", "Rung"):
+        if c.predicate in opening_kinds(c.subject) and w.class_of(c.subject) in ("Office", "Rung"):
             opener.setdefault(c.subject, c.id)
     for obj in sorted(opener):
         named = tuple(h for h in holders_named(ledger, obj) if is_person(w, h))
