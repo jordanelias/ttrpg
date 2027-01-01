@@ -447,7 +447,7 @@ demands:
   claim: "demanded {what} of {whom}, claiming it as theirs"
   people: "demanded {what} of {whom}, for their own people there"
   grain: "demanded {what} of {whom}, for its grain"
-  near: "demanded {what} of {whom}, the nearest town to their own"
+  redress: "demanded {what} of {whom}, in redress for the harm done to them"
 
 # What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
 reasons:
@@ -518,7 +518,7 @@ occasions:
   asked: "they had been asked"
   recall: "someone under them had defied them once too often"
   peace_offered: "peace had been offered"
-  war_aim: "another power had what they had reason to want"
+  war_aim: "their house had a quarrel of a year with another power"
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"
   demanded: "a town of theirs had been demanded"
@@ -879,6 +879,36 @@ page:
   heir_title: "heir to what they held"
   sworn: "sworn to them"
   friend: "a friend of theirs"
+
+# A SITTING (a court, a council, a bargaining, an argument between two), AS WHOEVER SPEAKS IN IT READS IT (`play_surface.Pages.sitting`): what may be said, a phrase after "they may", one a move (`rosters.yaml: proceeding_moves`; `move@relation` first where
+# there is one); what an argument rests on, one a ground (`grounds`); what is in issue, one a rung (`issue_rungs`). {ground} is the ground's phrase, {item} the thing shown, {frame} what the hearers care for.
+# All wording [ASSUMPTION; low; Jordan to correct; revert: edit the row].
+sitting:
+  argue: "argue from {ground}"
+  argue@answers: "answer the other side from {ground}"
+  press: "press the other side on {ground}"
+  concede: "give way on the point"
+  rest: "say nothing more for now"
+  present: "bring out {item}"
+  answer: "answer {item} from {ground}"
+  impugn: "cast doubt on where {item} came from, by {ground}"
+  rule: "rule on it"
+  adjourn: "put it off to another day"
+  ground.evidence: "the proof in {item}"
+  ground.evidence@own: "a proof of their own"            # where what is answered is named, and not the proof it is answered with
+  ground.consequence: "what will come of it"
+  ground.consequence@frame: "what will come of it, for those who care for {frame}"
+  ground.authority: "what is held to be right"
+  ground.solidarity: "whom they stand with"
+  issue.procedure: "whether it is rightly before the court"
+  issue.fact: "what happened"
+  issue.definition: "what it should be called"
+  issue.justification: "whether there was good reason for it"
+  for: "for the side that raised it"
+  against: "for the side it was raised against"
+  leans: "The room leans their way"
+  doubts: "The room leans against them"
+  listens: "The room has not made up its mind"
 
 # How a played run ended, by the name its scenario gives the ending (`harness/scenarios.py`), and by what that was for the one played where the name has no row.
 endings:
