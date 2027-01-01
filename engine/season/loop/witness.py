@@ -37,7 +37,7 @@ from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, C
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
 from ..data.verbs import VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -61,7 +61,7 @@ from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND
-from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -635,7 +635,8 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
         last = beats[-1]
         if row["close"] == "consent" and sitting.ended == "yielded" and last.side == against_side and PROCEEDING_MOVES[last.move]["effect"] == EFFECT_YIELD:
             act = causing_act(w, e)
-            terms = topic_of(act, None) if act is not None else None
+            paper = next((w.records[c.subject].subject_matter for c in e.changes if c.subject in w.records), None)
+            terms = (paper.get("terms") if isinstance(paper, dict) else None) or (topic_of(act, None) if act is not None else None)          # ED-FA-0144: what the paper rests on, which for homage is no house
             if terms is not None:
                 facts.append(("accepted", terms, last.mover, None, None))
     bench = world_q.ending_bench(e)
@@ -689,7 +690,7 @@ def forget(w, token, p, cap: int, cited) -> None:
     a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each person and faction the leaving claims
     bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
-    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p), w.tick, world_q.wars_heard_over(w, p))
+    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p) | trouble_q.cards_kept(w, p) | oaths_kept(p), w.tick, world_q.wars_heard_over(w, p))
     going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
     referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
     rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "scar_hold", "scar_primary_mass",
@@ -1104,7 +1105,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             if e.kind in APPROACH_KINDS:
                 other = self._asked.pop(e.id)      # v19 MOTION: a lapsed motion is one Event a person told, the mover's own among them, so each hears it once
-                both = (other,) if e.kind in (MOTION_LAPSED, VOTE_UNCAST) else (self.act_of[e.id].actor, other)
+                both = (other,) if e.kind in (MOTION_LAPSED, VOTE_UNCAST, SITTING_PUT_OFF, SITTING_UNKEPT) else (self.act_of[e.id].actor, other)
                 fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in dict.fromkeys(both) if pid in w.persons]
     # v19 DELIVERED: AN ANSWER TO A PAPER OF TERMS REACHES THE MAN WHO DREW IT, as an answer to a writ does (B28.03, above): his word given or his no, or the draw of either lost (`world_q.offers_answered`).
     # Appended before the post, which holds back what is written. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
