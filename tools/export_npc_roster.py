@@ -7,8 +7,9 @@ THE ROSTER IS WRITTEN BY HAND AND NOTHING WRITES IT. It was first derived from t
 again (`--build`). By 2027-01-01 that would have put twelve people back in homes since corrected, and lost seven people's `lines` and every note in the file, so the
 derivation was retired with the comparison against it. A person whose case is written before their row is still seated, by `boot/realm.py`'s own fallback.
 
-`--check`, the one mode, fails where a row names a case, a home, a person, a seat or a rung that is not there. `boot/realm.py` would seat a person whose `home` is not on
-the map somewhere else and say nothing; the other refusals are its own (`_authored_age`, `_authored_lines`).
+`--check`, the one mode, fails where a row names a case, a home, a person, a seat or a rung that is not there. `boot/realm.py` seats a person whose `home` is not on
+the map somewhere else, drops a want about nobody, and never looks up a row with no case or a `met` that is no seat, and says nothing of any of them. It refuses an
+`age_years` or a `lines` it cannot read.
 """
 
 from __future__ import annotations

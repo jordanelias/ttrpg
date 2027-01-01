@@ -2537,7 +2537,7 @@ def build_realm(seed: int = 0, cap: int | None = None,
     # never dealt. Each want is a person's own OUGHT and `commit`; the sides ride the world as `Fixtures own_wants` (`data/goals.py::wants_of_rows`),
     # read person-side. Both wants are committed at the build and `world_q.ambitions` says which of the two a person holds now.
     wants = goals_data.wants_of_rows(
-        {f"p_{_slug(str(c.get('id')))}": ((roster or {}).get(str(c.get("id"))), cast.row(str(c.get("id"))) or {}) for c in cases},
+        {f"p_{_slug(str(c.get('id')))}": (roster.get(str(c.get("id"))), cast.row(str(c.get("id"))) or {}) for c in cases},
         lambda x: x if x in w.rungs else f"p_{_slug(str(x))}")
     held = []
     for want in wants:
