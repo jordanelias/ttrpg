@@ -24,7 +24,7 @@
 meta:
   source: engine/season/cases/NPC*.yaml
   generator: tools/export_npc_roster.py
-  count: 46
+  count: 77
 npcs:
 - case: NPC-088
   name: Carin Vedel
@@ -379,3 +379,299 @@ npcs:
   home: b_s_009_cottage
   concerns: NPC-089
   stance: for
+# THE FOUR CITIES' PEOPLE (ED-WR-0130). [ASSUMPTION; Jordan to correct: every row below]
+- case: NPC-091
+  name: Henning Brask
+  age_years: 47
+  institution: "Crown"
+  home: b_s_001_palace
+  concerns: NPC-092
+  stance: against
+  second:
+    concerns: NPC-093
+    stance: against
+- case: NPC-092
+  name: Birgitta Lohse
+  age_years: 52
+  institution: "Guild"
+  lines: [forge]
+  home: b_s_001_market
+  concerns: NPC-091
+  stance: against
+  second:
+    concerns: NPC-020
+    stance: for
+- case: NPC-093
+  name: Emil Nordholt
+  age_years: 31
+  institution: "Crown"
+  home: b_s_001_chancery
+  concerns: NPC-091
+  stance: against
+  second:
+    concerns: NPC-032
+    stance: for
+- case: NPC-094
+  name: Ulrik Sander
+  age_years: 58
+  institution: "Church"
+  home: b_s_001_cathedral
+  concerns: NPC-021
+  stance: for
+  second:
+    concerns: NPC-091
+    stance: for
+- case: NPC-095
+  name: Katrin Voll
+  age_years: 44
+  institution: "Guild"
+  home: b_s_001_wharf
+  concerns: NPC-091
+  stance: for
+  second:
+    concerns: NPC-092
+    stance: against
+- case: NPC-096
+  name: Sverre Lohse
+  age_years: 29
+  institution: "Löwenritter"
+  lines: [lie]
+  home: b_s_001_barracks
+  concerns: NPC-092
+  stance: for
+  second:
+    concerns: NPC-070
+    stance: for
+- case: NPC-097
+  name: Tilde Marsk
+  age_years: 19
+  institution: "Crown"
+  home: b_s_001_palace
+  concerns: NPC-091
+  stance: against
+- case: NPC-098
+  name: Pelle Rask
+  age_years: 68
+  institution: "Guild"
+  home: b_s_001_wharf
+  concerns: NPC-095
+  stance: for
+- case: NPC-099
+  name: Griseldis Amtmann
+  age_years: 63
+  institution: "court"
+  lines: [forge]
+  home: b_s_018_archive
+  concerns: NPC-100
+  stance: against
+  second:
+    concerns: NPC-106
+    stance: for
+- case: NPC-100
+  name: Ruprecht Hallberg
+  age_years: 55
+  institution: "Hafenmark"
+  home: b_s_018_townhouse
+  concerns: NPC-101
+  stance: against
+  second:
+    concerns: NPC-020
+    stance: for
+- case: NPC-101
+  name: Signe Maurer
+  age_years: 38
+  institution: "Guild"
+  home: b_s_018_guildhall
+  concerns: NPC-100
+  stance: against
+  second:
+    concerns: NPC-050
+    stance: for
+- case: NPC-102
+  name: Margrit Hallberg
+  age_years: 30
+  institution: "Guild"
+  home: b_s_018_townhouse
+  concerns: NPC-100
+  stance: against
+  second:
+    concerns: NPC-103
+    stance: for
+- case: NPC-103
+  name: Dietrich Koller
+  age_years: 41
+  institution: "Hafenmark"
+  home: b_s_018_hall
+  concerns: NPC-100
+  stance: for
+  second:
+    concerns: NPC-101
+    stance: against
+- case: NPC-104
+  name: Lothar Grimm
+  age_years: 50
+  institution: "Guild"
+  home: b_s_018_lake_harbour
+  concerns: NPC-100
+  stance: for
+  second:
+    concerns: NPC-007
+    stance: against
+- case: NPC-105
+  name: Ortlieb Hasse
+  age_years: 49
+  institution: "Church"
+  home: b_s_018_chapel
+  concerns: NPC-050
+  stance: against
+  second:
+    concerns: NPC-038
+    stance: for
+- case: NPC-106
+  name: Wenzel Pohl
+  age_years: 24
+  institution: "court"
+  home: b_s_018_archive
+  concerns: NPC-099
+  stance: for
+- case: NPC-107
+  name: Ebba Krall
+  age_years: 57
+  institution: "Guild"
+  home: b_s_018_market
+  concerns: NPC-104
+  stance: against
+- case: NPC-108
+  name: Halldora Ness
+  age_years: 48
+  institution: "Varfell"
+  home: b_s_031_collection
+  concerns: NPC-109
+  stance: against
+  second:
+    concerns: NPC-088
+    stance: for
+- case: NPC-109
+  name: Ragnfrid Aslaksdottir
+  age_years: 64
+  institution: null
+  lines: [forge, fight]
+  home: b_s_031_townhouse
+  concerns: NPC-052
+  stance: against
+  second:
+    concerns: NPC-003
+    stance: for
+- case: NPC-110
+  name: Styrbjorn Krag
+  age_years: 53
+  institution: "Varfell"
+  home: b_s_031_jarls_hall
+  concerns: NPC-052
+  stance: against
+  second:
+    concerns: NPC-082
+    stance: for
+- case: NPC-111
+  name: Ove Krag
+  age_years: 22
+  institution: "Varfell"
+  home: b_s_031_barracks
+  concerns: NPC-112
+  stance: for
+  second:
+    concerns: NPC-110
+    stance: against
+- case: NPC-112
+  name: Liss Torv
+  age_years: 27
+  institution: "Guild"
+  home: b_s_031_wharf
+  concerns: NPC-111
+  stance: for
+  second:
+    concerns: NPC-114
+    stance: against
+- case: NPC-113
+  name: Evert Rosing
+  age_years: 60
+  institution: "Church"
+  lines: [raze]
+  home: b_s_031_cathedral
+  concerns: NPC-052
+  stance: against
+  second:
+    concerns: NPC-039
+    stance: for
+- case: NPC-114
+  name: Grim Aasen
+  age_years: 45
+  institution: "Guild"
+  home: b_s_031_guildhall
+  concerns: NPC-052
+  stance: for
+  second:
+    concerns: NPC-112
+    stance: against
+- case: NPC-115
+  name: Mette Skov
+  age_years: 39
+  institution: null
+  home: b_s_031_market
+  concerns: NPC-110
+  stance: against
+- case: NPC-116
+  name: Agathe Winter
+  age_years: 57
+  institution: "Church"
+  home: b_s_036_almonry
+  concerns: NPC-013
+  stance: against
+  second:
+    concerns: NPC-121
+    stance: for
+- case: NPC-117
+  name: Lukas Ahrend
+  age_years: 33
+  institution: "Church"
+  lines: [lie]
+  home: b_s_036_hostel
+  concerns: NPC-118
+  stance: for
+  second:
+    concerns: NPC-004
+    stance: against
+- case: NPC-118
+  name: Hanne Bruck
+  age_years: 17
+  institution: null
+  home: b_s_036_hostel
+  concerns: NPC-119
+  stance: against
+- case: NPC-119
+  name: Bertram Bruck
+  age_years: 51
+  institution: "Guild"
+  home: b_s_036_hostel
+  concerns: NPC-004
+  stance: against
+  second:
+    concerns: NPC-013
+    stance: for
+- case: NPC-120
+  name: Rurik Stahl
+  age_years: 46
+  institution: "Church"
+  home: b_s_036_chapter_house
+  concerns: NPC-040
+  stance: for
+  second:
+    concerns: NPC-121
+    stance: against
+- case: NPC-121
+  name: Gerda Pfister
+  age_years: 66
+  institution: null
+  home: b_s_036_almonry
+  concerns: NPC-120
+  stance: against
