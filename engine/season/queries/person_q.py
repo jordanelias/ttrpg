@@ -3775,9 +3775,8 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
             and not any(c.doer == p.id and c.subject == subject and c.when == tick and c.predicate.startswith("news.") for c in p.ledger)
             and not any(knows(c) for c in p.ledger if c.predicate == SEEN_PREDICATE and getattr(c.value, KNOWN_PERSON_CLAIM.get("seen_term"), None) == subject)):
         out.append((Said(subject, exists, 0, fx.get("confidence_default"), (), as_of=alive), HARMS, subject))
-    keeps = {t.kind for t in p.tenures if t.live and t.object == subject}
-    if keeps & {"hold", "reside"} and named_station(p.ledger, hearer) > own_station(p):
-        stores = [c for c in p.ledger if c.subject == subject and str(c.predicate).partition(":")[0] == "stores" and ("hold" in keeps or not knows(c))]      # the count of a place he governs is his alone
+    if any(t.live and t.object == subject and t.kind in ("hold", "reside") for t in p.tenures) and named_station(p.ledger, hearer) > own_station(p):
+        stores = [c for c in p.ledger if c.subject == subject and str(c.predicate).partition(":")[0] == "stores"]      # who stands by while he counts does not learn the count
         if stores:
             held = {c.predicate: c.value for c in stores}
             out.extend((s, DELAYS, None) for s in lie_said_of(stores, subject, fx, p, tick=tick, weigh=weigh) if s.value < max(held[s.predicate], 0))

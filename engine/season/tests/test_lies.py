@@ -80,11 +80,26 @@ def test_a_lie_that_gains_nothing_is_not_offered():
     assert not _lies(w, "Hh"), "to somebody who can ask nothing of him it gains him nothing"
 
 
-def test_a_lie_is_not_told_to_nor_before_somebody_taken_to_have_seen_the_truth():
+def _forger(monkeypatch):
+    """T forged a paper, has moved since, thinks ill of the king, who is elsewhere, and has both the others about him."""
     w = _world()
-    assert {c.operands["to"] for c in _lies(w, "Hh")} == {KNOWS, HEARS}
-    w.persons[T].ledger.append(Claim("c_both", T, "Hh", PQ.SEEN_PREDICATE, Seen(who=KNOWS), 0, "firsthand", 80, "own", 1))      # KNOWS was there the day T looked
-    assert not _lies(w, "Hh"), "nor to HEARS, with KNOWS standing by"
+    t = w.persons[T]
+    _claim(t, T, "record.forged", True, 12, doer=T)
+    _claim(t, KING, ALIVE, 1, 3)
+    monkeypatch.setattr(PQ, "regard", lambda p, x, fx=None: -2.0 if x == KING else 0.0)
+    monkeypatch.setattr("engine.season.decision.options.regard", PQ.regard)
+    assert not _lies(w, KING), "done here, with those he would tell about the place: no use"
+    _claim(t, T, sorted(PQ.MOVE_KINDS)[0], True, 15)
+    _saw(t, HEARS, 16)
+    _saw(t, KNOWS, 16)
+    return w, t
+
+
+def test_a_lie_is_not_told_to_nor_before_somebody_taken_to_have_seen_the_truth(monkeypatch):
+    w, t = _forger(monkeypatch)
+    assert {c.operands["to"] for c in _lies(w, KING)} == {KNOWS, HEARS}
+    _saw(t, KNOWS, 12)      # KNOWS was there the day it was done
+    assert not _lies(w, KING), "nor to HEARS, with KNOWS standing by"
 
 
 def test_an_enemy_far_off_who_holds_an_office_may_be_said_to_be_dead_and_a_friend_may_not(monkeypatch):
@@ -110,15 +125,7 @@ def test_an_enemy_far_off_who_holds_an_office_may_be_said_to_be_dead_and_a_frien
 
 
 def test_his_own_wrong_is_put_on_somebody_he_thinks_ill_of(monkeypatch):
-    w = _world()
-    t = w.persons[T]
-    _claim(t, T, "record.forged", True, 12, doer=T)
-    _claim(t, KING, ALIVE, 1, 3)
-    monkeypatch.setattr(PQ, "regard", lambda p, x, fx=None: -2.0 if x == KING else 0.0)
-    monkeypatch.setattr("engine.season.decision.options.regard", PQ.regard)
-    assert not _lies(w, KING), "done here, with those he would tell about the place: no use"
-    _claim(t, T, sorted(PQ.MOVE_KINDS)[0], True, 15)
-    _saw(t, HEARS, 16)
+    w, t = _forger(monkeypatch)
     got = _lies(w, KING)
     assert got and {(c.operands["said"].predicate, c.operands["said"].subject, c.operands["gain"]) for c in got} == {("record.forged", KING, PQ.HIDES)}, got
     said = got[0].operands["said"]
