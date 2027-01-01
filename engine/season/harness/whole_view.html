@@ -173,6 +173,7 @@ const ONE = {
       const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : t.closer === t.opener ? 'By the same act that opened it' : act(t.closer);
       return `<h3>${esc(title(t))}</h3><dl><dt>Where and when</dt><dd>${thing(t.place)}; ${span(t.opened, t.closed)}</dd><dt>Who</dt><dd>${t.sides.map(thing).join('; ') || 'nobody'}</dd>
         <dt>Its line</dt><dd>${esc(lineOf(D.trouble_kinds[t.kind].line))}${t.past ? `: <span class="hit">passed${t.line_season == null ? '' : ', ' + esc(season(t.line_season))}</span>; plays <i>${esc(t.card || 'no card')}</i>` : t.past === false ? ': not passed' : ''}${t.closed == null && t.deadline != null ? `. Time runs out: ${esc(season(t.deadline))}` : ''}</dd>
+        ${t.told?.length ? `<dt>Made known</dt><dd>${t.told.map(u => `<div>${act(u)}</div>`).join('')}</dd>` : ''}
         <dt>Following from</dt><dd>${(a?.led || []).slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${more(a?.led || [], 6)}</dd>
         <dt>What opened it</dt><dd>${act(t.opener)}${t.why ? `: ${esc(t.why)}` : ''}${a?.why.length ? `<div class="dim">${esc(cap(a.why.join('; ')))}</div>` : ''}</dd>
         <dt>What followed</dt><dd>${next.slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${next.length > 6 ? `<div>${link('act', t.opener, `and ${next.length - 6} more`)}</div>` : ''}</dd>
