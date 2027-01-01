@@ -775,9 +775,9 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
 def _holds_sworn_seat(w: "World", e, pid) -> bool:
     """THE OATH'S SEAT-HOLDER (B12c.18, CP-T08-08 as AM-E-19 repairs it [ASSUMPTION; medium; Jordan to correct; revert: drop this function and its call in `_ch_post_remit`]): `pid` holds the seat an `oblige` names, and the Event is
     that oath (`duty.taken`) -- `_ch_post_remit` widened from *the obligees of the seat that acted* to *the holder of the seat an act names*. The seat is the object of the `oblige` edge the Event's changes touch (`_tenure_by_id`;
-    the act's own `via` is none, `oblige` being an `own` verb). He holds it `inferred`, as the channel mints: a seat-holder learns who swore to him from the business of the seat. READ ONLY WHILE `Fixtures.upkeep_lead` IS NOT `None` -- the
-    clause exists for `world_q.upkeep_due`, which reads the claim -- so every world at the shipped `None` deposits as it did. No place clause: the oath reaches its lord wherever he stands."""
-    if e.kind not in DUTY_OATHS or w.fixtures.get("upkeep_lead") is None:
+    the act's own `via` is none, `oblige` being an `own` verb). He holds it `inferred`, as the channel mints: a seat-holder learns who swore to him from the business of the seat. It is how
+    a lord knows whom he may order (`person_q.commanded_read`). No place clause: the oath reaches its lord wherever he stands."""
+    if e.kind not in DUTY_OATHS:
         return False
     for c in e.changes:
         t = edge_named(w, c.subject)

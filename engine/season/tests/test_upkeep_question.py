@@ -131,7 +131,7 @@ def test_with_the_dial_off_the_source_forms_nothing():
     w, _ = _sworn(lead=None)
     reeve = w.persons[S.REEVE]
     assert world_q.upkeep_due(w, reeve) == ()
-    assert [c for c in reeve.ledger if c.predicate == "duty.taken"] == []
+    assert [c for c in reeve.ledger if c.predicate == "duty.taken"], "an oath sworn to his post reaches him whatever the dial says"
 
 
 def test_the_widened_deposit_reaches_the_holder_of_the_seat_the_oath_names():
