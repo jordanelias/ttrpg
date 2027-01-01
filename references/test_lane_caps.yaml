@@ -62,6 +62,10 @@ lanes:
         added: 1
         behaviour: >-
           whoever brought a question to Parliament, and whoever it is about once they have heard, tells those who will vote of the people it is between, and nobody else is gone to
+      - batch: the price of a promise (`ED-FA-0144`, 2027-01-01, #1205)
+        added: 6
+        behaviour: >-
+          accepting somebody costs what it does to one's own house; letting an agreement go wrongs whoever still keeps their side, and one whose term has run, or that was refused or never came, is no broken promise
   engine:
     base: 1017
     warrants: []
