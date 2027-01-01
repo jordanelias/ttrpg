@@ -437,3 +437,24 @@ def test_a_commander_marches_by_what_they_believe_of_the_enemys_numbers(monkeypa
     assert ask() == 0.95
     monkeypatch.setattr("engine.season.loop.sides.may_march", lambda *_a: False)
     assert ask() == 0.05, "through a seat with no men to send, a march is a hopeless one"
+
+
+def test_the_head_of_the_house_may_yield_a_town_it_won_on_anothers_land():
+    """ED-SE-0126, game-state. A town held on land no post of the house reaches is its head's to give up once they know of the siege, and no other lord's from afar; and the head of one house has no say over another's town."""
+    from ..state.gate import commands_within, purview_reaches
+    w, d = _world()
+    jarl, seat = "p_npc_052", "off_duke_varfell"
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert not purview_reaches(w, w.offices[seat], HAF_TOWN)
+    for r in (HAF_TOWN, *world_q.common_stores(w, world_q.home_of(w)).get(HAF_TOWN, ())):
+        w.rungs[r].stores = {"grain": 0, "salt": 0}
+    word = next(c for c in w.persons[DUCHESS].ledger if c.predicate == "siege.pressed")
+    for who in (jarl, "p_npc_082"):
+        w.persons[who].ledger.append(dataclasses.replace(word, id=f"c_word_{who}", holder=who))
+    asked = lambda who: world_q.towns_to_yield(w, w.persons[who])
+    assert asked(jarl) == (), "it is not his house's"
+    real = world_q.holder_faction_of
+    with mock.patch.object(world_q, "holder_faction_of", lambda w_, r, *a, **k: "fac_varfell" if r == HAF_TOWN else real(w_, r, *a, **k)):
+        assert asked(jarl) == (HAF_TOWN,) and asked("p_npc_082") == () == asked(DUCHESS)
+    assert commands_within(w, jarl, w.offices[seat], HAF_TOWN) and not commands_within(w, "p_npc_082", w.offices["off_military_jarl"], HAF_TOWN)

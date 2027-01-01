@@ -50,6 +50,10 @@ lanes:
         added: 3
         behaviour: >-
           an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
+      - batch: v19 a won town is kept (`ED-SE-0126`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the head of a house may yield a town it won on another's land, and no other lord of theirs from afar, nor the head of another house
       - batch: v19 who marches, step 2 (`ED-SE-0125`, 2027-01-01)
         added: 1
         behaviour: >-

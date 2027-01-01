@@ -1608,8 +1608,9 @@ def _committed_to(w: "World", person: Optional[str], fac: str) -> bool:
 
 
 def commands_within(w: "World", actor: Optional[str], seat: Office, rung: Optional[str]) -> bool:
-    """ED-SE-0123: DOES `seat` COMMAND `rung` FOR WHOEVER SITS IN IT AS A CASTELLAN DOES: its purview reaches the place (`purview_reaches`), or `actor` stands inside it."""
-    return purview_reaches(w, seat, rung) or (at := ground_of(w, actor)) is not None and rung in ancestry(w, at)
+    """ED-SE-0123: DOES `seat` COMMAND `rung` FOR WHOEVER SITS IN IT AS A CASTELLAN DOES: its purview reaches the place (`purview_reaches`), or `actor` stands inside it, or (ED-SE-0126) it is the
+    head's seat of a house, who may act for whatever the house holds, on another's land too. That the house holds the place is asked by its callers (`world_q.towns_to_yield`, `_eff_surrender`)."""
+    return purview_reaches(w, seat, rung) or seat.id in HEAD_SEATS or (at := ground_of(w, actor)) is not None and rung in ancestry(w, at)
 
 
 def may_cede(w: "World", actor: Optional[str], via: Optional[str], place: Optional[str], *,
