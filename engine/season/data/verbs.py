@@ -3765,6 +3765,8 @@ NO_DEFIANCE = "no_defiance"
 PLEADER_KEY = "pleader"
 #: v19 PLEA: the mark on a no from a lord who could form no grant and found nobody above who could; the town is told that reason with the no (`loop/resolve.py::_answers_a_plea`).
 NOTHING_TO_GIVE = "nothing_to_give"
+#: ED-FA-0144: what an utterance that JUDGES A DEED carries: the deed it calls wrong, as `world_q.deed_key` names it, and whether its doer had been told so before and did the like again.
+CONDEMNS_KEY, AGAIN_KEY, CONDEMNED_KIND = "condemns", "again", "deed.condemned"
 
 
 def leans_as(verb: str, operands) -> str:

@@ -60,6 +60,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
 from ..data.instruments import UNLESS_KEY
+from ..data.verbs import CONDEMNED_KIND
 from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
@@ -391,8 +392,8 @@ def _told_pairing(e: Event, pairing):
     """THE PAIRING A HEARER RECEIVES (B11.22, `08_FI_06` edit 3; B11.53, `16_PESSIMIST_FI_A` edit 4): the teller's `Said.pairing` at a band whose `rosters.yaml: finding_terms`
     row shows `HAND_TERM`, and the same sighting WITHOUT `who` at a band whose row does not (shipped: `Partial`) -- the copy says that it happened and not who. One table,
     read by the finder's deposit (`_found_claims`) and this one: a hearer of a deed at a band holds what a finder at that band holds. A band no row names (the failing
-    one, which no telling emits `news.told` at) shows nothing, so no hand. Reads `pairing`, never writes it."""
-    return pairing if HAND_TERM in FINDING_TERMS.get(e.degree, ()) else replace(pairing, who=None)
+    one, which no telling emits `news.told` at) shows nothing, so no hand. A judgment on a deed (ED-FA-0144) is given out to name whose it was, believed or not. Reads `pairing`, never writes it."""
+    return pairing if e.kind == CONDEMNED_KIND or HAND_TERM in FINDING_TERMS.get(e.degree, ()) else replace(pairing, who=None)
 
 
 def _refract(c: Claim, p, channel: str, gain: float, act=None, weigh=None,

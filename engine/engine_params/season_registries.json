@@ -6499,7 +6499,8 @@
             "from_strife": "settlement",
             "matter.docketed": "realm",
             "town.kept_well": "settlement",
-            "town.kept_badly": "settlement"
+            "town.kept_badly": "settlement",
+            "deed.condemned": "realm"
           }
         },
         "town_news": {
@@ -6821,7 +6822,8 @@
           "note": "THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY ON THOSE PRESENT (the told channel, the utterer on its chain), beside the telling's own `news.told` (`loop/witness.py::TELLING_KIND`, unchanged). An utterance the room BELIEVES (`proposition.believed`, Overwhelming and Success) passes on its `said`; one it does not (Partial, Failure) lands only as the ordinary deposit of `proposition.uttered` about the speaker. The trigger keys on this roster, never on the verb (a verb literal in a WITNESS body is `04` PART D 27's defect). Each member is refused at import unless it is an Event kind (`data/rosters.py::check_told_on_kinds`, called by `loop/witness.py` with `data/verbs.py::EVENT_KINDS`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an utterance passes its `said` on to nobody.] v17 NEWS/1 (W5): `interview.disclosed` left the roster -- the person interviewed is not handed the asker's own claim as news.",
           "values": [
             "proposition.believed",
-            "argument.won"
+            "argument.won",
+            "deed.condemned"
           ]
         },
         "referent_classes": {
@@ -8830,7 +8832,8 @@
                 "case.opened",
                 "challenge.issued",
                 "plot.laid",
-                "tenure.revoked"
+                "tenure.revoked",
+                "deed.condemned"
               ]
             },
             "against": {
@@ -10711,6 +10714,7 @@
           "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
           "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `accused`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
           "values": [
+            "deed.condemned",
             "tenure.opened",
             "tenure.revoked",
             "bond.formed",
@@ -10888,6 +10892,12 @@
               "weigh": "none",
               "patient": false,
               "wrong": false
+            },
+            "deed.condemned": {
+              "by": "utter",
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
             },
             "tenure.opened": {
               "by": "confer",
@@ -11638,6 +11648,12 @@
               "migrate"
             ],
             "cohorts_only": true
+          },
+          "deed_to_judge": {
+            "answered_by": [
+              "utter"
+            ],
+            "slot": "condemns"
           },
           "asked_back": {
             "answered_by": [
@@ -22158,17 +22174,21 @@
           "emits": {
             "Overwhelming": [
               "proposition.uttered",
-              "proposition.believed"
+              "proposition.believed",
+              "deed.condemned"
             ],
             "Success": [
               "proposition.uttered",
-              "proposition.believed"
+              "proposition.believed",
+              "deed.condemned"
             ],
             "Partial": [
-              "proposition.uttered"
+              "proposition.uttered",
+              "deed.condemned"
             ],
             "Failure": [
-              "proposition.uttered"
+              "proposition.uttered",
+              "deed.condemned"
             ]
           },
           "emits_note": "B25.06 (S2B \u00a71): `proposition.believed` at Overwhelming and Success (the room took the word: the told copy lands on those present, the utterer on its chain), and at Partial and Failure only `proposition.uttered`, the ordinary deposit about the speaker.",

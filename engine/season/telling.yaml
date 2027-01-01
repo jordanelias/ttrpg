@@ -284,6 +284,7 @@ sentences:
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot touching {whom}"
   plot.refused: "{who} could not plot against {whom}"
+  deed.condemned: "{who} declared before the people that what {whom} did was wrong"
   proposition.believed: "{who} was believed when they spoke about {whom}"
   proposition.uttered: "{who} proclaimed something about {whom}"
   pursuit.moved: "{whom} grew to care about other things"
@@ -541,6 +542,7 @@ occasions:
   tithe: "the land owed the church"
   tithe_refused: "a lord would not pay the church"
   suit: "a case of theirs was to be heard"
+  deed_to_judge: "a wrong had been done by somebody in office, and the Church had not spoken of it"
   asked_back: "an offer of theirs would be taken with one more promise"
   terms_held: "terms had been put into their hand"
   terms_to_hand: "the one they drew terms for was at hand"
@@ -620,6 +622,7 @@ weights:
   war.declared: 90
   demand.made: 70
   person.died: 85
+  deed.condemned: 60
   throne.censured: 80
   field.won: 80
   field.lost: 80
@@ -966,6 +969,7 @@ choices:
   train@command: "practise giving orders with {whom}"
   transfer: "send goods to {whom}"
   transfer@kind: "send {how} to {whom}"
+  utter@condemns: "declare before the people that it was wrong: {said}"
   utter: "speak out about {whom}"
   utter@said: "proclaim that {said}"
   warrant: "send {to} with a warrant for {whom}"
