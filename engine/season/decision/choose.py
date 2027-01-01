@@ -62,12 +62,12 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    DEED_TOUCHES, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
+    DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.states import state_line
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, NEWCOMER_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER
+from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, NEWCOMER_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
@@ -629,6 +629,9 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
     return goal_lean(p, c, fx, memo, odds, q, gain) + want_term(p, c, fx, memo, odds, q) + house_term(p, c, fx, memo, odds)
 
 
+LAND_GIVEN = "rung.ceded"
+
+
 @functools.cache
 def _ambition_kinds(verb: str) -> frozenset:
     """The deeds of `verb` that can serve or hurt an ambition and are its doer's own (`rosters.yaml: goal_deeds`, `deed_touches`)."""
@@ -640,9 +643,13 @@ def _ambition_kinds(verb: str) -> frozenset:
 def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable]) -> float:
     """ED-IN-0606: WHAT THE AMBITIONS OF `p`'S HOUSES ADD TO A CANDIDATE, on any question: `person_q.ambition_pull` over the deeds the act does and whom or what it names, on the ladder `want_term` reads."""
     kinds = _ambition_kinds(c.verb)
+    if kinds & DONE_FOR_SELF and c.subject not in SUCCESSIONS:          # a claim on a dead kinsman's book, or on a post of one's own house, is no bid for the throne
+        return 0.0
+    if LAND_GIVEN in kinds and not any(t.kind == "hold" and t.live and c.subject in t.places for t in p.tenures):          # `give` gives papers as well, and a paper is no land
+        kinds -= {LAND_GIVEN}
     if not kinds:
         return 0.0
-    about = sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
+    about = [p.id] if kinds & DONE_FOR_SELF else sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
     if ("house", kinds, *about) not in memo:
         memo["house", kinds, *about] = ambition_pull(p, kinds, about, fx)
     steps = memo["house", kinds, *about]

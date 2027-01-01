@@ -1855,6 +1855,16 @@
           "predicate": "seminary_fire",
           "value": 222,
           "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-036 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "proof_olafsson",
+          "holders": [
+            "NPC-050"
+          ],
+          "subject": "p_npc_038",
+          "predicate": "is_compromised",
+          "value": "partial_proof",
+          "source": "npc_behavior_v30 \u00a72.3, moved from her beliefs (ED-FA-0144). [ASSUMPTION; Jordan to correct: the wording]"
         }
       ]
     },
@@ -8406,7 +8416,7 @@
         },
         "goal_deeds": {
           "source": "ED-IN-0606, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/06_house_ambitions.md`, `07_axes.md`",
-          "note": "THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows. `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between one of them and the King; `to_head` lists kinds that count only toward the head of the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.] The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one. NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place sacked, damaged or raised (each names its town and not the building).",
+          "note": "THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows. `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between one of them and the King; `to_head` lists kinds that count only toward the head of the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. A CLAIM ON THE EMPTY THRONE (a seat of `successions`) is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144). FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.] The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one. NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place sacked, damaged or raised (each names its town and not the building).",
           "values": [
             "rule",
             "against",
@@ -8422,7 +8432,9 @@
             "rule": {
               "serves": [
                 "duty.taken",
-                "detention.ended"
+                "detention.ended",
+                "rung.ceded",
+                "succession.claimed"
               ],
               "hurts": [
                 "person.died",
@@ -10310,7 +10322,9 @@
             "case.opened",
             "challenge.issued",
             "plot.laid",
-            "detention.ended"
+            "detention.ended",
+            "rung.ceded",
+            "succession.claimed"
           ],
           "rows": {
             "army.arrived": {
@@ -10379,6 +10393,21 @@
               "by": "pardon",
               "doer": "actor",
               "touched": "of_subject",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "rung.ceded": {
+              "by": "give",
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "succession.claimed": {
+              "doer": "actor",
+              "touched": "actor",
               "weigh": "none",
               "patient": false,
               "wrong": false
@@ -23946,11 +23975,11 @@
             "primary": [
               {
                 "conviction": "virtue",
-                "weight": 0.45
+                "weight": 0.1
               },
               {
                 "conviction": "stability",
-                "weight": 0.3
+                "weight": 0.5
               },
               {
                 "conviction": "honour",
@@ -24002,12 +24031,12 @@
               },
               {
                 "conviction": "stewardship",
-                "weight": 0.08
+                "weight": 0.15
               }
             ]
           },
           "goals": [
-            "Keep the order of the realm by never flinching",
+            "Keep the realm whole and the last word in it mine",
             "Keep Torben out of Altonian hands and have him ratified as heir"
           ],
           "beliefs": [
@@ -24033,7 +24062,13 @@
               "to": "NPC-050",
               "ground": "rivalry",
               "valence": -1,
-              "weight": 3
+              "weight": 1
+            },
+            {
+              "to": "NPC-052",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
             }
           ],
           "kin": [
@@ -25516,20 +25551,26 @@
           "beliefs": [
             "Constitutional procedure is justice and justice follows when it is followed",
             "Anyone may commune with Solmund without the Church's mediation",
-            "I hold partial proof that Cardinal Olafsson is compromised"
+            "God chose me to rule"
           ],
           "resonant_style": "Evidence",
           "affiliations": {
-            "solmund_orthodoxy": 2,
+            "solmund_orthodoxy": 3,
             "einhir_restoration": 0,
-            "altonian_civics": 0
+            "altonian_civics": 1
           },
           "relations": [
             {
               "to": "NPC-020",
               "ground": "rivalry",
               "valence": -1,
-              "weight": 3
+              "weight": 1
+            },
+            {
+              "to": "NPC-052",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
             },
             {
               "to": "NPC-038",
@@ -25556,7 +25597,8 @@
           "coherence": null,
           "stats": {
             "charisma": 5,
-            "acuity": 5
+            "acuity": 5,
+            "will": 4
           },
           "capabilities": {
             "inquiry": 3
@@ -25589,7 +25631,7 @@
               },
               {
                 "conviction": "reputation",
-                "weight": 0.08
+                "weight": 0.2
               },
               {
                 "conviction": "scholastics",
@@ -25626,8 +25668,8 @@
             ]
           },
           "goals": [
-            "Expel the Church and the Altonian residue from the peninsula",
-            "Break the caste between north and south Einhir"
+            "Take the throne for Varfell",
+            "Expel the Church and the Altonian residue from the peninsula"
           ],
           "beliefs": [
             "The old Einhir tales belong to whoever will read them",
@@ -25642,15 +25684,22 @@
           },
           "relations": [
             {
+              "to": "NPC-020",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            },
+            {
               "to": "NPC-050",
               "ground": "rivalry",
               "valence": -1,
-              "weight": 4
+              "weight": 1
             }
           ],
           "manner": {
             "deontological_instrumental": 0.15,
-            "grandiose_humble": -0.1
+            "grandiose_humble": -0.15,
+            "rigid_flexible": -0.15
           },
           "source": "npc_behavior_v30 \u00a72.4, npc_character_analyses_infill \u00a75, faction_canon_v30",
           "notes": "PP-650 STRUCK on Cultural Reformation + VTM associations; character active. Reinhardt von Lohengramm archetype per Jordan."
