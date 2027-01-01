@@ -122,7 +122,7 @@ def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
         assert not (moved := [k for k, end in ends.items() if (rows[k].closed, rows[k].closed_season) != end]), f"season {now}: the end of {moved} moved"
         stood.update({k: now for k, t in rows.items() if t.closed_season is None})
         ends.update({k: (rows[k].closed, rows[k].closed_season) for k in stood if rows[k].closed_season is not None})
-    populated.run(4, 39, cap=15, on_season=after)
+    populated.run(4, 0, cap=15, on_season=after)
     assert ends, "nothing that stood at a season's close ended in the run, so it shows nothing"
 
 
