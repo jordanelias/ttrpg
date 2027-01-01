@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 
 from ..data.matrix import Step, WriteClass
+from ..data.rosters import PURSUITS
 from ..data.verbs import VERB_TABLE
 from ..decision.budget import Allowance
 from ..decision.choose import Candidate, Ranked, pack_scenes
@@ -14,7 +15,7 @@ from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..queries.person_q import said_of
-from ..state.carriers import Act, Asked, Claim, Person, Tenure
+from ..state.carriers import Act, Asked, Claim, Person, Proposition, Tenure
 from ..seam import Resolution
 
 pytestmark = pytest.mark.notice_off
@@ -230,3 +231,24 @@ def test_one_who_asks_a_visitor_to_come_another_day_is_met_then():
     out = d.resolve(mint_token(w, WriteClass.ACTS), visit.acts, scenes={visit.id: visit})
     assert sorted((e.kind, d.act_of[e.id].payload["subject"]) for e in out if e.kind.startswith("approach.")) == [("approach.deferred", "p_mid"), ("approach.refused", "p_other")]
     assert [b["asked"] for b in w.booked] == ["p_mid"]
+
+
+@pytest.mark.parametrize("argued, news, back, answered", [(True, False, 2, 0), (True, True, 2, 1), (False, False, 2, 1), (True, False, 0, 0), (False, False, 0, 1)])
+def test_a_matter_two_people_argued_out_rests_until_there_is_news_of_it(argued, news, back, answered):
+    """The one argued with does not open it again on the one who argued, until they hear something new of it; nor where both had meant to in one stretch (`back` 0). CONTROL: where nobody argued, they do."""
+    w, d = _world()
+    w.propositions["pr"] = Proposition("pr", "OUGHT", "Hh", "it should stand", True, 0)
+    one, other = sorted(PURSUITS)[:2]
+    w.persons["p_low"].pursuits, w.persons["p_mid"].pursuits = {one: 0.9, other: 0.1}, {one: 0.1, other: 0.9}
+
+    def choose(p, v, s, ask_budget):
+        if p.id == "p_low" and d.lap == 0 and argued:
+            return [P.Act_(w, p, "argue", payload={"subject": "pr", "to": "p_mid"})]
+        if p.id == "p_mid" and d.lap == back:
+            return [P.Act_(w, p, "argue", payload={"subject": "pr", "to": "p_low"})]
+        if p.id == "p_other" and d.lap == 1 and news:
+            return [P.Act_(w, p, "tell", payload={"subject": "pr", "to": "p_mid", "said": said_of([Claim("c_n", "p_other", "pr", "seen", True, 0, "firsthand", 90, "own")], "pr", w.fixtures)})]
+        return []
+    d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    had = {a.actor for e in w.log if e.kind in ("argument.won", "argument.held", "argument.lost") and (a := d.act_of[e.id])}
+    assert ("p_low" in had, "p_mid" in had) == (argued, bool(answered))

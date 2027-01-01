@@ -40,7 +40,7 @@ from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIG
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import interior_of
 from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer
-from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND
+from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, refusal_key
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -2117,6 +2117,10 @@ def resolve(self, token: Token, acts: list[Act],
             if (a.scene, _who) not in _met:        # told once, whatever else was wanted of them
                 _met[a.scene, _who] = False
                 out.extend(_put_off(self, w, token, a, replace(_sc, asked=_sc.noes[_who])))
+            continue
+        # FIELDWORK: each meant to have a matter out with the other, and they have: whoever comes second finds nothing left to argue, and has their meeting back (`driver.py`, what rests)
+        if VERB_TABLE[a.verb].presses and refusal_key(a.verb, subject_of(a), a.payload, a.via) in self._refused.get(a.actor, ()):
+            out.extend(_act_events(self, w, a, VERB_TABLE[a.verb].refusal_for(WRITE_CLAUSE)))
             continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
         # before its own admission -- skipped, it is refused at `sequence` and costs its slot. `loop/encounter.py` asks the same.

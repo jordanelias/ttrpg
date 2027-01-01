@@ -546,7 +546,8 @@ def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     A refusal he met in custody (the entry's sixth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so. A person's no is not: only news lifts it."""
     lifted = []
     for k, (subject, other, tick, day, first, held, *no) in (refused or {}).items():
-        ignore = (*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)
+        row = VERB_TABLE[k[0][0]]
+        ignore = (*(row.emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE, *((x for ks in row.emits_by_degree.values() for x in ks) if row.presses else ()))      # FIELDWORK: that a matter was argued is no news of it
         if (news_since(p, subject, tick, day, ignore=ignore, others_only=any(no))       # v19 REFUSALS: being turned away again is no news (`ignore`)
                 or (held and not any(no) and not in_custody(p.tenures))
                 or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):
