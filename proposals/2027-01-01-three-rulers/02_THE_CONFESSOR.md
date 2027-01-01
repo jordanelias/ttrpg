@@ -8,7 +8,7 @@
 
 *Jordan's direction on a model, 1 January 2027: "unsure who is best model for him. Innocent III/IV"; and, to the proposal to draw on both, "sure, do it. just be careful and avoid narrative cliche and pattern matching". So the two popes supply what a Church can do to a ruler and how it argues. They are not a plot he must follow.*
 
-MODEL_LINE
+**From Innocent III** comes his argument: he does not judge who holds the land, he judges the sin, and a king's sins are his business. With it come a real care for preaching and confession, and the barring of a whole country from the rites. **From Innocent IV** comes how far the argument can be taken: that no accuser is needed, that an oath to a sinful ruler no longer binds, that lords must put heretics to the question; and what it cost, since many of his own clergy were not with him. **From neither** comes a Church that sets out to govern. Both put rulers down or took their homage, and left the governing to others. That step is Valoria's own.
 
 He is a man with a full day: hospitals, alms, quarrels to settle. In the game as it runs, people brought him 42 pleas in four years of play and he granted half; the King granted one in six. Nobody made him a judge over lords. He is asked, he answers, and the answers are often good ones. That matters: **his judgments on the Crown should often be right.** A town was left hungry. An oath was broken. He also holds, just as calmly, that the old Einhir ways are a sickness to be cured. He does not feel these as two sides of himself.
 
