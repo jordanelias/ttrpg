@@ -261,6 +261,10 @@ lanes:
         added: 1
         behaviour: >-
           nobody offers a skill they have no rank in, nor to a pupil they believe has as much, and whoever knows nothing of the pupil still offers; and the probe that capability gates no other act fails where one does
+      - batch: a holder failing in health, told in private (`ED-WR-0128`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord's failing health is told by name to their kin and those sworn to them and to nobody else, and told again when they mend; and a death ends it unsaid
   engine:
     base: 1017
     warrants: []

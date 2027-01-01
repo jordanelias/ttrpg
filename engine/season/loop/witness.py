@@ -1036,7 +1036,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         worn: list = []      # a worn site's read goes to its holders alone, one a town a holder over the whole barrier
         for e in events:
-            if not e.observed or actor_of(w, e) is not None:
+            if not e.observed or actor_of(w, e) is not None or e.kind == trouble_q.STRIFE_CONFIDED:      # what is told in private is no report to the seats over where it befell
                 continue
             for o in e.observed:
                 if o.subject in w.sites:
