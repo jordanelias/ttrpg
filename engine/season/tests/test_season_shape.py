@@ -8305,7 +8305,8 @@ def test_wb_the_control_arm_deposits_no_claim_in_the_grammar_and_the_live_arms_d
     _sitting = frozenset(SITTING_PREDICATES.values())
     # v17 M.C: NOR ARE THE ENDINGS (`exists:<Kind>` at 0), a third producer's (`loop/witness.py`, B11.60: a witness of an ending holds it in the words a requirement
     # reads), in every arm too; a season of ninety days reached the first one here, a Record destroyed.
-    _ended = lambda c: str(c.predicate).startswith("exists:") and c.value == 0
+    # FIELDWORK: nor who has come to know whom in their town (`loop/witness.py::settled_in`, `exists:Person` at 1), in every arm too.
+    _ended = lambda c: str(c.predicate).startswith("exists:") and c.value == 0 or c.id.startswith("c_acq_")
 
     def grammar_claims(mode):
         w = HL.build_world(0, DEFAULT_FIXTURES.sweep("observation_deposit_mode", mode))
@@ -8625,7 +8626,7 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
                          contest_max_depth=w.fixtures.get("contest_max_depth"))
             confs = [present_confidence(c.confidence, c.when, w.tick, rate) for p in w.persons.values() for c in p.ledger]
             ev = Counter(e.kind for e in w.log)
-            occ = sum(len(p.ledger) for p in w.persons.values())
+            occ = sum(not c.id.startswith("c_acq_") for p in w.persons.values() for c in p.ledger)       # who has come to know whom in their town is written by no Event (`loop/witness.py::settled_in`)
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
             fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), sum(buried))
             # THE INERTNESS CONTROL: the acts taken, which are what a rate would have to move to be moving a choice of act.
@@ -9313,7 +9314,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # (`loop/matter.py`, B12a.10 and B12a.64) and the hunger severity draw and the ending draw (`queries/world_q.py`, B12a.61 and B12a.12). None resolves an act, a contest or an
     # inquiry, which is what `S27.2`'s refusal of a second resolver guards; they are the world's own keyed draws (`16_PESSIMIST_GAME_the_world_draws`). The set is EQUALITY, so a
     # third file that rolls turns this red as before.
-    WORLD_DRAWS = {"loop/matter.py", "queries/world_q.py"}
+    # ED-FA-0167: and how well each lord kept their town this season (`loop/keeping.py`), one keyed draw a season, which grades no act.
+    WORLD_DRAWS = {"loop/keeping.py", "loop/matter.py", "queries/world_q.py"}
     assert producers == WORLD_DRAWS, (
         f"the season package produces a margin in {sorted(producers)} (expected only the world draws in {sorted(WORLD_DRAWS)}). Since `31a` the host builds "
         "the typed input record and calls the module entry; the dice and the net are the module's (the "
@@ -10378,9 +10380,7 @@ def test_the_npc_roster_is_read_and_not_merely_shipped(monkeypatch, tmp_path):
     # which is the point of `data/files.py`'s docstring (one anchor, checkable by grep).
     roster_path = files.REPO_ROOT / ROSTER
     assert roster_path.exists(), (
-        f"{ROSTER} is missing. Regenerate with `python tools/export_npc_roster.py --build`; "
-        "the harness falls back to deriving, so its absence is silent at runtime and is exactly "
-        "why it is asserted here")
+        f"{ROSTER} is missing: it is written by hand, and no realm is built without it")
 
     data = _yaml.safe_load(roster_path.read_text(encoding="utf-8"))
     rows = data["npcs"]

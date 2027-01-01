@@ -1,14 +1,13 @@
 """B10.55 (edit 5) -- THE ROOM A PERSON BELIEVES HE STOOD IN: `person_q.regard_parts` sums to `person_q.regard`. Lane: the season loop."""
 from __future__ import annotations
 
-from engine.substrate.descriptors import AFFILIATION_CONCERNS, HERITAGE_ENGAGES, PURSUITS
+from engine.substrate.descriptors import HELD_LOW, PURSUITS
 
 from ..boot.realm import seed_self_knowledge
 from ..data import goals as goals_data
 from ..data import verbs as V
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.affiliations import AFFILIATION_CEILING
-from ..data.rosters import REGARD_UNITS, SEEN_PREDICATE
+from ..data.rosters import REGARD_UNITS, SEEN_PREDICATE, faction_prop_id
 from ..epistemic import Seen
 from ..harness import probes as P
 from ..queries import person_q as PQ
@@ -31,19 +30,17 @@ def _person():
 
 
 def _judging_person():
-    """A person who regards `_SUBJECT` by every addend: a stance row, a firsthand deed claim, a told one, and a sighting that names a heritage
-    whose concern he stands wholly for."""
+    """A person who regards `_SUBJECT` by every addend: a stance row, a firsthand deed claim, a told one, and a sighting that names a descent
+    his house holds low."""
     p, _ = _person()
     axis_w = PQ.projected_axes(p, 0.0)
     kinds = [k for k in sorted(V.DEED_KINDS) if k not in PQ.PAIRED_KINDS
              and PQ.deed_term(p, axis_w, Claim("k", p.id, _SUBJECT, k, True, 2, "firsthand", 100, "own")) != 0.0]
     assert len(kinds) >= 2, "the tables moved: fewer than two unpaired deed kinds score for this person"
-    heritage = sorted(HERITAGE_ENGAGES)[0]
-    for a in AFFILIATION_CONCERNS[HERITAGE_ENGAGES[heritage]]:
-        p.conviction[a] = AFFILIATION_CEILING
+    p.tenures.append(Tenure("t_vc_house", p.id, faction_prop_id("Valorsmark"), "commit", 0))      # a house that keeps the caste
     p.ledger += [Claim("d1", p.id, _SUBJECT, kinds[0], True, 2, "firsthand", 100, "own"),
                  Claim("d2", p.id, _SUBJECT, kinds[1], True, 2, "told_by", 100, "own", chain=(_TO,)),
-                 Claim("s1", p.id, _SUBJECT, SEEN_PREDICATE, Seen(who=_SUBJECT, marks=(heritage,)), 2, "firsthand", 100, "own")]
+                 Claim("s1", p.id, _SUBJECT, SEEN_PREDICATE, Seen(who=_SUBJECT, marks=(HELD_LOW[0],)), 2, "firsthand", 100, "own")]
     return p
 
 

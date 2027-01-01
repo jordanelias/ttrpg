@@ -20,14 +20,15 @@ from typing import Optional
 from ..data import cast
 from ..data.matrix import Step
 from ..state.gate import waits_on_claim
-from ..data.rosters import NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
+from ..data.rosters import LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, church_creed, is_stand_in
 from ..data.geography import place_names
-from ..state.gate import CLAIM, CONFERRAL, filled_by
+from ..data.requires import KNOWN_PERSON_CLAIM
+from ..state.gate import CLAIM, CONFERRAL, filled_by, is_parish
 from ..state.ids import H, ROOT
 from ..queries import world_q
 from ..state.attribution import causing_act
-from ..state.carriers import Person, Rung, Tenure, generated_attributes
-from ..state.containment import ancestry, descendants
+from ..state.carriers import Claim, Person, Rung, Tenure, generated_attributes, seed_pursuits
+from ..state.containment import RESIDE_KIND, ancestry, descendants
 from ..state.gate import Token
 from ..state.ids import draw_factory
 from ..state.world import rung_kind_ascends
@@ -38,11 +39,11 @@ from .resolve import PERSON_DEMANDED
 
 
 # -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
-def _heritage_at(w, at: str):
-    """THE HERITAGE OF THE CROWD LIVING WHERE A PERSON IS MINTED, or `None`. A crowd is a `Person` at weight > 1 whose
+def _crowd_at(w, at: str, faith: Optional[str] = None):
+    """THE CROWD LIVING WHERE A PERSON IS MINTED, whose heritage and creed are theirs, or `None`. A crowd is a `Person` at weight > 1 whose
     residence is in the rung or under it. The heaviest wins, then the first by id; a crowd with no heritage (a guard)
     says nothing. Where the rung has none under it, its parents are asked in turn, no higher than the territory, so a
-    newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]
+    newcomer at a hearth is their town's. `faith` (somebody raised to be the Church's priest): of a town's crowds, the one that holds that creed most. [ASSUMPTION; Jordan to correct]
 
     ⚠ `04` §A.2's `loop/census` row gives CENSUS *"post-eviction ledgers once; the log for demand kinds"* to read; this
     reads persons, residence and the containment walk as well. Card NAM-1 asks for the crowd and the row has no other
@@ -53,7 +54,7 @@ def _heritage_at(w, at: str):
         crowds = [p for pid, home in homes.items()
                   if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
         if crowds:
-            return min(crowds, key=lambda p: (-p.weight, p.id)).heritage
+            return min(crowds, key=lambda p: (-p.conviction.get(faith, 0), -p.weight, p.id))
         if rung == world_q.enclosing_province(w, at):
             break
     return None
@@ -110,8 +111,8 @@ def census(self, token: Token) -> None:
         # F.30: *"an individuated Person needs a new person-rung and `contain` edge in the same
         # CENSUS write, or the new Person is nowhere"* -- the person, its rung and its first `contain`
         # edge, at weight 1. ⚠ NOT WHAT EVERY BUILDER MINTS: they add a `reside` edge beside the first
-        # `contain` (`boot/realm.py::seat_cohorts`), the `founding` basis admits only `contain`,
-        # so this person is ABSENT FROM THE MAP and counts in no rung's `population` (`world_q`'s
+        # `contain` (`boot/realm.py::seat_cohorts`), and so does somebody
+        # who comes forward for a post (ED-FA-0141). Anyone else demanded is ABSENT FROM THE MAP and counts in no rung's `population` (`world_q`'s
         # residence reader; recorded on `H-51`).
         # ⚠ TWO ROWS OF 04 THAT DO NOT AGREE, NAMED RATHER THAN HIDDEN (B-F close, `layer-conformance`
         # B4): F.30 requires the edge at CENSUS, but the write matrix has no Tenure cell at CEN and
@@ -170,6 +171,7 @@ def _keep_posts(w, token: Token) -> None:
         def come(pid=pid, name=name, at=at, oid=oid):
             _individuate(w, pid, at)
             w.persons[pid].name = name
+            seed_acquaintances(w, [(pid, x) for x in world_q.neighbours(w, pid)])      # they are of the town; it knows them as the next stretch ends (`witness.settled_in`)
             w.add_tenure(Tenure(H(w.world_seed, w.tick, pid, f"hold:{oid}"), pid, oid, "hold", w.tick))
         w.write("exists", token, come, record_kind="Person", fieldname="exists", driver="Event",
                 emits="person.individuated", subject=pid, causes=[ROOT])
@@ -184,6 +186,35 @@ def _seat_home(w, seat: str, asked_at: Optional[str]) -> Optional[str]:
     return towns[0] if towns else ground
 
 
+def seed_acquaintances(w, pairs) -> list:
+    """WRITE EACH ACQUAINTANCE AS THE HOLDER'S OWN CLAIM (CR-81). For each `(holder, known)` pair the holder's
+    ledger takes a truthy `exists:Person` reading of the known person -- the first of `person_q.known_persons`'
+    three sources, the carrier CR-03's arm used (observed by `test_cr81_realm_acquaintances.py`):
+    no new carrier, no new Claim field, no roster of acquaintances (AX-2). The season it is written in (0 at build), source `firsthand`, at
+    `confidence_default`. Returns the claim ids written, in pair order.
+    Also what a stand-in for a post knows of its town (`_keep_posts`).
+    ⚠ A CLAIM AT `when` 0 RANKS LOWEST UNDER `state/ledgers.py::eviction_key` (`confidence * (when + 1)`), so
+    when a ledger reaches `ledger_cap` these are the first claims evicted, and `claim_decay_per_season` wears
+    them like any other. Written at build into empty ledgers, they evict nothing then.
+    [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] the added claims evict no claim
+    the base keeps. ⚠ FALSE ONCE A LEDGER REACHES `ledger_cap`: a base claim ranking below an acquaintance
+    claim (a lower `confidence * (when + 1)`) is evicted while the acquaintance claim stays. At the shipped
+    `ledger_cap` (CR-82, `ED-IN-0319`) no realm ledger reaches the cap early (`tests/test_cr82_ledger_retention.py`).
+    The acquaintance claims fade like any build-time claim: this is the ledger's forgetting rule
+    (`state/ledgers.py`, S20/S34) and is not special-cased; a DURABLE acquaintance would need a carrier
+    eviction does not reach, which is not ruled and is not built here."""
+    written = []
+    for who, other in pairs:
+        w.persons[who].ledger.append(c := acquaintance(w, who, other))
+        written.append(c.id)
+    return written
+
+
+def acquaintance(w, who: str, other: str) -> Claim:
+    """THE CLAIM THAT `who` KNOWS `other` by name and face, made this season."""
+    return Claim(f"c_acq_{who}_{other}" + (f"_{w.tick}" if w.tick else ""), who, other, KNOWN_PERSON_CLAIM["predicate"], 1, w.tick, "firsthand", w.fixtures.get("confidence_default"), "own")
+
+
 def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # `born`: a person minted now is `age_at_build` old NOW (v9 IN-34); the bare default would be
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
@@ -191,7 +222,9 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # assigned after it; it is a function of (seed, id, key) and never of the tick of the mint.
     # NAM-1: the id is kept; only the shown name and the descent are the crowd's. No crowd there, the id is the name.
     # `heritage` is so set here as well as at build (`04` §B writes "at world build only"): a constructor argument, as `attributes` is.
-    heritage = _heritage_at(w, at)
+    seat = w.offices.get(pid[len(NEWCOMER_PREFIX):].partition("#")[0]) if pid.startswith(NEWCOMER_PREFIX) else None
+    crowd = _crowd_at(w, at, church_creed() if seat is not None and is_parish(seat) else None)
+    heritage = None if crowd is None else crowd.heritage
     name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
     taken, n = {p.name for p in w.persons.values()}, 0
     while name in taken and heritage is not None and n < 8:      # [JUSTIFIED: a bound on tries, not a quantity of the game] no two of one full name, while the lists can tell them apart
@@ -199,8 +232,18 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
         name = _name_of(w.world_seed, f"{pid}#{n}", heritage)
     # a patron: they think well of whoever raised them [ASSUMPTION; Jordan to correct: one stance row at the grudge's weight]
     stance = [] if raiser is None else [(raiser, 1.0, w.fixtures.get("field_grudge_weight"))]
-    w.persons[pid] = Person(pid, name, stance=stance, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
-                            attributes=generated_attributes(w.world_seed, pid,
-                                                            w.fixtures.get("generated_attribute_range")))
+    w.persons[pid] = p = Person(pid, name, stance=stance, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
+                                attributes=generated_attributes(w.world_seed, pid,
+                                                                w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
+    # ED-FA-0141: SOMEBODY WHO COMES FORWARD IS A WHOLE PERSON (a player may one day take them up, ED-WR-0137): they live there, hold the creed of the people they come from, lean as anyone nobody
+    # has written does, have led a life that taught them something, and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
+    if pid.startswith(NEWCOMER_PREFIX):
+        w.add_tenure(Tenure(f"t_{pid}_home", pid, at, RESIDE_KIND, w.tick))
+        p.pursuits = seed_pursuits(w.world_seed, pid, pid)
+        # the life they have led, one of those the written people have, and with it its skills
+        life = draw_factory(w.world_seed, lambda: 0)(pid, "lifepath").pick(sorted(LIFEPATH_TEMPLATES))
+        p.capability = cast.capability_of({"id": pid, "lifepath": life}, w.fixtures.get("pool_default"))
+        p.conviction = {} if crowd is None else dict(crowd.conviction)
+        p.ledger.extend(world_q.rulers_known(w, pid, at))

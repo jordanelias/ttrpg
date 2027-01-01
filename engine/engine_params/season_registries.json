@@ -4228,7 +4228,7 @@
           "made_by": "covenant",
           "in_person": false,
           "grantor_act": "issue",
-          "offered_when": "holds_land",
+          "offered_when": "leases",
           "term": 4,
           "lapse": "reverts",
           "due": [
@@ -4586,6 +4586,141 @@
           }
         }
       },
+      "post_kinds": {
+        "town_lord": {
+          "main": "management",
+          "also": [
+            "law",
+            "command",
+            "argue",
+            "inquiry"
+          ],
+          "posts": [
+            "Lord"
+          ]
+        },
+        "ruler": {
+          "main": "argue",
+          "also": [
+            "management",
+            "law",
+            "command"
+          ],
+          "posts": [
+            "King",
+            "Duke",
+            "Duchess",
+            "Confessor"
+          ]
+        },
+        "keeper": {
+          "main": "management",
+          "also": [
+            "law"
+          ],
+          "posts": [
+            "Lord Treasurer",
+            "Lord Steward",
+            "Guild Comptroller",
+            "Kommerkiarios",
+            "Cardinal of Prudence"
+          ]
+        },
+        "commander": {
+          "main": "command",
+          "also": [
+            "management"
+          ],
+          "posts": [
+            "Royal Marshal",
+            "Grand Master",
+            "Military Jarl",
+            "Military Commander",
+            "Cardinal of Fortitude",
+            "Katepano"
+          ]
+        },
+        "judge": {
+          "main": "law",
+          "also": [
+            "copying"
+          ],
+          "posts": [
+            "Cardinal of Justice",
+            "Chief Parliamentary Clerk",
+            "Legal Advisor to Baralta",
+            "Senior Jarl of the Western Highlands",
+            "Skald-Chief",
+            "Knight of the Peace"
+          ]
+        },
+        "finder": {
+          "main": "inquiry",
+          "also": [
+            "deceit",
+            "law"
+          ],
+          "posts": [
+            "Crown's Spymaster",
+            "Senior Inquisitor",
+            "Royal Investigator"
+          ]
+        },
+        "agent": {
+          "main": "deceit",
+          "also": [
+            "arms",
+            "inquiry"
+          ],
+          "posts": [
+            "Riskbreaker",
+            "Riskbreaker Commander"
+          ]
+        },
+        "spokesman": {
+          "main": "argue",
+          "also": [],
+          "posts": [
+            "Archbishop's Representative",
+            "Guild Leader",
+            "Commune Representative (Banneret)",
+            "Leader"
+          ]
+        },
+        "priest": {
+          "main": "argue",
+          "also": [
+            "healing"
+          ],
+          "posts": [
+            "Parish Priest"
+          ]
+        },
+        "guard": {
+          "main": "arms",
+          "also": [
+            "command"
+          ],
+          "posts": [
+            "Royal Guard Captain"
+          ]
+        },
+        "archivist": {
+          "main": "copying",
+          "also": [
+            "law"
+          ],
+          "posts": [
+            "Cardinal of Temperance"
+          ]
+        }
+      },
+      "unasked": [
+        "Queen",
+        "Prince (Heir Apparent)",
+        "Princess",
+        "Warden-Chief"
+      ],
       "meta": {
         "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
@@ -6064,7 +6199,8 @@
         "attend",
         "muster",
         "hold",
-        "drill"
+        "drill",
+        "see"
       ],
       "order_kinds": [
         {
@@ -6120,6 +6256,15 @@
             "place"
           ],
           "obeyed": "army.drilled: the commander gave a unit of his army a season's drill"
+        },
+        {
+          "id": "see",
+          "deed": "interview",
+          "args": [
+            "person",
+            "place"
+          ],
+          "obeyed": "news.told: the giver has word of the one complained of from the one sent"
         }
       ]
     },
@@ -6248,7 +6393,8 @@
               "names_vote",
               "by",
               "touches",
-              "also"
+              "also",
+              "about"
             ],
             "case": [
               "offence",
@@ -6344,6 +6490,7 @@
             "duel.yielded": "settlement",
             "duel.fought": "settlement",
             "card.spread": "province",
+            "strife.told": "realm",
             "card.spell": "province",
             "town.refused": "realm",
             "riot.made": "realm",
@@ -6353,6 +6500,8 @@
             "from_strife": "settlement",
             "matter.docketed": "realm",
             "deed.cleared": "realm",
+            "town.kept_well": "settlement",
+            "town.kept_badly": "settlement",
             "deed.condemned": "realm"
           }
         },
@@ -6505,10 +6654,15 @@
         },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
-          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
+          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
           "ends": [
             "person.died",
             "rung.razed"
+          ],
+          "unsent": [
+            "plot.laid",
+            "record.forged",
+            "lie.called"
           ],
           "values": {
             "person.died": 3,
@@ -6524,7 +6678,10 @@
             "site.damaged": 0.33,
             "requisition.taken": 0.33,
             "commitment.ended": 0.33,
-            "bond.refused": 0.33
+            "bond.refused": 0.33,
+            "plot.laid": 1,
+            "record.forged": 1,
+            "lie.called": 0.33
           }
         },
         "taken_kinds": {
@@ -7443,7 +7600,8 @@
           "values": [
             "finding.none",
             "inquiry.refused",
-            "interview.refused"
+            "interview.refused",
+            "strife.told"
           ]
         },
         "finding_none_deposit_arms": {
@@ -7477,7 +7635,9 @@
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
             "dearth_ended": "dearth.ended",
-            "army_unpaid": "army.unpaid"
+            "army_unpaid": "army.unpaid",
+            "kept_well": "town.kept_well",
+            "kept_badly": "town.kept_badly"
           }
         },
         "capabilities": {
@@ -7562,6 +7722,7 @@
           "crisis": "loop/resolve.py::_crisis_net_sigma",
           "notice": "notice.py::notice",
           "mortal": "seam/wrappers/combat.py::_mortal_operands",
+          "keeping": "loop/keeping.py::keeping",
           "field": "seam/wrappers/mass_battle.py::command_record"
         },
         "capability_site_reads": {
@@ -7587,6 +7748,12 @@
             },
             "edge": {
               "key": "attr.mind.perception",
+              "side": "actor"
+            }
+          },
+          "keeping": {
+            "dice": {
+              "key": "management",
               "side": "actor"
             }
           },
@@ -8005,11 +8172,14 @@
         "store_spoil": {
           "source": "B12c.03 (CP-T08-03, AM-E-14): STORES SPOIL.",
           "row": "H-553",
-          "note": "PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)` (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so `effects_economy.py`'s conservation check is not asked of it. GRAIN SHIPS AT 50, THE REST AT 0 `[ASSUMPTION; JQ-6's family; Jordan to correct]`: the card sets no magnitude; 50 per-mille is the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0 to 2 and at most 80 % of the rungs that held grain at build are empty (B98.33; the earlier 5 was the mildest rate measured by the premise check, `populated.run`, seed 0); revert: every rate 0.",
+          "note": "PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)`, the rate first scaled by how well its lord kept the place this season (`keeping_bands`, ED-FA-0158) (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so `effects_economy.py`'s conservation check is not asked of it. GRAIN SHIPS AT 50, THE REST AT 0 `[ASSUMPTION; JQ-6's family; Jordan to correct]`: the card sets no magnitude; 50 per-mille is the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0 to 2 and at most 80 % of the rungs that held grain at build are empty (B98.33; the earlier 5 was the mildest rate measured by the premise check, `populated.run`, seed 0); revert: every rate 0.",
           "rates": {
             "grain": 50,
             "salt": 0,
             "coin": 0
+          },
+          "want_of": {
+            "salt": 2
           }
         },
         "capacity_floor": {
@@ -8289,6 +8459,29 @@
               "want": 1.0,
               "illness": 1.0,
               "hardship": 0
+            }
+          }
+        },
+        "keeping_bands": {
+          "source": "ED-FA-0158 (Jordan approved the page; the figures are the builder's, `proposals/2027-01-01-skills/02_for_the_builder.md` 5.1).",
+          "open": false,
+          "note": "WHAT A SEASON'S KEEPING IS WORTH, BY BAND, PER CENT (`loop/keeping.py`). `rot`: of the usual spoiling (`store_spoil`), so of grain's 50 in the thousand 10, 35, 65 or 100 is lost. `dues`: of the ruling house's share of the town's coin, how much arrives; the rest is lost and nobody has it. At the shipped difficulty an ordinary lord loses 48 in the thousand, so the realm is no hungrier for an average lord. `[ASSUMPTION; Jordan to correct]` for every figure. All at 100 is the control.",
+          "values": {
+            "Overwhelming": {
+              "rot": 20,
+              "dues": 100
+            },
+            "Success": {
+              "rot": 70,
+              "dues": 100
+            },
+            "Partial": {
+              "rot": 130,
+              "dues": 90
+            },
+            "Failure": {
+              "rot": 200,
+              "dues": 75
             }
           }
         },
@@ -10509,6 +10702,7 @@
           "cite": "B42.11",
           "note": "`duel.yielded` is emitted by `fight` and `accept`, but EARNED BY THE YIELDER ALONE (`loop/effects_combat.py`: `own = ... (k != DUEL_YIELDED or pid == yielder)`, the PC-10b comment above it), who is the act's actor when the accepter yields and the challenger when he does not. Read as paired, the claim's doer was the act's actor (`epistemic._term_who`) and its bond was read on the yielder as patient, so a yield moved nobody's regard of anyone (`align_kind` was 0.0 on every axis) and, were it celled, would have moved the VICTOR's. Members leave `PAIRED_KINDS` (`queries/person_q.py`) and `epistemic.claim_subjects` stops adding the act's actor to their `both` deposit unless a change names him, so the one subject is the doer and the claim reads as any unpaired deed's. Each member must be a deed kind the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_doer_subject_kinds`). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its three readers (`PAIRED_KINDS`, `claim_subjects`, the import check); a yield is paired again and its cells are read for the act's actor]",
           "values": [
+            "lie.called",
             "duel.yielded"
           ]
         },
@@ -10557,6 +10751,8 @@
             "men.levied",
             "siege.pressed",
             "person.captured",
+            "confer.declined",
+            "approach.refused",
             "army.arrived",
             "transfer.made",
             "site.built",
@@ -10573,7 +10769,8 @@
             "lie.called",
             "matter.determined",
             "arrest.made",
-            "date.scheduled"
+            "date.scheduled",
+            "record.forged"
           ],
           "rows": {
             "army.arrived": {
@@ -10581,6 +10778,22 @@
               "touched": "subject",
               "weigh": "none",
               "patient": false
+            },
+            "confer.declined": {
+              "by": "confer",
+              "doer": "subject",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "approach.refused": {
+              "by": "confer",
+              "doer": "subject",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
             },
             "transfer.made": {
               "by": "transfer",
@@ -10639,8 +10852,14 @@
               "patient": false
             },
             "lie.called": {
+              "doer": "accuser",
+              "touched": "actor",
+              "weigh": "harm"
+            },
+            "record.forged": {
+              "by": "forge",
               "doer": "actor",
-              "touched": "to",
+              "touched": "shown",
               "weigh": "harm",
               "patient": false
             },
@@ -11680,6 +11899,23 @@
             ],
             "steps": 6
           },
+          "sent": {
+            "answered_by": [
+              "interview"
+            ],
+            "steps": 6
+          },
+          "report": {
+            "answered_by": [
+              "tell",
+              "lie"
+            ],
+            "steps": 6,
+            "to_named": [
+              "tell",
+              "lie"
+            ]
+          },
           "two_oaths": {
             "answered_by": [
               "release",
@@ -12033,6 +12269,30 @@
               "side": "tender",
               "level": "minor",
               "per": "rank"
+            },
+            {
+              "use": "keeping",
+              "role": "dice",
+              "key": "management",
+              "side": "actor",
+              "add": "pool_add",
+              "floor": "pool_floor"
+            },
+            {
+              "use": "keeping",
+              "role": "edge",
+              "key": "attr.mind.acuity",
+              "side": "actor",
+              "level": "minor",
+              "per": "mid"
+            },
+            {
+              "use": "keeping",
+              "role": "edge",
+              "key": "attr.mind.focus",
+              "side": "actor",
+              "level": "minor",
+              "per": "mid"
             },
             {
               "use": "field",
@@ -13750,7 +14010,7 @@
         },
         "food_missing": {
           "level": "town",
-          "measures": "the share of its next meal that the stores it eats from would leave unfed",
+          "measures": "the share of the bread of its next meal that the stores it eats from would leave wanting",
           "lines": {},
           "side": "up",
           "feeds": "hunger",
@@ -13955,7 +14215,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 0
-          }
+          },
+          "says": "{whom} is going hungry"
         },
         "dearth": {
           "deck": "hunger",
@@ -13980,7 +14241,8 @@
               1
             ],
             "least": 2
-          }
+          },
+          "says": "hunger stands in town after town of {whom}"
         },
         "hungry_realm": {
           "deck": "hunger",
@@ -13996,7 +14258,8 @@
               6
             ],
             "least": 2
-          }
+          },
+          "says": "more than one town in six of {whom} is hungry"
         },
         "lean_harvest": {
           "deck": "hunger",
@@ -14004,7 +14267,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "after the harvest a town of {whom} has less than a year's food within reach"
         },
         "kept_from_food": {
           "deck": "hunger",
@@ -14012,7 +14276,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 1
-          }
+          },
+          "says": "{whom} starves, cut off from food by war|: {sides}"
         },
         "fever": {
           "deck": "hunger",
@@ -14020,7 +14285,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a fever fell on {whom}"
         },
         "fever_carried": {
           "deck": "hunger",
@@ -14028,7 +14294,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a fever was carried into {whom}"
         },
         "failing_holder": {
           "deck": "succession",
@@ -14056,7 +14323,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a seat is disputed at {whom}|: {sides}"
         },
         "child_in_chair": {
           "deck": "succession",
@@ -14064,7 +14332,8 @@
           "clock": null,
           "line": {
             "stood": 1
-          }
+          },
+          "says": "a child holds a seat at {whom}|: {sides}"
         },
         "seats_unfilled": {
           "deck": "succession",
@@ -14081,7 +14350,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "more than half the seats of {whom} are empty"
         },
         "contested": {
           "deck": "succession",
@@ -14089,7 +14359,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "the seat of {whom} is claimed by more than one|: {sides}"
         },
         "uneven_levy": {
           "deck": "dues",
@@ -14098,7 +14369,8 @@
           "line": {
             "many": 2,
             "within": 4
-          }
+          },
+          "says": "{whom} has been taken from again and again, where another town of the same holder was spared|; last by {sides}"
         },
         "dues_refused": {
           "deck": "dues",
@@ -14106,7 +14378,8 @@
           "clock": null,
           "line": {
             "stood": 1
-          }
+          },
+          "says": "{whom} refuses what it is asked to pay"
         },
         "dues_withheld": {
           "deck": "dues",
@@ -14123,7 +14396,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} refuses what it is asked to pay"
         },
         "plea_unanswered": {
           "deck": "governance",
@@ -14131,7 +14405,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 2
-          }
+          },
+          "says": "a plea from {whom} lies unanswered by {sides}"
         },
         "land_unheard": {
           "deck": "governance",
@@ -14148,7 +14423,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} has asked and had no answer"
         },
         "case_waiting": {
           "deck": "governance",
@@ -14156,7 +14432,8 @@
           "clock": "docket_lapse",
           "line": {
             "stood": 2
-          }
+          },
+          "says": "a case waits to be heard at {whom}|: {sides}"
         },
         "seat_unobeyed": {
           "deck": "governance",
@@ -14165,7 +14442,8 @@
           "line": {
             "within": 4,
             "least": 2
-          }
+          },
+          "says": "at {whom}, more orders are refused than obeyed|: {sides}"
         },
         "oath_given_back": {
           "deck": "governance",
@@ -14173,7 +14451,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "an oath was given back, and the ground kept, at {whom}|: {sides}"
         },
         "blood": {
           "deck": "governance",
@@ -14190,7 +14469,8 @@
           "line": {
             "stood": 0,
             "least": 3
-          }
+          },
+          "says": "three troubles stand at once in {whom}"
         },
         "occupation": {
           "deck": "foreign_rule",
@@ -14198,7 +14478,8 @@
           "clock": 0,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "soldiers of another side stand in {whom}|: {sides}"
         },
         "land_held": {
           "deck": "foreign_rule",
@@ -14215,7 +14496,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "soldiers of another side stand in most of {whom}"
         },
         "not_given_up": {
           "deck": "foreign_rule",
@@ -14223,7 +14505,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "{whom} was taken and has not been given back|: {sides}"
         },
         "fields_lost": {
           "deck": "foreign_rule",
@@ -14272,7 +14555,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "the Church took {whom}"
         },
         "church_asks": {
           "deck": "faith",
@@ -14280,6 +14564,25 @@
           "clock": null,
           "line": {
             "stood": 1
+          },
+          "says": "the Church has asked about {whom} and had no answer from {sides}"
+        },
+        "faith_contended": {
+          "deck": "faith",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "faith",
+            "within": 4
+          }
+        },
+        "empire_contended": {
+          "deck": "foreign_rule",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "empire",
+            "within": 4
           }
         },
         "risen": {
@@ -14305,7 +14608,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} has risen"
         },
         "lower_plea": {
           "deck": "rank",
@@ -14314,7 +14618,8 @@
           "line": {
             "stood": 2,
             "asker": "southern_einhir"
-          }
+          },
+          "says": "those held lower in {whom} have asked and had no answer from {sides}"
         },
         "fed_short_abroad": {
           "deck": "soldiers",
@@ -14322,7 +14627,8 @@
           "clock": null,
           "line": {
             "stood": 2
-          }
+          },
+          "says": "soldiers fed from {whom} go short abroad|: {sides}"
         },
         "sentenced": {
           "deck": "persecution",
@@ -14331,7 +14637,8 @@
           "line": {
             "many": 3,
             "within": 4
-          }
+          },
+          "says": "one court has sentenced person after person of {whom}|: {sides}"
         }
       }
     },
@@ -16645,6 +16952,12 @@
               "confer.bad_conferee",
               "person.demanded"
             ],
+            "declined": [
+              "confer.declined"
+            ],
+            "put_off": [
+              "confer.put_off"
+            ],
             "banned": [
               "confer.banned"
             ],
@@ -16714,6 +17027,8 @@
         },
         {
           "verb": "covenant",
+          "weighs_lean": true,
+          "weighs_lean_note": "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`).",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -17347,7 +17662,7 @@
           "beneficiary_note": "the forgery is minted into the FORGER's hand (`_mint_document`'s maker's `hold`), `survey`'s carrier: he holds it to plant it (`give`).",
           "referent_class": "Paper",
           "referent_class_note": "v12 B26.09 (`14_VERBS_MATERIAL_D` \u00a73) [ASSUMPTION; medium; Jordan to correct; revert: the `own_ledger` cell and `referent_class: Record`]: FORMED ONLY ON A PAPER OF A FORGEABLE KIND HE HOLDS (`rosters.yaml: forgeable_kinds`; `queries/world_q.py::papers_held` stamps it as `Paper`, `data/verbs.py::PAPER_CLASS`, and NOT also as `Record`, so a writ he merely holds is no `comply`'s -- the card said `Record`, whose class is shared with `comply`, `carry`, `research`). The fold's `existence` and `held_by` stay the checks.",
-          "requires": "the forger holds the paper he copies, knows the person it will name (or is that person), and is one person",
+          "requires": "the forger holds a paper in the hand he copies, knows the person the false letter speaks of (or is that person), and is one person",
           "requires_typed": {
             "all": [
               {
@@ -17377,12 +17692,12 @@
             "Record.exists",
             "Record.forgery_quality"
           ],
-          "writes_note": "v12 B26.09: one mint, `survey`'s: `loop/effects_information.py::_eff_forge` copies the exemplar (the act's `subject`, a paper he holds of a `rosters.yaml: forgeable_kinds` kind) whole, sets its one `forged_key` key to the act's `to`, and mints the copy through `_mint_document` as a Record of the exemplar's own kind, in the forger's hand (his `hold` riding on its receipt, `T-m`), winding no stage. `Record.forgery_quality` (check-only, the same mint), declared with its reader (`H-210`, v9 SC-02 `22b` step 25): the Record carries `rosters.yaml: forge_quality`'s value for its band (B07.02; `Fixtures.default_forgery_quality` is retired), and an inquiry examining it carries that quality into its roll's obstacle (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`). A pair written and read by nothing is `ID-13`'s defect, so the pair, its writer and its reader stand or go together. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair, the writer and the reader together.]",
+          "writes_note": "FORGERIES (ED-FA-0160): the realm's forger writes a letter (`account`) saying what serves him of `to`, in the hand of the paper he copies (`_eff_forge`; `person_q.words_worth_forging`); what follows is the older body, for an act with no `said`. v12 B26.09: one mint, `survey`'s: `loop/effects_information.py::_eff_forge` copies the exemplar (the act's `subject`, a paper he holds of a `rosters.yaml: forgeable_kinds` kind) whole, sets its one `forged_key` key to the act's `to`, and mints the copy through `_mint_document` as a Record of the exemplar's own kind, in the forger's hand (his `hold` riding on its receipt, `T-m`), winding no stage. `Record.forgery_quality` (check-only, the same mint), declared with its reader (`H-210`, v9 SC-02 `22b` step 25): the Record carries `rosters.yaml: forge_quality`'s value for its band (B07.02; `Fixtures.default_forgery_quality` is retired), and an inquiry examining it carries that quality into its roll's obstacle (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`). A pair written and read by nothing is `ID-13`'s defect, so the pair, its writer and its reader stand or go together. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair, the writer and the reader together.]",
           "emits": [
             "record.forged",
             "scruple.overridden"
           ],
-          "emits_note": "v9 IN-45: `record.forged`, the kind the matrix names for a forgery (`write_matrix.yaml`'s `(Record, forgery_quality)` row), so the row and the matrix agree; it joins `(Record, exists)`'s `emits:` as `faction.surveyed` did for `survey`. Its own kind for `survey`'s reason (`faction.surveyed`'s `emits_note:`): a forgery is a private act, and neither broadcast channel reads it. Witnesses learn THAT a document was made; that it is false, nobody learns from the Event.",
+          "emits_note": "v9 IN-45: `record.forged`, the kind the matrix names for a forgery (`write_matrix.yaml`'s `(Record, forgery_quality)` row), so the row and the matrix agree; it joins `(Record, exists)`'s `emits:` as `faction.surveyed` did for `survey`. Its own kind for `survey`'s reason (`faction.surveyed`'s `emits_note:`): a forgery is a private act, and neither broadcast channel reads it. Witnesses learn THAT a document was made; that it is false, nobody learns from the Event. FORGERIES: whoever reads it may see it is false (`sigma.sees_the_forgery`), and then holds `record.forged` of the paper and of whoever gave it them.",
           "counterparty": "to",
           "counterparty_note": "v12 B26.09: `to` is whom the false paper names; the fan reads it off the persons the forger knows and himself (`counterparty_may_be_self`), and the fold's counterparty clause refuses a hand-built act with none. The person named is a party, not a bystander: `epistemic.py`'s notice draw skips the person an act is aimed at (`counterparty_of(...) == pid`), as it skips the doer, so he holds the deed as the forger does and the act stays private to everyone else.",
           "counterparty_may_be_self": true,
@@ -17856,6 +18171,8 @@
         },
         {
           "verb": "issue",
+          "weighs_lean": true,
+          "weighs_lean_note": "An order or an offer on a cause is weighed by what it is for, as a word given to it is (`commit`; `person_q.cause_against`).",
           "public": true,
           "regard_sign": 0,
           "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
@@ -18702,11 +19019,11 @@
           "beneficiary_note": "`seize`'s column, for the same reason mirrored: the place passes to the person who pressed the siege, who is no operand of this act (nothing in the row binds him; he is read off the threat), and the yielder gains no more than the end of the war's cost, which no operand carries.",
           "referent_class": "Rung",
           "referent_class_note": "IT FORMS ONLY ON A TOWN THE `siege` OCCASION NAMES (`rosters.yaml: occasion_answers`, `narrows: true`): hungry and besieged a season. v11 CP-T04-07: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s and `marshal`'s class, so a seat granting `dispatch` is offered the same Rungs for all three and the fold disposes (`surrender.unauthorized`: the exercised seat's purview must reach the place; `surrender.refused`: the effect declines a place that is no settlement, is not held, is under no siege that stands, or is held by a faction other than the seat's). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `cession` and `siege_pressed_by`, and a town changes hands only by blood or by `give`.]",
-          "requires": "the exercised seat's purview reaches the subject, a settlement",
+          "requires": "the exercised seat's purview reaches the subject, a settlement, or its holder stands inside it",
           "requires_typed": {
             "form": "basis",
             "of": "subject",
-            "basis": "purview",
+            "basis": "purview_or_within",
             "conjunct": "authority"
           },
           "requires_typed_note": "v11 CP-T04-07: `marshal`'s, `seize`'s and `requisition`'s ONE CONJUNCT, `authority` -- the exercised seat's purview reaches the subject's place (`state/gate.py::purview_reaches`). NO NEW STEM (AM-C-12): that the seat BELONGS TO `holder_faction_of(subject)` is asked by the EFFECT, through the cession basis's predicate (`state/gate.py::may_cede`, `may_warrant`'s shape), as `_eff_arrest` asks `may_warrant`; `data/requires.py` has no stem for a seat's faction and a typed conjunct for one would add a grammar. THE COST, STATED: Candidates form and are refused for seats of the wrong faction. [ASSUMPTION; medium; Jordan to correct; revert: the home's text, actor any member present.]",
@@ -19699,6 +20016,8 @@
         },
         {
           "verb": "revoke",
+          "weighs_gap": true,
+          "weighs_gap_note": "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post.",
           "public": false,
           "stratum": "binding_decision",
           "eligibility": [
@@ -20612,18 +20931,22 @@
           "emits": {
             "Overwhelming": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "lie.called"
             ],
             "Success": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "lie.called"
             ],
             "Partial": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "lie.called"
             ],
             "Failure": [
-              "news.untold"
+              "news.untold",
+              "lie.called"
             ]
           },
           "emits_note": "v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, the fold's one act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. At the shipped `telling_privacy` 0 no circle exists and the kind is never emitted.",
@@ -22294,6 +22617,15 @@
         },
         {
           "kind": "Person",
+          "field": "undecided",
+          "steps": [],
+          "class": "\u2014",
+          "social": "n/a",
+          "by": "ED-FA-0144: the quarrels of the realm (`rosters.yaml: political_axes`) the person has taken no side in, seated at world build from their `npcs.yaml` row's `undecided:` (`boot/realm.py::_authored_undecided`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.cause_against`.",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Person",
           "field": "conviction",
           "steps": [
             "RES",
@@ -22467,6 +22799,17 @@
           "social": "false",
           "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
           "emits": "`card.drawn` \u00b7 `card.spread` \u00b7 `card.spell`"
+        },
+        {
+          "kind": "Rung",
+          "field": "strife",
+          "steps": [
+            "CAL"
+          ],
+          "class": "CALENDAR",
+          "social": "false",
+          "by": "the Chronicle; strife decks S3 (ED-WR-0126). A strife's card is told at a place, or told as over. NOTHING IS STORED on the Rung, as with `card`: the write is the record, and `loop/strife_cards.py::tell_strife`, its one writer, reads what has been told off the log. CALENDAR's, as a date's firing is: it comes due as a stretch ends and nobody does it",
+          "emits": "`strife.told`"
         },
         {
           "kind": "Rung",

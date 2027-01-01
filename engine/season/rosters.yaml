@@ -294,8 +294,8 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      # `by`: the person who gave an order, beside the seat it was given through; `touches`: whom the deed it asks is done to, persons or towns. An empty list says nobody, no key that the paper does not say.
-      dispensation: [form, warrant, order, amends, names_vote, by, touches, also]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
+      # `about`: whom one sent to see is to ask after. `by`: the person who gave an order, beside the seat it was given through; `touches`: whom the deed it asks is done to, persons or towns. An empty list says nobody, no key that the paper does not say.
+      dispensation: [form, warrant, order, amends, names_vote, by, touches, also, about]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
@@ -473,6 +473,7 @@ rosters:
       duel.yielded: settlement
       duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
       card.spread: province      # a card on a province (or a land no province lies over) is news to everyone in it
+      strife.told: realm         # a strife's card is made known to the world (ED-WR-0126), by rider like any public news
       card.spell: province       # and so is the year's turning poor
       # v19 RISING: A TOWN THAT WILL NOT ANSWER, AND A RIOT WON OR PUT DOWN, GO BY THE ROADS to every town, the lord's among them: nobody is moved by a trouble they have not heard of (ED-WR-0124)
       # [ASSUMPTION; medium; Jordan to correct; revert: delete these three rows]
@@ -490,6 +491,8 @@ rosters:
       from_strife: settlement   # H-1143
       matter.docketed: realm
       deed.cleared: realm          # and its taking back
+      town.kept_well: settlement      # ED-FA-0158: whoever lives there knows how their lord kept it; the seats over it read it as they read its stores
+      town.kept_badly: settlement
       deed.condemned: realm        # ED-FA-0144: a judgment of the Church's is given out in its churches
 
   town_news:
@@ -577,10 +580,12 @@ rosters:
     source: "ED-IN-0606 (the same design, changes B and C)"
     note: >-
       HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third.
-      `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]
+      `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]
     ends: [person.died, rung.razed]          # the harms that end the one they are done to
+    unsent: [plot.laid, record.forged, lie.called]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words
     values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
-            requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33}
+            requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33,
+            plot.laid: 1, record.forged: 1, lie.called: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar
 
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
@@ -2020,7 +2025,8 @@ rosters:
       declares (`data/verbs.py` refuses one that is not, so a misspelling cannot skip nothing).
       B25.14: `interview.refused`, the refusal kind `interview` took in place of `inquiry.refused` when it became contested (S2C §3), so a
       refused interview still makes no event-kind claim.
-    values: ["finding.none", "inquiry.refused", "interview.refused"]
+    # `strife.told`: a strife's card says which trouble it is of in what it shows; a second claim that the place had a card would say nothing and take room
+    values: ["finding.none", "inquiry.refused", "interview.refused", "strife.told"]
 
   finding_none_deposit_arms:
     source: >-
@@ -2085,6 +2091,9 @@ rosters:
       dearth_ended: "dearth.ended"
       # v19 MONEY (`loop/money.py`): an army's units its house did not pay this season.
       army_unpaid: "army.unpaid"
+      # ED-FA-0158 (`loop/keeping.py`): a lord kept their town very well, or badly, this season.
+      kept_well: "town.kept_well"
+      kept_badly: "town.kept_badly"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
@@ -2134,6 +2143,7 @@ rosters:
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
     notice: notice.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
     mortal: seam/wrappers/combat.py::_mortal_operands   # B15.07 (PHY_A A3): the mortal-wound draw's levels, carried on `PersonalCombatInput.mortal`
+    keeping: loop/keeping.py::keeping   # ED-FA-0158: how well a lord kept their town this season
     field: seam/wrappers/mass_battle.py::command_record   # B19.70 (27A-6): a commander's and an officer's record on `MassBattleInput.commanders` and `UnitRow.officer`; the dice row's pair rides the input raw
 
   # WHAT A SITE'S READER READS OF A ROW, where it reads the row by ROLE and not by the row's other columns (B04 Phase 3): a row
@@ -2149,6 +2159,8 @@ rosters:
     notice:
       dice: {key: inquiry, side: actor}
       edge: {key: attr.mind.perception, side: actor}
+    keeping:
+      dice: {key: management, side: actor}      # its `edge` rows are every attribute row of the site (`edge.site_net_sigma`)
     field:
       dice: {key: command, side: each}      # the builder reads one skill row; its two `edge` rows are every attribute row of the site (`edge.site_net_sigma`)
 
@@ -2680,7 +2692,7 @@ rosters:
     row: H-553
     note: >-
       PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by
-      nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)` (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the
+      nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)`, the rate first scaled by how well its lord kept the place this season (`keeping_bands`, ED-FA-0158) (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the
       existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder
       it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a
       rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so
@@ -2690,6 +2702,8 @@ rosters:
       grain:  50    # [ASSUMPTION; Jordan to correct; 50 per-mille of a granary a season, the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0-2 and at most 80 % of the grain-holding rungs are empty (B98.33)]
       salt:   0     # [ASSUMPTION; JQ-6]
       coin:   0     # [ASSUMPTION; JQ-6]
+    # ED-SE-0122: what a town's stores lose in a season it goes wholly without the kind, in times what they ordinarily lose; part short, in proportion (`loop/matter.py::_keeps_worse`).
+    want_of: {salt: 2}      # [ASSUMPTION; the coordinator's ruling, Jordan's to overturn]
 
   capacity_floor:
     source: "`RULINGS.yaml` RR-2 (`ED-SE-0051`, ruled 2026-09-17): *\"a `capacity(w, rung)` QUERY over the rung's dwelling Sites, with a FLOOR — never a fixture table\"*; `01_THE_BUILD_ORDER.md` S10: *\"the floor is a table keyed on site kind, beside `band_floors`\"*. Plan position `24d-ii`, landed with its caller at `19c`."
@@ -2899,6 +2913,18 @@ rosters:
       summer: {yield: 0.0, want: 1.0, illness: 1.0, hardship: 0}
       autumn: {yield: 1.0, want: 1.0, illness: 1.0, hardship: 0}
       winter: {yield: 0.0, want: 1.0, illness: 1.0, hardship: 0}
+  keeping_bands:
+    source: "ED-FA-0158 (Jordan approved the page; the figures are the builder's, `proposals/2027-01-01-skills/02_for_the_builder.md` 5.1)."
+    open: false
+    note: >-
+      WHAT A SEASON'S KEEPING IS WORTH, BY BAND, PER CENT (`loop/keeping.py`). `rot`: of the usual spoiling (`store_spoil`), so of grain's 50 in the thousand 10, 35, 65 or 100 is lost. `dues`: of the ruling
+      house's share of the town's coin, how much arrives; the rest is lost and nobody has it. At the shipped difficulty an ordinary lord loses 48 in the thousand, so the realm is no hungrier for an average lord.
+      `[ASSUMPTION; Jordan to correct]` for every figure. All at 100 is the control.
+    values:
+      Overwhelming: {rot: 20, dues: 100}
+      Success: {rot: 70, dues: 100}
+      Partial: {rot: 130, dues: 90}
+      Failure: {rot: 200, dues: 75}
   season_band_factors:
     source: "ED-SE-0106 (Jordan): a season's weather is good, ordinary or bad. One keyed draw on the one four-band ladder (A-54), read as one of the three (`data/rosters.py::WEATHER_OF_BAND`)."
     open: false
@@ -5388,7 +5414,7 @@ rosters:
       unless a change names him, so the one subject is the doer and the claim reads as any unpaired deed's. Each member must be a deed kind
       the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_doer_subject_kinds`).
       [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its three readers (`PAIRED_KINDS`, `claim_subjects`, the import check); a yield is paired again and its cells are read for the act's actor]
-    values: ["duel.yielded"]
+    values: [lie.called, "duel.yielded"]
   kinds_about_the_actor:
     source: >-
       B27.29 (H-672): the deed kinds an Event writes NOTHING for, whose deposit is nonetheless about the one who ACTED and not about what the act named.
@@ -5414,10 +5440,13 @@ rosters:
     values: [deed.condemned, deed.cleared, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled]
+             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled, record.forged]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
+      # ED-FA-0141: who said no to a post, so that somebody else is asked the next time (`person_q.declined_post`): said on the claim about the POST, or two refusals of one day could not be told apart
+      confer.declined:     {by: confer, doer: subject, touched: to, weigh: none, patient: false, wrong: false}
+      approach.refused:    {by: confer, doer: subject, touched: to, weigh: none, patient: false, wrong: false}
       transfer.made:       {by: transfer, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       site.built:          {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
       site.restored:       {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
@@ -5426,7 +5455,8 @@ rosters:
       case.opened:         {doer: actor, touched: subject, weigh: none, patient: false}
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
-      lie.called:          {doer: actor, touched: to, weigh: harm, patient: false}       # LIES: a liar caught out wronged whoever they lied to
+      lie.called:          {doer: accuser, touched: actor, weigh: harm}       # LIES: calling somebody a liar is the accuser's deed, rightly or wrongly done
+      record.forged:       {by: forge, doer: actor, touched: shown, weigh: harm, patient: false}       # FORGERIES: whom the paper was made to mislead
       date.scheduled:      {by: motion, doer: actor, touched: subject, weigh: none, patient: false}      # ARC-47: the news of a motion says against whom it was moved (a day set for a court names nobody)
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
@@ -5907,7 +5937,7 @@ rosters:
     tithe_refused: {answered_by: [petition], steps: 6}
     # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
     suit:        {answered_by: [speak], steps: 6}
-    # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these.
+    # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these, and it is worth its `steps` once for each reason there is (`world_q.reasons_to_yield`, ED-SE-0123).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
     # v19 PLANS: a town of theirs with a building missing (`world_q.plans_open`), by the town. [ASSUMPTION; medium; Jordan to correct: at the common worth]
@@ -6028,6 +6058,10 @@ rosters:
     muster:      {answered_by: [recruit], steps: 6}
     # `ED-IN-0627`: an army he commands with a unit not yet trained beside him, and an unfriendly power near, or an order to drill it (`world_q.armies_to_drill`); `order_unit` answers it, at `muster`'s worth. [ASSUMPTION; Jordan to correct]
     drill:       {answered_by: [order_unit], steps: 6}
+    # ORDERS, GO AND SEE: whom he was sent to ask after, in whatever town they meet (`world_q.sent_to_see`). At `drill`'s worth. [ASSUMPTION; Jordan to correct]
+    sent:        {answered_by: [interview], steps: 6}
+    # And the word he owes whoever sent him, said to them and nobody else (`world_q.sent_to_see`, `Question.words`).
+    report:      {answered_by: [tell, lie], steps: 6, to_named: [tell, lie]}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
@@ -6127,6 +6161,10 @@ tables:
       # [ASSUMPTION; medium; Jordan to correct: both attributes govern command at one `minor` step a point -- basis: `27_MB_A` §1 ladder step 4 (the level table has no step below `minor`, so the
       # 2026-06-02 directive's 2 : 1 ratio is not reproduced; the Presence row at `moderate` restores it, and the calibration reads both); revert: delete the three rows, and the record reads the
       # untrained score and no level.]
+      # ED-FA-0158: WHAT A LORD BRINGS TO THE SEASON'S ORDINARY WORK: the skill `management`, with Reason and Focus, one `minor` step a point from the scale's mid-point. [ASSUMPTION; Jordan to correct]
+      - {use: keeping,           role: dice,      key: management,           side: actor, add: pool_add, floor: pool_floor}
+      - {use: keeping,           role: edge,      key: attr.mind.acuity,     side: actor, level: minor, per: mid}
+      - {use: keeping,           role: edge,      key: attr.mind.focus,      side: actor, level: minor, per: mid}
       - {use: field,             role: dice,      key: command,              side: each, add: pool_add, floor: pool_floor}
       - {use: field,             role: edge,      key: attr.social.charisma, side: each, level: minor, per: mid}
       - {use: field,             role: edge,      key: attr.mind.acuity,     side: each, level: minor, per: mid}

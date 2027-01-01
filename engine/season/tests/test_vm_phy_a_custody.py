@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import pytest
 
+from ._gov_fixtures import see
 from .test_in12_arrest import _stand
 from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS
 from ..decision import assemble
@@ -364,8 +365,9 @@ def test_arrest_on_an_addressed_and_heard_warrant(monkeypatch):
 # A2 (B29.02): `capture` FORMS ONLY ON A PERSON UNDER `war` OR `crime`, AND ITS CUSTODY GOES TO THE WARRANT'S COURT (the audit's §2.7 gate).
 # ---------------------------------------------------------------------------------------------------------------------
 def _with_the_officer(w):
-    """PLANTED: an arrest and a fight both need the man where the officer stands (`arrest`'s and `capture`'s `with` cells, v17 COURTS/2)."""
+    """PLANTED: an arrest and a fight both need the man where the officer stands (`arrest`'s and `capture`'s `with` cells, v17 COURTS/2), and the officer, who knows him as a neighbour (FIELDWORK), to have seen him there."""
     _stand(w, PRISONER, world_q.place_of(w, OFFICER))
+    see(w, OFFICER, PRISONER)
 
 
 def _captured_world(monkeypatch):

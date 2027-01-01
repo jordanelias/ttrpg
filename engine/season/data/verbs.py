@@ -277,6 +277,8 @@ class VerbRow:
     weighs_wrong: bool = False
     # v19 ROLLS: the actor's lean against the predicate of the Proposition the act names weighs against choosing it (`decision/choose.py::score_terms`).
     weighs_lean: bool = False
+    # ED-FA-0141: that the actor knows of nobody to put in the post the act would empty weighs against choosing it (`decision/choose.py::score_terms`).
+    weighs_gap: bool = False
     # v19 ROLLS: the members of a flat `emits:` that say the act came to nothing -- what a `Failure` band's own kinds say on a rolled row (`failed_kinds`).
     emits_failed: tuple = ()
     # B11.65 (`18_DETERMINISM_notice_is_a_draw` edit 1): IS THE ROW'S DEED DONE TO BE SEEN -- one that those present learn without a draw,
@@ -1175,6 +1177,7 @@ def _load_verb_table() -> dict:
                       regard_sign=r.get("regard_sign"),
                       weighs_wrong=bool(r.get("weighs_wrong")),
                       weighs_lean=bool(r.get("weighs_lean")),
+                      weighs_gap=bool(r.get("weighs_gap")),
                       emits_failed=tuple(r.get("emits_failed") or ()),
                       public=r["public"],
                       borrows=tuple(r.get("borrows") or ()),
@@ -1753,7 +1756,7 @@ def _load_verb_table() -> dict:
     # skip nothing and report the deposit half built.
     # B07.01: the route carries `form:` (one of `ROUTE_FORMS`) and may carry `armed_by:`, a `Fixtures` member shipped
     # `on` or `off` (UNDECIDED (11) (iii)); nothing else.
-    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)}
+    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)} | {k for r in MATRIX.values() for k in r.emits or ()}
     _bad = sorted(
         [f"route {v!r}: no verb row" for v in GRADED_TASKS if v not in out]
         + [f"route {v!r}: fields {sorted(r) if isinstance(r, dict) else r!r}"
@@ -1765,7 +1768,7 @@ def _load_verb_table() -> dict:
         + [f"route {v!r}: `armed_by: {r['armed_by']!r}` names no `Fixtures` member shipped `on` or `off`"
            for v, r in GRADED_TASKS.items()
            if isinstance(r, dict) and "armed_by" in r and _arm_default(str(r["armed_by"])) not in ("on", "off")]
-        + [f"undeposited kind {k!r}: no verb row declares it"
+        + [f"undeposited kind {k!r}: no verb or matrix row declares it"
            for k in UNDEPOSITED_KINDS if k not in _declared_kinds])
     if _bad:
         raise SystemExit(f"rosters.yaml: `graded_tasks` / `undeposited_kinds`: {_bad}. A route is "

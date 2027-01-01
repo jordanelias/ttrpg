@@ -44,11 +44,11 @@ def realm_creed_shares(w: World) -> dict:
 
 
 def _hunger(w: World) -> dict:
-    """`{town: (band, the share of the next meal its stores would leave unfed)}`."""
+    """`{town: (band, the share of the bread of its next meal its stores would leave wanting)}`."""
     draw, out = world_q.subsistence_draw(w), {}
     for t in _towns(w):
         band, _cover, unmet = world_q.hunger(w, t, draw)
-        out[t] = band, unmet / sum(world_q.demanded(w, t, draw).values()) if unmet else 0
+        out[t] = band, unmet / sum(n for k, n in world_q.demanded(w, t, draw).items() if k in world_q.GROWN_KINDS) if unmet else 0
     return out
 
 

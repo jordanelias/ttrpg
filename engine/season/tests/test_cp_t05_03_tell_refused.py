@@ -76,8 +76,8 @@ def test_a_won_telling_is_unchanged_and_realised(monkeypatch):
 def test_the_kinds_the_split_declares():
     row = VERB_TABLE["tell"]
     assert set(row.emits_on_refusal) == {"tell.refused"}, row.emits_on_refusal
-    assert tuple(row.emits_by_degree["Failure"]) == ("news.untold",), row.emits_by_degree
-    # v11 CR-27: `lie` emits `tell`'s kinds (and `lie.called`, where it is caught out loud: LIES), so each is emitted by two rows and names no one verb
+    assert tuple(row.emits_by_degree["Failure"]) == ("news.untold", "lie.called"), row.emits_by_degree
+    # v11 CR-27: `lie` emits `tell`'s kinds (and either may have its teller called a liar: `lie.called`), so each is emitted by two rows and names no one verb
     assert "tell.refused" not in KIND_VERB and "news.untold" not in KIND_VERB
     lie = VERB_TABLE["lie"]
     # B10.24: `lie` may be a line of somebody's, so its row also declares `scruple.overridden` (the person crossed it)
