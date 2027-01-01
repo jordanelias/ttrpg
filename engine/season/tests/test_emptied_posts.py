@@ -9,7 +9,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 from ..boot.realm import build_realm
-from ..data.days import WROTE
+from ..data.days import MET, ORDER, WROTE
 from ..decision import choose as CH
 from ..loop.deliberate import _settle_approaches
 from ..loop.census import _individuate
@@ -143,6 +143,8 @@ def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for(monkey
     _individuate(w, "p_of_off_other", world_q.place_of(w, p.id), p.id)
     _hears(p, "p_of_off_other", "exists:Person", 0)
     assert asked() == ["p_of_off_other"]
+    price = lambda who: world_q.reach_query(w, p, {})("confer", {"subject": _OFFICE, "to": who}, "off_king")[:2]
+    assert price(f"p_of_{_OFFICE}") == (ORDER, 0) and price("p_of_off_other") == (MET, 1), "sending for somebody is a letter, and spends no meeting (ED-IN-0600)"
     p.stance = [("p_of_off_other", -3, 3)]
     assert asked() == [f"p_of_{_OFFICE}"], "one they dislike is passed over"
     # somebody in the room is asked first, unless they are of another house and not liked enough to make up for it

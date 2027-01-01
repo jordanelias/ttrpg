@@ -6630,7 +6630,9 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         if verb == "confer" and str(other).startswith(NEWCOMER_PREFIX) and (other not in w.persons or not w.seat_holds(other)):
-            return reach_of(verb, other=other, via=via)     # v19 JOINING: raising somebody, and then giving them the post, is done where the appointer stands, as appointing anyone beside them is
+            # v19 JOINING: somebody of the place is sent for by written order, as a post is given to one who is elsewhere: paperwork, which spends no meeting and no day (ED-IN-0600).
+            # Giving them the post once they have come is done where the appointer stands, as appointing anyone beside them is
+            return reach_of(verb, other=other, via=via, here=other in w.persons, order=other not in w.persons)
         to = _bound_for(w, p, verb, payload)
         if to is not None:
             if (days := road_days(w, stands, to, knower=p.id)) != 0:
