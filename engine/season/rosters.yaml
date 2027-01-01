@@ -5471,7 +5471,7 @@ rosters:
       answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
       (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
-    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called", "confidence.broken", "wrong.told"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
+    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called", "confidence.broken", "wrong.told", "birth.refused"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
 
   deed_touches:
     source: >-

@@ -357,7 +357,7 @@ characters:
       - {to: NPC-006, as: spouse}
     age: null  # [GAP]
     birthplace: null  # [GAP]
-    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -482,7 +482,7 @@ characters:
       - {to: NPC-039, as: sibling}
     age: null  # [GAP]
     birthplace: null  # [GAP]
-    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
+    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -1534,7 +1534,7 @@ characters:
     last_name: Stenskald
     faction: Varfell (Jarl Council)
     role: Skald-Chief
-    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: canonical
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-040, as: sibling}
@@ -1690,7 +1690,7 @@ characters:
     last_name: Torberg
     faction: Varfell (Jarl Council)  # seat #5 (the unquoted `#5)` had eaten the paren)
     role: Military Jarl
-    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-083, as: sibling}
@@ -1727,7 +1727,7 @@ characters:
     last_name: Kronvald
     faction: Crown
     role: Governor of Ehrenfeld (T14)
-    heritage: central_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-082, as: sibling}
@@ -1877,7 +1877,7 @@ characters:
     last_name: Askeland
     faction: Restoration Movement
     role: Buditel (hedge school teacher)
-    heritage: southern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
+    heritage: northern_einhir  # ED-FA-0175 [ASSUMPTION; Jordan to correct]
     status: proposed
     kin:  # INVENTED (ED-FA-0163) [ASSUMPTION; Jordan to correct: delete the line to take a tie out, and its twin on the other row]
       - {to: NPC-004, as: sibling}

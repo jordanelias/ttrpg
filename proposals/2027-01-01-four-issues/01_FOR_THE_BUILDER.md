@@ -65,6 +65,8 @@ Where someone starts: a southerner against the caste; a member of a house by its
 | southern | the Duke (canon); Uln, Stenskald, Torberg; Vossen, Askeland; Torsvald, Virke, Grindvold; Edeyja, Orm |
 | Altonian | Laskaris (written), Palaiologina, Doukas |
 
+As built (`ED-FA-0175`) brothers and sisters share a birth: Virke is central; Stenskald, Torberg, Askeland, Kronvald and Feldhaus northern.
+
 Thale's southern birth is a rumour in the archive ("unconfirmed"); let it stay one, as a claim some hold.
 
 **The forty now being written** (`claude/big-four-cast`, read at `cfeaf8be`, not edited here) have a birth and the three creeds each. Each needs only a side on caste, and for a few a fact that this design can use as it stands:

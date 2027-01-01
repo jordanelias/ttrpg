@@ -68,7 +68,6 @@ npcs:
   concerns: NPC-007
   stance: for
   second: {concerns: NPC-084, stance: for}
-  sides: {caste: end}   # ED-FA-0175 [ASSUMPTION; Jordan to correct] a southerner
 - case: NPC-012
   name: Rikard Solberg
   age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Schoenland Factor

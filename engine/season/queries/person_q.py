@@ -2722,7 +2722,7 @@ def cause_against(p: Person, terms: Optional[str], fx) -> float:
     goal = _goals.goal(terms, fx) if isinstance(terms, str) else None
     house = org_faction(goal.org_kind, goal.org) if goal is not None else FACTION_BY_PROP.get(terms)
     mine = _member_of(p)
-    if house is None or house in mine:
+    if house is None or house in mine and (goal is None or goal.axis is None or _stake(p, mine, goal)[0][0] >= 0):      # ED-FA-0175: nor is their own house's aim nothing to one who takes the other side in it
         return 0.0
     sides = {s: fx.get(f"side_{s}") for s in ("strong", "mild")}
 

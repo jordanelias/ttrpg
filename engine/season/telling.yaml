@@ -82,7 +82,7 @@ sentences:
   sitting.unkept: "{who} did not hold the sitting they had called over {whom}"
   vote.uncast: "{who}'s motion about {whom} was counted, and some of their towns cast no vote"
   approach.refused: "{whom} would not see {who}"
-  birth.refused: "{who} refused {whom} for their birth"
+  birth.refused: "{whom} turned {who} away for their birth"
   argument.held: "{who} argued with {whom} and neither gave way"
   argument.lost: "{who} lost an argument with {whom}"
   argument.moot: "{who} argued a point with {whom} that no longer mattered"

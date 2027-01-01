@@ -45,7 +45,7 @@ from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, FACTION_BY_PROP, HEAD_SEATS, FOR_BIRTH_KEY, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, BIRTH_REFUSED, FACTION_BY_PROP, HEAD_SEATS, FOR_BIRTH_KEY, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
 from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days, ROAD
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
@@ -372,7 +372,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     w._in_parallel_map = False
     _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
                        getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures, draw_factory(w.world_seed, lambda: w.tick))),
-                       getattr(choose, "for_birth", None) if hasattr(choose, "answer") else (lambda p, act: decision.refused_for_birth(p, act, w.fixtures, draw_factory(w.world_seed, lambda: w.tick))))
+                       self._for_birth)
     _say_before_they_go(self, released_scenes, departs)
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
@@ -561,7 +561,7 @@ def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     lifted = []
     for k, (subject, other, tick, day, first, held, *no) in (refused or {}).items():
         row = VERB_TABLE[k[0][0]]
-        ignore = (*(row.emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE, *((x for ks in row.emits_by_degree.values() for x in ks) if row.presses else ()))      # FIELDWORK: that a matter was argued is no news of it
+        ignore = (*(row.emits_on_refusal or ()), *APPROACH_KINDS, BIRTH_REFUSED, ABSENT_PREDICATE, *((x for ks in row.emits_by_degree.values() for x in ks) if row.presses else ()))      # FIELDWORK: that a matter was argued is no news of it
         if (news_since(p, subject, tick, day, ignore=ignore, others_only=any(no))       # v19 REFUSALS: being turned away again is no news (`ignore`)
                 or (held and not any(no) and not in_custody(p.tenures))
                 or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):

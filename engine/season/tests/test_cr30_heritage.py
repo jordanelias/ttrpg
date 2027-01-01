@@ -129,11 +129,14 @@ def test_the_carrier_has_no_matrix_row_and_the_gate_refuses_a_write():
 
 def test_everybody_of_name_has_a_birth_and_a_side_on_the_caste_that_is_theirs_before_their_houses():
     """ED-FA-0175. FALSIFIERS: one of the cast has no descent; the Queen keeps the caste with the Crown, or the King does; one who passes for a northerner is seen for what he is; a jarl who would keep it is drawn to his
-    duke's aim of ending it; somebody's word to a cause says nothing of one whose row is silent."""
+    duke's aim of ending it, or would sign for it at no cost; a brother and a sister have different births; somebody's word to a cause says nothing of one whose row is silent."""
     side_on = person_q.side_on
     w = build_realm(0)
     cast_ = {pid: p for pid, p in w.persons.items() if pid.startswith("p_npc_")}
     assert len(cast_) >= 70 and not [p.name for p in cast_.values() if p.heritage is None]
+    rows = cast._rows()
+    assert any(row.get("kin") for row in rows.values())
+    assert [] == [(a, k["to"]) for a, row in rows.items() for k in row.get("kin") or () if k["as"] == "sibling" and row["heritage"] != rows[k["to"]]["heritage"]]
     on = lambda n: side_on(cast_[f"p_npc_{n}"], "caste", w.fixtures)
     assert {n: on(n) for n in ("032", "020", "050", "052", "110", "084", "021")} == {
         "032": "end", "020": None, "050": "keep", "052": "end", "110": "keep", "084": "keep", "021": None}      # Queen, King, Duchess, Duke, Krag, a guild master, the Confessor
@@ -143,6 +146,8 @@ def test_everybody_of_name_has_a_birth_and_a_side_on_the_caste_that_is_theirs_be
     krag, duke = cast_["p_npc_110"], cast_["p_npc_052"]
     (end,) = [g for g in goals_data.world_rows(w.fixtures) if g.id == "goal_varfell_caste_overturned"]
     assert person_q._stake(krag, person_q._member_of(krag), end)[0] == (-1, "mild") and person_q._stake(duke, person_q._member_of(duke), end)[0] == (1, "strong")
+    against = lambda p: person_q.cause_against(p, end.id, w.fixtures)
+    assert against(krag) > 0 == against(duke), "his own house's aim costs nothing to one who takes the other side in it"
     strand = cast_["p_npc_009"]
     assert side_on(strand, "caste", w.fixtures) == "keep"
     strand.tenures.append(Tenure("t_word", strand.id, "goal_restoration_caste_ended", "commit", w.tick))

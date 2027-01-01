@@ -585,7 +585,7 @@ class Words:
         rec = self.w.records.get(about)
         if rec is not None and rec.kind == "challenge" and d.get("to"):          # a duel is between persons, not with the paper that called it
             about = d["to"]
-        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined"):     # the one argued with or asked in, not what it was about
+        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined", "birth.refused"):     # the one argued with or asked, not what it was about
             about = counterparty_of(act.verb, d) or about
         whom = who if not about else "themselves" if about == act.actor else self.name(about)
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")

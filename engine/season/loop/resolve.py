@@ -30,7 +30,7 @@ from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW,
 
 from types import SimpleNamespace
 from typing import Any, Optional
-from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
+from ..data.days import LATER, LETTERS, MET, NO, ROAD, SMALL, YES
 from ..data.rosters import seat_opens, FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
@@ -1878,11 +1878,14 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
                 note(self.act_of[events[0].id], events)
                 more += events
             continue
-        if taken.above and not _sees_them(self, w, a, taken):
+        seen, for_birth = _sees_them(self, w, a, taken) if taken.above else (True, False)
+        if not seen:
             at_door = _next_question(w, a, taken.who, taken.on, sc)
             events = _act_events(self, w, at_door, (APPROACH_REFUSED,), formed_by=a.id)
             for e in events:
                 self.act_of[e.id], self._asked[e.id] = at_door, taken.who
+            if for_birth:
+                events += _for_birth(self, w, at_door)
             note(at_door, events)
             more += events
             q, events = _at_the_door(self, w, token, at_door, taken.who, sc, {*turned_away, *(x for x, t in asked if t == taken.on),
@@ -1917,14 +1920,17 @@ def _put(self, w: "World", token: Token, q: Act, a: Act, seen_in: bool = False) 
     return events
 
 
-def _sees_them(self, w: "World", a: Act, call: FollowUp) -> bool:
-    """FIELDWORK: WHETHER SOMEBODY ABOVE WHOEVER IS GOING ROUND THE TOWN (`a`) SEES THEM THERE AND THEN: they have room for another caller that day, and say yes, as to anyone who comes to them."""
+def _sees_them(self, w: "World", a: Act, call: FollowUp) -> tuple:
+    """FIELDWORK: WHETHER SOMEBODY ABOVE WHOEVER IS GOING ROUND THE TOWN (`a`) SEES THEM THERE AND THEN: they have room for another caller that day, and say yes, as to anyone who comes to them; and whether a no was for the caller's birth (ED-FA-0176)."""
     who, asking = call.who, Act(f"door:{a.id}:{call.who}", a.actor, KIND_VERB[ASKED_KIND], payload={"subject": call.who, TOPIC_OPERAND: call.on}, day=a.day, form=SMALL)
     answer = self._answer or (lambda p, v, x: answer_request(p, v, x, w.fixtures, draw_factory(w.world_seed, lambda: w.tick)))
-    if self._heard.get((who, a.day), 0) >= world_q.callers_heard(w, who) or answer(me := interior_of(w.persons[who], w.tick, w.fixtures.claim_decay()), assemble(me, None, w.fixtures.get("view_k")), asking) != YES:
-        return False
+    if self._heard.get((who, a.day), 0) >= world_q.callers_heard(w, who):
+        return False, False
+    me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
+    if (said := answer(me, assemble(me, None, w.fixtures.get("view_k")), asking)) != YES:
+        return False, said == NO and self._for_birth is not None and self._for_birth(me, asking)
     self._heard[who, a.day] = self._heard.get((who, a.day), 0) + 1
-    return True
+    return True, False
 
 
 def _at_the_door(self, w: "World", token: Token, a: Act, who: str, sc: Any, spent: Any = ()) -> tuple:
@@ -2401,7 +2407,7 @@ def resolve(self, token: Token, acts: list[Act],
                                        observed=_verdict.observed if _verdict else ())
                 for _e in produced:
                     self.act_of[_e.id] = a
-                out.extend(produced)
+                out.extend([*produced, *_for_birth(self, w, a, by_letter=True)])
                 continue
             # S39.2 line 2 onward: dispatch to the seam, or defer to ENCOUNTER, and fold at the
             # degree either one decides. Extracted to `_contest` (M4, `ED-IN-0279` clause (a))
@@ -2417,8 +2423,7 @@ def resolve(self, token: Token, acts: list[Act],
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
             _chosen = a.verb in CHOSEN_ANSWERS and not put_off(a.payload)         # ED-IN-0614: chosen is done; handed, as an offer's yes or no is
             produced = self._fold(w, token, a, Resolution(_HANDED_BAND, {}) if _carried or _chosen else _debated(self, w, a) or _sitting(self, w, a))
-            if isinstance(a.payload, dict) and a.payload.get(FOR_BIRTH_KEY):      # ED-FA-0176: the no came by letter (`loop/deliberate.py::_settle_approaches`)
-                produced = [*produced, *_for_birth(self, w, a)]
+            produced = [*produced, *_for_birth(self, w, a, by_letter=True)]
         if self._host is not None and self._host.ended is not None:
             self._host.ended(a, produced)
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
@@ -2563,8 +2568,11 @@ def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     return events
 
 
-def _for_birth(self, w: "World", a: Act) -> list:
-    """ED-FA-0176: THE NO THAT SAYS WHY. Beside the no, that it was for the asker's birth: a deed of whoever said it, done to whoever was refused, seen by those who were there."""
+def _for_birth(self, w: "World", a: Act, by_letter: bool = False) -> list:
+    """ED-FA-0176: THE NO THAT SAYS WHY. Beside the no, that it was for the asker's birth: a deed of whoever said it, done to whoever was refused, seen by those who were there.
+    `by_letter`: only where a written asking was answered so (`loop/deliberate.py::_settle_approaches`)."""
+    if by_letter and not (isinstance(a.payload, dict) and a.payload.get(FOR_BIRTH_KEY)):
+        return []
     events = _act_events(self, w, a, (BIRTH_REFUSED,))
     for e in events:
         self.act_of[e.id] = a

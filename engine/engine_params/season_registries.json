@@ -10861,7 +10861,8 @@
             "plot.declined",
             "lie.called",
             "confidence.broken",
-            "wrong.told"
+            "wrong.told",
+            "birth.refused"
           ]
         },
         "deed_touches": {
@@ -24151,7 +24152,7 @@
           ],
           "age": null,
           "birthplace": null,
-          "heritage": "central_einhir",
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24476,7 +24477,7 @@
           ],
           "age": null,
           "birthplace": null,
-          "heritage": "southern_einhir",
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -27155,7 +27156,7 @@
           "last_name": "Stenskald",
           "faction": "Varfell (Jarl Council)",
           "role": "Skald-Chief",
-          "heritage": "southern_einhir",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -27553,7 +27554,7 @@
           "last_name": "Torberg",
           "faction": "Varfell (Jarl Council)",
           "role": "Military Jarl",
-          "heritage": "southern_einhir",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27652,7 +27653,7 @@
           "last_name": "Kronvald",
           "faction": "Crown",
           "role": "Governor of Ehrenfeld (T14)",
-          "heritage": "central_einhir",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -28056,7 +28057,7 @@
           "last_name": "Askeland",
           "faction": "Restoration Movement",
           "role": "Buditel (hedge school teacher)",
-          "heritage": "southern_einhir",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
