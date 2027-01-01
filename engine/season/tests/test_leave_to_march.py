@@ -1,0 +1,97 @@
+"""ED-SE-0125, 0127, LEAVE TO MARCH: an army that would cross another ruler's land asks that ruler by letter, and its commander weighs what crossing without leave would cost. By hand, on world 0: the King at war with the
+Duchess, whose nearest town he reaches through the Duke's Grauwald, and Halvardshelm through the Duke's capital as well."""
+from __future__ import annotations
+
+from ..boot.realm import build_realm
+from ..data.instruments import PASSAGE_FORM, passage_of
+from ..decision.choose import occasion_of
+from ..decision.options import opening_set
+from ..harness import probes as P
+from ..loop.driver import SeasonDriver
+from ..queries import world_q as W
+from ..state.carriers import Act, Tenure, View
+from .test_v19_plea import _run
+
+KING, DUCHESS, DUKE = "p_npc_020", "p_npc_050", "p_npc_052"
+CROWN, HAFENMARK, VARFELL = "fac_valorsmark", "fac_hafenmark", "fac_varfell"
+NEAR, FAR, WITH_LEAVE = "set_s_016", "set_s_028", passage_of(CROWN, VARFELL)      # Rendstad, by way of Grauwald; Halvardshelm, by way of Sigurdshelm too
+
+
+def _war(w, d, who=KING, seat="off_king", on=HAFENMARK, key="war"):
+    with P.war_at_will():
+        assert "war.declared" in _run(w, d, Act(id=key, actor=who, verb="declare", via=seat, payload={"subject": on}))
+
+
+def _offered(w, who) -> list:
+    """`[(question, candidate)]` of everything `who`'s own questions offer them."""
+    p = w.persons[who]
+    return [(q, c) for q in W.questions_for(w, p) for c in opening_set(p, View(who, [], w.fixtures.get("view_k"), q), q, w.fixtures)]
+
+
+def _asks(w, who) -> list:
+    return [(q, c) for q, c in _offered(w, who) if c.verb == "covenant" and (c.operands or {}).get("form") == PASSAGE_FORM]
+
+
+def _letter(w, d, key="ask"):
+    """The King's letter to the Duke, as his own question offers it; the paper's id."""
+    ((_q, c),) = _asks(w, KING)
+    assert "covenant.offered" in _run(w, d, Act(id=key, actor=KING, verb="covenant", via=c.operands["via"], payload=dict(c.operands)))
+    return next(r for r, x in w.records.items() if isinstance(x.subject_matter, dict) and x.subject_matter.get("form") == PASSAGE_FORM and W.issuer_of(w, r) == KING)
+
+
+def _worth(w, town) -> float:
+    """What a march on `town` is worth to the King as the choice reads it, by the occasion `field`."""
+    return next(occasion_of(w.persons[KING], c, q, w.fixtures)[2] for q, c in _offered(w, KING) if c.verb == "march" and c.subject == town)
+
+
+def _yes(w, d, paper):
+    """The post has brought the letter, and the Duke gives his word to it."""
+    w.add_tenure(Tenure("t_letter", DUKE, paper, "hold", w.tick))
+    assert "commitment.made" in _run(w, d, Act(id="yes", actor=DUKE, verb="commit", payload={"subject": WITH_LEAVE}))
+
+
+def test_a_king_at_war_asks_the_ruler_whose_land_he_would_cross_and_nobody_else_does():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    assert not _asks(w, KING), "the control: at peace there is no march to ask leave for"
+    _war(w, d)
+    ((q, c),) = _asks(w, KING)
+    assert c.operands["to"] == DUKE and c.subject == CROWN
+    assert occasion_of(w.persons[KING], c, q, w.fixtures)[1] == "leave"
+    assert W.lands_crossed(w, KING, NEAR) == {VARFELL: False} and W.lands_crossed(w, KING, FAR) == {VARFELL: True}
+    paper = _letter(w, d)
+    assert w.records[paper].subject_matter["terms"] == WITH_LEAVE and not _asks(w, KING), "asked once"
+    w.tick += W.INSTRUMENTS[PASSAGE_FORM].term
+    assert _asks(w, KING), "once such a leave would have run out it may be asked again"
+
+
+def test_crossing_costs_a_march_its_worth_more_through_a_capital_and_leave_gives_it_back():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    _war(w, d)
+    free = next(t for t in W.fields_in_reach(w, w.persons[KING]) if W.holder_faction_of(w, t) == HAFENMARK and not W.lands_crossed(w, KING, t))
+    whole = _worth(w, free)
+    assert whole > _worth(w, NEAR) > 0 > _worth(w, FAR), "a small wrong takes some of it; a grave one outweighs it"
+    _yes(w, d, _letter(w, d))
+    assert W.passage_granted(w, CROWN, VARFELL, VARFELL)
+    assert _worth(w, NEAR) == _worth(w, FAR) == whole, "the Duke's word has come back to him"
+    king = w.persons[KING]
+    told, king.ledger[:] = list(king.ledger), [c for c in king.ledger if c.predicate != "commitment.made"]
+    w.discard_caches()
+    assert _worth(w, FAR) < 0, "CONTROL: a leave he has not heard of is none to go by"
+    king.ledger[:] = told
+    w.tick += W.INSTRUMENTS[PASSAGE_FORM].term
+    w.discard_caches()
+    assert not W.passage_granted(w, CROWN, VARFELL, VARFELL) and _worth(w, FAR) < 0, "it has run out"
+
+
+def test_leave_to_march_is_none_to_an_enemy_and_an_enemy_is_not_asked():
+    """A leave given in peace does not open a ruler's towns to the one he is now at war with: a march on them meets a defender."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    _war(w, d)
+    _yes(w, d, _letter(w, d))
+    assert W.field_defender(w, "off_king", "set_s_026") is None, "by leave"
+    _war(w, d, on=VARFELL, key="war2")
+    assert W.field_defender(w, "off_king", "set_s_026") == VARFELL
+    assert W.lands_crossed(w, KING, NEAR) == {}

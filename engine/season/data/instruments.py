@@ -181,7 +181,15 @@ def homage_to(lord: str, man: str) -> str:
     return f"{HOMAGE_PREDICATE}:{lord}:{man}"
 
 
-assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm` or `homage` row"
+PASSAGE_FORM, PASSAGE_PREDICATE = "passage", "passage"
+
+
+def passage_of(asks: str, land: str) -> str:
+    """ED-SE-0127: WHAT LEAVE TO MARCH RESTS ON, the Proposition that the power `asks` may cross the land of the power `land`: one for each pair, and no house, so a yes joins nobody to anybody."""
+    return f"{PASSAGE_PREDICATE}:{asks}:{land}"
+
+
+assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM, PASSAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm`, `homage` or `passage` row"
 
 #: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
 #: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Any promise a form here already has a maker make to the one it is made with may be asked.

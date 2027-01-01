@@ -1620,6 +1620,13 @@ rosters:
       `hold_rung`). One march target and one hold to a place.
     values: [settlement, territory]
 
+  crossing_price:
+    source: "ED-SE-0125 (Jordan, 2027-01-01), ED-SE-0127"
+    note: >-
+      WHAT IT TAKES FROM A MARCH'S WORTH TO CROSS ANOTHER RULER'S LAND WITHOUT LEAVE, in reasons, one being all an occasion to march is worth (`world_q.reasons_to_march`): `land`, a duchy but not its
+      capital; `capital`, through it. It weighs and bars nothing. [ASSUMPTION; Jordan to correct: both sizes]
+    values: {land: 0.5, capital: 1.5}
+
   march_occasions:
     source: "B23.12 (IS-B3-FA-04 (1); A-74, A-103, A-47; U4 G-16). The occasions on which a person may think of marching on a place another defends."
     note: >-
@@ -6000,6 +6007,7 @@ rosters:
     # ED-FA-0144, A JUDGMENT ON A DEED: a wrong done by somebody in office that the head of the Church has heard of and not yet judged (`world_q.deeds_to_judge`). [ASSUMPTION; Jordan to correct: at the common worth]
     deed_to_judge: {answered_by: [utter], slot: condemns}
     asked_back:  {answered_by: [covenant], slot: answers, asking: true, steps: 0}
+    leave:       {answered_by: [covenant], slot: to, steps: 6}      # ED-SE-0127: a march of theirs would cross this ruler's land (`world_q.leave_to_ask`). Worth: `field`'s, for the march waits on it. [ASSUMPTION; Jordan to correct]
     terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

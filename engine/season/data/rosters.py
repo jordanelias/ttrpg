@@ -2540,6 +2540,9 @@ MARCH_TARGET_KINDS = roster("march_target_kinds")
 #: B23.12 (IS-B3-FA-04 (1); A-74, A-103): the occasions a march is formed on, in the order they are asked. ORDERED: the first that holds names the occasion.
 #: What each member means is `queries/world_q.py::MARCH_OCCASION_READERS`, which refuses an unknown member at import.
 MARCH_OCCASIONS = roster("march_occasions", ordered=True)
+CROSSING_PRICE = roster_map("crossing_price", "values")      # ED-SE-0127: what crossing another ruler's land without leave takes from a march's worth
+if set(CROSSING_PRICE) != {"land", "capital"} or not 0 < CROSSING_PRICE["land"] < CROSSING_PRICE["capital"]:
+    raise Unspecified(f"`crossing_price` is {CROSSING_PRICE}", "rosters.yaml -- crossing_price", needs="`land` and `capital`, the capital the dearer", law="ED-SE-0125 -- a crossing is a small wrong, a capital's a grave one")
 #: v12 B21b.13 (CR-91 (1), A-103): the grounds a claim to a territory may be uttered on, in the order they are asked. ORDERED: the first that
 #: holds is the claim's ground. What each member means is `queries/world_q.py::CASUS_GROUND_READERS`, which refuses an unknown member at import.
 CASUS_GROUNDS = roster("casus_grounds", ordered=True)

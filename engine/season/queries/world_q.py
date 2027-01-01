@@ -54,7 +54,7 @@ from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, coh
     DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
-    CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS, REALM_RUNG,
+    CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, CROSSING_PRICE, ARRIVAL_ONLY_KINDS, REALM_RUNG,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, factions_compatible, SERVES, OCCASION_ANSWERS, STRAWS, COVERT_KINDS,
     task_share, NEWCOMER_PREFIX,
@@ -67,7 +67,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import BESIEGED_KINDS, DEED_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import ALSO_KEY, GRANTEE_HOME, PROMISED_DEED, PROMISES, UNLESS_KEY, owed, TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ALSO_KEY, GRANTEE_HOME, PROMISED_DEED, PROMISES, UNLESS_KEY, owed, TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PASSAGE_FORM, passage_of, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
@@ -4475,6 +4475,8 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         terms = w.propositions.get(content.get("terms"))
         if terms is None or not ({terms.subject, terms.value} & named):
             continue
+        if content.get(FORM_KEY) == PASSAGE_FORM and (not in_force(w, rid) or at_war(w, faction, holder_faction)):      # ED-SE-0127: leave to march runs out, and is no leave to an enemy
+            continue
         maker = _creating_act(w, rid)
         if getattr(maker, "verb", None) != "covenant":
             continue
@@ -4487,6 +4489,48 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         if any(not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid)) for pid in addressees_of(content)):
             return True
     return False
+
+
+# --- ED-SE-0125, 0127, LEAVE TO MARCH: an army that crosses another ruler's land without leave does that ruler a wrong, a small one, or a grave one where it goes through their capital. The King is held to it too.
+
+def lands_crossed(w: World, person: str, target: str) -> dict:
+    """`{power: is its capital on the road}`: WHOSE LAND AN ARMY `person` LEADS TO `target` CROSSES, by the road it takes (`army_roads`), neither end counted: each ruling house's (a cause has no duchy to cross) but his own
+    and that of whoever holds `target`. Nobody asks leave of an enemy: a house his own is at war with is left out."""
+    own, road = faction_holding(w, person), min(army_roads(w, march_origin(w, person), target), default=None)
+    found = route(w, road[1], road[2]) if own is not None and road is not None else None
+    out: dict = {}
+    for town in found[0][1:-1] if found is not None else ():
+        power = holder_faction_of(w, town)
+        if power not in (None, own, holder_faction_of(w, target)) and FACTION_BY_PROP.get(power) in HEAD_SEAT and FACTION_BY_PROP[power] not in CAUSE_FACTIONS and not at_war(w, own, power):
+            out[power] = out.get(power, False) or town in geo_data.capitals()
+    return out
+
+
+def _leave_heard(w: World, p: Person, own: str, power: str) -> bool:
+    """Has `p` heard that `power`'s ruler gave their word to let `own` cross (word of it names the pledge)? A leave nobody has told them of is none to go by."""
+    terms = passage_of(own, power)
+    return any(c.predicate == COMMITMENT_MADE_KIND and (pledge := edge_named(w, c.subject)) is not None and pledge.object == terms and pledge.subject != p.id for c in p.ledger)
+
+
+def reasons_to_march(w: World, p: Person, town: str) -> float:
+    """ED-SE-0127: WHAT A MARCH ON `town` IS WORTH TO `p`, in reasons (`Question.pressed` of the occasion `field`): one, less the price of each land its road crosses whose ruler has given no leave they have heard of
+    (`rosters.yaml: crossing_price`). It weighs and bars nothing: below nothing, it counts against the march."""
+    own = faction_holding(w, p.id)
+    return 1 - ltr_sum(CROSSING_PRICE["capital" if capital else "land"] for power, capital in sorted(lands_crossed(w, p.id, town).items())
+                       if not (_leave_heard(w, p, own, power) and passage_granted(w, own, power, power)))
+
+
+def leave_to_ask(w: World, p: Person, fields: tuple) -> tuple:
+    """ED-SE-0127: `((ruler, own house, seat), ...)`: WHOSE LEAVE `p` HAS TO ASK before they march on any of `fields`: the head of each house whose land the road crosses, not asked since a leave would have run out, through the seat of
+    `p`'s own that may write terms."""
+    own = faction_holding(w, p.id)
+    seat = next((t.object for t in w.seat_holds(p.id) if "issue" in t.granted_acts and seat_faction(w, t.object) == own), None)
+    if own is None or seat is None:
+        return ()
+    asked = {(rec.subject_matter.get("terms"), a) for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get(FORM_KEY) == PASSAGE_FORM
+             and issuer_of(w, rid) == p.id and w.tick < made_at(w, rid) + INSTRUMENTS[PASSAGE_FORM].term for a in addressees_of(rec.subject_matter)}
+    powers = dict.fromkeys(power for town in fields for power in lands_crossed(w, p.id, town))
+    return tuple((ruler, own, seat) for power in powers if (ruler := head(w, power)) not in (None, p.id) and ruler in w.persons and (passage_of(own, power), ruler) not in asked)
 
 
 #: B23.05 (U5d-LAND D6, A-68): THE TWO READINGS OF AN UNOPPOSED ENTRY ONTO HELD LAND and the tag `Event.ending` carries the reading under, beside the
@@ -13666,7 +13710,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at", "drill_at", "see_at", "sent", "report",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
-    "deed_to_judge", "deed_to_judge_by", "canvass", "might_promise", "asked_back", "asked_back_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
+    "deed_to_judge", "deed_to_judge_by", "canvass", "might_promise", "asked_back", "asked_back_with", "leave", "leave_with",                                     # ED-SE-0127: whose leave to march he has to ask (`leave_to_ask`); ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -14723,6 +14767,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[0] = _stamped(out[0], (), w, named=tuple((key, "deed_to_judge") for key, _c, _a in judged) + tuple((ERRAND_SEP.join((cid, again, key)), "deed_to_judge_by") for key, cid, again in judged))
     if out and (yields := tuple(i for i, n in out[0].occasions if n == "siege")):      # ED-SE-0123: and how many reasons they have to yield each town shut in
         out[0] = replace(out[0], pressed=tuple((("siege", t), reasons_to_yield(w, p, t)) for t in yields))
+    if out and (fields := tuple(i for i, n in out[0].occasions if n == "field")):      # ED-SE-0127: what each march is worth, the lands it crosses counted, and whose leave to ask first
+        priced = tuple((("field", t), worth) for t in fields if (worth := reasons_to_march(w, p, t)) != 1)
+        ask = leave_to_ask(w, p, fields)
+        out[0] = _stamped(replace(out[0], pressed=(*out[0].pressed, *priced)), (), w, named=tuple((row[0], "leave") for row in ask) + tuple((ERRAND_SEP.join(row), "leave_with") for row in ask))
     # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
     if plans := plans_open(w, p):
         if not out:

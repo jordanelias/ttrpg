@@ -35,7 +35,7 @@ from ..data.rosters import OFFERED_ONCE
 from ..queries.person_q import asks_back, offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import ALSO_KEY, ANSWERS_KEY, HOMAGE_FORM, HOMAGE_PREDICATE, UNLESS_KEY, homage_to, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, HOMAGE_FORM, HOMAGE_PREDICATE, PASSAGE_FORM, UNLESS_KEY, homage_to, passage_of, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -1178,6 +1178,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})
                    for rid, terms, to, form, kind, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "asked_back_with"))
+        # ED-SE-0127, LEAVE TO MARCH: a letter to each ruler whose land a march of theirs would cross (`world_q.leave_to_ask`)
+        out.extend(Candidate("covenant", own, {"subject": own, "to": ruler, FORM_KEY: PASSAGE_FORM, VIA: seat}) for ruler, own, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "leave_with"))
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))

@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to, PASSAGE_FORM, PASSAGE_PREDICATE, passage_of     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -487,6 +487,13 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         terms, creed = homage_to(a.actor, man), False
         if terms not in w.propositions:
             sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
+    elif form == PASSAGE_FORM:      # ED-SE-0127: asked for one's own house, of whoever rules the other, and about nothing else
+        own, land = terms, next((f for x in addressees_of(_addressed(_content_of(a, "dispensation"))) for f in headed_houses(w, x)), None)
+        if land is None or own != seat_faction(w, a.via) or land == own:
+            return NO_CHANGE
+        terms, creed = passage_of(own, land), False
+        if terms not in w.propositions:
+            sworn = Proposition(terms, HOLDS_MOOD, own, PASSAGE_PREDICATE, land, w.tick)
     made = _mint_dispensation(w, a, None, {"terms": terms})
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).

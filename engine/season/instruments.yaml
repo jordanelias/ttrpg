@@ -23,7 +23,7 @@
 #                no creed, no plot and nobody's homage. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. rules_a_place: they hold a seat.
 #                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. church_on_land: the
 #                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- a lease (`farm`) may rest only on what yields money, and no
-#                offer of terms can name a town; a ward needs an age the game does not
+#                offer of terms can name a town; leave to march (`passage`) is asked where a road needs it (`world_q.leave_to_ask`); a ward needs an age the game does not
 #                hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
 #                [ASSUMPTION; Jordan to correct; revert: drop the column]
 #   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
@@ -137,6 +137,23 @@ forms:
       - {by: grantor, kind: march.declared, over: grantee}
     grade:       assumption
     source:      "v17 part 2 card ACCORD; 11_time J2's default"
+
+  # ED-SE-0127: LEAVE TO MARCH. Whoever would lead an army over another ruler's land asks that ruler by letter (`world_q.leave_to_ask`; asked there and nowhere else, so the fan never offers it). A yes is leave
+  # (`world_q.leave_stands`), a no is a no, silence is silence, and a no may name the one promise that would buy a yes (`person_q.asks_back`): that is how leave is sold. The two clauses are what whoever asks
+  # offers as it stands: their army takes nothing from that ruler's towns, and holds none of them.
+  - id:          passage
+    made_by:     covenant
+    in_person:   false
+    grantor_act: issue
+    offered_when: never
+    term:        3             # the season it is asked in and the two after: time for the letters and one march [ASSUMPTION; Jordan to correct]
+    lapse:       reverts
+    due:         []
+    forbears:
+      - {by: grantor, kind: requisition.taken, over: grantee}
+      - {by: grantor, kind: rung.seized,       over: grantee}
+    grade:       assumption
+    source:      "proposals/2027-01-01-the-disputed-town/00_FOR_JORDAN.md, Marching through (approved, ED-SE-0125); ED-SE-0127"
 
   # v19 PARISH: THE TITHE AS AN AGREEMENT. THERE IS ONE TITHE AND IT IS MONEY'S (`loop/money.py`, taken from each town's earnings), so this form carries NO clause: nothing is paid
   # under it. The Church's head draws it up for the lords who hold land; a lord refuses it by `evade / defy` (or gives up the word they gave), and while that stands MONEY takes no
