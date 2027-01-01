@@ -1935,6 +1935,9 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     homes = then or homes
     a = causing_act(w, e)
     who = a.actor if a is not None else anchor_of(w, e)
+    called = calls_on(w, a.verb, who, other_party(w, a.verb, a.payload), homes) if a is not None and a.form not in LETTERS else None
+    if called is not None:
+        return called               # FIELDWORK: said where the one they called on was
     if who in then:
         return then[who]
     if a is not None:
@@ -6493,6 +6496,19 @@ def in_the_same_town(w: World, a: str, b: str) -> bool:
     """Can two living persons be face to face today: both stand somewhere (one on a road stands nowhere, M.D1), and no road lies between the two places (the same rung, or one settlement)."""
     here, there = place_of(w, a), place_of(w, b)
     return here is not None and there is not None and road_days(w, here, there) == 0
+
+
+def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str], homes: Optional[dict] = None) -> Optional[str]:
+    """FIELDWORK (ED-IN-0630: walking inside a town is free): WHERE `who` GOES TO SPEAK TO `other`, AND COMES BACK FROM -- the place `other` is at, elsewhere in the town `who` is in; `None`
+    where the act is not one done with somebody (`how` of `person` or `either`: force needs them in one spot), they are in one place already or in no one town, `who` is a crowd or cannot leave
+    where they are, or may not enter there. `homes`: where everyone stood on another day. [ASSUMPTION; Jordan to correct: they go back, so a word with somebody moves nobody.]"""
+    row = VERB_TABLE.get(verb)
+    if row is None or row.how not in ("person", "either") or who == other or who not in w.persons or other not in w.persons or w.persons[who].is_cohort:
+        return None
+    here, there = place_of(w, who, homes), place_of(w, other, homes)
+    if here is None or there is None or here == there or gathered(w, here) != gathered(w, there):
+        return None
+    return there if not held_in_place(w, who) and admits_audience(w, who, there) else None
 
 
 def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
@@ -14118,6 +14134,8 @@ class WorldReader:
             here, there = place_of(w, subject), place_of(w, arg)
             if here is not None and here != there and is_townspeople(w, subject) and subject in flock(w, arg):
                 return True            # v19 HOLY PLACES: the church's man speaks to and tends his town's crowds from its church, wherever in the town he stands
+            if here is not None and here != there and calls_on(w, self._verb, arg, subject) is not None:
+                return True            # FIELDWORK: they go to where the other is, in the town they are both in
             return UNKNOWN if here is None or there is None else here == there
         if stem == "audience":
             # v9 IN-59 (b) (RS-26): MAY THE ACTOR (`arg`) ENTER THE RUNG `subject` -- `with`'s shape,

@@ -1531,7 +1531,7 @@ def _deed_band_term(fx: Any, facts: dict) -> dict:
 def _witnesses_of(w: Any, actor: str, subject: Optional[str]) -> tuple:
     """THE PERSONS WHO SEE A MAN CALLED OUT (B28.06, S1-D §3; C3-C10): those present where the challenger stands (`world_q.presence` at his `place_of`), less the
     challenger and the challenged -- the one is the target of their reception, the other's regard is the roll's own `regard` term, read once. `()` for a man with no place."""
-    at = place_of(w, actor)
+    at = _world_q.calls_on(w, "challenge", actor, subject) or place_of(w, actor)
     return () if at is None else tuple(dict.fromkeys(x for x in presence(w, at) if x not in (actor, subject) and x in w.persons))
 
 
@@ -2513,7 +2513,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         read = _world_q.strife_in_force(w) if knower is None else _world_q.strife_heard(w, knower)      # ED-WR-0124: believed odds read what the knower has heard
     strife = CONTEXT["strife"][read or STRIFE]
     heard = _world_q.sits_at(w, topic) if _heard_on_docket(verb) else None                     # v19 COURT: a matter on a court's list is heard at that court, and its public is whoever stands there, not the accused's own room
-    venue = heard or place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
+    venue = heard or place_of(w, topic) or _world_q.calls_on(w, verb, fid, aid) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     # v19 COURT MENDS: BOTH MUST BE THERE: nothing is said at a court to somebody who is not in its town.
     if verb == "speak" and aid is not None and aid != fid and venue is not None and not _world_q.in_court(w, aid, venue):
         _refuse("absent", f"{aid} is not where {venue} sits to be spoken to")

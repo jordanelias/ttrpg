@@ -595,6 +595,9 @@ def _ch_co_located(w: "World", e, pid) -> bool:
     place = world_q.event_place(w, e, homes=cache.home_index(w))
     if place is None:
         return False
+    act = causing_act(w, e)
+    if act is not None and act.actor == pid:
+        return True                             # FIELDWORK: they were where they did it, wherever they stood before and after
     then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
     return then.get(pid) == place if then is not None else pid in cache.presence_index(w).get(place, ())
 
