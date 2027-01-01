@@ -14168,10 +14168,11 @@ class WorldReader:
     predicates -- the strings `Observation` derives from the seven forms -- not verbs, entities or
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
-    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None):
+    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None, reads_it: Optional[str] = None):
+        # `reads_it`: whom the act is a written report to (`reports_to`), who need not be with the writer
         # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
         # B50.02: `via` is the seat the act is exercised through, the `consent` stem's two-seat clause (`consented`); `None` for an act through no seat and for a reader built with no act
-        self._w, self._actor, self._waived, self._via, self._verb, self._plea = w, actor, waived, via, verb, plea
+        self._w, self._actor, self._waived, self._via, self._verb, self._plea, self._reads_it = w, actor, waived, via, verb, plea, reads_it
 
     def _ancestry(self, start: str) -> list:
         return ancestry(self._w, start)
@@ -14297,6 +14298,8 @@ class WorldReader:
             # guessed place (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`).
             if subject not in w.persons or arg not in w.persons:
                 return UNKNOWN
+            if subject == self._reads_it and arg == self._actor:
+                return True            # GO AND SEE: word sent back is read where the giver is, when the post brings it
             here, there = place_of(w, subject), place_of(w, arg)
             if here is not None and here != there and is_townspeople(w, subject) and subject in flock(w, arg):
                 return True            # v19 HOLY PLACES: the church's man speaks to and tends his town's crowds from its church, wherever in the town he stands
@@ -16743,6 +16746,15 @@ def sent_to_see(w: World, p: Person) -> tuple:
         if giver in w.persons:
             out.append((rid, x, giver, bool(own), found))
     return tuple(out)
+
+
+def reports_to(w: World, a) -> Optional[str]:
+    """GO AND SEE: WHOM THE WRITTEN ACT `a` BRINGS WORD TO: the giver of an order to see that still runs, where its one sent writes to them (true or false) of whoever he was to ask after; else `None`.
+    No other telling goes by letter: the fold asks that the hearer be there."""
+    if a.form not in LETTERS or a.verb not in OCCASION_ANSWERS[ASKED_SOURCE]["answered_by"]:
+        return None
+    return a.sent_to if any(rec.kind == "dispensation" and rec.subject_matter.get("order") == SEE_ORDER and rec.subject_matter.get("about") == subject_of(a) and addressed_to(rec.subject_matter, a.actor)
+                            and not _lapsed(w, rec) and issuer_of(w, rid) == a.sent_to for rid, rec in w.records.items()) else None
 
 
 def told_to_drill(w: World, p: Person) -> bool:

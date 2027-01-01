@@ -6,9 +6,9 @@ from ..data.matrix import WriteClass
 from ..decision import opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Claim, View
+from ..state.carriers import Act, Claim, Letter, View
 from .test_order_faults import _stand
-from .test_orders_to_drill import _do
+from .test_orders_to_drill import KING, _do
 
 import pytest
 
@@ -73,8 +73,11 @@ def test_one_is_sent_asks_and_sends_word():
     words = _offered(w, man, "tell", "q:word:")
     assert words and {c.operands["to"] for c in words} == {LORD} and {c.operands["said"].predicate for c in words} == {"duty.declined"}, "he tells what he found there, not what he knew before"
     assert not world_q.deed_seen(w, man, rec)
-    assert "news.told" in _do(w, d, Act(id="t1", actor=man, verb="tell", payload=words[0].operands, form="wrote", sent_to=LORD))
+    write = lambda key, to: _do(w, d, Act(id=key, actor=man, verb="tell", payload={**words[0].operands, "to": to}, form="wrote", sent_to=to))
+    assert write("t0", KING) == ["tell.refused"], "CONTROL: he writes of it to nobody else"
+    assert any("news.told" in write(f"t{n}", LORD) for n in range(1, 12)), "a telling is drawn: he writes until it is taken in"
     assert world_q.deed_seen(w, man, rec) and world_q.sent_to_see(w, sent) == ()
+    assert LORD in [x.to for x in w.under_way if isinstance(x, Letter)], "and it is on the road to her"
     assert world_q.sees_due(w, lord) == (), "word has come: nobody else is sent over the same complaint"
 
 
