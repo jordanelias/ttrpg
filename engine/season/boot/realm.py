@@ -37,11 +37,7 @@ from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
 from ..data.geography import area_of, geography, place_rungs, provinces, ruins, territories, town_of
 from ..data.pursuits import temperament_pursuits
-<<<<<<< HEAD
-from ..loop.census import seed_acquaintances
-=======
-from ..loop.census import _individuate, _seat_home
->>>>>>> claude/fieldwork-pressing
+from ..loop.census import _individuate, _seat_home, seed_acquaintances
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
 from ..loop.money import opening_purses

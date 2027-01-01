@@ -155,7 +155,7 @@ def test_the_re_read_table_is_the_choosers(season_one):
     stopped = {d.act_of[e.id].actor for e in w.log if e.kind == "fight.stopped" and e.id in d.act_of}
     # FIELDWORK: and an answer, chosen by whoever was asked as the question was put to them: it names the asking act
     unchosen = [r for r in rows if r["kind"] == "act" and r["deliberation"] is None
-                and not ((a := w.acts.get(r["act"])).prompt and (q := w.acts.get(a.prompt)) is not None and q.verb == "interview" and q.payload["subject"] == a.actor)]
+                and not ((a := w.acts.get(r["act"])).prompt and (q := w.acts.get(a.prompt)) is not None and q.verb == "interview" and a.actor in (q.payload["subject"], a.verb == q.verb and q.actor))]      # or the same question, heard at the door by one of theirs (`loop/resolve.py::_at_the_door`)
     # v19 MOTION: and what the calendar puts on the floor on a motion's day (`loop/calendar.py::_motions`): the count, only against the holder a day was named for
     moved_against = {dt["against"] for dt in w.dates.values() if "motion" in dt}
     # v19 ARREST: and an officer who obeys a warrant arrests the person it names on arriving (`driver.serve_warrants`): their arrest was chosen when they chose to obey

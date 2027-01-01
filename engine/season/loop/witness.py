@@ -66,7 +66,7 @@ from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
 from ..state.carriers import Claim, Event, Said, subject_of
 from ..state import ledgers
-from ..state.ids import H, ROOT, draw_factory
+from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .post import BY_NEWS, Post, deliver, road_of, send
 from .census import acquaintance
@@ -745,8 +745,8 @@ def settled_in(w: "World", token: Token, season_over: bool = True) -> None:
             known = set(known_persons(w.persons[pid].ledger, pid))
             for x, x_posted, x_stayed in here:
                 if x != pid and x not in known and (posted or stayed) and (x_posted or x_stayed) and (season_over or posted or x_posted):
-                    w.write("claim_ledger", token, lambda c=acquaintance(w, pid, x), p=w.persons[pid]: p.ledger.append(c), record_kind="Person", fieldname="claim_ledger", driver="Event", emits="claim.deposited",
-                            subject=f"c_acq_{pid}_{x}_{w.tick}", causes=[ROOT])
+                    w.write("claim_ledger", token, lambda c=acquaintance(w, pid, x), p=w.persons[pid]: p.ledger.append(c),
+                            record_kind="Person", fieldname="claim_ledger", driver="Event")          # no Event: nothing happened but time
 
 
 def witness(self, token: Token, events: list[Event]) -> int:

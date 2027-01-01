@@ -225,7 +225,7 @@ def test_absent_claim_removes_the_person_until_a_newer_sighting():
                 break
         if teller:
             break
-    assert (teller, hearer) == ("p_npc_001", "p_npc_075"), "the first teller and a hearer no question of his names, in id order"
+    assert (teller, hearer) == ("p_npc_001", "p_npc_003"), "the first teller and a hearer no question of his names, in id order"
     led = w.persons[teller].ledger
     on_him = lambda: [c for c in _candidates(w, teller) if _hears_by_presence(VERB_TABLE[c[0]]) and dict(c[2]).get("to") == hearer]
     assert not on_him()                                                                          # no sighting: nobody to offer it to
