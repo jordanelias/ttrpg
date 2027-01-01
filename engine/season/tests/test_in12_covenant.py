@@ -407,7 +407,9 @@ def test_a_sworn_mans_renewed_word_on_his_houses_homage_binds():
     w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
     w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))
     w.tick += 1
-    assert _draw(w, d, pid, form="farm") == ["covenant.offered"]
+    for form in ("farm", "accord"):          # ED-FA-0144: on a house founded in play neither is made, or a yes to it would be to join
+        assert "covenant.offered" not in _draw(w, d, pid, form=form, key=f"cv_{form}")
+    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
     assert hold_force(w, "rec:cv_c").subject == DUKE
     assert _commits_formed(w, pid), "the renewed word is not offered him"
     assert _accepts(w, d, pid) == ["commitment.made"]

@@ -45,7 +45,7 @@ from typing import Callable, Mapping, Optional
 
 from ...substrate import composition
 from ..data import goals as goals_data
-from ..data.days import season_days
+from ..data.days import LATER, NO, YES, season_days
 from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
@@ -129,10 +129,11 @@ SCENARIOS: dict[str, Scenario] = {
 
 def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None,
         host=None, person: Optional[str] = None, on_build: Optional[Callable[[World], None]] = None,
-        tie: Optional[Callable[[tuple], object]] = None, ask: Optional[Callable[[object], int]] = None) -> dict:
+        tie: Optional[Callable[[tuple], object]] = None, ask: Optional[Callable[[object], int]] = None, answer: Optional[Callable] = None) -> dict:
     """Play `SCENARIOS[name]` at `seed` for at most `seasons` seasons and stop at the first season whose end `ending`
     names one. `pick(sheet) -> indices` decides for the seated person (`person`, else the row's `seat`); `None` takes the
     shipped ranking whole. `ask(situation) -> int` is his pick of one of the questions asked of him (`development_space`'s, B34.16); `None` is the first.
+    `answer(person, view, act) -> yes | no | later | None` is what he says to whoever comes to him to do `act` (`boot/chooser.py`); `None`, or no `answer`, leaves it to his own judgement.
     `tie(offer) -> Continuation` is whom the player takes up, between seasons, when their character has died
     (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
     the built world before any season: a client that prints beside `pick` (the command line's board) keeps it; it is handed the
@@ -152,17 +153,17 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     w = row.build(seed)
     if on_build is not None:
         on_build(w)
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    return _play(name, row, w, seasons, pick, host, person, tie, ask, answer)
 
 
 def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None, host=None,
            person: Optional[str] = None, tie: Optional[Callable[[tuple], object]] = None,
-           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None) -> "dict | SnapshotRefused":
+           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None, answer: Optional[Callable] = None) -> "dict | SnapshotRefused":
     """Continue a saved run for at most `seasons` more (`IS-B3-GO-03`): `state.world.decode` the `snapshot`, look the name it holds up in `SCENARIOS`, and play `run`'s loop
     (`_play`) from the decoded world, with no `build`. A snapshot `decode` refuses comes back as `decode`'s own `SnapshotRefused`; a snapshot whose name is not a key of
     `SCENARIOS` (a world no scenario built holds `None`) comes back as `SnapshotRefused("scenario", ...)`: by value, as `decode`'s refusals are, since the port loads saves.
     The seat is not saved: it is the row's `seat` of the decoded world, or `person`, the client's own choice (`run`'s; a row with no `seat` refuses a call with no `person`).
-    `tie` and `ask` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
+    `tie`, `ask` and `answer` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
     The returned dict is `run`'s; its `premise` is the acts the snapshot held, so the run's own are the others, and `seasons` counts those played since the resume.
     `fixtures` is forwarded to `decode`: the fixtures the saved world was built under, which the snapshot holds only as a digest. Left `None`, `DEFAULT_FIXTURES` (every
     hand-built row) is tried, then the fixtures of the realm the snapshot's `world_seed` builds (`life`: `build_realm(seed)`, uncapped), so a client need not know which
@@ -184,10 +185,10 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::resume",
                         needs="`person`: a `CreationRow.id` of the saved world", law="IS-B3-GO-03 -- the seat is not saved")
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    return _play(name, row, w, seasons, pick, host, person, tie, ask, answer)
 
 
-def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask) -> dict:
+def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask, answer=None) -> dict:
     """`run`'s loop over a built or decoded world `w` (`run`'s body after `build`; `resume`'s too): the one place a scenario's seasons are played."""
     from . import aperture                                     # lazy: aperture imports harness modules a row may import in turn
     premise = frozenset(a.id for a in w.acts)
@@ -201,6 +202,7 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
         asked["n"] += 1
         return (take_ranked if pick is None else pick)(sheet)
     space = development_space(w.fixtures, mint, counted, verbs=verbs, draw=draw, ask=ask)
+    space.answer = answer
     overrides = bind_seat(creation_sheet(w.persons.values()), pid, space)
     choose = dispatching_chooser(chooser(w, verbs=verbs), overrides)
     d = SeasonDriver(w)
@@ -818,7 +820,16 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         chosen = list(take_ranked(sheet)) if chosen is None else chosen
         print(f"   pick {chosen}")
         return chosen
-    pick.tie, pick.pages = tie, None
+
+    def answer(p, _v, act) -> Optional[str]:
+        """Somebody has come to them (v17 M.D3): whether they are seen; or, an officer with a warrant, whether they go with them."""
+        for line in pick.pages.caller(p.id, act):
+            print(line)
+        taken = act.verb == "arrest"
+        while (text := _typed(f"They say ({'yes, and go with them; no, and resist' if taken else 'yes; no; later, another day'}; blank, their own judgement): ").strip().casefold()) not in (YES, NO, "", *(() if taken else (LATER,))):
+            print(f"{text!r} is not an answer.")
+        return text or None
+    pick.tie, pick.pages, pick.answer = tie, None, answer if player else None
     return pick
 
 
@@ -842,7 +853,7 @@ def main(argv=None) -> int:
         built.append(w)
         pick.pages = Pages(w, person_called(w, a.person) if a.person is not None else row.seat(w)) if playing else None
     try:
-        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie,
+        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie, answer=pick.answer,
                 host=(lambda pid: played_host(pid, pages=lambda: pick.pages)) if playing else None)      # and speaks for themselves in a sitting
     except NobodyCalled as e:
         raise SystemExit(str(e)) from None
