@@ -171,3 +171,21 @@ def test_a_plots_motion_is_not_counted_without_its_mover(why, kind):
     told = _without_their_caller(d, mint_token(w, WriteClass.ACTS), d.day)
     assert {(e.kind, d._asked[e.id]) for e in told} == {(kind, BRINGER), (kind, BACKER)}
     assert _motions(d, d.day) == ([], []), "no count, so nobody's name gets out"
+
+
+@pytest.mark.parametrize("agreed", [False, True])
+def test_one_who_must_leave_today_for_their_own_court_leaves_today_whatever_they_had_agreed(monkeypatch, agreed):
+    w = _called(monkeypatch, 26)
+    w.persons[DUKE].ledger.append(Claim("c", DUKE, "d", "date.scheduled", True, 0, "told_by", 100, "own"))
+    w.acts.append(_act("cv", "convene", subject=VENUE))
+    if agreed:
+        w.booked.append({"act": "cv", "asker": PARTY, "asked": DUKE, "season": 0, "day": 19, "days": 1, "at": ELSEWHERE, "acts": [], "occasion": (), "forgone": ()})
+    d, left = SeasonDriver(w), []
+
+    def choose(p, v, s, ask):
+        if p.id != DUKE or ask().court is None:
+            return []
+        left.append(d.day)
+        return [_act("ride", "move", via=None, subject=ask().court, to=ask().court)]
+    d.season(choose, None, contest_max_depth=1)
+    assert left[:1] == [19] and next(a for a in w.acts if a.id == "ride" or a.verb == "move").day == 19

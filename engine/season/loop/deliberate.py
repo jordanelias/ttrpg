@@ -195,7 +195,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         deciders[p.id] = me, v
         # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
         # thing goes on around a meeting.
-        gone = self._busy.get(p.id, set()) | {day for season, day in promised.get(p.id, ()) if season == w.tick}
+        to_their_own = court is not None and any(w.dates[did].get("caller") == p.id for did, _when in courts)       # they set out to a court they called on the first day, whatever they had agreed to since
+        gone = self._busy.get(p.id, set()) | (set() if to_their_own else {day for season, day in promised.get(p.id, ()) if season == w.tick})
         open_days = [day for day in range(first, end + 1) if day not in gone]
         free = open_days[0] if open_days else end + 1
         here = sum(1 for day in open_days if day <= last)
