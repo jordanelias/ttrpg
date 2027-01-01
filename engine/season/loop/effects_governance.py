@@ -621,9 +621,9 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
-        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
+        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful, venue)
         if named is not None and due[0] != int(named):
-            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)))
+            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)), venue)
             return short_of(a, TOO_SOON) if own[0] == int(named) else NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
     scheduled, voided = VERB_TABLE[a.verb].emits
@@ -634,6 +634,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
         date["due_at"], date["due_day"] = due
+        date["named_by"], date["named_at"] = a.id, now
         date["caller"], date["called"], date["list"] = a.actor, tuple(dict.fromkeys([a.actor, *called])), listed
         date["convening_attached"] = True
         if rig > 0:
@@ -665,7 +666,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         if opened is None:
             return NO_CHANGE
         seat, plot = opened
-        new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "named_by": a.id, "convening_attached": True}
+        new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "named_by": a.id, "named_at": now, "convening_attached": True}
         if world_q.for_parliament(w, new):
             venue, due = next(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND), world_q.next_sitting(now)
             chair = [t.subject for off in w.offices.values() if off.revocation in CONCURRED_BASES and (t := hold_force(w, off.id)) is not None]
@@ -673,7 +674,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         else:
             venue = w.offices[seat].rung
             called = tuple(dict.fromkeys([a.actor, *world_q.plot_members(w, plot), *world_q.sworn_men(w, seat)]))
-            due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, now, called))      # a day they have free, as a court they call
+            due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, now, called), venue)      # a day they have free, as a court they call
         did = H(w.world_seed, w.tick, a.actor, f"motion:{new['motion']}:{due[0]}.{due[1]}")
 
         def name_day() -> None:

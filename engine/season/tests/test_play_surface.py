@@ -1228,10 +1228,12 @@ def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypat
 
 
 @pytest.mark.stretches(2)
-def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unplayed():
+def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unplayed(monkeypatch):
     """An argument between two is put to the player of either, with no judge and no court. Every talk is asked for, so the season has some: blanks throughout leave the hash of the run nobody plays;
     keeping silent throughout leaves another."""
+    from types import SimpleNamespace as NS
     from ..harness import play_surface as PS, scenarios as SC
+    from ..harness.play_surface import set_apart
 
     def played(reply):
         made, lines, asked = [], [], []
@@ -1254,7 +1256,56 @@ def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unpla
     silent, _, _ = played(lambda v: str(next(i for i, o in enumerate(v.options) if o.move == "rest")))
     assert asked and left == plain and silent != plain, (len(asked), left, plain, silent)
     assert any(" try to win " in x or " tries to win them over to " in x or " with them about " in x for x in lines), lines[:12]
+    assert any(x.startswith("What told most was ") for x in lines)                        # how it went, as it ends
+    # what moved whoever heard it, and not what moved the one who said it
+    page = PS.Pages(w := build_realm(0), SEATED)
+    other = next(p.id for p in w.persons.values() if p.id != SEATED and not p.is_cohort)
+    beat = lambda who, side, *moved: NS(mover=who, voice=who, side=side, ground="consequence", moved=moved)
+    monkeypatch.setattr(PS.world_q, "ending_beats", lambda e: e.beats)
+    act = Act(id="t", actor=SEATED, verb="argue", payload={"subject": "fac_valorsmark", "to": other})
+    page.spoke = True
+    said = page.ended(act, [NS(kind="argument.held", beats=(beat(SEATED, "for", (other, 1439)), beat(other, "against", (SEATED, -719), (other, -1792))))])
+    assert said[1] == "What told most was their own argument from what will come of it.", said
+    assert set_apart([{"order": 5.0, "justice": 2.0}, {"order": 5.0}, {"order": 5.0, "kin": 0.1}, {"order": 5.0, "justice": 1.0, "honour": 3.0}, {}]) == [["justice"], ["order"], ["order"], ["honour"], []]
+    assert set_apart([{"order": 5.0, "justice": 1.0}] * 2) == [["justice", "order"]] * 2   # two that would say one thing say a second
     assert not [x for x in lines if CODE.search(x) or "court" in x]
+
+
+@pytest.mark.stretches(3)
+def test_a_day_round_the_town_is_asked_and_answered_in_words():
+    """Who can be called on, what can be asked, what each answered and what may be asked next, in names; the last answer, which no question follows, is on the next page; a slip is asked again. Blanks throughout are
+    the run unplayed. And who asks the player is told, with what they may answer."""
+    from types import SimpleNamespace as NS
+    from ..decision.options import Candidate
+    from ..harness import play_surface as PS, scenarios as SC
+
+    def played(going, reply):
+        made, lines = [], []
+
+        def pick(sheet):
+            page = made[0]
+            lines.extend(page.open(sheet))
+            if going and "There is nobody here they could call on now." not in (listed := page.visit("visit")):
+                lines.extend([*listed, *page.visit("visit 0"), *page.visit("visit 0 99"), *page.visit("visit 0 1")])
+            taken = PS.Picks(PS.take_ranked(sheet) if page.call is None else ())
+            taken.calls = page.call
+            lines.extend(page.chose(taken))
+            return taken
+        asks = []
+        hands = SC.own_hands(lambda: made[0], lambda prompt: "" if prompt.startswith("They say") else (asks.append(prompt), reply(len(asks)))[1], lambda text: lines.extend(text.split("\n")))
+        r = SC.run("life", 0, 1, pick=pick, person="Peder Almstedt", hands=hands, on_build=lambda w: made.append(PS.Pages(w)))
+        return r, lines, asks, made[0]
+    r, lines, asks, page = played(True, lambda n: {1: "zz", 2: "0 1"}.get(n, "0"))
+    assert len(asks) > 3 and "'zz' is not a choice." in lines and "One at a time." in lines and "There is no such call." in lines
+    assert any(" says that " in x and not x.startswith("Heard") for x in lines) and any(x.startswith("Heard: ") and " told them that " in x for x in lines)
+    assert not [x for x in lines if CODE.search(x)]
+    me = r["world"].persons[r["seat"]]
+    other = next(x for x in page.names if x != me.id)
+    asks = page.answered(me, None, None, (PS.FollowUp(other, me.id), PS.FollowUp(other, me.id, True)))
+    assert asks[1:] == [f"   [0] ask {page.names[other]} about them", f"   [1] have it out with {page.names[other]}, who would not speak of them"]
+    put = page.asked_about(me, NS(actor=other, payload={"subject": me.id, "on": other}), (Candidate("tell", other, {"to": other, "said": None}), "refused"))
+    assert put[1].startswith(f"{page.names[other]} asks them about ") and put[-1] == "   [1] say nothing of it"
+    assert played(False, lambda n: "")[0]["hash"] == SC.run("life", 0, 1, person="Peder Almstedt")["hash"]
 
 
 def test_which_talks_are_put_to_the_player():

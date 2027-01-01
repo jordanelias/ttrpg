@@ -823,6 +823,12 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
     return None
 
 
+def occasion_worth(fx: "Fixtures", steps: float) -> float:
+    """WHAT `steps` ON THE OCCASION LADDER ARE WORTH, in a score's unit, before any chance or doubt is set against it (`occasion_term`)."""
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * steps
+
+
 def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
     """WHAT ANSWERING A NAMED OCCASION IS WORTH TO A CANDIDATE (v14 B48.03, D-3, D-7), at `Fixtures.occasion_steps` valence steps: `(1 + stance_gain) * (stance_scale /
     STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight`, where `occasion_of` finds the occasion the candidate answers, and `0.0` where it finds none. Stance
@@ -843,10 +849,9 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
     hit = occasion_of(p, c, q, fx, memo)
     if hit is None:
         return 0.0
-    g, share = stance_scalers(fx)
     # v19 PLEA: THAT A PERSON ASKED IS CERTAIN, so no remembered refusal discounts the worth of answering a petition (doubt that a grant will succeed still weighs its other terms)
     doubt = 1.0 if hit[1] == "petition_held" else admission_weight(p, c, fx, memo)
-    return (1.0 + g) * share * VALENCE_STEP * hit[2] * odds_weight(p, c, fx, odds) * doubt
+    return occasion_worth(fx, hit[2]) * odds_weight(p, c, fx, odds) * doubt
 
 
 def score_total(terms: tuple) -> float:
@@ -1030,6 +1035,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         if against := 0.0 if joins else memo["cause", c.subject]:      # and nobody puts their name to the other side's cause as readily as to their own
             g, share = stance_scalers(fx)
             stance -= (1.0 + g) * share * VALENCE_STEP * against
+    if row is not None and row.weighs_gap:      # nobody empties a post for the pleasure of it: one's nature may hold one back, and only a reason against the holder, or a prompt, moves one to it
+        pursuit = min(0.0, pursuit)
     if row is not None and row.weighs_gap and not _somebody_for(p, c.subject, memo):      # ED-FA-0141: a post they would empty and have nobody for
         g, share = stance_scalers(fx)
         stance -= (1.0 + g) * share * VALENCE_STEP * fx.get("gap_cost_steps")
@@ -1672,17 +1679,39 @@ def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = N
     return own_by(p, who)[0] if parts.own > max(rest) else ""
 
 
-def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
-    """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c`: the one whose weight AS THE SCORE READS IT (`person_q.crisis_weights`, the swept scar arms), projected to the
-    axes, leans furthest toward the act (`score_terms`' `pursuit` term, a pursuit at a time, without the odds that scale every pursuit alike); `""` where none leans toward it."""
+def pursuit_leans(p: Person, c: "Candidate", fx: "Fixtures") -> dict:
+    """`{pursuit: how far it leans toward `c`}`: each of his pursuits' weight AS THE SCORE READS IT (`person_q.crisis_weights`, the swept scar arms), projected to the
+    axes (`score_terms`' `pursuit` term, a pursuit at a time, without the odds that scale every pursuit alike)."""
     weights = crisis_weights(p, fx.get("scar_weight_shift"), fx.get("scar_hold"), fx.get("scar_primary_mass"))
     leans = {}
     for name, w in weights.items():
         if w > 0:
             axes = to_axes({name: w})
             leans[name] = ltr_sum(axes[ax] * (align(leans_as(c.verb, c.operands), ax) + ltr_sum(choice_lean(k, x, ax) for k, x in chosen_values(c))) for ax in _AXES)
+    return leans
+
+
+def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
+    """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c` (`pursuit_leans`); `""` where none leans toward it."""
+    leans = pursuit_leans(p, c, fx)
     best = max(sorted(leans), key=leans.get, default="")
     return best if best and leans[best] > 0 else ""
+
+
+def reasons_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> dict:
+    """EVERYTHING THAT SPOKE FOR `c`, `{label: how much}`, by `spoken_for`'s own labels: each term above 0, and the `pursuit` term split among the pursuits that lean toward it by how far each leans.
+    `spoken_for` names the largest; a reader of a whole offer (`harness/play_surface.py::Pages`) asks which of these set one choice apart from the rest."""
+    out: dict = {}
+    for k, (name, v) in enumerate(zip(TERM_NAMES, terms)):
+        if v <= ATTRIBUTION_EPS:
+            continue
+        leans = {x: n for x, n in pursuit_leans(p, c, fx).items() if n > 0} if name == "pursuit" else {}
+        if leans:
+            whole = ltr_sum(leans.values())
+            out.update({f"pursuit:{x}": v * n / whole for x, n in leans.items()})
+        else:
+            out.update(dict.fromkeys(spoken_for(p, c, tuple(x if i == k else 0.0 for i, x in enumerate(terms)), q, fx, memo), v))
+    return out
 
 
 def spoken_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> list:
@@ -1760,6 +1789,7 @@ class Ranked(list):
     The ranker's strike is the carrier's one writer; a list that is not a `Ranked` packs Scenes whose `forgone` is `()`; a `Ranked` without `forgone_of` does the same."""
     decide: Optional[Callable[[Candidate], str]] = None
     leans: Optional[Callable[[Candidate], bool]] = None         # v17 M.C: does the computed chooser lean to it (a score above 0)? `None` off a player's pick
+    score: Optional[Callable[[Candidate], float]] = None        # the computed chooser's score of it; `None` off a player's pick
     forgone_of: Optional[Callable[[Candidate, list], tuple]] = None
     visit: bool = False     # FIELDWORK: a player means to go round the town, whomever they have named for it (`decision/sheet.py`)
     held: tuple = ()        # `((candidate, its terms), ...)`: what the person's own lines struck, best first, for the player's sheet, which still offers it (`decision/sheet.py`)
@@ -1810,13 +1840,23 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         if q is None:
             return []
         allow = ask_budget()
-        return release(p, road_to_court(rank(p, v), getattr(allow, "court", None)), allow, fx, mint, q)
+        return release(p, road_to_court(rank(p, v), getattr(allow, "court", None), p, allow, fx), allow, fx, mint, q)
     return choose
 
 
-def road_to_court(ranked: list, court: Optional[str]) -> list:
+def road_to_court(ranked: list, court: Optional[str], p: Optional[Person] = None, allow: Any = None, fx: "Fixtures" = None) -> list:
     """`ranked` with the road to `court` before anything he would rather do (v17 M.D6; `Allowance.court`, the place of a sitting he is called to and must set out for in this stretch, `None`
-    where there is none). It is weighed by nothing. A player is shown it first in his offer and may leave it out (`decision/sheet.py`)."""
+    where there is none). It is weighed by nothing. A player is shown it first in his offer and may leave it out (`decision/sheet.py`).
+
+    AND A DAY THEY CALLED OTHERS TO IS WEIGHED AGAINST WHAT WOULD KEEP THEM FROM IT (`Reach.misses`: long work, or a journey of their own, that ends too late; an order that sends them off is a graver summons and is not): such a thing is wanted only where it is worth more to
+    them than calling the sitting was (`rosters.yaml: occasion_answers`, `matter`). One that is worth less goes last and is not leaned to, so nobody is barred from it and a player may still pick it.
+    [ASSUMPTION; Jordan to correct: a day named is worth what naming a court is worth, whatever was called]"""
+    if getattr(allow, "named", False):
+        leaned, worth = ranked.leans, occasion_worth(fx, OCCASION_ANSWERS["matter"]["steps"])
+        late = [c for c in ranked if VERB_TABLE[c.verb].how in ("place", "journey") and ranked.score(c) <= worth and allow.reach(c.verb, _payload_of(c), seat_of(p, c)).misses]
+        put_last = {id(c) for c in late}
+        ranked[:] = [*(c for c in ranked if id(c) not in put_last), *late]
+        ranked.leans = lambda c: id(c) not in put_last and leaned(c)
     if court is not None:
         ranked.insert(0, Candidate("move", court, {"to": court}))
     return ranked
@@ -1931,7 +1971,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         out.decide = decide
         out.forgone_of = forgone_of
         out.held = tuple((c, _terms[id(c)]) for c in held)
-        out.leans = lambda c: _scores[id(c)] > 0
+        out.score = lambda c: _scores[id(c)]
+        out.leans = lambda c: out.score(c) > 0
         return out
     return rank
 

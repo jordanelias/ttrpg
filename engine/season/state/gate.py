@@ -30,7 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (is_stand_in, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
+from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -667,7 +667,8 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     # conjunct alone, because a seizer holds no seat above a seized territory.
                     "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung),
                     # v19 PARLIAMENT: a post of the realm is emptied by a count (`tenure_write_basis`'s `motion` clause) and stripped by no seat.
-                    COUNTED_BASIS: lambda w, actor, seat, off: False}
+                    COUNTED_BASIS: lambda w, actor, seat, off: False,
+                    "head_of_the_house": lambda w, actor, seat, off: seat.id == HEAD_SEAT.get(off.faction)}      # the head of the post's own house, wherever the post stands
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
 # (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
@@ -1178,7 +1179,7 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
             return False
     if is_parish(off):
         return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
-    if is_parish(w.offices[via]):      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing
+    if is_parish(w.offices[via]) or via in PARISH["named_by"]:      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing; nor a cardinal anybody but a priest
         return False
     return purview_reaches(w, w.offices[via], off.rung)
 
@@ -1189,9 +1190,9 @@ def is_parish(off: Office) -> bool:
 
 
 def heads_parish(w: "World", via: str, off: Office) -> bool:
-    """v19 PARISH: THE CHURCH'S HEAD, AND ONLY HE, FILLS THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. His seat's ground is the one territory, so purview alone would leave every
-    other parish with no man who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
-    return is_parish(off) and via == HEAD_SEAT.get(off.faction)
+    """v19 PARISH: THE CHURCH'S HEAD AND THE CARDINALS (`parish.named_by`) FILL THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. Their seats' ground is the one territory, so purview alone would leave
+    every other parish with nobody who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
+    return is_parish(off) and (via == HEAD_SEAT.get(off.faction) or via in PARISH["named_by"])
 
 
 def may_renew(w: "World", actor: Optional[str], via: Optional[str], off: Office) -> bool:
@@ -1596,7 +1597,7 @@ def may_admit(w: "World", person: Optional[str], faction: Optional[str]) -> bool
         return True
     # Which seats of the faction ADMIT is the AUTHORED row's (`offices.yaml`'s `remit_acts`), never the `Office` attribute (position `13e`:
     # a grant is read off the holder's own `Tenure.granted_acts`, below, and nothing else reads the live field).
-    admitting = [oid for oid in w.offices if seat_faction(w, oid) == faction and ADMIT_ACT in (SEAT_ROW_BY_ID.get(oid) or {}).get("remit_acts", ())]
+    admitting = [oid for oid in w.offices if seat_faction(w, oid) == faction and seat_admits(oid)]
     if not _committed_to(w, person, faction):
         return False
     if head is None and not admitting:

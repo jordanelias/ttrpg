@@ -2061,7 +2061,7 @@ def act_key(verb: str, subject, operands) -> str:
     they would share an id and `state/acts.py` would refuse the second. Present only for such a
     Candidate -- a person with one seat carries no `VIA`.
     ⚠ AND THE VOCATION, FOR A ROW THAT CARRIES ONE (`VOCATION_SOURCED`, v10 REM-30's vocation rows, now
-    the verb table's `capability:` column). A `train` Candidate is formed once per vocation in `VOCATIONS` on the same subject, the
+    the verb table's `capability:` column). A `train` Candidate is formed once per vocation the teacher offers that subject (ED-FA-0168), the
     vocation riding on the `kind` operand (`decision/options.py::opening_set`); two chosen in one
     deliberation share `(actor, verb, subject)` and `state/acts.py` refuses the second. Present only on
     a row `vocation_sourced` names.

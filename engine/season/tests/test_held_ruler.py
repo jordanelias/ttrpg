@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..loop.driver import SeasonDriver
-from ..queries import world_q
-from ..state.carriers import Act, Claim, Tenure
+from ..data.rosters import faction_prop_id
+from ..queries import person_q, world_q
+from ..state.carriers import Act, Claim, Record, Tenure
 from ..state.ids import ROOT
 from ..state.gate import _seat_grants, held_ruler, may_keep
 from ..data.matrix import Step
@@ -66,3 +67,45 @@ def test_the_rule_kept_lapses_once_the_head_is_free_or_dead_and_not_before():
         w.discard_caches()
         _matter(w, d)
         assert not keeper() and (getattr(world_q.hold_force(w, SEAT), "subject", None) == (DUCHESS if freed else None))
+
+
+def test_taking_the_head_of_a_house_is_laid_to_whoever_it_was_done_for_and_told_to_their_house():
+    """A captive duchess's own officer holds it against the King as well as against his officer, and it goes into the quarrel of the two houses, as whoever keeps her rule knows it. CONTROL: a taking of somebody
+    who heads nothing and is nothing to them."""
+    w, d, nxt = _taken()
+    p, when = w.persons[nxt], w.tick
+    king = lambda: person_q._harms(p, KING)
+    before = king()
+    p.ledger.append(Claim("c_else", nxt, KING, "arrest.made", True, when, "told_by", 90, "own", touched="p_npc_086"))
+    assert king() == before, "CONTROL"
+    p.ledger += [Claim("c_hers", nxt, DUCHESS, "arrest.made", True, when, "told_by", 90, "own"), Claim("c_his", nxt, KING, "arrest.made", True, when, "told_by", 90, "own", touched=DUCHESS)]
+    assert sum(king()) < sum(before)
+    assert any("succession.claimed" in [e.kind for e in _claims(w, d, nxt, day)] for day in range(1, 9))
+    w.discard_caches()
+    house, crown = (faction_prop_id(f) for f in ("Hafenmark", "Valorsmark"))
+    assert world_q.head(w, house) == nxt and any(i == "c_his" for _when, _grade, i in world_q.harms_between(w, p, house, crown))
+
+
+def test_word_of_an_arrest_says_in_whose_name_it_was_made(monkeypatch):
+    """The officer who takes the Duchess at the King's court does it for the King: whoever hears of it holds it as the deed of both."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    officer, court = "p_npc_036", world_q.place_of(w, KING)
+    for t in w.tenures:
+        if t.kind == "contain" and t.live and t.subject in (DUCHESS, officer):
+            t.object = court
+    w.records["wr"] = Record("wr", "off_king", "dispensation", subject_matter={"terms": DUCHESS, "to": [officer], "by": "off_king", "at": world_q.settlement_at(w, court), "force": "Success", "warrant": True})
+    w.persons[officer].ledger.append(Claim("did", officer, "wr", "compliance.given", True, w.tick, "firsthand", 100, "own", doer=officer))
+    monkeypatch.setattr(world_q, "issuer_of", lambda _w, rid: KING if rid == "wr" else None)       # no act made this paper
+    monkeypatch.setattr(world_q, "issuing_seat", lambda _w, rid: "off_king" if rid == "wr" else None)
+    d._goes_quietly = lambda *a: True
+    w.discard_caches()
+    d.lap, d.day = 0, 1
+    events = d._serve(officer, "wr", None, w.fixtures.get("contest_max_depth"), arriving=True)
+    assert [e.kind for e in events] == ["arrest.made"]
+    happened = d.happen(events)
+    d.keep_day(1)
+    d.keep_holders(events)
+    d.witness(T.mint_token(w, T.WriteClass.INTERIOR), happened)
+    laid = {pid: {c.subject for c in p.ledger if c.predicate == "arrest.made" and c.touched == DUCHESS} - {DUCHESS} for pid, p in w.persons.items() if any(c.predicate == "arrest.made" for c in p.ledger)}
+    assert laid[DUCHESS] == {officer, KING} and sum(got == {officer, KING} for got in laid.values()) >= 3, laid
