@@ -7616,7 +7616,7 @@ def _last_peace(w: World, a: str, b: str) -> int:
 
 def _quarrel_since(w: World, own: str, target: str) -> int:
     """The season `own`'s quarrel with `target` is counted from: their last peace, or the last demand `own` made of them that whoever made it let drop (their `release` of it, while of that house), which ends nothing of the other's. Or -1."""
-    dropped = (e.emitted_at for d in w.propositions.values() if d.mood == DEMAND_MOOD and (d.subject, d.scope) == (own, target) and (made := causing_act(w, w.first_event_naming(d.id))) is not None
+    dropped = (e.emitted_at for d in w.propositions.values() if d.mood == DEMAND_MOOD and (d.subject, d.scope) == (own, target) and (told := w.first_event_naming(d.id)) is not None and (made := causing_act(w, told)) is not None      # one being made has no Event yet
                for _i, e in w.log.of_kinds((TENURE_CLOSED,)) if (a := causing_act(w, e)) is not None and (a.verb, a.actor, subject_of(a)) == ("release", made.actor, d.id) and house_then(w, a.actor, e.emitted_at) == own)
     return max((_last_peace(w, own, target), *dropped))
 

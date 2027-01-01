@@ -283,6 +283,9 @@ def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
         q = next(q for q in Q.questions_for(w, who) if (demand, "unsettled") in q.occasions)
         return choose.settling_term(Candidate("commit", demand, {"subject": demand}), w.fixtures, q)
     assert offers(duke) == {("settlement", DUCHESS)} and offers(duchess) == {("settlement", DUKE)}
+    w.propositions["demand:now"] = Proposition("demand:now", Q.DEMAND_MOOD, VAR, "redress", next(r for r in sorted(w.rungs) if Q.holder_faction_of(w, r) == HAF), w.tick, HAF)
+    assert Q.demand_standing(w, VAR, HAF).id == "demand:now", "one being made, whose Event is not yet written, is read as it stands"
+    del w.propositions["demand:now"]
     dear = cost(duke)
     w.tick += 2
     assert dear < cost(duke) < 0.0 == cost(duchess)
