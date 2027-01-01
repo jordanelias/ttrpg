@@ -212,6 +212,36 @@ def test_a_seat_a_bench_gives_is_no_sentence():
     assert sentenced_deeds(w.persons[DUKE], PARTY) == -1.0
 
 
+def test_the_accused_knows_a_sentence_for_a_harm_and_a_dismissal_for_a_help():
+    """ED-FA-0144 (`person_q.last_use`), in the accused's own memory after WITNESS, with word of the case itself taken out: the judge who sentences has harmed them, one who throws the case out has helped. CONTROLS: a seat
+    given by a bench is neither, and nobody else's judge is one of theirs."""
+    from ..queries.person_q import last_use
+
+    def last(w, who=PARTY):
+        q = w.persons[who]
+        q.ledger[:] = [c for c in q.ledger if c.predicate != "case.opened"]
+        return last_use(q, DUKE)
+    for present in (True, False):
+        w, _, _ = _decide("tribunal", Said(PARTY, "record.forged", True, 100, ()), present=present)
+        assert last(w) == -1, present
+        assert last(w, "p_low") == 0
+    for k in range(60):
+        w, d = _world()
+        _wronged(w, DUKE, PARTY)
+        _move(w, PARTY, world_q.place_of(w, DUKE))
+        opened = _fold(w, d, _open("oc", arrangement="tribunal", said=Said(PARTY, "record.forged", True, 100, ())))
+        d.witness(mint_token(w, WriteClass.INTERIOR), opened)
+        out = _fold(w, d, _determine(f"dt{k}"))
+        if "matter.dismissed" in _kinds(out):
+            break
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert "matter.dismissed" in _kinds(out) and last(w) == 1
+    w, _ = _world()
+    for kind, subject, value in (("matter.determined", PARTY, True), ("held_by", "off_dicastery", PARTY), ("seen", PARTY, Seen(stratum="binding_decision", who=DUKE))):
+        w.persons[PARTY].ledger.append(Claim(f"c_given_{kind}", PARTY, subject, kind, value, 0, "firsthand", 100, "own"))
+    assert last(w) == 0
+
+
 def test_a_seat_is_offered_no_case_its_court_has_no_sentence_for():
     """A Church seat holding a false identity is offered no case on it: the list gives the church none. CONTROL: a forgery it does sentence is offered."""
     for kind, offered in (("cover.assumed", False), ("record.forged", True)):

@@ -26,7 +26,7 @@ def _clash_drain():
 def _run(unit_a, unit_b, t):
     """THE BROKEN RUN, once a tick, both sides read before either moves. Each man of a broken unit makes for the nearest free ground away from the enemy: straight to
     his own rear, else the least turn from it that no body bars. His fellows run too and bar nobody, unless one of them has nowhere to go. One who touches an
-    enemy and has nowhere to go is TAKEN: he leaves the field at once, a prisoner (cut down, where every enemy who touches him takes none). One barred only by his own side stands until they give way."""
+    enemy and has nowhere to go is TAKEN: he leaves the field at once, a prisoner (cut down, where every enemy who touches him takes none). His own side never bars him: he slips back between their files (`units._meet`)."""
     from modules.mass_battle.orchestration import attribute_hp_loss, sync_col_grid, trace_event
     fates = []
     for army, foe in ((unit_a, unit_b), (unit_b, unit_a)):
@@ -39,7 +39,7 @@ def _run(unit_a, unit_b, t):
                 continue
             foes = [p for x in foe.units if x.present and not x.routed for p in x.cells_float()]
             takers = [p for x in foe.units if x.present and not x.routed and x.captured is None for p in x.cells_float()]
-            bodies = [p for x in (*army.units, *foe.units) if x is not u and x.present for p in x.cells_float()]
+            bodies = [p for x in foe.units if x.present for p in x.cells_float()]
             ways, taken = _ways_out(u, pace, foes, bodies)
             fates.append((army, u, ways, taken, {c for c in taken if not _touched(u.cell_positions()[c], takers)}))
     for army, u, ways, taken, spared_none in fates:
