@@ -195,6 +195,10 @@ def test_a_besieger_is_fed_as_his_town_is_and_goes_home_when_it_has_nothing():
         line = [r for r, _there in world_q.army_larder(w, treasury)]
         assert line[0] == treasury and line[1] == world_q.march_origin(w, KING) and HAF_TOWN not in line
         assert len(line) > 2 and {world_q.holder_faction_of(w, r) for r in line[1:]} == {CROWN}, "its own side's towns alone feed it"
+        until = next(n for n in range(1, 5) if world_q.harvest_tick(w, w.tick + n) == w.tick + n)
+        for town, there in world_q.army_larder(w, treasury)[1:]:                # no town gives its own people's bread before the next harvest
+            held, need = w.rungs[town].stores.get("grain", 0), world_q.demanded(w, town)["grain"]
+            assert there["grain"] == max(0, held - until * need), (town, held, need, until)
         if bare:
             for r in line:
                 w.rungs[r].stores["grain"] = 0

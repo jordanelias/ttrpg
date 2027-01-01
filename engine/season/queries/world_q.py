@@ -5418,8 +5418,8 @@ def away(w: World, abroad: Optional[dict] = None) -> dict:
 
 def army_larder(w: World, treasury: str, left: Optional[dict] = None) -> list:
     """v19 A TOWN CAN FALL: `[(rung, {kind: units}), ...]`, WHAT THE ARMIES ABROAD THAT EAT FROM `treasury` MAY EAT, in the order it is eaten: that store, which goes with them, then, while the road behind them is open
-    (`_road_behind`), the town each set out from and the other towns OF THEIR OWN SIDE that it is joined to (`_beyond_towns`: the open roads a hungry town is fed by, nearest first). A town gives only what it holds past a
-    season's food for its own people, and nobody has to send it (ED-SE-0097). `left`, `{rung: {kind: units}}`, is what a barrier's eating has already left. [ASSUMPTION; Jordan to correct]"""
+    (`_road_behind`), the town each set out from and the other towns OF THEIR OWN SIDE that it is joined to (`_beyond_towns`: the open roads a hungry town is fed by, nearest first). A town gives only what it holds past
+    its own people's food until the next harvest, and nobody has to send it (ED-SE-0097). `left`, `{rung: {kind: units}}`, is what a barrier's eating has already left. [ASSUMPTION; Jordan to correct]"""
     line, reach, draw = [treasury], _beyond_towns(w), subsistence_draw(w)
     hosts = {c: read["faction"] for c, (read, at) in _abroad(w).items() if at == treasury}
     hosts.update({b.id: seat_faction(w, b.under_way.act.via) for b in besiegers(w) if seat_treasury(w, b.under_way.act.via) == treasury})
@@ -5427,10 +5427,12 @@ def army_larder(w: World, treasury: str, left: Optional[dict] = None) -> list:
         town = _road_behind(w, leader, mine)
         line += [r for r in (town, *(reach.get(town) or ())) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND and holder_faction_of(w, r) == mine]
     out, eaten = [], sorted(field_ration(w))
+    year = len(SEASONS_OF_YEAR)
+    to_harvest = next((n for n in range(1, year + 1) if harvest_tick(w, w.tick + n) == w.tick + n), year)       # the seasons its people eat before grain comes in again
     for r in dict.fromkeys(line):
         held = {**(w.rungs[r].stores or {}), **(left or {}).get(r, {})}
         kept = demanded(w, r, draw) if r != treasury else {}
-        out.append((r, {k: max(0, held.get(k, 0) - kept.get(k, 0)) for k in eaten}))
+        out.append((r, {k: max(0, held.get(k, 0) - to_harvest * kept.get(k, 0)) for k in eaten}))
     return out
 
 
