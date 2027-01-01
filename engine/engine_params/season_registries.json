@@ -13689,6 +13689,16 @@
           "feeds": "the ending",
           "then": "the ending may be reached, if as long has passed since any town or oath changed hands"
         },
+        "war_standing": {
+          "level": "war",
+          "measures": "seasons since a war now being fought was declared",
+          "lines": {
+            "weary": 2
+          },
+          "side": "up",
+          "feeds": "war",
+          "then": "either head has cause to seek terms"
+        },
         "towns_held": {
           "level": "house",
           "measures": "towns held",
@@ -13861,7 +13871,7 @@
           },
           "side": "up",
           "feeds": "governance",
-          "then": "they may call that person out to fight to blood"
+          "then": "they may call that person out to fight to blood, and the other's rank alone no longer lets it be laughed off"
         },
         "hatred": {
           "level": "person",
@@ -13871,7 +13881,7 @@
           },
           "side": "down",
           "feeds": "",
-          "then": "with a reason as well, they may try to kill them"
+          "then": "with a reason as well, they may try to kill them, and after a serious wrong may call them out to fight to the death"
         },
         "ill_will": {
           "level": "person",
@@ -13881,7 +13891,7 @@
           },
           "side": "down",
           "feeds": "war",
-          "then": "below the line, it is a ground to march"
+          "then": "below the line, it is a ground to march; the same line lets anyone who may muster march on a foreign holder of a place, which is not read here"
         },
         "age": {
           "level": "person",
@@ -13891,7 +13901,7 @@
           },
           "side": "up",
           "feeds": "succession",
-          "then": "they may hold a post without a regent"
+          "then": "a regent sitting for them no longer stops them claiming a post"
         },
         "standing": {
           "level": "person",

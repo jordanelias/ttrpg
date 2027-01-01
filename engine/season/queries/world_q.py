@@ -7475,7 +7475,7 @@ def demands_on(w: World, p: Person) -> dict:
 
 
 WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
-WAR_WEARY = 2          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
+WAR_WEARY = state_line("war_standing", "weary")          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
 
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:

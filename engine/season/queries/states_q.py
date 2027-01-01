@@ -62,6 +62,11 @@ def _food_on_hand(w: World) -> dict:
     return {t: float(cover) for t in _towns(w) if (cover := world_q.grown_cover(w, t, draw)) is not None}
 
 
+def _food_within_reach(w: World) -> dict:
+    reach = world_q.food_within_reach(w)
+    return {t: float(reach[t]) for t in _towns(w) if t in reach}
+
+
 def _quiet_seasons(w: World) -> int:
     great = [t for t in world_q.troubles(w) if t.major]
     return 0 if any(t.closed is None for t in great) else w.tick - max((t.closed_season for t in great), default=0)
@@ -100,7 +105,7 @@ def _wrongs_by_own_side(w: World) -> dict:
 def _oath_age(w: World) -> dict:
     """By oath; `{}` while oaths run for no set term."""
     term = w.fixtures.get("oblige_term")
-    return {t.id: term - (t.term.matures_at - w.tick) for t in w.tenures if t.kind == "oblige" and t.live and t.term is not None} if term is not None else {}
+    return {t.id: term - (t.term.matures_at - w.tick) for t in w.tenures if t.sworn and t.live and t.term is not None} if term is not None else {}
 
 
 def _bodily_wrong(w: World) -> dict:
@@ -149,9 +154,10 @@ READERS = {
     "bodily_wrong": _bodily_wrong,
     "hatred": _hatred,
     "ill_will": _ill_will,
+    "war_standing": lambda w: {x.id: w.tick - x.when for x in w.propositions.values() if x.mood == world_q.WAR_MOOD and world_q._war_waged(w, x)},
     "age": lambda w: {p.id: world_q.age_of(w, p.id) // len(SEASONS_OF_YEAR) for p in _named(w)},
     "oath_age": _oath_age,
-    "food_within_reach": lambda w: {t: float(n) for t, n in world_q.food_within_reach(w).items() if t in set(_towns(w))},
+    "food_within_reach": _food_within_reach,
     "standing": lambda w: {p.id: n for p in _named(w) if (n := standing_gap(p, w.fixtures, w.tick))},
 }
 if (_odd := set(READERS) ^ set(FIGURES)):
