@@ -12925,12 +12925,17 @@ def _card_warrant_heard(w, p, k):
 
 
 def _card_wanted(w, p, k):
-    """A WARRANT OUT FOR `p` THEMSELVES, that they have had word of while still at large: they may go to where they believe one of their own is, or home, out of this town. Theirs is the nearest tie there is."""
+    """A WARRANT OUT FOR `p` THEMSELVES, that they have had word of while still at large: they may go to where they believe one of their own is, or home, out of this town;
+    and where there is no such place, to the last other town they had word of [ASSUMPTION; medium; Jordan to correct: having nobody elsewhere keeps no one waiting to be taken]. Theirs is the nearest tie there is."""
     words = [(c.when, c.lap) for c, whom in live_warnings(p, w.tick, w.fixtures) if c.predicate not in WARNING_KINDS and whom == p.id]
     if not words or _detention_seat(p) is not None or any(c.doer == p.id and c.predicate in ("travel.set_out", "travel.moved") and (c.when, c.lap) > max(words) for c in p.ledger):      # gone already
         return []
     here = settlement_at(w, place_of(w, p.id))
-    havens = tuple(r for r in dict.fromkeys((*whereabouts_named(w, p, tuple(k["ties"])), *home_when_away(w, p))) if r in w.rungs and settlement_at(w, r) != here and not arrival_only(w, r))
+    away = lambda r: r in w.rungs and settlement_at(w, r) not in (None, here) and not arrival_only(w, r)
+    havens = tuple(r for r in dict.fromkeys((*whereabouts_named(w, p, tuple(k["ties"])), *home_when_away(w, p))) if away(r))
+    if not havens:
+        heard = max((c for c in p.ledger if away(c.subject)), key=lambda c: (c.when, c.lap), default=None)
+        havens = () if heard is None else (settlement_at(w, heard.subject),)
     return [("kin", havens, tuple((r, HAVEN_CLASS) for r in havens))] if havens else []
 
 

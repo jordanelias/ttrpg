@@ -11,7 +11,7 @@ from ..queries import world_q
 from ..queries.person_q import Said, to_warn
 from ..state.carriers import Claim, Question, Tenure, interior_of
 from .test_letters import DUKE, _world
-from .test_travel import HOME, STAYS, WHO
+from .test_travel import HOME, NEAR, STAYS, WHO
 
 OTHER = "p_mid"
 
@@ -79,7 +79,7 @@ def test_who_is_warned_and_how_gladly():
 
 
 def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
-    """Word of a warrant out for them gives somebody at large a reason to leave, for a place they believe one of theirs is, in another town. CONTROL: with no word of it, or a warrant for another, none."""
+    """Word of a warrant out for them gives somebody at large a reason to leave, for a place they believe one of theirs is, in another town, or else the last other town they had word of. CONTROL: with no word of it, or a warrant for another, none."""
     w = _knowing()
     man = w.persons[WHO]
     w.add_tenure(Tenure("t_kin", WHO, DUKE, "kin", since=0))
@@ -91,5 +91,7 @@ def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
     man.ledger.append(Claim("c_writ3", WHO, "rec:w", "content:dispensation", (("terms", WHO), ("warrant", True)), 0, "told_by", 100, "own", 2, chain=(DUKE,)))
     ((tie, places, _classed),) = card()
     assert tie == "kin" and HOME in places
+    man.ledger[:] = [c for c in man.ledger if c.id != "c_at"] + [Claim("c_near", WHO, NEAR, "stores:grain", 5, 0, "told_by", 100, "own", 1)]
+    assert card()[0][1] == (NEAR,)       # with nobody elsewhere, the last other town they had word of
     man.ledger.append(Claim("c_gone", WHO, WHO, "travel.moved", True, 0, "firsthand", 100, "own", 5, doer=WHO))
     assert card() == []                  # they have gone, and are not sent home again
