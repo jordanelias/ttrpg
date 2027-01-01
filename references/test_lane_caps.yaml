@@ -13,6 +13,14 @@ lanes:
         added: 1
         behaviour: >-
           somebody whose house takes no side in a quarrel, once pledged to one or having put out a paper for it, signs less readily for the other until they let it go; and nobody of the realm helps a foreign conquest for nothing
+      - batch: FIELDWORK, who is to be met in a town (2027-01-01)
+        added: 9
+        behaviour: >-
+          people of name who live in one town know one another, and whoever comes to live there later knows them and is known, at once with a post there; somebody above whoever goes round a town may be asked for, and sees them, or one of theirs hears the question, or nobody does, guards notwithstanding, and nobody who has been asked enough; whoever is played in the typed game says whether a caller is seen
+      - batch: a lease joins nobody (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          a lease is offered on no house and on no plot, so a yes to one takes nobody out of their own house
       - batch: a cause is weighed by whoever signs for it (ED-FA-0156, 2027-01-01)
         added: 1
         behaviour: >-
