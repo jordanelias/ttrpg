@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to, PASSAGE_FORM, PASSAGE_PREDICATE, BETWEEN_TWO, passage_of     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES, HOMAGE_FORM, HOMAGE_PREDICATE, homage_to, PASSAGE_FORM, PASSAGE_PREDICATE, BETWEEN_TWO, ANSWERS_KEY, passage_of     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -488,8 +488,9 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         if terms not in w.propositions:
             sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
     elif form == PASSAGE_FORM:      # ED-SE-0127: asked for one's own house, of whoever rules the other, and about nothing else
-        own, land = terms, next((f for x in addressees_of(_addressed(_content_of(a, "dispensation"))) for f in headed_houses(w, x)), None)
-        if land is None or land == own or own not in headed_houses(w, a.actor):
+        again = w.propositions[terms]      # sent once more with the promise asked for, it rests on the leave itself
+        own, land = (again.subject, again.value) if again.predicate == PASSAGE_PREDICATE else (terms, _operand(a, ANSWERS_KEY))
+        if land == own or own not in headed_houses(w, a.actor) or not any(land in headed_houses(w, x) for x in addressees_of(_addressed(_content_of(a, "dispensation"))) if x in w.persons):
             return NO_CHANGE
         terms, creed = passage_of(own, land), False
         if terms not in w.propositions:

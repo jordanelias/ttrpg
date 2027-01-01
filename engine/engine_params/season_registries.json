@@ -11859,7 +11859,7 @@
             "answered_by": [
               "covenant"
             ],
-            "slot": "to",
+            "slot": "answers",
             "steps": 6
           },
           "terms_held": {

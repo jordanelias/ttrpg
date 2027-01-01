@@ -4500,22 +4500,25 @@ def marches_for(w: World, p: Person) -> Optional[str]:
 
 def lands_crossed(w: World, own: Optional[str], origin: Optional[str], target: str) -> dict:
     """`{power: is its capital on the road}`: WHOSE LAND AN ARMY OF `own` CROSSES FROM `origin` TO `target`, by the road it takes (`army_roads`), neither end counted: each ruling house's (a cause has no duchy to cross) but
-    its own and that of whoever holds `target`. Nobody asks leave of an enemy: a house `own` is at war with is left out."""
+    its own and that of whoever holds `target`. Nobody asks leave of an enemy, so a house `own` is at war with is left out; nor of themself, where one person heads both; nor where an accord stands between the two, which is leave
+    already (`_under_accord`)."""
     road = min(army_roads(w, origin, target), default=None) if own is not None else None
     found = route(w, road[1], road[2]) if road is not None else None
     out: dict = {}
     for town in found[0][1:-1] if found is not None else ():
         power = holder_faction_of(w, town)
-        if power not in (None, own, holder_faction_of(w, target)) and FACTION_BY_PROP.get(power) in HEAD_SEAT and FACTION_BY_PROP[power] not in CAUSE_FACTIONS and not at_war(w, own, power):
+        if power not in (None, own, holder_faction_of(w, target)) and FACTION_BY_PROP.get(power) in HEAD_SEAT and FACTION_BY_PROP[power] not in CAUSE_FACTIONS and not at_war(w, own, power) \
+                and (head(w, own) is None or head(w, own) != head(w, power)) and power not in accords_in_force(w, own) and own not in accords_in_force(w, power):
             out[power] = out.get(power, False) or town in geo_data.capitals()
     return out
 
 
 def _leave_heard(w: World, own: str, power: str) -> bool:
     """Has the head of `own` heard that `power`'s ruler gave their word to let `own` cross (word of it names the pledge)? A leave nobody has told them of is none to go by; one they have heard of goes with every army of theirs.
+    A yes to a later letter closes the older word, so word of the old one is no word of the new. STATED LIMIT: a leave taken back stops counting the day it is, and not when they hear of it.
     [ASSUMPTION; Jordan to correct: that a captain marches under his lord's leave without being told of it]"""
     terms, p = passage_of(own, power), w.persons.get(head(w, own))
-    return p is not None and any(c.predicate == COMMITMENT_MADE_KIND and (pledge := edge_named(w, c.subject)) is not None and pledge.object == terms and pledge.subject != p.id for c in p.ledger)
+    return p is not None and any(c.predicate == COMMITMENT_MADE_KIND and (pledge := edge_named(w, c.subject)) is not None and pledge.live and pledge.object == terms and pledge.subject != p.id for c in p.ledger)
 
 
 def reasons_to_march(w: World, p: Person, town: str) -> float:
@@ -4527,7 +4530,7 @@ def reasons_to_march(w: World, p: Person, town: str) -> float:
 
 
 def leave_to_ask(w: World, p: Person, fields: tuple) -> tuple:
-    """ED-SE-0127: `((ruler, own house, seat), ...)`: WHOSE LEAVE `p`, WHO HEADS A HOUSE, HAS TO ASK before they march on any of `fields`: the head of each house whose land the road crosses, not asked since a leave would have run
+    """ED-SE-0127: `((house whose land it is, its ruler, own house, seat), ...)`: WHOSE LEAVE `p`, WHO HEADS A HOUSE, HAS TO ASK before they march on any of `fields`: the head of each house whose land the road crosses, not asked since a leave would have run
     out, through the seat of `p`'s own that may write terms. Leave is given to a house, so its head asks: a captain's letter would be weighed by what is thought of the captain."""
     own = marches_for(w, p)
     seat = next((t.object for t in w.seat_holds(p.id) if "issue" in t.granted_acts and seat_faction(w, t.object) == own), None)
@@ -4536,7 +4539,7 @@ def leave_to_ask(w: World, p: Person, fields: tuple) -> tuple:
     asked = {(rec.subject_matter.get("terms"), a) for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get(FORM_KEY) == PASSAGE_FORM
              and issuer_of(w, rid) == p.id and w.tick < made_at(w, rid) + INSTRUMENTS[PASSAGE_FORM].term for a in addressees_of(rec.subject_matter)}
     powers = dict.fromkeys(power for town in fields for power in lands_crossed(w, own, march_origin(w, p.id), town))
-    return tuple((ruler, own, seat) for power in powers if (ruler := head(w, power)) not in (None, p.id) and ruler in w.persons and (passage_of(own, power), ruler) not in asked)
+    return tuple((power, ruler, own, seat) for power in powers if (ruler := head(w, power)) not in (None, p.id) and ruler in w.persons and (passage_of(own, power), ruler) not in asked)
 
 
 #: B23.05 (U5d-LAND D6, A-68): THE TWO READINGS OF AN UNOPPOSED ENTRY ONTO HELD LAND and the tag `Event.ending` carries the reading under, beside the

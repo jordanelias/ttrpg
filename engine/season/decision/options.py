@@ -1179,7 +1179,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})
                    for rid, terms, to, form, kind, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "asked_back_with"))
         # ED-SE-0127, LEAVE TO MARCH: a letter to each ruler whose land a march of theirs would cross (`world_q.leave_to_ask`)
-        out.extend(Candidate("covenant", own, {"subject": own, "to": ruler, FORM_KEY: PASSAGE_FORM, VIA: seat}) for ruler, own, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "leave_with"))
+        out.extend(Candidate("covenant", own, {"subject": own, "to": ruler, FORM_KEY: PASSAGE_FORM, ANSWERS_KEY: land, VIA: seat}) for land, ruler, own, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "leave_with"))
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))

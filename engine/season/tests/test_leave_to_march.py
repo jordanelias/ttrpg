@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from ..boot.realm import build_realm
-from ..data.instruments import PASSAGE_FORM, passage_of
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, PASSAGE_FORM, UNLESS_KEY, passage_of
 from ..decision.choose import occasion_of
 from ..decision.options import opening_set
 from ..harness import probes as P
@@ -53,7 +53,7 @@ def _worth(w, town) -> float:
 
 def _yes(w, d, paper):
     """The post has brought the letter, and the Duke gives his word to it."""
-    w.add_tenure(Tenure("t_letter", DUKE, paper, "hold", w.tick))
+    w.add_tenure(Tenure(f"t_{paper}", DUKE, paper, "hold", w.tick))
     assert "commitment.made" in _run(w, d, Act(id="yes", actor=DUKE, verb="commit", payload={"subject": WITH_LEAVE}))
 
 
@@ -115,7 +115,7 @@ def test_a_friend_gives_leave_an_enemy_refuses_it_and_one_who_is_cool_sells_it()
     d = SeasonDriver(w)
     _war(w, d)
     paper, duke = _letter(w, d), w.persons[DUKE]
-    w.add_tenure(Tenure("t_letter", DUKE, paper, "hold", w.tick))
+    w.add_tenure(Tenure(f"t_{paper}", DUKE, paper, "hold", w.tick))
     duke.ledger.append(replace(next(c for c in w.persons[KING].ledger if c.subject == paper and c.predicate.startswith("content:")), id="c_read", holder=DUKE))
     assert any(c.predicate == "war.declared" for c in duke.ledger), "premise: he has heard of the war"
 
@@ -127,3 +127,29 @@ def test_a_friend_gives_leave_an_enemy_refuses_it_and_one_who_is_cool_sells_it()
     assert thinks(1) == (True, None)
     assert thinks(-3) == (False, None), "no promise would do"
     assert thinks(-1) == (False, "march.declared")
+
+    # he says so, the King hears it and sends the letter again with that promise, and now it is taken
+    no = next(c for _q, c in _offered(w, DUKE) if c.verb == "evade / defy" and c.subject == paper and (c.operands or {}).get(UNLESS_KEY) == "march.declared")
+    assert "terms.declined" in _run(w, d, Act(id="no", actor=DUKE, verb=no.verb, payload=dict(no.operands)))
+    again = next(c for _q, c in _offered(w, KING) if c.verb == "covenant" and (c.operands or {}).get(ALSO_KEY) == "march.declared")
+    assert "covenant.offered" in _run(w, d, Act(id="again", actor=KING, verb="covenant", via=again.operands["via"], payload=dict(again.operands)))
+    second = next(r for r, x in w.records.items() if isinstance(x.subject_matter, dict) and x.subject_matter.get(ALSO_KEY) == "march.declared")
+    assert not W.passage_granted(w, CROWN, VARFELL, VARFELL)
+    w.tick += 1      # nobody says yes in the season he has said no
+    w.discard_caches()
+    _yes(w, d, second)
+    assert W.passage_granted(w, CROWN, VARFELL, VARFELL) and w.records[second].subject_matter["terms"] == WITH_LEAVE
+
+
+def test_wanting_leave_is_a_reason_for_that_letter_and_no_other_and_nobody_asks_themself():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    _war(w, d)
+    ((q, c),) = _asks(w, KING)
+    other = replace(c, operands={k: v for k, v in c.operands.items() if k != ANSWERS_KEY} | {"form": "homage"})
+    assert occasion_of(w.persons[KING], c, q, w.fixtures)[1] == "leave" and occasion_of(w.persons[KING], other, q, w.fixtures) is None
+    duke = next(t for t in w.persons[DUKE].tenures if t.kind == "hold" and t.object == "off_duke_varfell")
+    duke.until = w.tick
+    w.add_tenure(Tenure("t_both", KING, "off_duke_varfell", "hold", w.tick))
+    w.discard_caches()
+    assert W.head(w, VARFELL) == KING and VARFELL not in _crossed(w, NEAR)

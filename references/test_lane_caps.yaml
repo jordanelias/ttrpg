@@ -278,9 +278,9 @@ lanes:
         behaviour: >-
           a lord's failing health is told by name to their kin and those sworn to them and to nobody else, and told again when they mend; and a death ends it unsaid
       - batch: leave to march (`ED-SE-0127`, 2027-01-01)
-        added: 4
+        added: 5
         behaviour: >-
-          a king at war asks the ruler whose land his road crosses, once, and his captain does not; crossing without leave costs a march its worth, more through a capital, until word of leave comes back; leave runs one way, lapses, and is none to an enemy; a friend gives it, an enemy refuses it, and one who is cool sells it
+          a king at war asks the ruler whose land his road crosses, once, and his captain does not; crossing without leave costs a march its worth, more through a capital, until word of leave comes back; leave runs one way, lapses, and is none to an enemy; a friend gives it, an enemy refuses it, and one who is cool sells it, by a second letter that is taken; wanting leave is a reason for no other offer, and nobody asks themself
   engine:
     base: 1017
     warrants: []

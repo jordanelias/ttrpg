@@ -139,7 +139,7 @@ forms:
     source:      "v17 part 2 card ACCORD; 11_time J2's default"
 
   # ED-SE-0127: LEAVE TO MARCH. Whoever would lead an army over another ruler's land asks that ruler by letter (`world_q.leave_to_ask`; asked there and nowhere else, so the fan never offers it). A yes is leave
-  # (`world_q.leave_stands`), a no is a no, silence is silence, and a no may name the one promise that would buy a yes (`person_q.asks_back`): that is how leave is sold. The one clause is what whoever asks
+  # (`world_q.passage_granted`), a no is a no, silence is silence, and a no may name the one promise that would buy a yes (`person_q.asks_back`): that is how leave is sold. The one clause is what whoever asks
   # offers as it stands: their army takes nothing from that ruler's towns. So a friend says yes, an enemy no, and one who is cool wants something for it.
   - id:          passage
     made_by:     covenant
