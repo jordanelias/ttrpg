@@ -5432,7 +5432,7 @@ rosters:
   counterparty_kinds:
     source: >-
       B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and
-      whose doer is read off the `seen.who` pairing, as a several-row kind's is.
+      whose doer is read off his own claim, which names whom he did it to (`deed_touches`, ED-SC-0109), else off the `seen.who` pairing, as a several-row kind's is.
     cite: "B27.03"
     note: >-
       `matter.determined` (`determine`) and `arrest.made` (`arrest`) each have one emitting row, so `person_q.PAIRED_KINDS` (the deed kinds no single row emits) did not count them, and

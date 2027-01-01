@@ -298,7 +298,7 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     recurse through `teller_weight`.
 
     ⚠ A KIND SEVERAL ROWS EMIT (`PAIRED_KINDS`: no `KIND_VERB`) IS NEVER JUDGED BY ITS CLAIM'S
-    SUBJECT: `person.died`, `body.changed`, `contest.undecided` among them. Those are exactly the
+    SUBJECT, unless the claim says whom its subject did it to (`Claim.touched`; a judgment, an arrest): `person.died`, `body.changed`, `contest.undecided` among them. Those are exactly the
     kinds whose claim subject may be the PATIENT (WITNESS's `both` rule deposits one claim per changed
     subject), so a victim is not judged for dying. v9 IN-58 (RS-23, RS-24) judges such a deed ONCE,
     FOR ITS DOER, through the `seen.who` pairing (`deed_doer`): a deed claim `(s, kind, True)` whose
@@ -857,7 +857,7 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
             continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
         if only is not None and not only(c):
             continue
-        groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
+        groups.setdefault((_done_to(c) if c.predicate in PAIRED_KINDS else c.subject, c.predicate, c.value), []).append(c)      # three of theirs condemned by one judge are three wrongs
         factors[id(c)] = factor
     if not groups:
         return
@@ -1085,7 +1085,8 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     of *which of a holder's claims are about what this person did* (v9 SC-02 `22a`). An unpaired kind's claim is `referent`'s when its subject is
     ([ASSUMPTION, H-192]), told or not, except the holder's own act on a person he knows (v19: that is his deed, not the other's); a `PAIRED_KINDS` claim is `referent`'s when its
     `seen.who` pairing names him (`deed_doer`, IN-58) -- the paired kinds are the ones whose subject
-    may be the PATIENT, so the doer is read off the sighting's `who`, never the subject. A told paired claim
+    may be the PATIENT, so the doer is read off the sighting's `who`, never the subject, unless the claim itself names whom its
+    subject touched (a judgment, an arrest: ED-SC-0109): then it is its subject's, and the deed's other claims are nobody's (`paired_hand`). A told paired claim
     is paired with the sighting told on its own chain at its own deposit (B11.22), so a deed heard second-hand
     names a doer only where the telling carried the hand (`Fixtures.told_pairing` `on`). Person-side (AX-2).
     B28.05 (S1-D §2): `mark`, where the caller passes it, is the holder's FORGIVENESS MARKS toward `referent` (`forgiven_since(p, referent)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose `(when, lap)` is at or after the claim's
@@ -1190,6 +1191,16 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, *,
     if done_to_holder(c):
         return cos * _bond(p, p.id, cos)
     return cos
+
+
+def paired_hand(c, filed) -> tuple:
+    """`(said, doer)` OF A PAIRED DEED'S CLAIM THAT IS NOT ITS DOER'S: about the one it was done to, or the seat or paper it changed. `said` is True where the doer's own claim of the same deed
+    stands beside it (`Claim.touched`; `rosters.yaml: deed_touches`), which is the one that counts; otherwise `doer` is whoever the sighting or the word sent names (`deed_doer`), `None` where the hand is unknown."""
+    day = (c.predicate, c.when, c.lap, c.chain)
+    if (*day, c.subject) in filed.hands:
+        return True, None
+    doer = deed_doer(c, filed.seen)
+    return (doer is not None or c.touched is None) and (*day, doer) in filed.hands, doer      # a seat or a paper with no hand of its own belongs to the day's deed of its kind
 
 
 def suffered_deeds(ledger, patient: str):
@@ -1419,13 +1430,14 @@ class _Filed:
                 continue
             # v19 OWN DEED: A CLAIM THAT RECORDS WHOM THE DEED TOUCHED (`Claim.touched`) SAYS WHOSE IT IS ITSELF: done TO its subject, it is nobody's deed of his; done by
             # its subject, it is filed for him -- his own to the one it was done to too (a friendship refused him), which the rule below would drop.
+            if c.predicate in PAIRED_KINDS and c.touched in (None, c.subject):
+                if not (hand := paired_hand(c, self))[0]:
+                    out.setdefault(hand[1], []).append(c)
+                continue
             if c.touched is not None:
                 mine = c.doer is None or c.doer == c.subject or c.touched == c.holder
                 if c.touched != c.subject and mine:
                     out.setdefault(c.subject, []).append(c)
-                continue
-            if c.predicate in PAIRED_KINDS:
-                out.setdefault(deed_doer(c, self.seen), []).append(c)
                 continue
             # v19 (H-192 narrowed): the holder's OWN act on a person he knows is not that person's deed -- his failed survey of a man is no wrong the man did him. Nobody is filed for it (nobody judges himself
             # by this); a thing's own row stays, since what a man thinks of a paper or a creed is read off his own acts on it. A claim with no doer (what a third party saw) is as H-192 has it.
@@ -1435,6 +1447,11 @@ class _Filed:
                     continue
             out.setdefault(c.subject, []).append(c)
         return out
+
+    @functools.cached_property
+    def hands(self) -> set:
+        """`{(kind, when, lap, chain, x)}` for each deed of a `PAIRED_KINDS` kind whose own claim names its doer and whom it touched, `x` either of them, or `None` (`paired_hand`)."""
+        return {(c.predicate, c.when, c.lap, c.chain, x) for c in self.claims if c.predicate in PAIRED_KINDS and c.touched not in (None, c.subject) for x in (c.subject, c.touched, None)}
 
     @functools.cached_property
     def bested(self) -> dict:
@@ -1778,7 +1795,7 @@ def deed_doers(ledger, spec: dict, holder: str, against=()) -> tuple:
 
     `is_deed` is the one owner of what a deed claim is. ⚠ THE DOER IS NEVER READ OFF A PAIRED CLAIM'S
     SUBJECT: a `PAIRED_KINDS` claim's subject may be the PATIENT (`person.died` of a victim), so in
-    EVERY form such a claim is routed through `deed_doer` (the `seen.who` pairing, IN-58) and a claim
+    EVERY form such a claim, unless it names whom its subject touched, is routed through `deed_doer` (the `seen.who` pairing, IN-58) and a claim
     the pairing cannot resolve names no doer -- `kinds: [person.died]` names the killer, never the
     victim. Any other deed kind reads its subject as its doer ([ASSUMPTION; H-192], `deeds_judged`'s).
     NEVER THE HOLDER HIMSELF: a claim recording his own act (`Claim.doer == holder`, ED-IN-0294, the
@@ -1825,12 +1842,13 @@ def _deed_hands(ledger, holder: str, hit=None):
     for c in ledger:
         if not is_deed(c) or c.doer == holder or (hit is not None and not hit(c)):
             continue
-        if c.touched is not None:               # `attributed_deeds`' rule: done TO its subject it is nobody's deed of his, else it is his
+        if c.predicate in PAIRED_KINDS and c.touched in (None, c.subject):
+            said, doer = paired_hand(c, filed)
+            if not said:
+                yield c, doer
+        elif c.touched is not None:               # `attributed_deeds`' rule: done TO its subject it is nobody's deed of his, else it is his
             if c.touched != c.subject:
                 yield c, c.subject
-            continue
-        if c.predicate in PAIRED_KINDS:
-            yield c, deed_doer(c, filed.seen)
         else:
             yield c, order_refuser(c, filed) or c.subject
 
