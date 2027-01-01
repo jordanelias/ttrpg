@@ -1094,3 +1094,28 @@ def test_the_cards_cells_a_rigged_forum_and_a_conflicted_seat_are_deposited():
     partial = {x: [(s, v) for k, s, v, _ in _held(w, x, "partial")] for x in who}
     assert partial["p_other"] == [] and partial["p_high"] != [] and {s for s, _ in partial["p_high"]} == {"p_other"}, partial
     assert all(partial[x] == partial["p_high"] for x in ("p_low", "p_mid")) and partial["p_high"][0][1][0] >= round(1000 * w.fixtures.get("recuse_at")), partial
+
+
+def _carries(row, opener, other, n=120):
+    """How often `p_low`, good at `opener`, carries the matter against `p_mid`, good at `other`, all else equal, before one judge: `n` sittings of `row`."""
+    from .test_sc_proceeding_module import _carried
+    w = _world()
+    _seat(w, "off_j", "p_high")
+    for pid, skills in (("p_low", opener), ("p_mid", other)):
+        p = w.persons[pid]
+        p.capability, p.attributes, p.stance[:] = dict(skills), dict.fromkeys(p.attributes, 4), []
+    inp, _card = _build(w, row=row, effort=5)
+    return sum(_carried(inp, PROCEED(inp, _key(f"{row['id']}{opener}{other}", i))) for i in range(n)) / n
+
+
+def test_two_debaters_with_opposite_strengths_each_lead_on_the_ground_that_suits_them():
+    """ED-FA-0158 (ED-SC-0108). One makes a case well and answers badly, the other the reverse; each opens as often as the other. In set speeches the speaker wins more of them, in council the answerer; and a questioner who is good at
+    finding out gets more out of the speaker than out of the answerer. Who knows the law gains by it where the meaning of a paper is in issue and not where a fact is."""
+    speaker, answerer = {"argue": 5}, {"rebut": 5}
+    speeches = {**ROWS["council_of_state"], "settings": {}, "moves": {"for": ("argue", "rest"), "against": ("argue", "rest")}}
+    wins = lambda row: (_carries(row, speaker, answerer) + 1 - _carries(row, answerer, speaker)) / 2
+    assert wins(speeches) > 0.5 > wins(ROWS["council_of_state"])
+    asked = ROWS["interrogation"]
+    assert _carries(asked, {"inquiry": 5}, speaker) > max(_carries(asked, {"inquiry": 5}, answerer), _carries(asked, {}, speaker))
+    title, fact = ROWS["succession"], {**ROWS["succession"], "rite": "default"}
+    assert _carries(title, {"law": 5}, {}) - _carries(title, {}, {}) > _carries(fact, {"law": 5}, {}) - _carries(fact, {}, {})

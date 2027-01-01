@@ -105,8 +105,8 @@ def test_one_in_arms_against_the_givers_house_ranks_behind_a_stranger_and_his_ow
     w = SB.fork(base)
     king = w.persons[KING]
     own, other = "p_npc_032", "p_npc_052"
-    assert CH.house_standing(king, own) == 0.0
-    assert CH.house_standing(king, other) == CH.STRANGER_STANDING
+    assert CH.house_standing(king, own, w.fixtures) == 0.0
+    assert CH.house_standing(king, other, w.fixtures) == CH.STRANGER_STANDING
     mine = faction_prop_id(next(iter(PQ.office_factions(king))))
     king.ledger.append(Claim("war_heard", KING, other, "war.declared", True, w.tick, "firsthand", 100, "own", touched=mine))
-    assert CH.house_standing(king, other) == CH.IN_ARMS_STANDING < CH.STRANGER_STANDING
+    assert CH.house_standing(king, other, w.fixtures) == CH.IN_ARMS_STANDING < CH.STRANGER_STANDING

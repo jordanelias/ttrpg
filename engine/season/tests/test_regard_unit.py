@@ -34,6 +34,7 @@ def _takes_the_act_against_him(v: float) -> tuple[int, int]:
     reads under the shipped `declared` arm; `train` is contested against its subject and authored `+1`, a kindness: B22.13)."""
     w = P.tiny_world()
     p, fx = w.persons[A], w.fixtures.sweep("stance_scale", v)
+    p.capability = {"argue": 1}                             # something to teach, or the kindness is not offered (ED-FA-0168)
     p.stance.append((B, 2, 5))                              # valence 2 x weight 5 = 10
     # [JUSTIFIED: the pull of his own pursuits toward the act against B -- `sabotage` is the one opponent row this question forms, and its largest cell is on
     # `deontological_instrumental`; one fixed value across the sweep, not tuned per swept value]

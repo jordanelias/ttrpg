@@ -7,15 +7,28 @@ import json
 from types import SimpleNamespace
 
 from ..boot.realm import build_realm
+from ..data.matrix import Step, WriteClass
+from ..data.requires import Observation
 from ..data.states import state_line
 from ..harness import populated
 from ..harness import whole_view as V
+from ..loop.driver import mint_token
+from ..loop.matter import _write_body
 from ..queries import world_q as Q
 
 
 def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_nothing():
-    w = build_realm(39, 15)      # a world with a trouble standing in it
-    populated.run(2, 39, w=w)
+    w = build_realm(0, 15)
+
+    def hurt(w):
+        """ONE TROUBLE BROUGHT ABOUT, NOT WAITED FOR (ED-IN-0635; one stood by chance in 3 of 8 such worlds): a lord is badly hurt as the second season opens."""
+        if w.tick == 1:
+            step, w.step = w.step, Step.MATTER
+            who = next(h.subject for o in sorted(w.offices) if o.startswith("off_lord_terr_") and (h := Q.hold_force(w, o)) is not None)
+            body = w.persons[who].body_ceiling // 10
+            _write_body(w, mint_token(w, WriteClass.MATTER), who, w.persons[who], body, observed=(Observation(who, "body", body),))
+            w.step = step
+    populated.run(2, 0, w=w, on_season=hurt)
     before = w.content_hash(), len(w.log)
     d = V.record(w)
     assert (w.content_hash(), len(w.log)) == before

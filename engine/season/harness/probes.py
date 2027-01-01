@@ -38,7 +38,8 @@ from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import RUNG_KINDS, STRATA, WITNESS_CHANNELS, roster, table
 from ..data.pursuits import pursuit as _pursuit
-from ..data.verbs import EVENT_KINDS, VERB_TABLE
+from engine.substrate import descriptors
+from ..data.verbs import EVENT_KINDS, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..decision import body_band_penalty, make_chooser, standing_of
 from ..epistemic import CHANNEL_PREDICATES, observers_for
 from ..gaps import (
@@ -581,23 +582,26 @@ def p10():
             "the term; the world advances it")
 
 
-@probe("P11", "capability gates no verb", "S9.2", by="construction",
-       tests="skill must supply dice and must never make an action unavailable")
+@probe("P11", "capability gates no verb but teaching", "S9.2", by="construction",
+       tests="skill must supply dice and must never make an action unavailable, save that nobody offers to teach what they do not know")
 def p11():
     w = tiny_world()
     p = w.persons["p_low"]
-    q = Question("q:p11", "need", ("rec_writ",))
+    other = next(x for x in sorted(w.persons) if x != p.id)
+    q = Question("q:p11", "need", ("rec_writ",), None, ((other, "Person"),))      # a person among what it asks about, so a lesson may form
     v = View(p.id, [], w.fixtures.get("view_k"), q)
+    p.capability = {k: descriptors.capability(k).ceiling for k in VOCATIONS}      # the top of the scale, so a gate at any rank is seen
     before = {c.verb for c in decision.opening_set(p, v, q, w.fixtures)}
     # `capability` at zero, and at zero for EVERY key the person has -- rev 2 set one key and
     # could not have observed a gate on a different one (§0.1 point 2).
-    p.capability = {k: 0 for k in (list(p.capability) or ["copying"])}
+    p.capability = {k: 0 for k in p.capability}
     after = {c.verb for c in decision.opening_set(p, v, q, w.fixtures)}
-    assert before == after and before, (
-        f"rank 0 changed the option set: {sorted(before ^ after)}")
+    # ED-FA-0168: teaching alone is offered by knowledge of oneself; a verb that carries a skill to another (`vocation_sourced`)
+    assert before - after == set(VOCATION_SOURCED) and after < before, (
+        f"rank 0 changed the option set beyond teaching: {sorted((before ^ after) ^ set(VOCATION_SOURCED))}")
     return (f"PASS BY CONSTRUCTION, and it is a stronger pass than rev 2's: the option set is now "
             f"COMPUTED from the verb table, so this observes that zeroing capability removes none "
-            f"of the {len(before)} verbs it computes. Rev 2 compared a caller's authored roster "
+            f"of the {len(before)} verbs it computes but `train`, which nobody offers of a skill they have none of (ED-FA-0168). Rev 2 compared a caller's authored roster "
             f"with itself, which no capability gate could have changed either. `capability` "
             f"appears in no clause of §F1 and the eligibility roster FORBIDS it as a fifth kind")
 
