@@ -59,7 +59,7 @@ def test_a_man_already_in_the_plot_is_not_asked_again():
 
 
 # -- part 2: the motion ------------------------------------------------------------------------------------------------------------------------------------------------
-BRINGER, BACKER, HOLDER, SEAT, SUPERIOR, VIA = "p_npc_081", "p_npc_082", "p_npc_073", "off_lord_terr_T4", "p_npc_052", "off_duke_varfell"
+BRINGER, BACKER, HOLDER, SEAT, SUPERIOR, VIA = "p_npc_081", "p_npc_071", "p_npc_073", "off_lord_terr_T4", "p_npc_052", "off_duke_varfell"
 THIRD = "p_npc_083"
 SWORN = ("p_npc_004", "p_npc_008", "p_npc_009")
 
