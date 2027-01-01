@@ -188,8 +188,8 @@ def analyse(rec, res: dict, P: dict, field: int) -> dict:
     deep, reach = P['deep_depth'], P['pair_reach']
     per_tick, prev_c, idle_run = [], {}, {}
     tot = {'deep_same_sub': 0, 'deep_same_side': 0, 'deep_cross': 0}
-    mx = {'same_sub': 0.0, 'same_side': 0.0, 'cross': 0.0}
-    dep = {'same_sub': 0.0, 'same_side': 0.0, 'cross': 0.0}
+    mx = {'same_sub': 0.0, 'same_side': 0.0, 'cross': 0.0, 'in_flight': 0.0}   # `in_flight`: a man of a broken unit between friends of another (`units._slips`), no overlap of fighting men
+    dep = dict(mx)
     idle_st = idle_watch = live_st = 0
     idle_troops = live_troops = 0
     edge_max = pinned_max = 0
@@ -199,6 +199,7 @@ def analyse(rec, res: dict, P: dict, field: int) -> dict:
         snap = rec.snaps[t]
         nodes = _nodes(snap, 'A') + _nodes(snap, 'B')
         boxes = [M['cellbody_from'](n[2], n[3], n[4]) for n in nodes]
+        ran = [{k for k, s in enumerate(snap[side]['subs']) if s['routed']} for side in 'ab']
         cnt = {'deep_same_sub': 0, 'deep_same_side': 0, 'deep_cross': 0}
         for i in range(len(nodes)):
             for j in range(i + 1, len(nodes)):
@@ -211,6 +212,9 @@ def analyse(rec, res: dict, P: dict, field: int) -> dict:
                     key, mk = 'deep_cross', 'cross'
                 elif nodes[i][1] == nodes[j][1]:
                     key, mk = 'deep_same_sub', 'same_sub'
+                elif {nodes[i][1], nodes[j][1]} & ran['AB'.index(nodes[i][0])]:
+                    mx['in_flight'] = max(mx['in_flight'], d)
+                    continue
                 else:
                     key, mk = 'deep_same_side', 'same_side'
                 if t == 0:

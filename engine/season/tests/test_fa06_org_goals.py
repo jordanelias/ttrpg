@@ -146,15 +146,13 @@ def test_fa06_an_empty_file_refuses_and_names_every_seated_organization(monkeypa
 
 def test_fa06_rival_goals_carry_stance_minus_one_toward_the_rival_heads_seat(shipped):
     byid = {g.id: g for g in goals.goals()}
-    for gid, seat, org in ((HAFEN_VS_CHURCH, "off_confessor", "Hafenmark"),
-                           (CHURCH_VS_RESTORATION, "off_restoration_leader", "Church of Solmund")):
+    for gid, seat, org, stance in ((HAFEN_VS_CHURCH, "off_confessor", "Hafenmark", None),          # a power to be used, with no written dislike (ED-FA-0144)
+                           (CHURCH_VS_RESTORATION, "off_restoration_leader", "Church of Solmund", -1)):
         g = byid[gid]
-        assert (g.org_kind, g.org, g.stance) == ("faction", org, -1), gid
+        assert (g.org_kind, g.org, g.stance) == ("faction", org, stance), gid
         assert g.object == {"kind": "seat_holders", "seats": [seat]}, gid
-    # a Hafenmark member takes a stance row against the Confessor (p_npc_021) and a Church member one
-    # against the Restoration leader (p_npc_003): the creed's own call, negated
-    assert any(ref == "p_npc_021" for p in shipped.persons.values() for ref, _, _ in p.stance
-               if p.id in _committed(shipped, HAFEN_VS_CHURCH))
+    # a Church member takes a stance row against the Restoration leader (p_npc_003): the creed's own call, negated; a Hafenmark member takes none against the Confessor for the house's sake
+    assert _committed(shipped, HAFEN_VS_CHURCH) and not any(ref == "p_npc_021" for ref, _, _ in shipped.persons["p_npc_050"].stance)
     assert any(ref == "p_npc_003" for p in shipped.persons.values() for ref, _, _ in p.stance
                if p.id in _committed(shipped, CHURCH_VS_RESTORATION))
 

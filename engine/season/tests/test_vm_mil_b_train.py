@@ -19,7 +19,7 @@ BANDS = ("Overwhelming", "Success", "Partial", "Failure")
 UPPER = ("Overwhelming", "Success")
 
 
-def _lesson(n: int, teacher_rank: int = 0, pupil: str = "p_other", kind: str = KIND, held=None):
+def _lesson(n: int, teacher_rank: int = 1, pupil: str = "p_other", kind: str = KIND, held=None):
     """ONE LESSON through the fold on a fresh hand-built world, the draw ARMED: act id `n` varies the roll key and `w.tick = n % 7` the season. The teacher `p_low` holds `{kind: teacher_rank}` (none
     at 0); `held` is what the pupil holds. Returns `(w, the Event, the pupil's capability afterwards)`."""
     w = P.tiny_world()
@@ -51,15 +51,15 @@ def test_a_lesson_has_four_bands():
 
 
 def test_a_better_teacher_raises_more_often():
-    """(iii) A teacher at rank 5 against one at none, n = 200 each, the same act ids (the same-run control): the share of lessons that land in the two upper bands is larger for the rank-5 teacher,
+    """(iii) A teacher at rank 5 against one at 1, n = 200 each, the same act ids (the same-run control): the share of lessons that land in the two upper bands is larger for the rank-5 teacher,
     by more than the sampling error of the difference (3 standard errors). GAME-STATE, lane in_season. FALSIFIER: the pool read at `faculty(w, actor, 'train')` (the verb's own, no skill) -> no difference."""
     n = 200
     share = {}
-    for rank in (0, 5):
+    for rank in (1, 5):
         up = sum(1 for i in range(n) if _lesson(i, teacher_rank=rank)[1].degree in UPPER)
         share[rank] = up / n
-    se = (share[0] * (1 - share[0]) / n + share[5] * (1 - share[5]) / n) ** 0.5
-    assert share[5] - share[0] > 3 * se, (share, se)
+    se = (share[1] * (1 - share[1]) / n + share[5] * (1 - share[5]) / n) ** 0.5
+    assert share[5] - share[1] > 3 * se, (share, se)
 
 
 def test_a_new_rank_widens_the_next_pool():
@@ -71,6 +71,7 @@ def test_a_new_rank_widens_the_next_pool():
         w = P.tiny_world()
         w.tick = n % 7
         w.fixtures = w.fixtures.sweep("practice_step", 1)   # one good result per die (shipped 2), so ONE practised lesson is read in the pool
+        w.persons["p_low"].capability = {"inquiry": 1}       # a lesson is taught (ED-FA-0158)
         pupil = w.persons["p_other"]
         before = faculty(w, pupil, "examine")
         d = SeasonDriver(w)
