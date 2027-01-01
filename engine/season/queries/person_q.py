@@ -2347,7 +2347,7 @@ def conviction_stand(p: Person, affiliation: str) -> float:
 
 def stands_for(p: Person, reading: str) -> tuple:
     """THE AFFILIATIONS `p` HOLDS, sorted by name, for every yes/no question (is he commensurate with another, does his own set
-    strain, can this act scar him, which creed can a crisis fold into). `reading` is a member of `rosters.yaml: held_readings`, refused
+    strain, can this act scar him). `reading` is a member of `rosters.yaml: held_readings`, refused
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
@@ -2947,10 +2947,10 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
         to `y` and `x` drops. With several such `y`, the highest-held takes it, ties to the first
         by name (the draft's *"highest-weighted other element"*; the name order is only the tie
         rule). `y` is a creed he STANDS FOR, above the scale's midpoint, at every `reading`: with a trace of a
-        creed he stands against and no other, there is no heir and he is left as he is. The sum is clamped to the intensity's ceiling [ASSUMPTION: the spine is closed,
+        creed he stands against and no other, there is no heir and the branches below apply. The sum is clamped to the intensity's ceiling [ASSUMPTION: the spine is closed,
         `conviction_map` refuses past it].
-      * RESTABILISE -- `x` is co-held with nothing it is incompatible with, and something else is
-        held: the draft's branch is "the threshold-2 mechanism continuing". NOT BUILT -- the vector
+      * RESTABILISE -- `x` has no heir, and something else is held, compatible or a trace of a creed he
+        stands against: the draft's branch is "the threshold-2 mechanism continuing". NOT BUILT -- the vector
         is left as it is. The threshold-2 mechanism is a reader over PURSUIT weights (H9's
         `crisis_weights`, a float fraction); `conviction` is an int on the 0-5 spine, so moving it
         by that fraction needs a rounding rule nobody has chosen.

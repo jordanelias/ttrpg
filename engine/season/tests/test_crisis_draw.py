@@ -39,11 +39,12 @@ def test_off_reproduces_conviction_after_crisis():
     after, delta = PQ.conviction_after_crisis(_person({a: 4, b: 3}, {a: 3, b: 3}))
     assert (after, delta) == ({b: 5}, {})
     checked += 1
-    # NO HEIR: the other is a creed he stands AGAINST, a trace of it below the midpoint (the King's own sheet: the Church 3, the old faith 2). He stays as he is, at either reading of "held" that leaves him
-    # something else held, and never becomes a believer in it.
+    # NO HEIR: the other is a creed he stands AGAINST, a trace of it below the midpoint (the King's own sheet: the Church 3, the old faith 2). He stays as he is at `any`, loses his
+    # own creed at `stands` (nothing else is held), and becomes a believer in the other at neither.
     king = {a: 3, b: 2}
     assert PQ.conviction_after_crisis(_person(king, {a: 3})) == (king, {})
-    assert b not in PQ.stands_for(_person(king, {}), "stands") and b not in PQ.stands_for(_person(PQ.conviction_after_crisis(_person(king, {a: 3}), reading="stands")[0], {}), "stands")
+    assert PQ.conviction_after_crisis(_person(king, {a: 3}), reading="stands") == ({b: 2}, {})
+    assert PQ.conviction_after_crisis(_person(king, {a: 3}), band="Failure") == ({a: 1, b: 2}, {})
     checked += 1
     # DESTROYED: nothing else is held.
     assert PQ.conviction_after_crisis(_person({a: 3}, {a: 3})) == ({}, {})
@@ -53,7 +54,7 @@ def test_off_reproduces_conviction_after_crisis():
     assert PQ.conviction_after_crisis(_person(held, {c: 3})) == (held, {})
     checked += 1
     # `among` bounds the crisis to the creeds the act just scarred: a creed at the threshold that was not scarred is not in crisis.
-    assert PQ.conviction_after_crisis(_person({a: 4, b: 2}, {a: 3}), among=frozenset({b})) == ({a: 4, b: 2}, {})
+    assert PQ.conviction_after_crisis(_person({a: 4, b: 3}, {a: 3}), among=frozenset({b})) == ({a: 4, b: 3}, {})
     checked += 1
     assert checked >= 5
 
