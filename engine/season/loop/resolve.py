@@ -36,7 +36,7 @@ from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
+                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import interior_of
 from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer
@@ -53,9 +53,9 @@ from ..data.affiliations import engagement
 from .effects_combat import MARK_ROLE, _stopped
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
-from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
+from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..queries.person_q import (LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -1073,6 +1073,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
+    _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
+    kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     if _lost:                                  # B28.04: a lost draw that wrote is reported as a lost draw, whatever the flat `emits:` earned
@@ -1100,6 +1102,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     for k in kinds:
         riding = [r for r in changed if not earners.get(id(r)) or k in earners[id(r)]]
         extra = tuple(o for r in riding for o in _obs_of.get(id(r), ()))
+        if k == LIE_CALLED:
+            extra = (*extra, Observation(a.actor, LIE_CALLED_BY, _caller))
         for e in ev((k,), list(a.changes) + riding):
             if extra or _ending:
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
@@ -1186,6 +1190,18 @@ def _scruple_overridden(w: "World", a: Act) -> bool:
         return False
     subject = subject_of(a)
     return any(v == a.verb and s == subject and m > 0.0 for v, s, m in sc.forgone)
+
+
+def _lie_called_by(w: "World", a: Act) -> Optional[str]:
+    """LIES: WHO CALLS THIS LIE OUT, BEFORE EVERYBODY THERE, or `None`. Whoever it is said to, then each other person where it is said, in turn: one whose own eyes show it false
+    (`person_q.shown_false`, each of their own ledger) and who reads it as a lie and no mistake (`sigma.reads_the_lie`). Nobody who does not know better can."""
+    pay = a.payload if isinstance(a.payload, dict) else {}
+    said, hearer = pay.get("said"), counterparty_of(a.verb, pay)
+    if said is None or hearer not in w.persons:
+        return None
+    hand = getattr(said.pairing, "who", None)
+    there = dict.fromkeys((hearer, *sorted(world_q.presence(w, getattr(a, "at", None) or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is
+    return next((x for x in there if x != a.actor and shown_false(w.persons[x], said, hand) and reads_the_lie(w, x, a)), None)
 
 
 def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:

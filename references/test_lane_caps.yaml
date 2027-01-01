@@ -9,6 +9,11 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: LIES (workplan v19 part 4, 2027-01-01)
+        added: 15
+        behaviour: >-
+          a person seen alive is not believed dead, and a look outweighs word of no later time; a lie forms only where it gains its teller something and nobody he takes to know better is by; one
+          who knows better calls it before those there, who remember it; a hated teller is doubted; an honest repeat of old news is no lie; nobody talks to somebody they believe dead
       - batch: whom a joining asks and what the Church's influence counts (`ED-IN-0343` to `0345`, 2027-01-01)
         added: 8
         behaviour: >-
