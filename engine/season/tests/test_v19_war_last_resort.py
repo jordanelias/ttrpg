@@ -3,6 +3,7 @@ powers of the realm, after the King was asked too; and a peace between the two h
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,7 +11,8 @@ from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
-from ..decision import assemble, options
+from ..decision import assemble, choose, options
+from ..decision.sheet import development_space
 from ..epistemic import Seen
 from ..harness import chronicle as CH
 from ..harness.probes import apparatus_receipt
@@ -373,9 +375,9 @@ def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
 
 
 @pytest.mark.usefixtures("before_the_walls")
-def test_a_head_weighs_what_a_peace_would_cost_them():
-    """The Duchess went to war for a town the Crown took. Offered peace at once she has no reason to say yes, for the Crown would keep it. CONTROLS: two seasons on she has; or with the King taken; the King, whom peace
-    costs nothing, has from the first; until a town of his is taken from him."""
+def test_a_head_weighs_what_a_peace_would_cost_them(monkeypatch):
+    """The Duchess went to war for a town the Crown took, and the Crown holds it still. She leans against a peace offered at once, and a player in her place is offered it all the same. She leans to it once the war is weary, or a
+    ruler is held, or, on the first day, while the enemy sits before a town of hers. CONTROLS: the King, whom it costs nothing; a second town lost, which takes longer to bear; a besieger of another house."""
     w = _seized()
     d = SeasonDriver(w)
     _go_to_war(w, DUCHESS, HAF, CROWN)
@@ -385,18 +387,40 @@ def test_a_head_weighs_what_a_peace_would_cost_them():
         (paper,) = _fold(w, d, Act(f"a_letter_{to}", who, "covenant", payload={"subject": war.id, "to": to, "form": "peace_letter"}, via=SEATS[own]))
         rid = next(c.subject for c in paper.changes if c.subject in w.records)
         w.persons[to].ledger.append(_content_claim(f"c_letter_{to}", to, rid, "dispensation", {"terms": war.id, "to": [to], "at": None, "force": None, "form": "peace_letter"}))
-    duchess, king = w.persons[DUCHESS], w.persons[KING]
-    assert Q.peace_offered(w, duchess) == () and Q.peace_offered(w, king) == (war.id,)
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(Q, "_taken_from", lambda _w, own, _target: TOWN if own == CROWN else None)
-        assert Q.peace_offered(w, king) == ()
+
+    def asked(who):
+        return next(q for q in Q.questions_for(w, w.persons[who]) if (war.id, "peace_offered") in q.occasions)
+
+    def lean(who, verb="commit"):
+        """What a yes is worth to them, all told: above nothing they lean to it, below they do not (`answer_request`'s line)."""
+        p, q = w.persons[who], asked(who)
+        yes = next(c for c in _formed(w, who, q) if (c.verb, c.subject) == (verb, war.id))
+        return choose.score_total(choose.score_terms(p, yes, w.fixtures, choose.deliberation_memo(p, w.fixtures), None, q))
+
+    (both,) = asked(DUCHESS).peaces
+    assert both == (war.id, 2, 0, 0, False) and asked(KING).peaces == ((war.id, 0, 0, 0, False),)
+    two = lean(DUCHESS)
+    real = Q._all_taken
+    monkeypatch.setattr(Q, "_all_taken", lambda *a: [t for t in real(*a) if t != OTHER])      # the town she went to war for, alone
+    assert two < lean(DUCHESS) < 0 < lean(KING)
+    sheets: list = []
+    development_space(w.fixtures.sweep("choice_temperature", 0), lambda *a: ":".join(a), lambda sheet: (sheets.append(sheet), [])[1])(w.persons[DUCHESS], assemble(w.persons[DUCHESS], asked(DUCHESS), 12), None, lambda: 5)
+    assert ("commit", war.id) in {(c.verb, c.subject) for c in sheets[0].candidates}, "the player may take a bad peace on the first day"
     held = Tenure("t_held", KING, TOWN, "detain", since=w.tick)
     w.add_tenure(held)
-    assert Q.peace_offered(w, duchess) == (war.id,)
+    assert lean(DUCHESS) > 0
     held.until = w.tick
-    assert Q.peace_offered(w, duchess) == ()
+    assert lean(DUCHESS) < 0
+    mine = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == HAF)
+    for own, yes in ((CROWN, True), (VAR, False)):
+        monkeypatch.setattr(Q, "sieges_known", lambda _w, _p: [(SimpleNamespace(under_way=SimpleNamespace(begun=(w.tick, 1), act=SimpleNamespace(via=SEATS[own]))), (mine,))])
+        assert (lean(DUCHESS) > 0) is yes, own
     w.tick += Q.WAR_WEARY
-    assert Q.peace_offered(w, duchess) == (war.id,)
+    assert lean(DUCHESS) > 0
+    monkeypatch.setattr(Q, "_all_taken", real)
+    assert lean(DUCHESS) < 0
+    w.tick += Q.WAR_WEARY
+    assert lean(DUCHESS) > 0
 
 
 def test_a_head_who_holds_another_powers_seat_declares_through_their_own():

@@ -66,6 +66,7 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean,
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
+from ..data.states import state_line
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, NEWCOMER_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
@@ -596,6 +597,19 @@ def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
     return (1.0 + g) * share * VALENCE_STEP * steps
 
 
+def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
+    """v19 WAR AND PEACE: WHAT A PEACE WOULD COST WHOEVER LEADS A SIDE, on stance's ladder, on a yes to it (`commit`, `release` on the war): minus a town's worth (`theirs_worth`) for each place it leaves with the other side, set against
+    what going on costs: a town's worth for each place of theirs besieged, and what ending a war is worth to who would offer peace (`occasion_answers: war_spent`) for every `WAR_WEARY` seasons it has stood and for a ruler held.
+    Those only make up for the towns: never above `0.0`, for what peace is worth in itself is its occasion's. A weight and no bar: the yes is always there to take. [ASSUMPTION; Jordan to correct]"""
+    row = next((r for r in q.peaces if r[0] == c.subject), None) if q is not None and q.peaces and c.verb in OCCASION_ANSWERS["peace_offered"]["answered_by"] else None
+    if row is None:
+        return 0.0
+    _war, left, risked, stood, held = row
+    steps = THEIRS_WORTH["town"] * (risked - left) + OCCASION_ANSWERS["war_spent"]["steps"] * (stood / state_line("war_standing", "weary") + held)
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * min(0.0, steps)
+
+
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
     """THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED (B10.30; `H-477`): `aim_gain * Σ_axis to_axes(goal.pursuits)[axis] *
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
@@ -864,7 +878,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])

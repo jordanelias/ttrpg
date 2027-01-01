@@ -9281,16 +9281,18 @@
           ]
         },
         "theirs_worth": {
-          "source": "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own.",
-          "note": "WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that house they would lay down, against kin of theirs they know to be in the other. Only the rows that reader takes. [ASSUMPTION; Jordan to correct]",
+          "source": "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own. `town`: v19 WAR AND PEACE.",
+          "note": "WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that house they would lay down, against kin of theirs they know to be in the other. And `town`, a town they rule, weighed by who is offered a peace that leaves it with the enemy (`peace_term`): dearer than an oath or kin, for it is part of their rule, and less than a post, the whole of it. Only the rows those readers take. [ASSUMPTION; Jordan to correct]",
           "values": [
             "kin",
             "sworn_lord",
+            "town",
             "post"
           ],
           "worth": {
             "kin": 5,
             "sworn_lord": 3,
+            "town": 7,
             "post": 10
           }
         },
