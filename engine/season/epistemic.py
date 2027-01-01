@@ -934,26 +934,33 @@ def _close_to(w: "World", e, ids: set) -> set:
     return out
 
 
-def _who_fills(w: "World", seats: set) -> set:
-    """v19 JOINING: who may fill each of `seats` now that nobody sits in it (`world_q.may_fill`, from a live hold that grants `ADMIT_ACT`). A seat already sat in again is nobody's news here."""
+def _seats_of(w: "World", e) -> set:
+    """The seats whose holds `e` opened or closed: a release, a revoking or an appointment names the hold, a death the seat itself (`state/gate.py`, `Subject.seat`)."""
+    named = {c.subject for c in e.changes}
+    return (named & set(w.offices)) | {t.object for t in w.tenures if t.id in named and t.kind == "hold" and t.object in w.offices} if named else set()
+
+
+def _who_fills(w: "World", seats: set, filled: bool = False) -> set:
+    """v19 JOINING: who may fill each of `seats` (`world_q.may_fill`, from a live hold that grants `ADMIT_ACT`) now that nobody sits in it, or, `filled`, now that somebody does. A seat emptied and already sat in
+    again is nobody's news here."""
     tenures = w.tenures
-    empty = seats - {t.object for t in tenures if t.kind == "hold" and t.live}
-    return {t.subject for seat in empty for t in tenures
+    sat = {t.object for t in tenures if t.kind == "hold" and t.live}
+    return {t.subject for seat in (seats & sat if filled else seats - sat) for t in tenures
             if t.kind == "hold" and t.live and ADMIT_ACT in t.granted_acts and world_q.may_fill(w, t.subject, t.object, w.offices[seat])}
 
 
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
-    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed), whoever may fill it; for a town taken, razed, entered or
+    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed) or filled, whoever may fill it; for a town taken, razed, entered or
     besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to. Empty for every other Event."""
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
     elif e.kind == PERSON_DIED:
         out = _close_to(w, e, _the_dead(w, e))
     elif e.kind == TENURE_CLOSED:
-        closed = {c.subject for c in e.changes}
-        # a release or a revoking names the hold it closed; a death names the seat itself (`state/gate.py`, `Subject.seat`)
-        out = _who_fills(w, (closed & set(w.offices)) | {t.object for t in w.tenures if t.id in closed and t.kind == "hold" and t.object in w.offices}) if closed else set()
+        out = _who_fills(w, _seats_of(w, e))
+    elif e.kind == world_q.TENURE_OPENED:
+        out = _who_fills(w, _seats_of(w, e), filled=True)
     elif e.kind in CAPTIVE_KINDS:
         edges = {c.subject for c in e.changes}
         taken = {t.subject for t in w.tenures if t.kind == DETAIN_KIND and t.id in edges}

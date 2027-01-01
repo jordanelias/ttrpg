@@ -15,7 +15,7 @@ from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Act, Scene
+from ..state.carriers import Act, Scene, Tenure
 
 GUILDS = "fac_guilds"
 
@@ -120,6 +120,12 @@ def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
     assert fills(seat) - {holder} <= told_of(w, left), "whoever may fill it is not owed the news"
     # a death's closure names the seat and not the hold (`state/gate.py`, `Subject.seat`)
     assert fills(seat) - {holder} <= told_of(w, SimpleNamespace(kind="tenure.closed", changes=[SimpleNamespace(subject=seat)])), "a post a death emptied is told to nobody"
+    # and when somebody has the post again, as when another lord filled it while they were away; a post nobody sits in is not "filled"
+    filled = SimpleNamespace(kind="tenure.opened", changes=[SimpleNamespace(subject=seat)])
+    assert not told_of(w, filled), "CONTROL: nobody sits in it"
+    w.add_tenure(Tenure("t_new", next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)), seat, "hold", w.tick))
+    w.discard_caches()
+    assert fills(seat) - {holder} <= told_of(w, filled), "whoever may fill it never hears who has it"
     assert not realm_news("rung.ceded"), "a private gift of land rides to every town"
 
 

@@ -152,7 +152,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -168,8 +168,17 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     held = {id(c): c.value for s in HEAD_SEATS if (c := believed_holder_claim(p, s)) is not None}
     leaders = {c.subject for c in p.ledger if c.predicate in seating and (c.when, c.lap) in changed} | set(held.values())
     past = {(c.when, c.lap, c.chain) for c in p.ledger if c.predicate == WAR_DECLARED_KIND and c.subject in over}
+    posts = {}                            # nobody forgets who serves under them: of each post, the newest word of each sort, filled or emptied; and of each person, the newest oath seen sworn
+    for c in p.ledger:
+        if c.subject in SEAT_ROW_BY_ID and (c.predicate in ("hold", HELD_BY_PREDICATE) or c.predicate in seating) or c.predicate in DUTY_OATHS and not c.chain:
+            was = posts.get((c.subject, c.predicate))
+            if was is None or (c.when, c.lap) >= (was.when, was.lap):
+                posts[c.subject, c.predicate] = c
+    served = {id(c) for c in posts.values()}
 
     def rank(c) -> int:
+        if id(c) in served:
+            return 2
         if c.predicate == WAR_DECLARED_KIND and (c.when, c.lap, c.chain) not in past:
             return 2
         if id(c) in held or (c.predicate in seating and (c.when, c.lap) in changed) or (c.subject in leaders and c.predicate in (KNOWN_PERSON_CLAIM.get("predicate"), PERSON_DIED)):
