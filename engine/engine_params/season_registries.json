@@ -10338,7 +10338,9 @@
             "detention.ended",
             "rung.ceded",
             "succession.claimed",
-            "lie.called"
+            "lie.called",
+            "matter.determined",
+            "arrest.made"
           ],
           "rows": {
             "army.arrived": {
@@ -10578,6 +10580,16 @@
               "weigh": "none"
             },
             "person.captured": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
+            },
+            "matter.determined": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "harm"
+            },
+            "arrest.made": {
               "doer": "actor",
               "touched": "subject",
               "weigh": "none"

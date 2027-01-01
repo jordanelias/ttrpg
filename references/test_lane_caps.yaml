@@ -76,6 +76,10 @@ lanes:
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
+      - batch: the news of a sentence says on whom it was passed (`ED-SC-0109`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          whoever only hears of a sentence or an arrest holds it of the one it was done to and not of the judge or the officer; many sentences of one person count as one
   engine:
     base: 1017
     warrants: []

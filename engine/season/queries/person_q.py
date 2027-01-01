@@ -348,23 +348,22 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
 
 
 def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float:
-    """THE SENTENCES `p` HOLDS OF `referent`, each worth `0 - relation`, summed. A sentence is a deed claim `(referent, k, True)` with `k` in
+    """THE SENTENCES `p` HOLDS OF `referent`, each worth `0 - relation`, once for its kind (ED-IN-0606: ten sentences are not ten wrongs), at its furthest from 0. A sentence is a deed claim `(referent, k, True)` with `k` in
     `counterparty_kinds` (`matter.determined`, `arrest.made`: `referent` is the one it was done TO, B27.03). `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)`
     where the claim's `seen.who` pairing names the judge (`deed_doer`: never `referent` himself, so no case is skipped for the doer being the party), and `1` where it names none (a told copy
     carries no sighting unless `Fixtures.told_pairing` is on). The judge's STORED half is used, so nothing recurses through `regard`. Rule: Δ regard(p, x) = 0 - sentence_gain x relation(p, judge).
     Person-side (AX-2). `regard_parts` is the one reader (B27.04, SC_C edit 3): a sentence is not a deed OF `referent` (`attributed_deeds` never reads it) but the judge's word about him, and `regard` adds `sentence_gain x sentenced`. `regard_gain` is `Fixtures regard_gain` (H-179); the default `0.0` is the control (every relation 1)."""
     filed = _filed(p.ledger)      # filed once a ledger: a chooser asks this of every person it weighs
-    seen = functools.cache(lambda: _seen_index(p.ledger))
-    total = 0.0
+    seen, worst = functools.cache(lambda: _seen_index(p.ledger)), {}
     for c in filed.sentences.get(referent, ()):
         if c.predicate == DETERMINED_KIND and (c.when, c.lap, c.chain) in filed.given_seats.get(referent, ()):      # a seat a bench GAVE him is no sentence
             continue
-        if any((c.subject, st) in seen()[1].get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
-            continue                # `referent` was seen DOING it (the judge's or arrester's own claim, deposited on the act's anchor): a sentence is held of the one it was done TO
+        if _done_to(c) != referent:
+            continue                # `referent` passed it, or made the arrest: a sentence is held of the one it was done TO, whom the claim names
         judge = deed_doer(c, seen())
         relation = 1.0 if judge is None else 1.0 + regard_gain * max(-1.0, min(1.0, stance_toward(p, judge) / STANCE_MAX))
-        total -= relation
-    return total
+        worst[c.predicate] = max(worst.get(c.predicate, 0.0), relation)
+    return 0.0 - ltr_sum(worst.values())
 
 
 def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> tuple:
@@ -1812,7 +1811,7 @@ def _named_deeds(ledger, spec: dict, holder: str, against=()):
             if c.predicate not in engages:
                 engages[c.predicate] = _kind_engages(c.predicate, spec["engaging"])
             return engages[c.predicate]
-        return c.predicate in PAIRED_KINDS and c.subject in against
+        return c.predicate in PAIRED_KINDS and _done_to(c) in against
     for c, doer in _deed_hands(ledger, holder, hit):
         if doer is not None and doer != holder:
             yield c, doer
@@ -1857,7 +1856,7 @@ def _concluded(ledger, holder: str, kinds):
     seen = deeds = None
     for c, doer in _named_deeds(ledger, {"kinds": kinds}, holder):
         if c.predicate in PAIRED_KINDS:
-            to = c.subject
+            to = _done_to(c)
         else:
             seen = _seen_index(ledger) if seen is None else seen
             if c.predicate not in PERSON_SUBJECT_KINDS and deeds is None:
