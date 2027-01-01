@@ -64,7 +64,7 @@ from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_s
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    declined_post, known_persons, present_persons,                                             # ED-FA-0141: whom there is to put in a post
+    declined_post, grievance_against, known_persons, officers_named, order_read, present_persons,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -916,6 +916,31 @@ def charge_term(c: Candidate, memo: dict) -> float:
     return memo[_CHARGED].get(_charge_of(c), 0.0) if memo.get(_CHARGED) else 0.0
 
 
+def against_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
+    """WHOM AN ORDER IS AGAINST: what `p` feels for each person its paper says the deed is done to (`touches`, as `p`'s own ledger has it), against obeying and for refusing; a stranger is nothing. And where that person
+    holds a post of `p`'s own side, and whoever gave the order does not lead it, `p`'s duty to them too: an occasion's worth for each step of wrong `p` would still need to have had of them before turning on them, more for
+    their own head (`betrayal_band`, `betrayal_band_head`). A weight beside the regard for whoever gave it, and never a bar. [ASSUMPTION; Jordan to correct: the duty's weight]"""
+    if c.verb not in ANSWER_VERBS:
+        return 0.0
+    if (key := ("against", c.subject)) not in memo:
+        said = order_read(p.ledger, c.subject)
+        giver, known = stance_referent(p, c, fx, memo), set(known_persons(p.ledger, p.id))
+        weight, ours = 0.0, None
+        for x in said.get("touches") or ():
+            if x not in known or x in (p.id, giver):
+                continue
+            ours = officers_named(p, office_factions(p)) if ours is None else ours
+            weight += feeling_toward(p, x, fx)
+            heads = {f: holders_named(p.ledger, HEAD_SEAT[f])[:1] for f in ours.get(x, ()) if f in HEAD_SEAT}      # whom `p` last knew to lead each side the two share
+            if x in ours and (giver,) not in heads.values():
+                head = (x,) in heads.values()
+                short = (fx.get("betrayal_band_head" if head else "betrayal_band") or 0.0) - grievance_against(p, x, fx).total
+                gain, share = stance_scalers(fx)
+                weight += max(0.0, short) * (1.0 + gain) * share * VALENCE_STEP * fx.get("occasion_steps")
+        memo[key] = weight
+    return memo[key] if c.verb in REFUSING_ANSWERS else -memo[key]
+
+
 def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable] = None,
                 q: Optional[Question] = None) -> tuple:
     """§F2's score, term by term: `(pursuit, stance, fit, aim, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum; `aim` is `0.0` off a need question the person holds a live commit on and at `aim_gain` 0, `fit` is non-zero on a seating row at `confer_fit_weight`, `occasion` on an occasion-bearing row at `occasion_steps`). `aim` is appended after `fit`, not set before it:
@@ -972,7 +997,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + charge_term(c, memo)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + charge_term(c, memo) + against_term(p, c, fx, memo)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])

@@ -13,6 +13,10 @@ lanes:
         added: 1
         behaviour: >-
           a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
+      - batch: WHOM AN ORDER IS AGAINST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever is ordered to do something to somebody weighs what that person is to them beside what they feel for the giver; their own lord weighs most
       - batch: WHAT WAS PUT OFF COMES FIRST (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-

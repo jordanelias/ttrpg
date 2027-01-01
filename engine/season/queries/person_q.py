@@ -1270,10 +1270,15 @@ def giver_seen(ledger, order: str) -> Optional[str]:
     return None if given is None else _named_hand(filed.seen[0].get((order, given.when, given.lap), ()), order, _KIND_STRATA[given.predicate])
 
 
-def giver_named(ledger, order: str) -> Optional[str]:
-    """WHO THE PAPER OF `order` SAYS GAVE IT (`by`), by the newest text of it the holder has, or `None`: they have read none, or it names nobody. A forger's paper names whom the forger chose."""
+def order_read(ledger, order: str) -> dict:
+    """WHAT THE PAPER OF `order` SAYS, by the newest text of it the holder has; `{}` where they have read none."""
     read = _filed(ledger).papers.get(order, ())
-    return (content_said(max(read, key=lambda c: (c.when, c.lap))) or {}).get("by") if read else None
+    return (content_said(max(read, key=lambda c: (c.when, c.lap))) or {}) if read else {}
+
+
+def giver_named(ledger, order: str) -> Optional[str]:
+    """WHO THE PAPER OF `order` SAYS GAVE IT (`by`), or `None`: they have read none, or it names nobody. A forger's paper names whom the forger chose."""
+    return order_read(ledger, order).get("by")
 
 
 def done_to_holder(c) -> bool:
