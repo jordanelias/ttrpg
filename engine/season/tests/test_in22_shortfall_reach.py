@@ -396,6 +396,12 @@ def test_in22_the_governors_shortfall_claim_is_refracted_by_the_gain():
 # read `_one_season()` unswept read the season with hunger ON.
 
 
+def _lost(step, recorded) -> int:
+    """ED-SE-0122: what a crowd short of bread loses: the share of its bread it lacks, of its whole meal, and nothing for its salt."""
+    meal = X1.get("subsistence_weight")
+    return int(step * recorded["shortfall:grain"] * sum(meal.values()) / meal["grain"])
+
+
 def _armed(step):
     return _one_season(X1.sweep("body_step", step).sweep("famine_loss", 0))        # ED-SE-0098: the arm at which a crowd dies whole at body 0, so the lethal arm still kills
 
@@ -418,7 +424,7 @@ def test_in22_live_arm_the_hunger_bites_and_the_claim_still_reaches_the_governor
         recorded = _recorded(w)
         assert recorded == _recorded(control), "the arm moved what MATTER records; it should move bodies"
         assert recorded, "MATTER recorded no shortfall; nothing below is observed"
-        lost = step * sum(recorded.values())
+        lost = _lost(step, recorded)
         cohort = w.persons.get(S.POPULACE)
         if was - lost > 0:
             assert cohort is not None and cohort.body == was - lost, (step, lost)
@@ -500,7 +506,7 @@ def test_rem52_the_shipped_arm_narrows_the_short_cohorts_budget_by_the_bands_its
     control arm's budget less exactly the bands crossed (`budget.py`'s `condition_penalty`, the READ side
     of the write -- the asymmetry `CLAUDE.md` §0.1 pt 1 names; a write on a copy leaves both at the
     control's). CONTROL: the same world swept to `H-125`'s control arm loses no band and no budget.
-    READ at REM-52: shortfall 23 units (15 grain, 8 salt) x 10 = 230, body 1000 -> 770, one floor (800)
+    READ at ED-SE-0122: 15 of its 20 units of grain short, of a meal of 30 x 10 = 225, body 1000 -> 775, one floor (800)
     crossed, budget 5 -> 4 (the units, the body, the floors crossed and the budget are read from the
     world here, not typed). MUTATION, run at REM-52 on a scratch copy: `loop/matter.py`'s body write
     landing on a COPY of the person leaves the body at 1000 and this test reds."""
@@ -511,7 +517,7 @@ def test_rem52_the_shipped_arm_narrows_the_short_cohorts_budget_by_the_bands_its
     assert recorded and recorded == _recorded(zero), "MATTER recorded no shortfall, or the arms differ in it"
     assert SHIPPED_ARM in LIVE_ARMS and shipped.fixtures.get("body_step") == SHIPPED_ARM
     body = shipped.persons[S.POPULACE].body
-    assert body == scale - SHIPPED_ARM * sum(recorded.values()) and body > 0, (body, recorded)
+    assert body == scale - _lost(SHIPPED_ARM, recorded) and body > 0, (body, recorded)
     floors = list(shipped.fixtures.get("band_floors")["body"].values())
     crossed = sum(1 for f in floors if body < f)
     assert crossed >= 1, f"the cohort's body {body} crossed no band; the budget cannot narrow ({floors})"

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 644,
-    "uncited": 522,
+    "total": 646,
+    "uncited": 524,
     "of_which_assumption_grade": 7
   },
-  "count": 644,
+  "count": 646,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 77,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 339,
+    "engine.season.settings": 341,
     "engine.season.realm": 10
   },
   "params": [
@@ -5210,11 +5210,11 @@
     {
       "key": "engine.season.settings.heritage_gain",
       "name": "heritage_gain",
-      "value": 0.5,
+      "value": 3.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-358`, swept 0 (control) / 0.5 (SHIPPED) / 1.0",
+      "note": "`H-358`, swept 0 (control) / 1.5 / 3.0 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
@@ -5767,6 +5767,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-496`, swept off (control) / on (SHIPPED, R07.fi B98.18)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.keeping_ob",
+      "name": "keeping_ob",
+      "value": "demanding",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2436`, swept plain / routine / demanding (SHIPPED) / hard",
       "citation": null,
       "citation_grade": null
     },
@@ -6904,6 +6915,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.gap_cost_steps",
+      "name": "gap_cost_steps",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },

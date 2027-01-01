@@ -7,8 +7,21 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4201
+    base: 4197
     warrants:
+      - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
+        added: 10
+        behaviour: >-
+          a forged letter says what turns its reader, is believed or seen through as the work and the reader are good, and is given up with its giver blamed when found out; an honest teller may be called a liar by one who
+          believes otherwise, which who saw it so makes nothing of; no word of a secret deed goes to the head of a house
+      - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
+      - batch: word of a leaving drops a kept house (2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody asked which house another is of, who then hears that the other left it, no longer names that house
       - batch: what somebody looks into (the page session's finding, 2027-01-01)
         added: 1
         behaviour: >-
@@ -45,10 +58,22 @@ lanes:
         added: 3
         behaviour: >-
           an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
+      - batch: v19 a starving town may yield (`ED-SE-0123`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          who commands inside a starving town may yield it, the sooner for each season without bread, its dead and no help coming; a lord's order to hold weighs against it, and is broken by it
+      - batch: v19 hunger is a want of bread (`ED-SE-0122`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a town with bread and no salt is not hungry and nobody in it is harmed, and its bread spoils up to twice as fast; a town with salt and no bread starves
       - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
         added: 8
         behaviour: >-
           a lesson needs a better teacher and ends at trained; past that a rank comes of good work, one a year; seen work shows its doer's skill; people open the game knowing and misjudging one another's; a judge who knows the law makes more of the proof; every skill is drawn on somewhere
+      - batch: what people are good at, the second part (`ED-FA-0167`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          the same town keeps more of its grain under an able lord than a poor one, and what it loses is known there; dues that go astray are lost and not the town's; a deed done in secret is hidden by its doer's deceit and may reach whoever keeps the town; what is reported of a stock is what the season left; no one skill serves every post
       - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
         added: 3
         behaviour: >-
@@ -136,6 +161,10 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: a post emptied is filled (`ED-FA-0141`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          a paper about a post does not say it is filled; whoever turned a post down is not asked again that year, and two refusals of one day are told apart; a post offered by letter may be declined; emptying one weighs more where nobody is known for it; whoever comes forward has a home, leanings and a creed; somebody sent for before is asked before anybody new is sent for
       - batch: the disputed town (`ED-SE-0120`, 2027-01-01)
         added: 1
         behaviour: >-
@@ -164,6 +193,10 @@ lanes:
         added: 19
         behaviour: >-
           a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
+      - batch: the Church judges a deed (ED-FA-0144)
+        added: 5
+        behaviour: >-
+          the head of the Church declares one deed of somebody in office wrong and whose it was, once; everyone hears both; the like done again after that is judged as such; the one judged turns on the Church; a killing is laid at the right hand; and to speak of somebody is no judgment
       - batch: being gained on (`ED-FA-0144`, 2027-01-01)
         added: 4
         behaviour: >-
@@ -181,6 +214,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: a storm is no open field (`ED-MB-0193`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          horse neither charge nor flank people who hold a wall, and do once it is lost there; 30,312 men storm 6,057 in waves, the foot in front as wide as the town and each body of levy behind, and through a breach in one row
       - batch: storms of towns (`ED-MB-0192`, 2027-01-01)
         added: 1
         behaviour: >-
