@@ -829,7 +829,7 @@ class Pages:
                 continue                               # how a thing stood, and they have heard since how it stands
             e = link.get(c.id) if r.own else None
             act = causing_act(self.w, e) if e is not None and e.kind == c.predicate else None
-            if act is not None and act.actor == p.id:
+            if act is not None and act.actor == p.id and c.predicate not in ("tenure.closed", "tenure.revoked"):      # of whom they stripped, the act asks the world, which forgets the dead
                 wrote = [x.subject for x in e.changes]      # their own deed's claim is about themselves as often as about whom they did it to
                 hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
                 text = self.words.act(act, e.kind, hurt, (hurt,))
