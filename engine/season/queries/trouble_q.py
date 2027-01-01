@@ -529,8 +529,24 @@ def deadline_of(w: World, t: Trouble) -> Optional[int]:
     return None if seasons is None else t.opened_season + seasons
 
 
+def _counted(w: World, kind: str, place: str, rows: list, need: int, now: int, pick: Callable) -> list:
+    """THE SPELLS IN WHICH `need` OF THE TROUBLES `rows` STOOD PAST THEIR LINES TOGETHER, as `pick` counts those standing (in the order they passed them). Each is opened by the one that made the number, and closed by the last to
+    end when it is no longer met: read over the whole log, so a spell that is over keeps both, and one of several ending moves neither."""
+    at = w.log.positions
+    rows = sorted((t for t in rows if line_season(t) <= now and (t.closed_season is None or line_season(t) < t.closed_season)), key=lambda t: (line_season(t), at[t.opened]))
+    out = []
+    for season in sorted({s for t in rows for s in (line_season(t), t.closed_season) if s is not None and s <= now}):
+        got = pick([t for t in rows if line_season(t) <= season and (t.closed_season is None or t.closed_season > season)])
+        standing = bool(out) and out[-1].closed is None
+        if len(got) >= need and not standing:
+            out.append(got[need - 1]._replace(kind=kind, place=place, sides=(), opened_season=line_season(got[need - 1]), closed=None, closed_season=None))
+        elif len(got) < need and standing:
+            out[-1] = out[-1]._replace(closed=max((t.closed for t in rows if t.closed_season == season), key=at.get), closed_season=season)
+    return out
+
+
 def _in_a_land(w: World, kind: str, rows: list, now: int) -> list:
-    """The kind counted over a land: `line["of"]` standing past its line in more than `share` of the land's towns (or, for seats, of its seats), and in `least`. Opened by the one that made the number."""
+    """The kind counted over a land: `line["of"]` standing past its line in more than `share` of the land's towns (or, for seats, of its seats), and in `least` (`_counted`). STATED LIMIT: of the towns and seats there are today."""
     line = TROUBLE_KINDS[kind].line
     if line["of"] == "empty_chair":
         had = {t.sides[0] for t in rows if t.kind == "empty_chair"}      # a post nobody has filled yet counts for nothing
@@ -542,27 +558,35 @@ def _in_a_land(w: World, kind: str, rows: list, now: int) -> list:
         for land in ancestry(w, rung):
             if land in w.rungs and w.rungs[land].kind in line["over"]:
                 lands.setdefault(land, set()).add(part)
-    first: dict = {}
-    for t in sorted((t for t in rows if t.kind == line["of"] and t.closed_season is None and past_line(t, now)), key=line_season):
-        for part in within(t):
-            first.setdefault(part, t)
     (over, of), out = line["share"], []
+    hits = [(t, frozenset(within(t))) for t in rows if t.kind == line["of"]]
+
+    def one_a_part(standing: list) -> list:
+        """The first standing in each part of the land, a trouble once for each part it stands in."""
+        first: dict = {}
+        for t in standing:
+            for part in reached[t]:
+                first.setdefault(part, t)
+        return sorted(first.values(), key=standing.index)
     for land, inside in lands.items():
-        need = max(line["least"], over * len(inside) // of + 1)
-        got = sorted((first[x] for x in inside if x in first), key=line_season)
-        if len(got) >= need:
-            out.append(got[need - 1]._replace(kind=kind, place=land, sides=(), opened_season=line_season(got[need - 1])))
+        reached = {t: sorted(parts & inside) for t, parts in hits if parts & inside}
+        out += _counted(w, kind, land, list(reached), max(line["least"], over * len(inside) // of + 1), now, one_a_part)
     return out
 
 
 def _failing_places(w: World, rows: list, now: int) -> list:
-    """The towns where `least` kinds of trouble stand past their lines at once, no two of one Event. Opened by the one that made the number."""
-    least, at = TROUBLE_KINDS[FAILING_PLACE].line["least"], {}
-    for t in sorted((t for t in rows if t.closed_season is None and past_line(t, now)), key=line_season):
-        town = settlement_at(w, t.place)
-        if town is not None and all(t.kind != x.kind and t.opened != x.opened for x in at.get(town, ())):
+    """The towns where `least` kinds of trouble stand past their lines at once, no two of one Event (`_counted`)."""
+    def apart(standing: list) -> list:
+        out: list = []
+        for t in standing:
+            if all(t.kind != x.kind and t.opened != x.opened for x in out):
+                out.append(t)
+        return out
+    at: dict = {}
+    for t in rows:
+        if (town := settlement_at(w, t.place)) is not None:
             at.setdefault(town, []).append(t)
-    return [ts[least - 1]._replace(kind=FAILING_PLACE, place=town, sides=(), opened_season=line_season(ts[least - 1])) for town, ts in at.items() if len(ts) >= least]
+    return [t for town, ts in at.items() for t in _counted(w, FAILING_PLACE, town, ts, TROUBLE_KINDS[FAILING_PLACE].line["least"], now, apart)]
 
 
 def every_trouble(w: World, now: Optional[int] = None) -> list:

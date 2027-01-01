@@ -1,6 +1,8 @@
 """Strife decks S1: the kinds of trouble read off the world and its log. Every test asks a world something happened in, and none runs a season."""
 from __future__ import annotations
 
+import pytest
+
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..data.states import TROUBLE_KINDS
@@ -111,7 +113,8 @@ def test_a_thing_that_comes_again_is_one_spell_until_the_seasons_forget_it():
     assert Q._many("uneven_levy", FIELD, (), hits[:1], line, 5) == []
 
 
-def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
+@pytest.mark.parametrize("seasons,seed,among", [(3, 0, None), (5, 39, "land_risen")])
+def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends(seasons, seed, among):
     """The Chronicle (`proposals/2027-01-01-chronicle.md`, section 6): every trouble that stood at a season's close is in every later reading, its opening unmoved and, once it is over, with its end. A realm of fifteen, three seasons."""
     stood, ends = {}, {}
 
@@ -123,8 +126,9 @@ def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
         assert not (moved := [k for k, end in ends.items() if (rows[k].closed, rows[k].closed_season) != end]), f"season {now}: the end of {moved} moved"
         stood.update({k: now for k, t in rows.items() if t.closed_season is None})
         ends.update({k: (rows[k].closed, rows[k].closed_season) for k in stood if rows[k].closed_season is not None})
-    populated.run(3, 0, cap=15, on_season=after)
+    populated.run(seasons, seed, cap=15, on_season=after)
     assert ends, "nothing that stood at a season's close ended in the run, so it shows nothing"
+    assert among is None or among in {k[0] for k in ends}, "and of one counted over a land, which ends when one of those it counts does"
 
 
 def test_a_failing_holder_is_dated_from_the_first_fall_and_ends_when_they_mend():
