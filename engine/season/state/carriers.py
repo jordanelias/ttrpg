@@ -429,6 +429,14 @@ class Claim:
     # someone; `None` otherwise. `subject` is whoever DID it, except where `touched == subject`: the claim then says it was done TO him and is nobody's deed of
     # his. A claim of predicate `bested` (`contest_marks`) is the loser's own: `subject` won, `touched` lost. Stamped by WITNESS, carried by a telling. KEYWORD-ONLY.
     touched: Optional[str] = field(default=None, kw_only=True)
+    # `as_of` (LIES, KNOW-032) -- WHEN WHAT IS CLAIMED WAS SEEN TO BE SO, `(season, day)`, where that is not when this claim landed: a telling carries the time of the look it reports
+    # through every retelling. `None` on a claim nobody told. Read through `seen_at`. KEYWORD-ONLY.
+    as_of: Optional[tuple] = field(default=None, kw_only=True)
+
+    @property
+    def seen_at(self) -> tuple:
+        """The `(season, day)` this claim speaks of: its `as_of`, else when it landed."""
+        return (self.when, self.lap) if self.as_of is None else tuple(self.as_of)
 
     @property
     def teller(self) -> Optional[str]:
@@ -472,6 +480,7 @@ class Said(NamedTuple):
     chain: tuple = ()
     pairing: Any = None
     touched: Any = None      # v19 OWN DEED: `Claim.touched`, passed on with the deed it belongs to
+    as_of: Any = None        # LIES: `Claim.seen_at`, when the teller's word is of
 
 
 
