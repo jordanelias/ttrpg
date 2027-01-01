@@ -29,12 +29,16 @@ def _complaint():
     accused = next(x for x in free if home(x) != mine and world_q.purview_reaches(w, w.offices[SEAT], home(x)) and not world_q.could_order(w, x, LORD))
     asker = next(x for x in free if home(x) == mine and x not in world_q.men_to_order(w, lord, SEAT))
     assert _do(w, d, Act(id="file", actor=asker, verb="petition", payload={"record": "pet", "subject": accused, "to": LORD, "from": mine})) == ["petition.filed"]
-    return w, d, accused, asker, home(accused)
+    return w, d, accused, asker, world_q.last_known(w, LORD, accused)
 
 
-def _offered(w, pid, verb, question=""):
+def _offered(w, pid, verb):
     p = w.persons[pid]
-    return [c for q in world_q.questions_for(w, p) if q.id.startswith(question) for c in opening_set(p, View(pid, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == verb]
+    return [c for q in world_q.questions_for(w, p) for c in opening_set(p, View(pid, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == verb]
+
+
+def _words(w, man, accused):
+    return [c for c in _offered(w, man, "tell") if c.subject == accused and c.operands.get("to") == LORD]
 
 
 def _sent():
@@ -65,18 +69,20 @@ def test_one_is_sent_asks_and_sends_word():
     assert world_q.sees_due(w, lord) == (), "told once"
     _read(w, man)
     if world_q.settlement_at(w, world_q.place_of(w, man)) != town:
-        assert world_q.sent_to_see(w, sent) == (), "CONTROL: not there yet"
+        sent.ledger.append(Claim("c_gossip", man, accused, "stance.moved", True, w.tick, "told_by", 60, "own", chain=(LORD,)))
+        assert world_q.sent_to_see(w, sent)[0][-1] == (), "CONTROL: what he hears elsewhere, having asked nobody, is no word"
+        sent.ledger.pop()
     _stand(w, man, town)
     _stand(w, accused, town)
     assert world_q.order_destination(w, "rec:o1") == town
     ((rid, x, giver, asked, found),) = world_q.sent_to_see(w, sent)
     assert (rid, x, giver, asked, found) == ("rec:o1", accused, LORD, False, ()), "there, with nothing yet to tell"
-    assert not _offered(w, man, "tell", "q:word:"), "CONTROL"
+    assert not _words(w, man, accused), "CONTROL"
     sent.ledger.append(Claim("c_heard", man, accused, "duty.declined", True, w.tick, "told_by", 60, "own", chain=(accused,), lap=90))
     ((*_, found),) = world_q.sent_to_see(w, sent)
     assert found == ("c_heard",)
-    words = _offered(w, man, "tell", "q:word:")
-    assert words and {c.operands["to"] for c in words} == {LORD} and {c.operands["said"].predicate for c in words} == {"duty.declined"}, "he tells what he found there, not what he knew before"
+    words = _words(w, man, accused)
+    assert words and {c.operands["said"].predicate for c in words} == {"duty.declined"}, "he tells what he found there, not what he knew before"
     assert not world_q.deed_seen(w, man, rec)
     write = lambda key, to: _run(w, d, Act(id=key, actor=man, verb="tell", payload={**words[0].operands, "to": to}, form="wrote", sent_to=to))
     assert write("t0", KING) == ["tell.refused"], "CONTROL: he writes of it to nobody else"
@@ -97,7 +103,7 @@ def test_whoever_is_sent_asks_them_and_any_answer_is_word():
     got = _run(w, d, Act(id="ask", actor=man, verb="interview", payload=dict(ask.operands), day=5))
     ((*_, asked, found),) = world_q.sent_to_see(w, w.persons[man])
     assert found and asked, got
-    assert "sent" not in prompted(man) and _offered(w, man, "tell", "q:word:"), "asked once, and now there is word to send"
+    assert "sent" not in prompted(man) and _words(w, man, accused), "asked once, and now there is word to send"
     other = next(x for x in sorted(w.persons) if x not in (man, accused, LORD) and not w.persons[x].is_cohort)
     _stand(w, other, town)
     assert "sent" not in prompted(other)

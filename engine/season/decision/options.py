@@ -87,6 +87,7 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ASKED_FOR = frozenset(OCCASION_ANSWERS.get("sent", {}).get("answered_by", ()))      # ORDERS: what one sent to see does there
+_REPORTS = frozenset(OCCASION_ANSWERS.get("report", {}).get("answered_by", ()))      # and how he sends word of it
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
 _MUSTER_ORDER = "muster"            # ORDERS: a commander told to call men together (`muster_at` stamps); no place, no march
 _ATTEND_ORDER = "attend"            # ORDERS: a man called to a sitting (`duty_at` stamps)
@@ -370,7 +371,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
     drills = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "drill_at")}
     sees = {(man, seat): (town, about) for man, town, about, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "see_at")}
-    learned = frozenset(i for i, name in q.occasions if name == "found")      # ORDERS: what one sent to see has learned, which is what he sends word of
+    words = {(x, giver): found for x, giver, found in q.words}      # GO AND SEE: whom he owes word of whom, and what he has found
     stand_in = is_stand_in(p.id)      # ED-FA-0126: the post's ordinary work and nothing else
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES) or (stand_in and verb not in STAND_IN_MOVES):
@@ -879,6 +880,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
             if fanned is not None:      # v19 HOLY PLACES, PARISH: at his pulpit the crowds, and for a tithe the lords, are whom he may address
+                if verb in _REPORTS:      # GO AND SEE: whoever sent him, by letter where they are not here (`world_q.reports_to`)
+                    fanned = tuple(dict.fromkeys((*fanned, *(giver for x, giver, _found in q.words if x == subject))))
                 for asked, whom, spoken in q.flock:
                     if subject == asked and spoken == _hears_by_presence(row):
                         fanned = tuple(dict.fromkeys((*fanned, *whom))) if spoken else whom      # a tithe is asked of who holds land and nobody else
@@ -888,7 +891,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
-                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone or (subject, ops.get("to")) in words]
             if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
                 bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
@@ -1030,7 +1033,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # CR-27: every other row says the claim as held (`said_of`), of the actor's own ledger and nothing else.
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
                         # Only a row whose `choice_sourced` line names `said` ranges over several (`issue` shares the form and takes the one pick).
-                        heard = [c for c in p.ledger if c.id in learned] if learned and hearer in q.referents_for(ASKER_CLASS) else p.ledger
+                        heard = [c for c in p.ledger if c.id in words[entity, hearer]] if (entity, hearer) in words else p.ledger
                         if charges:      # the deeds `holds_dispute` counts as wrongs (`dispute_grounds`, at the decline's own fixtures), the newest of them; the `seen` claims stay, to pair a hand with a deed
                             grounds = dispute_grounds(p, entity, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                                       fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))

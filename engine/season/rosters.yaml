@@ -5956,6 +5956,8 @@ rosters:
     drill:       {answered_by: [order_unit], steps: 6}
     # ORDERS, GO AND SEE: whom he was sent to ask after, beside him in the town he was sent to (`world_q.sent_to_see`). At `drill`'s worth. [ASSUMPTION; Jordan to correct]
     sent:        {answered_by: [interview], steps: 6}
+    # And the word he owes whoever sent him, said to them and nobody else (`world_q.sent_to_see`, `Question.words`).
+    report:      {answered_by: [tell, lie], steps: 6, to_named: [tell, lie]}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}

@@ -71,7 +71,7 @@ from ..queries.world_q import (asker_of, works_under_way,
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    commands, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
+    commands, last_known, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
     refused_this_season,
     petition_asks, pleads_for,                                          # v19 PLEA
     AT_STEM, held_in_place, realm_head_seat,               # v19 ARREST: the claim saying where a person is; who can go; who is sovereign
@@ -419,18 +419,6 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
             return NO_CHANGE
         content[FORM_KEY] = form
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
-
-
-def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
-    """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
-    leaves), else their home."""
-    p = w.persons.get(issuer)
-    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
-    at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
-    town = settlement_at(w, at) if at is not None else None
-    if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home
-        town = settlement_at(w, home)
-    return town
 
 
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:

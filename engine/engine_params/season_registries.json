@@ -11375,6 +11375,17 @@
             ],
             "steps": 6
           },
+          "report": {
+            "answered_by": [
+              "tell",
+              "lie"
+            ],
+            "steps": 6,
+            "to_named": [
+              "tell",
+              "lie"
+            ]
+          },
           "two_oaths": {
             "answered_by": [
               "release",
