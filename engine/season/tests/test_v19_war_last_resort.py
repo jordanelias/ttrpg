@@ -22,6 +22,7 @@ from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
 from ..state.carriers import Act, Claim, Event, Proposition, Tenure, interior_of
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from .test_command_basis import _move
 from .test_cp_t09_declare import _fold
 from .test_cr91_claim_to_territory import CROWN, DUCHESS, DUCHY_SEAT, HAF, OTHER, TOWN, VAR, _seized
 from .test_in10_record_operands import _content_claim, _formed, _hold_document
@@ -403,6 +404,13 @@ def test_a_head_weighs_what_a_peace_would_cost_them(monkeypatch):
     real = Q._all_taken
     monkeypatch.setattr(Q, "_all_taken", lambda *a: [t for t in real(*a) if t != OTHER])      # the town she went to war for, alone
     assert two < lean(DUCHESS) < 0 < lean(KING)
+    with monkeypatch.context() as mp:
+        cost = lambda: choose.peace_term(SimpleNamespace(verb="release", subject=war.id), w.fixtures, asked(DUCHESS))
+        one = cost()
+        mp.setattr(Q, "_all_taken", lambda *a: [])
+        assert asked(DUCHESS).peaces[0][1] == 1 and cost() == one < 0, "what the war was for counts though it was never theirs, and leaving the war by the other door costs the same"
+        mp.setitem(w.propositions, war.id, replace(war, scope=None))
+        assert asked(DUCHESS).peaces[0][1] == 0 and cost() == 0
     sheets: list = []
     development_space(w.fixtures.sweep("choice_temperature", 0), lambda *a: ":".join(a), lambda sheet: (sheets.append(sheet), [])[1])(w.persons[DUCHESS], assemble(w.persons[DUCHESS], asked(DUCHESS), 12), None, lambda: 5)
     assert ("commit", war.id) in {(c.verb, c.subject) for c in sheets[0].candidates}, "the player may take a bad peace on the first day"
@@ -421,6 +429,16 @@ def test_a_head_weighs_what_a_peace_would_cost_them(monkeypatch):
     assert lean(DUCHESS) < 0
     w.tick += Q.WAR_WEARY
     assert lean(DUCHESS) > 0
+
+
+def test_somebody_is_not_of_the_house_whose_ground_they_stand_on():
+    """Whoever did a wrong can be had of their own house wherever they are, and of nobody once jailed."""
+    w = build_realm(0)
+    far = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == HAF)
+    _move(w, DUKE, far)
+    assert Q.holder_faction_of(w, DUKE) == HAF and Q._still_theirs(w, DUKE, VAR) and not Q._still_theirs(w, DUKE, HAF)
+    w.add_tenure(Tenure("t_jail", DUKE, far, "detain", since=w.tick))
+    assert not Q._still_theirs(w, DUKE, VAR)
 
 
 def test_a_head_who_holds_another_powers_seat_declares_through_their_own():

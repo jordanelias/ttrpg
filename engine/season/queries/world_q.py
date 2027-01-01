@@ -7370,10 +7370,10 @@ def speaks_for(w: World, pid: Optional[str], faction: Optional[str]) -> bool:
 
 def _still_theirs(w: World, aim: Optional[str], target: str) -> bool:
     """Is what `aim` names still to be had of `target`: a place it holds, or one of its people, living and free?"""
-    if aim in w.rungs:
-        return holder_faction_of(w, aim) == target
-    p = w.persons.get(aim)
-    return p is not None and faction_holding(w, aim) == target and not in_custody(p.tenures)
+    p = w.persons.get(aim)      # first: a person is a rung too, and is not of whatever ground they stand on
+    if p is not None:
+        return faction_holding(w, aim) == target and not in_custody(p.tenures)
+    return aim in w.rungs and holder_faction_of(w, aim) == target
 
 
 def _peaces(w: World) -> dict:
@@ -8146,7 +8146,7 @@ def peace_offered(w: World, p: Person) -> tuple:
 
 def peace_terms(w: World, p: Person, wars: tuple) -> tuple:
     """WHAT EACH PEACE OFFERED THE HEAD OF A SIDE WOULD COST THEM, AND WHAT GOING ON DOES, one row a war (`Question.peaces`; weighed by `decision/choose.py::peace_term`): `(war, places left, places besieged, seasons stood,
-    a ruler held)`. A peace leaves each side with what it holds, so LEFT with the other are the places it took from them and what they went to war for and have not got (one thing, counted once). BESIEGED are their
+    a ruler held)`. A peace leaves each side with what it holds, so LEFT with the other are the places it took from them and what they went to war for and have not got, a town or a person to answer for a wrong (one thing, counted once). BESIEGED are their
     places the other side sits before, as they have heard (`sieges_known`); a RULER HELD is either side's head in custody (`quarrels` reads the same). Nothing for one who leads neither side: they give up no town.
     NOT READ, for the game has no reading of it: an army lost."""
     out = []
