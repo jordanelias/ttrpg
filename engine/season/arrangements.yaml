@@ -93,6 +93,16 @@ rites:
     issues:           []
     concede:          accepts
     moves:            {for: [argue, press, rest, concede], against: [argue, press, rest, concede]}
+  # FIELDWORK (ED-FI-0060): A MATTER SOMEBODY HAS REFUSED, PRESSED ON THEM by whoever asked: the same moves as a conversation, and who is pressed need not answer
+  - id:               pressing
+    genre:            dyadic
+    live:             claim
+    bears:            for
+    reply:            {for: may, against: may}
+    silence:          free
+    issues:           []
+    concede:          accepts
+    moves:            {for: [argue, press, rest, concede], against: [argue, press, rest, concede]}
   - id:               negotiation
     genre:            dyadic
     live:             offer
@@ -504,6 +514,23 @@ arrangements:
     turns:              [1, 3]
     authority:          parties
     reason_lean:        0    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `conversation` rite (`sc2/host.py::RITES`)
+    close:              hearers
+    bench_basis:        none
+    floor:              closed
+    admits:             [record, testimony, deed, oath, debt, rumour, construal]
+    disposes:           none
+    standard:           plain
+
+  # ── pressing — what somebody would not answer, had out with them (FIELDWORK, ED-FI-0060; HAVE IT OUT, workplan v19) ─────────
+  # Whoever is pressed is a side and decides; nothing is decided by it in the realm: how far it brought them is one reason among theirs when they
+  # choose again whether to answer (`loop/resolve.py::_press`, `decision/choose.py::what_they_answer`).
+  - id:               pressing
+    rite:               pressing
+    # [ASSUMPTION; Jordan to correct: the design's guess was six. Over 528 pressings between people of one town in three worlds, six cut off 0.36 to 0.39 by time and the one pressed was the
+    # one who gave way in 0.76 to 0.87 of those where somebody did; the plan's bars are a third and four in five. Eight meets both, and the mean sitting goes from 8.4 turns in all to 9.7.]
+    turns:              [8, 8]
+    authority:          parties
+    reason_lean:        0    # [ASSUMPTION; Jordan to correct: a conversation's]
     close:              hearers
     bench_basis:        none
     floor:              closed

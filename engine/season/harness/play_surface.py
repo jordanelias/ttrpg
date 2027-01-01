@@ -1209,7 +1209,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     WHERE SOMEBODY ASKS HIM SOMETHING (FIELDWORK, ED-IN-0615): `{"asked": {..., "says": [...]}}`: what he could tell or lie, and `"refused"`. The reply is `{"say": index}`, or `null` likewise.
     GOING ROUND A TOWN (FIELDWORK, ED-FI-0059): a deliberation's `calls` says whom he could call on, about the town he is in, and on what matters of his own; `"calls": {"who", "on"}` beside `pick` spends one
     scene and one day on it, and after that first question he is asked what next (`follow_up`), anybody there and on anything he has heard, until he leaves it.
-    WHERE HE HAS JUST BEEN ANSWERED (FIELDWORK): `{"follow_up": {"from", "about", "heard", "asks": [{"who", "on"}, ...]}}`: what was said to him (or the kind of Event that came instead), and what he may ask
+    WHERE HE HAS JUST BEEN ANSWERED (FIELDWORK): `{"follow_up": {"from", "about", "heard", "asks": [{"who", "on", "press"}, ...]}}`: what was said to him (or the kind of Event that came instead), and what he may ask
     next. The reply is `{"ask": index}`, or `null` to leave it there.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
