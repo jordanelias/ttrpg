@@ -249,6 +249,12 @@ def test_a_king_who_did_it_can_only_lie_and_one_who_saw_it_done_by_another_can_s
     w.discard_caches()
     assert {c.verb for c, _q in _answers(w, DUKE, DENIES_KEY)} == {"tell"}
     assert {c.verb for c, _q in _answers(w, KING, DENIES_KEY)} == {"lie"}
+    from ..loop.witness import forget
+    w.tick += 3          # neither he nor the Confessor forgets it while it stands, whatever else they forget; a bystander may
+    token = mint_token(w, WriteClass.INTERIOR)
+    for who, holds in ((KING, True), (CONFESSOR, True), ("p_npc_032", False)):
+        forget(w, token, w.persons[who], len(w.persons[who].ledger) // 2, ())
+        assert any(c.predicate == CONDEMNS_KEY for c in w.persons[who].ledger) is holds, who
     w = build_realm(0)          # his lie, believed, clears him, and the honest man who told of it is called the liar
     w.persons[CONFESSOR].stance.append((KING, 1.0, 3.0))
     town = _told_a_lie(w, "p_npc_088")

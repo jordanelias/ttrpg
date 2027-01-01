@@ -466,6 +466,11 @@ def judged_wrongs(p: Person, x: str) -> tuple:
     return tuple((kind, to, _mark_factor(c, marks)) for key, c in sorted(deeds.items()) for _x, kind, to, _when in (key.split(ERRAND_SEP),) if key not in cleared and not put_right(p, x, kind, to, (c.when, c.lap)))
 
 
+def judgments_kept(p: Person) -> frozenset:
+    """ED-FA-0144: the claims neither the one judged nor whoever judged them forgets: which deed it was, until it has been taken back."""
+    return frozenset(c.id for x, claims in _filed(p.ledger).judged_deeds.items() for c in claims if p.id in (x, c.doer) and c.value not in _filed(p.ledger).cleared.get(x, ()))
+
+
 def denied_truly(p: Person, key: str) -> Optional[bool]:
     """ED-FA-0144, A LIE SHOWN FALSE: may `p` say that the judged deed `key` was not so, and truly: `True` for the one judged who holds no such deed of their own, or whoever saw somebody else do it; `False` for the one judged
     who did it, and would be lying; `None` for anybody else. Their own ledger (AX-2)."""
