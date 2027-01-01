@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..gaps import InstrumentDefect
 from ..data.arrangements import ARRANGEMENTS, counted
 from ..data.fixtures import SITE_YIELD
-from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
@@ -31,14 +31,14 @@ from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DE
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
-from ..data.rosters import FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
+from ..data.rosters import seat_opens, FORM_KEY, GAVE_AWAY_KEY, HINT_KEY, MISFIT, UNEASY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
+from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, LIE_VERBS, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
-from ..state.carriers import interior_of
+from ..state.carriers import in_custody, interior_of
 from ..decision.questions import assemble
 from ..decision.choose import REFUSED as WILL_NOT_SAY, UNKNOWN as KNOWS_NOTHING, _payload_of as payload_of, occasion_of, what_they_answer, on_second_thoughts, answer_request, FollowUp, named_in, patience_for, presses
 from ..data.verbs import ASKED_KIND, ASKED_NO, KIND_VERB, TOPIC_OPERAND, refusal_key
@@ -363,7 +363,7 @@ def _eligible(self, w: "World", a: Act, row: "VerbRow") -> bool:
             # grant carries the act, and is not in custody", so a detained holder exercises no remit here either -- `seat_hold`
             # alone admitted a hand-built `issue` / `confer` / `revoke` through a detained man's seat. A computed act of his
             # already carries `via=None` (`decision/options.py::seat_of`), so this refuses nothing computed play forms.
-            if _seat_grants(w, a.actor, a.via, arg):
+            if _seat_grants(w, a.actor, a.via, arg) and seat_opens(a.via, arg, a.verb):
                 return True
         elif kind == "hold":
             # ⚠ THE ARGUMENT IS COMPARED, as it is person-side: admitting anyone holding ANY
@@ -564,7 +564,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None, a.at, reads_it=world_q.word_for(w, a) if a.form in LETTERS else None), binding_from_act(a))
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None, a.at, _writes_to(w, a)), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -1207,6 +1207,13 @@ def _scruple_overridden(w: "World", a: Act) -> bool:
     return any(v == a.verb and s == subject and m > 0.0 for v, s, m in sc.forgone)
 
 
+def _writes_to(w: "World", a: Act) -> Optional[str]:
+    """LETTERS: whom the written telling `a` is sent to, or `None`: what is said, and a prisoner's, who speaks to whoever comes and sends no letter."""
+    if a.form not in LETTERS or a.verb not in WRITTEN_TELLINGS or a.actor in w.persons and in_custody(w.persons[a.actor].tenures):
+        return None
+    return a.sent_to
+
+
 def _lie_called_by(w: "World", a: Act) -> Optional[str]:
     """LIES: WHO CALLS THE TELLER A LIAR, BEFORE EVERYBODY THERE, or `None`. Whoever it is said to, then each other person where it is said, in turn: one who firmly believes otherwise
     (`person_q.believes_otherwise`, each of their own ledger) and who takes the teller for a liar and not for mistaken (`sigma.reads_as_lying`), which they may do wrongly: an honest teller is
@@ -1285,28 +1292,30 @@ def _most_upheld(p, verb: str, healable: tuple) -> str:
 
 
 def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
-    """A RANK COMES OF THE WORK (ED-FA-0158): an act in a skill done well (`world_q.done_well`) raises its doer's rank in it by one, where the good results `practice` credits them in that
+    """A RANK COMES OF THE WORK (ED-FA-0158): an act that was practice in a skill for somebody (`world_q.practised`) raises their rank in it by one, where the good results `practice` credits them in that
     skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
     past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
     Written by the act, through the gate, and told to nobody, as a scar is."""
-    key, each, p = VERB_CAPABILITY.get(a.verb), w.fixtures.get("rise_by_use"), w.persons.get(a.actor)
-    if not key or not each or p is None or p.is_cohort or not world_q.done_well(a.verb, degree) or (a.payload or {}).get("quiet"):
-        return
-    reached = ((p.capability or {}).get(key) or 0) + 1
-    if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
-        return
-    raised = raised_capability(p, key)
-    if raised is None:
-        return
+    each = w.fixtures.get("rise_by_use")
+    for who, key in world_q.practised(a, degree) if each else ():
+        p = w.persons.get(who)
+        if p is None or p.is_cohort:
+            continue
+        reached = ((p.capability or {}).get(key) or 0) + 1
+        if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
+            continue
+        raised = raised_capability(p, key)
+        if raised is None:
+            continue
 
-    def perform() -> None:
-        p.capability = raised
-    got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
-                  change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
-    kind, = GROWN_KINDS
-    ev = Event(id=H(w.world_seed, w.tick, a.actor, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
-    w.log.append(ev)
-    TRACE.event(ev.id, ev.kind, ev.causes)
+        def perform(p=p, raised=raised) -> None:
+            p.capability = raised
+        got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
+                      change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
+        kind, = GROWN_KINDS
+        ev = Event(id=H(w.world_seed, w.tick, p.id, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
+        w.log.append(ev)
+        TRACE.event(ev.id, ev.kind, ev.causes)
 
 
 def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) -> None:
@@ -2008,7 +2017,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         return out
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
-    if world_q.word_for(w, a) is not None:      # GO AND SEE: and so is the word a lord sent for: an answer, and nobody stands against it
+    # LETTERS, GO AND SEE: and so is what is told by letter, since two who are apart have no talk, and the word a lord sent for, which is an answer. The reader weighs it by what they think of the teller
+    if a.form in LETTERS and a.verb in WRITTEN_TELLINGS or world_q.word_for(w, a) is not None:
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
         raise Forbidden(

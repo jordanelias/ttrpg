@@ -1643,8 +1643,8 @@ def test_13d_i_the_revocation_basis_is_a_rostered_value_and_gates_the_rule():
         seen.append(_may_revoke(w, "c_king", "off_duke"))
         assert seen[-1] is expected, (basis, seen[-1])
     assert seen == [False, False, True], seen
-    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`; v19 PARLIAMENT: the sixth, `parliament` (`test_parliament_members.py`)
-    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung", "parliament"}, sorted(REVOCATION_BASES)
+    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`; v19 PARLIAMENT: the sixth, `parliament` (`test_parliament_members.py`); the seventh, `head_of_the_house` (`test_holy_places.py`)
+    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung", "parliament", "head_of_the_house"}, sorted(REVOCATION_BASES)
     with pytest.raises(Unspecified):
         Office("off_x", "Reeve", "S", [], faction="Crown", revocation="purview")
     assert Office("off_y", "Reeve", "S", [], faction="Crown", revocation=_RUNG_ABOVE).revocation
@@ -1824,7 +1824,7 @@ def test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed(tmp_pat
     monkeypatch.setattr(rosters, "OFFICES_YAML", path)
 
     path.write_text(yaml.safe_dump(real), encoding="utf-8")
-    assert len(rosters._load_offices()["seats"]) == 66   # SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
+    assert len(rosters._load_offices()["seats"]) == 68   # ED-WR-0130: the accounts clerk and the fourth jarl; SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
 
     first = real["seats"][0]
     for twin in (dict(first), dict(first, holder="NPC-999", post="Somebody Else")):
@@ -1865,7 +1865,7 @@ def test_8a_every_authored_seat_carries_its_authored_basis_after_the_overlay():
         checked += 1
         checked_a_real_conferral = checked_a_real_conferral or off.conferral is not None
         checked_a_real_revocation = checked_a_real_revocation or off.revocation is not None
-    assert checked == len(doc["seats"]) == 63, checked
+    assert checked == len(doc["seats"]) == 65, checked        # ED-WR-0130: the accounts clerk and the fourth jarl
     assert checked_a_real_conferral and checked_a_real_revocation, (
         "every seat checked had a None basis -- this test cannot tell the overlay ran")
 
@@ -1942,7 +1942,7 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
             f"stands at {off.rung!r}")
         by_kind[kind] += 1
         new_resolved += row["note"].startswith("[NEW]")
-    assert sum(by_kind.values()) == len(_seat_rows()) == 66, by_kind
+    assert sum(by_kind.values()) == len(_seat_rows()) == 68, by_kind
     assert set(by_kind) == {"realm", "duchy", "territory"}, (
         f"{by_kind}: a form no row uses is not observed here -- the settlement form has its own test")
     assert new_resolved == 11, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten, and ED-IN-0611 the Warden-Chief"
@@ -2142,7 +2142,7 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     assert ids.index(obligee) >= cap, "the obligee is inside the cap: this probe cannot drop it"
     w = build_realm(seed=0, cap=cap)
     kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
-    assert 0 < len(kept) < len(OFFICES_SEATS) == 66, len(kept)
+    assert 0 < len(kept) < len(OFFICES_SEATS) == 68, len(kept)
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2295,7 +2295,7 @@ def test_13d_iii_a_seat_holds_a_remit_act_if_and_only_if_its_row_names_it(_realm
         empty_rows += not row["remit_acts"]
         dispatchers += "dispatch" in off.remit_acts
         checked += 1
-    assert checked == 66 and dispatchers >= 1, (checked, dispatchers)
+    assert checked == 68 and dispatchers >= 1, (checked, dispatchers)
     assert cen["unauthored"] == [], "a seat no row authors would be filled from the testing default"
     assert sorted(w.offices["off_guild_leader"].remit_acts) == ["convene"]
 

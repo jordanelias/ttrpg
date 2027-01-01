@@ -5349,7 +5349,7 @@ rows:
     source:    "v11 CR-27 (B10-13), `workplans/valoria_master_workplan_v11_part4.md` CR-27; M9 taken (a), `workplans/valoria_master_workplan_v11_part6.md`"
   - id:        H-358
     tier:      1
-    hole:      "HOW FAR WHAT A PERSON BELIEVES OF ANOTHER'S DESCENT MOVES THEIR REGARD FOR THEM, AND WITH WHOM (ED-IN-0301, ED-FA-0156). `heritage_regard` takes up to `heritage_gain` stance steps from somebody believed of a descent the caste holds down (`heritage_roster.held_low`) with members of a house that keeps the caste (`political_axes`), and from somebody of another power's people (`people_of`) with one who has heard of a war between that power and their house within `estimate_window_seasons` (no claim of theirs says a war is over, so an old one fades instead), or whom others of that people have harmed, by no more than the harm. It is never added, and no creed is read: birth is not faith, and a person is not their government (the coordinator, 2027-01-01, subject to Jordan). Nothing gives the size. Also assumed: (a) a member takes their house's side on the caste, until each person holds their own (the four-issues proposal); (b) nobody holds a descent against their own people; (c) the heritage is the one in the hearer's NEWEST own untold `seen` claim naming the other with a heritage in `marks`, never the other's `Person.heritage`"
+    hole:      "HOW FAR WHAT A PERSON BELIEVES OF ANOTHER'S DESCENT MOVES THEIR REGARD FOR THEM, AND WITH WHOM (ED-IN-0301, ED-FA-0156). `heritage_regard` takes up to `heritage_gain` stance steps from somebody believed of a descent the caste holds down (`heritage_roster.held_low`) with members of a house that keeps the caste (`political_axes`), and from somebody of another power's people (`people_of`) with one who has heard of a war between that power and their house within `estimate_window_seasons` (no claim of theirs says a war is over, so an old one fades instead), or whom others of that people have harmed, by no more than the harm. It is never added, and no creed is read: birth is not faith, and a person is not their government (the coordinator, 2027-01-01, subject to Jordan). Nothing gives the size. Also assumed: (a) a member takes their house's side on the caste unless their row says they are `undecided` on it, until each person holds their own (the four-issues proposal); (b) nobody holds a descent against their own people; (c) the heritage is the one in the hearer's NEWEST own untold `seen` claim naming the other with a heritage in `marks`, never the other's `Person.heritage`"
     kind:      "RULING"
     owner:     "`queries/person_q.py::heritage_regard` (the term), `_descent_held_against` (the cause) and `regard` (which adds it); the descents are `references/descriptor_registry.yaml: heritage_roster`"
     grade:     "assumption"
@@ -10150,6 +10150,19 @@ rows:
     unblocks:  "a town kept well or badly by whoever holds it (ED-FA-0143)"
     cite:      "ED-FA-0158 (Jordan: \"yes, approve the skills page for now\"); ED-FA-0167"
     source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 5.1"
+
+  - id:        H-2437
+    tier:      1
+    hole:      "WHAT OPEN DEBATE SETS OTHERWISE THAN OTHER SITTINGS, so that whoever answers well leads there and whoever speaks well leads in set speeches (ED-FA-0158). No document gives the sizes; they were measured on council_of_state."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/arrangements.yaml`, the `settings:` of `parliamentary_debate` and `council_of_state`, the one home"
+    grade:     "assumption"
+    default:   "answer_level major, press_ob 0, rattle_gain 6, contempt_step 3 -- SHIPPED [ASSUMPTION; Jordan to correct]; every other sitting reads the Fixtures"
+    site:      "`seam/wrappers/sigma.py::proceeding_input`, over the Fixtures of the same names (H-862, H-884, H-888)"
+    sweep:     ["no settings", "rattle_gain 4", "rattle_gain 6, contempt_step 3", "rattle_gain 8"]
+    unblocks:  "two debaters with opposite strengths, each on ground that suits them (ED-SC-0108)"
+    cite:      "`engine/season/tests/test_sc_proceeding_host.py::test_two_debaters_with_opposite_strengths_each_lead_on_the_ground_that_suits_them` runs the shipped values; the sweep is recorded in the source."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 4"
 
 discharges:
   D1:   "row:H-01"
