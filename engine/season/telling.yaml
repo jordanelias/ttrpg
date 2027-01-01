@@ -562,7 +562,7 @@ occasions:
   friend: "one they cared for had been taken, hurt or spoken against"
   field: "the war gave them somewhere to march"
   occupation: "their men stood in a place that was not yet theirs"
-  lead: "there was a wrong whose doer they did not know"
+  lead: "something had been done there, and they did not know by whom"
   fabric: "something beside them had fallen into disrepair"
   asked: "they had been asked"
   recall: "someone under them had defied them once too often"
@@ -995,6 +995,15 @@ page:
   left: "They have {met}, {talk} and {wrote} left to begin this season"
   offered: "{who} offers them {what}, for their pledge to {whom}"
   cares: "They care most now for {what}"
+  # going round a town and asking, and being asked
+  visit: "They could go round the town for a day and call on {what}"
+  visit.none: "There is nobody here they could call on now"
+  visit.set: "They will go round the town for a day, and first ask {who} about {whom}"
+  ask: "ask {who} about {whom}"
+  ask.above: "ask to see {who}, who stands above them, about {whom}"
+  press: "have it out with {who}, who would not speak of {whom}"
+  asked: "{who} asks them about {whom}"
+  silent: "say nothing of it"
   lapsed: "Nothing came of it when they went to {what}"
   kin: "of their family"                       # how whoever may be taken up after a death stood to the dead (`rosters.yaml: continuation_ties`; `anyone` stood in no such way)
   heir_title: "heir to what they held"
@@ -1037,6 +1046,10 @@ sitting:
   talk.rally.for: "They speak to {who} about {what}"
   talk.questioning.for: "They question {who}"                  # the matter is the one questioned
   talk.questioning.against: "{who} questions them"
+  # how it went, as it ends
+  most: "what told most was {who} from {ground}"
+  most.ill: "what told most was {who} from {ground}, and it told against them"
+  most.none: "nothing that was said moved anyone"
   matters.chosen: "They set out to have this talk"
   matters.self: "It is about them"
   matters.aim: "It touches what they are after"

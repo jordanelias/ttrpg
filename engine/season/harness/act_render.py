@@ -217,6 +217,7 @@ VAGUE = re.compile(r"\b(?:some(?:body|thing)|someone(?! was dismissed)|another|a
 
 
 def sentence(text: str) -> str:
+    text = text.replace(" at the country about ", " in the country about ")
     return text[:1].upper() + text[1:] + "."
 
 
@@ -381,8 +382,8 @@ class Words:
                 return "something"
             return f"{self.name(t.subject)}'s {'hold on' if t.kind == 'hold' else t.kind + ' with'} {self.name(t.object)}"
         at = self.place(x)
-        if at:
-            return at
+        if at:                                          # a town and the land it stands in bear one name, and are two places with stores and lords of their own
+            return f"the country about {at}" if x.startswith("terr_") and any(y.startswith("set_") and named == at for y, named in self.places.items()) else at
         if x.startswith("rec:"):
             return self.record(x)
         if x.startswith(("p_", "cohort_")):
@@ -454,8 +455,6 @@ class Words:
             if value is False:
                 return f"{whom} is not held by {self.name(holder)}"
             return f"{whom} is held by {self.name(holder)}" if holder else f"{whom} is held by no one"
-        if stem in _GOODS and str(subject).startswith("terr_") and any(x.startswith("set_") and named == whom for x, named in self.places.items()):
-            whom = f"the country about {whom}"                                          # a town and the land it stands in bear one name and keep stores apart
         if stem == "need" and value == 0:
             return f"{whom} wants for no {rest.replace('_', ' ') or 'goods'}"
         if stem == "stores" and value == 0:
