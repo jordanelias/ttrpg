@@ -30,8 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (
-    AUTHORITY_BY_FACTION, BAN_KIND, territory_rung_id, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+from ..data.rosters import (is_stand_in, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -570,7 +569,7 @@ def seat_on_parent_of(w: "World", seat: Office, rung: Optional[str]) -> bool:
     if rung is None or rung not in w.rungs or seat.rung is None:
         return False
     above = parent_of(w, rung)
-    if above is not None and w.rungs[above].kind == "province" and not any(o.rung == above and any(t.live for t in edges_to(w, "hold", i)) for i, o in w.offices.items()):
+    if above is not None and w.rungs[above].kind == "province" and not any(o.rung == above and held_by_name(w, i) for i, o in w.offices.items()):
         above = parent_of(w, above)          # ED-SE-0112: a province with nobody sitting over it is stepped over, so a duke still dismisses his lords
     return above is not None and seat.rung == above
 
@@ -655,6 +654,7 @@ def seated_on_the_same_rung(w: "World", seat: Office, off: Office) -> bool:
     return (seat.rung is not None and seat.rung == off.rung and seat.faction == off.faction and seat.id != off.id)
 
 
+COUNTED_BASIS = "parliament"
 REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off),
                     "rung_above_in_holdings": seated_on_the_rung_above_in_holdings,
                     "same_rung_same_faction": lambda w, actor, seat, off: seated_on_the_same_rung(w, seat, off),
@@ -663,12 +663,15 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES,
                     # B23.02 (A-58, C3-L7): the actor holds the rung the seat is anchored on -- `seated_on_the_rung_above_in_holdings`'s second
                     # conjunct alone, because a seizer holds no seat above a seized territory.
-                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung)}
+                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung),
+                    # v19 PARLIAMENT: a post of the realm is emptied by a count (`tenure_write_basis`'s `motion` clause) and stripped by no seat.
+                    COUNTED_BASIS: lambda w, actor, seat, off: False}
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
 # (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
 # and never a Record's content (K-52), so the conjunct is the precondition's and the effect's. Keyed by basis, `CONFIRMED_BASES`' shape.
 CONCURRED_BASES = frozenset({"joint_concurrence"})
+PARLIAMENT_BASES = CONCURRED_BASES | {COUNTED_BASIS}      # v19 PARLIAMENT: the seats it counts on: the throne, which the Church must agree to empty, and the posts of the realm
 if not CONCURRED_BASES <= set(REVOCATION_BASES):
     raise Unspecified(
         f"concurred revocation bases {sorted(CONCURRED_BASES)} are not all `revocation_bases` members", "state/gate.py -- CONCURRED_BASES",
@@ -868,7 +871,7 @@ def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Option
     titles = {title for seat in seats for title in claim_titles(w, seat)}
     fit = []
     for p in w.persons.values():
-        if p.id in (dead, against) or p.is_cohort:
+        if p.id in (dead, against) or p.is_cohort or is_stand_in(p.id):      # ED-FA-0126: a stand-in takes up nobody's quarrel
             continue
         kin = [rank[t.payload] for t in p.tenures if t.kind == "kin" and t.object == dead and t.live and t.payload in rank]
         if kin:
@@ -897,7 +900,7 @@ def last_dead_holder(w: "World", seat: str, besides: Optional[Tenure] = None) ->
     """WHO DIED HOLDING `seat` WITH THE SUCCESSION STILL OPEN, off `World.estates` (a death records the seats it emptied); `None` where nobody did, or somebody has
     since taken the seat outright. A half-won or regent's claim (`term`) settles nothing: the next claimant inherits as the first did. `besides` is the edge being judged."""
     last = max(((e["tick"], d) for d, e in w.estates.items() if seat in e["objects"]), default=None)
-    if last is None or any(t is not besides and t.kind == "hold" and t.object == seat and t.since >= last[0] and t.term is None for t in w.tenures):
+    if last is None or any(t is not besides and t.kind == "hold" and t.object == seat and t.since >= last[0] and t.term is None and not is_stand_in(t.subject) for t in w.tenures):
         return None
     return last[1]
 
@@ -927,7 +930,7 @@ def carried_seats(w: "World", dead: str, heads) -> tuple:
     held = w.estates[dead]["objects"] if dead in w.estates else ()
     houses = {w.offices[o].faction for o in heads if o in HEAD_SEATS and o in held}
     return tuple(o for o in held if o in w.offices and w.offices[o].faction in houses and lord_seat(w, w.offices[o])
-                 and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures))
+                 and not held_by_name(w, o))
 
 
 def waits_on_claim(w: "World", off: Office) -> bool:
@@ -1002,6 +1005,11 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
                    for t in w.tenures)
 
 
+def held_by_name(w: "World", seat: str, besides: Optional[Tenure] = None) -> bool:
+    """ED-FA-0126: DOES ANYBODY OF NAME SIT IN `seat`? To anything that asks whether a post is taken, a stand-in's hold takes nothing."""
+    return any(t is not besides and t.kind == "hold" and t.object == seat and t.live and not is_stand_in(t.subject) for t in w.tenures)
+
+
 def may_sit(w: "World", person_id: Optional[str]) -> bool:
     """MAY `person_id` HOLD A SEAT AT ALL? (B21.60, `16_PESSIMIST_FA_B` edit 1, A-19, A-58.) A seat is held by an individual: the
     person exists and `not Person.is_cohort` (S9, a population is a person at `weight > 1`, and a population is no officeholder).
@@ -1012,7 +1020,7 @@ def may_sit(w: "World", person_id: Optional[str]) -> bool:
     a vacancy names and the fan ranges over those alone (ORDERS/2): no `confer` forms on a cohort. A seat-eligibility rule of a later item composes on this: it is its
     first conjunct, never a second predicate."""
     p = w.persons.get(person_id) if person_id else None
-    return p is not None and not p.is_cohort
+    return not is_stand_in(person_id) and p is not None and not p.is_cohort
 
 
 def across_chains(w: "World", via: Optional[str], seat: Optional[str]) -> bool:
@@ -1132,11 +1140,24 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         return False
     # (C1) NO OUTSIDER HANDS OUT A VACANT HEAD SEAT WHILE AN OFFICER OF THE HOUSE LIVES, and an elected one is not conferred at all then: it is theirs to claim.
     if (off.id in HEAD_SEATS and (off.conferral == "elected" or w.offices[via].faction != off.faction)
-            and not any(t.kind == "hold" and t.live and t.object == off.id for t in w.tenures)):
+            and not held_by_name(w, off.id)):
         officers = set(claim_titles(w, off.id))
-        if any(t.kind == "hold" and t.live and t.object in officers for t in w.tenures):
+        if any(held_by_name(w, o) for o in officers):
             return False
+    if is_parish(off):
+        return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
     return purview_reaches(w, w.offices[via], off.rung)
+
+
+def is_parish(off: Office) -> bool:
+    """v19 PARISH: is `off` a priest's post (`offices.yaml: parish`)."""
+    return off.post == PARISH["post"] and off.faction == PARISH["faction"]
+
+
+def heads_parish(w: "World", via: str, off: Office) -> bool:
+    """v19 PARISH: THE CHURCH'S HEAD, AND ONLY HE, FILLS THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. His seat's ground is the one territory, so purview alone would leave every
+    other parish with no man who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
+    return is_parish(off) and via == HEAD_SEAT.get(off.faction)
 
 
 def may_renew(w: "World", actor: Optional[str], via: Optional[str], off: Office) -> bool:
@@ -1382,7 +1403,7 @@ def may_elect(w: "World", actor: Optional[str], via: Optional[str], party: Optio
         return False
     if DETERMINATION not in filled_by(seat):
         return False
-    if any(t is not besides and t.kind == "hold" and t.object == seat.id and t.live for t in w.tenures):
+    if held_by_name(w, seat.id, besides):
         return False
     fac = seat_faction(w, seat.id)
     if fac is None or seat_faction(w, via) != fac:
@@ -1443,7 +1464,7 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
     object's place"* -- one rule, the object's place read the way the precondition's `purview` stem
     reads it, never a second purview walk. Whether the seat's faction OCCUPIES the rung is the
     effect's licence (`_eff_seize`); this predicate asks occupation only for a town's land (`_occupier`)."""
-    if not _seat_grants(w, actor, via, SEIZURE_ACT):
+    if not (_seat_grants(w, actor, via, SEIZURE_ACT) or place in w.rungs and w.rungs[place].kind in MARCH_TARGET_KINDS and _seat_grants(w, actor, via, MUSTER_ACT)):      # v19 SEIZURES: a marching seat takes a place a march arrives at; never a paper
         return False
     if holder is None or holder == actor or holder not in w.persons:
         return False
@@ -1481,16 +1502,17 @@ def may_muster(w: "World", actor: Optional[str], via: Optional[str],
     return is_sworn_to(w, subject, via)
 
 
-def may_wage(w: "World", person: Optional[str], faction: Optional[str]) -> bool:
+def may_wage(w: "World", person: Optional[str], faction: Optional[str], captive_too: bool = False) -> bool:
     """DOES `person` HOLD A SEAT OF `faction` WHOSE GRANT CARRIES `MUSTER_ACT`? (B21.58, `06_FA_war_lives_in_seats_B`
     edit 1; A-20.) `faction` is the Proposition id; `seat_faction` is the one owner of seat -> faction id. A war lives in
     the seats that wage it: `world_q.at_war` asks this of the subject of each live `commit` to a WAR Proposition, so a
     commit by a man who sits in no such seat (an unseated member, a treasurer, a holder detained by `_seat_grants`'s
     custody clause) keeps no war alive. It adds no rule: both conjuncts are `may_muster`'s first two, and the faction
-    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`."""
+    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`.
+    `captive_too` (v19 WAR AND PEACE): asked of a war already declared, which is waged by a post and does not end the day its holder is taken; custody is then not asked."""
     if not person or not faction or person not in w.persons:
         return False
-    return any(_seat_grants(w, person, t.object, MUSTER_ACT) and seat_faction(w, t.object) == faction
+    return any((MUSTER_ACT in t.granted_acts if captive_too else _seat_grants(w, person, t.object, MUSTER_ACT)) and seat_faction(w, t.object) == faction
                for t in w.persons[person].tenures if t.kind == "hold" and t.live)
 
 
@@ -1510,7 +1532,6 @@ def may_declare(w: "World", person: Optional[str], faction: Optional[str]) -> bo
 
 # The remit act whose grant makes a seat one that ADMITS a joiner into its faction (B21.63, `16_PESSIMIST_FA_B` edit 3): `confer`, the act
 # that names a person to a seat -- admitting a man is the faction's own naming of him. One owner of the string, read by `may_admit` alone.
-ADMIT_ACT = "confer"
 
 
 def may_admit(w: "World", person: Optional[str], faction: Optional[str]) -> bool:
@@ -1630,7 +1651,7 @@ def may_retain(w: "World", actor: Optional[str], via: Optional[str], party: Opti
     it); that `party` has no oath to `via` already or no ban -- `_eff_retain`'s declines, as `_req_oblige`'s clauses 4 and 5 are for `oblige`."""
     if not _seat_grants(w, actor, via, RETAIN_ACT):
         return False
-    if party is None or party == actor or party not in w.persons:
+    if party is None or party == actor or party not in w.persons or is_stand_in(party):
         return False
     return seat_hold(w, party, via) is None
 
@@ -1898,6 +1919,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if closed and was.kind == "commit" and is_plot(w.propositions.get(was.object)) and any(
             d.get("motion") == was.object and d.get("caller") == actor and d.get("due_at") == w.tick for d in w.dates.values()):
         return MOTION_SPENT
+    # v19 PARLIAMENT: AND A CARRIED COUNT EMPTIES A POST OF THE REALM: a pure closure of its holder's `hold`, on the day of the motion against them that the count found carried.
+    if closed and seat is not None and seat.revocation == COUNTED_BASIS and any(
+            d.get("carried") == w.tick and d.get("seat") == was.object and d.get("against") == owner for d in w.dates.values()):
+        return MOTION_SPENT
     # ⚠ T-M NEVER ADMITS OPENING OR RE-GRANTING A SEAT-HOLD, EVEN THE ACTOR'S OWN. `owner` on an
     # OPENED edge is read from the write itself (`t.subject`), so "the actor IS the owner" is
     # self-fulfilling for any actor who names themselves the new holder: a bare gate write would let
@@ -1951,6 +1976,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
             and not any(o is not t and o.kind == "contain" and o.subject == t.subject and o.live
                         for o in w.tenures)):
         return FOUNDING
+    # ED-FA-0126: A STAND-IN'S POST. It opens with them (the same licence as their `contain`: the birth), and anyone who may give the post ends it, asking no right to unseat.
+    if t.kind == "hold" and is_stand_in(t.subject):
+        if opened and t.subject in born and t.object in w.offices:
+            return FOUNDING
+        if closed:
+            return CONFERRAL
     if (closed and actor is None and was.term is not None
             and was.term.matures_at <= w.tick):
         return T_N
@@ -2148,7 +2179,7 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
     # conferral off the mapping grants nothing and does not raise here. A `confer` displacing an
     # appointed incumbent earns one too and never spends it: `_eff_confer` opens no ban (A1's answer).
     revoked = Counter(was.subject for (t, was), basis, closed in zip(changes, bases, closes)
-                      if closed and basis == T_O and was.kind == "hold" and was.object in w.offices
+                      if closed and basis in (T_O, MOTION_SPENT) and was.kind == "hold" and was.object in w.offices
                       and revocation_disposal(w.offices[was.object]) == BAN_KIND)
     refused = []
     for (t, was), basis in zip(changes, bases):

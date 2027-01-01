@@ -26,6 +26,7 @@ import pytest
 from ..harness import probes as P
 from ..loop.driver import resolvable_verbs
 from ..queries import world_q
+from ..state.gate import held_by_name
 from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_fa_decree_binds import _issue_scene
 from .test_g3_not_yours import _gov_world
@@ -102,7 +103,7 @@ def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries
     checked = 0
     for ds in DRAW_SEEDS:
         w, acts = _season(_gov_world, KING, STEPS, ds)   # `off_reeve` is unheld in the World; nobody has heard it empty
-        assert SEAT in w.offices and not any(t.live and t.object == SEAT for t in w.tenures), "fixture: truly vacant"
+        assert SEAT in w.offices and not held_by_name(w, SEAT), "fixture: nobody of name holds it"      # ED-FA-0126: a stand-in may
         assert "vacancy" not in w.named
         assert not _confers(acts), f"draw {ds}: he conferred a seat his ledger never named"
         checked += 1

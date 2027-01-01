@@ -1261,6 +1261,7 @@ def test_in13_exit_vii_an_opposed_won_removes_no_defender_and_the_seizure_is_adm
     lost = [e.kind for e in _fold_one(ctrl, _march_act("p_npc_033", "set_s_036", "off_spymaster"))]
     assert "field.lost" in lost, lost
     assert _seize_kinds(ctrl, "set_s_036") == ["seize.refused"]
+    commander = {"actor": "p_npc_033", "via": "off_spymaster"}          # v19 SEIZURES: taking a town needs the taker there; the commander who marched in is the one
 
     _patch_won(monkeypatch)
     w = _manned(_no_resident_crown(build_realm(0)))
@@ -1271,7 +1272,8 @@ def test_in13_exit_vii_an_opposed_won_removes_no_defender_and_the_seizure_is_adm
     assert ("field.won", "Won") in kinds and ("army.arrived", "Won") in kinds, kinds
     _lap_end(w, events)                      # B21b.04: the field is a lap behind the seizure, as the driver's log has it
     assert world_q.mustered(w, "set_s_036", CHURCH) == defenders, "a won field removed a defender"
-    assert _seize_kinds(w, "set_s_036") == ["rung.seized"]
+    assert _seize_kinds(w, "set_s_036") == ["seize.refused"], "the king, who is not in the town, took it"
+    assert [e.kind for e in _resolve_one(w, Act(id="z2", verb="seize_place", payload={"subject": "set_s_036"}, **commander))] == ["rung.seized"]
     assert world_q.holder_faction_of(w, "set_s_036") == CROWN
 
 

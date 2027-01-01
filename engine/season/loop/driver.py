@@ -12,28 +12,35 @@ binds the seven steps onto `SeasonDriver` and owns `resolvable_verbs`.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Callable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import ROAD, season_days, stretch_days
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, MOTION_LAPSED
-from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
+from ..data.days import ROAD, YES, season_days, stretch_days
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, MOTION_LAPSED, VOTE_UNCAST, is_warrant
+from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
-from ..state.attribution import causing_act
+from ..state.attribution import a_stage_unmatured, causing_act
 from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
 from ..state.containment import home_map
-from ..state.gate import Token
+from ..state.gate import WARRANT_ACT, Token, may_warrant, purview_reaches
 from ..state.world import World
 from ..queries import cache, world_q
-from ..queries.world_q import questions_for
+from ..queries.person_q import ABOUT_KEYS, COMPLIANCE_GIVEN, addressees_of
+from ..state.ids import H
+from ..queries.world_q import held_in_place, questions_for, restrained
 # `EFFECTS` and `REQUIRES_PREDICATES` are read below; importing these two modules is also what
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
 from ..loop.effects import EFFECTS
 from ..loop import effects_combat
+from ..loop.effects_information import last_known
+from ..loop.effects_migration import MOVED
 from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
 from ..seam.wrappers import sigma
+from .. import decision
+from ..decision.choose import answer_request
 from ..trace_log import TRACE
 
 
@@ -162,6 +169,8 @@ class SeasonDriver:
     WITNESS'S JOIN. S40.3/S44.3: NO RUNG GETS A CLOCK -- there is exactly one `season()`."""
 
     def __init__(self, w: World):
+        self._served_once: set = set()          # v19 ARREST: what an officer has already met in serving a warrant
+        self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
         # a driver, so a loader's refusal (a `SystemExit` naming its row, or `Unspecified` for a lazy
@@ -358,6 +367,104 @@ class SeasonDriver:
             w.step, w.frozen = step, frozen
         return [e.kind for e in ev]
 
+    # -- a warrant obeyed -------------------------------------------------
+    def serve_warrants(self, events: list, depth: Optional[int]) -> list:
+        """v19 ARREST: OBEYING A WARRANT IS GOING AFTER THE PERSON AND ARRESTING THEM. For each of `events` by which an officer's `comply` on a warrant, or a journey made in serving it
+        (`payload.serving`), has put them in a town, the warrant is served there (`_serve`). They are not asked again. [ASSUMPTION; Jordan to correct: the arrest costs no day beyond the road.]"""
+        out: list = []
+        for e in events:
+            a = self.act_of.get(e.id)
+            if a is None or e.kind not in (*WRITE_OPTIONAL["comply"], MOVED):
+                continue
+            writ = subject_of(a) if a.verb == "comply" else a.payload.get("serving") if a.verb == "move" else None
+            out.extend(self._serve(a.actor, writ, e.id, depth, arriving=True))
+        return out
+
+    def pursue_warrants(self, depth: Optional[int]) -> list:
+        """v19 ARREST: A WARRANT IS FOR A PERSON, NOT A TOWN. Until it ends (a stage still to ripen), an officer who obeyed it goes where their own ledger last puts the person, whenever
+        that is somewhere else; where they stand there already they arrest them if present, and otherwise wait to hear."""
+        w, out = self.w, []
+        for rid, rec in list(w.records.items()):
+            if not is_warrant(rec.kind, rec.subject_matter) or (rec.stages and not a_stage_unmatured(w, rec)):
+                continue
+            for who in addressees_of(rec.subject_matter):
+                p = w.persons.get(who)
+                if p is not None and any(c.subject == rid and c.predicate == COMPLIANCE_GIVEN and c.doer == who for c in p.ledger) and (who, rid, (w.tick, self.day)) not in self._served_once:
+                    out.extend(self._serve(who, rid, None, depth, arriving=False))
+        return out
+
+    def _once(self, officer: str, writ: str, what) -> bool:
+        """`True` the first time this officer meets `what` in serving `writ` (held by the driver for the run, not saved with the world)."""
+        key = (officer, writ, what)
+        if key in self._served_once:
+            return False
+        self._served_once.add(key)
+        return True
+
+    def _goes_quietly(self, officer: str, wanted: str, payload: dict) -> bool:
+        """THE ONE WANTED IS ASKED, as anybody come to is (`choose.answer`: a player's own callback answers for them): `YES` goes with the officer, anything else resists. Nobody rolls to choose it."""
+        w = self.w
+        mine, theirs = world_q.company_counts(w, officer, wanted)
+        act = Act(H(w.world_seed, w.tick, officer, f"serve:asks:{wanted}:{self.day}"), officer, "arrest", payload={**payload, "outnumbered": mine > theirs}, day=self.day)
+        p = w.persons[wanted]
+        me = deepcopy(p)
+        answer = self._answer or (lambda person, view, a: answer_request(person, view, a, w.fixtures))
+        return answer(me, decision.assemble(me, None, w.fixtures.get("view_k")), act) == YES
+
+    def _serve(self, officer: str, writ, cause: Optional[str], depth: Optional[int], arriving: bool) -> list:
+        """ONE OFFICER ON ONE WARRANT. In the town their knowledge points to (or, on arriving, the town they came to): a `move` to the person within it, which a shut door refuses, and an
+        `arrest`, each folded as any such act is, with its own preconditions, draw and refusals. A person who is not in the town is refused at `presence`, and the issuer hears of that as of
+        an arrest (`loop/witness.py`, `loop/post.py`). Between stretches, a person heard of elsewhere is followed there instead."""
+        w, out = self.w, []
+        rec = w.records.get(writ) if isinstance(writ, str) else None
+        p = w.persons.get(officer)
+        if (rec is None or not is_warrant(rec.kind, rec.subject_matter) or p is None or (p.under_way is not None and p.under_way.place is None)      # on the road; long work in a town is no bar
+                or held_in_place(w, officer)):
+            return out
+        wanted = rec.subject_matter.get(ABOUT_KEYS[rec.kind])
+        if wanted not in w.persons:
+            return out
+        issuer = world_q.issuer_of(w, writ)
+        arrests = [t for t in w.seat_holds(officer) if WARRANT_ACT in t.granted_acts]
+        here = world_q.settlement_at(w, world_q.ground_of(w, officer))
+        where = world_q.place_of(w, wanted)
+        near = here is not None and where is not None and world_q.settlement_at(w, where) == here
+        held = next((t.object for t in w.tenures if t.kind == DETAIN_KIND and t.subject == wanted and t.live), None)
+        payload = {"subject": wanted, "serving": writ}
+        done = []
+        if held is not None:                # met where the holder serves the same lord; else the issuer is told, once
+            lords = {t.object for t in w.seat_holds(issuer)} if issuer in w.persons else set()
+            if held in lords or world_q.seat_faction(w, held) in {world_q.seat_faction(w, s) for s in lords} - {None} or not self._once(officer, writ, held):
+                return out
+        elif not arriving:
+            town = last_known(w, officer, wanted)
+            if town is not None and town != here:
+                if arrests and not any(purview_reaches(w, w.offices[t.object], town) for t in arrests):
+                    if not self._once(officer, writ, town):           # out of their seat's reach: they do not follow, and the issuer hears it once
+                        return out
+                else:
+                    done = [("move", {"to": town, "serving": writ}, None)]
+            elif not near:
+                return out            # they have looked where they last heard of them: nothing to do until they hear more
+        if not done:
+            # through the seat that may take them, and failing that any seat of theirs: a person gone elsewhere is then refused as not there, not as beyond the officer's authority
+            seats = {t.object: t.granted_acts for t in w.seat_holds(officer)}
+            seat = min(seats, key=lambda s: (not may_warrant(w, officer, s, wanted), WARRANT_ACT not in seats[s], s), default=None)
+            if near and held is None and where != world_q.place_of(w, officer):
+                done.append(("move", {"to": where}, None))
+            done.append(("arrest", payload, seat))
+            if near and held is None:
+                self._once(officer, writ, (w.tick, self.day))      # tried in the person's town today: `pursue_warrants` does not try again this day
+        for verb, payload, via in done:
+            act = Act(H(w.world_seed, w.tick, officer, f"serve:{verb}:{writ}:{self.day}:{cause}"), officer, verb, payload=payload, via=via, day=self.day)
+            self._why[act.id] = [cause] if cause else []          # what it answers: the obedience, or the arrival
+            mark = len(w.log)
+            out.extend(self.resolve(mint_token(w, WriteClass.ACTS), [act], depth))
+            self.stamp_day(mark, self.day)
+            if (key := opportunity_key(verb, subject_of(act), payload)) is not None:
+                self._realised.setdefault(officer, set()).add(key)
+        return out
+
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
         """`{person id: Question[]}` -- the per-person projection `04:976` (PART D row 41) says is
@@ -404,6 +511,7 @@ class SeasonDriver:
         consumes none (`test_rem31_grid_suspension.py::test_no_draw_and_no_mint_while_suspended`; its planted drawing decider is retired). `choose` -- a host's own callback included (`harness/play_surface.py`) -- runs inside
         DELIBERATE's per-person map, which must not depend on the order it visits persons
         (`loop/deliberate.py::deliberation_order`)."""
+        self._answer = getattr(choose, "answer", None)
         w = self.w
         # ⚠⚠ **THE DEPTH CAP IS THE CALLER'S AND THE DRIVER MUST NOT FILL IT IN.** `H-87`'s
         # `owner:` is *"the harness (the caller of `resolve`), per S39.3"* and its `site:` is
@@ -417,6 +525,7 @@ class SeasonDriver:
         # reach a contest passes `contest_max_depth=<world>.fixtures.get("contest_max_depth")`.
         w.draw = 0                 # S33: the draw ordinal is per-TICK, so replay is exact
         w._departed.clear()        # H-206: per-tick scratch (`departed_from` answers only for its own tick)
+        w._faith_moved.clear()     # v19 HOLY PLACES: which towns a sermon has moved this season
         w._kept_days.clear()       # v17 M.C: the same, for `places_on` and `keys_on`
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
@@ -457,6 +566,8 @@ class SeasonDriver:
             # exists so a Tenure added before its subject Person existed still reaches its owner;
             # `person_side_eligible` and `questions_for` read `p.tenures` directly (`budget` reads none since B43.01).
             happened: list = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: who arrives on the stretch's first day is there to be asked
+            happened.extend(self.happen(self.serve_warrants(list(happened), contest_max_depth)))
+            happened.extend(self.happen(self.pursue_warrants(contest_max_depth)))
             w._rehome()
             w.frozen = True
             scenes = self.deliberate(choose, question,
@@ -469,7 +580,9 @@ class SeasonDriver:
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
             for self.day in self._days_folded(by_day, first, last):
-                happened.extend(self.happen(self.arrivals(mint_token(w, WriteClass.ACTS))))      # v17 M.D1: whoever arrives today is there before the day's business
+                came = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: whoever arrives today is there before the day's business
+                happened.extend(came)
+                happened.extend(self.happen(self.serve_warrants(came, contest_max_depth)))
                 todays, _mark = by_day.get(self.day, {}), len(w.log)
                 # v17 M.D3: WHAT HAD BEEN SET FOR THIS DAY COMES FIRST: a meeting put off to it joins the day's scenes and is one of its asker's five from here.
                 fallen, held = self.fall_due(mint_token(w, WriteClass.ACTS), self.day)
@@ -522,7 +635,7 @@ class SeasonDriver:
                         _refused_acts.add(a.id)
                         if e.degree is None:
                             _turned.add(a.id)
-                        if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                        if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             if e.kind == FOLD_INELIGIBLE and (a.id in marched_off or a.actor in w.persons and world_q.on_road(w.persons[a.actor], a)):
                                 continue                    # he was marched off before the day came, and nobody refused him
                             _barred_acts.add(a.id)
@@ -553,7 +666,9 @@ class SeasonDriver:
                     if a.actor in w.persons and w.persons[a.actor].under_way is None and a.id not in bungled:
                         self._busy.get(a.actor, set()).discard(a.day)
                 happened.extend(self.happen(events))
-                happened.extend(self.happen(self.arrivals(mint_token(w, WriteClass.ACTS))))
+                came = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))
+                happened.extend(came)
+                happened.extend(self.happen(self.serve_warrants(events + came, contest_max_depth)))
                 self.stamp_day(_mark, self.day)
                 self.keep_day(self.day)
                 self.keep_holders(events)

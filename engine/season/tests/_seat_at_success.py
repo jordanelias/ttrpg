@@ -77,3 +77,13 @@ def give_at_success(monkeypatch):
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
     monkeypatch.setattr(SeasonDriver, "_fold", fold)
+
+
+# v19 WAR AND PEACE: a head declares only for a reason, on a demand that has stood a season, and after the King was asked (`world_q.war_stage`). A test whose question is the war itself -- its
+# Proposition, who wages it, its fields, its peace -- and not how it is come to asks for `war_at_will`: every declaration `may_declare` admits opens a war, for nothing named. The road to war has
+# its own tests, `test_v19_war_last_resort.py`, which must NOT use it.
+@pytest.fixture
+def war_at_will():
+    from engine.season.harness import probes
+    with probes.war_at_will():
+        yield

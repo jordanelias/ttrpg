@@ -45,3 +45,16 @@ def realm_seating_dispatch(seed, **kw):
         w._grant_remit(held[0], force=True)
         assert "dispatch" in held[0].granted_acts
     return w
+
+
+def mend_order(w, giver, man, dest):
+    """A `dispatch` payload the fold admits: `man` is sent to `dest` to mend it, on `giver`'s own news that a producing site there is worn (a harbour is built
+    there where none stands). `dest` is inside the exercised seat's purview and not where `man` stands, or the fold refuses it."""
+    from ..queries import world_q
+    from ..state.carriers import Claim, Site
+    if dest not in world_q.worn_known(w, w.persons[giver]):
+        site = next((s for s in w.sites.values() if s.rung == dest and world_q.SITE_YIELD.get(s.kind)), None)
+        if site is None:
+            site = w.sites[f"works_{dest}"] = Site(f"works_{dest}", dest, "harbour", condition=40)
+        w.persons[giver].ledger.append(Claim(f"c_worn_{site.id}", giver, site.id, world_q.SITE_WORN_PREDICATE, 40, w.tick, "firsthand", 100, "own"))
+    return {"subject": man, "dest": dest, "deed": "mend"}

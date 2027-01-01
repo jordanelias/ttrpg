@@ -80,8 +80,8 @@ from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DIED, SEEN_PREDICATE
-from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEEN_PREDICATE
+from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
 from ..decision.choose import TERM_NAMES, _payload_of
 from ..decision.options import seat_of
@@ -96,6 +96,7 @@ from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN
 from ..queries.world_q import continuations
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
+from ..state.containment import lives_in
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
 
@@ -140,6 +141,20 @@ def creation_lines(w: Any) -> list:
     """THE CREATION SHEET AS PRINTED LINES, one per person who can be played (`decision/sheet.py::creation_sheet`, a crowd left out: it is offered nothing but to answer an order
     sent to it): the pick list `main` prints, here and in `scenarios.main`, for a scenario with no default seat. Reads `w`, writes nothing."""
     return [f"   {c.id} · {c.name} · holds {list(c.holdings)} · pursuits {dict(c.pursuits)}" for c in creation_sheet(w.persons.values()) if not c.cohort]
+
+
+def town_pages(w: Any, p: Any) -> list:
+    """v19 PLANS: A PAGE FOR EACH TOWN `p` GOVERNS OR LIVES IN: `{"town", "holder", "stands", "rising", "missing"}` -- who holds it (the hold that governs it), what stands there as `(kind, condition)`,
+    the plans being raised as `(plan, works id)`, and the buildings it lacks (`world_q.town_missing`). The town as it is: they are of it, or rule it."""
+    lives = world_q.settlement_at(w, lives_in(p))
+    pages = []
+    for town in sorted({*world_q.towns_governed(w).get(p.id, ()), *((lives,) if lives is not None else ())}):
+        held = world_q.governing_hold(w, town)
+        pages.append({"town": town, "holder": held.subject if held is not None else None,
+                      "stands": sorted((s.kind, s.condition) for s in w.sites.values() if world_q.settlement_at(w, s.rung) == town),
+                      "rising": [(plan, rid) for rid, plan in world_q.works_under_way(w, town)],
+                      "missing": list(world_q.town_missing(w, town))})
+    return pages
 
 
 def board(p: Any, fixtures: Any) -> list:
@@ -304,7 +319,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
     for i, r in enumerate(off.rows):
         c = r.candidate
         terms = " ".join(f"{n} {t:+.2f}" for n, t in zip(TERM_NAMES, r.terms))
-        said = " ".join(f"{k}={x}" for k, x in sorted(c.operands.items()) if isinstance(x, str) and k not in ("via", ISSUER_SEAT_KEY, HEARING_KEY))      # the string operands: `to=` tells two rows of one verb and subject apart
+        said = " ".join(f"{k}={x}" for k, x in sorted(c.operands.items()) if isinstance(x, str) and k not in ("via", ISSUER_SEAT_KEY, HEARING_KEY, PLEADER_KEY, NOTHING_TO_GIVE))      # the string operands: `to=` tells two rows of one verb and subject apart
         seat = seat_of(p, c)                                                                                          # and the seat the act is exercised through (`Act.via`)
         lines.append(f"   [{i}] " + " ".join(x for x in (c.verb, c.subject or "", said, f"through {seat}" if seat else "") if x)
                      + (f" · for {r.occasion}" if r.occasion else "") + f" · {terms}"
@@ -481,7 +496,8 @@ def _outcome(a: Any, e: Any) -> Optional[dict]:
     row, turns_away = VERB_TABLE[a.verb], e.kind in _refusals(a.verb)
     if not turns_away and e.kind not in (*(row.emits or ()), *row.draw_kinds, *row.access_kinds, TURNED_BACK):      # a lost draw is on neither list (`data/verbs.py`)
         return None
-    o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
+    sent_for = a.verb == "confer" and e.kind == PERSON_DEMANDED      # v19 JOINING: declared on the refusal column, and no refusal: the person is on the way
+    o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None and not sent_for}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
     if o["refused"] and e.kind not in APPROACH_KINDS:      # v19 REFUSALS (D9): what was short: the last read, which decided (`loop/resolve.py::_names_clause`). A person's own no is its kind
         r = e.observed[-1] if e.observed else None
         # no read, or a last read that held: the effect found nothing it could change and gave no reason of its own
@@ -683,6 +699,8 @@ def calendar_rows(w: Any, p: Any, kept: Kept) -> tuple:
         out.append({"mark": FIRM, "what": u.act.verb, "subject": subject_of(u.act), "with": None, "from": u.begun, "until": None if u.until == NO_END else world_q.expected_until(w, p.id, u)})
     out += [{"mark": FIRM, "what": verb, "subject": about, "with": other, "from": when, "until": (when[0], when[1] + days - 1)} for when, days, other, verb, about in kept.booked]
     out += [{"mark": FIRM, "what": "sitting", "subject": venue, "with": None, "from": when, "until": (when[0], when[1] + world_q.COURT_DAYS - 1), "claim": claim, **({"vote": side} if side else {})} for when, venue, claim, side in kept.called]
+    out += [{"mark": FIRM, "what": "motion", "subject": w.dates[did]["against"], "with": w.dates[did]["caller"], "from": when, "until": when, "claim": claim, **({"vote": side} if side else {})}
+            for did, when, claim, side in world_q.questions_heard(w, p)]      # v19 PARLIAMENT: a question they vote on, by envoy, and how; it takes none of their days
     out += [{"mark": ASKED, "what": r["verb"], "subject": r["subject"], "with": r["to"], "from": r["sent"], "until": None} for r in sent_rows(p, kept) if r["word"] is None]
     out += [{"mark": OWN, "what": verb, "subject": key, "with": None, "from": None, "until": None, "possible": k not in kept.gone} for k in kept.picks for verb, key, _about in (k,)]
     return tuple(out)
@@ -742,7 +760,7 @@ def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] 
     _, s, off = seen_at(w, sheet, verbs) if seen is None else seen
     pair = wire((s, off))
     offered = dict(pair[1], rows=[{"index": i, **r} for i, r in enumerate(pair[1]["rows"])])
-    return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered,
+    return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered, "towns": wire(town_pages(w, w.persons[sheet.person_id])),
             "digest": digest128(canonical(pair))}
 
 

@@ -33,7 +33,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import DUEL_FOUGHT, HAND_PREDICATE, forgiveness_mark, held_against
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung, enrolled_men, free_men, host_men, place_of, relief_of, towns_shut_by
+from ..queries.world_q import flock, is_townspeople, aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung, enrolled_men, free_men, host_men, place_of, relief_of, towns_shut_by
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -1323,8 +1323,8 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     whole, `NoOpReceipt`) writes nothing and so deposits nothing. MATTER's recovery writes it too (B37p.05, `loop/matter.py`)."""
     who = _operand(a, "subject")
     p = w.persons.get(who)
-    if p is None:
-        return NO_CHANGE
+    if p is None or (is_townspeople(w, who) and who not in flock(w, a.actor)):
+        return NO_CHANGE     # v19 HOLY PLACES: a town's own crowd is tended only by the Church's man where a church stands; anyone may still tend one person
     # v11 CP-T03-07: HEALS TOWARD THE PERSON'S OWN CEILING, never `condition_scale`: a marked man is restored to his mark.
     # B07.02 (18-A edit 5, D-05): the band lets a share of the headroom land (`_scaled`; share 1, or no band, is the whole).
     # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored, at least 1 while a gap is open), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
