@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from ..data import days as D
-from ..data.days import ORDER, REPLY, WROTE
+from ..data.days import ORDER, REPLY, WROTE, take_days
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.requires import Observation
@@ -385,3 +385,12 @@ def test_the_same_seed_gives_the_same_season_twice():
         d = _drive(w, lambda p, v, s, ask: [Act(P.H(1, w.tick, p.id, f"u{d_of(w)}"), p.id, "utter", payload={"subject": "S"})])
         return w.content_hash()
     assert run() == run()
+
+
+def test_a_walk_waits_out_long_work_and_is_not_made_after_the_last_day_of_the_stretch():
+    def reach(verb, payload, via):
+        return reach_of(verb)._replace(days=0, walks=True) if verb == "move" else reach_of(verb)
+    walk = Candidate("move", "h_1", {"to": "h_1"})
+    assert take_days(3, 0, 0, "", False, True) == (3, 3, 0) and take_days(19, 20, 0, "", False, True) == (21, 19, 20), "no day of its own, and never out from under the work"
+    assert [sc.acts[0].verb for sc in _pack([walk], _allow(day=19, held=20, reach=reach))] == ["move"]
+    assert [sc.acts[0].verb for sc in _pack([Candidate("examine", "s_0"), walk], _allow(day=18, last=18, reach=reach))] == ["examine"]

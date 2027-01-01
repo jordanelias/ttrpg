@@ -6316,8 +6316,11 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         if verb == "confer" and str(other).startswith(NEWCOMER_PREFIX) and (other not in w.persons or not w.seat_holds(other)):
             return reach_of(verb, other=other, via=via)     # v19 JOINING: raising somebody, and then giving them the post, is done where the appointer stands, as appointing anyone beside them is
         to = _bound_for(w, p, verb, payload)
-        if to is not None and (days := road_days(w, stands, to, knower=p.id)) != 0:
-            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
+        if to is not None:
+            if (days := road_days(w, stands, to, knower=p.id)) != 0:
+                return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
+            if verb == "move":
+                return Reach(OWN, 0, other, walks=True)      # ED-IN-0630 (Jordan): walking inside one town takes no day. Moving his home there, and obeying an order, read as they did
         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
             return Reach(SITTING, 0, other, True, on)
         if row is not None and SITS in row.writes and verb != "motion" and isinstance(payload, dict) and payload.get("subject") in w.rungs:      # a court is called over a place; a motion calls none
