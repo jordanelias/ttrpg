@@ -17,7 +17,7 @@ from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Scene, Tenure
+from ..state.carriers import Act, Claim, Scene, Tenure
 
 GUILDS = "fac_guilds"
 
@@ -365,3 +365,14 @@ def test_word_of_whose_somebody_is_passes_on_and_the_last_heard_stands_where_no_
     rank = person_q.held_longer(q, frozenset(), 9)
     newest = [c for c in q.ledger if c.subject == who and c.predicate == "commitment.made"]
     assert {c.id: rank(c) for c in newest}[word.id] == 2 > rank(next(c for c in q.ledger if c.id == "c_first")) == rank(next(c for c in q.ledger if c.id == "c_old"))
+
+
+def test_a_known_house_is_forgotten_when_word_comes_that_the_member_left_it():
+    """What a reader makes of a ledger is kept between asks. Word of a LEAVING must drop the house kept from word of the joining: asked again, they answer as they would if asked for the first time."""
+    def heard(claim_id, kind, lap):
+        return Claim(claim_id, "p_hearer", "p_member", kind, True, 1, "firsthand", 100, "own", lap, touched=GUILDS)
+
+    ledger = [heard("c_joined", person_q.JOINED_KIND, 0)]
+    assert person_q.house_named(ledger, "p_member") == GUILDS
+    ledger.append(heard("c_left", person_q.RELEASE_KIND, 1))
+    assert person_q.house_named(ledger, "p_member") is None

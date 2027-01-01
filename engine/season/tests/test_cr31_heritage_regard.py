@@ -1,18 +1,8 @@
-"""v11 CR-31: the caste estimate, a heritage regard term (`queries/person_q.py::heritage_regard`, `regard`'s
-third term, at `Fixtures heritage_gain`, `H-358`).
+"""WHAT SOMEBODY'S DESCENT COSTS THEM IN ANOTHER'S EYES (`queries/person_q.py::heritage_regard`, one addend of `regard`, at `Fixtures heritage_gain`, `H-358`; ED-FA-0156).
 
-FALSIFIER (the plan's): two hearers with equal stance toward one teller and the same `seen` claim marking him
-`southern_einhir`, one holding `einhir_restoration: 0` and one `5`, weight the same told claim differently at
-`heritage_gain` 0.5 and identically at 0; a hearer holding no such `seen` claim weights it as at 0; a hearer with no
-`einhir_restoration` key reads the term 0. PLANTED FAILURE: `conviction_stand` with its sign flipped reverses the
-first pair's order (the test below observes the reversal).
-
-THE POLARITY ARMS that read the term: at the shipped `stance_polarity` `declared`, and at `regard`, `stance_term`
-reads `regard(p, subject, fx)`, which carries the term; `legacy` reads `stance_toward` and does not. The shipped
-consumer of the told-claim weight is `decision/options.py::teller_weight`'s relation term.
-
-THE CONTROL (`heritage_gain` 0 reproduces the pre-item tree's `build_realm(0)` hash) is measured with the
-instrument and recorded in the CR-31 commit body, not asserted here: a hash is no pin (CLAUDE.md §0.1 pt 5).
+Birth is not faith and a person is not their government, so no creed moves it. It costs something only with one who has a cause: a house that keeps the caste, a war with that people's power,
+or a harm some of that people did. FALSIFIERS: a believer and a rejecter of the old faith, or of Altonian government, differ on one of that descent; a descent is ever a kindness; somebody of a
+house that would end the caste, or of none, or of the same descent, holds it against a southerner; a war or a harm moves nothing; a hearer who never saw the descent moves.
 """
 from __future__ import annotations
 
@@ -20,15 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from engine.season.data.rosters import STANCE_MAX
 from engine.season.data.fixtures import DEFAULT_FIXTURES
-from engine.season.data.rosters import SEEN_PREDICATE
+from engine.season.data.rosters import SEEN_PREDICATE, faction_prop_id
 from engine.season.decision.choose import _stance_arm
 from engine.season.decision.options import teller_weight
 from engine.season.epistemic import Seen
 from engine.season.queries import person_q
-from engine.season.queries.person_q import conviction_stand, heritage_regard, regard
-from engine.season.state.carriers import Claim, Person
+from engine.season.queries.person_q import heritage_regard, regard
+from engine.season.state.carriers import Claim, Person, Tenure
 
 SOUTH, ALT, NORTH = "southern_einhir", "altonian", "northern_einhir"
 TELLER = "x"
@@ -53,8 +42,10 @@ def _told():
     return Claim("c_told", "h", "Hh", "stores:grain", 0, 2, "told_by", 100, "own", chain=(TELLER,))
 
 
-def _hearer(pid, conviction, marks=(SOUTH,), stance=None):
-    p = Person(pid, conviction=conviction)
+def _hearer(pid, conviction=None, marks=(SOUTH,), stance=None, house=None, heritage=None):
+    p = Person(pid, conviction=conviction or {}, heritage=heritage)
+    if house is not None:
+        p.tenures.append(Tenure(f"t_{pid}", pid, faction_prop_id(house), "commit", 0))
     if stance is not None:
         p.stance = [(TELLER, stance, 1)]
     if marks is not None:
@@ -66,70 +57,62 @@ def _weight(p, gain):
     return teller_weight(p, _fx(gain))(_told())
 
 
-# ======================================================================================
-# THE FALSIFIER
-# ======================================================================================
-
-def test_two_hearers_equal_in_stance_weigh_a_told_claim_by_their_creed_at_half_and_alike_at_zero():
-    restorer, rejecter = _hearer("h5", {"einhir_restoration": 5}, stance=1), _hearer("h0", {"einhir_restoration": 0},
-                                                                                     stance=1)
-    assert person_q.stance_toward(restorer, TELLER) == person_q.stance_toward(rejecter, TELLER) == 1
-    live = (_weight(restorer, 0.5), _weight(rejecter, 0.5))
-    assert live[0] > live[1], live                     # the restorationist credits a southern Einhir teller more
-    assert _weight(restorer, 0.0) == _weight(rejecter, 0.0)
-
-
-def test_a_hearer_who_never_saw_the_teller_marked_weighs_as_at_zero():
-    for marks in (None, (), (NORTH,), ("pontiff",)):   # none held; nothing describable; engages no concern; no heritage
-        p = _hearer("h0", {"einhir_restoration": 0}, marks=marks)
-        assert _weight(p, 0.5) == _weight(p, 0.0), marks
-        assert heritage_regard(p, TELLER, _fx(0.5)) == 0.0
+def test_no_creed_moves_what_a_descent_costs_and_only_a_house_that_keeps_the_caste_does():
+    believer, rejecter = {"einhir_restoration": 5, "altonian_civics": 5}, {"einhir_restoration": 0, "altonian_civics": 0}
+    for conviction in (believer, rejecter, {}):
+        for marks in ((SOUTH,), (ALT,), ("schoenlander",), (NORTH,), ("pontiff",), (), None):
+            assert heritage_regard(_hearer("h", conviction, marks), TELLER, _fx(3.0)) == 0.0, (conviction, marks)
+        for house, cost in (("Valorsmark", 3.0), ("Hafenmark", 3.0), ("Varfell", 0.0), ("Restoration Movement", 0.0), ("Church of Solmund", 0.0), ("Guilds", 0.0)):
+            assert heritage_regard(_hearer("h", conviction, house=house), TELLER, _fx(3.0)) == 0.0 - cost, house
+    assert heritage_regard(_hearer("h", house="Valorsmark", heritage=SOUTH), TELLER, _fx(3.0)) == 0.0, "a southerner of a house that keeps the caste held it against one of their own"
+    for marks in ((NORTH,), (), None):
+        assert heritage_regard(_hearer("h", house="Valorsmark", marks=marks), TELLER, _fx(3.0)) == 0.0, marks
 
 
-def test_a_hearer_with_no_conviction_key_reads_zero_not_held():
-    for conviction in ({}, {"solmund_orthodoxy": 5}):
-        p = _hearer("h", conviction)
-        assert heritage_regard(p, TELLER, _fx(1.0)) == 0.0
-        assert _weight(p, 0.5) == _weight(p, 0.0)
+def test_a_people_abroad_is_held_against_somebody_for_a_war_or_a_harm_and_for_nothing_else():
+    def harm(p, doer, kind="body.changed"):
+        return Claim(f"c_harm_{doer}", p.id, doer, kind, True, 2, "firsthand", 100, "own", touched=p.id, doer=doer)
+    plain = _hearer("h", {"altonian_civics": 0}, (ALT,), house="Valorsmark")
+    assert heritage_regard(plain, TELLER, _fx(3.0)) == 0.0
+    # another of that people did him harm; one of another descent did; the teller himself did, which is weighed in `harmed` and not twice
+    for who, marks, cost in (("other", (ALT,), 3.0), ("other", (NORTH,), 0.0), (TELLER, (ALT,), 0.0)):
+        p = _hearer("h", marks=(ALT,), house="Valorsmark")
+        p.ledger += [_seen("h", who, marks), harm(p, who)]
+        assert sum(person_q._harms(p, who)) < 0, "fixture: the harm is one he holds against its doer"
+        assert heritage_regard(p, TELLER, _fx(3.0)) == 0.0 - cost, (who, marks)
+    slighted = _hearer("h", marks=(ALT,), house="Valorsmark")
+    slighted.ledger += [_seen("h", "other", (ALT,)), harm(slighted, "other", "bond.refused")]
+    assert heritage_regard(slighted, TELLER, _fx(3.0)) == sum(person_q._harms(slighted, "other")) > -3.0, "a friendship refused told against a whole people as a wound does"
+    # the head of their power declares war on his house, as he has heard; a house that is not in that war has no quarrel, nor has one of their own, and an old war fades
+    seat = person_q.SEATS_OF_FACTION["Altonia"][0]
+    for house, since, cost in (("Valorsmark", 2, 3.0), ("Varfell", 2, 0.0), ("Altonia", 2, 0.0), ("Valorsmark", 2 + _fx(3.0).get("estimate_window_seasons"), 0.0)):
+        p = _hearer("h", marks=(ALT,), house=house)
+        p.ledger += [Claim(f"c_sits_{x}", "h", x, "tenure.opened", 1, -2, "told_by", 100, "own", lap=-1) for x in (seat, "their_lord")]
+        p.ledger += [Claim("c_war", "h", "their_lord", "war.declared", True, 2, "told_by", 100, "own", touched=faction_prop_id("Valorsmark")), _seen("h", "somebody", (), when=since)]
+        assert heritage_regard(p, TELLER, _fx(3.0)) == 0.0 - cost, (house, since)
 
 
-def test_a_stored_zero_is_a_held_rejection_and_pulls_hardest():
-    """Absent reads 0 and a stored 0 reads -1 -- the two cannot be told apart by anything but the key."""
-    absent, zero, five = (_hearer("a", {}), _hearer("z", {"einhir_restoration": 0}),
-                          _hearer("f", {"einhir_restoration": 5}))
-    fx = _fx(1.0)
-    assert heritage_regard(absent, TELLER, fx) == 0.0
-    assert heritage_regard(zero, TELLER, fx) == -STANCE_MAX
-    assert heritage_regard(five, TELLER, fx) == STANCE_MAX
-    mid = [heritage_regard(_hearer("m", {"einhir_restoration": v}), TELLER, fx) for v in (2, 3)]
-    assert mid[0] == -mid[1] and 0 < mid[1] < STANCE_MAX
+def test_the_cost_reaches_regard_and_what_a_teller_is_believed_and_nothing_at_the_control():
+    keeps, ends = _hearer("k", stance=1, house="Valorsmark"), _hearer("e", stance=1, house="Varfell")
+    assert person_q.stance_toward(keeps, TELLER) == person_q.stance_toward(ends, TELLER) == 1
+    assert _weight(keeps, 3.0) < _weight(ends, 3.0) and _weight(keeps, 0.0) == _weight(ends, 0.0)
+    for gain in (0.0, 1.5, 3.0):
+        assert regard(keeps, TELLER, _fx(gain)) == 1 - gain
+        assert heritage_regard(keeps, TELLER, _fx(gain)) == 0.0 - gain
 
-
-# ======================================================================================
-# THE READER
-# ======================================================================================
 
 def test_the_newest_own_untold_seen_claim_that_marks_a_heritage_is_the_belief():
-    p = Person("h", conviction={"einhir_restoration": 5, "altonian_civics": 0})
+    p = _hearer("h", marks=None, house="Valorsmark")
     p.ledger.append(_seen("h", TELLER, (ALT,), when=1))
     p.ledger.append(_seen("h", TELLER, (SOUTH,), when=3))
     p.ledger.append(_seen("h", TELLER, (), when=5))                  # newer, but marks no heritage: not the belief
     p.ledger.append(_seen("h", "somebody_else", (ALT,), when=6))     # another person's mark
     p.ledger.append(_seen("h", TELLER, (ALT,), when=9, chain=("y",)))   # told, not seen
-    fx = _fx(1.0)
-    assert heritage_regard(p, TELLER, fx) == STANCE_MAX              # SOUTH (when 3) beats ALT (when 1)
+    fx = _fx(3.0)
+    assert heritage_regard(p, TELLER, fx) == -3.0                    # SOUTH (when 3) beats ALT (when 1)
     p.ledger.append(_seen("h", TELLER, (ALT,), when=3, rnd=1))       # same season, a later lap
-    assert heritage_regard(p, TELLER, fx) == -STANCE_MAX             # ALT engages `altonia`, which `h` rejects
-    assert heritage_regard(p, "somebody_else", fx) == -STANCE_MAX
+    assert heritage_regard(p, TELLER, fx) == 0.0 == heritage_regard(p, "somebody_else", fx)      # no quarrel with Altonians
 
-
-def test_the_term_is_in_regards_own_units_and_scales_with_the_gain():
-    p = _hearer("h", {"einhir_restoration": 5})
-    for gain in (0.5, 1.0, 2.0):
-        assert heritage_regard(p, TELLER, _fx(gain)) == gain * STANCE_MAX
-    assert regard(p, TELLER, _fx(0.0)) == 0.0 == person_q.stance_toward(p, TELLER)
-    assert regard(p, TELLER, _fx(0.5)) == 0.5 * STANCE_MAX
-    assert regard(p, TELLER) == 0.0                                  # no fixtures: the stored half exactly
 
 
 _CASES_A_NEGATIVE_OR_NAN_GAIN_RAISES = [-0.1, float("nan")]
@@ -154,33 +137,26 @@ def test_a_negative_or_nan_gain_raises():
     assert not failures, failures
 
 
-def test_the_term_reads_the_hearers_own_ledger_alone():
-    """No World, and the teller need not exist anywhere: the only inputs are the hearer, an id, and the fixtures."""
-    p = _hearer("h", {"einhir_restoration": 5})
-    assert heritage_regard(p, TELLER, _fx(1.0)) == STANCE_MAX
-    assert conviction_stand(p, "einhir_restoration") == 1.0 and conviction_stand(p, "altonian_civics") == 0.0
-
-
 # ======================================================================================
 # THE POLARITY ARMS
 # ======================================================================================
 
 def test_the_regard_and_declared_arms_read_the_term_and_legacy_does_not():
-    p = _hearer("h", {"einhir_restoration": 5})
+    p = _hearer("h", house="Valorsmark")
     cand = SimpleNamespace(verb="retain", subject=TELLER)
     for arm, reads in (("legacy", False), ("regard", True), ("declared", True)):
-        fx = _fx(0.5, stance_polarity=arm)
-        assert _stance_arm(p, cand, fx, None) == (0.5 * STANCE_MAX if reads else 0.0), arm
+        fx = _fx(3.0, stance_polarity=arm)
+        assert _stance_arm(p, cand, fx, None) == (-3.0 if reads else 0.0), arm
         assert _stance_arm(p, cand, _fx(0.0, stance_polarity=arm), None) == 0.0, arm
-    assert DEFAULT_FIXTURES.get("stance_polarity") == "declared" and DEFAULT_FIXTURES.get("heritage_gain") == 0.5
+    assert DEFAULT_FIXTURES.get("stance_polarity") == "declared" and DEFAULT_FIXTURES.get("heritage_gain") == 3.0
 
 
 def test_an_opponent_row_reads_the_term_negated_at_declared_and_not_at_regard():
     """`fight` is a row whose subject is the act's opponent (`options.subject_is_opponent`): `declared` NEGATES the
     term there and `regard` keeps `+`. PLANTED FAILURE: the negation removed from `_stance_arm` -- the `declared`
-    arm reads `+0.5 * STANCE_MAX`, red."""
-    p = _hearer("h", {"einhir_restoration": 5})
+    arm reads -3, red."""
+    p = _hearer("h", house="Valorsmark")
     cand = SimpleNamespace(verb="fight", subject=TELLER)
-    assert _stance_arm(p, cand, _fx(0.5, stance_polarity="declared"), None) == -0.5 * STANCE_MAX
-    assert _stance_arm(p, cand, _fx(0.5, stance_polarity="regard"), None) == 0.5 * STANCE_MAX
+    assert _stance_arm(p, cand, _fx(3.0, stance_polarity="declared"), None) == 3.0
+    assert _stance_arm(p, cand, _fx(3.0, stance_polarity="regard"), None) == -3.0
     assert _stance_arm(p, cand, _fx(0.0, stance_polarity="declared"), None) == 0.0
