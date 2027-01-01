@@ -94,6 +94,7 @@ sentences:
   army.ordered: "{who} gave orders to {whom}"
   army.drilled: "{who} drilled men of {whom}"
   army.recruited: "{who} raised men for {whom}"
+  men.levied: "{who} took men of {whom} for soldiers"
   arrest.made: "{who} arrested {whom}"
   arrest.refused: "{who} was not able to arrest {whom}"
   arrest.resisted: "{whom} resisted arrest by {who}"
@@ -400,6 +401,7 @@ stems:
   stores: "{whom} has {value} in store"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
+  levied: "{value} men were taken from {whom} for soldiers"
   lacks: "{whom} has no {value}"
   card: "at {whom}, {value}"                                       # the card's own text
   war: "{whom} is at war with {value}"
@@ -681,6 +683,7 @@ unattributed:
   argument.won: "an argument about {whom} was won"
   argument.lost: "an argument about {whom} was lost"
   army.recruited: "men were raised for {whom}"
+  men.levied: "men were taken for soldiers from {whom}"
   arrest.made: "{whom} was arrested"
   capability.raised: "{whom} grew more skilled"
   challenge.issued: "{whom} was challenged"

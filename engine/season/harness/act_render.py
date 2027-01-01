@@ -333,8 +333,10 @@ class Words:
         if kind == "petition":
             return f"a petition about {about('terms')}"
         if kind == "dispensation":
-            form = str(m.get("form") or "order").replace("_", " ")
-            return f"the {form} concerning {about('terms')}"
+            form = str(m.get("form") or ("warrant" if m.get("warrant") else "order")).replace("_", " ")
+            given = f"{self.name(m['by'])}'s {form}" if m.get("by") else f"the {form}"
+            touched = [self.name(x) for x in m.get("touches") or () if x != m.get("terms")]
+            return f"{given} concerning {about('terms')}" + (f", to raise men from {' and '.join(touched)}" if touched else "")
         if kind == "case":
             return f"the case against {about('terms')}"
         if kind == "challenge":

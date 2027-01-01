@@ -59,9 +59,10 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
 from ..data.instruments import UNLESS_KEY
-from ..queries.person_q import shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
+from ..state.containment import edge_named
 from ..state.carriers import Claim, Event, Said, subject_of
 from ..state import ledgers
 from ..state.ids import H, draw_factory
@@ -1276,7 +1277,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 did = (*did, did[1])
             if did and did[0] is not None and did[1] is not None and did[0] not in subjects:
                 subjects = list(subjects) + [did[0]]
-        for n, subj in enumerate(subjects):
+        about = [(s, None if did is None else did[1] if s == did[0] else s if s == did[3] and did[2] else None) for s in subjects]
+        if did and isinstance(did[1], tuple):      # a deed done to several: one claim of each, and one of its doer for each
+            about = [(s, s if s in did[1] and did[2] else None) for s in subjects if s != did[0]] + [(did[0], x) for x in did[1] if did[0] is not None]
+        for n, (subj, touched) in enumerate(about):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue
             cid = (e.id if via_knot and n == 0
@@ -1287,7 +1291,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
-            touched = None if did is None else did[1] if subj == did[0] else subj if subj == did[3] and did[2] else None
             c = Claim(cid, pid, subj, e.kind, True, w.tick, src, conf, "own", e.day,
                       doer=doer, touched=touched)
             if refracting:
@@ -1402,7 +1405,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
-        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED)      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
         reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
@@ -1415,6 +1418,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     continue
                 if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
+                if pid != actor and e.kind == world_q.MEN_LEVIED and o.predicate != world_q.LEVIED_STEM and obs_mode != "total":
+                    continue
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat
                 # ⚠ AND A READ COMPUTED FROM THE LEDGER IS NEVER DEPOSITED INTO IT (see
@@ -1826,6 +1831,17 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _deposit(p, dc, e)
             if kind == world_q.CHALLENGE_DECLINED_KIND:     # v19 DUELS (DUEL-009): and WHICH call-out is over, so another to the same man still stands
                 _deposit(p, replace(dc, id=H(w.world_seed, w.tick, pid, f"over:{e.id}:{rec.id}"), subject=rec.id, predicate=CHALLENGE_OVER), e)
+    # AN OATH IS KNOWN TO WHOEVER IT IS SWORN TO, wherever they stand, and by who swore it: it is how a lord knows whom he may order (`person_q.commanded_read`). He takes the two claims an oath is, who swore and
+    # the oath itself, where the fan left him without: one sworn in writing when the letter reaches him, any other in the stretch it was sworn in. [ASSUMPTION; Jordan to correct: that he is there, or hears of it at once]
+    sworn = [(h.subject, e, t) for e in events if e.kind in DUTY_OATHS for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == "oblige" and (h := hold_force(w, t.object)) is not None]
+    sworn = [(pid, e, t) for pid, e, t in sworn if getattr(causing_act(w, e), "sent_to", None) != pid]
+    sworn += [(pid, e, t) for pid, e, _ch in fan if e.kind in DUTY_OATHS and getattr(causing_act(w, e), "sent_to", None) == pid
+              for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == "oblige" and (h := hold_force(w, t.object)) is not None and h.subject == pid]
+    for pid, e, t in sworn:
+        p = w.persons.get(pid)
+        for about in (anchor_of(w, e), t.id) if p is not None and pid != t.subject else ():      # a covered swearer by his cover
+            if about is not None and not any(c.subject == about and c.predicate == e.kind and not c.chain and (c.when, c.lap) == (w.tick, e.day) for c in p.ledger):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"sworn:{e.id}:{about}"), pid, about, e.kind, True, w.tick, CHANNEL_CLAIM_SOURCE[SEAT_CHANNEL], conf, "own", e.day), e)
     # ED-FA-0059: AN ORDER RUN OUT UNANSWERED IS WITHHELD IN THE EYES OF WHO GAVE IT (`world_q.order_ignored_by`) -- a claim in his ledger alone, so `person_q.suspicions` counts silence as it
     # counts an open refusal, and nobody else learns of it. Once per writ: he holds no such claim already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     for e in (x for x in events if x.kind == world_q.STAGE_MATURED_KIND):

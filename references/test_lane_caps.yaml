@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          gossip pushes out neither who serves under a lord nor that a post stands empty; an order names its giver and whom it touches; a muster is known in each town it drew men from and in no other
       - batch: how a king is unseated (`ED-FA-0119`, `ED-FA-0144`, 2027-01-01, #1201)
         added: 5
         behaviour: >-
