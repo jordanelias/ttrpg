@@ -219,7 +219,7 @@ def acquaintance(w, who: str, other: str) -> Claim:
 
 
 def _skills_for(w, pid: str, seat) -> dict:
-    """WHAT SOMEBODY WHO COMES FORWARD FOR `seat` IS GOOD AT (ED-FA-0158): one or two of the skills the post asks for (`data/rosters.py::post_skills`), as often as not the one its work mostly turns on among them, each at a rank of 1 to
+    """WHAT SOMEBODY WHO COMES FORWARD FOR `seat` IS GOOD AT (ED-FA-0158): one or two of the skills the post asks for (`data/rosters.py::post_skills`), more often than not the one its work mostly turns on among them, each at a rank of 1 to
     `Fixtures newcomer_skill`'s first figure, or one above it by its second. For a post that asks for nothing in particular, and at `None` (the control), what the life they have led taught them, one of those the written people have."""
     draw, asked, arm = draw_factory(w.world_seed, lambda: 0), () if seat is None else post_skills(seat.id), w.fixtures.get("newcomer_skill")
     if not asked or arm is None:
@@ -262,7 +262,7 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
     # ED-FA-0141: SOMEBODY WHO COMES FORWARD IS A WHOLE PERSON (a player may one day take them up, ED-WR-0137): they live there, hold the creed of the people they come from, lean as anyone nobody
-    # has written does, have led a life that taught them something, and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
+    # has written does, are good at something (`_skills_for`), and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
     if pid.startswith(NEWCOMER_PREFIX):
         w.add_tenure(Tenure(f"t_{pid}_home", pid, at, RESIDE_KIND, w.tick))
         p.pursuits = seed_pursuits(w.world_seed, pid, pid)

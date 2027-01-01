@@ -2077,7 +2077,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         no_to = functools.cache(lambda seat: declined_post(p, seat))
         ranked = [c for c in ranked if c.verb != "confer" or (c.operands or {}).get("to") not in no_to(c.subject)]
         # ED-FA-0141: WHO IS AT HAND IS ASKED BEFORE ANYBODY IS SENT FOR: somebody sent for before, or here with them now, whom they rate no lower than
-        # somebody nobody knows (`fit_term`, whose 0 that is): so nobody who has a post, and nobody of another house unless liked or able enough to make up for it (the coordinator, 2027-01-01)
+        # somebody nobody knows (`fit_term`, whose 0 that is): so nobody who has a post, and nobody of another house unless liked or able enough to make up for it (the coordinator, 2027-01-01). At `confer_fit_weight` 0, the control, nobody is rated and anybody at hand will do
         here = set(present_persons(p.ledger, p.id))
         at_hand = lambda c: ((who := c.operands["to"]).startswith(NEWCOMER_PREFIX) or who in here) and who != p.id and fit_term(p, c, fx, standing) >= 0
         served = {c.subject for c in ranked if c.verb == "confer" and not raising(c) and at_hand(c) and leans(c) and open_to(c)}
