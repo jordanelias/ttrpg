@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import HARM_GRADES, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -60,6 +60,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
+from .queries.person_q import LIE_CALLED_BY
 from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id, DUTY_OATHS, addressees_of   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
@@ -356,6 +357,10 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return changed[0] if changed else None
     if role == "other_party":                     # the party to a two-party fight who did not yield
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
+    if role == "accuser":                         # who called the teller a liar
+        return next((o.value for o in e.observed or () if o.predicate == LIE_CALLED_BY), None)
+    if role == "shown":                           # whom a forged paper was made for
+        return pay.get(SHOWN_KEY)
     if role == "accused":                         # the one a charge is against, and nobody where the matter was a seat to fill
         return subject if _named_role(w, e, act, "filer") is not None else None
     if role == "filer":                           # who keeps the case file of the matter, whether or not this sitting wrote a stage on it
@@ -734,7 +739,7 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
       1. THE SEAT is `Act.via` of the act that caused the Event (`state/attribution.causing_act`,
          `actor_of`'s own first-match rule) -- `04:120` (AX-1): *"only a person acts ... a seat
          enters through `Act.via`"*. An Event no act caused, or an act exercised through no seat
-         (every `own` verb), admits nobody THROUGH THIS PREDICATE (`loop/witness.py`'s IN-22 purview limb is the one other admission under this channel: reads only, to seat holders, `rosters.yaml` states it). The retired predicate's EVENT side -- kinds a
+         (every `own` verb), admits nobody THROUGH THIS PREDICATE (`loop/witness.py`'s IN-22 purview limb admits seat holders under this channel, to reads only, as `rosters.yaml` states; and whoever keeps a town to what is done in secret there, by a draw, ED-FA-0158). The retired predicate's EVENT side -- kinds a
          `remit:` verb emits -- is what `via` now says exactly: the acts a post did under its remit.
       2. THE OBLIGEES are `world_q.establishment_of(w, seat)`, a Query over live `oblige` Tenures,
          and this channel is its caller -- r2 `05` §A.1.5 RULED (d): *"`establishment_of` becomes the
@@ -965,8 +970,8 @@ def doer_known(w: "World", e) -> Optional[str]:
 
 def _heads_hurt(w: "World", e, lords: set) -> set:
     """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, small ones too, for those are what a quarrel builds from): a leader hears what is
-    done to their people. A work damaged is not sent: whoever did it did not sign it. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
-    if e.kind not in HARM_GRADES and e.kind != DUEL_FOUGHT or (act := causing_act(w, e)) is None:
+    done to their people, but for what is done in secret or in words (`unsent`). A work damaged is not sent: whoever did it did not sign it. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
+    if (e.kind not in HARM_GRADES or e.kind in UNSENT_HARMS) and e.kind != DUEL_FOUGHT or (act := causing_act(w, e)) is None:
         return set()
     row = DEED_TOUCHES.get(e.kind, {})
 

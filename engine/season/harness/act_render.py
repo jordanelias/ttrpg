@@ -196,7 +196,7 @@ SOMEONE = "someone"
 
 
 #: What an order says it orders, over the place it names.
-ORDERS = {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men", "drill": "drill their men at {}"}
+ORDERS = {"hold": "hold {}", "mend": "go to {} and mend it", "attend": "attend the sitting at {}", "muster": "muster men", "drill": "drill their men at {}", "see": "go to {} and find out about a complaint"}
 #: The operands that say in what manner a thing is done, each value a plain word (`Words.choice`).
 MANNERS = ("form", "posture", "questioning", "kind")
 #: The claim stems whose value is a measure of goods, the goods named after the colon.
