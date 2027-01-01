@@ -228,6 +228,8 @@ the longest (LAWS is large, and PARISH follows it): **PARISH is the first card t
   its holders' memories "and nobody else's". Questions: the act of arguing forms only on a proposition, so a
   question written as a remembered fact, as the first draft had it, would never be argued. What an argument moves
   is ARGUMENT's; what a person chooses to say is TELLING's.
+- **A secret is a deed first.** Each secret's deed is put in the log as something that happened, with the traces such a
+  deed leaves, and memories follow from it. A memory with no deed behind it can be told and never found.
 - **What it does not do.** It does not lower the count of pairs the game reads as opposed. That reading
   (`queries/world_q.py::commensurate`) looks at the five loyalties only. What lowers it is a setting that exists,
   `held_reading`: on world 0 it gives 4,652 opposed pairs of 4,950 as shipped and 1,148 at its other value. SWITCHES

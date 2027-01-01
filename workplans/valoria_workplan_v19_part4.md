@@ -439,7 +439,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Waits for.** ARGUMENT (same track); NEWS.
 - **Wrong if.** Tellings fall by more than a quarter; or a rumour is as strong at the third mouth as at the first.
 - **Rests on.** Jordan's test for any mechanic (23 December): content is pulled in from the world, used, and then
-  affects the world. A plain telling keeps its roll, by ruling A-24 (what is in doubt is drawn).
+  affects the world. A plain telling does not roll: it is done once chosen, and
+  whether it is believed is the hearer's own judgement (`ED-IN-0615`, 30 December, later than A-24, which said otherwise).
 - **Rows.** `KNOW-012`, `KNOW-020`, `KNOW-031`, `KNOW-040`, `KNOW-044`, `KNOW-051`, `KNOW-053`. **Moves:** yes.
 
 ### INQUIRY · track: talk, a second session · L
