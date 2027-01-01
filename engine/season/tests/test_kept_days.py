@@ -193,14 +193,15 @@ def test_one_who_must_leave_today_for_their_own_court_leaves_today_whatever_they
     assert left[:1] == [19] and next(a for a in w.acts if a.id == "ride" or a.verb == "move").day == 19
 
 
-@pytest.mark.parametrize("due,until", [(30, 18), (50, 25)], ids=["would-be-late", "still-in-time"])
-def test_a_visit_makes_their_work_no_longer_where_they_would_then_be_late_for_their_own_court(monkeypatch, due, until):
+@pytest.mark.parametrize("due,until,done", [(30, 18, False), (50, 25, False), (30, 18, True)], ids=["would-be-late", "still-in-time", "on-its-last-day"])
+def test_a_visit_makes_their_work_no_longer_where_they_would_then_be_late_for_their_own_court(monkeypatch, due, until, done):
     w = _called(monkeypatch, due)
-    w.persons[DUKE].under_way = Underway(_act("long", "research", via=None, subject="S"), ELSEWHERE, ELSEWHERE, (0, 1), (0, 18 if due == 30 else 24))
+    w.persons[DUKE].under_way = Underway(Act("long", DUKE, "research", payload={"subject": "S"}, form=WORK), ELSEWHERE, ELSEWHERE, (0, 1), (0, until - (due == 50)))
     _stands(w, PARTY, ELSEWHERE)
     met = Act("m", PARTY, "interview", payload={"subject": DUKE, "to": DUKE}, form=MET)
-    _kept, _ends, given = work_due(w, mint_token(w, WriteClass.ACTS), 10, {"m": Scene("m", PARTY, [met], day=10, days=1)}, {})
-    assert given == {DUKE: 1} and w.persons[DUKE].under_way.until == (0, until)
+    day = until if done else 10
+    _kept, ends, given = work_due(w, mint_token(w, WriteClass.ACTS), day, {"m": Scene("m", PARTY, [met], day=day, days=1)}, {})
+    assert given == {DUKE: 1} and w.persons[DUKE].under_way.until == (0, until) and [a.id for a in ends] == ["long"] * done
 
 
 def test_one_who_must_ride_to_their_own_court_sits_at_no_other_on_the_days_of_the_road(monkeypatch):
