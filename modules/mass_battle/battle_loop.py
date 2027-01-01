@@ -181,24 +181,22 @@ def _close_on(atom, runner):
     return mine, his
 
 
-def _as_they_turn(unit_a, unit_b, t, rearguard):
-    """`[(striker, struck unit, its army, men felled)]`: what each unit that stands fells of the units that have broken since this was last asked, as they turn to run: one chaser's blow
-    (`pursuit_damage`) from its men in reach of them, who keep their place, a man striking one enemy. Read off where all stand, so two that broke together strike nothing."""
+def _at_the_runners(unit_a, unit_b, t, rearguard):
+    """`[(striker, struck unit, its army, men felled)]`: what each unit that stands fells this tick of the broken men within its reach: a chaser's blow (`pursuit_damage`) from men who
+    keep their place, each at one enemy, and none from a man with a standing enemy on him. Read off where all stand, so two that broke together strike nothing. Who has a clear way to his rear is
+    out of reach in a tick or two; who has the enemy round him is not."""
     from modules.mass_battle.orchestration import pursuit_damage
     blows = []
     for me, foe in ((unit_a, unit_b), (unit_b, unit_a)):
-        broke = [u for u in foe.units if u.routed and u.present and not u.turned_to_run]
+        broke = [u for u in foe.units if u.routed and u.present]
         for atom in me.units if broke else ():
-            busy = set()
+            busy = set() if foe.routed else set(atom.halted_cells)
             for runner in broke if atom.present and not atom.routed else ():
                 mine, his = _reach(atom, runner)[1:]
                 mine = [c for c in mine if c not in busy and not atom.cell_broken(c)]
                 busy.update(mine)
                 if mine:
                     blows.append((atom, runner, foe, pursuit_damage(me, atom, foe, tick=t, target=runner, touching=(mine, his), rearguard=rearguard)))
-    for army in (unit_a, unit_b):
-        for u in army.units:
-            u.turned_to_run = u.routed
     return blows
 
 
@@ -223,7 +221,7 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
         it a tick (`target_delay_ticks`), Failure pursues.
     A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick a broken unit flees one tick's march (`_run`), chased or not. Its chaser strikes the runners its men can
     reach (`pursuit_damage`; the men come off the runner's army and cells and are counted in its `pursuit_lost`), then closes on the nearest of them at its own
-    pace (`chase_pace`), and each file it brings tires by one clash. Whoever else stands against a unit that breaks strikes it once as it turns (`_as_they_turn`). It ends when there is nobody left to follow (`_follows`: rallied, no men left, off the field, or faster
+    pace (`chase_pace`), and each file it brings tires by one clash. Whoever else stands strikes the runners within his reach (`_at_the_runners`). It ends when there is nobody left to follow (`_follows`: rallied, no men left, off the field, or faster
     than the chaser), or when the chaser is called back by its commander (`Unit.called_back`); the chaser then picks its
     next target. A unit never stands over a body it is not chasing. `chasing` keeps every chase of the bout, `(id(chaser), id(runner))` ->
     `[chaser, runner, ticks chased, side, slot]`: `run_battle` keeps a unit that is chasing out of every contact.
@@ -234,7 +232,7 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
     if STAND['arm'] != 'on':
         return
     bout = getattr(unit_a, '_bout', 0)
-    now, turning = _chasing_now(chasing), _as_they_turn(unit_a, unit_b, t, rearguard)
+    now, standing = _chasing_now(chasing), _at_the_runners(unit_a, unit_b, t, rearguard)
     for side, me, foe in (('A', unit_a, unit_b), ('B', unit_b, unit_a)):
         for slot, atom in enumerate(me.units):
             if atom.routed or atom.disordered or getattr(atom, '_held_back', None) == bout:
@@ -272,7 +270,7 @@ def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
             if dmg > 0:
                 _fell_runners(foe, entry[1], dmg, t)
     after = _chasing_now(chasing)
-    for atom, broken, foe, dmg in turning:
+    for atom, broken, foe, dmg in standing:
         if dmg > 0 and id(atom) not in after:   # a chaser has struck his own blow
             _fell_runners(foe, broken, dmg, t)
     _run(unit_a, unit_b, t)

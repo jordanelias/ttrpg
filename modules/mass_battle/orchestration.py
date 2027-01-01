@@ -695,7 +695,7 @@ def _is_moving_atom(atom):
                 or (atom._route_idx < len(atom.route) and hasattr(atom, '_node_anchor')))
 
 
-from modules.mass_battle.battle_loop import _chasing_now, chase_step, run_battle  # `run_battle` is re-exported here
+from modules.mass_battle.battle_loop import _chasing_now, _reach, chase_step, run_battle  # `run_battle` is re-exported here
 
 # ─── BETWEEN-TURN CONSTANTS (D-1, D-9) ──────────────────────────────────────
 # The multi-turn loops that read these live in systems/mass_battle/sim/multi.py (workbench code), which reads
@@ -1376,7 +1376,7 @@ def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):
          its morale is `RALLIED_MORALE`, and it is not pursued. Partial: it withdraws in order and is pursued at the rearguard penalty
          (`rearguard=True`). Failure, or no commander to roll: it runs, and is pursued as it stands.
       2. PURSUIT, unless rallied: the beaten run for the edge, tick by tick, and each unit of the winner's that chases (`battle_loop.chase_step`: horse, and
-         foot told to) follows and strikes, until nobody has anyone to follow or night falls (`daylight` ticks: one bout's, or what the field has left of its day). Every phase of it is a window (`on_window`): a commander may call a unit back.
+         foot told to) follows and strikes, and whoever stands strikes the runners in his reach, until nobody has anyone to follow or to reach or night falls (`daylight` ticks: one bout's, or what the field has left of its day). Every phase of it is a window (`on_window`): a commander may call a unit back.
     Returns `(men of A lost to pursuit, men of B lost to pursuit)`. `tick` is the tick the field ended on, in the draws' keys (A-30)."""
     if unit_a.routed == unit_b.routed:
         return 0.0, 0.0
@@ -1412,7 +1412,7 @@ def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):
         for u in winner.units:
             u.reforming = False                     # a change of weapon costs its tick, no more
         resolve_toi_and_commit(unit_a.units, unit_b.units)
-        if not _chasing_now(chasing):
+        if not _chasing_now(chasing) and not any(_reach(u, r)[1] for u in winner.units if u.present and not u.routed for r in routed.units if r.present):
             break
         if on_window is not None and (t - tick) % TICKS_PER_PHASE == 0:
             on_window(t)

@@ -507,7 +507,6 @@ class Unit:
     # None immediately -> byte-exact/inert for any existing Unit that never receives a route.
     route: Tuple[Tuple[float, float], ...] = ()
     _route_idx: int = 0
-    turned_to_run: bool = False   # broken, and whoever stood against it has had his blow (`battle_loop._as_they_turn`)
     # [A3, ED-MB-0067 Part A / ED-1090's own queued reconciliation, ED-MB-0073] Names the Officer
     # (by Officer.name, in the parent Army's `officers`) commanding this subunit, or None for a
     # direct report to the general. Bookkeeping only -- validated once at build_army construction
