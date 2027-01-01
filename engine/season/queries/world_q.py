@@ -128,7 +128,7 @@ from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import faction_named, thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import faction_named, giver_named, warned_of, thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
@@ -12864,8 +12864,27 @@ def _card_ordered_against(w, p, k):
             continue
         aim = rec.subject_matter.get("terms")
         if aim in k["ties"]:
-            out.append((k["ties"][aim], (rid, aim), ()))
+            out.append((k["ties"][aim], (rid, aim), (), None, (aim,)))
     return out
+
+
+def _card_warrant_heard(w, p, k):
+    """A WARRANT that he has read or been told of, his to serve or not but none he gave, for somebody he thinks well of and has not heard taken: that one may be warned."""
+    heard: dict = {}            # whom it is for -> when he last had word of one: only what he says of them after that is a warning given
+    for c in p.ledger:
+        if c.predicate not in WARNING_KINDS and (whom := warned_of(c)) not in (None, p.id) and p.id not in (issuer_of(w, c.subject), giver_named(p.ledger, c.subject)):
+            heard[whom] = max((c.when, c.lap), heard.get(whom, (c.when, c.lap)))
+    return [(_nearest(k["ties"], aim), (aim,), (), since, (aim,)) for aim, since in heard.items() if regard(p, aim, w.fixtures) > 0 and _heard_taken(w, p, aim) is None]
+
+
+def _card_wanted(w, p, k):
+    """A WARRANT OUT FOR `p` THEMSELVES, that they have had word of while still at large: they may go to where they believe one of their own is, or home, out of this town. Theirs is the nearest tie there is."""
+    words = [c for c in p.ledger if c.predicate not in WARNING_KINDS and warned_of(c) == p.id]
+    if not words or _detention_seat(p) is not None or max(c.when for c in words) < w.tick - 1:
+        return []
+    here = settlement_at(w, place_of(w, p.id))
+    havens = tuple(r for r in dict.fromkeys((*whereabouts_named(w, p, tuple(k["ties"])), *home_when_away(w, p))) if r in w.rungs and settlement_at(w, r) != here and not arrival_only(w, r))
+    return [("kin", havens, tuple((r, HAVEN_CLASS) for r in havens))] if havens else []
 
 
 def _card_secret_of_ours(w, p, k):
@@ -12992,7 +13011,8 @@ def _plots(w, p, k, asked: bool):
             continue
         ids = (plotter, target) if asked else (plotter,)
         warn = () if asked else _to_warn(p, plotter)
-        out.append((_nearest(k["ties"], *ids, *warn), ids, (), None, warn))
+        since = None if asked else max((c.when, c.lap) for c in p.ledger if c.subject == plotter and c.predicate in VERB_TABLE["conspire"].deeds)
+        out.append((_nearest(k["ties"], *ids, *warn), ids, (), since, warn))
     return out
 
 
@@ -13309,7 +13329,7 @@ def _card_done_in_your_name(w, p, k):
 
 
 #: One reader for each private card, in the order that breaks a tie of ties. A card with no `occasion_answers` row is not asked.
-_PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("ordered_against", _card_ordered_against), ("secret_of_ours", _card_secret_of_ours),
+_PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("wanted", _card_wanted), ("ordered_against", _card_ordered_against), ("warrant_heard", _card_warrant_heard), ("secret_of_ours", _card_secret_of_ours),
                   ("kin_held", _card_kin_held), ("friend", _card_friend), ("two_offers", _card_two_offers), ("plot_asked", _card_plot_asked),
                   ("plot_heard", _card_plot_heard), ("word_due", _card_word_due), ("last_order", _card_last_order))
 #: And one for each office card, asked first: at the same tie what only the post brings is told, being the narrower of the two (a leader's follower's hidden deed is `done_in_your_name` before `secret_of_ours`).

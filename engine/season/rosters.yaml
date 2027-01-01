@@ -6022,6 +6022,9 @@ rosters:
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
+    # a warrant out for them, which they have had word of (`world_q._card_wanted`): going elsewhere answers it, at `field`'s worth. And one out for somebody of theirs: telling them
+    wanted:          {answered_by: [move], tie: [kin], steps: 6}
+    warrant_heard:   {answered_by: [tell], tie: [kin, friend, sworn, bound], to_named: [tell]}      # said to anybody else it warns nobody
     ordered_against: {answered_by: [comply, "evade / defy", construe, tell], tie: [kin, friend, sworn]}
     secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}
     kin_held:        {answered_by: [petition, move, tell, march], tie: [kin, friend]}

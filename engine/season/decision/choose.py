@@ -62,7 +62,7 @@ from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_again
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen, warned_of,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -325,10 +325,12 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
     said = (getattr(c, "operands", None) or {}).get(SAID_KEY)
-    if c.verb not in LIE_VERBS and row.counterparty == "to" and said is not None and said.predicate in WARNING_KINDS and said.touched is not None and (c.operands or {}).get("to") != said.subject:
+    if c.verb not in LIE_VERBS and row.counterparty == "to" and said is not None and (whom := warned_of(said)) is not None and (c.operands or {}).get("to") != (by := giver_named(p.ledger, said.subject) if said.predicate not in WARNING_KINDS else said.subject) \
+            and (said.predicate in WARNING_KINDS or (c.operands or {}).get("to") == whom):         # a plot may be told to whoever could stop it; a warrant is a warning to the one it names and to nobody else
         # A WARNING: for the one threatened (themselves above all), against whoever threatens, and less gladly where that one stands above them [ASSUMPTION; medium; Jordan to correct: one step for the fear]
-        for_whom = STANCE_MAX if said.touched == p.id else regard(p, said.touched, fx)
-        return _bounded(for_whom - regard(p, said.subject, fx) - (VALENCE_STEP if named_station(p.ledger, said.subject) > own_station(p) else 0.0), clamp)
+        # `by`: who threatens, a plotter or whoever a warrant says gave it; nobody, where it does not say
+        for_whom = STANCE_MAX if whom == p.id else regard(p, whom, fx)
+        return _bounded(for_whom - (0.0 if by is None else regard(p, by, fx) + (VALENCE_STEP if named_station(p.ledger, by) > own_station(p) else 0.0)), clamp)
     if c.verb in LIE_VERBS:
         # LIES: what it gains him is worth a step, and told against somebody it is wanted by how ill he thinks of them [ASSUMPTION; Jordan to correct: one step]
         return (VALENCE_STEP if (getattr(c, "operands", None) or {}).get(LIE_GAIN_KEY) else 0.0) - (r if subject else 0.0)

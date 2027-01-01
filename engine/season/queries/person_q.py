@@ -47,6 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed
 from ..data.rosters import PROMISE_SIGNS
+from ..data.rosters import WARNING_KINDS, is_warrant
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -4004,6 +4005,19 @@ def content_said(c) -> "dict | None":
     if not sep or stem != RECORD_CONTENT.get("predicate") or c.value is None:
         return None
     return dict(c.value)
+
+
+def warned_of(c) -> Optional[str]:
+    """WHOM THE CLAIM (OR `Said`) `c` IS A WARNING TO, or `None`: the one a deed of `rosters.yaml: warning_kinds` touches, and the one a warrant names."""
+    if c.predicate in WARNING_KINDS:
+        return c.touched if c.touched != c.subject else None
+    content = content_said(c)
+    return content.get(ABOUT_KEYS[content_kind(c)]) if content is not None and is_warrant(content_kind(c), content) else None
+
+
+def warnings_held(p: PersonInterior, about: Optional[str]) -> list:
+    """The claims `p` holds that warn somebody else, of `about`: a deed of `about`'s, or a warrant that is `about` or names them. None of a deed of `p`'s own, oldest first."""
+    return [] if about in (None, p.id) else [c for c in p.ledger if (whom := warned_of(c)) not in (None, p.id) and about in ((c.subject,) if c.predicate in WARNING_KINDS else (c.subject, whom))]
 
 
 def content_kind(c) -> "str | None":

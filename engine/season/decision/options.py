@@ -28,7 +28,7 @@ from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it
 from ..data.rosters import ADMIT_ACT, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
-from ..data.rosters import NAMES_VOTE_KEY, WARNING_KINDS
+from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
@@ -63,7 +63,7 @@ from ..queries.person_q import stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    warnings_held, _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
@@ -143,11 +143,6 @@ def _believed_known(p: Person, hearer: str) -> Callable:
     with_him = {(s.when, s.lap) for s in p.ledger if s.predicate == SEEN_PREDICATE and s.source == "firsthand" and getattr(s.value, "who", None) == hearer}
     theirs = {c.id for c in attributed_deeds(p.ledger, hearer)}
     return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
-
-
-def _warnings(p: Person, doer: Optional[str]) -> list:
-    """The claims `p` holds that `doer` did what is a warning to somebody (`rosters.yaml: warning_kinds`) and that say to whom; none of `p`'s own doing."""
-    return [c for c in p.ledger if c.subject == doer and c.predicate in WARNING_KINDS and c.touched not in (None, doer) and doer != p.id]
 
 
 def _known_about(p: Person, hearer: str) -> Callable:
@@ -1054,7 +1049,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
                                 pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
                         if hearer is not None and hearer != entity and verb not in LIE_VERBS and row.small:
-                            said_of_entity[key] = _warning_first(said_of_entity[key], said_set(_warnings(p, entity), entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=False))
+                            warn = warnings_held(p, entity)
+                            said_of_entity[key] = _warning_first(said_of_entity[key], said_set(warn, warn[-1].subject, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=False) if warn else ())
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none

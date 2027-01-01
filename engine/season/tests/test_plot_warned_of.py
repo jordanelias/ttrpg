@@ -6,10 +6,10 @@ from types import SimpleNamespace as NS
 
 from ..data.rosters import WARNING_KINDS
 from ..decision.choose import Candidate, _toward_arm
-from ..decision.options import _warning_first, _warnings
+from ..decision.options import _warning_first
 from ..queries import world_q
-from ..queries.person_q import Said
-from ..state.carriers import Claim
+from ..queries.person_q import Said, warnings_held
+from ..state.carriers import Claim, Tenure
 from .test_letters import DUKE, _world
 from .test_travel import HOME, STAYS, WHO
 
@@ -29,7 +29,10 @@ def test_the_warning_is_said_first():
     assert _warning_first((news, skill), (WARNING,)) == (WARNING, news)
     assert _warning_first((news, skill), ()) == (news, skill)
     w = _knowing()
-    assert [c.id for c in _warnings(w.persons[DUKE], STAYS)] == ["c_plot"] and not _warnings(w.persons[DUKE], WHO) and not _warnings(NS(id=STAYS, ledger=w.persons[DUKE].ledger), STAYS)
+    me = w.persons[DUKE]
+    assert [c.id for c in warnings_held(me, STAYS)] == ["c_plot"] and not warnings_held(me, WHO) and not warnings_held(NS(id=STAYS, ledger=me.ledger), STAYS)
+    me.ledger.append(Claim("c_writ", DUKE, "rec:w", "content:dispensation", (("terms", WHO), ("warrant", True)), 0, "firsthand", 100, "own", 1))
+    assert [c.id for c in warnings_held(me, WHO)] == ["c_writ"] == [c.id for c in warnings_held(me, "rec:w")]       # a warrant warns whom it names
 
 
 def test_who_is_warned_and_how_gladly():
@@ -43,3 +46,18 @@ def test_who_is_warned_and_how_gladly():
     assert worth(**{WHO: 2}) > even > worth(**{STAYS: 2})
     other = Candidate("tell", STAYS, {"subject": STAYS, "to": WHO, "said": Said(STAYS, "body", 5, 100, (), None, None)})
     assert _toward_arm(me, other, w.fixtures, {}) == 0.0          # ordinary news is weighed as before
+
+
+def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
+    """Word of a warrant out for them gives somebody at large a reason to leave, for a place they believe one of theirs is, in another town. CONTROL: with no word of it, or a warrant for another, none."""
+    w = _knowing()
+    man = w.persons[WHO]
+    w.add_tenure(Tenure("t_kin", WHO, DUKE, "kin", since=0))
+    card = lambda: world_q._card_wanted(w, man, {"ties": world_q._ties(w, man), "writs": (), "asking": (), "owed": ()})
+    man.ledger.append(Claim("c_at", WHO, DUKE, "at", HOME, 0, "firsthand", 100, "own", 1))
+    assert card() == []
+    man.ledger.append(Claim("c_writ2", WHO, "rec:x", "content:dispensation", (("terms", STAYS), ("warrant", True)), 0, "told_by", 100, "own", 2, chain=(DUKE,)))
+    assert card() == []
+    man.ledger.append(Claim("c_writ3", WHO, "rec:w", "content:dispensation", (("terms", WHO), ("warrant", True)), 0, "told_by", 100, "own", 2, chain=(DUKE,)))
+    ((tie, places, _classed),) = card()
+    assert tie == "kin" and HOME in places
