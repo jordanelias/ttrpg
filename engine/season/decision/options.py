@@ -63,9 +63,9 @@ from ..queries.person_q import stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
-    held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
+    held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
@@ -141,6 +141,12 @@ def _believed_known(p: Person, hearer: str) -> Callable:
     with_him = {(s.when, s.lap) for s in p.ledger if s.predicate == SEEN_PREDICATE and s.source == "firsthand" and getattr(s.value, "who", None) == hearer}
     theirs = {c.id for c in attributed_deeds(p.ledger, hearer)}
     return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
+
+
+def _known_about(p: Person, hearer: str) -> Callable:
+    """`_believed_known` of `hearer` or of anybody `p` has seen about him since he last moved: what is said aloud is heard by all of them (LIES)."""
+    tests = [_believed_known(p, x) for x in dict.fromkeys((hearer, *present_persons(p.ledger, p.id)))]
+    return lambda c: any(known(c) for known in tests)
 
 
 def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool, subject: str) -> tuple:
@@ -292,7 +298,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
-    thought: dict = {}                  # and how well they think of each person a paper could lie about, read once: the fan asks it of every paper
+    thought: dict = {}                  # and how well they think of each person a paper or a lie could be about, read once (`feels`)
+
+    def feels(x: str) -> float:
+        if x not in thought:
+            thought[x] = regard(p, x, fx)
+        return thought[x]
     spent = None                        # FORGERY: `person_q.forgery_spent`, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `present_persons`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
@@ -308,7 +319,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             f"`Fixtures withheld_verbs` names {sorted(withheld - VERB_TABLE.keys())}, which the verb table "
             "lacks", "H-156", needs="`verb_table.yaml` verbs only",
             law="IN-26 -- a withheld verb is one the table forms; a name it lacks withholds nothing")
-    gone = absent_persons(p.ledger, p.id)    # v17 OFFER/1: who his own newest claim says is not there
+    gone = absent_persons(p.ledger, p.id) | believed_gone(p, fx)    # v17 OFFER/1: who his own newest claim says is not there; LIES: and whoever he believes dead
     # B21d.05: the duty decline's band, read and held to its floor once per call; what it derives from the actor alone is read at most once per
     # call and only when a row needs it (`duty`: whom his ledger names on his faction's seats; `lifted`: grievance per referent; `memo_duty`).
     band = betrayal_band(fx)
@@ -683,6 +694,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
+        lie_gains: dict = {}              # LIES: (entity, hearer) -> {false word: (what it gains, against whom)}
         said_of_entity: dict = {}           # entity -> `said_of` (this row's own-ledger read, per entity)
         held_of_entity: dict = {}           # entity -> `held_cites` (the claims he could cite about it, read once for every seat and conclusion that forms on it)
         concluded = None                    # B11.73: `conclusion_cites` of his own ledger, read once per call for a row that reports a conclusion
@@ -732,7 +744,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     # again; he may try once where he now is (a finding still fresh is `gone`, above).
                     if sought is None:
                         # his own eyes: being told where a man was is not having seen him. And nobody he has heard is dead
-                        sought = frozenset(x for x in _absent_since(p.ledger, None, {}).difference(_sightings(p.ledger, None)) if not heard_dead(p.ledger, x, (float("-inf"), 0)))
+                        sought = frozenset(x for x in _absent_since(p.ledger, None, {}).difference(_sightings(p.ledger, None)) if not heard_dead(p, x, (float("-inf"), 0), fx))
                     if subject not in sought:
                         continue
             # ⚠⚠ A CONTEST NEEDS TWO CLAIMANTS, AND A PERSON IS NOT THEIR OWN ADVERSARY.
@@ -924,9 +936,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     other = next((h for h in shown_to if h != against), None)
                     if other is None:
                         continue
-                    if against not in thought:
-                        thought[against] = regard(p, against, fx)
-                    if thought[against] >= 0:
+                    if feels(against) >= 0:
                         continue
                     if spent is None:
                         spent = forgery_spent(p)
@@ -997,15 +1007,18 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     # `said` depends on the entity, and for a telling on the hearer (`_told_first`), so a subject's
                     # telling is read once however many hearers it fans to.
                     entity = ops.get(ledger_of[0])
-                    # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A lie, and a row that addresses nobody, choose as before.
-                    hearer = ops.get("to") if _hears_by_presence(row) and verb not in LIE_VERBS else None
+                    # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A row that addresses nobody chooses as before.
+                    hearer = ops.get("to") if _hears_by_presence(row) else None
                     key = (entity, hearer)
+                    if key not in said_of_entity and verb in LIE_VERBS:
+                        # LIES: a row in `lie_verbs` says what is false, and only where it serves him (`lies_worth_telling`): with nothing to gain by it no Candidate is formed
+                        gains = lies_worth_telling(p, entity, hearer, fx, _known_about(p, hearer), feels, tick=tick, weigh=weigh) if hearer is not None else ()
+                        lie_gains[key] = {s: (gain, against) for s, gain, against in gains}
+                        said_of_entity[key] = tuple(s for s, _gain, _against in gains)
                     if key not in said_of_entity:
-                        # CR-27: a row in `lie_verbs` says the claim FALSELY (`lie_said_of`), every other row
-                        # says it as held (`said_of`); both are the actor's own ledger and nothing else.
+                        # CR-27: every other row says the claim as held (`said_of`), of the actor's own ledger and nothing else.
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
                         # Only a row whose `choice_sourced` line names `said` ranges over several (`issue` shares the form and takes the one pick).
-                        # v12 B11.54: a `lie` of an amount says it BOTH ways (`lie_said_of`'s tuple, spread by `said_set`), one Candidate each; the loop below forms them.
                         heard = p.ledger
                         if charges:      # the deeds `holds_dispute` counts as wrongs (`dispute_grounds`, at the decline's own fixtures), the newest of them; the `seen` claims stay, to pair a hand with a deed
                             grounds = dispute_grounds(p, entity, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
@@ -1020,7 +1033,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)
                                      or (c.subject == newest.subject and content_kind(c) is not None)] if newest else ()
                         said_of_entity[key] = _told_first(p, hearer, said_set(
-                            heard, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
+                            heard, entity, fx, p, pick=said_of, tick=tick, weigh=weigh,
                             choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
                                 pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
                     saids = said_of_entity[key]
@@ -1056,6 +1069,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**ops, "said": said}
                         if len(saids) > 1:       # a real choice: the rank is what the act's id and score read (`data/verbs.py::choice_values`)
                             cand_ops[SAID_RANK_KEY] = said_rank
+                        if verb in LIE_VERBS:
+                            gain, against = lie_gains[key][said]
+                            cand_ops |= {LIE_GAIN_KEY: gain} if against is None else {LIE_GAIN_KEY: gain, LIE_AGAINST_KEY: against}
                     if mood is not None:         # B25.06: the mood rides beside what he says (the creed's own mood overrides it below)
                         # v17 NEWS/2: ONLY AN AMOUNT CAN BE WISHED ("it ought to be eight"), or a wish he has heard. What was done, who did it, that a man is no more, is a report: he
                         # speaks of it as a thing he holds to be so whatever raised the question, or a culprit named at a need reaches the room as what ought to have been.
@@ -2618,7 +2634,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # nobody is raised to a seat whose holder is nominated first (`state/gate.py::CONFIRMED_BASES`): the resolution names somebody there already
         if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated":
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
-            while heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
+            while heard_dead(p, newcomer, (0, 0), fx) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
                 n += 1
                 newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"
             people, sitters = tuple(dict.fromkeys((*people, newcomer))), sitters | {newcomer}

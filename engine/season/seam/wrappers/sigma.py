@@ -2457,7 +2457,17 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
     Attunement (`w.persons[viewer]`); it decides nothing of the outcome and reads nothing of the seat; it writes nothing (`loop/witness.py::_sitting_claims` deposits it in his own ledger).
     [ASSUMPTION; medium; Jordan to correct; basis: the entry's chance `acc` for a two-valued sign; read so, a man below the scale's middle would be wrong more often than right,
     and the gate asks a share above 0.5 at Attunement 2; revert: `d.random() < acc`]"""
-    d = draw_factory(w.world_seed, lambda: w.tick)(viewer, f"bench_read:{sitting}:{seat}")
+    return _reads_sign(w, viewer, f"bench_read:{sitting}:{seat}", sign)
+
+
+def reads_the_lie(w: Any, viewer: str, act: Any) -> bool:
+    """LIES: DOES `viewer`, WHO KNOWS THE WORD IS FALSE, SEE THAT IT IS A LIE and no mistake? A bench's reading of a lean, by the same ladder and one keyed draw of his own."""
+    return _reads_sign(w, viewer, f"lie_read:{act.id}", 1) == 1
+
+
+def _reads_sign(w: Any, viewer: str, key: str, sign: int) -> int:
+    """`sign` as `viewer` takes it: the module's `read_sign` at his own Attunement, on his own stream `key`."""
+    d = draw_factory(w.world_seed, lambda: w.tick)(viewer, key)
     attunement = (w.persons[viewer].attributes or {}).get(descriptors.ATTRIBUTE_NAMES["attunement"])
     return composition.require(BENCH_READ_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if attunement is None else attunement, sign, d)
 

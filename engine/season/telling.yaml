@@ -154,6 +154,7 @@ sentences:
   confession.partial: "{whom} admitted part of it to {who}"
   confession.withheld: "{whom} would not confess to {who}"
   confidence.broken: "{who} passed on what was told in confidence about {whom}"
+  lie.called: "{who} was called a liar over what they said of {whom}"
   construal.impossible: "{who} found no other way to read {whom}"
   contest.undecided: "{who} and {whom} fought and neither won"
   convene.refused: "{who} could not call a sitting on {whom}"

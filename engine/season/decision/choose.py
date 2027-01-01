@@ -48,7 +48,7 @@ from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, 
 from ..data.verbs import (
     CHOSEN_ANSWERS,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
+    LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
@@ -61,7 +61,7 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -184,7 +184,7 @@ def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
     return named
 
 
-def _sender_of(p: Person, seat: str, memo: Optional[dict]) -> str:
+def _sender_of(p: Person, seat: str, fx: "Fixtures", memo: Optional[dict]) -> str:
     """WHO `p` BELIEVES HOLDS `seat`, THE SEAT THAT SENT HIM A WRIT (ED-FA-0059), or the seat id where he believes nobody else does. His newest `held_by` claim on it says so (it lands with the news of an
     appointment, and `holders_named` alone names the one who appointed beside the one appointed, in id order), unless he has heard since that the seat changed hands (then
     `holders_named` over that later news alone answers: the older news still names whoever made the last appointment) or that the holder died (then nobody does)."""
@@ -199,7 +199,7 @@ def _sender_of(p: Person, seat: str, memo: Optional[dict]) -> str:
             if any(c.subject == seat and c.predicate in HOLD_NEWS for c in since):
                 held = holders_named(since, seat)
             else:
-                held = () if heard_dead(p.ledger, said.value, key) else (said.value,)
+                held = () if heard_dead(p, said.value, key, fx) else (said.value,)
         sender = next((h for h in held if h not in (None, p.id)), seat)
         if memo is not None:
             memo[("sender", seat)] = sender
@@ -215,6 +215,8 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     row = VERB_TABLE.get(c.verb)
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
+    if c.verb in LIE_VERBS:        # LIES: toward whom it is told against; a lie told against nobody is weighed toward nobody
+        return (getattr(c, "operands", None) or {}).get(LIE_AGAINST_KEY) or ""
     # FORGERY: a drafted paper is made against the person it names (`to`), so he is who it is weighed toward, not the paper copied.
     if row.how == "drafting":
         return (getattr(c, "operands", None) or {}).get(row.counterparty) or own
@@ -222,7 +224,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
     if sent_by is not None:
         # v19 REGARD: an offer of terms names its maker, not a seat (`(maker, paper, predicate)`, `world_q.questions_for`): regarded as they are
-        return sent_by[0] if isinstance(sent_by, tuple) else _sender_of(p, sent_by, memo)      # `(maker, paper, predicate)`
+        return sent_by[0] if isinstance(sent_by, tuple) else _sender_of(p, sent_by, fx, memo)      # `(maker, paper, predicate)`
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -237,13 +239,13 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
         subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
     # ED-IN-0606: a crowd rises against whoever it believes holds the town, not the town, which is its home; where it has not heard who does, against nobody it can name.
     if row.referent_class == "Restive" and subject == own:
-        lord = _sender_of(p, own, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
+        lord = _sender_of(p, own, fx, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
         subject = "" if lord == own else lord
     # v19 WAR AND PEACE, first part (ED-FA-0121): an act done against a POWER (a war on it) is regarded toward whoever HIS ledger names as holding its head seat, other than himself; a power with no head seat,
     # or one whose holder he has not heard of, reads the power's own id, as before.
     head = HEAD_SEAT.get(FACTION_BY_PROP.get(own))
     if head is not None and row.regard_sign == -1 and subject == own:
-        led_by = _sender_of(p, head, memo)            # his newest word on who holds the head seat, or the seat itself
+        led_by = _sender_of(p, head, fx, memo)            # his newest word on who holds the head seat, or the seat itself
         subject = led_by if led_by != head else subject
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
@@ -310,6 +312,8 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         return r
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    if c.verb in LIE_VERBS:
+        return -r if subject else 0.0      # LIES: a lie told against somebody is wanted by how ill he thinks of them
     # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
     if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject, fx.get("estimate_window_seasons")):
         return r
