@@ -53,7 +53,7 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import RELIEF_ACTS, SHOWN_KEY, WARNING_KINDS
+from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -63,7 +63,7 @@ from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_s
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen, to_warn, warned_of, gives_warning,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen, gives_warning, warns,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, known_persons, present_persons,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
@@ -325,13 +325,12 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
     said = (getattr(c, "operands", None) or {}).get(SAID_KEY)
-    to = (getattr(c, "operands", None) or {}).get("to")
-    if c.verb not in LIE_VERBS and row.counterparty == "to" and said is not None and (whom := warned_of(said)) is not None:
-        by = said.subject if said.predicate in WARNING_KINDS else giver_named(p.ledger, said.subject)       # who threatens: a plotter, or whoever a warrant says gave it, and nobody where it does not say
-        if to != by and (to == whom or said.predicate in WARNING_KINDS and to in to_warn(p, by)):       # A WARNING is said to the one threatened, or of a plot to who could stop it; to anybody else it is ordinary talk
-            # for the one threatened (themselves above all), against whoever threatens, and less gladly where that one stands above them [ASSUMPTION; medium; Jordan to correct: one step for the fear]
-            for_whom = STANCE_MAX if whom == p.id else regard(p, whom, fx)
-            return _bounded(for_whom - (0.0 if by is None else regard(p, by, fx) + (VALENCE_STEP if named_station(p.ledger, by) > own_station(p) else 0.0)), clamp)
+    warning = warns(p, said, (getattr(c, "operands", None) or {}).get("to")) if c.verb not in LIE_VERBS and row.counterparty == "to" else None
+    if warning is not None:
+        # A WARNING: for the one threatened (themselves above all), against whoever threatens, and less gladly where that one stands above them [ASSUMPTION; medium; Jordan to correct: one step for the fear]
+        whom, by = warning
+        for_whom = STANCE_MAX if whom == p.id else regard(p, whom, fx)
+        return _bounded(for_whom - (0.0 if by is None else regard(p, by, fx) + (VALENCE_STEP if named_station(p.ledger, by) > own_station(p) else 0.0)), clamp)
     if c.verb in LIE_VERBS:
         # LIES: what it gains him is worth a step, and told against somebody it is wanted by how ill he thinks of them [ASSUMPTION; Jordan to correct: one step]
         return (VALENCE_STEP if (getattr(c, "operands", None) or {}).get(LIE_GAIN_KEY) else 0.0) - (r if subject else 0.0)

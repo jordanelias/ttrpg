@@ -2791,11 +2791,11 @@ verbs:
       Partial:      []
       Failure:      []
     emits:
-      Overwhelming: ["news.told", "confidence.broken", "lie.called"]
-      Success:      ["news.told", "confidence.broken", "lie.called"]
-      Partial:      ["news.told", "confidence.broken", "lie.called"]
-      Failure:      ["news.untold", "lie.called"]
-    emits_note: "v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, the fold's one act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. At the shipped `telling_privacy` 0 no circle exists and the kind is never emitted."
+      Overwhelming: ["news.told", "confidence.broken", "lie.called", "warning.given"]
+      Success:      ["news.told", "confidence.broken", "lie.called", "warning.given"]
+      Partial:      ["news.told", "confidence.broken", "lie.called", "warning.given"]
+      Failure:      ["news.untold", "lie.called", "warning.given"]
+    emits_note: "`warning.given` (ED-IN-0634): at any band, where what is said warns whoever it is said to, or whoever could stop it (`queries/person_q.py::warns`). v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, the fold's one act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. At the shipped `telling_privacy` 0 no circle exists and the kind is never emitted."
     contests_note: >-
       The prize is `a standing`, which is already rostered: loader invariant 9 (`04:467`) requires a
       verb's prize to be in the subsystem roster, and inventing a prize to dodge a ruling was considered

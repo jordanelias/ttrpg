@@ -2,14 +2,21 @@
 world: the Duke has heard that STAYS plots against WHO."""
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+
 from ..data.rosters import WARNING_KINDS
 from ..decision.choose import Candidate, _toward_arm
 from ..decision.options import _warning_first, opening_set
 from ..decision.questions import assemble
 from ..epistemic import Seen
 from ..queries import world_q
-from ..queries.person_q import Said, to_warn
-from ..state.carriers import Claim, Question, Tenure, interior_of
+from ..queries.person_q import WARNING_GIVEN, Said, regard, to_warn
+from ..state.carriers import Act, Claim, Question, Tenure, interior_of
+from ..data.matrix import WriteClass
+from ..loop.driver import SeasonDriver, mint_token
+from .test_in12_arrest import _fold_at
 from .test_letters import DUKE, _world
 from .test_travel import HOME, NEAR, STAYS, WHO
 
@@ -95,3 +102,30 @@ def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
     assert card()[0][1] == (NEAR,)       # with nobody elsewhere, the last other town they had word of
     man.ledger.append(Claim("c_gone", WHO, WHO, "travel.moved", True, 0, "firsthand", 100, "own", 5, doer=WHO))
     assert card() == []                  # they have gone, and are not sent home again
+
+
+@pytest.mark.parametrize("band, kind", [("Success", "news.told"), ("Failure", "news.untold")])
+def test_whoever_is_known_to_have_warned_somebody_is_held_to_it_by_whoever_laid_the_plot(band, kind):
+    """Believed or not, a warning is the teller's deed, told to whoever hears of it, and the plotter who does thinks the worse of them for it; the one warned does not.
+    CONTROLS: ordinary news of the plotter, and word of the plot to somebody it is not against and who could not stop it, are no such deed."""
+    def after(said, to):
+        w = _world(news=False, **{STAYS: HOME, WHO: HOME, OTHER: HOME})
+        w.persons[DUKE].ledger.append(Claim("c_plot", DUKE, STAYS, LAID, True, 0, "firsthand", 100, "own", 1, touched=WHO))
+        d = SeasonDriver(w)
+        act = Act("a_say", DUKE, "tell", payload={"subject": STAYS, "to": to, "said": said})
+        out = _fold_at(w, d, band, act)
+        d.act_of.update({e.id: act for e in out})
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        return w, [e.kind for e in out]
+    news = Said(STAYS, "body", 5, 100, (), None, None)
+    w, kinds = after(WARNING, WHO)
+    assert kinds[:2] == [kind, WARNING_GIVEN]
+    told = [c for c in w.persons[WHO].ledger if c.predicate == WARNING_GIVEN]
+    assert [(c.subject, c.touched) for c in told] == [(DUKE, STAYS)]
+    plotter, warned = w.persons[STAYS], w.persons[WHO]
+    plotter.ledger[:] = [c for c in plotter.ledger if c.predicate != WARNING_GIVEN]
+    before = regard(plotter, DUKE, w.fixtures), regard(warned, DUKE, w.fixtures)
+    plotter.ledger.append(replace(told[0], id="c_heard", holder=STAYS, chain=(WHO,)))      # the word of it, as it reaches the plotter
+    assert regard(plotter, DUKE, w.fixtures) < before[0] and regard(warned, DUKE, w.fixtures) >= 0
+    for said, to in ((news, WHO), (WARNING, OTHER)):
+        assert WARNING_GIVEN not in after(said, to)[1], (said, to)

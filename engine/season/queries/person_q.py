@@ -4530,6 +4530,20 @@ def to_warn(p: Person, plotter: str) -> tuple:
     return tuple(x for x in dict.fromkeys((*against, *heads)) if x not in (None, plotter, p.id))
 
 
+#: The deed of having warned somebody (`tell`, kept by the fold where `warns` says so), a wrong to whoever they were warned against.
+WARNING_GIVEN = "warning.given"
+
+
+def warns(p, said, to: Optional[str]) -> Optional[tuple]:
+    """`(whom it warns, whoever they are warned against)` WHERE `p`'S SAYING `said` TO `to` IS A WARNING, else `None`: said to the one threatened, or of a plot to somebody `p` thinks could stop it, and never to whoever
+    threatens. That is the plotter, or whoever a warrant says gave it (`None` where it does not say). To anybody else it is ordinary talk."""
+    if said is None or to is None or (whom := warned_of(said)) is None:
+        return None
+    plot = said.predicate in WARNING_KINDS
+    by = said.subject if plot else (content_said(said) or {}).get("by") or giver_named(p.ledger, said.subject)
+    return (whom, by) if to != by and (to == whom or plot and to in to_warn(p, by)) else None
+
+
 def content_kind(c) -> "str | None":
     """THE `<kind>` OF A `content:<kind>` CLAIM (`rosters.yaml: record_kinds.content.predicate`),
     `None` for any other predicate. `content_said`'s sibling: the one reader of the stem's argument."""

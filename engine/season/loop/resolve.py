@@ -58,7 +58,7 @@ from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, t
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
-from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..queries.person_q import (known_persons, WARNING_GIVEN, warns, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -1080,6 +1080,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
+    if WARNING_GIVEN in kinds and (warns(w.persons[a.actor], a.payload.get("said"), a.payload.get("to")) or (None, None))[1] is None:      # ED-IN-0634: a warning against nobody known crosses nobody
+        kinds = tuple(k for k in kinds if k != WARNING_GIVEN)
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     kinds = tuple(k for k in kinds if k != CONDEMNED_KIND or (a.payload or {}).get(CONDEMNS_KEY) is not None)      # ED-FA-0144: only a judgment on a deed is one
