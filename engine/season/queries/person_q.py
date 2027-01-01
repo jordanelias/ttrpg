@@ -38,6 +38,7 @@ from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
+from engine.substrate.descriptors import CAPABILITIES
 from engine.substrate.descriptors import (
     AFFILIATION_CONCERNS, HERITAGE_ENGAGES, HERITAGES, PURSUITS, about_mid, scale_of,
 )
@@ -53,7 +54,7 @@ from ..data.rosters import PROMISE_SIGNS
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
-from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -4032,7 +4033,7 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
 
 def _sayable(filed: _Filed, subject, fx) -> list:
     """The claims of `filed` a telling about `subject` may pick among, in ledger order (`said_of`, whose notes say why each is in or out)."""
-    pool = [c for c in filed.about_subject(subject) if c.predicate not in (ABSENT_PREDICATE, BESTED)
+    pool = [c for c in filed.about_subject(subject) if c.predicate not in (ABSENT_PREDICATE, BESTED, *HINTS)
             and not (c.predicate.startswith(_SELF_STEMS) and not c.chain and c.holder == subject)]
     if fx is not None and told_pairing_on(fx):
         # B11.22 (`08_FI_06` edit 2): AT `told_pairing` `on` THE POOL ALSO HOLDS THE DEEDS `subject` DID (`attributed_deeds`, the one owner), so a
@@ -4415,6 +4416,30 @@ def telling_costs(p: Person, hearer: str, said: "Said") -> float:
     """FIELDWORK: WHAT `p` STANDS TO LOSE BY TELLING `hearer` `said`, in stance steps: how dear whoever it gives away is to them (`gives_away`, `how_dear`), the dearest alone; and a confidence is a promise, never worth
     less to them than a friend is. 0 for a trifle. [ASSUMPTION; medium; Jordan to correct]"""
     return max((max(how_dear(p, x), OWN_WORTH["friend"] if why == "confidence" else 0.0) for why, x in gives_away(p, hearer, said).items()), default=0.0)
+
+
+def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool, fx, tick: int = 0) -> float:
+    """FIELDWORK (ED-FI-0061): HOW UNEASY `p` IS, 0 TO 1, AS THEY ANSWER `hearer` ABOUT `on`: the largest of
+      * what they keep back, or have just given up: what telling the worst of it costs them (`telling_costs`);
+      * a lie, the less the better they are at deceit;
+      * the matter itself, where what they tell is a harm done to them or to somebody dear: the graver, and the dearer, the more.
+    So the honest may be uneasy, and a practised liar with nothing at stake is not. Their own memory and ties. `said`: what they told, or `None`. [ASSUMPTION; medium; Jordan to correct: fear of somebody in hearing is not read yet]"""
+    worst = [x for x in (None if false else said, said_of(p.ledger, on, fx, p, tick=tick), wrong_known(p, on, hearer)) if x is not None]
+    kept = max((telling_costs(p, hearer, x) for x in worst), default=0.0) / OWN_WORTH["self"]
+    lie = 1.0 - (p.capability or {}).get("deceit", 0) / CAPABILITIES["deceit"].ceiling if false else 0.0
+    hurt = None if said is None or false or said.predicate not in HARM_GRADES else _done_to(said)
+    dread = 0.0 if hurt is None else HARM_GRADES[said.predicate] / max(HARM_GRADES.values()) * how_dear(p, hurt) / OWN_WORTH["self"]
+    return max(0.0, min(1.0, max(kept, lie, dread)))
+
+
+def misfits(p: Person, on: str, teller: str, said: "Optional[Said]") -> bool:
+    """FIELDWORK (ED-FI-0061): DOES WHAT `teller` ANSWERED ABOUT `on` NOT FIT WHAT `p` REMEMBERS: it says otherwise than something they have seen or been told of the same season (`contradicts`, `shown_false`), or it
+    passes over a wrong they know `on` did. Which of the two is right it does not say. `said` is `None` where the teller said they knew nothing. Their own memory alone."""
+    known = (listed_wrong(p.ledger, on) or (None,))[0]
+    if known is not None and teller not in known.chain and (said is None or said[:3] != known[:3]):
+        return True
+    return said is not None and (shown_false(p, said, getattr(said.pairing, "who", None))
+                                 or said.as_of is not None and any(contradicts(c, said) and c.seen_at[0] == said.as_of[0] and c.chain[-1:] != (teller,) for c in _filed(p.ledger).cell(said.subject, said.predicate)))
 
 
 def forgery_spent(p: Person) -> "Callable":

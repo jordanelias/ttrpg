@@ -37,7 +37,7 @@ from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, C
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
 from ..data.verbs import VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, HINT_KEY, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -729,6 +729,12 @@ def forget(w, token, p, cap: int, cited) -> None:
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
+def _doubted(w: "World", act, pid: str) -> bool:
+    """FIELDWORK (ED-FI-0061): did `pid`, whose question `act` answers, notice something amiss in it? They believe that one account the less."""
+    asked = w.acts.get(act.prompt) if act.prompt is not None else None
+    return asked is not None and asked.actor == pid and isinstance(asked.payload, dict) and bool(asked.payload.get(HINT_KEY))
+
+
 def settled_in(w: "World", token: Token, season_over: bool = True) -> None:
     """FIELDWORK: WHO LIVES SOMEWHERE COMES TO BE KNOWN THERE, as a stretch ends: of two people of name who live in one town, whichever does not know the other does now, at once where either keeps a post over the
     place, else as the season ends (`season_over`) and both have been there since an earlier one. By name and face, which is no liking (`census.acquaintance`). [ASSUMPTION; Jordan to correct: a season]"""
@@ -1403,6 +1409,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day, topic) not in seen_obs:
                 seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day, topic))
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
+        # FIELDWORK (ED-FI-0061): AND WHOEVER ASKED KEEPS WHAT THEY NOTICED OF THE ANSWER (`loop/resolve.py::_replies`), which puts the matter on their mind again.
+        if obs_mode != "none" and only is None and asking is not None and asking.actor == pid and e.kind == ASKED_KIND:
+            about = asking.payload.get(TOPIC_OPERAND) or asking.payload["subject"]
+            for hint in asking.payload.get(HINT_KEY, ()):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"{hint}:{asking.id}"), pid, about, hint, asking.payload["subject"], w.tick, src, conf, "own", e.day), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote
@@ -1665,6 +1676,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _passed = _passed[len(_argued_point(w, _act, conf)):]             # the argued point is `_told_items`' first; what was cited is still heard
             elif e.kind == LOST_KIND and _takes_the_point(e, pid):
                 _passed += _argued_point(w, _act, conf)     # a rally lost on the whole still carried this man
+            if _doubted(w, _act, pid):
+                _passed = tuple(x._replace(confidence=round(x.confidence * w.fixtures.get("hint_doubts"))) for x in _passed)
         else:
             _passed = ()
         for _i, _held in enumerate(_passed):
