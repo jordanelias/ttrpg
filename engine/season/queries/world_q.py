@@ -150,7 +150,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import is_clock_stage, Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
+from ..state.carriers import is_clock_stage, Act, Claim, Event, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -10095,6 +10095,17 @@ def covenant_asks(w: World, pid: str, terms: str) -> bool:
     return any(pid in addressees_of(w.records[rid].subject_matter) and not any(_word_answers(w, t, made_at(w, rid), _made_day(w, rid)) for t in words) for rid in _covenants_on(w, terms))
 
 
+def _reached_and_unrefused(w: World, rid: str, asked) -> bool:
+    """HAS THE PAPER `rid` REACHED EACH OF THE PEOPLE `asked`, AND HAS NONE OF THEM SAID NO TO IT? One who did, or never had it, is bound by no word on its terms."""
+    content = w.records[rid].subject_matter
+    # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later
+    if any(c.doer == x and c.subject == rid and c.predicate == TERMS_DECLINED for x in asked if x in w.persons for c in w.persons[x].ledger):
+        return False
+    # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT NEVER REACHED HIM -- each has held the paper, holds it now, or has read it as it was sent (DELIVERED; a peace by letter is not asked)
+    unhanded = set(asked) - {t.subject for t in edges_to(w, "hold", rid)}
+    return not unhanded or content.get(FORM_KEY) == PEACE_LETTER or not _in_person(content) and all(x in w.persons and paper_read(w.persons[x], rid) for x in unhanded)
+
+
 def covenant_in_force(w: World, rid) -> bool:
     """WHETHER THE COVENANT RECORD `rid` BINDS (B28.09, S1-B §3): every party holds a live `commit` on its terms. THE ONE READER of *in force*, computed on demand and stored nowhere. `False` where it is none (no Record, a kind that is no dispensation, an
     instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
@@ -10113,14 +10124,7 @@ def covenant_in_force(w: World, rid) -> bool:
             and (t.subject == act.actor or _word_answers(w, t, made_at(w, rid), _made_day(w, rid)))}
     if held != parties:
         return False
-    # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT NEVER REACHED HIM -- each party but the maker has held the paper, holds it now, or has read it as it was sent (DELIVERED; a peace by letter is not asked)
-    unhanded = parties - {act.actor, *(t.subject for t in edges_to(w, "hold", rid))}
-    # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later
-    if any(c.doer == x and c.subject == rid and c.predicate == TERMS_DECLINED for x in parties - {act.actor} if x in w.persons for c in w.persons[x].ledger):
-        return False
-    if unhanded and content.get(FORM_KEY) != PEACE_LETTER and (_in_person(content) or not all(x in w.persons and paper_read(w.persons[x], rid) for x in unhanded)):
-        return False
-    return True
+    return _reached_and_unrefused(w, rid, parties - {act.actor})
 
 
 # ---------------------------------------------------------------------------
@@ -10139,19 +10143,27 @@ def instrument_of(w: World, record_id) -> "Optional[Form]":
     return INSTRUMENTS.get(content.get(FORM_KEY))
 
 
-def promised_to(w: World, word: Tenure) -> Optional[str]:
-    """ED-FA-0144: WHOM THE `commit` `word`, NOW LET GO, WAS A PROMISE TO: the other side of an agreement on its terms, its maker or a person it names, who still keeps their own word on it; `None` where it bound nobody (an
-    offer not yet answered, or one the other side left first). A war and the peace that ends it are not read here. [ASSUMPTION; Jordan to correct: of several, the first it names]"""
+def promised_to(w: World, word: Tenure, let_go: Event) -> Optional[str]:
+    """ED-FA-0144: WHOM THE `commit` `word`, ENDED BY THE EVENT `let_go`, WAS A PROMISE TO: the other side of an agreement on its terms, its maker or a person it names, who was still keeping their own word on it at that
+    moment; `None` where it bound nobody (an offer not yet answered, refused or never received, one whose term has run, one the other side left first). A war and the peace that ends it are not read here.
+    [ASSUMPTION; Jordan to correct: of several, the first it names]"""
     if getattr(w.propositions.get(word.object), "mood", None) == WAR_MOOD:
         return None
-    words = {t.subject: t for t in edges_to(w, "commit", word.object) if t.live and t.subject != word.subject}
+    at = w.log.positions
+
+    def kept_then(t: Tenure) -> bool:
+        opened = w.first_event_naming(t.id)
+        ended = None if t.live else w.last_emission_of(TENURE_CLOSED, t.id, written=True)
+        return (opened is None or at[opened.id] < at[let_go.id]) and (t.live or ended is not None and at[ended] > at[let_go.id])
+
+    words = {t.subject: t for t in edges_to(w, "commit", word.object) if t.subject != word.subject and kept_then(t)}
     for rid in _covenants_on(w, word.object):
-        named, maker = addressees_of(w.records[rid].subject_matter), issuer_of(w, rid)
-        answers = lambda t: _word_answers(w, t, made_at(w, rid), _made_day(w, rid))
-        if word.subject in named and maker in words and answers(word):
-            return maker
-        if word.subject == maker and (kept_by := next((x for x in named if x in words and answers(words[x])), None)) is not None:
-            return kept_by
+        named, maker, form, made = addressees_of(w.records[rid].subject_matter), issuer_of(w, rid), instrument_of(w, rid), made_at(w, rid)
+        if form is not None and not _term_runs(w, form, made, lambda: True):
+            continue
+        for x, t, other in ((word.subject, word, maker),) if word.subject in named else ((x, words[x], x) for x in named if x in words) if word.subject == maker else ():
+            if other in words and _word_answers(w, t, made, _made_day(w, rid)) and _reached_and_unrefused(w, rid, (x,)):
+                return other
     return None
 
 

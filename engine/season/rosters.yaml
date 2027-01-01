@@ -3252,7 +3252,7 @@ rosters:
       THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows.
       `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and
       hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between
-      one of them and the King; `to_head` lists kinds that count only toward the head of
+      one of them and the King; `to_house` lists kinds that count only toward the house itself; `to_head` lists kinds that count only toward the head of
       the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. `follows` (ED-FA-0144): whoever the goal is about is to be used and not put down. Whether to curb them or to favour them follows the last thing they did to the house (`person_q.last_use`);
       until they have done something it pulls neither way. What others think of such a deed is as on `against`. `helps` lists the kinds that are a help there, beside `rule`'s; a harm is any of `harm_grades`, of `rule`'s
       `hurts`, a judgment or a war declared. A CLAIM ON THE EMPTY THRONE (a seat of `successions`) is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144).
@@ -3272,7 +3272,7 @@ rosters:
       mend:       {serves: [site.built, site.restored], hurts: [requisition.taken, rung.razed, site.razed, site.ravaged, site.damaged], arms: [army.arrived, siege.pressed, rung.seized]}
       take:       {serves: [], hurts: [], arms: [army.arrived, siege.pressed, rung.seized], ends: true}
       unity:      {any: realm, serves: [stance.moved, duty.taken, detention.ended], hurts: [war.declared, commitment.ended, tenure.closed, petition.ignored, tenure.revoked], to_head: [duty.taken, tenure.closed]}
-      orthodoxy:  {any: own, serves: [commitment.made, site.restored], hurts: [commitment.ended, person.died, person.captured, arrest.made]}
+      orthodoxy:  {any: own, serves: [commitment.made, site.restored], hurts: [commitment.ended, person.died, person.captured, arrest.made], to_house: [commitment.ended]}      # leaving the Church; a bargain with a churchman is not the faith
     helps: [transfer.made, tenure.opened, matter.dismissed]
     houses: ["Valorsmark", "Hafenmark", "Varfell", "Löwenritter"]
     holy: [worship]

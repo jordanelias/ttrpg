@@ -563,6 +563,8 @@ def ambition_side(p: Person, goal, kinds: frozenset, doer: str, x: str, fx, befo
         return 0
     if not kinds.isdisjoint(row.get("to_head", ())) and x not in (HEAD_SEAT[house], *_sat(p, HEAD_SEAT[house], before)):
         return 0
+    if not kinds.isdisjoint(row.get("to_house", ())) and x not in FACTION_BY_PROP:
+        return 0
     if arms:
         if house in _houses_of(p, doer, before):
             return 1 if row.get("ends") else 0
