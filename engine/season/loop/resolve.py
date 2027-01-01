@@ -34,7 +34,8 @@ from ..data.rosters import FORM_KEY
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
+from ..data.rosters import DEGREE_STEP
+from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..decision.choose import occasion_of
@@ -47,7 +48,7 @@ from ..epistemic import WATCH_CHANNEL, observers_for
 from .effects_shared import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
-from .effects_combat import MARK_ROLE, _stopped
+from .effects_combat import GROWN_KINDS, MARK_ROLE, _stopped, raised_capability, rose_lately
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
@@ -1106,6 +1107,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # reading, rare in computed play, not a Jordan question.
     if changed:
         _scar_witnesses(w, token, a, out, self._scar_tally)
+    if not _lost:
+        _learns_by_doing(w, token, a, _degree)
     if _gives_way:
         out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
     return _refuses_the_lord(self, w, a, _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed), _degree, formed)
@@ -1233,6 +1236,31 @@ def _most_upheld(p, verb: str, healable: tuple) -> str:
     """THE ONE PURSUIT AN ACT OF `verb` HONOURS MOST AMONG `healable`: the largest weight x `pursuit_lean`, ties by name (`_most_violated`'s
     rule on the other side), so a vindication takes its one count from the pursuit he lives for most that the act serves."""
     return min(healable, key=lambda e: (-(float(p.pursuits[e]) * pursuit_lean(verb, e)), e))
+
+
+def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
+    """A RANK COMES OF THE WORK (ED-FA-0158): an act in a skill that ends at Success or better raises its doer's rank in it by one, where the good results `practice` credits them in that
+    skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
+    past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
+    Written by the act, through the gate, and told to nobody, as a scar is."""
+    key, each, p = VERB_CAPABILITY.get(a.verb), w.fixtures.get("rise_by_use"), w.persons.get(a.actor)
+    if not key or not each or p is None or p.is_cohort or DEGREE_STEP.get(degree, 0) < DEGREE_STEP["Success"] or (a.payload or {}).get("quiet"):
+        return
+    reached = ((p.capability or {}).get(key) or 0) + 1
+    if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
+        return
+    raised = raised_capability(p, key)
+    if raised is None:
+        return
+
+    def perform() -> None:
+        p.capability = raised
+    got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
+                  change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
+    kind, = GROWN_KINDS
+    ev = Event(id=H(w.world_seed, w.tick, a.actor, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
+    w.log.append(ev)
+    TRACE.event(ev.id, ev.kind, ev.causes)
 
 
 def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) -> None:

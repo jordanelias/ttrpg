@@ -113,7 +113,7 @@ from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place 
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
-from .person_q import HELD_BY_PREDICATE
+from .person_q import CAPABILITY_CLAIM, HELD_BY_PREDICATE
 from .person_q import (
     COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
@@ -13331,7 +13331,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             continue
         # B11.83: WHAT A REFUSED `with` TAUGHT HIM -- THAT A MAN WAS NOT WHERE HE STOOD (`rosters.yaml: absence_claim`) -- IS NOT NEWS TO DELIBERATE ABOUT HIM: a
         # question on the absent man is one he forms the same refused act on (`test_t4_a_with_read_is_observed_and_never_deposited...`'s own ground for the `with` read).
-        if c.predicate == ABSENT_PREDICATE or c.id in asked_ids:
+        if c.predicate == ABSENT_PREDICATE or c.id in asked_ids or c.predicate.startswith(CAPABILITY_CLAIM):      # nor is how good somebody is at a thing (ED-FA-0158): it is weighed, not asked about
             continue
         if _is_person_subject(w, c.subject, known):
             admitted = c.subject not in gone or any(x in R for x in named(c))

@@ -2209,9 +2209,8 @@ BOND_STEM = "bond:"
 
 
 # The claim a person holds about another's skill: `Claim(subject=<that person>, predicate=CAPABILITY_CLAIM + <the skill>,
-# value=<the score he believes>)`. NOTHING DEPOSITS ONE TODAY (the told, seen and inferred channels carry no capability),
-# so `believed_capability` answers `None` for every person in a built realm until a depositor exists: this is the reading,
-# not the writer. Its two readers -- `seam/wrappers/sigma.py::believed_input` (the opposition of a contest) and
+# value=<the rank he believes>)`, unknown where he holds none. ED-FA-0158: laid down as the world is made (`boot/realm.py::seed_skill_knowledge`), by seeing work done very well or badly
+# (`loop/witness.py::_skill_shown`), and by telling. This is the reading, not the writer. Its two readers -- `seam/wrappers/sigma.py::believed_input` (the opposition of a contest) and
 # `decision/choose.py::score_terms`' `fit` term (B04.22) -- both call the one function below.
 CAPABILITY_CLAIM = "capability:"
 

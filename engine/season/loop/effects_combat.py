@@ -314,6 +314,8 @@ def raised_capability(p: "Person", key: str) -> "dict | None":
     a key from being minted, `{arms: 1}` replacing `pool_default`, no longer holds. [ASSUMPTION; medium; Jordan
     to correct; revert: restore the never-minted rule, `None` for a key `p` does not hold].
 
+    ED-FA-0158: a lesson or a fight lifts no higher than `Fixtures lesson_ceiling` (their callers' test); above it a rank comes of the work (`resolve._learns_by_doing`).
+
     B04.15 -- A RANK NEVER PASSES ITS ROW'S CEILING: `None` where the raised rank would pass
     `descriptors.capability(key).ceiling`, the ceiling of the skill row's `scale` (7 for every row shipped); a rank at its
     ceiling is not raised, by `train` or by `_grown`."""
@@ -322,6 +324,12 @@ def raised_capability(p: "Person", key: str) -> "dict | None":
     if raised > descriptors.capability(key).ceiling:
         return None
     return {**p.capability, key: raised}
+
+
+def rose_lately(w: "World", pid: str) -> bool:
+    """HAS `pid` GAINED A RANK IN ANYTHING WITHIN THE PAST YEAR (`Fixtures practice_window`'s seasons): one rise by use a year, off the log and stored nowhere (ED-FA-0158)."""
+    since = w.tick - int(w.fixtures.get("practice_window"))
+    return any(e.emitted_at > since and any(c.subject == pid for c in e.changes) for _, e in w.log.of_kinds(GROWN_KINDS))
 
 
 def _grown(w: "World", a: "Act", parties, bands: dict, bodies: dict) -> dict:
@@ -345,7 +353,8 @@ def _grown(w: "World", a: "Act", parties, bands: dict, bodies: dict) -> dict:
     out = {}
     for pid in dict.fromkeys(parties):
         p = w.persons.get(pid)
-        raised = None if p is None or bodies.get(pid) == 0 else raised_capability(p, key)
+        raised = (None if p is None or bodies.get(pid) == 0 or ((p.capability or {}).get(key) or 0) >= w.fixtures.get("lesson_ceiling") and rose_lately(w, pid)
+                  else raised_capability(p, key))      # past what can be taught, one rise a year, of fights survived
         if raised is not None:
             out[pid] = raised
     return out
@@ -1351,12 +1360,17 @@ def _eff_train(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     NOT read: capability gates nothing (#353 §9.2), here as at formation. ONE whole point, the unit of a
     dice count [ASSUMPTION; medium; Jordan to correct; revert: a swept fixture step].
 
+    ED-FA-0158: a lesson is TAUGHT. Nobody learns of a teacher no better than they are, nor of themselves, nor past `Fixtures lesson_ceiling`.
+
     DECLINES (`NO_CHANGE` -> `train.refused`): no such subject; a key that is no vocation; a rank at its
-    row's ceiling."""
+    row's ceiling; no better teacher; a pupil past what lessons teach."""
     who = _operand(a, "subject")
     key = _operand(a, VOCATION_SOURCED[a.verb])
     p = w.persons.get(who)
     if p is None or key not in VOCATIONS:
+        return NO_CHANGE
+    has = (p.capability or {}).get(key) or 0
+    if has >= w.fixtures.get("lesson_ceiling") or ((w.persons[a.actor].capability or {}).get(key) or 0) <= has:
         return NO_CHANGE
     raised = raised_capability(p, key)                  # mints per CORE Edit 9; None at the ceiling
     if raised is None:

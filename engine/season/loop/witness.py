@@ -35,7 +35,8 @@ from ..data.rosters import COVERT_KINDS
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
-from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from engine.substrate.descriptors import capability
+from ..data.verbs import VERB_CAPABILITY, VOCATION_SOURCED, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -58,7 +59,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import CAPABILITY_CLAIM, believed_capability, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said, subject_of
@@ -458,6 +459,13 @@ require_member(HAND_TERM, OBSERVATION_TERMS,
                "rosters.yaml -- observation_terms",
                law="v9 FI-03 -- the found deposit masks the term that names the actor; a name the roster "
                    "does not carry would mask nothing and show every finder the hand")
+
+
+def _skill_shown(w, a, degree):
+    """WHAT AN ACT SHOWS OF ITS DOER'S SKILL (ED-FA-0158): `(skill, 1)` where it was done very well, `(skill, -1)` where it was done badly, else `None`. A lesson shows its teacher's."""
+    step = {"Overwhelming": 1, "Failure": -1}.get(degree)
+    key = None if a is None or step is None or w.fixtures.get("skill_seen") is None else VERB_CAPABILITY.get(a.verb) or (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))
+    return (key, step) if key else None
 
 
 def _ungraded(row) -> bool:
@@ -1182,6 +1190,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                  for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                  if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
     w._in_parallel_map = True
+    judged: set = set()                # ED-FA-0158: `(witness, doer, act id)` whose skill this witness has weighed: an act may leave several Events
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
         p = w.persons.get(pid)
@@ -1315,6 +1324,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if refracting:
                     hc = _refract(hc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, hc, e)
+        # ED-FA-0158: WHOEVER SEES WORK DONE VERY WELL OR BADLY THINKS THE MORE OR THE LESS OF ITS DOER'S SKILL: one claim an act, `capability:<skill>`, one from what they thought before.
+        shown = _skill_shown(w, self.act_of.get(e.id), e.degree) if only is None and hand_seen and actor is not None and actor != pid and not p.is_cohort else None
+        if shown is not None and (pid, actor, self.act_of[e.id].id) not in judged:
+            judged.add((pid, actor, self.act_of[e.id].id))
+            skill, step = shown
+            before = believed_capability(p, actor, skill, w.tick, w.fixtures.claim_decay())
+            badly, well = w.fixtures.get("skill_seen")
+            after = (well if step > 0 else badly) if before is None else min(max(before + step, 0), capability(skill).ceiling)
+            if after != before:
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"skill:{self.act_of[e.id].id}"), pid, actor, CAPABILITY_CLAIM + skill, after, w.tick, src, conf, "own", e.day), e)
         # B11.60 (`16_PESSIMIST_FI_C` edit 3, R-02): A WITNESS OF AN ENDING HOLDS IT IN THE WORDS A REQUIREMENT READS. For each entity
         # this Event ended (`_ended_entities`, keyed on the receipt the gate minted, never on an event kind or a verb) the witness
         # holds `(entity, exists:<Kind>, 0)` beside the event-kind claim -- one fact, so a belief that a man is dead declines the

@@ -217,7 +217,7 @@ class Present:
       * `side`         -- `"for"` | `"against"` | `None`   } the role is these two cells;
       * `decides`      -- he ADJUDICATES                    }
       * `focus`, `reason`, `attunement`, `presence`, `grace`, `will` -- his six attributes;
-      * `rank`         -- his rank in the proceeding's skill;
+      * `rank`         -- his rank in the proceeding's skill;  `law` -- his rank in law where he decides (ED-FA-0158), `None` unread;
       * `care`         -- `(want, hold, bond)` in 0..1: how much each kind of thing moves him (0.5 where none);
       * `stake`        -- `(want, hold, bond)` in -1..1: how THIS matter bears on him, toward `for`;
       * `bonds`        -- `((other person, -1..1), ...)`;
@@ -253,6 +253,7 @@ class Present:
     items: tuple = ()
     strain: float = 0.0
     backed: Optional[tuple] = None
+    law: Optional[float] = None
 
 
 @dataclass(frozen=True, kw_only=True)

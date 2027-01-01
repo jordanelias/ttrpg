@@ -317,23 +317,19 @@ def test_faculty_varies_by_person_once_train_raises_carins_vocation():
     assert carin.capability == {"copying": 3}, carin.capability
     others = [p for pid, p in sorted(w.persons.items()) if pid != CARIN and not p.capability]
     assert others, "no person without a capability to compare against"
-    before = sigma.faculty(w, carin, "utter")
     cands = [c for c in _formed(w, CARIN, "train", CARIN) if c.operands.get("kind") == "copying"]
     assert len(cands) == 1, [c.operands for c in cands]
     (act,) = _acts(w, CARIN, cands)
     assert act.payload["kind"] == "copying"
-    assert _kinds(_resolve(w, d, act)) == ["capability.raised"]
-    assert carin.capability == {"copying": 4}
-    pools = {p.id: sigma.faculty(w, p, "utter") for p in [carin, *others]}
-    # B05.99 re-pin (B05.25's pool, B05.23's base 6): Carin is governing 1.0 + rank 4 + 6, one die over her pool before the
-    # training (was 4, the key alone); the persons without a key read their drawn sheets' means + 6: {p_b: 10.0, p_c: 9.0}
-    # (was {3, 2}, the larger of attribute and key)
-    assert pools[CARIN] == 11.0 == before + 1, (pools, before)
-    # B06.99 re-pin (B06.04: the keyed mix draws the sheets; a stream change, not a balance change): {p_b: 11.5, p_c: 9.5}
-    # (was {9.0, 10.0}). B24p.99: read on `carry` (charisma + grace; `tell`, which was acuity + attunement, proceeds and is no pool), the same
-    # drawn sheets give {p_b: 10.5, p_c: 11.0}: a different verb reads a different mean of the same two persons' scores
-    # B28.04 (#747) makes `carry` a petition carried by a draw, `capability: none`, so no rank enters its pool: read on `utter` (charisma, `capability: copying`)
-    assert {pools[p.id] for p in others} == {10.0, 11.0}, pools
+    assert _kinds(_resolve(w, d, act)) == ["train.refused"]          # ED-FA-0158: nobody teaches themselves, and she is past what lessons teach
+    teacher = others[0]
+    teacher.capability, carin.capability = {"copying": 5}, {"copying": 2}
+    before = sigma.faculty(w, carin, "forge")
+    assert _kinds(_resolve(w, d, Act(id="tr_c", actor=teacher.id, verb="train", payload={"subject": CARIN, "kind": "copying"}))) == ["capability.raised"]
+    teacher.capability = {}
+    assert carin.capability == {"copying": 3}
+    pools = {p.id: sigma.faculty(w, p, "forge") for p in [carin, *others]}
+    assert pools[CARIN] == before + 1, (pools, before)
     assert len(set(pools.values())) > 1, pools
 
 
@@ -382,11 +378,11 @@ def test_train_forms_one_candidate_per_vocation_including_argue_and_inquiry(monk
     keys the rows add are formed; with the `inquiry` rows removed (the planted failure) or the `argue` row
     removed, that kind is not formed and the others are."""
     w, _d = _npc088()
-    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(_train_kinds(w, CARIN)) == 6   # v11 CP-T03-04: + `arms`; B12c.06: + `healing`; B22.31: + `command`
+    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(VERBS.VOCATIONS) > 2
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"inquiry"})
-    assert _train_kinds(w, CARIN) == ["argue", "arms", "command", "copying", "healing"]
+    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS - {"inquiry"})
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"argue"})
-    assert _train_kinds(w, CARIN) == ["arms", "command", "copying", "healing", "inquiry"]
+    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS - {"argue"})
 
 
 def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_follows(monkeypatch):
@@ -397,7 +393,8 @@ def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_fo
     from ..loop import effects_combat as EC
     w, d = _npc088()
     pupil = next(pid for pid, p in sorted(w.persons.items()) if pid != CARIN and not p.capability)
-    w.persons[pupil].capability = {"argue": 2, "inquiry": 3}
+    w.persons[pupil].capability = {"argue": 1, "inquiry": 2}
+    w.persons[CARIN].capability = {"argue": 5, "inquiry": 5}        # a lesson needs a better teacher (ED-FA-0158)
     # B01a.99 (every person's attributes are drawn, a population change): the drawn pupil (p_b) reads acuity 5 and charisma 4,
     # above the keys raised here (4, 3), so `faculty`'s `max(attribute, key)` would hide the key this test observes (read:
     # inquiry verbs 5, `argue`/`determine` 4). The pupil is planted with no sheet, as the test's subject is the key.
@@ -407,12 +404,12 @@ def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_fo
         m.setattr(EC, "VOCATIONS", VERBS.VOCATIONS - {"inquiry"})
         refused = _resolve(w, d, Act(id="tr_inq0", actor=CARIN, verb="train",
                                       payload={"subject": pupil, "kind": "inquiry"}))
-    assert _kinds(refused) == ["train.refused"] and w.persons[pupil].capability["inquiry"] == 3
+    assert _kinds(refused) == ["train.refused"] and w.persons[pupil].capability["inquiry"] == 2
     assert _kinds(_resolve(w, d, Act(id="tr_inq1", actor=CARIN, verb="train",
                                       payload={"subject": pupil, "kind": "inquiry"}))) == ["capability.raised"]
     assert _kinds(_resolve(w, d, Act(id="tr_arg1", actor=CARIN, verb="train",
                                       payload={"subject": pupil, "kind": "argue"}))) == ["capability.raised"]
-    assert w.persons[pupil].capability == {"argue": 3, "inquiry": 4}
+    assert w.persons[pupil].capability == {"argue": 2, "inquiry": 3}
     p = w.persons[pupil]
     inquiries = [v for v, k in VERB_CAPABILITY.items() if k == "inquiry"]
     # B11 lane A: `interrogate` drew on `inquiry` (3 -> 4 verbs; it proceeds since B24p.19 and is no pool) and `determine` on `argue` (it rolled `pool_default`)
@@ -424,14 +421,11 @@ def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_fo
     # B25.14: `interview` is drawn (a contest on `inquiry`, `contest_owed` left), so it names the skill too (6 -> 7 verbs)
     assert set(inquiries) == {"examine", "interrogate", "interview", "research", "surveil", "survey", "reconstruct"}     # the key's verbs, the proceeding's `interrogate` among them
     inquiries = [v for v in inquiries if not VERB_TABLE[v].proceeds]                                     # B24p.99: the pool is read where the verb rolls the single roll
-    assert {sigma.faculty(w, p, v) for v in inquiries} == {default + 4 + add}
-    # B24.10 REPOINT: `determine` was the `argue` key's pooled roll (B24p.99: `argue` proceeds); it proceeds now, so no pooled verb names `argue`: the rank
-    # reaches the dice through the proceeding's `Present.rank` (`sigma._rank_key`), and a pooled verb of another key (`arrest`, `arms`) reads the default
-    # v19 ROLLS: `challenge` and `construe` roll nothing now, so no pooled verb names `argue`
-    assert sorted(v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds) == []
+    assert {sigma.faculty(w, p, v) for v in inquiries} == {default + 3 + add}
+    assert sigma.faculty(w, p, "confer") == default + 2 + add            # ED-FA-0158: winning somebody over for a post draws on `argue`
     assert sigma.faculty(w, p, "arrest") == default + add
-    # a verb drawing on no vocation still rolls the untrained man's pool (B05.25: `conceal`, was `lie`; a brute verb like `transfer` rolls nothing)
-    assert sigma.faculty(w, p, "conceal") == default + add, "a verb drawing on no vocation still rolls the default"
+    # a verb drawing on no vocation still rolls the untrained pool
+    assert sigma.faculty(w, p, "move") == default + add, "a verb drawing on no vocation still rolls the default"
 
 
 def test_the_three_train_candidates_on_one_subject_get_three_act_ids():
@@ -440,7 +434,7 @@ def test_the_three_train_candidates_on_one_subject_get_three_act_ids():
     subject)` and `state/acts.py` refuses the second (the failure this test was written on, seed 0 season 1)."""
     w, d = _npc088()
     acts = _acts(w, CARIN, _formed(w, CARIN, "train", CARIN))
-    assert len(acts) == 6 and len({a.id for a in acts}) == 6, [a.id for a in acts]   # v11 CP-T03-04: four with `arms`; B12c.06: five with `healing`; B22.31: six with `command`
+    assert len(acts) == len({a.id for a in acts}) == len(VERBS.VOCATIONS), [a.id for a in acts]
     assert VERBS.act_key("train", CARIN, {"kind": "argue"}) != VERBS.act_key("train", CARIN, {"kind": "inquiry"})
     assert VERBS.act_key("tend", CARIN, {"kind": "argue"}) == CARIN, "another row's id is untouched"
     assert len(_resolve(w, d, *acts)) >= 3

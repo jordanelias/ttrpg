@@ -2175,7 +2175,8 @@ PROCEEDING_SETTINGS = (
 #: `proof_level` (one per whole unit of net standing weight), an `answer`'s `answer_ob` (its difficulty) and `answer_step`
 #: (the weight term), `evidence_cap` (what corroboration may gain, read by `evidence.standing`) and `first_heard_ob` (what an answer to an item first heard adds).
 #: Not V2's settings, so not in `PROCEEDING_SETTINGS`; `proceeding_dials` names both tuples.
-HEARING_SETTINGS = ("proof_level", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
+JUDGES_SKILL = "law"      # the skill a judge weighs proof by (ED-FA-0158)
+HEARING_SETTINGS = ("judge_law", "proof_level", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
 
 
 def proceeding_dials(fx: Any) -> Any:
@@ -2418,6 +2419,7 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
     power, precedence = _power(w, p.id, ctx.regime)
     return Present(id=p.id, weight=int(p.weight), side=side, decides=decides, **attr,
                    rank=float((p.capability or {}).get(ctx.rank_key) or 0) if ctx.rank_key else 0.0,
+                   law=float((p.capability or {}).get(JUDGES_SKILL) or 0) if decides and side is None else None,
                    care=care, stake=stake, bonds=bonds, start=start, holds=_holds(p, ctx.bears),
                    believes=believes(p, ctx.topic, fx, w.tick) if ctx.topic is not None else 0.0,
                    bias=0.0,                                  # [HOOK: his stable misjudgement has no carrier]
@@ -2894,6 +2896,7 @@ class _Believed:
             shell = copy.copy(self.w.persons[pid])
             shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = held, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
             shell.remembered = {}
+            shell.capability = {k: said for k in descriptors.CAPABILITIES if (said := believed_capability(self.believer, pid, k, self.w.tick, decay)) is not None}      # ED-FA-0158: his skill too is known only as it is believed
             self.shells[pid] = shell
         return self.shells[pid]
 
