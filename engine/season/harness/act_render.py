@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
+from ..data.instruments import ALSO_KEY, UNLESS_KEY
 from ..data.verbs import counterparty_of
 from engine.substrate.names import CANONICAL
 
@@ -332,7 +333,9 @@ class Words:
         if kind == "petition":
             return f"a petition about {about('terms')}"
         if kind == "dispensation":
-            return (self.t.papers.get(m.get("form")) or self.t.papers["*"]).format(about=about("terms"))
+            called = (self.t.papers.get(m.get("form") or ("warrant" if m.get("warrant") else "*")) or self.t.papers["*"]).format(about=about("terms"))
+            touched = [self.name(x) for x in m.get("touches") or () if x != m.get("terms")]
+            return (f"{self.name(m['by'])}'s {called.removeprefix('the ')}" if m.get("by") else called) + (f", to raise men from {' and '.join(touched)}" if touched else "")
         if kind == "case":
             return f"the case against {about('terms')}"
         if kind == "challenge":
@@ -438,10 +441,14 @@ class Words:
             return (self.t.stems["present_at"] if value else self.t.stems["absent"]).format(whom=v, value=whom)
         if stem == "card" and value:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
+        if stem == UNLESS_KEY:
+            v = self.t.promises.get(value, v)
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")
         if stem in _GOODS:
             v = f"{value} measure{'' if value == 1 else 's'} of {f'arms ({rest[5:]})' if rest.startswith('arms_') else rest.replace('_', ' ') or 'goods'}"
+        if stem == "capability":                        # never the number [ASSUMPTION; low; Jordan to correct: where some skill becomes great skill]
+            v = f"{'great' if value >= 4 else 'some' if value else 'no'} skill in {'argument' if rest == 'argue' else rest.replace('_', ' ')}"
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
         return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
@@ -509,7 +516,8 @@ class Words:
         template = next((text for key, text in self.t.choices.items() if key.startswith(f"{verb}@") and key.partition("@")[2] in carried), self.t.choices[verb])
         name = lambda x: "themselves" if x == me else self.name(x)
         plan = (ops.get("subject_matter") or {}).get("plan")
-        how = f"a {plan}" if plan else ORDERS[ops["deed"]].format(self.name(ops.get("dest"))) if ops.get("deed") in ORDERS else ", ".join(ops[k] for k in MANNERS if isinstance(ops.get(k), str))
+        promise = ops.get(UNLESS_KEY) or ops.get(ALSO_KEY)
+        how = self.t.promises[promise] if promise else f"a {plan}" if plan else ORDERS[ops["deed"]].format(self.name(ops.get("dest"))) if ops.get("deed") in ORDERS else ", ".join(ops[k] for k in MANNERS if isinstance(ops.get(k), str))
         said = ops.get("said")
         text = template.format(whom=name(subject), to=name(ops.get("to")) if ops.get("to") else "someone", how=how.replace("_", " "), said="" if said is None else self.said(said)) + (", in confidence" if ops.get("in_confidence") is True else "")
         return as_they(text, self.name(me)) if me in self.names else text                     # a cause or a paper may name them

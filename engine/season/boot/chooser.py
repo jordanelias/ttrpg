@@ -67,6 +67,7 @@ def dispatching_chooser(auto: Chooser, overrides: Mapping[str, Callback]) -> Cho
         own = getattr(overrides.get(p.id), "reply", None)
         return None if own is None else own(p, asked, options)
     choose.reply = reply
+    choose.follow = lambda pid: getattr(overrides.get(pid), "follow", None)          # FIELDWORK: what a played person asks next, on what they were just told (`loop/resolve.py::_follow_ups`); nobody else is asked
     if hasattr(auto, "answer"):         # a hand-built `auto` may have none: DELIBERATE then asks the computed one
         choose.answer = answer
     return choose

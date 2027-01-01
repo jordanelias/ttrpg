@@ -83,11 +83,12 @@ from ..data.days import LATER, LETTERS, MET, NO, NO_END, REPLY, TALK, WROTE, YES
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEASONS_OF_YEAR, SEEN_PREDICATE
-from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.instruments import ANSWERS_KEY
+from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
-from ..decision.choose import TERM_NAMES, _payload_of, spoken_for
+from ..decision.choose import FollowUp, TERM_NAMES, _payload_of, spoken_for
 from ..decision.options import seat_of
-from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
+from ..decision.sheet import Picks, account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
 from .act_render import SOMEONE, Words, as_they, sentence as _sentence
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
@@ -95,7 +96,7 @@ from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-from ..queries.person_q import BESTED, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
+from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -303,7 +304,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
     for i, r in enumerate(off.rows):
         c = r.candidate
         terms = " ".join(f"{n} {t:+.2f}" for n, t in zip(TERM_NAMES, r.terms))
-        said = " ".join(f"{k}={x}" for k, x in sorted(c.operands.items()) if isinstance(x, str) and k not in ("via", ISSUER_SEAT_KEY, HEARING_KEY, PLEADER_KEY, NOTHING_TO_GIVE))      # the string operands: `to=` tells two rows of one verb and subject apart
+        said = " ".join(f"{k}={x}" for k, x in sorted(c.operands.items()) if isinstance(x, str) and k not in ("via", ISSUER_SEAT_KEY, HEARING_KEY, PLEADER_KEY, NOTHING_TO_GIVE, ANSWERS_KEY))      # the string operands: `to=` tells two rows of one verb and subject apart
         seat = seat_of(p, c)                                                                                          # and the seat the act is exercised through (`Act.via`)
         lines.append(f"   [{i}] " + " ".join(x for x in (c.verb, c.subject or "", said, f"through {seat}" if seat else "") if x)
                      + (f" · for {r.occasion}" if r.occasion else "") + f" · {terms}"
@@ -337,7 +338,7 @@ class SurfaceRow:
 def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
                   on_build: Optional[Callable[[Any], None]] = None, on_drive: Optional[Callable[[SeasonDriver], None]] = None,
                   answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True,
-                  reply: Optional[Callable[[Any, Any, tuple], Any]] = None,
+                  reply: Optional[Callable[[Any, Any, tuple], Any]] = None, follow: Optional[Callable[[Any, Any, Any, tuple], Any]] = None,
                   take_up: Optional[Callable[[Any, str, Sequence], Any]] = None) -> tuple:
     """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
@@ -378,6 +379,8 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
         space.answer = lambda p, v, act: answer(p, v, act) or auto.answer(p, v, act)
     if reply is not None:
         space.reply = reply
+    if follow is not None:
+        space.follow = follow
     if on_drive is not None:
         on_drive(d)
     overrides = {pid: space for pid in seats}
@@ -880,7 +883,7 @@ class Pages:
             of = of[0] if isinstance(of, tuple) else of
             offers = [x for r in self.off.rows if kind == "terms_held" and r.candidate.subject == what[0] and isinstance(x := r.candidate.operands.get(ISSUER_SEAT_KEY), tuple) and x[1] in self.words.read]
             if offers:                                 # the row names who made the offer and the paper it is in
-                out += [self.t.page["offered"].format(who=name(maker), what=name(paper), whom=name(what[0])) for maker, paper, *_ in offers]
+                out += [self.t.page["offered"].format(who=name(maker), what=name(paper).replace(f"{name(maker)}'s ", "the ", 1), whom=name(what[0])) for maker, paper, *_ in offers]
                 continue
             thing = f"an offer resting on {name(what[0])}" if what[0] in self.w.propositions else name(what[0])
             out.append(f"{thing} waits for their answer" + (f", from {name(of)}" if of else ""))
@@ -1250,6 +1253,10 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     anyone else who may be taken up; the reply is `{"take": person id}`, one of those offered. Anything else ends the run refused.
     WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
     WHERE SOMEBODY ASKS HIM SOMETHING (FIELDWORK, ED-IN-0615): `{"asked": {..., "says": [...]}}`: what he could tell or lie, and `"refused"`. The reply is `{"say": index}`, or `null` likewise.
+    GOING ROUND A TOWN (FIELDWORK, ED-FI-0059): a deliberation's `calls` says whom he could call on, about the town he is in, and on what matters of his own; `"calls": {"who", "on"}` beside `pick` spends one
+    scene and one day on it, and after that first question he is asked what next (`follow_up`), anybody there and on anything he has heard, until he leaves it.
+    WHERE HE HAS JUST BEEN ANSWERED (FIELDWORK): `{"follow_up": {"from", "about", "heard", "asks": [{"who", "on"}, ...]}}`: what was said to him (or the kind of Event that came instead), and what he may ask
+    next. The reply is `{"ask": index}`, or `null` to leave it there.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
     v19 MEANWHILE: a seated person is asked first, and between a line going out and its reply being read everyone else chooses (`SeasonDriver.meanwhile`), so a client that reads its
@@ -1316,7 +1323,11 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         for f in kept.ended:                # told once in `fates`; kept here for the row
             said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
         refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
-        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(w, p, kept)),
+        # FIELDWORK: whom they could call on first, going round the town, and on what; nobody where they have no scene or no day left for it
+        can = int(sheet.budget) > 0 and not sheet.budget.away and sheet.budget.held < sheet.budget.day <= sheet.budget.last
+        free = [x for x in world_q.about_town(w, pid) if not sheet.budget.done(KIND_VERB[ASKED_KIND], {"subject": x}, None)] if can else []
+        round_calls = [FollowUp(x, t) for x in free for t in world_q.matters(w, sheet.view.questions, frozenset(known_persons(seen[0].ledger, pid)))]
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "calls": {"who": free, "on": list(dict.fromkeys(c.on for c in round_calls))}, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(w, p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, p, off, asked), "waiting": wire(kept.asks),
                      "shut": wire(world_q.shut_heard(w, w.persons[pid])),     # v19 RISING: the towns that will not answer him, and what each asked
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
@@ -1324,17 +1335,23 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         books[pid] = kept = replace(kept, ended=())
         if reply.get("halt"):
             halted.add(pid)
-        if "pick" not in reply:
+        if "pick" not in reply and reply.get("calls") is None:
             return mine
-        chosen = reply["pick"]
+        chosen = reply.get("pick", mine)
         if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
             raise refused(reply, "`pick` is not a list of row indices", needs)
         if len(set(chosen)) != len(chosen) or not all(0 <= i < len(sheet.candidates) for i in chosen):
             raise refused(reply, f"`pick` repeats a row or names one the offer ({len(sheet.candidates)} rows) does not hold", needs)
         rows = [plan_key(c.verb, c.subject, c.operands) for c in (off.rows[i].candidate for i in chosen)]
+        if (calls := reply.get("calls")) is not None:
+            calls = next((c for c in round_calls if isinstance(calls, dict) and (c.who, c.on) == (calls.get("who"), calls.get("on"))), None)
+            if calls is None:
+                raise refused(reply, "`calls` is not somebody and a matter offered", needs)
         waits = [k for k in kept.picks if chosen and k not in at and k not in kept.gone]            # what this offer does not hold he had no way to pick again
         watch = (*rows, *(k for k in kept.watch if k not in kept.picks), *waits)        # a plan he saw and did not pick again is dropped
         books[pid] = replace(kept, picks=tuple(dict.fromkeys((*rows, *waits))), gone=(), watch=tuple(dict.fromkeys(watch)))
+        chosen = Picks(chosen)
+        chosen.calls = calls
         return chosen
 
     def answer(p: Any, v: Any, act: Any) -> Optional[str]:
@@ -1352,6 +1369,13 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             raise refused(n, "no such answer", '`{"say": index | null}`')
         return None if n is None else options[n]
 
+    def follow(p: Any, asked: Any, heard: Any, options: tuple) -> Any:
+        who, need = None if asked is None else asked.payload["subject"], '`{"ask": index | null}`'
+        n = ask({"follow_up": {"person": p.id, "from": who, "about": None if asked is None else asked.payload.get(TOPIC_OPERAND) or who, "season": built[0].tick, "heard": heard if heard is None or isinstance(heard, str) else wire(heard._asdict()), "asks": [o._asdict() for o in options]}}, need).get("ask")
+        if n is not None and not (type(n) is int and 0 <= n < len(options)):
+            raise refused(n, "no such question", need)
+        return None if n is None else options[n]
+
     def take_up(w: Any, was: str, offer: Sequence) -> Any:
         need = '`{"take": person id}` of one offered'
         # names and how each stood to the dead, and nothing else of them: what they hold and want is theirs to learn once taken up
@@ -1362,7 +1386,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         return chosen
 
     try:
-        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, reply=reply, record=False, take_up=take_up)
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, reply=reply, follow=follow, record=False, take_up=take_up)
     except Forbidden as e:
         if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
             raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick

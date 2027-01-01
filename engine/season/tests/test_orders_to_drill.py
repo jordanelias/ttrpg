@@ -4,6 +4,7 @@ from __future__ import annotations
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..decision import opening_set
+from ..loop import effects_shared, predicates
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, View
@@ -11,7 +12,7 @@ from ..state.gate import is_sworn_to
 from ._dispatch_realm import undrawn
 from .test_in10_record_operands import _resolve
 from .test_order_faults import _reached
-from .test_vm_mil_d_order_of_battle import DUKE, _ready_to_drill, _rec
+from .test_vm_mil_d_order_of_battle import DUKE, _army, _ready_to_drill, _rec, _step
 
 import pytest
 
@@ -104,9 +105,46 @@ def test_a_towns_lord_orders_who_lives_there_and_the_crown_does_not():
 
 
 def test_the_empire_is_feared_where_its_passes_open(monkeypatch):
-    """A power beyond the border is beside the lands its passes open on and no others. CONTROL: the same lord with nothing against it."""
+    """A power beyond the border is beside the lands its passes open on, so what it does gives cause to fear it there; it has no ruler in play to dislike. CONTROL: the same lord when it has done nothing."""
     w = build_realm(0)
     duchess = w.persons["p_npc_050"]
-    for bar, feared in ((-1.0, True), (1.0, False)):
-        monkeypatch.setattr(world_q, "opinion_of", lambda _w, _p, f: bar if f == "fac_altonia" else 1.0)
+    monkeypatch.setattr(world_q, "regard", lambda *_a: 0.0)
+    for harms, feared in (((), False), (((0, 1, "c"),), True)):
+        monkeypatch.setattr(world_q, "harms_between", lambda _w, _p, _own, target: harms if target == "fac_altonia" else ())
         assert world_q.unfriendly_near(w, duchess, "fac_hafenmark") is feared
+
+
+def test_an_order_says_who_gave_it_and_whom_it_touches(monkeypatch):
+    """The paper names its giver beside the seat, and the towns a muster takes men from; the one told reads both in the text that reaches them. An order that harms nobody says so, which is not the same as not saying."""
+    w, _rid, d = _told(monkeypatch)
+    monkeypatch.undo()
+    monkeypatch.setattr(world_q, "levy_cohorts", lambda *_a: (("cohort_set_s_026", 1, {}), ("cohort_set_s_031", 1, {})))
+    monkeypatch.setattr(predicates, "order_stands", lambda *_a: True)      # no war is on, which is all a muster is for
+    assert _do(w, d, Act(id="o1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "deed": "muster"})) == ["order.given"]
+    assert _do(w, d, Act(id="o2", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "dest": TOWN, "deed": "drill"})) == ["order.given"]
+    paper = lambda rid: w.records[rid].subject_matter
+    assert paper("rec:o1")["by"] == paper("rec:o2")["by"] == KING
+    monkeypatch.setattr(effects_shared, "live_cover", lambda *_a: "rec:cover")
+    _do(w, d, Act(id="o3", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "deed": "muster"}))
+    assert "by" not in paper("rec:o3"), "one who hides who he is does not sign"
+    assert paper("rec:o1")["touches"] == [TOWN, "set_s_031"] and paper("rec:o2")["touches"] == []
+
+
+def test_a_muster_is_known_in_each_town_it_drew_men_from():
+    """One act raises men from several towns: each town's people learn it, with how many came, who raised them and that it was done to their town. CONTROL: the crowd of a town no man came from learns nothing."""
+    w, rid = _army()
+    with undrawn(w):
+        out = _step(w, rid, "recruit")
+    news = next(e for e in out if e.kind == "men.levied")
+    towns = {c.subject for c in news.changes}
+    counted = {o.subject: o.value for o in news.observed if o.predicate == "levied"}
+    drawn = sum(n for _c, _t, n in _rec(w, rid)["trained"]) + sum(n for u in _rec(w, rid)["units"] for _c, n in u["assigned"])
+    assert len(towns) > 1 and set(counted) == towns and sum(counted.values()) == drawn > 0
+    d = SeasonDriver(w)
+    d.act_of.update({e.id: w.acts.get(e.causes[0]) for e in out})
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    crowds = {p.id: world_q.settlement_at(w, world_q.lives_in(p)) for p in w.persons.values() if p.is_cohort}
+    learned = {pid: {(c.subject, c.touched) for c in w.persons[pid].ledger if c.predicate == "men.levied"} for pid in crowds}
+    assert all({(t, t), (DUKE, t)} <= learned[pid] for pid, t in crowds.items() if t in towns)
+    assert all(any((c.subject, c.predicate, c.value) == (t, "levied", counted[t]) for c in w.persons[pid].ledger) for pid, t in crowds.items() if t in towns), "and how many"
+    assert not any(learned[pid] for pid, t in crowds.items() if t not in towns)
