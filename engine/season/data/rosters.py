@@ -1798,6 +1798,7 @@ OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a pers
 PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
 QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
 SOFT_MEANS = {verb: tuple(at) for verb, at in roster_map("soft_means", "values").items()}
+BROKEN_OATH = roster_map("harm_grades", "broken_oath")      # ED-FA-0144: how grave a harm a broken oath is, by the form it was sworn in
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
 GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that serve an ambition or hurt it
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))

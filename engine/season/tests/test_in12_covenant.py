@@ -484,3 +484,28 @@ def test_a_full_meeting_still_hands_the_paper_over_and_no_other_give_is_free():
     assert [a.verb for a in sc.acts] == ["tie", "covenant", "argue", "give"] and sc.slots == DEFAULT_FIXTURES.get("interactions_per_scene")
     sc.acts[-1] = dataclasses.replace(sc.acts[-1], payload={"subject": "rec:another", "to": OTHER})
     assert sc.slots == DEFAULT_FIXTURES.get("interactions_per_scene") + 1
+
+
+def test_homage_is_a_promise_and_a_broken_one_a_grave_wrong_either_way():
+    """ED-FA-0144. Nothing stops the sworn man marching on his lord, or the lord stripping him; each is held against whoever did it as gravely as a post taken. CONTROLS: the same march by one who has sworn nothing, and one before the yes."""
+    from ..queries.person_q import _harms, oaths_broken
+    w, d = _world()
+    house = _utter(w, d)
+    w.propositions[house] = dataclasses.replace(w.propositions[house], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
+    w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
+    w.tick += 1
+    _draw(w, d, house, form="homage")
+    tie, lord, man = homage_to(DUKE, OTHER), w.persons[DUKE], w.persons[OTHER]
+    march = lambda who, by, n: w.persons[who].ledger.append(Claim(f"m{n}", who, by, "march.declared", True, w.tick, "told_by", 100, "own", 50 + n, touched=who))
+    third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))
+    march(DUKE, OTHER, 0)
+    assert oaths_broken(lord, OTHER) == [], "before the yes"
+    assert _accepts(w, d, tie) == ["commitment.made"]
+    lord.ledger += [Claim("y1", DUKE, tie, "commitment.made", True, w.tick, "told_by", 100, "own", 60)]
+    march(DUKE, third, 20)
+    assert sum(_harms(lord, OTHER)) == sum(_harms(lord, third)) == 0.0
+    march(DUKE, OTHER, 21)
+    march(OTHER, DUKE, 22)
+    assert sum(_harms(lord, OTHER)) == -10.0 and oaths_broken(man, DUKE) == [], "a lord swore not to strip him or levy on him, and not that he would not march"
+    man.ledger += [Claim("y3", OTHER, tie, "commitment.made", True, w.tick, "firsthand", 100, "own", 5), Claim("l", OTHER, DUKE, "requisition.taken", True, w.tick, "told_by", 100, "own", 70, touched=OTHER)]
+    assert sum(_harms(man, DUKE)) == -10.0

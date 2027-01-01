@@ -6513,6 +6513,9 @@
             "person.died",
             "rung.razed"
           ],
+          "broken_oath": {
+            "homage": 2
+          },
           "values": {
             "person.died": 3,
             "rung.razed": 3,
