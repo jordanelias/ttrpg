@@ -467,6 +467,8 @@ entries:
   event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
   event.army.unpaid: {canonical: "army unpaid", category: event_kind, enforce: warn}
   event.purse.changed: {canonical: "purse changed", category: event_kind, enforce: warn}
+  event.town.kept_well: {canonical: "town kept well", category: event_kind, enforce: warn}
+  event.town.kept_badly: {canonical: "town kept badly", category: event_kind, enforce: warn}
   event.hunger.began: {canonical: "hunger began", category: event_kind, enforce: warn}
   event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
   event.motion.carried: {canonical: "motion carried", category: event_kind, enforce: warn}
@@ -516,6 +518,7 @@ entries:
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
   event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
   event.card.spell: {canonical: "the year turned poor", category: event_kind, enforce: warn}
+  event.strife.told: {canonical: "a strife was made known", category: event_kind, enforce: warn}
   event.card.spread: {canonical: "an event befell a territory", category: event_kind, enforce: warn}
   event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}
   event.condition.band_crossed: {canonical: "site condition crossed a band", category: event_kind, enforce: warn}
@@ -525,9 +528,11 @@ entries:
   event.confer.bad_term: {canonical: "appointment term invalid", category: event_kind, enforce: warn}
   event.confer.banned: {canonical: "conferral refused: the post is barred to him", category: event_kind, enforce: warn}
   event.confer.displacement_unauthorized: {canonical: "unseating the holder not authorised", category: event_kind, enforce: warn}
+  event.confer.declined: {canonical: "post declined", category: event_kind, enforce: warn}
   event.confer.held: {canonical: "office already held", category: event_kind, enforce: warn}
   event.confer.no_basis: {canonical: "no grounds for appointment", category: event_kind, enforce: warn}
   event.confer.no_office: {canonical: "no such office to fill", category: event_kind, enforce: warn}
+  event.confer.put_off: {canonical: "post not yet answered for", category: event_kind, enforce: warn}
   event.confer.refused: {canonical: "appointment refused", category: event_kind, enforce: warn}
   event.confer.unauthorized: {canonical: "appointment outside authority", category: event_kind, enforce: warn}
   event.confession.full: {canonical: "full confession", category: event_kind, enforce: warn}
@@ -653,6 +658,7 @@ entries:
   event.plot.laid: {canonical: "plot laid", category: event_kind, enforce: warn}
   event.plot.declined: {canonical: "plot declined", category: event_kind, enforce: warn}
   event.plot.refused: {canonical: "plot refused", category: event_kind, enforce: warn}
+  event.deed.condemned: {canonical: "deed condemned", category: event_kind, enforce: warn}
   event.proposition.believed: {canonical: "claim believed", category: event_kind, enforce: warn}
   event.proposition.uttered: {canonical: "claim spoken", category: event_kind, enforce: warn}
   event.pursuit.moved: {canonical: "pursuits shifted", category: event_kind, enforce: warn}

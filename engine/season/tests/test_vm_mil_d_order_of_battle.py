@@ -292,7 +292,7 @@ def test_one_who_sets_his_army_to_drill_plans_no_march_with_it():
         ranked = Ranked(order)
         ranked.leans = (lambda c: True) if computed else None
         allow = Allowance(5, wrote=5, day=1, last=90, end=90, reach=lambda verb, payload, via: Reach(OWN, 1, None))
-        asked = SimpleNamespace(occasions=occasions, told_to=(), card_done=())
+        asked = SimpleNamespace(occasions=occasions, told_to=(), card_done=(), pressed=())
         return [a.verb for sc in pack_scenes(Person("p_me"), ranked, allow, DEFAULT_FIXTURES, lambda *a: ":".join(a), asked) for a in sc.acts]
 
     due = (("army_x", "drill"),)

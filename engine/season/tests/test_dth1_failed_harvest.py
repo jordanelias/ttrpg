@@ -65,8 +65,8 @@ def _check_grain_running_out_is_enough_however_much_salt_is_held():
     w = _town(BAD, 3)
     need = world_q.demanded(w, S.HUNGRY)
     w.rungs[S.HUNGRY].stores["grain"] = 0
-    w.rungs[S.HUNGRY].stores["salt"] = 100 * sum(need.values())     # pooled, the cover is far over two seasons
-    assert world_q.hunger(w, S.HUNGRY)[1] > 2
+    w.rungs[S.HUNGRY].stores["salt"] = 100 * sum(need.values())     # counted as food, this would feed them a hundred seasons
+    assert world_q.hunger(w, S.HUNGRY)[1] == 0                      # it is not counted (ED-SE-0122)
     assert world_q.failed_harvest_at(w, S.HUNGRY) is True
 
 

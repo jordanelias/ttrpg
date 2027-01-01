@@ -14,6 +14,7 @@ from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, RUNG_KINDS, church_fa
 from ..queries import world_q
 from ..state.carriers import Event
 from ..state.ids import H, ROOT
+from .keeping import share as kept_share
 
 # [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which rates such as `rosters.yaml: store_spoil` and this module's shares are stated]
 PER_MILLE = 1000
@@ -99,7 +100,7 @@ def opening_purses(w) -> None:
             w.rungs[rung].stores = {**(w.rungs[rung].stores or {}), COIN: total}
 
 
-def money(w, token, sub) -> list:
+def money(w, token, sub, kept: dict) -> list:
     """One season's coin, written once a purse through the `stores` write; then each army's keep. Returns the `army.unpaid` Events."""
     earned, walked = earnings(w, sub)
     purse: dict = {}                      # rung -> coin as this season leaves it
@@ -128,7 +129,7 @@ def money(w, token, sub) -> list:
         if tithe:
             pay(chapter, tithe)
         if rent:
-            pay(lord, rent)
+            pay(lord, rent * kept_share(w, kept, town, "dues") // 100)      # ED-FA-0158: under a poor lord some of it is lost on the way, and nobody has it
         pay(town, coin - tithe - rent)
     price = w.fixtures.get("coin_per_unit_walked")
     selling = w.fixtures.get("coin_per_mille_eaten") > 0      # the control, where no town earns, pays for nothing either

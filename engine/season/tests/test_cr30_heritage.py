@@ -6,7 +6,7 @@ actor's reads `()`. PLANTED FAILURE: `_term_marks` returning `()` reddens the fi
 `test_the_planted_failure_...` shows the observation the assertion makes).
 
 ALSO: a cast row naming an unrostered heritage is refused; a play-time write is refused by the gate; the exporter
-refuses an `engages:` value that is not a `concerns:` key; the authored values are canon's two descents and the
+refuses a `held_low` or `people_of` cell that names no member; the authored values are canon's two descents and the
 rows whose own text states a birthplace -- and silence is `None`.
 
 THE CONTROL (a) and the mover (b) are measured with `build_realm(0)` twice over two seasons and recorded in the
@@ -55,10 +55,10 @@ def test_an_unauthored_actor_reads_nothing_describable():
 # THE ROSTER, THE READER AND THE GATE
 # ======================================================================================
 
-_CASES_THE_EXPORTER_REFUSES_AN_ENGAGEMENT_THAT_IS_NO_CONCERN_OR_NO_MEMBER = [{SOUTH: "narnia"}, {"martian": "einhir"}]
+_CASES_THE_EXPORTER_REFUSES_A_DESCENT_THAT_IS_NO_MEMBER = [("held_low", ["martian"]), ("people_of", {"martian": "Altonia"}), ("held_low", "southern_einhir")]
 
 
-def _check_the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member(monkeypatch, engages):
+def _check_the_exporter_refuses_a_descent_that_is_no_member(monkeypatch, planted_in):
     import sys
     sys.path.insert(0, "tools")
     import export_descriptors as ed
@@ -66,7 +66,7 @@ def _check_the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member(mo
 
     def planted(path, default=None):
         reg = real(path, default=default)
-        reg["heritage_roster"]["engages"] = engages
+        reg["heritage_roster"][planted_in[0]] = planted_in[1]
         return reg
     monkeypatch.setattr(ed.ci_common, "load_yaml", planted)
     with pytest.raises(SystemExit):
@@ -82,9 +82,9 @@ def _check_a_cast_row_naming_an_unrostered_heritage_is_refused(raw):
 
 
 def test_an_unrostered_heritage_is_refused_by_the_exporter_and_the_cast_reader(monkeypatch):
-    """An unrostered heritage or engagement is refused by exporter and cast reader."""
+    """An unrostered heritage, or a cell that names one, is refused by exporter and cast reader."""
     cases = []
-    cases += [(f"the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member {c!r}", lambda m, sub, c=c: _check_the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member(monkeypatch=m, engages=c)) for c in _CASES_THE_EXPORTER_REFUSES_AN_ENGAGEMENT_THAT_IS_NO_CONCERN_OR_NO_MEMBER]
+    cases += [(f"the_exporter_refuses_a_descent_that_is_no_member {c!r}", lambda m, sub, c=c: _check_the_exporter_refuses_a_descent_that_is_no_member(monkeypatch=m, planted_in=c)) for c in _CASES_THE_EXPORTER_REFUSES_A_DESCENT_THAT_IS_NO_MEMBER]
     cases += [(f"a_cast_row_naming_an_unrostered_heritage_is_refused {c!r}", lambda m, sub, c=c: _check_a_cast_row_naming_an_unrostered_heritage_is_refused(raw=c)) for c in _CASES_A_CAST_ROW_NAMING_AN_UNROSTERED_HERITAGE_IS_REFUSED]
     failures = []
     for n, (label, case) in enumerate(cases):

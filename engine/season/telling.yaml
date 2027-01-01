@@ -114,6 +114,7 @@ sentences:
   card.drawn: "something befell {whom}"
   card.spell: "a season's weather settled on {whom}"
   card.spread: "the trouble spread to {whom}"
+  strife.told: "word of a strife at {whom} went out to the realm"
   carry.failed: "{who} failed to carry {whom} to its hearing"
   carry.refused: "{who} could not carry {whom} to a hearing"
   case.opened: "{who} opened a case against {whom}"
@@ -145,6 +146,8 @@ sentences:
   confer.bad_conferee: "{who} chose someone who could not hold {whom}"
   confer.bad_term: "{who} set a term {whom} does not allow"
   confer.banned: "{who} tried to appoint a banned person to {whom}"
+  confer.put_off: "{who} offered {whom} to someone who has yet to answer"
+  confer.declined: "{who} offered {whom} to someone who would not have it"
   confer.displacement_unauthorized: "{who} had no right to unseat the holder of {whom}"
   confer.held: "{who} found {whom} already held"
   confer.no_basis: "{who} had no grounds to appoint to {whom}"
@@ -223,6 +226,8 @@ sentences:
   give.refused: "{who} could not give {whom} to {to}"
   give.unlicensed: "{who} had no right to give away {whom}"
   hunger.began: "hunger took hold at {whom}"
+  town.kept_well: "{whom} was kept well"
+  town.kept_badly: "{whom} was kept badly: grain rotted and dues went astray"
   hunger.ended: "the hunger at {whom} was over"
   impeachment.failed: "{who} failed to bring down {whom}"
   inquiry.refused: "{who} could not inquire into {whom}"
@@ -280,6 +285,7 @@ sentences:
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot touching {whom}"
   plot.refused: "{who} could not plot against {whom}"
+  deed.condemned: "{who} declared before the people that what {whom} did was wrong"
   proposition.believed: "{who} was believed when they spoke about {whom}"
   proposition.uttered: "{who} proclaimed something about {whom}"
   pursuit.moved: "{whom} grew to care about other things"
@@ -399,12 +405,15 @@ stems:
   challenge.over: "the call to fight in {whom} was let lapse"      # v19 DUELS: a claim about the paper, no Event kind
   seen: "{value} was seen at it with {whom}"
   held_by: "{whom} is held by {value}"
+  kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
+  kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
   stores: "{whom} has {value} in store"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
   levied: "{value} men were taken from {whom} for soldiers"
   lacks: "{whom} has no {value}"
   card: "at {whom}, {value}"                                       # the card's own text
+  strife: "word came of a strife at {whom}"                        # said whole by `states.yaml: troubles`, `says` (`act_render.Words.strife`)
   war: "{whom} is at war with {value}"
   at: "{whom} is at {value}"
   content: "{whom} is written down"
@@ -535,6 +544,7 @@ occasions:
   tithe: "the land owed the church"
   tithe_refused: "a lord would not pay the church"
   suit: "a case of theirs was to be heard"
+  deed_to_judge: "a wrong had been done by somebody in office, and the Church had not spoken of it"
   asked_back: "an offer of theirs would be taken with one more promise"
   terms_held: "terms had been put into their hand"
   terms_to_hand: "the one they drew terms for was at hand"
@@ -566,6 +576,8 @@ occasions:
   fallen: "a town of theirs had been taken"
   taker: "that one had wronged them by it"
   muster: "there were men still to raise for a war"
+  sent: "they had been sent to find out"
+  report: "someone was waiting for word of it"
   drill: "their men were not yet trained, and a power they feared was near"
   siege: "a town of theirs was shut in and hungry"
   two_oaths: "two they were sworn to had become enemies"
@@ -612,6 +624,7 @@ weights:
   war.declared: 90
   demand.made: 70
   person.died: 85
+  deed.condemned: 60
   throne.censured: 80
   field.won: 80
   field.lost: 80
@@ -628,9 +641,12 @@ weights:
   site.razed: 55
   rung.ceded: 55
   hunger.began: 50
+  town.kept_badly: 15
+  town.kept_well: 10
   army.unpaid: 50
   dearth.began: 50
   card.drawn: 50
+  strife.told: 50
   tenure.opened: 45
   tenure.closed: 45
   tenure.revoked: 46
@@ -753,6 +769,7 @@ unattributed:
   warrant.issued: "a warrant went out for {whom}"
   warrant.ignored: "a warrant for {whom} was ignored"
   bond.refused: "an offer of friendship that concerned {whom} was turned away"      # these claims are about the one it was done with as often as the one who did it
+  lie.called: "somebody was called a liar, and {whom} had a part in it"
   conceal.failed: "someone tried to go unrecognised and failed"
   duel.fought: "there was a duel, and {whom} was in it"
   interview.asked: "{whom} was asked some questions"
@@ -880,7 +897,7 @@ choices:
   evade / defy@nothing_to_give: "answer {whom}: there is nothing to give"
   examine: "look closely at {whom}"
   fight: "set upon {whom}"
-  forge: "forge a copy of {whom} that lays it at {to}'s door"
+  forge: "forge a letter against {to}, in the hand of {whom}"
   forgive: "forgive {whom}"
   form_unit: "form a unit in {whom}"
   found: "begin the founding in {whom}"
@@ -955,6 +972,7 @@ choices:
   train@command: "practise giving orders with {whom}"
   transfer: "send goods to {whom}"
   transfer@kind: "send {how} to {whom}"
+  utter@condemns: "declare before the people that it was wrong: {said}"
   utter: "speak out about {whom}"
   utter@said: "proclaim that {said}"
   warrant: "send {to} with a warrant for {whom}"
