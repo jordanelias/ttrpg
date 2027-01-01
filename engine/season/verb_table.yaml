@@ -885,7 +885,7 @@ verbs:
           of:        to
           relation:  with
           conjunct:  hearer
-    requires_typed_note: "`tell`'s cell, unchanged (see `tell`). WHAT IS NOT IN IT: the exclusion of a claim there is no false value for. A deed kind (`(x, <kind>, True)`), a `seen` sighting and a document's `content:` claim are not cells (`data/requires.py: CELL_STEMS`), and a cell whose value has no other member of its closed roster (a number that cannot drift, a value that is neither a number nor a truth value) has nothing to say falsely; `lie_said_of` returns `None` for each and `opening_set` declines the Candidate as it declines a `tell` with nothing to say. LIES: and the row forms only where a lie would serve its teller (`person_q.lies_worth_telling`); who did a deed is lied about by naming another."
+    requires_typed_note: "`tell`'s cell, unchanged (see `tell`). WHAT IS NOT IN IT: the exclusion of a claim there is no false value for. A deed kind (`(x, <kind>, True)`), a `seen` sighting and a document's `content:` claim are not cells (`data/requires.py: CELL_STEMS`), and a cell whose value has no other member of its closed roster (a number that cannot drift, a value that is neither a number nor a truth value) has nothing to say falsely; `lie_said_of` returns `()` for each and `opening_set` declines the Candidate as it declines a `tell` with nothing to say. LIES: and the row forms only where a lie would serve its teller (`person_q.lies_worth_telling`); who did a deed is lied about by naming another."
     counterparty: to
     counterparty_note: "`tell`'s: the hearer `to` is the contest's opponent, the topic `subject` is what is falsely said."
     contests:    "a standing"

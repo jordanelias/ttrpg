@@ -1323,16 +1323,17 @@ class _Filed:
 
     @functools.cached_property
     def stores(self) -> dict:
-        """`{rung: {stock kind: ((when, lap, position), value)}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
-        newest: dict = {}
+        """`{rung: {stock kind: [((season, day, own look, position), value, teller), ...]}}`: these claims on each `(rung, "stores:<kind>")`, the one of the latest time first, whatever its value, and
+        of one time his own look before a word (LIES)."""
+        said: dict = {}
         for i, c in enumerate(self.claims):
             stem, sep, kind = str(c.predicate).partition(":")
             if sep and kind and stem == _requires.STOCK_PREDICATE:
-                kinds = newest.setdefault(c.subject, {})
-                key = (c.when, c.lap, i)
-                if kind not in kinds or key > kinds[kind][0]:
-                    kinds[kind] = (key, c.value)
-        return newest
+                said.setdefault(c.subject, {}).setdefault(kind, []).append(((*c.seen_at, not c.chain, i), c.value, c.teller))
+        for kinds in said.values():
+            for kept in kinds.values():
+                kept.sort(key=lambda row: row[0], reverse=True)
+        return said
 
     @functools.cached_property
     def offers_made(self) -> frozenset:
@@ -1501,9 +1502,14 @@ def _filed(ledger) -> _Filed:
     return kept
 
 
-def stores_said(p: "Person", rung, since: Optional[tuple] = None) -> dict:
-    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(when, lap)`. World-free."""
-    return {k: v for k, (key, v) in _filed(p.ledger).stores.get(rung, {}).items() if since is None or key[:2] >= since}
+def stores_said(p: "Person", rung, fx, since: Optional[tuple] = None) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(season, day)`, and from nobody he gives no credit (`distrusts`, LIES). World-free."""
+    out: dict = {}
+    for kind, rows in _filed(p.ledger).stores.get(rung, {}).items():
+        row = next((r for r in rows if r[2] is None or not distrusts(p, r[2], fx)), None)
+        if row is not None and (since is None or row[0][:2] >= since):
+            out[kind] = row[1]
+    return out
 
 
 def offers_made(p: "Person") -> frozenset:
@@ -3525,6 +3531,8 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
             if hit:
                 pool = hit
                 break
+    if any(c.chain for c in pool):
+        pool = LedgerReader(claims)._less_outseen(pool)      # LIES: nor does he pass on what his own eyes have since shown him is not so
     reader =LedgerReader(pool, weigh, tick=tick, decay=0 if fx is None else fx.claim_decay())
     # The pool holds the subject's claims, and at `told_pairing` `on` the deeds he did: its members are what is asked, so no second subject test is made.
     c = reader._best(lambda c: c.predicate != SEEN_PREDICATE) or reader.belief_among()
@@ -3777,9 +3785,9 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
         out.append((Said(subject, exists, 0, fx.get("confidence_default"), (), as_of=alive), HARMS, subject))
     if any(t.live and t.object == subject and t.kind in ("hold", "reside") for t in p.tenures) and named_station(p.ledger, hearer) > own_station(p):
         stores = [c for c in p.ledger if c.subject == subject and str(c.predicate).partition(":")[0] == "stores"]      # who stands by while he counts does not learn the count
-        if stores:
-            held = {c.predicate: c.value for c in stores}
-            out.extend((s, DELAYS, None) for s in lie_said_of(stores, subject, fx, p, tick=tick, weigh=weigh) if s.value < max(held[s.predicate], 0))
+        held = said_of(stores, subject, fx, p, tick=tick, weigh=weigh, news=False)
+        if held is not None:
+            out.extend((s, DELAYS, None) for s in lie_said_of(stores, subject, fx, p, tick=tick, weigh=weigh) if 0 <= s.value < held.value)
     return tuple(out)
 
 
@@ -4226,12 +4234,12 @@ HELD_BY_PREDICATE = "held_by"      # the stem a `requires` cell reads (`data/req
 
 
 def believed_holder_claim(p: Person, x: str, at: Optional[int] = None) -> Optional[Claim]:
-    """THE CLAIM `believed_holder` READS: `p`'s newest `held_by` claim on `x` (by `(when, lap)`, the later append breaking a tie, with `when <= at` when `at` is given),
+    """THE CLAIM `believed_holder` READS: `p`'s newest `held_by` claim on `x` (by the time it speaks of, `Claim.seen_at`, his own look before a word and then the later append breaking a tie, with `when <= at` when `at` is given),
     or `None` where he holds none. The one scan; a surface that cites what a belief rests on (B38.75's portents and marker) asks it."""
     best = None
     for c in _filed(p.ledger).cell(x, HELD_BY_PREDICATE):
         if at is None or c.when <= at:
-            if best is None or (c.when, c.lap) >= (best.when, best.lap):
+            if best is None or (c.seen_at, not c.chain) >= (best.seen_at, not best.chain):
                 best = c
     return best
 
@@ -4952,12 +4960,12 @@ def record(p: Person, teller: str, fx: "Fixtures", tick: int = 0) -> float:
     filed = _filed(p.ledger)
     agree = dis = 0
     for c in p.ledger:
-        if c.teller != teller or not is_cell(c):
+        if c.teller != teller or not is_cell(c) or c.chain[0] == p.id:      # his own word come back to him says nothing of the teller
             continue
-        if any(o.firsthand and o.value == c.value for o in filed.cell(c.subject, c.predicate)):
-            agree += 1
-        elif shown_false(p, c):
+        if shown_false(p, c):
             dis += 1
+        elif any(o.firsthand and o.value == c.value for o in filed.cell(c.subject, c.predicate)):
+            agree += 1
     if agree + dis == 0:
         return 1.0
     return 1.0 + gain * (agree - dis) / (agree + dis)

@@ -212,7 +212,7 @@ def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
     if referent == p.id and not p.is_cohort:
         return True
     here = containing_rung_of(p)
-    news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k == fx.get("default_store_kind")}      # v19 TRADE: salt is reported too, and salt alone is not food
+    news = {k: v for k, v in (_newest_stores(p, here, fx) if here is not None else {}).items() if k == fx.get("default_store_kind")}      # v19 TRADE: salt is reported too, and salt alone is not food
     return not news or any(v > 0 for v in news.values())
 
 
@@ -2042,10 +2042,10 @@ def _from_shortfall_about(p: Person, rung, name: str, only: Optional[str] = None
     return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
 
 
-def _newest_stores(p: Person, rung, since: Optional[tuple] = None) -> dict:
-    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, per kind: `{kind: units}` from the newest claim `(rung, "stores:<kind>", units)` for each kind, by `(when, lap, ledger position)` (`world_q.places_in_need`'s
+def _newest_stores(p: Person, rung, fx, since: Optional[tuple] = None) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, per kind: `{kind: units}` from the newest claim `(rung, "stores:<kind>", units)` for each kind, by the time it speaks of (`person_q.stores_said`; `world_q.places_in_need`'s
     rule, and its caveat: position is not arrival order), of those no older than `since` `(when, lap)`. A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
-    return {k: v for k, v in stores_said(p, rung, since).items() if isinstance(v, int) and not isinstance(v, bool)}
+    return {k: v for k, v in stores_said(p, rung, fx, since).items() if isinstance(v, int) and not isinstance(v, bool)}
 
 
 def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
@@ -2224,7 +2224,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
             return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
         src = _giving_store(p, seat)
         kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced)
-        return src if src is not None and _newest_stores(p, src).get(kind, 0) > 0 else None      # v19 TRADE: offered only from a store he keeps and knows to hold it
+        return src if src is not None and _newest_stores(p, src, fx).get(kind, 0) > 0 else None      # v19 TRADE: offered only from a store he keeps and knows to hold it
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
     if name == "kind":
         return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
@@ -2242,7 +2242,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
                 tick, decay = fade_of(p)
                 believed = LedgerReader(p.ledger, ledger_weigh(p, fx, tick), tick=tick, decay=decay,
                                         fades=fx.get("grievance_fades")).read(subject, f"{STOCK_PREDICATE}:{kind}")
-                return min([short] + [n for n in (_newest_stores(p, subject).get(kind), believed)
+                return min([short] + [n for n in (_newest_stores(p, subject, fx).get(kind), believed)
                                       if isinstance(n, int) and not isinstance(n, bool) and n > 0])
         return fx.get("default_transfer_amount")
     return None
@@ -2496,18 +2496,18 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
         if share is None or not rung or not kind:
             out.append(b)
             continue
-        stock = _newest_stores(p, rung).get(kind)
+        stock = _newest_stores(p, rung, fx).get(kind)
         known = [n for n in (stock, reader.read(rung, f"{STOCK_PREDICATE}:{kind}")) if isinstance(n, int) and not isinstance(n, bool) and n > 0]
         if known:
             b = {**b, "amount": max(1, min(known) * int(share) // 1000)}        # [GROUNDED: a share is written in thousandths, `rosters.yaml: amount_shares`]
         offered.setdefault((rung, kind), []).append(b)
     for (rung, kind), shares in offered.items():
         # v19 SUPPLY: A LEVY IS FOR SOMETHING [ASSUMPTION; Jordan to correct]: what the store it pays into is known to lack (its hungry towns, its army). None known, no levy.
-        want = _known_want(p, treasury, kind) if treasury != rung else 0
+        want = _known_want(p, treasury, kind, fx) if treasury != rung else 0
         if not want:
             continue
         # A LEVY ASKS FOR THE LEAST OF THE SHARE, THE WANT AND WHAT THE GIVER IS KNOWN TO SPARE (its stock past its own need), and no share past the first that covers that is offered.
-        own = _spare(p, rung, kind)
+        own = _spare(p, rung, kind, fx)
         limit = want if own is None else min(want, own[1])
         for b in sorted(shares, key=lambda b: b["amount"]):
             if limit > 0:
@@ -2517,7 +2517,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
     return out
 
 
-def _spare(p: Person, place, kind: str) -> Optional[tuple]:
+def _spare(p: Person, place, kind: str, fx) -> Optional[tuple]:
     """WHAT `p`'S NEWEST NEWS SAYS `place` HOLDS OF `kind` PAST ITS NEED (negative: short by that), as `(season the need was heard, units)`; `None` where he holds no `need:<kind>` claim of it. A stores
     figure counts only if it is no older than that season's report that nobody retold him (lap 0 where he has the need only by telling), so a need repeated to him later unsays no figure he already holds;
     with none he holds nothing (an empty store's need comes without a figure)."""
@@ -2526,14 +2526,14 @@ def _spare(p: Person, place, kind: str) -> Optional[tuple]:
         return None
     season, need = max(c.when for _k, c in held), max(held, key=lambda h: h[0])[1].value
     since = season, max((c.lap for _k, c in held if c.when == season and not c.chain), default=0)
-    return since, _newest_stores(p, place, since=since).get(kind, 0) - need
+    return since, _newest_stores(p, place, fx, since=since).get(kind, 0) - need
 
 
-def _known_want(p: Person, place, kind: str) -> int:
+def _known_want(p: Person, place, kind: str, fx) -> int:
     """How short `p` knows `place` to be of `kind` (`_spare`). 0 where he has not heard the need this season: last season's want may have been met, and an emptied store writes nothing, so its last
     report would otherwise stand for ever. 0 too where he has heard since of another's levy touching it (the claim does not say which way the goods went): what it moved he was not told, so the want
     waits for the next report."""
-    heard, (seen, _decay) = _spare(p, place, kind), fade_of(p)
+    heard, (seen, _decay) = _spare(p, place, kind, fx), fade_of(p)
     if heard is None or heard[0][0] < seen or any(c.subject == place and c.predicate == _LEVY_TAKEN and c.doer != p.id and (c.when, c.lap) >= heard[0] for c in p.ledger):
         return 0
     return max(0, -heard[1])
@@ -2548,7 +2548,7 @@ def _fed_postures(p: Person, bags: list, fx: "Fixtures", seat: Optional[str]) ->
     if not any(b.get(MARCH_POSTURE_KEY) == BESIEGE for b in bags):
         return bags
     treasury = treasury_of(p, seat if seat is not None else "")
-    heard = _spare(p, treasury, fx.get("default_store_kind")) if treasury is not None else None
+    heard = _spare(p, treasury, fx.get("default_store_kind"), fx) if treasury is not None else None
     return bags if heard is None or heard[1] > 0 else [b for b in bags if b.get(MARCH_POSTURE_KEY) != BESIEGE]
 
 

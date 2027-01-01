@@ -3816,7 +3816,7 @@ rows:
     site:      "queries/person_q.py::lies_worth_telling; decision/choose.py::_toward_arm"
     sweep:     []
     unblocks:  "a lie to win a post or a favour, which is not built"
-    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`. A lie about a deed is that deed told with another hand, not a deed held `False`."
+    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`. A lie about a deed is that deed told with another hand, not a deed held `False`. LIMITS: an amount that truly changed within the season makes an honest word of it look false to whoever looked that season (`shown_false`), and so does a garbled copy read before the reader looked; who holds a seat is not weighed by trust (`believed_holder_claim`)."
     source:    "v9 IN-18 G7 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §5, `ED-IN-0282`, 2026-10-09"
   - id:        H-199
     tier:      1

@@ -13108,7 +13108,7 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     (v17 NEWS/5), each cell newly TOLD him that his own sighting of this season contradicts raises one about its teller (`q:liar:<the told claim>`). `[]` for a person to whom neither has
     landed, and at `record_gain` 0, where a contradicted teller reads neutral. ⚠ IT READS `p`'S OWN LEDGER AND WRITES NOTHING."""
     floor = landing_floor(w, since)
-    told = [t for t in p.ledger if t.teller not in (None, p.id) and is_cell(t)]
+    told = [t for t in p.ledger if t.teller not in (None, p.id) and t.chain[0] != p.id and is_cell(t)]
     fresh = [c for c in p.ledger if c.firsthand and is_cell(c) and (c.when, c.lap) >= floor] if told else []
     tick, below = w.tick, {}                  # `below`: teller -> is his record under neutral (read once per teller)
 

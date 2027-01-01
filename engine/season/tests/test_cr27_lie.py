@@ -3,11 +3,11 @@
 `lie` is `tell`'s row with a false value: the same cell, the same contest, the same kinds, and a `said` that
 `queries/person_q.py::lie_said_of` has made false at CHOOSE. It is offered while `Fixtures lie_offered` is True
 (SHIPPED), `False` the swept control, and the offer is gated in `decision/options.py::opening_set`, not in
-`loop/driver.py::resolvable_verbs()`. The DEED lie (H-198 rule (ii)) is unbuilt.
+`loop/driver.py::resolvable_verbs()`. What is offered must gain its teller something, and who did a deed is lied about too (LIES, H-198: `test_lies.py`).
 
 FALSIFIER: teller T holds `(Hh, stores:grain, 8)` firsthand, hearer H holds the same firsthand, hearer K holds
 nothing on the cell. At True, T's `lie(Hh, to=K)` deposits a value other than 8 with K, T's cell claim is unchanged,
-every emitted kind is one of `tell`'s, and after `lie(Hh, to=H)` H's `record(H, T)` reads below 1.0 while an honest
+every emitted kind is one of `tell`'s where nobody there knows better, and after `lie(Hh, to=H)` H's `record(H, T)` reads below 1.0 while an honest
 teller's reads 1.0 or more. PLANTED FAILURES (run 2026-11-08, each restored): `lie_said_of` returning `said_of`'s
 true value reddens `test_a_lie_to_a_hearer_who_holds_nothing_...`, `test_a_lie_to_a_hearer_who_holds_the_cell_...`
 and the unit tests; `opening_set`'s gate removed reddens `test_at_the_control_...`.

@@ -55,7 +55,23 @@ def test_a_told_figure_does_not_beat_a_look_as_late_as_it():
     _claim(p, *CELL, 4, 50, chain=(T,), as_of=(0, 9))
     assert PQ.LedgerReader(p.ledger).read(*CELL) == 8
     _claim(p, *CELL, 2, 60, chain=(T,), as_of=(0, 55))
-    assert PQ.LedgerReader(p.ledger).read(*CELL) == 2, "word of a later time stands"
+    assert PQ.LedgerReader(p.ledger).read(*CELL) == 2, "word of a later time stands (read unweighed; how far it is credited is `teller_weight`'s)"
+
+
+def test_what_his_eyes_have_disproved_is_neither_acted_on_nor_passed_on():
+    w = P.tiny_world()
+    p, fx = w.persons[HEARS], w.fixtures
+    _claim(p, KING, ALIVE, 0, 20, chain=(T,), as_of=(0, 20))
+    assert PQ.said_of(p.ledger, KING, fx, p).value == 0
+    _saw(p, KING, 30)
+    assert PQ.said_of(p.ledger, KING, fx, p) is None, "he tells nobody that a man he has seen is dead"
+    _claim(p, *CELL, 20, 30)
+    _claim(p, *CELL, 4, 50, chain=(T,), as_of=(0, 10))
+    assert PQ.stores_said(p, "Hh", fx) == {"grain": 20}
+    _claim(p, *CELL, 6, 60, chain=(T,), as_of=(0, 55))
+    assert PQ.stores_said(p, "Hh", fx) == {"grain": 6}
+    _claim(p, T, PQ.LIE_CALLED, True, 61)
+    assert PQ.stores_said(p, "Hh", fx) == {"grain": 20}, "nor is a known liar's word acted on"
 
 
 def test_nobody_talks_to_somebody_they_believe_dead():
@@ -180,6 +196,7 @@ def test_an_honest_repeat_of_old_news_is_no_lie():
     for as_of, chain, charged in (((4, 10), (T,), []), ((5, 10), (T,), [(T,)]), ((5, 10), (KNOWS, T), [(KNOWS,)])):
         w = P.tiny_world()
         p, w.tick = w.persons[HEARS], 5
+        _claim(p, *CELL, 8, 9, when=4)
         _claim(p, *CELL, 3, 12, when=5)
         _claim(p, *CELL, 8, 20, when=5, chain=chain, as_of=as_of)
         assert [tuple(q.referents) for q in world_q.contradicted_tellers(w, p, since=(5, 15))] == charged, as_of

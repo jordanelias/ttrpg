@@ -227,7 +227,7 @@ def _argued_point(w, act, conf) -> tuple:
     if prop is None:
         return ()
     said = prop.predicate or (prop.mood.lower() if prop.mood in (world_q.WAR_MOOD, world_q.CLAIM_MOOD) else "")
-    return (Said(prop.subject, _wish(said) if prop.mood == "OUGHT" else said, prop.value, conf),) if said else ()
+    return (Said(prop.subject, _wish(said) if prop.mood == "OUGHT" else said, prop.value, conf, as_of=(prop.when, 0)),) if said else ()
 
 
 def _told_items(w, e: Event, act, conf) -> tuple:
