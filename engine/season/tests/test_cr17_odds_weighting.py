@@ -290,7 +290,7 @@ def _strict_top_share(tau: float, seed: int = 0) -> tuple:
 def test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax(seed):
     """H-96's re-derivation, executed at seeds 0-2 as the card reads them: at the shipped tau the strict score leader tops MORE THAN ONE HALF of the
     readings that have one, at every grid value above it a half or LESS, and tau 0 collapses to the argmax (no tie and no overruled leader).
-    MEASURED 2027-01-01: 0.1 -> 144 of 229, 136 of 229, 141 of 228; 0.25 -> 102, 103, 92. Red from #716 (the common people form only their heavy moves, so the
+    MEASURED 2027-01-01: 0.1 -> 156 of 250, 151 of 252, 158 of 253; 0.25 -> 111, 115, 104. Red from #716 (the common people form only their heavy moves, so the
     cast alone is read) until the one-option readings left the count: they stood as decided at every temperature.
     The test_u4 half of the rule is `test_season_shape.py::test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_temperature_control`."""
     shipped = float(DEFAULT_FIXTURES.get("choice_temperature"))
