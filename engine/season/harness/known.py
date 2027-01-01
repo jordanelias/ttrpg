@@ -50,13 +50,24 @@ def say(w, p, row, words: Words, link: dict, seen) -> Optional[str]:
     return None if _VAGUE.search(text) and words.name(p.id) not in text else text
 
 
+def last_seen(p) -> dict:
+    """`{person: the newest claim of `p`'s own seeing them do something}`."""
+    return {c.value.who: c for c in sorted(p.ledger, key=lambda c: (c.when, c.lap)) if c.predicate == SEEN_PREDICATE and c.teller is None and getattr(c.value, "who", None)}
+
+
+def thought_dead(p) -> list:
+    """Whom `p` was told is dead and has not seen since."""
+    met = last_seen(p)
+    return sorted({c.subject for c in p.ledger if c.predicate == GONE and not c.value and c.subject != p.id and not ((m := met.get(c.subject)) is not None and (m.when, m.lap) > (c.when, c.lap))})
+
+
 def known(w, pid: str, words: Words) -> dict:
     """What `pid` knows, as plain data. An entry is one thing they hold, however often they came by it: its words, each way it came to them (`how`, who told them, the season and day), and, where
     they also hold otherwise, that (`but`): of how a thing stands, the newest they hold; of a deed, that somebody else did it; of the dead, that they have seen them since. `words` must be made with `pid` as its reader."""
     p, me = w.persons[pid], words.name(pid)
     decay, link, seen = w.fixtures.claim_decay(), world_q.events_by_claim(w), _seen_index(p.ledger)
     entries, at, stands, did, entry_of = [], {}, {}, {}, {}
-    met = {c.value.who: c for c in sorted(p.ledger, key=lambda c: (c.when, c.lap)) if c.predicate == SEEN_PREDICATE and c.teller is None and getattr(c.value, "who", None)}
+    met = last_seen(p)
     for row in sorted(account(p, (-1, 0)), key=lambda r: (r.claim.when, r.claim.lap)):
         c = row.claim
         if present_confidence(c.confidence, c.when, w.tick, decay) <= 0 or (said := say(w, p, row, words, link, seen)) is None:
@@ -65,7 +76,7 @@ def known(w, pid: str, words: Words) -> dict:
         if text not in at:
             at[text] = len(entries)
             about = {x for x in (c.subject, c.value, c.touched, str(c.predicate).partition(":")[2], deed_doer(c, seen)) if isinstance(x, str) and x != pid and words.name(x) not in ("something", "someone", "")}
-            entries.append({"text": text, "about": sorted(x for x in about if x in words.names or w.class_of(x) in TOPICS), "came": [], "own": row.own, "but": None})
+            entries.append({"text": text, "about": sorted(x for x in about if x in words.names or w.class_of(x) in TOPICS), "came": [], "own": row.own, "but": None, "size": words.t.weights.get(c.predicate, 0)})
         i = entry_of[c.id] = at[text]
         came = {"how": SOURCE_TAG[c.source], "by": words.name(c.teller) if c.teller is not None and c.teller != pid else None, "season": c.when, "day": c.lap}
         if came not in entries[i]["came"]:
@@ -107,7 +118,9 @@ def beside(w, line: tuple, ending: Optional[str], words: Words) -> list:
         named = [words.name(x) for x in ((value,) if isinstance(value, str) else value or ())]
         return f"{words.name(h.about)} is held by {' or '.join(named) or 'no one'}"
     claims = {c.id: c for i in line if i in w.persons for c in w.persons[i].ledger}
-    return [[words.name(h.holder), _sentence(told(h, h.believed)), _sentence(told(h, h.so)), h.agrees] for h in reveal(w, line, ending).held_against_true]
+    rows = [(words.name(h.holder), _sentence(told(h, h.believed)), _sentence(told(h, h.so)), h.agrees) for h in reveal(w, line, ending).held_against_true]
+    rows += [(words.name(i), f"{words.name(x)} is dead.", f"{words.name(x)} {'lives' if x in w.persons else 'is dead'}.", x not in w.persons) for i in line if i in w.persons for x in thought_dead(w.persons[i])]
+    return [list(r) for r in dict.fromkeys(rows)]
 
 
 def main(argv=None) -> int:

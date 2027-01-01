@@ -208,10 +208,15 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--seasons", type=int, required=True)
     ap.add_argument("--cap", type=int, default=None, help="build_realm's cast cap; omitted, the full realm")
+    ap.add_argument("--lived", nargs="+", metavar="PERSON", help="whom a player has been in it: the world is taken as given up, and what they believed is set beside what was so")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     w, names = played(args.seed, args.seasons, args.cap)
-    args.out.write_text(page(record(w, names)), encoding="utf-8")
+    data = record(w, names)
+    if args.lived:
+        from .known import beside                 # lazy: `known` reads this module's page
+        data["believed"] = beside(w, tuple(args.lived), "given up", Words(w, CH.telling(), names))
+    args.out.write_text(page(data), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB")
     return 0
 

@@ -20,7 +20,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const season = t => `${D.year[t % D.year.length]}, year ${Math.floor(t / D.year.length)}`, cap = s => s[0].toUpperCase() + s.slice(1);
 const when = c => c.day < 0 ? 'before the first day' : season(c.season);
 const how = c => ({saw: c.by ? `from ${c.by}` : 'at first hand', inferred: 'worked it out', told: c.by ? `told by ${c.by}` : 'heard it'})[c.how];
-const last = e => e.came.at(-1), newest = (a, b) => last(b).season - last(a).season || last(b).day - last(a).day;
+const last = e => e.came.at(-1), newest = (a, b) => last(b).season - last(a).season || (last(a).day < 0) - (last(b).day < 0) || b.size - a.size || last(b).day - last(a).day;
+const said = e => last(e).by ? `${cap(how(last(e)))}: ${e.text}` : e.text;
 const link = (part, id, text) => `<a href="#${part}/${encodeURIComponent(id)}">${esc(text)}</a>`;
 const entry = e => `<div class="entry">${esc(e.text)}${e.but ? `<small class="but">And yet: ${esc(e.but)}</small>` : ''}<small>${[...new Set(e.came.map(c => e.own && !c.by ? cap(when(c)) : `${cap(how(c))}, ${when(c)}`))].slice(0, 4).map(esc).join('; ')}</small></div>`;
 const bySeason = list => {
@@ -30,7 +31,7 @@ const bySeason = list => {
 };
 const topics = kind => Object.entries(D.topics).filter(([, t]) => t.kind === kind).sort((a, b) => a[1].name.localeCompare(b[1].name));
 const about = id => E.filter(e => e.about.includes(id));
-const index = (title, kind) => `<h2>${title}</h2>${topics(kind).map(([id, t]) => `<div class="entry">${link('about', id, cap(t.name))}<small>${esc([...about(id)].sort(newest)[0].text)}</small></div>`).join('')}`;
+const index = (title, kind) => `<h2>${title}</h2>${topics(kind).map(([id, t]) => `<div class="entry">${link('about', id, cap(t.name))}<small>${esc(said([...about(id)].sort(newest)[0]))}</small></div>`).join('')}`;
 const PARTS = {
   lately: ['Lately', () => `<h2>What they have heard and done</h2><input id="find" aria-label="Search what they know" placeholder="Search by person, place or deed"><div id="found"></div>`],
   doubts: ['Two accounts', () => `<h2>Where what they hold does not agree</h2>${bySeason(E.filter(e => e.but))}`, E.some(e => e.but)],
