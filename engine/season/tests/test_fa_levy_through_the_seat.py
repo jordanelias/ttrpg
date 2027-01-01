@@ -144,7 +144,8 @@ def test_army_presets_mint_three_armies_by_seated_leaders():
     # B11F1.04 (51 authored cohort rows, 14 settlements now hold two cohorts): the Crown's holdings hold 6 more and Varfell's 8 more, 18 -> 24 and 10 -> 18; Hafenmark's
     # settlements take none. The raised set is still compared with the faction's raisable cohorts, by name, above: that is what this test observes; the count only pins the realm.
     # B37.16 (the four heads live on their seat's ground): the Duchess's and the Duke's guard cohorts moved with them off the Crown's ground, 10 -> 11, 24 -> 22, 18 -> 19.
-    assert counts == {HAFEN: 11, CROWN: 22, VARFELL: 19}, counts
+    # ED-SE-0119: these are crowds, not soldiers. Halvardshelm's six were the Duke's, 19 -> 13; they are four now, two of them larger, and the Duchess's, 11 -> 15.
+    assert counts == {HAFEN: 15, CROWN: 22, VARFELL: 13}, counts
     assert "heavy_infantry" in foot_seen, "vacuous unless some faction's cohorts reach a fortress's barracks"
 
 
