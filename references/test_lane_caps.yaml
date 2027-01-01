@@ -17,6 +17,22 @@ lanes:
         added: 2
         behaviour: >-
           news and lies go by letter, are read when they come and are held from their writer, with no sight of them; an argument with somebody who is not here is not offered; a letter finds a reader who has just come, and nobody in the room; a prisoner sends none
+      - batch: v19 CAST, who may claim a head seat by blood (ED-FA-0162)
+        added: 6
+        behaviour: >-
+          a child or brother claims a seat that descends by blood before the widow, who claims it where no blood lives; a churchman's or mastership seat is not inherited
+      - batch: who hears of warrants, courts and service, and what the room sees of a paper (`ED-IN-0637`, `ED-IN-0639`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a court called, a matter dismissed and a founding nobody accepted reach their own town and no other; a sitting of Parliament reaches the realm; the person wanted, in the room, sees the King write and not what or of whom, and knows the hand they saw though he wears a cover
+      - batch: who struck them is forgotten last (`ED-IN-0636`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          in a full memory an old blow, and whose hand it was, outlasts this season's idle sights; a harm to a housemate outlasts strangers' news
+      - batch: an aim given up is no news of the realm (`ED-IN-0635`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          an aim given up is heard of only by those near who were told of it by the one who held it; a house left goes round the realm and is heard of once
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-

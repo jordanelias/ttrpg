@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..epistemic import told_of
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX, Step, WriteClass
 from ..data.verbs import VERB_TABLE
@@ -168,6 +169,7 @@ def test_17b_an_unpaid_term_lapses_at_its_maturity_citing_the_act_that_wound_it(
     assert len(lapses) == 1, _kinds(due)
     assert lapses[0].causes == ["ob1"], lapses[0].causes
     assert [c.subject for c in lapses[0].changes] == [t.id]
+    assert {"p_mid", world_q.hold_force(w, SEAT).subject} <= told_of(w, lapses[0])      # ED-IN-0637: the one sworn and the lord it was owed to
     assert world_q.establishment_of(w, SEAT) == []
     assert T_N in seen, seen
 

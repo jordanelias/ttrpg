@@ -449,11 +449,12 @@ rosters:
     # THE TABLE, KIND BY KIND, AND WHY (`person.died` is NOT a key: A-33 -- a death reaches only those who were there,
     # on its trail, or told, and the seats it empties earn `tenure.closed`, below, which does travel):
     #   binding_decision kinds -> realm: what the public record carried before this channel replaced it (a decision
-    #     by an institution is public to the realm that institution is of; `order.given`, `date.scheduled`, `tenure.*`,
+    #     by an institution is public to the realm that institution is of; `order.given`, `tenure.*`,
     #     `succession.claimed`, `place.surrendered`, `dispensation.issued` ...). Where the event's place lies in no realm
     #     (Altonia, a territory) the outermost rung above it is the reach (`_ch_reach`). ⚠ WHAT THIS DOES NOT CARRY, because
     #     the Event has no place: an act of an unplaced actor exercised through no seat (`release`'s `tenure.closed` and
-    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). The kinds
+    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). ED-IN-0635: nor does
+    #     somebody's giving up an aim or a belief of their own go to the realm (`epistemic.py::aims_given_up`). The kinds
     #     `unannounced_kinds` names are left out of it (NEWS, v19: `pursuit.moved` was H-333's leak).
     #   the unrest kinds -> settlement: the signs of coercion (a wound, a field won, a seizure, a requisition) are deposited
     #     at the settlement they happened in, to the persons who stand in it. ⚠ NO READER YET: `person_q.stability` counts
@@ -465,8 +466,7 @@ rosters:
     #     outcome the crowd is meant to learn, only the room in 6 of 6). The yield is told where the wound already travels, so the
     #     settlement that heard a man was hurt hears he gave way. [ASSUMPTION; medium; Jordan to correct; revert: drop the row,
     #     and a yield is known by presence and telling alone]
-    #   a matter docketed by MATTER (`matter.docketed`) -> realm: the court's docket is public to the realm it sits in, as a binding decision is (S-R04.c3.01); the judge it names holds it by this
-    #     channel alone, so the row cannot be dropped without the docket question reaching nobody.
+    #   a matter docketed by MATTER (`matter.docketed`) -> settlement: the town its court sits in (ED-IN-0637). The judge it is addressed to is served with it by name (`epistemic.py::_served`), which the docket question rests on.
     event_reach:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
@@ -481,7 +481,7 @@ rosters:
       riot.made: realm
       riot.put_down: realm
       site.built: settlement     # SITES: a new building is town news, measured from where it stands (`town_news`), however far off its builder was
-      duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
+      duty.lapsed: settlement    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; the town's since ED-IN-0637
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
       # and `arrest.made` among them, which `from_unrest` does not) to the settlement, so its residents hold a claim of it and `world_q.flows_known` / `flow_stakes` reach more than the one or
       # two persons who stood there (measured at the design: 6 to 9 openers a four-season run left 0 to 1 persons holding a strand). Read only while `Fixtures strife_reach` is on
@@ -489,7 +489,14 @@ rosters:
       # be one). `arrest.made` rides here (B51.21 adds no row). The reach is measured from `world_q.event_place`, the actor's place: right for a refusal, a season late for a taking from afar.
       # [ASSUMPTION; medium; Jordan to correct; revert: `Fixtures strife_reach` False, or delete this row]
       from_strife: settlement   # H-1143
-      matter.docketed: realm
+      # ED-IN-0637: A COURT'S DAILY BUSINESS, A TERM OF SERVICE RUN OUT AND A FOUNDING NOBODY ACCEPTED are news of the town they happened in, and are served by name on whom they concern (`epistemic.py::_served`);
+      # a sitting of Parliament is the realm's (`epistemic.py::announced`). A warrant is no news at all: it is served on whoever is to carry it out (`unannounced_kinds`).
+      matter.docketed: settlement
+      matter.dismissed: settlement
+      matter.undetermined: settlement
+      matter.voided: settlement
+      date.scheduled: settlement
+      office.unrecognised: settlement
       town.kept_well: settlement      # ED-FA-0158: whoever lives there knows how their lord kept it; the seats over it read it as they read its stores
       town.kept_badly: settlement
       deed.condemned: realm        # ED-FA-0144: a judgment of the Church's is given out in its churches
@@ -500,8 +507,9 @@ rosters:
     note: >-
       KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a
       resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not
-      do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.
-    values: [site.built]
+      do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's. ED-IN-0637: a kind that names no Site is measured from where it happened,
+      and a docketing from its court (`epistemic.py::_town_news_place`).
+    values: [site.built, matter.docketed, matter.dismissed, matter.undetermined, matter.voided, date.scheduled, office.unrecognised, duty.lapsed]
 
   matter_docketing_kinds:
     source: "S-R04.c3.01 (workplan v16 §7.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)"
@@ -610,7 +618,31 @@ rosters:
       (`dispensation.ignored`) is not announced before anyone has read it; land changing hands (`rung.ceded`) is a private gift as often as a house taking back its own (v19 JOINING,
       which put it on `release`; the leaving itself is still announced). Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
-    values: [pursuit.moved, dispensation.ignored, rung.ceded]
+    values: [pursuit.moved, dispensation.ignored, rung.ceded, warrant.ignored, warrant.issued, tenure.payload_set]
+    # ED-IN-0635: `warrant.ignored` is a writer's failed writ, as `dispensation.ignored` is; `tenure.payload_set` is the seat's holders' grants written again at its founding, which `office.established` already tells.
+
+  sealed_papers:
+    source: "ED-IN-0639 (the coordinating session's ruling, 2027-01-01): whoever is in the room sees that a paper was written and by whom, and not what it says or whom it names"
+    open: false
+    note: >-
+      `{record kind: [the verbs whose writing of it is nobody else's business]}`. A bystander of the writing holds that a paper was written (`bystander`, the one kind they know it by: a word of its own, which no act emits, so nobody is thought better or worse of for it) and by whom; the rest
+      is for its writer, whoever it is addressed to or held by, and anyone it is shown, read or told to. NOT LISTED, because it is said aloud by its nature or is no secret: what is proclaimed (`proclaimed`:
+      an order given, a decree), a case opened and its citation, a judgment, a motion, a challenge, an army or a building begun, a standing order to an army; and a forgery and a cover, which are deeds seen or not on their own rules. A petition passed up still tells the town which plea its lord sent on: that
+      is the lord's answer to the plea (v19 PLEA), not the paper's words.
+      Read by `loop/witness.py`. [ASSUMPTION; medium; Jordan to correct: which papers]
+    bystander: {holds: paper.written}
+    values:
+      account: [create_record]
+      dispensation: [covenant, warrant]
+      faction_sheet: [survey]
+      petition: [petition]
+
+  aim_told_kinds:
+    source: "ED-IN-0635 (the coordinating session's ruling, 2027-01-01): an aim given up is known to whoever near had been told of it by them"
+    note: >-
+      THE KINDS BY WHICH SOMEBODY HEARS ANOTHER'S AIM FROM THE ONE WHOSE IT IS, beside a telling that began with them: an utterance of it, and a plot laid in their hearing. Whoever is in the plot knows it by that. Read by
+      `epistemic.py::_told_of_aim`. [ASSUMPTION; medium; Jordan to correct]
+    values: [proposition.uttered, plot.laid]
 
   seat_founding_kinds:
     source: "v12 B11 close, the merge with B21 (A-32's `vacant_named` against `establish`: a founded seat is empty from the moment it exists)"
@@ -4507,7 +4539,7 @@ rosters:
     note: >-
       THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his
       own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his
-      lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]
+      lands go with them and, for a seat that descends by blood, kin come first (`state/gate.py::may_claim`, ED-FA-0162). [ASSUMPTION; medium; Jordan to correct.]
     values: [Record, Rung, Office]
 
   estate_heir_order:
@@ -4520,6 +4552,14 @@ rosters:
       member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01),
       and it names the dead man's role, not his own.]
     values: [spouse, parent, sibling, child]
+
+  seat_heir_order:
+    source: >-
+      ED-FA-0162: for a seat that descends by blood, the dead holder's child, sibling and parent come before their widow or widower.
+    note: >-
+      ORDERED, `estate_heir_order`'s sense (what the dead is to the heir). Read by `state/gate.py::may_claim` for a seat whose `conferral:` is `inheritance`; land and
+      goods keep `estate_heir_order`, save those of whoever died in a great seat, which go with the seat (`world_q.inherited_from`). [ASSUMPTION; medium; Jordan to correct.]
+    values: [parent, sibling, child, spouse]
 
   relation_grounds:
     source: >-
