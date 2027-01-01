@@ -315,17 +315,6 @@ def test_downward_site_crossings_unchanged_by_the_upward_predicate():
     assert sites(on) == sites(off)
 
 
-def test_field_provisioning_refused_on_empty_treasuries():
-    """B12b.24 (`16_PESSIMIST_SE_B` R4, H-241's sweep arm 'True on empty treasuries'): the driver refuses `field_provisioning` True when no treasury the field
-    reads (a seat rung, a held rung) holds one `subsistence_weight` ration. At `granary_seasons` 0 `build_realm(0)` stocks none, so construction refuses naming H-241;
-    at the shipped 4 it constructs; at the class default `field_provisioning` False (`DEFAULT_FIXTURES`) nothing is read, so even the empty realm constructs."""
-    on = DEFAULT_FIXTURES.sweep("field_provisioning", True)
-    with expect_refusal(), pytest.raises(Unspecified, match="H-241"):
-        SeasonDriver(build_realm(0, fixtures=on.sweep("granary_seasons", 0)))
-    SeasonDriver(build_realm(0, fixtures=on))
-    SeasonDriver(build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("granary_seasons", 0)))
-
-
 # B12b.39 (`16_PESSIMIST_SE_A` edit 1, F-PES-SE-01): A SHORT RUNG IS SHARED IN PROPORTION TO WANT. N cohorts of weight 2 (want 6: grain 4, salt 2) in one settlement.
 def _shared_world(stores: dict, cohorts: int = 2, seed: int = 0) -> World:
     w = World(world_seed=seed, fixtures=_arm(False, body_mend=False))          # severity off: the fall is `body_step x units short`, not a drawn multiple; R04.c2d B37p.05: `body_mend` False, so the fall is read alone

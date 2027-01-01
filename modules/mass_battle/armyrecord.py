@@ -19,8 +19,8 @@ THE SHAPE (`subject_matter`'s exact key set, which `rosters.yaml: record_kinds` 
                   the troop file's depth and the width its troops fill; B19.17, `orderofbattle.cells_for`), and `post`, where it
                   stands in the army's formation (absent -> its class's `default_post`; B19.18), and `absent`, `((cohort, kind, count, tick[, through]), ...)`, the men a battle took
                   out of `assigned` that are alive and still the cohort's (kind in `ABSENT_KINDS`: injured, fled; `tick` the season the loss was written, `through` the season
-                  `world_q.army_strength` has drawn their return through, absent -> `tick`; B22.02), and `last_field`, `(tick, stamina_left)`, the season the unit last fought and the share
-                  of full stamina it ended with (absent -> none; B22.03), and `raw`, a bool (absent -> False; B22.24): the unit was formed or swollen past its drill on a Partial, and is built one step less steady (`orderofbattle._spec_for`). The unit row's optional keys are
+                  `world_q.army_strength` has drawn their return through, absent -> `tick`; B22.02), and `last_field`, `(season, day, stamina_left)`, when the unit last fought and the share
+                  of full stamina it ended with (absent -> none; B22.03), `drill`, a whole number (absent -> 0; `ED-IN-0627`), what its drill adds to the Discipline of its kind (`orderofbattle._spec_for`), `new`, the men who joined since its last drill, and `drilled`, the season of that drill. The unit row's optional keys are
                   named here and nowhere else: `rosters.yaml: record_kinds` mirrors the record's top-level keys only
     commander_post  the NAME of the unit the commander rides with, or None for the army's rear centre (27A-3); `validate`
                   refuses a name that is no unit of the record. A record built before the key existed validates as it did.
@@ -55,7 +55,7 @@ from modules.mass_battle.troop_types.registry import ROLE_OF, TROOP_TYPE_STATS, 
 
 __all__ = ['KEYS', 'new', 'raised', 'by_type', 'unassigned', 'form', 'assign', 'release', 'order', 'set_strategy', 'set_commander_post',
            'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options', 'post_holders',
-           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'rested', 'under_arms',
+           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'entering', 'under_arms',
            'DEFAULT_DOCTRINE', 'DEFAULT_FOOTING', 'FOOTING_SHARE', 'target', 'step', 'set_doctrine', 'set_footing']
 
 #: `subject_matter`'s exact key set. `engine/season/rosters.yaml: record_kinds.values.army` mirrors it and a test pins
@@ -192,14 +192,49 @@ def _replace_sf(record: dict, i: int, sf: dict) -> dict:
     return {**record, 'units': tuple(sfs)}
 
 
-def _set_row(record: dict, i: int, *, raw: bool) -> dict:
-    """The record with unit `i`'s `raw` set (the key is there only while true: a drilled unit is the row it always was)."""
-    sf = {k: v for k, v in record['units'][i].items() if k != 'raw'}
-    return _replace_sf(record, i, {**sf, 'raw': True} if raw else sf)
+def _start_drill(troop_type: str) -> int:
+    """The drill a newly formed unit of the kind starts at, and new men bring it down to: `drill.lowest`, or as much of it as the kind's own Discipline leaves above 1 (a levy, at 1, starts at 0)."""
+    return max(_troops.drill()['lowest'], 1 - stats_for(troop_type)['discipline'])
 
 
-def form(record: dict, name: str, troop_type: str, role: Optional[str] = None, raw: bool = False) -> dict:
-    """The record with a new, empty unit `name` of `troop_type`. Fields beyond name, type and role start
+def _with_drill(sf: dict, drill: int, new: int, **more) -> dict:
+    """`sf` with that `drill` and those `new` men, each key there only when it is not 0."""
+    out = {k: v for k, v in sf.items() if k not in ('drill', 'new')}
+    return {**out, **({'drill': drill} if drill else {}), **({'new': new} if new else {}), **more}
+
+
+def _drilled(sf: dict, tick: int) -> dict:
+    """`sf` a step better drilled, up to `drill.highest`, its new men now as good as the rest; unchanged where it has had its step this season."""
+    if sf.get('drilled') == tick:
+        return sf
+    return _with_drill(sf, min(_troops.drill()['highest'], sf.get('drill', 0) + 1), 0, drilled=tick)
+
+
+def drill(record: dict, name: str, tick: int) -> dict:
+    """`ED-IN-0627`: the record after unit `name` drilled through the season `tick`. That its commander was with it and it stayed where it was is the host's to know."""
+    i = _sf_index(record, name)
+    sf = record['units'][i]
+    if not _strength(sf):
+        raise ValueError(f"unit {name!r} has no men to drill")
+    return _replace_sf(record, i, _drilled(sf, tick))
+
+
+def _joined(sf: dict, n: int) -> dict:
+    """`sf`, its `n` new men already in it: where one in `drill.new_one_in` is now new since its last drill it drops a step, never below where its kind starts."""
+    have, least = sf.get('drill', 0), _start_drill(sf['troop_type'])
+    if have <= least:
+        return sf
+    new = sf.get('new', 0) + n
+    return _with_drill(sf, have - 1, 0) if new * _troops.drill()['new_one_in'] >= _held(sf) else _with_drill(sf, have, new)
+
+
+def _left(sf: dict, was: int) -> dict:
+    """`sf`, which had `was` men, after some left it: the new among them left in the same share as the rest."""
+    return _with_drill(sf, sf.get('drill', 0), sf['new'] * _strength(sf) // was) if sf.get('new') and was else sf
+
+
+def form(record: dict, name: str, troop_type: str, role: Optional[str] = None) -> dict:
+    """The record with a new, empty unit `name` of `troop_type`, its men not yet drilled (`_start_drill`). Fields beyond name, type and role start
     unset; `order` sets them. Refuses a duplicate name, an unknown type, a role outside the type's menu, and a
     twelfth unit (`armies.UNIT_CAP`)."""
     t = _type(troop_type)
@@ -211,8 +246,7 @@ def form(record: dict, name: str, troop_type: str, role: Optional[str] = None, r
         raise ValueError(f"an army holds at most {UNIT_CAP} units")
     if role is not None and role not in roles_for(t):
         raise ValueError(f"role {role!r} is not in {t!r}'s menu {roles_for(t)}")
-    sf = {'name': name, 'troop_type': t, 'role': role, 'posture': None, 'target': None, 'standing_orders': (),
-          'assigned': (), **({'raw': True} if raw else {})}      # B22.24: the key is there only when it is true, as `absent` is
+    sf = _with_drill({'name': name, 'troop_type': t, 'role': role, 'posture': None, 'target': None, 'standing_orders': (), 'assigned': ()}, _start_drill(t), 0)
     return {**record, 'units': (*record['units'], sf)}
 
 
@@ -230,7 +264,7 @@ def assign(record: dict, name: str, cohort: str, count) -> dict:
         raise ValueError(f"unit {name!r} holds {_held(sf)} of {MAX_TROOPS_PER_UNIT} men, no place for {n} more")
     trained = _merge(record['trained'], (cohort, sf['troop_type']), -n)
     sf2 = {**sf, 'assigned': _merge(sf['assigned'], (cohort,), n)}
-    return _replace_sf({**record, 'trained': trained}, i, sf2)
+    return _replace_sf({**record, 'trained': trained}, i, _joined(sf2, n))
 
 
 def release(record: dict, name: str, cohort: str, count) -> dict:
@@ -238,21 +272,20 @@ def release(record: dict, name: str, cohort: str, count) -> dict:
     n = _pos(count)
     i = _sf_index(record, name)
     sf = record['units'][i]
-    sf2 = {**sf, 'assigned': _merge(sf['assigned'], (cohort,), -n)}
+    sf2 = _left({**sf, 'assigned': _merge(sf['assigned'], (cohort,), -n)}, _strength(sf))
     trained = _merge(record['trained'], (cohort, sf['troop_type']), n)
     return _replace_sf({**record, 'trained': trained}, i, sf2)
 
 
-def disband(record: dict, name: str, pool: Fraction = Fraction(1)) -> dict:
+def disband(record: dict, name: str, kept: bool = True) -> dict:
     """The record without unit `name`; every man in it returns to the trained, unassigned pool, so no one is
-    lost (B22.24: `pool` is the share of each cohort's men that return, rounded up, the rest sent home; 1, the whole, is the old rule). A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
+    lost, unless they are not `kept` and leave the army (an unpaid unit's). A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
     i = _sf_index(record, name)
     sf = record['units'][i]
     trained = record['trained']
     for cohort, n in (*sf['assigned'], *((e[0], e[2]) for e in sf.get('absent', ()))):      # B22.02: no man is lost, absent ones included [ASSUMPTION: they return to the pool with the rest]
-        back = min(n, math.ceil(pool * n))
-        if back > 0:
-            trained = _merge(trained, (cohort, sf['troop_type']), back)
+        if kept and n > 0:
+            trained = _merge(trained, (cohort, sf['troop_type']), n)
     sfs = tuple(_without_ally(s, name) for j, s in enumerate(record['units']) if j != i)
     post = record.get('commander_post')
     return {**record, 'trained': trained, 'units': sfs, 'commander_post': None if post == name else post}
@@ -287,10 +320,10 @@ def _with_absent(sf: dict, absent: tuple) -> dict:
     return {**out, 'absent': absent} if absent else out
 
 
-def lose(record: dict, name: str, losses, tick: int = 0, last_field=None) -> dict:
+def lose(record: dict, name: str, losses, tick: int = 0, last_field=None, fought: bool = False) -> dict:
     """B22.02: the record after a battle took men from unit `name`. `losses` is `((cohort, dead, injured, fled, taken), ...)`, whole counts of the four `LOSS_KINDS` of that cohort's
     men in the unit; `assigned` falls by all four (refused below zero), and the injured and the fled are appended to the unit's `absent` as `(cohort, kind, count, tick)`, the
-    dead and the taken gone from the row (they are the battle's own record). `last_field`, `(tick, stamina_left)`, is written to the row when given (B22.03); `losses=()` with one is
+    dead and the taken gone from the row (they are the battle's own record). `last_field`, `(season, day, stamina_left)`, is written to the row when given (B22.03); `losses=()` with one is
     that write alone. A loss of nobody changes nothing."""
     i = _sf_index(record, name)
     sf = record['units'][i]
@@ -302,10 +335,10 @@ def lose(record: dict, name: str, losses, tick: int = 0, last_field=None) -> dic
         if dead + injured + fled + taken:
             assigned = _merge(assigned, (cohort,), -(dead + injured + fled + taken))
         absent += [(cohort, kind, n, int(tick)) for kind, n in (('injured', injured), ('fled', fled)) if n]
-    row = _with_absent({**sf, 'assigned': assigned}, tuple(absent))
+    row = _with_absent(_left({**sf, 'assigned': assigned}, _strength(sf)), tuple(absent))
     if last_field is not None:
         row['last_field'] = tuple(last_field)
-    return _replace_sf(record, i, row)
+    return _replace_sf(record, i, _drilled(row, int(tick)) if fought and _strength(row) and row.get('drill', 0) < 0 else row)      # a battle makes raw men soldiers, and no more: only drill trains them
 
 
 def _take(sf: dict, cohort: str, kind: str, count, tick=None, through=None) -> tuple:
@@ -345,10 +378,14 @@ def strike(record: dict, name: str, cohort: str, kind: str, count, tick=None) ->
     return _replace_sf(record, i, _with_absent(sf, absent))
 
 
-def rested(stamina_left: float) -> float:
-    """B22.03: the share of full stamina a unit enters a SECOND field at, the share it ended its first with plus one lull's recovery (`fatigue.lull_recover`, the stamina a column block
-    regains at a lull, on the 0..`STAMINA_MAX` scale), capped at 1. What the men carry does not slow this rest, as it slows the lull's (`percell.carry_fatigue`): owed when `fatigue.carry` is turned on. The one place the lull's amount is put on the share scale; the host reads it by role."""
-    return min(1.0, float(stamina_left) + _troops.fatigue()['lull_recover'] / STAMINA_MAX)
+def entering(left: Optional[float], rested: int, road: int, arrived: int, hungry: bool) -> float:
+    """THE SHARE OF FULL STAMINA A UNIT ENTERS A FIELD AT (`references/troops.yaml: fatigue`): the lowest of what its last battle, its march and an empty store leave it, none added to another. `left` is what it ended its last
+    battle with (None: it has fought none) and `rested` the days it has stayed put since; `road` the legs of its march and `arrived` the days since that ended; `hungry`, its lord's store cannot feed it abroad."""
+    f = _troops.fatigue()
+    day, fresh = f['day_rest'], float(STAMINA_MAX)
+    battle = fresh if left is None else left * STAMINA_MAX + day * max(0, rested)
+    march = fresh - min(f['road_most'], f['road_leg'] * max(0, road - 1)) + day * max(0, arrived)
+    return max(0.0, min(fresh, battle, march, f['hungry'] if hungry else fresh)) / STAMINA_MAX
 
 
 _UNSET = object()
@@ -497,12 +534,16 @@ def validate(record: dict) -> None:
             _pos(e[2])
             if any(isinstance(t, bool) or not isinstance(t, int) or t < 0 for t in e[3:]) or (len(e) == 5 and e[4] < e[3]):
                 raise ValueError(f"unit {sf['name']!r}: an absent entry's ticks are whole seasons, `through` not before `tick`, got {e!r}")
-        if not isinstance(sf.get('raw', False), bool):
-            raise ValueError(f"unit {sf['name']!r}: raw is a bool, got {sf['raw']!r}")
+        d, least, most = sf.get('drill', 0), _troops.drill()['lowest'], _troops.drill()['highest']
+        if isinstance(d, bool) or not isinstance(d, int) or not least <= d <= most:
+            raise ValueError(f"unit {sf['name']!r}: drill is a whole number from {least} to {most}, got {d!r}")
+        for col in ('new', 'drilled'):
+            if isinstance(sf.get(col, 0), bool) or not isinstance(sf.get(col, 0), int) or sf.get(col, 0) < 0:
+                raise ValueError(f"unit {sf['name']!r}: {col} is a whole number of at least 0, got {sf[col]!r}")
         lf = sf.get('last_field')
-        if lf is not None and not (isinstance(lf, (tuple, list)) and len(lf) == 2 and isinstance(lf[0], int) and not isinstance(lf[0], bool) and lf[0] >= 0
-                                   and isinstance(lf[1], (int, float)) and not isinstance(lf[1], bool) and 0.0 <= lf[1] <= 1.0):
-            raise ValueError(f"unit {sf['name']!r}: last_field is (tick, a stamina share in [0, 1]), got {lf!r}")
+        if lf is not None and not (isinstance(lf, (tuple, list)) and len(lf) == 3 and all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in lf[:2])
+                                   and isinstance(lf[2], (int, float)) and not isinstance(lf[2], bool) and 0.0 <= lf[2] <= 1.0):
+            raise ValueError(f"unit {sf['name']!r}: last_field is (season, day, a stamina share in [0, 1]), got {lf!r}")
 
 
 def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] = None) -> OrderOfBattle:
@@ -521,7 +562,7 @@ def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] =
             drawn += [(sf['name'], c, t) for c, t in gave if t > 0]
             parts.append(UnitRow(sf['name'], sf['troop_type'], strength, role=sf['role'], posture=sf['posture'],
                                  target=sf['target'], standing_orders=tuple(sf.get('standing_orders', ())),
-                                 depth=sf.get('depth'), width=sf.get('width'), post=sf.get('post'), raw=sf.get('raw', False)))
+                                 depth=sf.get('depth'), width=sf.get('width'), post=sf.get('post'), drill=sf.get('drill', 0)))
     if not parts:
         raise ValueError("no unit has any troops assigned")
     fielded_names = {p.name for p in parts}
@@ -581,7 +622,7 @@ def _release_order(record: dict, cohort: str, t: str) -> list:
     return sorted(((nm, n) for nm, n in rows if n > 0), key=lambda r: -r[1])
 
 
-#: B22.24: the four ops that organise the units (`form_unit`, `assign_troops`, `disband_unit`, `order_unit`), each with a doctrine step of its own (`step`) and each stepped by the band.
+#: B22.24: the four ops that organise the units (`form_unit`, `assign_troops`, `disband_unit`, `order_unit`), each with a doctrine step of its own (`step`); only `assign` reads the band.
 ORGANISING_OPS = ('form', 'assign', 'disband', 'order')
 
 #: The keys of a spoken organising command; an organising op whose args carry none of them is the doctrine's step (B22.24), as `_COMMAND_KEYS` is for the levy verbs.
@@ -758,7 +799,7 @@ _COMMAND_KEYS = frozenset({'cohort', 'troop_type', 'count'})
 
 #: The commands `apply` runs: one per season verb (`recruit`, `form_unit`, `assign_troops`, `order_unit`) and
 #: `validate`, which `create_record` asks of an army it mints.
-OPS = ('recruit', 'form', 'assign', 'order', 'disband', 'discharge', 'lose', 'restore', 'strike', 'validate')
+OPS = ('recruit', 'form', 'assign', 'order', 'disband', 'discharge', 'lose', 'restore', 'strike', 'drill', 'validate')
 
 
 def apply(cmd) -> dict:
@@ -775,7 +816,8 @@ def apply(cmd) -> dict:
       order    args name and any of role, posture, target, standing_orders, officer, depth, width, post; or strategy alone, or commander_post alone, for the army.
                `persons`, optional, is the persons who may command a unit, the host's fact (B20.17): given, an `officer` outside it is refused; absent, any
                non-empty person id is taken, as the record has always taken one
-      lose     args name, losses (`((cohort, dead, injured, fled, taken), ...)`), tick, last_field (optional) -- a battle's losses written on one unit, by kind (B22.02, B22.04)
+      lose     args name, losses (`((cohort, dead, injured, fled, taken), ...)`), tick, last_field and fought (optional) -- a battle's losses written on one unit, by kind (B22.02, B22.04)
+      drill    args name, tick -- a season's drill (`ED-IN-0627`)
       restore  args name, cohort, kind, count, tick and through (optional) -- absent men back into the unit (B22.05)
       strike   args name, cohort, kind, count, tick (optional) -- absent men struck from the army (B22.05)
       discharge args cohort, troop_type, count -- trained, unassigned troops sent home; or, with none of them, the doctrine's step, as `recruit`'s
@@ -797,7 +839,7 @@ def _apply(cmd) -> dict:
         for op, args in step(r, cmd.op, facts):
             r = _apply(SimpleNamespace(record=r, op=op, args=args))
         return r
-    if cmd.op in ORGANISING_OPS and not _ORGANISING_KEYS & set(a):         # B22.24: no command named, so the doctrine's step, each command stepped by the band
+    if cmd.op in ORGANISING_OPS and not _ORGANISING_KEYS & set(a):         # B22.24: no command named, so the doctrine's step
         facts = SimpleNamespace(footing_wanted=a.get('footing_wanted'))
         for op, args in step(r, cmd.op, facts):
             r = _apply(SimpleNamespace(record=r, op=op, args={**args, **({'band': a['band']} if 'band' in a else {}), **({'persons': a['persons']} if 'persons' in a else {})}))
@@ -805,7 +847,6 @@ def _apply(cmd) -> dict:
     band = a.get('band')
     if band is not None and not isinstance(band, Degree):
         raise ValueError(f"band is a member of the dice engine's Degree, got {band!r}")
-    partial = band is Degree.PARTIAL
     if cmd.op == 'recruit':
         n = _pos(a['count'])
         # The cap is the cohort's population, whichever army it is raised into: what it has already given to any
@@ -816,26 +857,21 @@ def _apply(cmd) -> dict:
             raise ValueError(f"{a['cohort']!r} can raise {room} more {a['troop_type']}, asked for {n}")
         return raised(r, a['cohort'], a['troop_type'], n)
     if cmd.op == 'form':
-        return form(r, a['name'], a['troop_type'], a.get('role'), raw=partial)       # B22.24: a Partial forms a unit that is not yet drilled
+        return form(r, a['name'], a['troop_type'], a.get('role'))
     if cmd.op == 'assign':
         n = a['count']
         if n == 0 or int(n) != n:
             raise ValueError(f"a count must be a non-zero whole number, got {n!r}")
-        moved = -(-abs(n) // 2) if partial else abs(n)                  # B22.24: a Partial moves half, rounded up
-        i = _sf_index(r, a['name'])
-        before = _strength(r['units'][i])
-        out = assign(r, a['name'], a['cohort'], moved) if n > 0 else release(r, a['name'], a['cohort'], moved)
-        if n > 0 and (partial and before + moved > 2 * before):         # a body that more than doubles on a Partial is swollen past its drill
-            out = _set_row(out, i, raw=True)
-        elif n > 0 and band is Degree.OVERWHELMING:                    # an Overwhelming drills it
-            out = _set_row(out, i, raw=False)
-        return out
+        moved = -(-abs(n) // 2) if band is Degree.PARTIAL else abs(n)                  # B22.24: a Partial moves half, rounded up
+        return assign(r, a['name'], a['cohort'], moved) if n > 0 else release(r, a['name'], a['cohort'], moved)
     if cmd.op == 'disband':
-        return disband(r, a['name'], Fraction(1, 2) if partial else Fraction(1))      # B22.24: a Partial sends half the men home
+        return disband(r, a['name'])
     if cmd.op == 'discharge':
         return discharge(r, a['cohort'], a['troop_type'], a['count'])
     if cmd.op == 'lose':
-        return lose(r, a['name'], a['losses'], a['tick'], a.get('last_field'))
+        return lose(r, a['name'], a['losses'], a['tick'], a.get('last_field'), a.get('fought', False))
+    if cmd.op == 'drill':
+        return drill(r, a['name'], a['tick'])
     if cmd.op == 'restore':
         return restore(r, a['name'], a['cohort'], a['kind'], a['count'], a.get('tick'), a.get('through'))
     if cmd.op == 'strike':
@@ -855,17 +891,11 @@ def _apply(cmd) -> dict:
                     raise ValueError(f"an order names a {key} alone, not with a unit's tactics or another army-wide order")
                 return setter(r, a[key])
         fields = {k: a[k] for k in ('role', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post') if k in a}
-        if partial:                                                    # v17 ARMY/2: a Partial sets one field, the first ordered one that differs from the unit's row
-            first = next((k for k, v in fields.items() if order(r, a['name'], **{k: v}) != r), None)
-            if fields and first is None:
-                raise ValueError("a partial order set no field that differs from the unit's row")
-            fields = {} if first is None else {first: fields[first]}
         if fields.get('officer') is not None and a.get('persons') is not None and fields['officer'] not in a['persons']:
             raise ValueError(f"officer {fields['officer']!r} is not a person who may command a unit (known: {sorted(a['persons'])})")
         if not fields:
             raise ValueError("an order sets at least one of role, posture, target, standing_orders, officer, depth, width, post, or a strategy or commander_post")
-        out = order(r, a['name'], **fields)
-        return _set_row(out, _sf_index(out, a['name']), raw=False) if band is Degree.OVERWHELMING else out       # an Overwhelming order drills the unit it orders
+        return order(r, a['name'], **fields)
     raise ValueError(f"unknown army command {cmd.op!r} (known: {OPS})")
 
 
@@ -884,6 +914,7 @@ def options(q) -> dict:
       post_names_no_unit  (post name, ...), the posts of the army's formation no unit stands at (`post_holders`): a doctrine's `commander_post` there rides with no unit
       troop_types   ((type, roles, site kind or None), ...), the types `recruit` and `form` accept
       raise         ((cohort, type, room), ...), for each cohort and type with room above 0
+      untrained     (unit name, ...), the units with men in them whose drill is under `drill.highest`, the least drilled first and of those the biggest
       absent_men    the men the army holds out of its line (injured and fled, `absent`), a count; they still count against their cohort (B22.02)
       muster_room   whether `step('recruit')` has a command (the army is under its doctrine's target), `surplus` whether `step('discharge')` has (B22.18): the one reading the menu and the
                     muster's cells both ask
@@ -930,6 +961,7 @@ def options(q) -> dict:
             'troop_types': tuple((t, tuple(roles_for(t)), (TRAINING_SITE.get(t) or (None,))[0])
                                  for t in sorted(TROOP_TYPE_STATS)),
             'absent_men': sum(e[2] for sf in r['units'] for e in sf.get('absent', ())),
+            'untrained': tuple(sf['name'] for sf in sorted(r['units'], key=lambda sf: (sf.get('drill', 0), -_strength(sf))) if _strength(sf) and sf.get('drill', 0) < _troops.drill()['highest']),
             'muster_room': bool(step(r, 'recruit', q)), 'surplus': bool(step(r, 'discharge', q)),
             **{stem: bool(step(r, op, q)) for stem, op in ORGANISING_STEMS}, 'footing_wanted': getattr(q, 'footing_wanted', DEFAULT_FOOTING),
             'raise': tuple(rows), 'advisories': tuple(notes)}

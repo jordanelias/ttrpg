@@ -317,16 +317,27 @@ def test_absent_men_still_count_against_their_cohort():
 
 def test_absent_kinds_are_a_closed_set():
     """`ABSENT_KINDS` is the two kinds a row holds; `validate` refuses a third, a count that is not positive and a `last_field` that is not
-    a (tick, share) pair. Control: the same record with a well-formed entry validates."""
+    a (season, day, share) triple. Control: the same record with a well-formed entry validates."""
     assert A.ABSENT_KINDS == ('injured', 'fled')
     a = A.lose(_manned(), 'wall', (('c1', 0, 4, 0, 0),), tick=2)
     A.validate(a)
-    A.validate(A.lose(a, 'wall', (), tick=2, last_field=(2, 0.4)))
+    A.validate(A.lose(a, 'wall', (), tick=2, last_field=(2, 9, 0.4)))
     sf = a['units'][0]
     for bad in (dict(absent=(('c1', 'dead', 4, 2),)), dict(absent=(('c1', 'injured', 0, 2),)), dict(absent=(('c1', 'injured', 4),)),
-                dict(last_field=(2, 1.5)), dict(last_field=(2,)), dict(last_field='full')):
+                dict(last_field=(2, 9, 1.5)), dict(last_field=(2, 0.4)), dict(last_field=(2, -1, 0.4)), dict(last_field='full')):
         with pytest.raises(ValueError):
             A.validate({**a, 'units': ({**sf, **bad}, *a['units'][1:])})
+
+
+def test_how_an_army_comes_to_a_field_is_its_lowest_cause_and_never_their_sum():
+    """v19 TIRED AND HUNGRY: of a hard battle, a long march and an empty store the lowest alone counts, a day put mends 30 of the first two and none of the third, and a march costs 5 a leg beyond the first, 15 at
+    most. Falsifier: causes added together, a march that costs without end, or hunger slept off."""
+    left = lambda **k: round(100 * A.entering(**{**dict(left=None, rested=0, road=0, arrived=0, hungry=False), **k}))
+    assert left() == left(road=1) == 100
+    assert [left(road=n) for n in (2, 4, 40)] == [95, 85, 85]
+    assert left(road=40, arrived=1) == 100 and left(left=0.2, rested=1) == 50 and left(left=0.2, rested=9) == 100
+    assert left(hungry=True) == left(hungry=True, arrived=9, rested=9, left=0.2) == 85
+    assert left(left=0.2, road=40, hungry=True) == 20 and left(left=0.88, road=2, hungry=True) == 85
 
 
 # ---------------------------------------------------------------------------- the season's one entry, `apply`
@@ -494,48 +505,82 @@ def test_the_organising_step_cuts_a_kind_into_units_none_past_the_ceiling():
     assert sum(n for _c, n in screen['assigned']) + 400 <= CEILING, "the injured are owed their place"
 
 
-def test_each_op_writes_the_record_its_band_names():
-    """B22.24's table, one case per cell: a Partial forms a raw unit, moves half (rounded up) and raws a body it more than doubles, sends half of a disbanded unit's men home, and sets
-    only one field of an order, the first that differs; an Overwhelming clears `raw`. THE FALSIFIER: the `band` ignored reads the three bands as one record."""
-    a = _drilled()
-    forms = {b: _by(a, 'form', b, name='guard', troop_type='levy') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
-    assert [A_unit(forms[b], 'guard').get('raw', False) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [False, False, True]
-    # assign: 60 trained and waiting; a unit of 100 takes them all, or half, and 30 on 100 does not double it
-    moved = {b: sum(n for _c, n in A_unit(_by(a, 'assign', b, name='screen', cohort='c1', count=60), 'screen')['assigned']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+def test_an_assign_is_halved_by_a_partial_and_no_other_command_reads_its_band():
+    """B22.24, v19 ROLLS: a Partial `assign` moves half (rounded up). Forming, disbanding and ordering a unit come out one way: new men are not yet drilled, every man of a disbanded unit goes back to the pool, and an
+    order sets every field it names. THE FALSIFIER: the `band` ignored moves them all, or read anywhere else leaves two records where there is one."""
+    a, bands = _drilled(), ('OVERWHELMING', 'SUCCESS', 'PARTIAL')
+    moved = {b: sum(n for _c, n in A_unit(_by(a, 'assign', b, name='screen', cohort='c1', count=60), 'screen')['assigned']) for b in bands}
     assert moved == {'OVERWHELMING': 160, 'SUCCESS': 160, 'PARTIAL': 130}
-    empty = A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', 60), 'fresh', 'levy')
-    swollen = _by(empty, 'assign', 'PARTIAL', name='fresh', cohort='c1', count=60)
-    assert A_unit(swollen, 'fresh')['assigned'] == (('c1', 30),) and A_unit(swollen, 'fresh')['raw'] is True, "a body that more than doubles on a Partial turns raw"
-    assert 'raw' not in A_unit(_by({**empty, 'units': (dict(empty['units'][0], raw=True),)}, 'assign', 'OVERWHELMING', name='fresh', cohort='c1', count=60), 'fresh'), "an Overwhelming clears it"
-    # disband: the unit's 100 men and 60 trained; a Partial returns half of the unit's men and sends half home
-    gone = {b: _by(a, 'disband', b, name='screen') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
-    assert [sum(n for _c, _t, n in gone[b]['trained']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [160, 160, 110] and all(not gone[b]['units'] for b in gone)
-    # order: a Partial sets the first field that differs (the role) and leaves the rest (v17 ARMY/2)
-    ordered = _by(a, 'order', 'PARTIAL', name='screen', role='Support', posture='hold', target='weakest')
-    unit = A_unit(ordered, 'screen')
-    assert (unit['role'], unit['posture'], unit['target']) == ('Support', None, None)
-    full = A_unit(_by(a, 'order', 'SUCCESS', name='screen', role='Support', posture='hold', target='weakest'), 'screen')
-    assert (full['role'], full['posture'], full['target']) == ('Support', 'hold', 'weakest')
-    assert len({str(forms[b]) for b in forms}) == 2 and len({str(gone[b]) for b in gone}) == 2, "the band reaches the record"
+    form, gone, full = ([_by(a, op, b, **args) for b in bands] for op, args in (('form', dict(name='guard', troop_type='heavy_infantry')), ('disband', dict(name='screen')),
+                                                                              ('order', dict(name='screen', role='Support', posture='hold', target='weakest'))))
+    assert all(len({str(r) for r in one}) == 1 for one in (form, gone, full))
+    assert A_unit(form[0], 'guard')['drill'] == -1 and sum(n for _c, _t, n in gone[0]['trained']) == 160 and not gone[0]['units']
+    unit = A_unit(full[0], 'screen')
+    assert (unit['role'], unit['posture'], unit['target']) == ('Support', 'hold', 'weakest')
 
 
 def A_unit(record, name):
     return next(sf for sf in record['units'] if sf['name'] == name)
 
 
-def test_a_raw_unit_is_built_one_discipline_lower_floor_one(monkeypatch):
-    """`raw` reaches the built unit as `drill.raw_discipline_step` less Discipline, never below 1. THE FALSIFIER: the field not passed to `UnitRow` builds both units alike."""
+def test_a_units_drill_is_added_to_its_kinds_discipline_floor_one():
+    """`drill` reaches the built unit as so much more or less Discipline, never below 1. THE FALSIFIER: the field not passed to `UnitRow` builds the units alike."""
     from modules.mass_battle.orderofbattle import build_unit
-    from modules.mass_battle.troop_types import table
     from modules.mass_battle.troop_types.registry import stats_for
-    a = A.assign(A.form(A.raised(A.new('f'), 'c1', 'heavy_infantry', 400), 'line', 'heavy_infantry'), 'line', 'c1', 400)
-    raw = {**a, 'units': (dict(a['units'][0], raw=True),)}
-    base = stats_for('heavy_infantry')['discipline']
-    built = lambda rec: build_unit(A.to_order_of_battle(rec), 'x', 'A', morale_start=6).units[0].eff_discipline
-    assert (built(a), built(raw)) == (base, base - table.drill()['raw_discipline_step']) and base > 1, "the drilled unit keeps the type's, the raw one is a step down"
-    monkeypatch.setitem(table._data()['drill'], 'raw_discipline_step', 99)
-    assert built(raw) == 1, "the floor is 1"
 
+    def built(kind, drill):
+        a = A.assign(A.form(A.raised(A.new('f'), 'c1', kind, 400), 'line', kind), 'line', 'c1', 400)
+        return build_unit(A.to_order_of_battle({**a, 'units': (dict(a['units'][0], drill=drill),)}), 'x', 'A', morale_start=6).units[0].eff_discipline
+    base = stats_for('heavy_infantry')['discipline']
+    assert [built('heavy_infantry', d) for d in (-1, 0, 1)] == [base - 1, base, base + 1] and base > 1
+    assert stats_for('levy')['discipline'] == 1 and [built('levy', d) for d in (-1, 0, 1)] == [1, 1, 2], 'the floor is 1'
+
+
+def test_a_season_or_a_battle_drills_a_unit_a_step_and_new_men_cost_it_one():
+    """`ED-IN-0627`, on the record: heavy foot start raw and levy as raised; a season's drill adds a step, one a season, up to trained; a battle fought lifts raw men one step and nobody past `as raised`; when a third of the unit is new since its last
+    drill, whether they came at once or a few at a time, it drops a step, never below where its kind starts; the dead cost it nothing. THE FALSIFIER: a second step in one season, or new men who cost nothing."""
+    def unit(kind, men=300):
+        return A.assign(A.form(A.raised(A.new('f'), 'c1', kind, 1000), 'u', kind), 'u', 'c1', men)
+    at = lambda r: A_unit(r, 'u').get('drill', 0)
+    foot, levy = unit('heavy_infantry'), unit('levy')
+    assert (at(foot), at(levy)) == (-1, 0)
+    seasons = [foot]
+    for tick in (1, 1, 2, 3):
+        seasons.append(A.drill(seasons[-1], 'u', tick))
+    assert [at(r) for r in seasons] == [-1, 0, 0, 1, 1], 'one step a season, up to trained'
+    fought = A.lose(foot, 'u', (('c1', 100, 0, 0, 0),), 1, None, True)
+    assert at(fought) == 0 and at(A.drill(fought, 'u', 1)) == 0, 'the battle was that season\'s drill'
+    assert at(A.lose(fought, 'u', (('c1', 50, 0, 0, 0),), 2, None, True)) == 0, 'a battle trains nobody'
+    assert at(A.lose(seasons[-1], 'u', (('c1', 100, 0, 0, 0),), 4, None, True)) == 1, 'the dead cost it nothing'
+    trained = seasons[-1]                                                                           # 300 men
+    assert at(A.assign(trained, 'u', 'c1', 100)) == 1 and at(A.assign(trained, 'u', 'c1', 150)) == 0          # 100 of 400; 150 of 450
+    assert at(A.assign(A.assign(trained, 'u', 'c1', 75), 'u', 'c1', 75)) == 0, 'a few at a time are as new'
+    assert at(A.assign(A.drill(A.assign(trained, 'u', 'c1', 100), 'u', 9), 'u', 'c1', 100)) == 1, 'men who have drilled are new no longer'
+    assert at(A.assign(A.release(A.assign(trained, 'u', 'c1', 100), 'u', 'c1', 100), 'u', 'c1', 1)) == 1, 'new men who have left are counted no longer'
+    raised = A.assign(seasons[1], 'u', 'c1', 60)
+    assert at(raised) == 0 and A_unit(raised, 'u')['new'] == 60 and A_unit(A.lose(raised, 'u', (('c1', 180, 0, 0, 0),), 9), 'u')['new'] == 30, 'nor of a unit no better than as raised'
+    hurt = A.lose(trained, 'u', (('c1', 0, 240, 0, 0),), 9)
+    assert at(A.assign(hurt, 'u', 'c1', 30)) == 1, 'the wounded who will come back are still its men'
+    assert at(A.assign(levy, 'u', 'c1', 600)) == 0, 'a levy goes no lower'
+    A.validate(A.assign(trained, 'u', 'c1', 100))
+
+
+def test_drilled_levies_win_more_often_than_undrilled():
+    """Game-state, lane mass_battle, ~10 s: 1,000 levy a season's drill better than 1,000 others beat them clearly more often than not. n 100, the sides changed over. THE FALSIFIER: drill that wins nothing."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.hierarchy.units import Army
+    from modules.mass_battle.orchestration import run_battle
+    from modules.mass_battle.orderofbattle import build_unit
+    raised = A.assign(A.form(A.raised(A.new('f'), 'c1', 'levy', 1000), 'line', 'levy'), 'line', 'c1', 1000)
+    drilled, won, lost = A.drill(raised, 'line', 1), 0, 0
+    for seed in range(100):
+        first, second = (drilled, raised) if seed % 2 else (raised, drilled)
+        with rngsource.using(draw.seeded(draw.H2('drill', seed))):
+            winner = run_battle(build_unit(A.to_order_of_battle(first), 'x', 'A', morale_start=5), build_unit(A.to_order_of_battle(second), 'y', 'B', morale_start=5), max_ticks=108)['winner']
+        won, lost = won + (winner == 'BA'[seed % 2]), lost + (winner == 'AB'[seed % 2])
+    print(f'drilled levies v undrilled, of 100: won {won}, lost {lost}')
+    assert won > 1.5 * lost and won + lost > 50, (won, lost)
 
 def test_a_spoken_assign_never_takes_a_unit_past_the_ceiling():
     """PREMISE-CHECK 2026-12-24: a spoken `assign` put 15,000 men in one unit and the battle then refused the whole field

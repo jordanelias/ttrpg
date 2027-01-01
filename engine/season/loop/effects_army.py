@@ -31,7 +31,7 @@ from engine.substrate import composition
 
 from ..data.requires import ARMY_STATE_STEMS, Observation
 from ..queries import world_q
-from ..queries.world_q import DESERTED_STEM, DISCHARGED_STEM, faction_holding
+from ..queries.world_q import DESERTED_STEM, faction_holding
 from ..queries.inputs import ArmyCommand, ArmyOptionsQuery
 from ..state.gate import NO_CHANGE, Change, Subject, may_levy
 from .effects_shared import _operand, _scaled, _share, effect_for, short_of
@@ -75,11 +75,10 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
     if new == base:                  # a command that leaves the record as it was is declined, a read's own write beside it or not
         return short_of(a, f"nothing {op} can change now")
 
-    # B22.21, B22.25: WHAT THE COMMANDER MAY READ OF THE ARMY NOW, from the record as this act leaves it, one Observation per stem; and a disbanded unit's men sent home, a count.
+    # B22.21, B22.25: WHAT THE COMMANDER MAY READ OF THE ARMY NOW, from the record as this act leaves it, one Observation per stem.
     state = world_q.army_state(w, rec.id, a.actor, new)
     observed = (tuple(Observation(rec.id, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)
-                + tuple(Observation(rec.id, f"{stem}:{a.actor}", state[stem]) for stem in ARMY_STATE_STEMS)
-                + ((Observation(rec.id, DISCHARGED_STEM, world_q.army_men(base) - world_q.army_men(new)),) if op == "disband" and world_q.army_men(base) > world_q.army_men(new) else ()))
+                + tuple(Observation(rec.id, f"{stem}:{a.actor}", state[stem]) for stem in ARMY_STATE_STEMS))
 
     def perform() -> None:
         rec.subject_matter = new
@@ -236,13 +235,17 @@ def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Ch
     """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target`, `standing_orders` and `post` (a post of the army's formation; B20.10: a doctrine's row names one)
     (`((trigger, behaviour), ...)`, the closed sets `battle_orders.json` exports; a field the payload leaves out is unchanged), and (B20.17) its `officer`, a person of the
     faction (`faction_officers`, handed to the module as the fact the closed set is), or the army's `strategy` alone, or the unit it rides with, `commander_post`, alone, or (B22.24) its `footing` or
-    `doctrine` alone. Naming none, the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
+    `doctrine` alone. Naming none, he drills the unit `world_q.unit_to_drill` names, where it names one (`ED-IN-0627`: a season's drill, one step); else the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
     args = _payload(a, "name", "role", "posture", "target", "standing_orders", "post", "officer", "strategy", "commander_post", "footing", "doctrine")
     rec = _army(w, a)
     if rec is None:
         return NO_CHANGE
+    at_war = world_q.at_war_anywhere(w, rec.subject_matter["faction"])
+    war_footing_first = at_war and rec.subject_matter.get("footing") != "war"           # a war come upon him is made ready for before anybody is drilled
+    if not args and not war_footing_first and (unit := world_q.unit_to_drill(w, w.persons[a.actor], rec.id)) is not None:       # `ED-IN-0627`: a season's drill
+        return _apply(w, a, "drill", {"name": unit, "tick": w.tick}, "army.ordered", res)
     if not args:
-        args = {"footing_wanted": "war" if world_q.at_war_anywhere(w, rec.subject_matter["faction"]) else "peace"}
+        args = {"footing_wanted": "war" if at_war else "peace"}
     if "officer" in args:
         args["persons"] = faction_officers(w, rec.subject_matter["faction"])
     return _apply(w, a, "order", args, "army.ordered", res)

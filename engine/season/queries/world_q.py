@@ -43,7 +43,7 @@ from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.rosters import GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
-from ..data.requires import (SPELL_STEM, 
+from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
@@ -184,7 +184,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from ..data.geography import adjacent_territories
-from .inputs import (ACCEPTED_STAGE, ArmyCommand, ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
+from .inputs import (ACCEPTED_STAGE, ArmyCommand, ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point, ProvisionInput,
                      ProduceInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import ENTRY_DRAW_ON, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
@@ -2778,16 +2778,13 @@ DRAWN_UNDER = "settlements.drawn_under"
 HOUSING = "settlements.housing"
 FABRIC = "settlements.fabric"
 FORTIFICATION = "settlements.fortification"
-#: v9 IN-52: the levy-to-field feed's query. Its caller is the field adapter
-#: (`seam/wrappers/mass_battle.py::resolve`, which reads the role from here), not a wrapper in this file;
-#: it is declared here so the one host need the driver checks stays one tuple.
+#: What a store can feed of the army abroad that eats from it: called by MATTER's standing ration (`loop/matter.py`) and by `unfed` below.
 PROVISION = "settlements.provision"
 
 
 def field_ration(w: World) -> dict:
-    """B12b.47 (U5d_SE §4), THE RATION A FIELD EATS: `subsistence_weight` cut to the kinds the `field_ration_kinds` fixture lists, so a
-    kind bounds a field only if the fixture lists it AND `subsistence_weight` weights it. The one reader: `provision_input` (the bound
-    and the debit) and the driver's `field_provisioning` refusal read it, so neither can name a kind the other does not."""
+    """B12b.47 (U5d_SE §4), THE RATION AN ARMY ABROAD EATS: `subsistence_weight` cut to the kinds the `field_ration_kinds` fixture lists, so a
+    kind is eaten only if the fixture lists it AND `subsistence_weight` weights it. The one reader of both: `provision_input` (what the army eats) and `unfed` (whether it can)."""
     listed = set(w.fixtures.get("field_ration_kinds"))
     return {k: r for k, r in w.fixtures.get("subsistence_weight").items() if k in listed}
 
@@ -4703,12 +4700,61 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, ra
                                                  "war" if at_war_anywhere(w, rec.subject_matter["faction"]) else "peace"))
 
 
+def army_needs(w: World, p: Person) -> tuple:
+    """`((stem, the armies he commands of which it is true), ...)`, one of each `ARMY_STATE_STEMS`: A COMMANDER KNOWS WHAT MEN HE HAS, so an army order is offered him only where his army has something for it to do
+    (`rosters.yaml: army_asks`; `decision/options.py::opening_set`). `()` for a man who commands none."""
+    held = papers_held(w, p, {"army"})
+    states = {rid: {**army_state(w, rid, p.id), "muster_room": army_state(w, rid, p.id, raising=True)["muster_room"]} for rid in held}
+    return tuple((stem, tuple(rid for rid in held if states[rid][stem])) for stem in ARMY_STATE_STEMS) if held else ()
+
+
 def armies_to_muster(w: World, p: Person) -> tuple:
     """v19 ARMIES, the `muster` occasion: THE ARMY HE HOLDS WHILE HE HAS HEARD ITS FACTION IS AT WAR (`wars_heard`, ED-WR-0124) AND IT HAS MEN STILL TO RAISE (`army_state`), so `recruit` is worth choosing. `()` in peace.
     [ASSUMPTION; Jordan to correct]"""
     fighting = {f for x in wars_heard(w, p) for f in (x.subject, x.value)}
     return tuple(rid for rid in papers_held(w, p, {"army"})
                  if w.records[rid].subject_matter["faction"] in fighting and army_state(w, rid, p.id, raising=True)["muster_room"])
+
+
+def unfriendly_near(w: World, p: Person, faction: str) -> bool:
+    """WHETHER `p` HAS REASON TO FEAR FOR `faction` (`ED-IN-0627`, the cause of drill): a war of its own he knows of (`_wars_known`), or a power he has heard of and reads below indifference (`opinion_of`,
+    `war_targets`' own bar) that holds ground in or beside a territory where `faction` holds some. [ASSUMPTION; Jordan to correct: a quarrel turning to war is read as that opinion]"""
+    if _wars_known(w, p):
+        return True
+    lands: dict = {}
+    for r in w.rungs.values():
+        land, holder = (enclosing_territory(w, r.id), holder_faction_of(w, r.id)) if r.kind in MARCH_TARGET_KINDS else (None, None)
+        if land is not None and holder is not None:
+            lands.setdefault(holder, set()).add(land)
+    near = {x for land in lands.get(faction, ()) for x in (land, *geo_data.adjacent_territories().get(land, ()))}
+    heard = propositions_heard(w, p)
+    return any(other != faction and other in FACTION_BY_PROP and other in heard and near & held and opinion_of(w, p, other) < INDIFFERENCE for other, held in sorted(lands.items()))
+
+
+def at_drill(w: World, faction: Optional[str], host) -> bool:
+    """`ED-IN-0627`: WHETHER `host` HAS WITH IT THE ARMY OF `faction` AND THAT SPENDS THIS SEASON DRILLING: its commander is among them, and one of its units has had its drill this season and not by fighting. Its men do not march till the next (`loop/sides.py::sides_of`)."""
+    rid = army_commander(w, faction, host)[0]
+    return rid is not None and any(u.get("drilled") == w.tick and (u.get("last_field") or (None,))[0] != w.tick for u in w.records[rid].subject_matter["units"])
+
+
+def unit_to_drill(w: World, p: Person, rid: str) -> Optional[str]:
+    """`ED-IN-0627`: THE UNIT OF HIS ARMY `rid` THAT `p` CAN SPEND THIS SEASON DRILLING, the least drilled first, or `None`: he fears for his faction (`unfriendly_near`), he is in a town some of its men come from, none of
+    them is on the march nor has he marched this season, and he has not drilled the army yet this season. [ASSUMPTION; Jordan to correct:
+    a unit is drawn from several towns, and its men come in to him]"""
+    record = army_read(w, w.records[rid])[0]
+    if any(u.get("drilled") == w.tick for u in record["units"]) or any(a.actor == p.id for a, _to in _march_acts_this_tick(w, DECLARED)):
+        return None
+    here = settlement_at(w, place_of(w, p.id))
+    beside = {u["name"] for u in record["units"] if here is not None and u["assigned"]
+              and any(c in w.persons and settlement_at(w, place_of(w, c)) == here for c, _n in u["assigned"])
+              and not any(c in w.persons and marching(w.persons[c]) is not None for c, _n in u["assigned"])}
+    unit = next((n for n in army_state(w, rid, p.id, record)["untrained"] if n in beside), None) if beside else None
+    return unit if unit is not None and unfriendly_near(w, p, record["faction"]) else None
+
+
+def armies_to_drill(w: World, p: Person) -> tuple:
+    """`ED-IN-0627`, the `drill` occasion: THE ARMY HE COMMANDS WITH A UNIT HE CAN DRILL THIS SEASON (`unit_to_drill`), so `order_unit` is worth choosing."""
+    return tuple(rid for rid in papers_held(w, p, {"army"}) if faction_holding(w, p.id) == w.records[rid].subject_matter["faction"] and unit_to_drill(w, p, rid) is not None)
 
 
 def other_army_records(w: World, rid: str) -> tuple:
@@ -4921,6 +4967,12 @@ def besiegers(w: World) -> list:
     return [p for p in _sitting(w) if has_soldiers(w, seat_faction(w, p.under_way.act.via), siege_host(w, p.under_way.act))]     # a siege its men have left is none
 
 
+def sits_before(w: World, person: str, place: Optional[str]) -> bool:
+    """WHETHER `person` BESIEGES `place` NOW: his army is before its walls, so a march he orders on it is a storm from the camp and needs no road."""
+    u = w.persons[person].under_way if person in w.persons else None
+    return u is not None and u.until == NO_END and subject_of(u.act) == place and at_work(w, w.persons[person]) is not None
+
+
 def siege_host(w: World, act) -> list:
     """WHO SITS BEFORE THE WALLS UNDER THE SIEGE `act`: the commander and the people who would set out with him from where he stands (`marching_host`); his army is with him. No state is
     stored: the host is read when asked. [ASSUMPTION; Jordan to correct: the men who joined or left the station since the march are counted or not]"""
@@ -4980,7 +5032,6 @@ def army_commander(w: World, faction: Optional[str], side) -> tuple:
     return (rid, held.subject) if held is not None and held.subject in side else (None, None)
 
 
-DISCHARGED_STEM = "army:discharged"   # B22.26: the men a disbanded unit's Partial sent home, a count on the disband's Event (`DESERTED_STEM`'s kind: a named predicate, no member of `observation_terms`)
 UNPAID_STEM = "army:unpaid:"      # v19 MONEY: the predicate of an unpaid unit (`<stem><unit>`, value the seasons running)
 UNASSIGNED = "unassigned"         # v19 MONEY: the name the trained men no unit holds are counted under
 DESERTED_STEM = "army:deserted:"      # B22.05: the named predicate of the strike (`<stem><unit>`, value the count), `BROKE_STEM`'s precedent: not a member of `observation_terms`, which is `epistemic.Seen`'s field list
@@ -5020,7 +5071,7 @@ def without_units(record: dict, names) -> dict:
             for cohort, kind, count in tuple(record["trained"]):
                 record = armyrecord.discharge(record, cohort, kind, count)
         elif any(sf["name"] == name for sf in record["units"]):
-            record = armyrecord.disband(record, name, Fraction(0))
+            record = armyrecord.disband(record, name, kept=False)
     return record
 
 
@@ -5300,7 +5351,7 @@ def under_arms(w: World, reads: Optional[list] = None) -> dict:
 
 def _marched_through(w: World, holder: str) -> Optional[str]:
     """The treasury of the march that brought `holder`'s army where it stands: the latest `army.arrived` in the log whose causing act is a `march` by `holder`, read at that
-    act's `via` seat (`seat_treasury`, what the field adapter debited at field time). `None` when the log holds none or the act exercised no seat. No state is added to the Record."""
+    act's `via` seat (`seat_treasury`, the store an army abroad eats from). `None` when the log holds none or the act exercised no seat. No state is added to the Record."""
     for _i, e in reversed(w.log.of_kinds((ARMY_ARRIVED_KIND,))):      # the log's index by kind, newest first
         a = causing_act(w, e)
         if a is not None and a.verb == "march" and a.actor == holder:
@@ -5308,13 +5359,10 @@ def _marched_through(w: World, holder: str) -> Optional[str]:
     return None
 
 
-def away(w: World) -> dict:
-    """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: (weight units, treasury rung)}` -- the part of `under_arms` that stands in an army whose commander (the Record's
-    holder) marches from a place `holder_faction_of` gives to ANOTHER faction than the army's own (`march_origin`: where he stands now), with the treasury of the march that
-    brought it there (`_marched_through`). An army whose march names no treasury is not read as away (its men keep eating at their cohort's larder: a head eats once). A cohort
-    in two armies abroad has its men summed, then rounded once, under the first's treasury. `{}` when no army is abroad. Read-only."""
-    TRACE.query("away", "resolver")
-    abroad, treasuries = [], {}
+def _abroad(w: World) -> dict:
+    """`{commander: (his army as read, the treasury it eats from)}`, in the armies' order: each army whose commander (the Record's holder) besieges, is on a march, or stands on ANOTHER faction's ground than the
+    army's own (`march_origin`), with the treasury of the march that took it there. An army whose march names no treasury is not in it."""
+    out = {}
     sieges = {pid: b.under_way.act for b in besiegers(w) for pid in siege_host(w, b.under_way.act)}       # the army goes with whoever holds it
     for rec, read in _armies(w):
         held = hold_force(w, rec.id)
@@ -5325,12 +5373,21 @@ def away(w: World) -> dict:
             if theirs is None or theirs == read["faction"]:
                 continue
         treasury = _marched_through(w, held.subject) if on is None else seat_treasury(w, on.via)        # v17 M.D7: an army on its road is abroad, and eats of the march it is on
-        if treasury is None:
-            continue
-        abroad.append(read)
+        if treasury is not None:
+            out[held.subject] = (read, treasury)
+    return out
+
+
+def away(w: World, abroad: Optional[dict] = None) -> dict:
+    """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: (weight units, treasury rung)}` -- the part of `under_arms` that stands in an army abroad (`_abroad`), with the treasury it eats from.
+    An army whose march names no treasury is not read as away (its men keep eating at their cohort's larder: a head eats once). A cohort
+    in two armies abroad has its men summed, then rounded once, under the first's treasury. `{}` when no army is abroad. Read-only."""
+    TRACE.query("away", "resolver")
+    abroad, treasuries = list((_abroad(w) if abroad is None else abroad).values()), {}
+    for read, treasury in abroad:
         for cohort in under_arms_exact(w, [read]):
             treasuries.setdefault(cohort, treasury)
-    out = {c: (n, treasuries[c]) for c, n in under_arms(w, abroad).items()} if abroad else {}
+    out = {c: (n, treasuries[c]) for c, n in under_arms(w, [read for read, _t in abroad]).items()} if abroad else {}
     # THE GUARD AND SWORN COHORTS SITTING BEFORE THE WALLS WITH A BESIEGER eat from the march too: their men not on a roll, in weight units.
     for b, act in ((b.id, b.under_way.act) for b in besiegers(w)):
         treasury = seat_treasury(w, act.via)
@@ -5341,6 +5398,44 @@ def away(w: World) -> dict:
             if w.persons[c].is_cohort and (n := -(-free_men(w, c, enrolled) // per)) > 0:
                 units, at = out.get(c, (0, treasury))
                 out[c] = (min(w.persons[c].weight, units + n), at)
+    return out
+
+
+def unfed(w: World, leader: Optional[str]) -> bool:
+    """v19 TIRED AND HUNGRY: WHETHER THE ARMY `leader` LEADS ABROAD, or the host he besieges with, EATS FROM A STORE THAT CANNOT FEED IT NOW: `settlements.provision` feeds fewer than all who eat from that store (`away`)."""
+    if leader not in w.persons:
+        return False
+    abroad = _abroad(w)
+    u = w.persons[leader].under_way
+    treasury = abroad[leader][1] if leader in abroad else seat_treasury(w, u.act.via) if u is not None and u.until == NO_END else None
+    if treasury is None:
+        return False
+    units = sum(n for n, at in away(w, abroad).values() if at == treasury)
+    return _entry(PROVISION)(ProvisionInput(units, tuple((w.rungs[treasury].stores or {}).items()), tuple(sorted(field_ration(w).items())))).troops < units
+
+
+MARCH_UP_KINDS = tuple(dict.fromkeys(k for band, kinds in VERB_TABLE["march"].emits_by_degree.items() if band != DECLARED for k in kinds[:1])) + tuple(VERB_TABLE["march"].emits_on_refusal)
+
+
+def roads_marched(w: World, leader: Optional[str]) -> list:
+    """v19 TIRED AND HUNGRY: `[(the day it set out, the day it came up), ...]`, each `(season, day)`, newest first: THE MARCHES `leader` HAS MADE, the one he is on included. The log is what says so: a march sets out on
+    the day of its `march.declared` and has come up on the day of what it met there. [LIMIT: a march another man ordered counts only while he is on it]"""
+    if leader not in w.persons:
+        return []
+    u, out = w.persons[leader].under_way, []
+    on = u.act.id if u is not None and u.act.verb == "march" and u.until != NO_END else None
+    if on is not None:
+        out.append((u.begun, u.until))
+    came = {}
+    for _i, e in reversed(w.log.of_kinds((OPENING_MARCH_KIND, *MARCH_UP_KINDS))):
+        act = causing_act(w, e)
+        if act is None or act.verb != "march" or act.actor != leader or act.id == on:
+            continue
+        when = (e.emitted_at, e.day or w.today)
+        if e.kind != OPENING_MARCH_KIND:
+            came[act.id] = when                     # read newest first, so the oldest, the day it came up, is what stays
+        elif came.get(act.id, when) != when:         # a storm from the camp has no road
+            out.append((when, came[act.id]))
     return out
 
 
@@ -9087,7 +9182,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
     `rosters.yaml: march_occasions` (B23.12: `war`, `claim`, `grievance`, A-74). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
     never reaches `march`. `()` for a man who holds no seat granting `MUSTER_ACT` and is party to no war."""
-    if not any(may_march(w, seat_faction(w, v), marching_host(w, p.id, v)) for v in _muster_seats(w, p)):
+    if not any(may_march(w, f, host) and not at_drill(w, f, host) for v in _muster_seats(w, p) for f, host in ((seat_faction(w, v), marching_host(w, p.id, v)),)):
         return ()                                  # WAR/4
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     out.update(field_occasions(w, p, named))
@@ -11448,7 +11543,8 @@ def unfiled_matters(w: World, p: Person, matters: tuple, to: Optional[str] = Non
         made = w.first_event_naming(filed[m, lord]) if sent else None
         return made is not None and not sent.isdisjoint({(made.id, lord), (made.id, None)})
     lords, still, here = governors_named(w, p), {}, containing_rung_of(p)
-    believed = {h for s in (seats_over(w, here) if here is not None else ()) for h in holders_named(p.ledger, s)}      # whom he has heard holds a post over his home
+    believed = {h for s in (seats_over(w, here) if here is not None else ()) for h in holders_named(p.ledger, s)
+                if believed_holder(p, s) in (None, h)}      # whom he has heard holds a post over his home; `holders_named` names the giver of a post beside who took it
 
     def gone(a):      # v19 PLEA: what HE has heard of the one he wrote to -- dead, out of the post, or taken (and held)
         return a not in believed or believed_dead(p, a) or (restrained(w, a, DETAIN_KIND) and heard_captive(p.ledger, a))
@@ -11460,7 +11556,7 @@ def unfiled_matters(w: World, p: Person, matters: tuple, to: Optional[str] = Non
             still[a] = tuple(_petition_terms(w.records[r].subject_matter) for r in pleas_held(w, w.persons[a]) if not grant_failed(w, r))
         return m in still[a] or on_its_way(m, a)
     return tuple(m for m in matters
-                 if (to or petition_addressee(lords, m)) is None or not any(stands(m, a) for t, a in filed if t == m and (a == to if to else not gone(a))))
+                 if (to or petition_addressee(lords, m)) is None or not any(stands(m, a) for t, a in filed if t == m and (a == to if to else a == petition_addressee(lords, m) or not gone(a))))
 
 
 def governors_named(w: World, p: Person) -> tuple:
@@ -12633,6 +12729,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 # fourteen producers B48.02's step 0 considered (the rostered ones are the rows of `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
 OCCASION_TERMS = (
+    *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_spent", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
@@ -12649,6 +12746,7 @@ OCCASION_TERMS = (
     "pulpit",      # v19 HOLY PLACES: the Church's creed, for its man where he has a town to speak to
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "muster",      # v19 ARMIES: the army a commander at war holds under strength (`armies_to_muster`)
+    "drill",       # `ED-IN-0627`: the army he commands with a unit he can drill this season (`armies_to_drill`)
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "own_hunger",     # v19 OWN HUNGER: the town a crowd is short in, as the matter of a petition; its own belly, no claim about a store
     "unvoiced",       # v19 PARLIAMENT: a town they hold whose vote is named to nobody they trust (`towns_unvoiced`)
@@ -13461,6 +13559,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
              ("muster", armies_to_muster(w, p)),
+             ("drill", armies_to_drill(w, p)),
              ("place", places_named(w, p, told)),
              # B22.06 (14-VM-A Edit 2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two terms and their names in `OCCASION_TERMS`]): BESIDE THE PLACES, THE RUNG HE LIVES IN WHILE HE IS AWAY FROM IT
              # (`home_when_away`) AND THE RUNGS HIS OWN LEDGER'S NEWEST `at` CLAIM GIVES FOR THE PERSONS THE QUESTION NAMES (`whereabouts_named`), as `Rung` -- `move` forms on them. They are `Rung`, never
@@ -13527,7 +13626,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # whose SUBJECT is the teller, `spoken_answer` the telling addressed `to` him.
              ("spoken_of", talkers), ("spoken_answer", talkers),
              # v19 TORN GROUND, APPENDED LAST: the towns of his whose harvest failed, and the ways out of them.
-             ("dearth_leave", tuple(r for r in settlements if r not in failed) if failed and not p.is_cohort else ()))
+             ("dearth_leave", tuple(r for r in settlements if r not in failed) if failed and not p.is_cohort else ()),
+             *army_needs(w, p))     # what his own army has for an order to do: a name the army verbs form on, no reason of its own
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no

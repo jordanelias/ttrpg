@@ -213,8 +213,11 @@ def test_a_fought_field_costs_the_loser_its_bodies_and_so_its_next_army():
     # (a won or lost one costs the loser, and the winner its own share too); the claim is per side that bled
     assert hurt, ("somebody bleeds", bodies)
     for loser, rid in ((c, "army_a" if c == CA else "army_d") for c in hurt):
-        assert w.records[rid].subject_matter == _army(ATTACKER if loser == CA else DEFENDER, loser,
-                                                             role=None), (
+        # but for what every unit that fought carries away: the day, how tired it ended, and that it is raw no longer (v19 DRILL, TIRED AND HUNGRY)
+        now, was = w.records[rid].subject_matter, _army(ATTACKER if loser == CA else DEFENDER, loser, role=None)
+        assert all(u["last_field"][0] == w.tick and u.get("drill", 0) == 0 for u in now["units"]) and all(u["drill"] == -1 for u in was["units"])
+        bare = lambda r: {**r, "units": tuple({k: v for k, v in u.items() if k not in ("last_field", "drill", "drilled")} for u in r["units"])}
+        assert bare(now) == bare(was), (
             "the fight must not rewrite the Record")
         if bodies[loser] > 0:
             oob = _input(w).orders_of_battle[0 if loser == CA else 1]

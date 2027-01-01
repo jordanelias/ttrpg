@@ -393,6 +393,9 @@ def test_a_town_asks_again_of_the_successor_it_has_heard_of(dead):
         w.add_tenure(replace(t, subject=new, id=f"{t.id}_next"))
     if dead:
         del w.persons[old]
+    other = next(s for s in W.seats_over(w, here) if s not in {t.object for t in held})      # a post the old lord once GAVE: the news of it names them too, and keeps them no lord
+    for about, what, value in ((other, "tenure.opened", True), (new, "tenure.opened", True), (old, "tenure.opened", True), (other, "held_by", new)):
+        p.ledger.append(Claim(f"c_gave_{about}_{what}", pid, about, what, value, 1, "told_by", 100, "own", lap=0))
     w.discard_caches()
     assert W.unfiled_matters(w, p, (here,)) == (), "nobody has told them: the old paper still stands"
     for t in held:
