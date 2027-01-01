@@ -58,7 +58,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (telling_costs, faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (telling_costs, wrong_known, faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -80,7 +80,7 @@ from .budget import Allowance, days_taken, first_reply
 from .questions import assemble
 from ..data.verbs import CHOICE_SOURCED
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND
-from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
+from .options import _believed_known, VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -1124,14 +1124,20 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     cands = [x for x in opening_set(p, v, q, fx) if "said" in CHOICE_SOURCED.get(x.verb, ()) and (x.operands or {}).get("to") == asker]
     if not cands:
         return UNKNOWN                  # what they remember of it is nothing anybody could pass on
+    # WHAT THEY WOULD RATHER NOT SAY COMES TO MIND TOO: beside what they would pass on of their own accord, the gravest wrong they know of whoever they are asked about
+    wrong, tells = wrong_known(p, on, _believed_known(p, asker)), [x for x in cands if not VERB_TABLE[x.verb].false_word]
+    if wrong is not None and tells and all(x.operands["said"][:3] != wrong[:3] for x in tells):
+        cands += [Candidate(x.verb, x.subject, {**x.operands, "said": wrong}) for x in tells]
     memo = deliberation_memo(p, fx)
     feels = feeling_toward(p, asker, fx)
     gain, share = stance_scalers(fx)
     brought = (1.0 + gain) * share * fx.get("press_weighs") * (landed or 0.0)
-    costs = lambda x: (1.0 + gain) * share * fx.get("secret_weighs") * telling_costs(p, asker, x.operands["said"])
-    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels + brought - costs(x)) for x in cands}
+    costs = {id(x): 0.0 if VERB_TABLE[x.verb].false_word else telling_costs(p, asker, x.operands["said"]) for x in cands}
+    guarded = any(costs.values())           # then it is that they are pressed for: argument is no reason to offer something else
+    truth = lambda x: feels + (brought if costs[id(x)] or not guarded else 0.0) - (1.0 + gain) * share * fx.get("secret_weighs") * costs[id(x)]
+    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else truth(x)) for x in cands}
     # TO SAY ONE KNOWS NOTHING OF IT, WHERE THERE IS SOMETHING TO LOSE, and they have not already said they would not: a lie like another, weighed and struck as one, and nobody who hears it is the wiser
-    feigned = Candidate("lie", on, {"to": asker}) if landed is None and any(not VERB_TABLE[x.verb].false_word and telling_costs(p, asker, x.operands["said"]) for x in cands) else None
+    feigned = Candidate("lie", on, {"to": asker}) if guarded and landed is None else None
     if feigned is not None:
         worth[id(feigned)] = score_total(score_terms(p, feigned, fx, memo, None, q)) - max(0.0, feels)
         cands.append(feigned)

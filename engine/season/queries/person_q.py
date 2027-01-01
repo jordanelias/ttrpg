@@ -3972,6 +3972,15 @@ def confided_outside(claims, said: "Said", hearer: str) -> Optional[tuple]:
                  and (c.subject, c.predicate, c.value, c.chain) == key), None)
 
 
+def wrong_known(p: Person, on: str, known: Callable) -> Optional["Said"]:
+    """FIELDWORK: THE GRAVEST WRONG `p` KNOWS `on` DID (`listed_wrong`), as they would tell it, whose hand it was with it; of what the hearer is not taken to know (`known(claim)`). `None` where they know of none."""
+    fresh = [c for c in p.ledger if not known(c)]
+    said = (listed_wrong(fresh, on) or (None,))[0]
+    if said is None or said.predicate not in PAIRED_KINDS:
+        return said
+    return next((said._replace(pairing=paired_sighting(c, _seen_index(fresh))) for c in fresh if (c.subject, c.predicate, c.value, c.chain) == said[:3] + (said.chain,)), said)
+
+
 def gives_away(p: Person, hearer: str, said: "Said") -> dict:
     """FIELDWORK: WHOM `p` GIVES AWAY BY TELLING `hearer` `said`, as `p` has it: `{"wrong": whoever did it, "confidence": whoever told them in confidence}`, either left out where there is nobody. A wrong is a deed
     `offences.yaml` lists, laid at the door of whoever `p` knows did it (`charge_offence`); nobody gives `hearer` away to themself."""

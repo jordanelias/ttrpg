@@ -5,7 +5,7 @@ import pytest
 
 from ..data.rosters import HARM_GRADES, OWN_WORTH
 from ..decision.choose import what_they_answer
-from ..queries.person_q import gives_away, regard, said_of, telling_costs
+from ..queries.person_q import gives_away, regard, said_of, telling_costs, wrong_known
 from ..state.carriers import Claim, Tenure
 from ..state.ids import draw_factory
 from .test_fieldwork_calls_on import _town
@@ -89,3 +89,26 @@ def test_a_broken_confidence_is_held_against_whoever_broke_it():
     w, kinds = _answered(FRIEND, "tell", circle=("p_mid", TOLD_BY))
     assert kinds == ["interview.asked", "news.told", "confidence.broken", "wrong.told"]
     assert [d[:2] for d in harm_deeds(w.persons["p_mid"], TOLD_BY)] == [("confidence.broken", "p_mid"), ("wrong.told", FRIEND)]
+
+
+def test_a_wrong_comes_to_mind_behind_newer_news():
+    """Asked about FRIEND, TOLD_BY would pass on the newest thing; what they know FRIEND did is theirs to tell or keep as well. CONTROL: not what they take the one who asks to know."""
+    w, _d, p = _knowing(FRIEND)
+    p.ledger.append(Claim("c_new", TOLD_BY, FRIEND, "tenure.opened", True, 5, "firsthand", 90, "own"))
+    assert said_of(p.ledger, FRIEND, w.fixtures, p).predicate == "tenure.opened"
+
+    def offered():
+        got = []
+        what_they_answer(p, ASKER, FRIEND, w.fixtures, draw_factory(0, lambda: 0), pick=lambda options: got.extend(options))
+        return {getattr(o, "operands", {"said": None})["said"] and o.operands["said"].predicate for o in got}
+    assert offered() == {"tenure.opened", WRONG, None}
+    assert wrong_known(p, FRIEND, lambda c: False).predicate == WRONG and wrong_known(p, FRIEND, lambda c: c.id == "c_wrong") is None
+
+
+def test_argument_is_for_what_is_held_back_and_not_for_something_else():
+    """Brought most of the way round, they give FRIEND up, and not the newer news they could have offered instead. CONTROL: unpressed they never do."""
+    w, _d, p = _knowing(FRIEND)
+    p.ledger.append(Claim("c_new", TOLD_BY, FRIEND, "tenure.opened", True, 5, "firsthand", 90, "own"))
+    gave = lambda landed: sum(WRONG == getattr(getattr(x, "operands", {}).get("said"), "predicate", None) for k in range(40)
+                              if not isinstance(x := what_they_answer(p, ASKER, FRIEND, w.fixtures, draw_factory(k, lambda: 0), landed=landed), str))
+    assert gave(None) == 0 and gave(1.0) >= 36
