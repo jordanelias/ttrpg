@@ -1228,9 +1228,10 @@ def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypat
 
 
 @pytest.mark.stretches(2)
-def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unplayed():
+def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unplayed(monkeypatch):
     """An argument between two is put to the player of either, with no judge and no court. Every talk is asked for, so the season has some: blanks throughout leave the hash of the run nobody plays;
     keeping silent throughout leaves another."""
+    from types import SimpleNamespace as NS
     from ..harness import play_surface as PS, scenarios as SC
     from ..harness.play_surface import set_apart
 
@@ -1256,6 +1257,15 @@ def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unpla
     assert asked and left == plain and silent != plain, (len(asked), left, plain, silent)
     assert any(" try to win " in x or " tries to win them over to " in x or " with them about " in x for x in lines), lines[:12]
     assert any(x.startswith("What told most was ") for x in lines)                        # how it went, as it ends
+    # what moved whoever heard it, and not what moved the one who said it
+    page = PS.Pages(w := build_realm(0), SEATED)
+    other = next(p.id for p in w.persons.values() if p.id != SEATED and not p.is_cohort)
+    beat = lambda who, side, *moved: NS(mover=who, voice=who, side=side, ground="consequence", moved=moved)
+    monkeypatch.setattr(PS.world_q, "ending_beats", lambda e: e.beats)
+    act = Act(id="t", actor=SEATED, verb="argue", payload={"subject": "fac_valorsmark", "to": other})
+    page.spoke = True
+    said = page.ended(act, [NS(kind="argument.held", beats=(beat(SEATED, "for", (other, 1439)), beat(other, "against", (SEATED, -719), (other, -1792))))])
+    assert said[1] == "What told most was their own argument from what will come of it.", said
     assert set_apart([{"order": 5.0, "justice": 2.0}, {"order": 5.0}, {"order": 5.0, "kin": 0.1}, {"order": 5.0, "justice": 1.0, "honour": 3.0}, {}]) == [["justice"], ["order"], ["order"], ["honour"], []]
     assert set_apart([{"order": 5.0, "justice": 1.0}] * 2) == [["justice", "order"]] * 2   # two that would say one thing say a second
     assert not [x for x in lines if CODE.search(x) or "court" in x]

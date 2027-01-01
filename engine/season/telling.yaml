@@ -1018,7 +1018,7 @@ sitting:
   talk.questioning.against: "{who} questions them"
   # how it went, as it ends
   most: "what told most was {who} from {ground}"
-  most.ill: "what told most was {who} from {ground}, and it turned the others away"
+  most.ill: "what told most was {who} from {ground}, and it told against them"
   most.none: "nothing that was said moved anyone"
   matters.chosen: "They set out to have this talk"
   matters.self: "It is about them"
