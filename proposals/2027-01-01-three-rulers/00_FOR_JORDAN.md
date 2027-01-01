@@ -1,59 +1,81 @@
-# The King, the Duchess and the Duke: how you would know each by what they do
+# The King, the Duchess and the Duke: how they climb toward war, and how you would know each
 
-## Status: PROPOSED and HELD, 2027-01-01. Nothing here is built. It answers your words in `ED-FA-0128`.
+## Status: PROPOSED and HELD, 2027-01-01. Nothing here is built. It answers your words in `ED-FA-0128` to `0133`.
 
-**In short.** A player will know these three when each of them (1) picks this season's friends by their own aim, (2) has one thing they will not hand over, and (3) has their own way of coming back from a loss. In the game today they can be told apart, but by habit: the King hands out agreements, the Duke talks and lies, the Duchess says no. What they are after hardly shows.
+**In short.** All three gain nearly every season, at the cost of the people beneath them, and each gain presses the other two. Nobody says no; each takes what was just done and ties something to it. So the quarrel only climbs, until talk, Parliament and the courts are used up and there is a war. You know each by what they are after, what they will not hand over, and how they answer a loss. Today the game has the three people and some of the tools. It has no climb.
 
 ## The three
 
 | | **King Almud Almqvist** | **Duchess Inge Baralta** | **Duke Magnus Vaynard** |
 |---|---|---|---|
-| **Wants** | the realm whole, and the last word in it his | the throne, by a right that others admit | the throne; then the caste ended, the Church gone and no Altonian hand in the realm |
-| **Goes about it by** | giving ground to keep control. Sides with whoever is weaker against whoever is stronger, and changes partner without shame | putting herself at the head of any cause that carries her forward. Protects in public, limits in private | staying inside the law and his rank. Waits, gathers proof, then strikes once, at the top, and spares those who submit |
-| **The Church grows strong** | draws closer to whichever duke it frightens, and gives it something small to keep it quiet | while it speaks for her right, she gives it land and protection. When it judges her or blesses the King, she takes its cases into her own courts and stops giving | does not attack it. Shelters those it hunts, and brings one proven case against one cardinal |
-| **Altonia offers help** | takes the trade, promises little, and lets both dukes know he could have had more | takes money, grain and trade. Refuses anything that would put its soldiers in her towns or her under its orders | refuses, says so aloud, and asks who else was offered it |
-| **A famine** | feeds the town nearest to rising, whoever's it is, and makes the lords share the cost | feeds people in her own name, and not only her own people | feeds the southern Einhir first, and names whoever kept their barns shut |
-| **A rival is caught in a wrong** | keeps it in hand: a pardon, at a price | an open trial with every form kept, then a mercy that leaves them in her debt | waits until the proof is whole. Then the leader falls and the followers are let go |
-| **Loses a town, a vote or a war** | settles quickly, while there is still something to give, and works with yesterday's enemy next season | drops the plan without defending it and comes back by another road. If it was her *right* that was denied, she hardens | obeys to the letter, finds out who failed him, and wins back the King's trust before moving again |
-| **Would never** | let a quarrel in his realm be settled without him | let anyone hold something over her, or be caught with a false paper: her right is all she has | take Altonia's help, or rebel openly before the law or the proof is on his side |
-| **Is beaten by** | the two people he keeps apart joining hands. Every bargain also leaves somebody waiting to be paid | the Church denying her right in public; a secret bargain with Altonia coming out; having no heir | losing the King's favour, since he acts by his rank; the Restoration learning that he means to rule; the enemies his severity makes |
-| **So the house believes** | *order is kept by those who can bend* | *the throne belongs to whoever has earned it; the Church serves it* | *the realm must be remade, and by one hand* |
-| **You would know it was them when** | three seasons show three different partners and no open war | the same priest she endowed in spring is before her court by winter, and you can say what changed | nothing happens for a year, and then one great name falls with the papers already in order |
+| **Wants** | the realm whole, and the last word in it his | the throne, by a right the law itself declares | the throne; then the caste ended, the Church gone, no Altonian hand in the realm |
+| **Works by** | letting a thing pass and tying a condition to it. Changes partner without shame | making it law. Counts heads first, then asks. Uses the Church, and pays her friends with what it loses | knowing first. Gives way on the matter in front of him for the one behind it; strikes once, late, at the top |
+| **The Church grows strong** | leans toward whichever duke it frightens, and grants it something small | raises it while it blesses her claim; when it judges her, turns Parliament and her courts on it, a step at a time | lets it overreach, then reads out who profited |
+| **Altonia offers help** | takes the trade, promises little, and lets both dukes know he could have had more | takes coin and grain. Refuses its soldiers in her towns and any oath to it | refuses aloud, and asks who else was offered |
+| **A famine** | feeds the town nearest to rising, whoever's it is, and has the lords share the cost | has Parliament order the barns opened, hers last | publishes whose barns are full |
+| **A rival is caught in a wrong** | holds it over them | has them condemned in full form | waits until the leader cannot escape, and lets the followers go |
+| **Loses a town, a vote, a war** | settles while he still has something to give | gives way at once, blames the adviser who urged it, and comes back with a law | obeys to the letter and finds out who failed him |
+| **Never** | lets a quarrel in his realm be settled without him | does it without a lawful form, or lets anyone outside the realm hold something over her | takes Altonia's help, or moves before he has the proof |
+| **Undone by** | both dukes wanting the same thing on the same day; promises falling due together | the Church denying her right in public; having no heir | losing the King's trust; the Restoration learning that he means to rule |
+| **Their house believes** | order is kept by those who can bend | the throne is for whoever has earned it, and the Church serves it | the realm must be remade, by one hand |
 
-None of this protects them. Each can lose, be unseated or be killed, and the house may come to want something else under whoever follows.
+## What each holds against the others on the first day
 
-**Left to themselves** they never settle into two sides. A strong Church drives the King and the Duke together and gives the Duchess a partner. If she comes too near the throne, the King makes his peace with the Church, and the Duke loses his cover. An Altonian offer she accepts is the Duke's best weapon and the King's best excuse. If the Duke rises, the Duchess and the King find they agree about the south. Each needs one of the others weak and the other standing.
+*Invented, for you to correct. Each is a paper, an oath or a case the game can already hold.*
+
+- **King and Duchess.** She has her claim "by right of deed" written into Parliament's rolls. He has her oath, and has never answered her request to name her own heir.
+- **King and Duke.** The Duke has an unanswered petition over the southern Einhir of Stillhelm, a Crown province. The King has the Duke's oath, and a case, opened and never heard, over the old texts.
+- **Duchess and Duke.** She refused his offer of marriage, which would have joined the two duchies. He has a paper naming who in her towns trades with Altonia.
+
+## How it climbs
+
+| the move, lightest first | how it is answered: taken, and bent | what stays behind |
+|---|---|---|
+| a letter or an envoy | with thanks, and a copy to the third | the third knows |
+| an offer, a loan, a marriage | accepted on a condition | something owed |
+| a lesser lord or a guild won over | another is won back | somebody exposed on each side |
+| the Church's blessing or its censure | a gift to the Church, or a case against one priest | the Church raised or lowered |
+| a motion in Parliament | let through, with a condition | a lasting right, and the names of all who voted |
+| a case at law | a second case | a judgment that stands |
+| dues or orders withheld | a post taken away | a grievance grave enough to start a war |
+| **a formal demand** | | **here the build-up to war begins, as you approved it** |
+
+**What makes the next move heavier:** the lighter one has been tried on this matter and did not settle it. Nothing counts up by itself. **Why there is no relief:** a verdict, a vote or a marriage closes the matter and not the quarrel, because what was won stays won and presses on whoever lost it.
+
+**Who pays.** Land is fixed, so the gains come from below: lesser lords, guilds, towns, the Church, the Restoration, Altonia's favour. What grows without limit is rights, debts and knowledge. Every vote and signature names somebody, and a named person can be pressed.
+
+**What a player can do.** Cost one of them something, and watch them make it good from somebody weaker, perhaps from you. To make one truly lose a season you must take several things at once, or the one thing they cannot replace: the King's last word, the Duchess's lawful right, the Duke's place at the King's side.
+
+## Staying alive
+
+For the first eight seasons an attack, a duel or an illness may wound, shame or expose a ruler of the three houses, and does not kill. After that, whoever leads a house dies only of something large that was prepared: a plot of at least a year with somebody of their own household in it; their own guard turning on them; or a lost war and a sentence. Old age comes back then too. The player is not told. They can be captured at any time; while the quarrel is still soft, nobody can unseat them by a single stroke.
+
+## Parliament's grants, and informants
+
+**Parliament** may grant a lasting right to a named person, post, house or town, which only Parliament can take back, and a motion may carry a condition that somebody can be seen to have kept or not. The game has the yearly sitting, the count, the debate and the written forms of such rights. It lacks Parliament as the giver, and the condition.
+
+**Informants** are real people, paid for their service, who tell what they saw or heard. They may be wrong, and can be found out, turned or punished. The game already has offers of service, pay that lapses when it is missed, watching a place, and telling. It lacks a servant who serves by listening. Their worth grows because they come to know the town and its people come to trust them, and it ends when the pay does. Anyone who leads a house may keep them, at one price. The Duke simply spends more there.
 
 ## What the game does today
 
-I played four worlds for a year each.
+MEASURED
 
-- **Names removed, a reader sorted all twelve year-sheets into the right three people, and could hardly say who was who.** It was fairly sure only of the King, because kings grant more. It named the Duke and the Duchess correctly but said swapping them would be nearly as defensible. It found no sign of the caste, of Altonia, or of anyone using the Church.
-- **The Duchess** refused or ignored all 63 of the King's orders that she answered, and accepted no terms from anybody. Toward the Church she managed a few lies, two written accounts and plots nobody joined.
-- **The Duke** spread news, lied and forged. Once he was himself: in one world he called Parliament to unseat the King, and the vote carried. The Church took the crown away. He claimed the throne and was refused; the Queen had it by inheritance. **The Duchess, who wants that throne above all, did nothing while it stood empty.**
-- **The King** sent the same few agreements to everyone, by the dozen. He granted 10 of 60 pleas, and in two worlds gave judgment in a case against his own son.
-- **None of the three had any dealing with an Altonian.** Some towns went short in every world; the King and the Duchess sent no grain, and the Duke sent a token.
-- **The Church's influence rose by the same amount every season in every world.** There is nothing yet for anyone to grow or limit.
-- **No war was declared in any of the four**, so "wars start early and seldom end" no longer describes these worlds. The King pardoned one prisoner and no duke.
+## What would change, and what it costs
 
-**Two causes.** What is written about them is out of date or points at the wrong person: the Duke's wish to expel the Church is, to the game, a dislike of one cardinal, and the Duchess is set against the Confessor for good, whatever the Church does for her. And no deed counts as a step *toward* the throne. Each duchy's aim to take the Crown is moved only by what is done to its own ruler.
+1. **Steps toward an aim count as steps** (medium). Today no deed counts as a step toward the throne.
+2. **Being gained on is a wrong** (small): a judgment, a vote, a lord won away. Strife's build-up then reads it.
+3. **Accept, and bend** (medium): a condition on a motion, a grant or an offer.
+4. **Seeing people beforehand** (small): an open motion gives both sides a reason to visit those who will vote.
+5. **The first day's papers** (small), once you have corrected them.
+6. **Who they are, rewritten** (small). Tried alone, it changed their habits and not what they were after.
+7. **Staying alive** (small), **Parliament's grants** (medium), **informants** (small).
+8. **Refusals that say of whom, or of what** (small): "no help from Altonia" cannot be written today.
 
-**I tried mending only the first**, in two worlds for half a year, outside the game's files. It is not enough. The Duke nearly stopped lying and the Duchess sent some grain, but the two dukes' habits grew more alike, the King took to lying and put both dukes under warrant, and nobody looked more like the person you describe.
-
-## What would change
-
-1. **Write them as you describe them**: aims, temper, refusals. No new machinery. Small.
-2. **Let steps toward an aim count as steps.** An oath, a vote, a judgment or a blessing for a claim would serve it; the same for a rival would hurt it. People already warm to whoever serves their house's aim, so this is what lets the Duchess favour the Church one season and check it the next. The Church itself must be thanked or blamed, and not only the priest. This holds for everybody. Medium, and it matters most.
-3. **Let a refusal say of whom, or of what.** Today a person can only refuse a whole *kind* of act. "No help from Altonia" cannot be written. Small.
-4. **Let the Church's influence fall**, and rise for reasons: land given, cases won. Another session is already designing this.
-
-The rest waits on work already planned: Altonia's envoys, alliances, and agreements that are not sent to everyone alike. Until Altonia can make an offer, that row of the table cannot be seen in play.
+The Church's influence, which now only rises, is being mended in the Chronicle's design. Altonia's envoys and alliances are on the plan already.
 
 ## Two choices that are yours
 
-1. **Will the Duchess plot?** Older writing has her believe that proper procedure *is* justice, so that she will not conspire. Catherine took her throne by a coup. *Recommended: procedure is her method and not her creed.* She truly believes in her right; she keeps the forms because a weak claim needs them; she would plot if no lawful road were left, and would still not forge. The other way, she is a woman of law who can be beaten by anyone willing to break it.
-2. **What does "always win" promise?** *Recommended: it is how they play.* Each finds something to take from any outcome and none accepts a loss as the end, but the odds are everyone's odds. The other reading: they really do come out ahead unless a player stops them, so the world leans their way. Then they are the giants of the game, and a year without the player always belongs to one of them.
+1. **Must every season be a gain, or nearly every one?** *Recommended: nearly.* If they win because they choose well, one of the three will now and then have a bad season: I would call it wrong at more than one in eight. If it must be every season without fail, the world has to lean in their favour, and that is a hand on the scale for three named people, which your other rulings forbid.
+2. **Can a player ever bring the strain down?** *Recommended: no, only slow it and choose who pays.* The war comes, and the player decides when, over what, and who is ready. The other way, a player who works at it for years can keep the peace, which makes a game about preventing a war and no longer one about surviving it.
 
-**Taken unless you say otherwise:** Queen Lenneth keeps her aims and drops Catherine the Great as her model, now the Duchess's. The King is of the central Einhir, as you said on 30 December, and not the northern, as the timeline says. His wish to "never flinch" goes, since Bismarck bends.
-
-**Guesses:** how each would meet a famine (I found nothing on it for the historical three), and every sentence in the row of house beliefs. What the history does and does not support is in `01_FOR_THE_BUILDER.md`.
+TAIL
