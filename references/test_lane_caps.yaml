@@ -33,6 +33,10 @@ lanes:
         added: 2
         behaviour: >-
           an aim given up is heard of only by those near who were told of it by the one who held it; a house left goes round the realm and is heard of once
+      - batch: whoever is asked to take somebody in weighs whose they are (2027-01-01)
+        added: 1
+        behaviour: >-
+          one known for another house is held back from a yes, and one of an enemy's house further, beside what the one asked thinks of them; neither is barred, and somebody of no known house is not held back
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
