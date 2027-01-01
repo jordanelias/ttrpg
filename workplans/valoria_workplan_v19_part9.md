@@ -108,8 +108,8 @@ landing.
   a person by a clean title. Control: the same worlds with the new rows removed.
 - **Owns.** `references/npc_registry.yaml: kin`, and its schema note, which today allows a tie only where the
   person's own text states one and now allows a tie marked invented; `offices.yaml: post` (clean titles; a cover
-  for a hidden post); then the export to `engine/season/npcs.yaml` is run again, because that file is written by
-  `tools/export_npc_roster.py` and a hand edit to it is lost.
+  for a hidden post); and `engine/season/npcs.yaml`, which is written by hand
+  (`tools/export_npc_roster.py --check` refuses a row that names what is not there).
 - **What reads it, opened.** Family: `data/cast.py::kin_of` reads the registry's `kin:` rows as (to whom, as what);
   `queries/world_q.py::heir_of` picks the first living person who holds a tie of kin to the dead, by the order of
   heirs already written (`heirs_named`, which the first draft cited, reads titles held and not family); the
