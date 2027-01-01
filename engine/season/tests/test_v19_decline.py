@@ -103,8 +103,8 @@ def test_the_same_offer_leans_to_yes_from_a_friend_and_to_no_from_someone_wronge
 
 
 def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one():
-    """game-state (v19 ASKED). Homage asks one relief and promises three forbearances; a farm lease asks rent every season and promises one. Same maker, same reader, same draws of their
-    choice: the lease is refused first more often. CONTROL: the two differ in nothing but the form on the paper."""
+    """game-state (v19 ASKED). Homage asks one relief and promises three forbearances; a tribute asks a payment every year and promises one. Same maker, same reader, same draws of their
+    choice: the tribute is refused first more often. CONTROL: the two differ in nothing but the form on the paper."""
     firsts, worth = {}, {}
     for form in ("homage", "tribute"):
         w, d = _world()
@@ -123,10 +123,10 @@ def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one()
     assert worth["tribute"]["commit"] < worth["homage"]["commit"] and worth["tribute"]["evade / defy"] > worth["homage"]["evade / defy"], worth
     assert firsts["tribute"] > firsts["homage"], (firsts, worth)
     p.manner_offset = {}
-    def lease(pursuit):     # the same lease, weighed by what each lives for: rent is a transfer, which wealth leans toward
+    def tribute(pursuit):     # the same paper, weighed by what each lives for: a tribute is a transfer, which wealth leans toward
         p.pursuits = {pursuit: 1.0}
         return terms_worth(p, {FORM_KEY: "tribute"}, None, DUKE, w.fixtures)
-    assert lease("wealth") > lease("honour")
+    assert tribute("wealth") > tribute("honour")
 
     w, d = _world()     # the same maker asks again on the same terms: the newer paper replaces the older, which can be neither accepted nor refused
     _move(w, OTHER, "R")
@@ -136,7 +136,7 @@ def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one()
 
 
 def test_a_no_to_a_grant_that_asks_nothing_defies_nobody():
-    """game-state. An immunity asks nothing of the one it is made to, so turning it down is no defiance; a march grant asks its garrison kept and a bare decree is an order. CONTROL: the two differ in the paper's form."""
+    """game-state. An immunity asks nothing of the one it is made to, so turning it down is no defiance; a commission asks its holder's books sent up and a bare decree is an order. CONTROL: the two differ in the paper's form."""
     w, _ = _world()
     for form, offer in (("immunity", True), ("commission", False), (None, False)):
         w.records["rec:g"] = Record("rec:g", "R", "dispensation", subject_matter={"terms": OTHER, "to": [OTHER], "at": None, "force": None, **({FORM_KEY: form} if form else {})})
@@ -263,10 +263,11 @@ def test_one_more_promise_costs_whoever_makes_it():
     assert promise_cost(king, "case.opened", duke, w.fixtures) > 0
 
 
-def test_no_lease_is_offered_while_none_can_name_what_it_would_yield():
-    """ED-FA-0144. A yes to a paper is a pledge to what it rests on, and no offer of terms can name a town: the Confessor's lease on the Church took the Duchess out of her own house, and a lease on an aim gave its taker nothing for a rent.
-    On the first day the King and the Confessor draw up papers, and no lease among them."""
+def test_no_paper_is_drawn_up_that_would_give_nobody_anything():
+    """ED-FA-0144. Leases, charters, monopolies, land and the keeping of borders were granted on aims and plots, and none named a place. On the first day the King and the Confessor draw up papers: an order names an officer's commission or who votes for a town, and no offer is one nobody would be asked for."""
     w = build_realm(0)
     for who in ("p_npc_020", "p_npc_021"):
         drawn = {(c.operands or {}).get(FORM_KEY) for q in questions_for(w, w.persons[who]) for c in _formed(w, who, q) if c.verb == "covenant"}
         assert drawn and "tribute" not in drawn, (who, drawn)
+        ordered = {(c.operands or {}).get(FORM_KEY) for q in questions_for(w, w.persons[who]) for c in _formed(w, who, q) if c.verb == "issue"}
+        assert ordered <= {"commission", None}, (who, ordered)

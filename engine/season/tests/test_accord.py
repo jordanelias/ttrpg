@@ -311,6 +311,8 @@ def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     got = lambda verb, on="prop_x": {b.get("form") for b in options._form_fan(me, VERB_TABLE[verb], [{"subject": on, "to": "p_nobody"}], office)}
     assert got("covenant", CROWN) and not (got("covenant", CROWN) | got("covenant")) & {"tribute", "tribute", "capitulation", "wardship", "peace", "peace_letter"}
+    officer = Q.hold_force(w, "off_lord_steward").subject
+    assert {b.get("form") for b in options._form_fan(me, VERB_TABLE["issue"], [{"subject": "prop_x", "to": officer}], office)} == {"commission"}, "a commission to an officer of his own"
     assert got("issue") == set(), "an order naming nothing it gives was offered"          # a commission goes to an officer, and freedom from levies answers a petition (ED-FA-0144)
     bags = [{"subject": "p_nobody", "stakes": term} for term in ("yield", "blood", "death")]
     assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["yield"]
@@ -396,6 +398,7 @@ def test_land_is_given_away_for_no_reason_but_an_occasion_and_not_tried_again_wi
     offered it again until she has. CONTROLS: a paper given to the same friend is worth what she feels for them; and another land of hers, not refused, is still offered."""
     from ..data.rosters import SEEN_PREDICATE, THEIRS_WORTH
     from ..epistemic import Seen
+    from .test_sc_consent import _count
     from ..decision.options import opening_set
     from ..decision import assemble
     from ..decision.questions import aggregate_questions
@@ -419,3 +422,6 @@ def test_land_is_given_away_for_no_reason_but_an_occasion_and_not_tried_again_wi
     lady.ledger.append(Claim("c_no", duchess, land, "give.unlicensed", True, w.tick, "firsthand", 100, "own", doer=duchess))
     w.discard_caches()
     assert land not in offered() and other in offered()
+    _count(w, land, holder=duchess, via=HEAD_SEAT["Valorsmark"])          # Parliament gives it
+    w.discard_caches()
+    assert {land, other} <= offered()

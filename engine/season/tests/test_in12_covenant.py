@@ -340,7 +340,7 @@ def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
 
 
 def test_homage_travels_and_a_word_on_a_posted_paper_travels_back():
-    """game-state (v19 DELIVERED). Homage goes by post like the rest. A farm lease's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
+    """game-state (v19 DELIVERED). Homage goes by post like the rest. A tribute's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
     w, d = _world()
     _move(w, OTHER, "R")
     pid = _utter(w, d)
@@ -366,7 +366,7 @@ def test_homage_travels_and_a_word_on_a_posted_paper_travels_back():
 
 
 def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
-    """game-state. After the hand-over each side reads the other's breach: the grantee a grantor who seized what a homage forbears, the maker a grantee's unpaid farm rent."""
+    """game-state. After the hand-over each side reads the other's breach: the grantee a grantor who seized what a homage forbears, the maker a grantee's unpaid tribute."""
     w, d = _world()
     pid = _utter(w, d)
     events = _resolve(w, d, Act(id="cv_c", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": "homage"}))

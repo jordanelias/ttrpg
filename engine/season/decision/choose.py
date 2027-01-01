@@ -330,7 +330,7 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
     if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject, fx.get("estimate_window_seasons")):
         return r
-    # ED-FA-0144: LAND GIVEN AWAY IS A TOWN LOST (`theirs_worth`), and the more they feel for it the more so; whoever they give it to only makes up for that. Never above nothing: what giving it is worth is its occasion's (a demand, a peace), as `peace_term`'s.
+    # ED-FA-0144: LAND GIVEN AWAY IS A TOWN LOST (`theirs_worth`), and the more they feel for it the more so; whoever they give it to only makes up for that. Never above nothing, as `peace_term`: to like somebody is no reason to give them a town; only what somebody lives for, or an aim of their house, can outweigh it.
     if gives_land(p, c):
         return min(0.0, _bounded(regard(p, (c.operands or {}).get("to") or "", fx), clamp) - THEIRS_WORTH["town"] - max(0.0, r - own_worth(p, subject)))
     if HOME_CHANGED in row.emits:
