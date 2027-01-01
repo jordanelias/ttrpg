@@ -58,7 +58,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import gives_away, DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -331,6 +331,9 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
 
     if role in ("to", "subject"):
         return pay.get(role)
+    if role in ("wrong", "confidence"):           # FIELDWORK: whom a telling gave away, by the teller's own memory
+        p = w.persons.get(act.actor)
+        return None if p is None or pay.get("said") is None else gives_away(p, pay.get("to"), pay["said"]).get(role)
     if role == "town":                            # the town the thing or place named stands in, else the place itself
         at = w.sites[subject].rung if subject in w.sites else subject
         return world_q.settlement_at(w, at) or at

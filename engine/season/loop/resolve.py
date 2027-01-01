@@ -57,7 +57,7 @@ from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
-from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, gives_away, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -647,6 +647,8 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
 
 # `G6` (`H-197`): declared on `tell`'s told bands; kept only when `_confidence_broken` says so.
 CONFIDENCE_BROKEN = "confidence.broken"
+#: FIELDWORK: declared beside it; kept only where a question was answered with whose wrong it was (`_wrong_told`).
+WRONG_TOLD = "wrong.told"
 # B27.29 (H-672, B24.44 step 3): declared on `speak`'s Failure band beside `matter.turned`; kept only when `_impeachment_failed` says so.
 IMPEACHMENT_FAILED = "impeachment.failed"
 # S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
@@ -1077,6 +1079,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
+    kinds = tuple(k for k in kinds if k != WRONG_TOLD or _wrong_told(w, a))
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
@@ -1212,6 +1215,14 @@ def _lie_called_by(w: "World", a: Act) -> Optional[str]:
     return next((x for x in there if x != a.actor and shown_false(w.persons[x], said, hand) and reads_the_lie(w, x, a)), None)
 
 
+def _wrong_told(w: "World", a: Act) -> bool:
+    """FIELDWORK: DID THIS ACT ANSWER A QUESTION BY SAYING WHOSE WRONG SOMETHING WAS, somebody else's than the teller's? Gossip nobody asked for is not held against anyone here [ASSUMPTION; Jordan to correct]."""
+    asked = w.acts.get(a.prompt) if a.prompt is not None else None
+    p = w.persons.get(a.actor)
+    return (asked is not None and asked.verb == KIND_VERB[ASKED_KIND] and asked.actor == a.payload.get("to") and p is not None
+            and gives_away(p, asked.actor, a.payload["said"]).get("wrong") not in (None, a.actor))
+
+
 def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:
     """`G6`: DOES THIS ACT TELL A CONFIDED CLAIM TO SOMEBODY OUTSIDE ITS CIRCLE?
 
@@ -1246,7 +1257,7 @@ def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:
     p = w.persons.get(a.actor)
     if said is None or hearer is None or p is None:
         return False
-    return confided_outside(p.ledger, said, hearer)
+    return confided_outside(p.ledger, said, hearer) is not None
 
 
 def _most_violated(p, verb: str, broken: tuple, violated: tuple) -> str:

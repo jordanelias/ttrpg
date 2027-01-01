@@ -58,7 +58,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (telling_costs, faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -1115,6 +1115,7 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     theirs is; what they feel about the asker counts toward telling them the truth, and liking them against a lie (dislike is no reason for one), and saying nothing is worth nothing. It leans and is not certain, at the temperature of every other choice.
     `pick(options)`, a played person's own hand, is given the same options and takes one. `landed`, on [-1, 1]: how far being pressed on it has brought them round (`loop/resolve.py::_press`):
     one reason to tell the truth among the rest, worth at its full what `press_weighs` steps of regard are. They choose afresh, so they may refuse again, or lie.
+    What they stand to lose by the truth counts against telling it (`person_q.telling_costs`: a wrong of their own or of somebody dear to them, a thing told them in confidence), and not against a lie: they may then also say they know nothing of it (`UNKNOWN`, though they do).
     [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" and a part of the truth are not formed yet]"""
     if not any(x.subject == on for x in p.ledger):
         return UNKNOWN
@@ -1127,15 +1128,21 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     feels = feeling_toward(p, asker, fx)
     gain, share = stance_scalers(fx)
     brought = (1.0 + gain) * share * fx.get("press_weighs") * (landed or 0.0)
-    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels + brought) for x in cands}
+    costs = lambda x: (1.0 + gain) * share * fx.get("secret_weighs") * telling_costs(p, asker, x.operands["said"])
+    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels + brought - costs(x)) for x in cands}
+    # TO SAY ONE KNOWS NOTHING OF IT, WHERE THERE IS SOMETHING TO LOSE, and they have not already said they would not: a lie like another, weighed and struck as one, and nobody who hears it is the wiser
+    feigned = Candidate("lie", on, {"to": asker}) if landed is None and any(not VERB_TABLE[x.verb].false_word and telling_costs(p, asker, x.operands["said"]) for x in cands) else None
+    if feigned is not None:
+        worth[id(feigned)] = score_total(score_terms(p, feigned, fx, memo, None, q)) - max(0.0, feels)
+        cands.append(feigned)
     cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
-    options = [*cands, REFUSED]
+    options = [*(UNKNOWN if x is feigned else x for x in cands), REFUSED]
     if pick is not None and (taken := pick(tuple(options))) is not None:
         if taken not in options:
             raise Forbidden(f"{p.id} was asked about {on} and the answer was {taken!r}, which is none offered", "decision/choose.py::what_they_answer", needs="one of `options`, or `None`", law="FIELDWORK")
         return taken
     tau = fx.get("choice_temperature")
-    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}{'' if landed is None else ':pressed'}") if tau else 0.0)
+    lean = lambda n: (worth[id(cands[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}{'' if landed is None else ':pressed'}") if tau else 0.0)
     return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
 
 

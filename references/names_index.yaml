@@ -669,6 +669,7 @@ entries:
   event.recruit.refused: {canonical: "recruiting refused", category: event_kind, enforce: warn}
   event.recruit.unauthorized: {canonical: "recruiting without authority", category: event_kind, enforce: warn}
   event.levy.shirked: {canonical: "levy shirked", category: event_kind, enforce: warn}
+  event.wrong.told: {canonical: "wrong told of", category: event_kind, enforce: warn}
   event.lie.called: {canonical: "lie called out", category: event_kind, enforce: warn}
   event.release.refused: {canonical: "release refused", category: event_kind, enforce: warn}
   event.remit.changed: {canonical: "office remit changed", category: event_kind, enforce: warn}

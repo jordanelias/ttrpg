@@ -578,7 +578,7 @@ rosters:
       `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]
     ends: [person.died, rung.razed]          # the harms that end the one they are done to
     values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
-            requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33}
+            requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33, confidence.broken: 0.33, wrong.told: 0.33}
 
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
@@ -5390,7 +5390,7 @@ rosters:
       answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
       (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
-    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
+    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called", "confidence.broken", "wrong.told"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
 
   deed_touches:
     source: >-
@@ -5406,7 +5406,7 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made]
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5419,6 +5419,8 @@ rosters:
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
       lie.called:          {doer: actor, touched: to, weigh: harm, patient: false}       # LIES: a liar caught out wronged whoever they lied to
+      confidence.broken:   {doer: actor, touched: confidence, weigh: none, patient: false}       # FIELDWORK: whoever passes on a confidence wronged whoever gave it them; weighed by `harm_grades`, as the next is
+      wrong.told:          {doer: actor, touched: wrong, weigh: none, patient: false}            # and whoever answers a question with somebody's wrong, that somebody
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it

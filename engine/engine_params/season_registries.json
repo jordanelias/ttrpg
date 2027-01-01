@@ -6522,7 +6522,9 @@
             "site.damaged": 0.33,
             "requisition.taken": 0.33,
             "commitment.ended": 0.33,
-            "bond.refused": 0.33
+            "bond.refused": 0.33,
+            "confidence.broken": 0.33,
+            "wrong.told": 0.33
           }
         },
         "taken_kinds": {
@@ -10509,7 +10511,9 @@
             "impeachment.failed",
             "duty.declined",
             "plot.declined",
-            "lie.called"
+            "lie.called",
+            "confidence.broken",
+            "wrong.told"
           ]
         },
         "deed_touches": {
@@ -10558,6 +10562,8 @@
             "succession.claimed",
             "matter.dismissed",
             "lie.called",
+            "confidence.broken",
+            "wrong.told",
             "matter.determined",
             "arrest.made"
           ],
@@ -10628,6 +10634,18 @@
               "doer": "actor",
               "touched": "to",
               "weigh": "harm",
+              "patient": false
+            },
+            "confidence.broken": {
+              "doer": "actor",
+              "touched": "confidence",
+              "weigh": "none",
+              "patient": false
+            },
+            "wrong.told": {
+              "doer": "actor",
+              "touched": "wrong",
+              "weigh": "none",
               "patient": false
             },
             "detention.ended": {
@@ -20558,15 +20576,18 @@
           "emits": {
             "Overwhelming": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "wrong.told"
             ],
             "Success": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "wrong.told"
             ],
             "Partial": [
               "news.told",
-              "confidence.broken"
+              "confidence.broken",
+              "wrong.told"
             ],
             "Failure": [
               "news.untold"

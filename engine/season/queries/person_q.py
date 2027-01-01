@@ -444,17 +444,14 @@ def _harms(p: Person, referent: str) -> tuple:
     worst: dict = {}
     fellows = None
     for kind, x, c, factor in harm_deeds(p, referent):
-        if x == p.id:
-            dear = OWN_WORTH["self"]
-        else:
+        worth = None
+        if x != p.id:
             by, worth = own_by(p, x, c.when, kind in ENDING_KINDS)
             if by == "charge":            # what an officer of their own house does to a place they only govern is their own side's business
                 fellows = officers_named(p, _houses(p)) if fellows is None else fellows
                 if referent in fellows:
                     continue
-            liking = stance_toward(p, x)
-            dear = max(0.0, liking + _over(liking, worth))
-        cost = HARM_GRADES[kind] * dear * factor
+        cost = HARM_GRADES[kind] * how_dear(p, x, worth) * factor
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
     return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
@@ -3961,8 +3958,8 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
     return tuple(out)
 
 
-def confided_outside(claims, said: "Said", hearer: str) -> bool:
-    """v9 IN-18 `G6`: DOES A COPY OF `said` IN `claims` HOLD A CONFIDENCE CIRCLE `hearer` IS OUTSIDE?
+def confided_outside(claims, said: "Said", hearer: str) -> Optional[tuple]:
+    """v9 IN-18 `G6`: DOES A COPY OF `said` IN `claims` HOLD A CONFIDENCE CIRCLE `hearer` IS OUTSIDE? That circle, or `None`.
     The copy is the claim with the said `(subject, predicate, value, chain)` -- the four fields
     `said_of` copies out of it above, so the match lives beside the copy it inverts. A circle is a
     tuple `Claim.visibility` (a confided telling's deposit, `loop/witness.py::_circle_of`); `"own"`
@@ -3971,9 +3968,31 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
     (`state/carriers.py`) but no act carries one to the fold, so `claims` is the live ledger;
     graded CONVENTION either way."""
     key = (said.subject, said.predicate, said.value, tuple(said.chain))
-    return any(isinstance(c.visibility, tuple) and hearer not in c.visibility
-               and (c.subject, c.predicate, c.value, c.chain) == key
-               for c in claims)
+    return next((c.visibility for c in claims if isinstance(c.visibility, tuple) and hearer not in c.visibility
+                 and (c.subject, c.predicate, c.value, c.chain) == key), None)
+
+
+def gives_away(p: Person, hearer: str, said: "Said") -> dict:
+    """FIELDWORK: WHOM `p` GIVES AWAY BY TELLING `hearer` `said`, as `p` has it: `{"wrong": whoever did it, "confidence": whoever told them in confidence}`, either left out where there is nobody. A wrong is a deed
+    `offences.yaml` lists, laid at the door of whoever `p` knows did it (`charge_offence`); nobody gives `hearer` away to themself."""
+    hands = (x for x in (said.subject, getattr(said.pairing, "who", None)) if x is not None and x != hearer)
+    wrong = next((x for x in hands if charge_offence(p.ledger, x, said)[1] is not None), None)
+    told = next((x for x in confided_outside(p.ledger, said, hearer) or () if x != p.id), None)
+    return {k: x for k, x in (("wrong", wrong), ("confidence", told)) if x is not None}
+
+
+def how_dear(p: Person, x: str, own: Optional[float] = None) -> float:
+    """HOW DEAR `x` IS TO `p`, in stance steps, at least 0: `p` to themself by `rosters.yaml: own_worth`, another by how far liked, and never less than being `p`'s own is worth (`own_by`, or `own` where the caller has read it)."""
+    if x == p.id:
+        return float(OWN_WORTH["self"])
+    liking = stance_toward(p, x)
+    return max(0.0, liking + _over(liking, own_by(p, x)[1] if own is None else own))
+
+
+def telling_costs(p: Person, hearer: str, said: "Said") -> float:
+    """FIELDWORK: WHAT `p` STANDS TO LOSE BY TELLING `hearer` `said`, in stance steps: how dear whoever it gives away is to them (`gives_away`, `how_dear`), the dearest alone; and a confidence is a promise, never worth
+    less to them than a friend is. 0 for a trifle. [ASSUMPTION; medium; Jordan to correct]"""
+    return max((max(how_dear(p, x), OWN_WORTH["friend"] if why == "confidence" else 0.0) for why, x in gives_away(p, hearer, said).items()), default=0.0)
 
 
 def forgery_spent(p: Person) -> "Callable":
