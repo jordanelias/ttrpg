@@ -65,7 +65,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import BESIEGED_KINDS, DEED_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import PROMISES, UNLESS_KEY, TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ALSO_KEY, PROMISES, UNLESS_KEY, TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
@@ -3108,6 +3108,10 @@ PLEA_WHY = "plea_why"      # why a no was given, told beside it where there is a
 PASSED_PLEA = "passed"      # v19 PLEA: sent up to somebody above who can: an answer, and the town hears it
 PETITION_FILED = VERB_TABLE["petition"].emits[0]
 _DOERS_OF = {kind: tuple(v for v, r in VERB_TABLE.items() if kind in r.emits) for kind in PROMISES}      # the acts that do each deed a paper may have its maker promise against
+_MARCHED = "march.declared"
+_DONE_TO_LAND, _DONE_TO_POSTS = frozenset({_MARCHED, "requisition.taken", "rung.seized"}), frozenset({"tenure.closed", "tenure.opened"})
+if not _DONE_TO_LAND | _DONE_TO_POSTS <= PROMISES:
+    raise Unspecified(f"`instruments.yaml` no longer has a maker promise {sorted((_DONE_TO_LAND | _DONE_TO_POSTS) - PROMISES)!r}", "instruments.yaml", needs="the kinds `might_promise` places", law="ED-FA-0144 -- what is asked back is something the other could do")
 JUDGE_ASK = next(a.id for a in asks() if "open_case" in a.acts)
 ROAD_ASK = next(a.id for a in asks() if "covenant" in a.acts)
 
@@ -10082,8 +10086,13 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
 
 def refused_this_season(w: World, pid: str, terms: str) -> bool:
     """HAS `pid` SAID NO THIS SEASON TO A PAPER OF TERMS ON `terms` -- his own refusal's logged Event (`_answered_already`), before anyone has read it (v19 DECLINE): one offer has one answer,
-    so the fold takes no yes to what he has just turned down. A lost draw refused nothing."""
-    return any(pid in addressees_of(w.records[rid].subject_matter) and _answered_already(w, pid, rid) for rid in _covenants_on(w, terms))
+    so the fold takes no yes to what he has just turned down. A lost draw refused nothing. Of one maker's papers on the same terms the newest alone speaks, as in `terms_in_hand`: one sent again with what
+    he asked for (`asked_back`) is a new offer, and may be taken the day it comes."""
+    newest: dict = {}
+    for rid in _covenants_on(w, terms):
+        if pid in addressees_of(w.records[rid].subject_matter):
+            newest[issuer_of(w, rid)] = max((made_at(w, rid) or 0, _made_day(w, rid), rid), newest.get(issuer_of(w, rid), (-1, 0, "")))
+    return any(_answered_already(w, pid, rid) for _tick, _day, rid in newest.values())
 
 
 def covenant_asks(w: World, pid: str, terms: str) -> bool:
@@ -10169,12 +10178,20 @@ def promised_to(w: World, word: Tenure, let_go: Event) -> Optional[str]:
 
 
 def might_promise(w: World, p: Person, papers) -> tuple:
-    """ED-FA-0144: `((paper, deed kind), ...)`: OF EACH OFFER PUT TO `p`, THE PROMISES ITS MAKER IS IN A POSITION TO KEEP OR BREAK (`instruments.PROMISES`): each deed some seat of theirs could do to `p` (`granting_seat`)."""
+    """ED-FA-0144: `((paper, deed kind), ...)`: OF EACH OFFER PUT TO `p`, THE PROMISES ITS MAKER IS IN A POSITION TO KEEP OR BREAK (`instruments.PROMISES`): each deed some seat of theirs
+    could do: to what `p` holds where it is done to land or a post (nobody is promised safety for what they have not got), else to `p` themself. An army marches anywhere; everything else is done inside a seat's purview."""
+    if not papers:
+        return ()
+    land, posts = tuple(sorted(_land_of(w, p.id))), tuple(dict.fromkeys(w.offices[t.object].rung for t in w.seat_holds(p.id) if t.object in w.offices))
     out = []
     for rid in papers:
         maker = issuer_of(w, rid) if rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED else None
         if maker is not None:
-            out += [(rid, kind) for kind in sorted(PROMISES) if any(_remit_acts_of(VERB_TABLE[v]) and granting_seat(w, maker, v, p.id, p.id) for v in _DOERS_OF[kind])]
+            marches = any(_remit_acts_of(VERB_TABLE["march"]) & set(t.granted_acts) for t in w.seat_holds(maker))
+            for kind in sorted(PROMISES):
+                done_to = land if kind in _DONE_TO_LAND else posts if kind in _DONE_TO_POSTS else (p.id,)
+                if done_to and marches if kind == _MARCHED else any(_remit_acts_of(VERB_TABLE[v]) and granting_seat(w, maker, v, p.id, x) for v in _DOERS_OF[kind] for x in done_to):
+                    out.append((rid, kind))
     return tuple(out)
 
 
@@ -10188,6 +10205,8 @@ def asked_back(w: World, p: Person) -> tuple:
             continue
         whom, seat = addressees_of(rec.subject_matter), _creating_act(w, rec.id).via
         newer = any(r != rec.id and issuer_of(w, r) == p.id and addressees_of(w.records[r].subject_matter) == whom and (made_at(w, r), _made_day(w, r)) >= (made_at(w, rec.id), _made_day(w, rec.id)) for r in _covenants_on(w, said))
+        newer = newer or any(d.doer == p.id and (sent := content_said(d)) is not None and sent.get(ALSO_KEY) is not None and sent.get("terms") == said and addressees_of(sent) == whom
+                             and sent.get(FORM_KEY) == rec.subject_matter.get(FORM_KEY) for d in p.ledger)      # their own memory of it, should that paper since be burnt
         if not newer and len(whom) == 1 and whom[0] in w.persons and any(t.object == seat for t in w.seat_holds(p.id)):
             out.append((rec.id, said, whom[0], rec.subject_matter[FORM_KEY], c.value, seat))
     return tuple(dict.fromkeys(out))

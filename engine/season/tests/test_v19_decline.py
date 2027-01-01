@@ -5,7 +5,7 @@ import pytest
 
 from ..data.days import WROTE
 from ..data.rosters import FORM_KEY
-from ..queries.person_q import asks_back, offered_worth, regard, terms_worth
+from ..queries.person_q import asks_back, offer_weighed, regard, terms_worth
 from ..data.instruments import ALSO_KEY, INSTRUMENTS, PROMISES, UNLESS_KEY, forborne
 from ..state.ids import draw_factory
 from ..loop import resolve as resolve_step
@@ -16,9 +16,11 @@ from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
 from ..decision.choose import _sample_order, occasion_of, pack_scenes, stance_term
 from ..queries.world_q import questions_for
-from ..queries.world_q import covenant_in_force, declines_offer, is_offer, might_promise, reach_query, terms_in_hand
+from ..queries.world_q import _land_of, covenant_in_force, declines_offer, is_offer, might_promise, reach_query, terms_in_hand
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Record
+from ..state.carriers import Act, Proposition, Record
+from ..boot.realm import build_realm
+from ..loop.driver import SeasonDriver
 from ..data.matrix import Step
 from .test_in12_covenant import DUKE, OTHER, _accepts, _commits_formed, _draw, _move, _utter, _world, give_at_success  # noqa: F401
 from .test_in10_record_operands import _formed
@@ -157,7 +159,7 @@ def _thinks_of_the_duke(w, much):
     p = w.persons[OTHER]
     p.stance = []
     offer = dict(questions_for(w, p)[0].issuers)["rec:cv_c"]
-    p.stance = [(DUKE, much - regard(p, DUKE, w.fixtures) - offered_worth(p, offer_terms(w), offer, w.fixtures), 1)]
+    p.stance = [(DUKE, much - offer_weighed(p, DUKE, offer_terms(w), offer, w.fixtures), 1)]
 
 
 def offer_terms(w):
@@ -191,16 +193,35 @@ def test_a_no_that_one_more_promise_would_turn_to_a_yes_says_which_and_is_answer
     q = next(q for q in questions_for(w, w.persons[DUKE]) if ("rec:cv_c", "asked_back") in q.occasions)
     assert occasion_of(w.persons[DUKE], again, q, w.fixtures)[1] == "asked_back"
 
-    w.tick += 1
     out = _answers(w, d, Act(id="cv_d", actor=DUKE, verb="covenant", via=again.operands["via"], payload={k: x for k, x in again.operands.items() if k != "via"}, form=WROTE))
     assert out[0].kind == "covenant.offered" and w.records["rec:cv_d"].subject_matter[ALSO_KEY] == wanted
     assert sends_again() == [], "it is sent again once"
     assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_d")))
     p = w.persons[OTHER]
     offer = dict(questions_for(w, p)[0].issuers)["rec:cv_d"]
-    assert regard(p, DUKE, w.fixtures) + offered_worth(p, pid, offer, w.fixtures) >= 0
+    assert offer_weighed(p, DUKE, pid, offer, w.fixtures) >= 0
     for much in (-0.5, 0.5):      # however it is weighed, nothing more is asked
         p.stance = [(DUKE, much - 3, 1)]
         assert asks_back(p, offer, PROMISES, w.fixtures) is None
     content = {**w.records["rec:cv_d"].subject_matter}
     assert {c.kind for c in forborne(INSTRUMENTS["farm"], content)} == {c.kind for c in INSTRUMENTS["farm"].forbears} | {wanted}
+    assert _answers(w, d, Act(id="yes", actor=OTHER, verb="commit", payload={"subject": pid}, form=WROTE))[0].kind == "commitment.made", "the same season as the no, which was to the paper before it"
+    assert covenant_in_force(w, "rec:cv_d") and not covenant_in_force(w, "rec:cv_c")
+    del w.records["rec:cv_d"]
+    w.discard_caches()
+    assert sends_again() == [], "burnt, and not sent a third time"
+
+
+def test_nobody_is_promised_safety_for_what_they_have_not_got():
+    """ED-FA-0144. In the realm the Duke may ask the King not to march on them, though the King's own seat does not reach the Duke's land; the same paper offers somebody with neither land nor post nothing about either."""
+    w = build_realm(0)
+    king, duke = "p_npc_020", "p_npc_052"
+    poor = next(p.id for p in w.persons.values() if not p.is_cohort and not w.seat_holds(p.id) and not _land_of(w, p.id))
+    d = SeasonDriver(w)
+    could = {}
+    w.propositions["prop_x"] = Proposition("prop_x", "OUGHT", king, "crowned", king, 0)
+    for i, to in enumerate((duke, poor)):
+        _answers(w, d, Act(id=f"cv{i}", actor=king, verb="covenant", via="off_king", payload={"subject": "prop_x", "to": to, "form": "farm"}, form=WROTE))
+        could[to] = {kind for _rid, kind in might_promise(w, w.persons[to], [f"rec:cv{i}"])}
+    assert "march.declared" in could[duke], could
+    assert not could[poor] - {"case.opened"}, could

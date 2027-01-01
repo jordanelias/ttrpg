@@ -2164,10 +2164,11 @@ def terms_worth(p: Person, content, predicate, maker, fx) -> float:
     return given - asked - against
 
 
-def offered_worth(p: Person, terms: str, offer: tuple, fx) -> float:
-    """WHAT THE THING OFFERED IS WORTH TO `p` BESIDE WHAT THEY THINK OF ITS MAKER: what they feel for the `terms` it rests on and what it gives and asks (`terms_worth`). `offer` is the candidate's `ISSUER_SEAT_KEY`."""
+def offer_weighed(p: Person, who: str, terms: str, offer: tuple, fx) -> float:
+    """THE ONE PLACE AN OFFER IS WEIGHED: what `p` thinks of `who` makes it, of the `terms` it rests on, and what it gives and asks (`terms_worth`), in steps of feeling. `offer` is the candidate's `ISSUER_SEAT_KEY`.
+    Read for the yes and the no (`decision/choose.py::_toward_arm`) and for what would turn the one to the other (`asks_back`)."""
     said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
-    return regard(p, terms, fx) + terms_worth(p, said, offer[2], offer[0], fx)
+    return regard(p, who, fx) + regard(p, terms, fx) + terms_worth(p, said, offer[2], offer[0], fx)
 
 
 def asks_back(p: Person, offer: tuple, could, fx) -> Optional[str]:
@@ -2179,7 +2180,7 @@ def asks_back(p: Person, offer: tuple, could, fx) -> Optional[str]:
     if form is None or said.get(ALSO_KEY) is not None:
         return None
     wanted = sorted(set(could) - {c.kind for c in form.forbears if c.by == "grantor"}, key=lambda kind: (_lean(projected_axes(p), kind), kind))
-    now = regard(p, offer[0], fx) + offered_worth(p, said.get("terms") or "", offer, fx)
+    now = offer_weighed(p, offer[0], said.get("terms") or "", offer, fx)
     return wanted[0] if wanted and now < 0 <= now + max(0.0, 1.0 - _lean(projected_axes(p), wanted[0])) else None
 
 
