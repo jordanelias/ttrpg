@@ -117,6 +117,7 @@ sentences:
   card.spell: "a season's weather settled on {whom}"
   card.spread: "the trouble spread to {whom}"
   strife.told: "word of a strife at {whom} went out to the realm"
+  strife.confided: "word of a strife at {whom} was told in private"
   carry.failed: "{who} failed to carry {whom} to its hearing"
   carry.refused: "{who} could not carry {whom} to a hearing"
   case.opened: "{who} opened a case against {whom}"
@@ -161,6 +162,7 @@ sentences:
   confession.partial: "{whom} admitted part of it to {who}"
   confession.withheld: "{whom} would not confess to {who}"
   confidence.broken: "{who} passed on what was told in confidence about {whom}"
+  wrong.told: "{who} told, when asked, of a wrong {whom} had done"
   lie.called: "{who} was called a liar over what they said of {whom}"
   construal.impossible: "{who} found no other way to read {whom}"
   contest.undecided: "{who} and {whom} fought and neither won"
@@ -406,10 +408,12 @@ sentences:
 stems:
   challenge.over: "the call to fight in {whom} was let lapse"      # v19 DUELS: a claim about the paper, no Event kind
   seen: "{value} was seen at it with {whom}"
+  paper.written: "{value} wrote a paper"      # ED-IN-0639: what the room holds of a private paper, no Event kind
   held_by: "{whom} is held by {value}"
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
   stores: "{whom} has {value} in store"
+  strength: "about {value} men would defend {whom}"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
   levied: "{value} men were taken from {whom} for soldiers"
@@ -432,6 +436,8 @@ stems:
   tenure: "{whom} has a new standing"
   capability: "{whom} has {value}"                                # how much skill, and at what, in words
   bond: "{whom} has a bond with someone"
+  uneasy: "{value} was not easy when asked about {whom}"       # ED-FI-0061: a hint, as whoever asked thought it
+  misfit: "what {value} said about {whom} does not fit what they remember"
   self: "{whom} knows something of themselves"
   ought: "it ought to be that {value}"
   bested: "{whom} got the better of them"
@@ -639,6 +645,7 @@ weights:
   dearth.began: 50
   card.drawn: 50
   strife.told: 50
+  strife.confided: 30
   tenure.opened: 45
   tenure.closed: 45
   tenure.revoked: 46

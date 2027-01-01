@@ -1046,7 +1046,7 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
     to its stream, a plain float); the by-name copies of `draw_factory` are put back on exit. (2) On a driven realm the entrenched arm's graded Events of contested acts all read Failure, which the free
     arm's do not, and the two arms choose the same acts up to the first one the pin's consequences moved (an uncontested draw is untouched)."""
     from ..data.rosters import COMBAT_BANDS, ENDING_HEAD, ENDING_YIELDED, roster
-    from ..data.verbs import VERB_TABLE
+    from ..data.verbs import ASKED_KIND, VERB_TABLE
     from ..loop import resolve
     from ..state import ids
     seed = 2       # ED-SE-0098: at seed 0 no pinned contest moves a later act of the one season as it is now played
@@ -1070,8 +1070,9 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
     assert resolve.draw_factory is own and ids.draw_factory is own
     (free, df), (held, dh) = SB.drive(seed, 1, "off", CAP)[:2], SB.drive(seed, 1, "entrenched", CAP)[:2]
     # An argument the other man CONCEDES ends with no net drawn (its ending reads `yielded`), so there is nothing to pin: it is left out, and is not the escape this looks for.
+    # Nor does a question: nobody rolls to ask one (ED-IN-0615), and it is put at Success by rule.
     yielded = lambda e: any(part[0] == ENDING_HEAD and ENDING_YIELDED in part for part in e.ending)
-    graded = lambda w_, d_: [e.degree for e in w_.log if not yielded(e) and e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
+    graded = lambda w_, d_: [e.degree for e in w_.log if not yielded(e) and e.kind != ASKED_KIND and e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
     assert graded(held, dh) and set(graded(held, dh)) == {"Failure"}, "the arm pinned no graded contested Event, or one escaped"
     assert set(graded(free, df)) - {"Failure"}, "the free arm reads Failure only: the control cannot tell the pin"
     fa, ha = [(a.id, a.actor, a.verb) for a in free.acts], [(a.id, a.actor, a.verb) for a in held.acts]

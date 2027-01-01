@@ -733,7 +733,7 @@ def test_a_trait_never_enters_person_capability():
         else:
             assert p.traits == frozenset(), (cid, p.traits)
         seen += 1
-    assert styled == 36 and seen >= 46   # PEO-1: 18 rows gained `resonant_style:` from the written styles
+    assert styled == 67 and seen >= 77   # ED-WR-0130: 31 more, each with a style; PEO-1: 18 rows gained `resonant_style:` from the written styles
     assert not any(set(p.capability) & set(descriptors.TRAITS) for p in w.persons.values())
     assert sum(1 for p in w.persons.values() if p.traits) == styled
 

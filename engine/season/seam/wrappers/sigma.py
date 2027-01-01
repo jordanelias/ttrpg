@@ -84,7 +84,7 @@ from ...data.rosters import pressed        # B26.01: the one reader of a questio
 from ...queries.person_q import holders_named
 from ...queries.person_q import present_persons                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
-from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
+from ...data.rosters import (ANSWERING_SKILL, ARGUING_SKILL, MOVE_SKILLS, AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, OCCASION_NARROWS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
 from ...data.verbs import VOCATION_SOURCED, DELIVERY_SOURCED, PETITION_CARRIED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
@@ -138,8 +138,11 @@ _RESOLVER = "d_sigma"
 
 
 def _resisting_skill(verb: str) -> Optional[str]:
-    """THE SKILL WHOEVER `verb` IS DONE TO RESISTS WITH: the verb's own, or none (the untrained score) where its row says it is not met in kind (`descriptors.CapabilityRow.resisted`, ED-FA-0158)."""
+    """THE SKILL WHOEVER `verb` IS DONE TO RESISTS WITH (ED-FA-0158): the verb's own; that of answering where the verb makes a case, as in any sitting; or none (the untrained score) where its row says it is not met in kind
+    (`descriptors.CapabilityRow.resisted`)."""
     key = VERB_CAPABILITY.get(verb)
+    if key == ARGUING_SKILL:
+        return ANSWERING_SKILL
     return key if key and descriptors.capability(key).resisted else None
 
 
@@ -1693,7 +1696,8 @@ def _frame(fx: Any, pool: float, opposition: Optional[float], forgery_quality: f
 OBSTACLE_ROLE = "social_contest.obstacle"   # the composition row whose module composes the obstacle
 BENCH_READ_ROLE = "social_contest.bench_read"   # the composition row whose module takes the sign of a lean as a viewer reads it (`proceeding.read_sign`)
 P_CARRIED_ROLE = "social_contest.p_carried"     # the composition row whose module gives P(carried) at a track (`proceeding.p_carried`), the chooser's believed chance
-QUERY_ENTRIES = ((OBSTACLE_ROLE, "query"), (PROOF_LEVELS_ROLE, "query"), (BENCH_READ_ROLE, "query"), (P_CARRIED_ROLE, "query"))  # the host's declared need, held at driver construction (`registrar.require_entries`)
+ACCURACY_ROLE = "social_contest.accuracy"   # and the one that says how truly somebody reads what is before them (`proceeding.accuracy`)
+QUERY_ENTRIES = ((OBSTACLE_ROLE, "query"), (PROOF_LEVELS_ROLE, "query"), (BENCH_READ_ROLE, "query"), (ACCURACY_ROLE, "query"), (P_CARRIED_ROLE, "query"))  # the host's declared need, held at driver construction (`registrar.require_entries`)
 
 
 def _composed_obstacle(inp: SocialContestInput) -> float:
@@ -2188,8 +2192,8 @@ def proceeding_dials(fx: Any) -> Any:
     beside the dice settings the proceeding shares with the single roll -- `pool_add` and `pool_floor` (`pool_pair`, the one reader of
     the `social_roll` site's `dice` row), `pool_default` and `opposition_rate` -- and the attribute scale's three numbers
     (`descriptors.ATTRIBUTE_FLOOR` and `ATTRIBUTE_CEILING`, and `pool.attribute_midpoint()`, the one mid-point), sixty-one names in all,
-    as a read-only mapping (sixty-five with B24.06's four). The fold's `fold_*` coefficients are not in it. `proceeding_input` (B24p.13) reads it and adds the two rosters
-    the module is handed (`moves`, `reads`), which are not settings. B24.06 adds the five `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
+    as a read-only mapping (sixty-five with B24.06's four). The fold's `fold_*` coefficients are not in it. `proceeding_input` (B24p.13) reads it and adds what
+    the module is handed beside them (`moves`, `reads`, `skills`, `questioner`), which are no settings, and lays over it the few an arrangement row sets for its own kind of sitting (`settings:`, ED-FA-0158). B24.06 adds the five `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
     pool_add, pool_floor = pool_pair(fx)
     d = {name: fx.get(name) for name in PROCEEDING_SETTINGS + HEARING_SETTINGS}
     d.update(pool_add=pool_add, pool_floor=pool_floor, pool_default=fx.get("pool_default"), opposition_rate=fx.get("opposition_rate"),
@@ -2234,7 +2238,6 @@ class _Sitting(NamedTuple):
     room: tuple
     factions: dict
     presume: float
-    rank_key: Optional[str]
     lean: Optional[tuple] = None     # B24.11: `((member, signed live commits on the motion), ...)` of a `declared` sitting (`world_q.declared_votes_by_member`), else `None`
     cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.hearing_terms`), what `cites` reads
     verb: str = ""                   # B24.35: the act's verb, which `_backed` asks `rosters.yaml: backed_verbs`
@@ -2301,7 +2304,7 @@ def _rite_of(fx: Any, verb: str, row: dict, effort: int, regime: dict, strife: d
     moves = row.get("moves") or {**cells["moves"], **({"bench": cells["bench"]} if cells["bench"] else {})}
     return Rite(id=cells["id"], live=cells["live"], bears=cells["bears"], reply=tuple(cells["reply"].items()), silence=silence,
                 issues=tuple(cells["issues"]), concede=cells["concede"], moves=tuple((s, tuple(ms)) for s, ms in moves.items()),
-                faults=tuple(cells["faults"]), disclosed=cells["disclosed"], bears_by_rung=tuple(cells["bears_by_rung"].items()),
+                faults=tuple(cells["faults"]), disclosed=cells["disclosed"], bears_by_rung=tuple(cells["bears_by_rung"].items()), questions=row.get("questions"),
                 weighs=tuple((i, tuple(ISSUE_RUNGS[i]["weighs"].items())) for i in cells["issues"] if ISSUE_RUNGS[i]["weighs"]),
                 close=row["close"], turns=max(lo, min(hi, effort + 1 + strife["turns"])), quorum=row.get("quorum"),
                 standard=attribute_midpoint() + DIFFICULTY_LEVELS.index(row["standard"]) + regime["standard"],     # [ASSUMPTION; Jordan to correct: mid plus the level's ordinal -- basis: V2's model reads plain 4, formal 5, solemn 6]
@@ -2423,7 +2426,7 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
         start += _ballot_start(fx, dict(ctx.lean).get(p.id, 0), top.modifier if top is not None else None)      # B24.11: a declared seat's commits and his seat's help
     power, precedence = _power(w, p.id, ctx.regime)
     return Present(id=p.id, weight=int(p.weight), side=side, decides=decides, **attr,
-                   rank=float((p.capability or {}).get(ctx.rank_key) or 0) if ctx.rank_key else 0.0,
+                   ranks=tuple(sorted((k, float(r)) for k, r in (p.capability or {}).items() if r and k in descriptors.CAPABILITIES)),
                    law=float((p.capability or {}).get(JUDGES_SKILL) or 0) if decides and side is None and ctx.judged else None,
                    care=care, stake=stake, bonds=bonds, start=start, holds=_holds(p, ctx.bears),
                    believes=believes(p, ctx.topic, fx, w.tick) if ctx.topic is not None else 0.0,
@@ -2434,24 +2437,8 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
                    strain=strain_carried(rattled_since(w, p.id) if w.persons.get(p.id) is p else (), fx))
 
 
-PLAIN_RUNG = "fact"      # an `issue_rungs` member: what a talk with no issue ladder is about
-
-
-def _rank_key(issue: Optional[str] = None) -> Optional[str]:
-    """The one skill whose rank joins the dice of a drawing move (`rosters.yaml: proceeding_moves`' `capability`; V2 p2 §A.1: `rank` is one
-    number, his rank in the proceeding's skill), read as `pool._capability` reads a verb's skill: off the person's `capability`.
-    B24.10 (HEAR_B edit 6; HCAP edit 6): a `capability:` cell is a skill id or a MAP by issue rung (B24.04), read AT `issue`, the rung the sitting opens on
-    (the first of its rite's issues); a sitting with no issue ladder (a speech, a talk) is read at `fact`:
-    what is in issue is the thing said, and nobody disputes what a word means (ED-FA-0158).
-    Every drawing move must name the same skill at that rung, since `Present.rank` is one number a sitting: a rung where two moves named two would be
-    a sitting the module must read `rank` per rung for, which this reader refuses rather than choose."""
-    keys = {k for m in PROCEEDING_MOVES.values() if m["draw"]
-            for k in ((m["capability"],) if isinstance(m["capability"], str) else (m["capability"].get(issue or PLAIN_RUNG),)) if k is not None}
-    if len(keys) > 1:
-        raise Unspecified(f"the drawing moves name {sorted(keys)} as their skill at {issue or 'a sitting with no issue ladder'}",
-                          "rosters.yaml -- proceeding_moves", needs="one skill",
-                          law="V2 p2 §A.1 -- `Present.rank` is his rank in the proceeding's skill, one number")
-    return next(iter(keys), None)
+#: The skill of the side that questions (`Rite.questions`): finding out what somebody knows, whatever they say to get it.
+QUESTIONERS_SKILL = "inquiry"
 
 
 def public_lean(w: Any, close: str, topic: Optional[str], row: dict) -> Optional[tuple]:
@@ -2485,6 +2472,15 @@ def sees_the_forgery(w: Any, reader: str, record: str, word: Any) -> bool:
     m = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(reader, f"reads_paper:{record}"))
     hidden = w.records[record].forgery_quality + (regard(w.persons[reader], word.subject, w.fixtures) < 0)
     return degree_from_net(m.net - hidden, m.ob) in (Degree.SUCCESS, Degree.OVERWHELMING)
+
+
+def noticed(w: Any, viewer: str, key: str, attribute: str, there: float) -> bool:
+    """FIELDWORK (ED-FI-0061): DOES `viewer` NOTICE WHAT IS `there` (0 to 1) TO BE NOTICED: the one ladder of a reading, at their score in `attribute` (the module's name of it), times how much of it there is, on
+    their own stream `key`. Nothing there is never noticed."""
+    if there <= 0.0:
+        return False
+    d, score = draw_factory(w.world_seed, lambda: w.tick)(viewer, key), (w.persons[viewer].attributes or {}).get(descriptors.ATTRIBUTE_NAMES[attribute])
+    return d.random() < there * composition.require(ACCURACY_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if score is None else score, d.normal(0.0, 1.0))
 
 
 def _reads_sign(w: Any, viewer: str, key: str, sign: int) -> int:
@@ -2646,14 +2642,15 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         tilt = 0.0                                            # only a party decides (a conversation, a questioning, a negotiation): nothing to tilt
     ctx = _Sitting(judged=rite.close == "bench", fx=fx, regime=regime, strife=strife, topic=topic, admits=rite.admits, bears=bears, for_id=fid, against_id=aid,
                    room=tuple(cells), factions=factions, presume=fx.get("presume_step") * tilt * SIDE_SIGN[arr_side] if tilt > 0 else 0.0,
-                   rank_key=_rank_key(rite.issues[0] if rite.issues else None),
                    lean=public_lean(w, close, topic, row), cited=tuple(cited), verb=verb, speakers=tuple(house[0]) if house else ())
     room = tuple(_present(w, (seen or {}).get(x, w.persons[x]), side, decides, ctx, act) for x, (side, decides) in cells.items() if not house or side is None or x in house[0])
     filed = _filed_exhibits(w, verb, topic, knower) if exhibits is None else exhibits
     room, exhibits = _sitting_items(w, room, _on_axis(filed, _side_of(fid, subject)))
     dials = dict(proceeding_dials(fx))
-    dials["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}      # the two rosters the module is handed (its head)
+    dials["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}      # what the module is handed beside the settings (its head)
     dials["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
+    dials["skills"], dials["questioner"] = MOVE_SKILLS, QUESTIONERS_SKILL
+    dials.update(row.get("settings") or {})        # what this kind of sitting sets otherwise (ED-FA-0158)
     inp = Input(rite=rite, matter=topic if topic is not None else (subject or ""), room=room,
                 grounds=tuple((g, r["reason"], era[g]) for g, r in GROUNDS.items()), dials=MappingProxyType(dials), state=state,
                 frames=tuple(sorted({(c, t) for p in room for c, t, _, _ in p.holds})), first_heard=first_heard, answered_over=answered_over, exhibits=exhibits)
@@ -2769,7 +2766,7 @@ def _draw_of(inp: Input, out: Outcome, band: dict, weights: Mapping) -> tuple:
         return None, None
     if inp.rite.close == "exchange":
         beat = out.beats[-1]
-        return (None if beat.ground is None else mod.case_pool(inp, mod.who(inp, beat.voice), beat.ground)), None
+        return (None if beat.ground is None else mod.case_pool(inp, mod.start(inp), mod.who(inp, beat.voice), beat.ground, beat.relation)), None
     tracks = dict(out.state.tracks)
     drawn = [mod.close_record(inp, tracks[i]) for i in read]
     heads = [weights[i] for i in read]
