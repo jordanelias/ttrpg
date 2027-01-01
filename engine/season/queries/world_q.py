@@ -43,7 +43,7 @@ from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16:
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.cast import MEMBER_BAND
-from ..data.rosters import HARM_GRADES, QUARREL_GAINS, SOFT_MEANS, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
+from ..data.rosters import HARM_GRADES, SLIGHT_KINDS, QUARREL_GAINS, SOFT_MEANS, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
@@ -7815,7 +7815,7 @@ def gains_known(w: World, p: Person) -> tuple:
 
 def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
     """THE QUARREL OF `own` WITH `target`, as its head `p` knows it: `((season heard, grade, claim id), ...)` in the order heard, one for each harm done, or ground gained (`gains_known`), by anyone of `target` to anyone, any place or any work of `own`, that `p`
-    has heard of and not forgiven since the last peace between the two. A demand refused is no harm, or a house could build its own quarrel. Each is read by the house they were of when it was heard (`house_then`, `held_then`). STATED LIMIT: a work
+    has heard of and not forgiven since the last peace between the two. A demand refused is no harm, or a house could build its own quarrel; nor is an offer of friendship refused (`SLIGHT_KINDS`), which costs liking alone. Each is read by the house they were of when it was heard (`house_then`, `held_then`). STATED LIMIT: a work
     pulled down is no longer anybody's, and is not read. A wrong from before the first season counts, dated below 0 (ED-FA-0151)."""
     since = _last_peace(w, own, target)
     since = -math.inf if since < 0 else since
@@ -7827,7 +7827,7 @@ def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
         if kind == SEIZED_KIND and (when < 0 or place not in w.rungs):      # lost before the first season, or razed: nothing says whose it was but the word sent to its lord that it was taken
             return True
         return place in w.rungs and own in held_then(w, place, when)
-    graded = (*((*x, HARM_GRADES[x[1]]) for x in harms_known(p)), *((*x, QUARREL_GAINS[x[1]]) for x in gains_known(w, p)))
+    graded = (*((*x, HARM_GRADES[x[1]]) for x in harms_known(p) if x[1] not in SLIGHT_KINDS), *((*x, QUARREL_GAINS[x[1]]) for x in gains_known(w, p)))
     out = {(c.when, grade, c.id): (c.when, c.lap) for doer, kind, to, c, grade in graded if c.when > since and house_then(w, doer, c.when) == target and ours(to, c.when, kind)}
     return tuple(sorted(out, key=lambda k: (out[k], k)))
 

@@ -6658,6 +6658,10 @@
             "person.died",
             "rung.razed"
           ],
+          "slights": [
+            "bond.refused",
+            "warning.given"
+          ],
           "unsent": [
             "plot.laid",
             "record.forged",
