@@ -11,7 +11,7 @@ from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING
+from ..data.rosters import MARGIN_ENDING, WRITTEN_AS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
 from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS
@@ -412,6 +412,8 @@ class Words:
             v = f"{value} measure{'' if value == 1 else 's'} of {rest.replace('_', ' ') or 'goods'}"
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
+        if stem == WRITTEN_AS:          # a claim about the writer, and another about the paper
+            v = whom if subject in self.w.persons else SOMEONE
         return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
 
     def _befell(self, kind: str, subject) -> bool:

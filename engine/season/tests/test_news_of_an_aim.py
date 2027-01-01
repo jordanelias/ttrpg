@@ -7,6 +7,8 @@ import pytest
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..epistemic import _ch_reach, aims_given_up, announced
+from ..harness.act_render import Words
+from ..harness.chronicle import load_telling
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..seam.contest import Resolution
@@ -141,6 +143,8 @@ def test_whoever_is_in_the_room_sees_a_warrant_written_and_not_whom_it_names(cov
     wrote = {("paper.written", paper), ("paper.written", king)}
     assert got[wanted] <= wrote and got[other] <= wrote, got
     assert wrote in (got[wanted], got[other]), "nobody in the room saw the paper and its writer: the test observes nothing"
+    say = Words(w, load_telling(), {}).claim
+    assert [say(x, "paper.written", True) for x in (paper, king)] == ["someone wrote a paper", f"{say.__self__.name(king)} wrote a paper"]
     assert ("warrant.issued", paper) in got[officer] and ("content:dispensation", paper) in got[officer], got[officer]
     got, paper = held["issue"]
     assert any(("content:dispensation", paper) in got[p] for p in (wanted, other)), got
