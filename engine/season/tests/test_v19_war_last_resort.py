@@ -6,8 +6,7 @@ from dataclasses import replace
 
 import pytest
 
-from ..boot.realm import build_realm, seed_grievance
-from ..data.claims_seed import claim_of
+from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
@@ -498,9 +497,8 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
     for before in ((-4, -2), (-4,)):
         w = build_realm(0)
         duke, year = w.persons[DUKE], Q.WAR_BUILD
-        hurt = next(x for x in sorted(w.persons) if x != DUKE and Q.faction_holding(w, x) == VAR)
-        card = [claim_of({"id": f"card_x/{n}", "source": "test", "holders": ["NPC-052"], "subject": DUCHESS, "predicate": "tenure.revoked", "touched": hurt, "seasons_ago": -when * year // 4}) for n, when in enumerate(before)]
-        seed_grievance(w, card, {"NPC-052": DUKE})      # as a card of `deck/*.yaml` lays it down
+        for when in before:
+            _harmed(w, DUKE, DUCHESS, "tenure.revoked", when * year // 4)
         assert Q.quarrels(w, duke)[0] == ((HAF,) if len(before) == 2 else ()), before
         if len(before) == 1:
             continue

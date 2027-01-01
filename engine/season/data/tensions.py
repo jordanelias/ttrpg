@@ -280,7 +280,7 @@ def _card(row, base: dict) -> Card:
         if kind == "goal":
             goals.append(_goal_effect(cid, left))
         elif kind == "seed_fact":
-            row = {k: left.pop(k) for k in ("holders", "subject", "predicate", "value", "touched", "seasons_ago") if k in left}
+            row = {k: left.pop(k) for k in ("holders", "subject", "predicate", "value") if k in left}
             seeds.append(claims_seed.claim_of({"id": f"{cid}/{len(seeds)}", "source": source, **row}))
         elif kind == "set_spell":
             spell, terms = left.pop("spell", None), DEFAULT_FIXTURES.get("season_spell_draw")

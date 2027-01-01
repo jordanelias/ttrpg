@@ -1079,13 +1079,13 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
 def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
     """A DRAWN CARD'S `seed_fact` CLAIMS, into each holder's own ledger (K11): the old wrong he knows of. `seed_held_by`'s shape -- the `reach` channel's
     source, `confidence_default`, `when` one season before the first floor -- and no draw. `person_of` is case id -> person id (a claim names a holder by
-    his cast row); a holder the world did not seat (`cap`) is skipped. A wrong that says whom it was done to (`touched`) is held as the deed it was, and one that says how many seasons ago is dated so (ED-FA-0155)."""
+    his cast row); a holder the world did not seat (`cap`) is skipped."""
     for seed in seeds:
         for case in sorted(seed.holders):
             pid = person_of.get(str(case))
             if pid in w.persons:
-                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, True if seed.touched else _as_heard(seed),
-                                                   -seed.seasons_ago if seed.seasons_ago else landing_floor(w)[0] - 1, CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own", touched=seed.touched))
+                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, _as_heard(seed), landing_floor(w)[0] - 1,
+                                                   CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
 
 
 def seed_held_by(w: World) -> None:
