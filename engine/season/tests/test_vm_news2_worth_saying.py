@@ -11,7 +11,7 @@ from ..data.verbs import VERB_TABLE
 from ..harness import probes as P
 from ..loop.witness import _ended_entities, _told_items
 from ..queries.person_q import believes, lie_said_of, said_of, said_set
-from ..seam.wrappers.sigma import _rank_key
+from ..seam.wrappers.sigma import move_skills
 from ..state.carriers import Claim, Said
 
 
@@ -96,4 +96,4 @@ def test_a_teller_who_thinks_his_hearer_knows_the_news_does_not_fall_back_on_wha
 
 
 def test_the_tell_row_names_the_skill_its_roll_reads():
-    assert VERB_TABLE["tell"].capability == _rank_key(None) == "argue"
+    assert VERB_TABLE["tell"].capability == move_skills()["raises"][None] == "argue"

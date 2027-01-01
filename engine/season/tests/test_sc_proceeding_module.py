@@ -21,7 +21,7 @@ from ..data.arrangements import GROUNDS, PROCEEDING_MOVES, RITES
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import PROCEEDING_FAULTS, roster
 from ..queries.inputs import Choice, Cond, Input, Point, Present, Rite, SocialContestInput, Sitting
-from ..seam.wrappers.sigma import proceeding_dials
+from ..seam.wrappers.sigma import QUESTIONERS_SKILL, move_skills, proceeding_dials
 
 FX = DEFAULT_FIXTURES
 
@@ -45,6 +45,7 @@ def _dials(fx=FX, **over) -> dict:
     d = dict(proceeding_dials(fx))
     d["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}
     d["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
+    d["skills"], d["questioner"] = move_skills(), QUESTIONERS_SKILL
     d.update(over)
     return d
 
@@ -55,8 +56,10 @@ CONTROL = dict(fit_level=None, answer_level=None, repeat_step=0.0, esteem_step=0
 
 
 def _p(pid, side=None, decides=False, **kw) -> Present:
-    a = dict(weight=1, focus=4.0, reason=4.0, attunement=4.0, presence=4.0, grace=4.0, will=4.0, rank=0.0)
+    a = dict(weight=1, focus=4.0, reason=4.0, attunement=4.0, presence=4.0, grace=4.0, will=4.0)
     a.update(kw)
+    if (rank := a.pop("rank", None)) is not None:      # as good at every skill a sitting draws on
+        a["ranks"] = tuple((k, rank) for k in ("argue", "inquiry", "law", "rebut"))
     return Present(id=pid, side=side, decides=decides, **a)
 
 
@@ -116,7 +119,7 @@ def test_at_control_an_abridged_speech_is_the_single_roll():
         ref_rng = _key("speech", i)
         for _ in range(P.DRAWS_PER_EXCHANGE(len(inp.grounds)) - 1):     # the speech is the exchange's last normal
             ref_rng.normal(0.0, 1.0)
-        ref = ROLL.roll(SocialContestInput(pool=pool_of(sp.reason + sp.rank, 0, D["pool_add"], D["pool_floor"]), opposition=to.will + to.rank,
+        ref = ROLL.roll(SocialContestInput(pool=pool_of(sp.reason + dict(sp.ranks).get("argue", 0.0), 0, D["pool_add"], D["pool_floor"]), opposition=to.will + dict(to.ranks).get("rebut", 0.0),
                                       obstacle_ceiling=None, obstacle_refusal_multiple=float("inf"), leverage=0.0, difficulty=rite.difficulty,
                                       pool_default=D["pool_default"], pool_add=D["pool_add"], opposition_rate=D["opposition_rate"],
                                       obstacle_operands=(("gravity", rite.gravity, 1.0),)), ref_rng)
@@ -382,13 +385,13 @@ def test_a_concession_never_improves_the_conceder():
         sg = 1.0 if side == "for" else -1.0
         for x in (-3.0, -0.5, 0.0, 0.5, 3.0):
             a, b = _p("a", side, stake=(0.3, 0.0, 0.0)), _p("b", other)
-            inp = _inp([a, b, _p("j", decides=True, start=0.2)], _rite(turns=1, concede="descends", issues=("r1", "r2", "r3"), bears=side,
+            inp = _inp([a, b, _p("j", decides=True, start=0.2)], _rite(turns=1, concede="descends", issues=("fact", "definition", "justification"), bears=side,
                        reply=((side, "may"), (other, "must")), moves=((side, ("argue", "concede")), (other, ("rest",)))))
             cost = inp.dials["concede_step"] * (1.0 + 0.3)
             stands = (("a", x), ("b", x), ("j", x))
             out = P.proceed(replace(inp, state=_sit(inp, tracks=stands)), _key("concede", checked), decide=_pick("yield"))
             T = dict(out.state.tracks)
-            assert [x.closed for x in out.beats if x.closed] == ["r1"] and out.state.issue == 1 and out.ended == "budget" and out.ended_by is None
+            assert [x.closed for x in out.beats if x.closed] == ["fact"] and out.state.issue == 1 and out.ended == "budget" and out.ended_by is None
             for who in ("b", "j"):
                 assert (T[who] - x) * sg == pytest.approx(-cost), (side, x, who)      # against the conceder's side, from where it stood
             last = P.proceed(replace(inp, state=_sit(inp, issue=2, tracks=stands)), _key("last", checked), decide=_pick("yield"))
@@ -400,12 +403,12 @@ def test_a_concession_never_improves_the_conceder():
 def test_a_resumed_sitting_keeps_its_count_and_issue():
     """A two-turn sitting resumed under four turns runs each speaker's two further turns: the beats go on from the count, the issue reached
     stands, nobody is given a turn he has had."""
-    inp = _inp([_p("a", "for"), _p("b", "against"), _p("j", decides=True)], _rite(turns=2, concede="descends", issues=("r1", "r2", "r3")))
+    inp = _inp([_p("a", "for"), _p("b", "against"), _p("j", decides=True)], _rite(turns=2, concede="descends", issues=("fact", "definition", "justification")))
     first = P.proceed(inp, _key("resume"), decide=lambda v, me: _pick("yield" if (me.id == "a" and v.turns_left == 2) else "track")(v, me))
     assert first.state.n == 4 and first.state.issue == 1 and first.ended == "budget"
     again = replace(inp, rite=replace(inp.rite, turns=4), state=first.state)
     second = P.proceed(again, _key("resume", 1), decide=_pick("track"))
-    assert [b.n for b in second.beats] == [5, 6, 7, 8] and {b.issue for b in second.beats} == {"r2"} and second.state.issue == 1
+    assert [b.n for b in second.beats] == [5, 6, 7, 8] and {b.issue for b in second.beats} == {"definition"} and second.state.issue == 1
     assert {i: c.spoken for i, c in second.state.cond if i != "j"} == {"a": 4, "b": 4}
     _tracks_are_start_plus_moves(again, second)
 

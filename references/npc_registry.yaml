@@ -217,7 +217,7 @@ characters:
     ts: 15
     coherence: null  # [GAP]
     stats: {perception: 5, will: 4}
-    capabilities: {inquiry: 5, argue: 3, law: 3}
+    capabilities: {inquiry: 5, argue: 3, law: 3, rebut: 3}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
     convictions:
       primary:
         - {conviction: doctrine, weight: 0.60}
@@ -382,7 +382,7 @@ characters:
     ts: null  # [GAP]
     coherence: null  # [GAP]
     stats: {focus: 5, acuity: 4}
-    capabilities: {law: 5, copying: 3}
+    capabilities: {law: 5, copying: 3, rebut: 3}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
     convictions:
       primary:
         - {conviction: stability, weight: 0.60}
@@ -1359,7 +1359,7 @@ characters:
     role: Legal Advisor to Baralta
     status: canonical
     stats: {acuity: 5, focus: 4}
-    capabilities: {law: 5, argue: 3}
+    capabilities: {law: 5, argue: 3, rebut: 3}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
     certainty: 5
     resonant_style: Evidence
     convictions:
@@ -1717,7 +1717,7 @@ characters:
     role: Guild Advocate (legal representative at Crown court)
     status: proposed
     stats: {acuity: 5, charisma: 4}
-    capabilities: {law: 5, argue: 5}
+    capabilities: {law: 5, argue: 3, rebut: 5}   # ED-FA-0158 (the skills page, what the row says they are good at) [ASSUMPTION; Jordan to correct]
     resonant_style: Evidence
     convictions:
       primary:

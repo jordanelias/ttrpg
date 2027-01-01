@@ -391,12 +391,20 @@ def reason_tenths(inp, ground) -> int:
     return min(10, max(0, round(10 * (_ground(inp, ground)[0] + inp.rite.reason_lean - D["crowd_lean"] * crowd(inp)))))
 
 
-def case_pool(inp, v, ground) -> float:
+def rank(inp, st, v, relation) -> float:
+    """(ED-FA-0158) HIS RANK IN WHAT HE IS DOING: the skill `dials["skills"]` names for the speech's `relation` (`raises`, `answers`, `presses`, `impugns`) at the rung being argued; on the side that questions
+    (`Rite.questions`), the questioner's skill whatever he says."""
+    skill = inp.dials["questioner"] if v.side is not None and v.side == inp.rite.questions else \
+        _need(inp, "skills")[relation][inp.rite.issues[st.issue] if inp.rite.issues else None]
+    return _d(v.ranks).get(skill, 0.0)
+
+
+def case_pool(inp, st, v, ground, relation) -> float:
     """the speech's dice: Presence's share of them (the ground's `reason` weight is Reason's, by the venue's lean and the crowd's), then
     `heard`. `k` is Reason's share in whole tenths (R11); at control it is 10 and the dice are Reason's."""
     D = inp.dials
     k = reason_tenths(inp, ground)
-    return heard(inp, v) * pool_of(weighted_tenth((v.reason, v.presence), (k, 10 - k)) + v.rank, 0, D["pool_add"], D["pool_floor"])
+    return heard(inp, v) * pool_of(weighted_tenth((v.reason, v.presence), (k, 10 - k)) + rank(inp, st, v, relation), 0, D["pool_add"], D["pool_floor"])
 
 
 def _short(inp, p, c) -> float:
@@ -616,7 +624,7 @@ def speech(inp, st, mover, voice, h, ground, it, relation, *, press_on=None, abr
     meets it too where the host built the input for an act that answers one (`Input.first_heard`), and no other speech does. So does `over` (B24.43, `Input.answered_over`)."""
     D, r = inp.dials, inp.rite
     c, foe = _d(st.cond)[voice.id], _foe(inp, mover)
-    pool = case_pool(inp, voice, ground)
+    pool = case_pool(inp, st, voice, ground, relation)
     if over is None and abridged:
         over = inp.answered_over    # B24.43: the abridged speech of an act that answers an item is the sitting's `answer` (`Input.answered_over`): difficulty `answer_ob`, the `answer` term on this weight
     if press_on is not None:
@@ -625,7 +633,7 @@ def speech(inp, st, mover, voice, h, ground, it, relation, *, press_on=None, abr
             + D["esteem_step"] * esteem(inp, st, voice)
         # [ASSUMPTION; Jordan to correct: awe is subtracted as so many points of Will, as the running model does (`sc2/engine.py:642`); V2 p2 §C.4's
         # text divides it by `MU_PER_DIE` as it does the strain -- basis: the shipped `awe_step` was tuned on the model; no effect while it is 0]
-        opp = max(0.0, T.will + T.rank - _d(st.cond)[T.id].strain / MU_PER_DIE - awe(inp, T))
+        opp = max(0.0, T.will + rank(inp, st, T, "answers") - _d(st.cond)[T.id].strain / MU_PER_DIE - awe(inp, T))
         return pool, sig, _record(inp, pool, opp, sig, 0.0, _operands(inp, voice, c, foe, pressed=True))
     v = validation(inp, h)
     rl = 1.0 + 2.0 * v * (relevance(inp, voice) - 1.0)    # how sound the speech is, as far as HE can validate it
@@ -637,7 +645,7 @@ def speech(inp, st, mover, voice, h, ground, it, relation, *, press_on=None, abr
     sig = _lv(D["fit_level"]) * _weight(inp, st, ground) * f + D["esteem_step"] * esteem(inp, st, voice) * 2.0 * (1.0 - v) \
         + (rl * _lv(D["answer_level"]) if relation == "answers" else 0.0) \
         + (_sg(mover.side) * _lever(inp, st, h) if abridged else 0.0)    # B24's close (R1): the abridged speech IS the close, so what counts on it (`_lever`) is its leverage, toward the speaker
-    return pool, sig, _record(inp, pool, h.will + h.rank, sig, D["answer_ob"] if over is not None else r.difficulty if abridged else 0.0,
+    return pool, sig, _record(inp, pool, h.will + rank(inp, st, h, "answers"), sig, D["answer_ob"] if over is not None else r.difficulty if abridged else 0.0,
                               _operands(inp, voice, c, foe, abridged=abridged, over=over, first=first or (abridged and inp.first_heard)))
 
 
@@ -730,7 +738,7 @@ def menu(inp, st, mover, turns_left, frames=None, objects=None, acc=1.0) -> tupl
     def best_raise(stx):
         best = -math.inf
         for g, it in cands:
-            pool, ins = case_pool(inp, mover, g), insincerity(inp, mover, mover.side, g, it)
+            pool, ins = case_pool(inp, stx, mover, g, "raises"), insincerity(inp, mover, mover.side, g, it)
             mu = mean(lambda h: mu_of(stx, h, g, it, "raises", pool, ins))
             best = max(best, _epos(mu, _sd(pool)) - D["flop"] * _epos(-mu, _sd(pool)))
         return best
@@ -740,9 +748,10 @@ def menu(inp, st, mover, turns_left, frames=None, objects=None, acc=1.0) -> tupl
         effect, _ = _move(inp, mid)
         if effect == "track":
             for g, it in cands:
-                pool, ins = case_pool(inp, mover, g), insincerity(inp, mover, mover.side, g, it)
-                sd = _sd(pool)
+                ins = insincerity(inp, mover, mover.side, g, it)
                 for rel in (["answers"] if (rep_ != "raise" and P is not None and S > 0) else []) + ["raises"]:
+                    pool = case_pool(inp, st, mover, g, rel)
+                    sd = _sd(pool)
                     mu = mean(lambda h: mu_of(st, h, g, it, rel, pool, ins, inp.rite.close == "exchange", e_drift))
                     if rel == "answers":         # bounded both ways by how far the point stands (C1)
                         ev = min(S, _epos(mu, sd)) - D["flop"] * min(S, _epos(-mu, sd))
@@ -788,7 +797,7 @@ def menu(inp, st, mover, turns_left, frames=None, objects=None, acc=1.0) -> tupl
                     if effect == "impugn" and _reads(inp, g) == "item":
                         continue
                     a, rel = (ans if _reads(inp, g) == "item" else None), ("answers" if effect == "answer" else "impugns")
-                    pool = case_pool(inp, mover, g)
+                    pool = case_pool(inp, st, mover, g, rel)
                     sd = _sd(pool)
                     mu = mean(lambda h: mu_of(st, h, g, a, rel, pool, 0.0, False, e_drift, over, effect == "answer" and tg.first))
                     if effect == "answer":           # bounded both ways by how far the answered item stands (C1)

@@ -10096,6 +10096,17 @@ rows:
     site:      "Fixtures keeping_ob, read by `loop/keeping.py::keeping`"
     sweep:     ["plain", "routine", "demanding", "hard"]
     unblocks:  "a town kept well or badly by whoever holds it (ED-FA-0143)"
+
+  - id:        H-2437
+    tier:      1
+    hole:      "WHAT OPEN DEBATE SETS OTHERWISE THAN OTHER SITTINGS, so that whoever answers well leads there and whoever speaks well leads in set speeches (ED-FA-0158). No document gives the sizes; they were measured on council_of_state."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/arrangements.yaml`, the `settings:` of `parliamentary_debate` and `council_of_state`, the one home"
+    grade:     "assumption"
+    default:   "answer_level major, press_ob 0, rattle_gain 8 -- SHIPPED [ASSUMPTION; Jordan to correct]; every other sitting reads the Fixtures"
+    site:      "`seam/wrappers/sigma.py::proceeding_input`, over the Fixtures of the same names (H-862, H-884, H-888)"
+    sweep:     ["no settings", "rattle_gain 4", "rattle_gain 6", "rattle_gain 8"]
+    unblocks:  "two debaters with opposite strengths, each on ground that suits them (ED-SC-0108)"
     cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
     source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
 

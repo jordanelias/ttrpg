@@ -89,6 +89,16 @@ How often the one questioned holds out, six turns, against a questioner with `in
 
 Against a questioner with none, 74 to 84. Put the two values on the debating and questioning rites as cells, not on every sitting. `press_ob` 0 is outside its registered sweep (0.625 to 2.5), so the sweep widens, or the answerer is favoured another way.
 
+**As built.** The module reads a skill by what the speaker does, at the rung being argued (`proceeding.rank`; the cells are `rosters.yaml: proceeding_moves`, where `argue` has one skill for a new point and another, `answering`, for meeting one). Whoever a speech is meant to move stands against it with that skill of answering. The side that questions in an interrogation draws on `inquiry` (`arrangements.yaml`, `questions:`). Somebody argued with to their face who gives no ground has practised answering. The values go on the rows of `parliamentary_debate` and `council_of_state` (`settings:`): the two this section names were too weak in the game's own sittings (the speaker still won 53 in 100), and `rattle_gain` 8, what it costs to be caught out under pressure, turned it. Measured through the host's builder, 500 sittings a cell (1,000 a figure, standard error about 1.5), a judge who favours neither, each debater opening half the time:
+
+| sitting | the good speaker beats the good answerer |
+|---|---|
+| set speeches | 59 |
+| council, no settings of its own | 56 |
+| council, as built | 39 |
+
+Questioned by somebody good at finding out, the speaker gives way 44 times in 100 and the answerer 30 (with no settings of its own, as built); questioned by somebody with no such skill, 17 and 15. Whoever opens is at a disadvantage everywhere, as before.
+
 **Whose part is whose** (ED-FA-0147; agreed with session_01Ub36iMc3JfTGmMputamewY, 2027-01-01): a skill adds dice to the one acting; a feeling changes how this listener takes it. No skill frightens, and none adds liking or respect.
 
 ## 5. Posts

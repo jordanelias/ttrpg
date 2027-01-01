@@ -1432,7 +1432,7 @@ def _load_proceeding_moves(rows, rungs) -> dict:
     draw-free move and a drawing move with no skill are each refused naming the row."""
     effects = roster("proceeding_effects", ordered=True)
     where = "rosters.yaml -- proceeding_moves"
-    out = _proceeding_rows(rows, "proceeding_moves", frozenset({"effect", "draw", "capability", "descends"}), frozenset({"effect", "draw"}))
+    out = _proceeding_rows(rows, "proceeding_moves", frozenset({"effect", "draw", "capability", "answering", "descends"}), frozenset({"effect", "draw"}))
     for mid, m in out.items():
         if "descends" in m and not isinstance(m["descends"], bool):
             raise Unspecified(f"move {mid!r} has `descends: {m['descends']!r}`", where, needs="true or false",
@@ -1451,19 +1451,19 @@ def _load_proceeding_moves(rows, rungs) -> dict:
             raise Unspecified(f"move {mid!r} draws nothing and names the skill {m['capability']!r}", where,
                               needs="delete the skill, or make the move draw",
                               law="V2 p2 §A.1 -- a rank joins the dice of a draw; a move with no draw has none to join")
-        cap = m["capability"]
-        if isinstance(cap, dict):
-            if set(cap) != set(rungs):
-                raise Unspecified(f"move {mid!r} maps the rungs {sorted(cap)} to a skill", where,
-                                  needs=f"exactly one skill for each of {list(rungs)} (missing {sorted(set(rungs) - set(cap))}, "
-                                        f"not a rung {sorted(set(cap) - set(rungs))})",
-                                  law="D-U1-03 -- the rung argued is what is in issue, so a map by rung names every rung and no other")
-            skills = cap.values()
-        else:
-            skills = (cap,)
-        for skill in skills:
-            require_member(skill, _CAPABILITIES, f"move {mid!r} names the skill {skill!r}", where,
-                           "B04 -- one skill roster, `descriptors.CAPABILITIES`")
+        for cap in (m["capability"], *((m["answering"],) if "answering" in m else ())):
+            if isinstance(cap, dict):
+                if set(cap) != set(rungs):
+                    raise Unspecified(f"move {mid!r} maps the rungs {sorted(cap)} to a skill", where,
+                                      needs=f"exactly one skill for each of {list(rungs)} (missing {sorted(set(rungs) - set(cap))}, "
+                                            f"not a rung {sorted(set(cap) - set(rungs))})",
+                                      law="D-U1-03 -- the rung argued is what is in issue, so a map by rung names every rung and no other")
+                skills = cap.values()
+            else:
+                skills = (cap,)
+            for skill in skills:
+                require_member(skill, _CAPABILITIES, f"move {mid!r} names the skill {skill!r}", where,
+                               "B04 -- one skill roster, `descriptors.CAPABILITIES`")
     return out
 
 

@@ -12,6 +12,7 @@ from ..loop.resolve import _learns_by_doing
 from ..loop.witness import _skill_shown
 from ..queries import world_q
 from ..queries.person_q import CAPABILITY_CLAIM, believed_capability
+from ..seam.wrappers.sigma import move_skills
 from ..state.carriers import Act
 from ..state.gate import NO_CHANGE
 from .test_sc_proceeding_host import _world
@@ -148,7 +149,8 @@ def test_a_judge_who_knows_the_law_makes_more_of_the_proof_and_nothing_of_none(m
 
 
 def test_every_skill_is_drawn_on_somewhere():
-    assert set(CAPABILITIES) == set(VERB_CAPABILITY.values()), set(CAPABILITIES) - set(VERB_CAPABILITY.values())
+    spoken = {skill for does in move_skills().values() for skill in does.values()}
+    assert set(CAPABILITIES) == {*VERB_CAPABILITY.values(), *spoken} and "rebut" in spoken
     rolled = {row.capability for row in VERB_TABLE.values() if row.governing}
     assert {"management", "law", "deceit", "argue", "command"} <= rolled
 

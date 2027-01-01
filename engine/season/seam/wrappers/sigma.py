@@ -2235,7 +2235,6 @@ class _Sitting(NamedTuple):
     room: tuple
     factions: dict
     presume: float
-    rank_key: Optional[str]
     lean: Optional[tuple] = None     # B24.11: `((member, signed live commits on the motion), ...)` of a `declared` sitting (`world_q.declared_votes_by_member`), else `None`
     cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.hearing_terms`), what `cites` reads
     verb: str = ""                   # B24.35: the act's verb, which `_backed` asks `rosters.yaml: backed_verbs`
@@ -2302,7 +2301,7 @@ def _rite_of(fx: Any, verb: str, row: dict, effort: int, regime: dict, strife: d
     moves = row.get("moves") or {**cells["moves"], **({"bench": cells["bench"]} if cells["bench"] else {})}
     return Rite(id=cells["id"], live=cells["live"], bears=cells["bears"], reply=tuple(cells["reply"].items()), silence=silence,
                 issues=tuple(cells["issues"]), concede=cells["concede"], moves=tuple((s, tuple(ms)) for s, ms in moves.items()),
-                faults=tuple(cells["faults"]), disclosed=cells["disclosed"], bears_by_rung=tuple(cells["bears_by_rung"].items()),
+                faults=tuple(cells["faults"]), disclosed=cells["disclosed"], bears_by_rung=tuple(cells["bears_by_rung"].items()), questions=row.get("questions"),
                 weighs=tuple((i, tuple(ISSUE_RUNGS[i]["weighs"].items())) for i in cells["issues"] if ISSUE_RUNGS[i]["weighs"]),
                 close=row["close"], turns=max(lo, min(hi, effort + 1 + strife["turns"])), quorum=row.get("quorum"),
                 standard=attribute_midpoint() + DIFFICULTY_LEVELS.index(row["standard"]) + regime["standard"],     # [ASSUMPTION; Jordan to correct: mid plus the level's ordinal -- basis: V2's model reads plain 4, formal 5, solemn 6]
@@ -2424,7 +2423,7 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
         start += _ballot_start(fx, dict(ctx.lean).get(p.id, 0), top.modifier if top is not None else None)      # B24.11: a declared seat's commits and his seat's help
     power, precedence = _power(w, p.id, ctx.regime)
     return Present(id=p.id, weight=int(p.weight), side=side, decides=decides, **attr,
-                   rank=float((p.capability or {}).get(ctx.rank_key) or 0) if ctx.rank_key else 0.0,
+                   ranks=tuple(sorted((k, float(r)) for k, r in (p.capability or {}).items() if r and k in descriptors.CAPABILITIES)),
                    law=float((p.capability or {}).get(JUDGES_SKILL) or 0) if decides and side is None and ctx.judged else None,
                    care=care, stake=stake, bonds=bonds, start=start, holds=_holds(p, ctx.bears),
                    believes=believes(p, ctx.topic, fx, w.tick) if ctx.topic is not None else 0.0,
@@ -2438,21 +2437,16 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
 PLAIN_RUNG = "fact"      # an `issue_rungs` member: what a talk with no issue ladder is about
 
 
-def _rank_key(issue: Optional[str] = None) -> Optional[str]:
-    """The one skill whose rank joins the dice of a drawing move (`rosters.yaml: proceeding_moves`' `capability`; V2 p2 §A.1: `rank` is one
-    number, his rank in the proceeding's skill), read as `pool._capability` reads a verb's skill: off the person's `capability`.
-    B24.10 (HEAR_B edit 6; HCAP edit 6): a `capability:` cell is a skill id or a MAP by issue rung (B24.04), read AT `issue`, the rung the sitting opens on
-    (the first of its rite's issues); a sitting with no issue ladder (a speech, a talk) is read at `fact`:
-    what is in issue is the thing said, and nobody disputes what a word means (ED-FA-0158).
-    Every drawing move must name the same skill at that rung, since `Present.rank` is one number a sitting: a rung where two moves named two would be
-    a sitting the module must read `rank` per rung for, which this reader refuses rather than choose."""
-    keys = {k for m in PROCEEDING_MOVES.values() if m["draw"]
-            for k in ((m["capability"],) if isinstance(m["capability"], str) else (m["capability"].get(issue or PLAIN_RUNG),)) if k is not None}
-    if len(keys) > 1:
-        raise Unspecified(f"the drawing moves name {sorted(keys)} as their skill at {issue or 'a sitting with no issue ladder'}",
-                          "rosters.yaml -- proceeding_moves", needs="one skill",
-                          law="V2 p2 §A.1 -- `Present.rank` is his rank in the proceeding's skill, one number")
-    return next(iter(keys), None)
+def move_skills() -> Mapping:
+    """WHICH SKILL A SPEECH DRAWS ON (`rosters.yaml: proceeding_moves`; ED-FA-0158): `{what the speaker does: {the rung argued: skill}}`, for the four things that roll; `None` is a sitting with no issue ladder, read at `PLAIN_RUNG`:
+    what is in issue there is the thing said, and nobody disputes what a word means. Handed to the module, which reads it at the rung being argued (`proceeding.rank`)."""
+    cells = {"raises": PROCEEDING_MOVES["argue"]["capability"], "answers": PROCEEDING_MOVES["argue"]["answering"], "presses": PROCEEDING_MOVES["press"]["capability"], "impugns": PROCEEDING_MOVES["impugn"]["capability"]}
+    by_rung = {does: cell if isinstance(cell, Mapping) else dict.fromkeys(ISSUE_RUNGS, cell) for does, cell in cells.items()}
+    return MappingProxyType({does: MappingProxyType({**cell, None: cell[PLAIN_RUNG]}) for does, cell in by_rung.items()})
+
+
+#: The skill of the side that questions (`Rite.questions`): finding out what somebody knows, whatever they say to get it.
+QUESTIONERS_SKILL = "inquiry"
 
 
 def public_lean(w: Any, close: str, topic: Optional[str], row: dict) -> Optional[tuple]:
@@ -2636,7 +2630,6 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         tilt = 0.0                                            # only a party decides (a conversation, a questioning, a negotiation): nothing to tilt
     ctx = _Sitting(judged=rite.close == "bench", fx=fx, regime=regime, strife=strife, topic=topic, admits=rite.admits, bears=bears, for_id=fid, against_id=aid,
                    room=tuple(cells), factions=factions, presume=fx.get("presume_step") * tilt * SIDE_SIGN[arr_side] if tilt > 0 else 0.0,
-                   rank_key=_rank_key(rite.issues[0] if rite.issues else None),
                    lean=public_lean(w, close, topic, row), cited=tuple(cited), verb=verb, speakers=tuple(house[0]) if house else ())
     room = tuple(_present(w, (seen or {}).get(x, w.persons[x]), side, decides, ctx, act) for x, (side, decides) in cells.items() if not house or side is None or x in house[0])
     filed = _filed_exhibits(w, verb, topic, knower) if exhibits is None else exhibits
@@ -2644,6 +2637,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     dials = dict(proceeding_dials(fx))
     dials["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}      # the two rosters the module is handed (its head)
     dials["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
+    dials["skills"], dials["questioner"] = move_skills(), QUESTIONERS_SKILL
+    dials.update(row.get("settings") or {})        # what this kind of sitting sets otherwise (ED-FA-0158)
     inp = Input(rite=rite, matter=topic if topic is not None else (subject or ""), room=room,
                 grounds=tuple((g, r["reason"], era[g]) for g, r in GROUNDS.items()), dials=MappingProxyType(dials), state=state,
                 frames=tuple(sorted({(c, t) for p in room for c, t, _, _ in p.holds})), first_heard=first_heard, answered_over=answered_over, exhibits=exhibits)
@@ -2759,7 +2754,7 @@ def _draw_of(inp: Input, out: Outcome, band: dict, weights: Mapping) -> tuple:
         return None, None
     if inp.rite.close == "exchange":
         beat = out.beats[-1]
-        return (None if beat.ground is None else mod.case_pool(inp, mod.who(inp, beat.voice), beat.ground)), None
+        return (None if beat.ground is None else mod.case_pool(inp, mod.start(inp), mod.who(inp, beat.voice), beat.ground, beat.relation)), None
     tracks = dict(out.state.tracks)
     drawn = [mod.close_record(inp, tracks[i]) for i in read]
     heads = [weights[i] for i in read]

@@ -165,6 +165,7 @@
     "names": [
       "copying",
       "argue",
+      "rebut",
       "inquiry",
       "arms",
       "law",
@@ -205,6 +206,21 @@
           "practice"
         ],
         "source": "rosters.yaml vocation_attribute (CR-20); ED-IN-0350"
+      },
+      "rebut": {
+        "kind": "skill",
+        "gloss": "Answers a case: meets a point, turns it, presses its maker and spoils its source; and is not easily talked round.",
+        "trained_at": [],
+        "secret": false,
+        "resisted": true,
+        "floor": 0,
+        "ceiling": 7,
+        "untrained": "default",
+        "grows_by": [
+          "train",
+          "practice"
+        ],
+        "source": "ED-FA-0158; Quintilian 6.4"
       },
       "inquiry": {
         "kind": "skill",

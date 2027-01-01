@@ -80,6 +80,7 @@ capabilities:
     # `site_kinds` member and no venue slug (`venues.yaml`); a scribe learns his hand in a scriptorium, which the CR-106 draft places as a `school`.
     copying: {kind: skill, gloss: "Carries a text or a message on exactly as it was given.", untrained: default, grows_by: [train, practice],      scale: [0, 7], trained_at: [school], source: "rosters.yaml vocation_attribute (CR-20)"}
     argue:   {kind: skill, gloss: "Makes a case to someone's face and moves them by it.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20); ED-IN-0350"}
+    rebut:   {kind: skill, gloss: "Answers a case: meets a point, turns it, presses its maker and spoils its source; and is not easily talked round.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "ED-FA-0158; Quintilian 6.4"}
     inquiry: {kind: skill, gloss: "Finds things out: from a record, a place or a watched person.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20)"}
     arms:    {kind: skill, gloss: "Fights with a weapon in hand.", untrained: default, grows_by: [train, practice, use], scale: [0, 7], trained_at: [barracks, garrison], source: "rosters.yaml vocation_attribute (CR-20); CP-T03-04 (iv)"}
     # `insight` (Attunement reads a person, ED-IN-0378) and `rhetoric` (D-U1-03: it differs from `argue` in audience alone) are not created.
@@ -94,7 +95,7 @@ capabilities:
     # `resisted: false`: knowing the law, or how to run a store, makes nobody harder to command or to hide from.
     # `management` and `deceit` (the skills page Jordan approved, `proposals/2027-01-01-skills/`). `deceit` is what `deception` was to be (ED-IN-0378 dropped it for want of a
     # draw that detects a lie; ED-FI-0061 supplies one): it hides, and never makes a lie more persuasive (a lie stays an `argue`). `management` is no pursuit: `stewardship` is care of
-    # the dependent. `rebut`, the page's tenth, lands with the contest's reader of it, so no row here moves nothing.
+    # the dependent. `rebut` is answering, turning, pressing and spoiling a source, where `argue` is making a case: few are as good at both.
     management: {kind: skill, resisted: false, gloss: "Runs stores, works, accounts and orders so that little is lost and things get done.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "ED-FA-0158"}
     deceit:  {kind: skill, secret: true, resisted: false, gloss: "Keeps a false thing looking true: a cover, a hidden paper, a lie.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "ED-FA-0158"}
 

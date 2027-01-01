@@ -346,6 +346,7 @@ arrangements:
   # `03_PARAMETERS.md` §E.2, transcribed in full.
   - id:               parliamentary_debate
     rite:               default
+    settings:           {answer_level: major, press_ob: 0, rattle_gain: 8}      # ED-FA-0158, H-2437: in open debate whoever answers well leads, since to be caught out there costs most; in set speeches whoever speaks well does [ASSUMPTION; Jordan to correct: all three]
     turns:              [2, 4]
     authority:          polity
     reason_lean:        -0.1    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `debate` rite (`sc2/host.py::RITES`)
@@ -363,6 +364,7 @@ arrangements:
   # inventing one for two rows would be apparatus this position does not need.
   - id:               council_of_state
     rite:               default
+    settings:           {answer_level: major, press_ob: 0, rattle_gain: 8}      # ED-FA-0158, H-2437: in open debate whoever answers well leads, since to be caught out there costs most; in set speeches whoever speaks well does [ASSUMPTION; Jordan to correct: all three]
     turns:              [2, 4]
     authority:          polity
     reason_lean:        -0.1    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `debate` rite (`sc2/host.py::RITES`)
@@ -529,6 +531,7 @@ arrangements:
   # ledger, a `confession` on the case file when overwhelming). The tree's old `interrogation` row, the polity's inquisition, is `examination`.
   - id:               interrogation
     rite:               questioning
+    questions:          for      # ED-FA-0158: whoever questions draws on `inquiry`
     turns:              [1, 4]
     authority:          parties
     reason_lean:        0    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `questioning` rite (`sc2/host.py::RITES`)

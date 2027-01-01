@@ -35,7 +35,7 @@ from ..data.rosters import FORM_KEY
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
+from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import interior_of
@@ -1264,28 +1264,30 @@ def _most_upheld(p, verb: str, healable: tuple) -> str:
 
 
 def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
-    """A RANK COMES OF THE WORK (ED-FA-0158): an act in a skill done well (`world_q.done_well`) raises its doer's rank in it by one, where the good results `practice` credits them in that
+    """A RANK COMES OF THE WORK (ED-FA-0158): an act that was practice in a skill for somebody (`world_q.practised`) raises their rank in it by one, where the good results `practice` credits them in that
     skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
     past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
     Written by the act, through the gate, and told to nobody, as a scar is."""
-    key, each, p = VERB_CAPABILITY.get(a.verb), w.fixtures.get("rise_by_use"), w.persons.get(a.actor)
-    if not key or not each or p is None or p.is_cohort or not world_q.done_well(a.verb, degree) or (a.payload or {}).get("quiet"):
-        return
-    reached = ((p.capability or {}).get(key) or 0) + 1
-    if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
-        return
-    raised = raised_capability(p, key)
-    if raised is None:
-        return
+    each = w.fixtures.get("rise_by_use")
+    for who, key in world_q.practised(a, degree) if each else ():
+        p = w.persons.get(who)
+        if p is None or p.is_cohort:
+            continue
+        reached = ((p.capability or {}).get(key) or 0) + 1
+        if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
+            continue
+        raised = raised_capability(p, key)
+        if raised is None:
+            continue
 
-    def perform() -> None:
-        p.capability = raised
-    got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
-                  change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
-    kind, = GROWN_KINDS
-    ev = Event(id=H(w.world_seed, w.tick, a.actor, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
-    w.log.append(ev)
-    TRACE.event(ev.id, ev.kind, ev.causes)
+        def perform(p=p, raised=raised) -> None:
+            p.capability = raised
+        got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
+                      change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
+        kind, = GROWN_KINDS
+        ev = Event(id=H(w.world_seed, w.tick, p.id, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
+        w.log.append(ev)
+        TRACE.event(ev.id, ev.kind, ev.causes)
 
 
 def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) -> None:

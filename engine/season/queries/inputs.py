@@ -217,7 +217,7 @@ class Present:
       * `side`         -- `"for"` | `"against"` | `None`   } the role is these two cells;
       * `decides`      -- he ADJUDICATES                    }
       * `focus`, `reason`, `attunement`, `presence`, `grace`, `will` -- his six attributes;
-      * `rank`         -- his rank in the proceeding's skill;  `law` -- his rank in law where he decides (ED-FA-0158), `None` unread;
+      * `ranks`        -- `((skill, rank), ...)`, the skills a sitting may draw on (`proceeding.rank` reads one by what he does);  `law` -- his rank in law where he decides (ED-FA-0158), `None` unread;
       * `care`         -- `(want, hold, bond)` in 0..1: how much each kind of thing moves him (0.5 where none);
       * `stake`        -- `(want, hold, bond)` in -1..1: how THIS matter bears on him, toward `for`;
       * `bonds`        -- `((other person, -1..1), ...)`;
@@ -240,7 +240,7 @@ class Present:
     presence: float
     grace: float
     will: float
-    rank: float
+    ranks: tuple = ()
     care: tuple = (0.5, 0.5, 0.5)
     stake: tuple = (0.0, 0.0, 0.0)
     bonds: tuple = ()
@@ -277,7 +277,7 @@ class Rite:
     B24.10 (the hearing's cells, from the rite; each defaulted, so a rite built without them is the rite it was):
     `faults` -- the `proceeding_faults` the sitting records, read by the module's board (B24.06); `disclosed` -- whether the other side's filings stand on a mover's board;
     `bears_by_rung` -- `((rung, side), ...)`, who bears each rung of the issue ladder (`bears` is the bearer of the first). `disclosed` and `bears_by_rung` are carried; no module
-    reader yet."""
+    reader yet. `questions` (ED-FA-0158): the side whose every speech is a question, and draws on the skill of finding out (`dials["questioner"]`)."""
     id: str
     live: str
     bears: str
@@ -299,6 +299,7 @@ class Rite:
     faults: tuple = ()
     disclosed: bool = False
     bears_by_rung: tuple = ()
+    questions: Optional[str] = None
 
 
 @dataclass(frozen=True)
