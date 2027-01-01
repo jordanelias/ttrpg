@@ -1879,6 +1879,8 @@ VERB_CAPABILITY = {row.verb: row.capability for row in VERB_TABLE.values() if ro
 VOCATIONS = frozenset(VERB_CAPABILITY.values())
 #: The verbs that give a verdict: their band says whether the matter carried, never how well it was judged, so every verdict given is practice (ED-FA-0158).
 VERDICT_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.contests == "a verdict")
+#: The verbs that are only ever a word in passing (every proceeding they open is abridged): no practice in the skill they roll, or whoever talks most would argue best (ED-FA-0158).
+PASSING_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.proceeds and {form for _when, _row, form, *_ in row.proceeds} == {"abridged"})
 
 
 def skills_without_a_verb() -> list:

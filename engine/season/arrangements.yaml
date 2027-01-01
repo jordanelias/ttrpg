@@ -219,8 +219,8 @@ rites:
     moves:            {for: [argue, press, rest, present, answer], against: [argue, rest, concede, present, answer], bench: [rule, adjourn]}
     faults:           [self_contradiction, silence, forgery_found, irrelevance]
     disclosed:        false
-  # ED-FA-0158: A DISPUTE OVER WHAT A PAPER MEANS OPENS ON WHAT IT MEANS, and is argued on `law` (`proceeding_moves`). `default`'s cells but for `issues`. Named by `arbitration` and `succession`.
-  # [ASSUMPTION; Jordan to correct; revert: those two rows name `default`.]
+  # ED-FA-0158: A DISPUTE OVER WHAT A PAPER MEANS OPENS ON WHAT IT MEANS, and is argued on `law` (`proceeding_moves`). `default`'s cells but for `issues`. Named by `succession`: who holds a title by right.
+  # [ASSUMPTION; Jordan to correct; revert: that row names `default`.] `arbitration` keeps `default`: every case nobody arranged is heard under it, a charge of fact among them.
   - id:               interpretation
     genre:            judicial
     live:             charge
@@ -331,7 +331,7 @@ arrangements:
   # ── arbitration — one decider, chosen by the parties, and no appeal ───────────────────────────
   # `03_PARAMETERS.md` §E.2.
   - id:               arbitration
-    rite:               interpretation
+    rite:               default
     turns:              [2, 5]
     authority:          parties
     reason_lean:        0.2    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `trial` rite (`sc2/host.py::RITES`)

@@ -2435,15 +2435,19 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
                    strain=strain_carried(rattled_since(w, p.id) if w.persons.get(p.id) is p else (), fx))
 
 
+PLAIN_RUNG = "fact"      # an `issue_rungs` member: what a talk with no issue ladder is about
+
+
 def _rank_key(issue: Optional[str] = None) -> Optional[str]:
     """The one skill whose rank joins the dice of a drawing move (`rosters.yaml: proceeding_moves`' `capability`; V2 p2 §A.1: `rank` is one
     number, his rank in the proceeding's skill), read as `pool._capability` reads a verb's skill: off the person's `capability`.
     B24.10 (HEAR_B edit 6; HCAP edit 6): a `capability:` cell is a skill id or a MAP by issue rung (B24.04), read AT `issue`, the rung the sitting opens on
-    (the first of its rite's issues); a sitting with no issue ladder (a speech) has no rung to key a map, so only a single-id cell names its skill.
-    Every drawing move must name the same skill at that rung, since `Present.rank` is one number a sitting: a rung where two moves name two (`argue` on
-    `law` at a definition, `press` on `argue`) is a sitting the module must read `rank` per rung for, which this reader refuses rather than choose."""
+    (the first of its rite's issues); a sitting with no issue ladder (a speech, a talk) is read at `fact`:
+    what is in issue is the thing said, and nobody disputes what a word means (ED-FA-0158).
+    Every drawing move must name the same skill at that rung, since `Present.rank` is one number a sitting: a rung where two moves named two would be
+    a sitting the module must read `rank` per rung for, which this reader refuses rather than choose."""
     keys = {k for m in PROCEEDING_MOVES.values() if m["draw"]
-            for k in ((m["capability"],) if isinstance(m["capability"], str) else (m["capability"].get(issue),)) if k is not None}
+            for k in ((m["capability"],) if isinstance(m["capability"], str) else (m["capability"].get(issue or PLAIN_RUNG),)) if k is not None}
     if len(keys) > 1:
         raise Unspecified(f"the drawing moves name {sorted(keys)} as their skill at {issue or 'a sitting with no issue ladder'}",
                           "rosters.yaml -- proceeding_moves", needs="one skill",

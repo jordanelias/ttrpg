@@ -2773,8 +2773,8 @@ verbs:
     regard_sign_note: "ED-IN-0606: it neither helps nor harms the one it is about."
     difficulty:  "routine"
     stratum:     "social"
-    capability:  "none"
-    capability_note: "ED-FA-0158 [ASSUMPTION; Jordan to correct; revert: `argue`]: saying a thing is no practice in making a case, or whoever talks most would argue best. The sitting still rolls `argue` (`proceeding_moves`)."
+    capability:  "argue"
+    capability_note: "the skill its sitting rolls (`proceeding_moves`). A word in passing is no practice in it (`data/verbs.py::PASSING_VERBS`, ED-FA-0158)."
     eligibility: ["own"]
     beneficiary: "subject"
     proceeds:    {row: conversation, form: abridged}

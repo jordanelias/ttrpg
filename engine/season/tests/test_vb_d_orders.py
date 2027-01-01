@@ -198,7 +198,7 @@ def test_d3_a_writ_is_minted_at_every_band_with_its_force():
     who did not make it, holds a claim of the issue and of its content, `force` and all (A-81; proclaimed, A-21).
 
     `test_u7_remit._world` (`p_high` on `off_duke`, whose remit grants `issue`, ordering `p_mid`, an unseated man in its land),
-    the issuer at Presence 5 so each band carries some of the 40 world seeds; one act a seed through the shipped
+    the issuer at Presence and Reason 5 (the two an order is given by, ED-FA-0158) so each band carries some of the 40 world seeds; one act a seed through the shipped
     `SeasonDriver.resolve` (the seam's draw, key `roll:a standing:<act id>`). The share by band is read here (Failure 24, Partial 6, Success 9, Overwhelming 1 at landing). CONTROL: a covenant's
     instrument carries `force` None (`test_in12_covenant.py`). FALSIFIER (run once, not kept): the roll pinned to Success
     collapses the band count to one."""
@@ -211,7 +211,7 @@ def test_d3_a_writ_is_minted_at_every_band_with_its_force():
     for seed in range(40):
         w, d = _world()
         w.world_seed = seed
-        w.persons[DUKE].attributes = {**(w.persons[DUKE].attributes or {}), "attr.social.charisma": 5}
+        w.persons[DUKE].attributes = {**(w.persons[DUKE].attributes or {}), "attr.social.charisma": 5, "attr.mind.acuity": 5}
         out = _fold(w, d, _issue(f"d3_{seed}"))
         band, kinds = out[0].degree, [e.kind for e in out]
         bands[band] = bands.get(band, 0) + 1

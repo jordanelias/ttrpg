@@ -60,7 +60,8 @@ def test_a_first_rank_never_lowers_a_pool():
     default = w.fixtures.get("pool_default")
     before = pool.faculty(w, p, VERB)
     assert KEY not in p.capability and before >= default
-    w.persons[CARIN].capability = {KEY: 3}     # a lesson needs a better teacher (ED-FA-0158)
+    w.persons[CARIN].capability = {KEY: 7}     # a lesson needs a better teacher, and may be let go further than 3 (ED-FA-0158)
+    w.fixtures = w.fixtures.sweep("lesson_ceiling", 7)
     first = _kinds(_resolve(w, d, Act(id="tr_first", actor=CARIN, verb="train", payload={"subject": pupil, "kind": KEY})))
     assert first == ["capability.raised"], first                        # (1) the first rank is minted, not refused
     assert p.capability == {KEY: 1}

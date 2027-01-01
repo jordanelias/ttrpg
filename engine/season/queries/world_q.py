@@ -145,7 +145,7 @@ from ..data import goals as _goals
 from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
-from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED
+from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
 from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
@@ -14405,8 +14405,8 @@ def practice_index(w: World) -> dict:
 
 
 def done_well(verb: str, degree) -> bool:
-    """IS AN ACT OF `verb` THAT ENDED AT `degree` GOOD PRACTICE: Success or better, and for a verdict any band it was given at (`VERDICT_VERBS`, ED-FA-0158)."""
-    return degree in DEGREE_STEP if verb in VERDICT_VERBS else DEGREE_STEP.get(degree, 0) >= DEGREE_STEP["Success"]
+    """IS AN ACT OF `verb` THAT ENDED AT `degree` GOOD PRACTICE: Success or better, for a verdict any band it was given at (`VERDICT_VERBS`), and never a word in passing (`PASSING_VERBS`; ED-FA-0158)."""
+    return verb not in PASSING_VERBS and (degree in DEGREE_STEP if verb in VERDICT_VERBS else DEGREE_STEP.get(degree, 0) >= DEGREE_STEP["Success"])
 
 
 def _practice_credits(w: World) -> dict:

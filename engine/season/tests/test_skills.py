@@ -60,6 +60,7 @@ def test_a_rank_comes_of_good_work_and_once_a_year(monkeypatch):
     assert _worked(monkeypatch, 20, 7) == (7, [])
     assert _worked(monkeypatch, 20, 3, rise_by_use=0) == (3, [])           # the control
     assert _worked(monkeypatch, 7, 3, "Failure", verb="determine") == (4, ["capability.raised"])      # a verdict given is practice, whichever way the matter went
+    assert not world_q.done_well("tell", "Overwhelming") and world_q.done_well("argue", "Success")          # a word in passing is no practice
 
 
 def test_work_done_very_well_or_badly_shows_the_skill_it_draws_on():

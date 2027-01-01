@@ -317,12 +317,10 @@ def test_faculty_varies_by_person_once_train_raises_carins_vocation():
     assert carin.capability == {"copying": 3}, carin.capability
     others = [p for pid, p in sorted(w.persons.items()) if pid != CARIN and not p.capability]
     assert others, "no person without a capability to compare against"
-    cands = [c for c in _formed(w, CARIN, "train", CARIN) if c.operands.get("kind") == "copying"]
-    assert len(cands) == 1, [c.operands for c in cands]
-    (act,) = _acts(w, CARIN, cands)
-    assert act.payload["kind"] == "copying"
-    assert _kinds(_resolve(w, d, act)) == ["train.refused"]          # ED-FA-0158: nobody teaches themselves, and she is past what lessons teach
+    assert not _formed(w, CARIN, "train", CARIN)          # ED-FA-0158: nobody teaches themselves
     teacher = others[0]
+    cands = [c for c in _formed(w, teacher.id, "train", CARIN) if c.operands.get("kind") == "copying"]
+    assert len(cands) == 1, [c.operands for c in cands]
     teacher.capability, carin.capability = {"copying": 5}, {"copying": 2}
     before = sigma.faculty(w, carin, "forge")
     assert _kinds(_resolve(w, d, Act(id="tr_c", actor=teacher.id, verb="train", payload={"subject": CARIN, "kind": "copying"}))) == ["capability.raised"]
@@ -361,7 +359,7 @@ def test_capability_gates_no_train_the_formation_never_reads_the_actors_capabili
     seen = []
     for cap in ({}, {"copying": 0}, {"copying": 9}):
         w.persons[other].capability = dict(cap)
-        seen.append(sorted((c.subject, c.operands.get("kind")) for c in _formed(w, other, "train", other)))
+        seen.append(sorted((c.subject, c.operands.get("kind")) for c in _formed(w, other, "train", CARIN)))
     assert seen[0] and seen[0] == seen[1] == seen[2], seen
 
 
@@ -370,7 +368,7 @@ def test_capability_gates_no_train_the_formation_never_reads_the_actors_capabili
 # (`VOCATIONS = frozenset(VERB_CAPABILITY.values())`); the one roster is the owner, there is no second list.
 
 def _train_kinds(w, pid):
-    return sorted(c.operands.get("kind") for c in _formed(w, pid, "train", pid))
+    return sorted(c.operands.get("kind") for c in _formed(w, pid, "train", next(x for x in sorted(w.persons) if x != pid)))
 
 
 def test_train_forms_one_candidate_per_vocation_including_argue_and_inquiry(monkeypatch):
@@ -433,7 +431,7 @@ def test_the_three_train_candidates_on_one_subject_get_three_act_ids():
     subject mint three ids, and all three fold in one deliberation; without it they share `(actor, verb,
     subject)` and `state/acts.py` refuses the second (the failure this test was written on, seed 0 season 1)."""
     w, d = _npc088()
-    acts = _acts(w, CARIN, _formed(w, CARIN, "train", CARIN))
+    acts = _acts(w, CARIN, _formed(w, CARIN, "train", next(x for x in sorted(w.persons) if x != CARIN)))
     assert len(acts) == len({a.id for a in acts}) == len(VERBS.VOCATIONS), [a.id for a in acts]
     assert VERBS.act_key("train", CARIN, {"kind": "argue"}) != VERBS.act_key("train", CARIN, {"kind": "inquiry"})
     assert VERBS.act_key("tend", CARIN, {"kind": "argue"}) == CARIN, "another row's id is untouched"
