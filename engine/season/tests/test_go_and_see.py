@@ -161,9 +161,6 @@ def test_a_lord_who_sends_to_look_answers_after():
     assert (answer().shut, answer().form) == (False, WROTE), "CONTROL: nobody is sent"
     _run(w, d, Act(id="o1", actor=LORD, verb="dispatch", via=SEAT, payload=dict(look.operands), day=2))
     assert shut() and world_q.answers_waiting(w, lord) == ({"pet"}, {"pet"})
-    w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # a full memory
-    _run(w, d, Act(id="more", actor=asker, verb="petition", payload={"record": "another", "subject": asker, "to": LORD, "from": world_q.place_of(w, asker)}))
-    assert "pet" in world_q.pleas_held(w, lord), "a complaint that waits is not forgotten"
     for heard in (Claim("c_word", LORD, accused, "duty.declined", True, w.tick, "told_by", 60, "own", lap=9, chain=(accused, man)),
                   Claim("c_no", LORD, "rec:o1", "compliance.withheld", True, w.tick, "told_by", 100, "own", lap=9, chain=(man,))):
         lord.ledger.append(heard)
@@ -172,3 +169,15 @@ def test_a_lord_who_sends_to_look_answers_after():
     with pytest.MonkeyPatch.context() as m:
         m.setattr(world_q, "opening", lambda _w: (w.tick, stretch_days(w.fixtures, int(w.fixtures.get("season_laps")) - 1)[0]))
         assert (answer().shut, answer().form) == (False, REPLY), "the last stretch: the answer may be given, word or none, and costs no letter for having waited"
+    # the one sent refuses; a newer complaint of the same person, the season after, has somebody sent again; the older one has waited its season and does not wait for that
+    w.tick += 1
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    _run(w, d, Act(id="file2", actor=asker, verb="petition", payload={"record": "pet2", "subject": accused, "to": LORD, "from": world_q.place_of(w, asker)}))
+    assert world_q.sees_due(w, lord) == (), "while the first order stands nobody else is sent"
+    lord.ledger.append(Claim("c_refused", LORD, "rec:o1", "compliance.withheld", True, w.tick, "told_by", 100, "own", chain=(man,)))
+    (again, *_rest), = world_q.sees_due(w, lord)
+    _run(w, d, Act(id="o2", actor=LORD, verb="dispatch", via=SEAT, payload={**look.operands, "subject": again}, day=2))
+    assert "rec:o2" in w.records and world_q.answers_waiting(w, lord) == ({"pet", "pet2"}, {"pet2"})
+    w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # a full memory
+    _run(w, d, Act(id="more", actor=asker, verb="petition", payload={"record": "another", "subject": asker, "to": LORD, "from": world_q.place_of(w, asker)}))
+    assert "pet" in world_q.pleas_held(w, lord), "a complaint that waits is not forgotten"
