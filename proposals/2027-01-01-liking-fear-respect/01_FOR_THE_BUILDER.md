@@ -161,6 +161,8 @@ The ask stage of `declare`; `wq.war_stage` stays free of feeling. At the strife 
 
 The one asked weighs it by 3.1, with no middle: they yield or are silent. Asked for a town (-4) on the first day, five of the six pairs stay silent in every world. **The Duke yields one to the King (+1.5 to +2.8).** That comes of an oath of 3 and a town of only 4. Strife sets the price; at 7 nobody yields.
 
+**A yes must cost something first.** Today an `accord` "reads here as all gift" (`terms_worth`, pq:2076): what it asks and admits is not priced. In one trial of the rulers session the accused accepted all five old quarrels opened against them, though they dislike whoever offered. Price what is asked before joining the feelings, or nobody will refuse somebody they respect.
+
 ### 3.5 Being received
 
 `answer_request` (choose:989), trouble 0, and here place is due from anybody. On the first day the King's dislike turns the Duchess away (-5.3 today); by the rule he receives her (-2.6 + 2.9 + 1.0). She receives him. The Duke turns her away in two worlds and names another day in the third.
