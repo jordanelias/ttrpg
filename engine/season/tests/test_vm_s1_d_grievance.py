@@ -223,6 +223,42 @@ def test_nobody_signs_as_readily_for_the_other_side_s_cause(monkeypatch):
     assert joining() == weightless
 
 
+def test_whoever_s_house_takes_no_side_is_held_by_their_own_word():
+    """The Church has no side between Valoria and Altonia. Its Confessor puts their name to the King's stand against the Empire for nothing, and less readily to the Empire's conquest, though no more than mildly so. Once they
+    have given their own word for one side, by a pledge or a remembered order, the other's goes against them as their house's would; a word let go is gone. CONTROLS: a duke's house has a side, and their word moves nothing; the Empire's own are not against it."""
+    w = build_realm(0)
+    confessor, duke, empress = w.persons["p_npc_021"], w.persons["p_npc_052"], w.persons["p_npc_089"]
+    conquest, stand = "goal_altonia_conquer_valoria", "goal_crown_resist_altonia"
+
+    def against(who):
+        return tuple(round(person_q.cause_against(who, x, w.fixtures), 6) for x in (conquest, stand))
+    conquered, stood = against(confessor)
+    strong = against(duke)
+    assert conquered > stood == 0.0 and strong[0] > conquered and against(empress)[0] == 0.0
+
+    def word(who, terms, until=None):
+        who.tenures.append(Tenure(f"t_word_{terms}_{who.id}", who.id, terms, "commit", 0, until))
+    word(confessor, conquest)
+    pledged = against(confessor)
+    assert pledged[1] > conquered and pledged[0] == 0.0, "sworn to the conquest, they are against the stand"
+    word(duke, conquest)
+    assert against(duke) == strong
+    confessor.tenures[-1] = dataclasses.replace(confessor.tenures[-1], until=1)
+    assert against(confessor) == (conquered, stood), "let go, it holds them to nothing"
+
+    def paper(rid, terms, when, kind):
+        for predicate, value in (("content:dispensation", (("terms", terms),)), (kind, True)):
+            confessor.ledger.append(Claim(f"c_{predicate}_{rid}", confessor.id, rid, predicate, value, when, "firsthand", 100, "own", doer=confessor.id))
+    paper("rec:seized", conquest, 2, "record.seized")
+    assert against(confessor) == (conquered, stood), "a paper they seized is not their word"
+    paper("rec:order", conquest, 2, "dispensation.issued")
+    assert against(confessor) == pledged, "an order they remember giving since is"
+    paper("rec:later", stand, 3, "dispensation.issued")
+    assert against(confessor)[0] == pledged[1] and against(confessor)[1] == 0.0, "and the newest says where they stand now"
+    word(confessor, conquest)
+    assert against(confessor) == (pledged[1], pledged[1]), "pledged to one and since ordering for the other, each goes against them until one is let go"
+
+
 def test_a_call_out_laughed_off_is_no_news_of_his_own():
     """v19 ROLLS: `challenge`'s row `emits_failed`. The man laughed at never tells it; another who saw it may."""
     def claim(holder, doer):
