@@ -4229,6 +4229,25 @@
           "source": "v17 part 2 card ACCORD; 11_time J2's default"
         },
         {
+          "id": "passage",
+          "made_by": "covenant",
+          "in_person": false,
+          "grantor_act": "issue",
+          "offered_when": "never",
+          "term": 3,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "proposals/2027-01-01-the-disputed-town/00_FOR_JORDAN.md, Marching through (approved, ED-SE-0125); ED-SE-0127"
+        },
+        {
           "id": "tithe",
           "made_by": "covenant",
           "in_person": false,
@@ -7388,6 +7407,14 @@
             "settlement",
             "territory"
           ]
+        },
+        "crossing_price": {
+          "source": "ED-SE-0125 (Jordan, 2027-01-01), ED-SE-0127",
+          "note": "WHAT IT TAKES FROM A MARCH'S WORTH TO CROSS ANOTHER RULER'S LAND WITHOUT LEAVE, in reasons, one being all an occasion to march is worth (`world_q.reasons_to_march`): `land`, a duchy but not its capital; `capital`, through it. It weighs and bars nothing. [ASSUMPTION; Jordan to correct: both sizes]",
+          "values": {
+            "land": 0.5,
+            "capital": 1.5
+          }
         },
         "march_occasions": {
           "source": "B23.12 (IS-B3-FA-04 (1); A-74, A-103, A-47; U4 G-16). The occasions on which a person may think of marching on a place another defends.",
@@ -11827,6 +11854,13 @@
             "slot": "answers",
             "asking": true,
             "steps": 0
+          },
+          "leave": {
+            "answered_by": [
+              "covenant"
+            ],
+            "slot": "to",
+            "steps": 6
           },
           "terms_held": {
             "answered_by": [
@@ -32730,6 +32764,7 @@
           "name": "Valorsplatz",
           "territory": "T1",
           "type": "Seat",
+          "capital": true,
           "controller": "Crown",
           "coords": [
             1380,
@@ -33011,6 +33046,7 @@
           "name": "Gransol",
           "territory": "T8",
           "type": "City",
+          "capital": true,
           "controller": "Hafenmark",
           "coords": [
             700,
@@ -33226,6 +33262,7 @@
           "name": "Sigurdshelm",
           "territory": "T12",
           "type": "Seat",
+          "capital": true,
           "controller": "Varfell",
           "coords": [
             540,

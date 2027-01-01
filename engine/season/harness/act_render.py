@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
-from ..data.instruments import HOMAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
+from ..data.instruments import HOMAGE_PREDICATE, PASSAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
 from ..data.verbs import counterparty_of
 from engine.substrate.names import CANONICAL
 
@@ -312,6 +312,8 @@ class Words:
             return f"the {faction}" if faction in self.t.with_the else faction
         if p.predicate == HOMAGE_PREDICATE:
             return f"the homage of {self.name(p.value)} to {self.name(p.subject)}"
+        if p.predicate == PASSAGE_PREDICATE:
+            return f"leave for an army of {self.name(p.subject)} to cross the land of {self.name(p.value)}"
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:
