@@ -34,7 +34,7 @@ from .world_q import (
 
 
 #: A STRIFE'S CARD, as `loop/strife_cards.py` tells it: one Event of this kind at the trouble's place, showing `(place, "strife:<kind>:<its sides, joined by +>", StrifeTold)`.
-STRIFE_TOLD, STRIFE_STEM = "strife.told", "strife"
+STRIFE_TOLD, STRIFE_CONFIDED, STRIFE_STEM = "strife.told", "strife.confided", "strife"
 STANDS, OVER, MOMENT = "stands", "over", "moment"
 
 
@@ -49,8 +49,18 @@ class StrifeTold(NamedTuple):
     at: tuple
 
 
+def card_subject(t) -> Optional[str]:
+    """Who or what `t`'s card is told of: its place, or, for one told in private, the person it befell, the first of its sides."""
+    return t.sides[0] if TROUBLE_KINDS[t.kind].private else t.place
+
+
+def card_sides(t) -> tuple:
+    """Whom `t`'s card names: its sides, or, told in private, nobody beside the person it is of, whatever posts they gain or lose meanwhile."""
+    return () if TROUBLE_KINDS[t.kind].private else t.sides
+
+
 def card_predicate(t) -> str:
-    return f"{STRIFE_STEM}:{t.kind}:{'+'.join(t.sides)}"
+    return f"{STRIFE_STEM}:{t.kind}:{'+'.join(card_sides(t))}"
 
 
 def card_named(predicate) -> Optional[tuple]:
@@ -764,7 +774,7 @@ def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -
 
     def card_of_it(t: Trouble) -> list:
         """The cards told of `t` since it opened that they have heard, the latest told last."""
-        return sorted((c for c in cards.get((t.place, t.kind, t.sides), ()) if c.value.at[0] >= t.opened_season), key=lambda c: c.value.at)
+        return sorted((c for c in cards.get((card_subject(t), t.kind, card_sides(t)), ()) if c.value.at[0] >= t.opened_season), key=lambda c: c.value.at)
     wanting, held = places_wanting(w, p, hungry=True), {t.id: t for t in w.tenures}
 
     def heard(event_id: str, t: Trouble, opening: bool) -> Optional[int]:

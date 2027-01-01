@@ -72,6 +72,10 @@ composition_roles:
     target: "modules.social_contest.proceeding:read_sign"
     entry: query
     needed_by: "engine/season/seam/wrappers/sigma.py — `bench_reading` (B24.29, called by `loop/witness.py::_sitting_claims`): `(dials, attunement, sign, rng) -> sign`, the sign of a seat's lean as a viewer reads it. The module owns the outcome (`accuracy`'s chance for a two-valued sign); the host keeps the keyed stream (`bench_read:<sitting>:<seat>`) and the viewer's Attunement. Declared in `sigma.QUERY_ENTRIES`."
+  social_contest.accuracy:
+    target: "modules.social_contest.proceeding:accuracy"
+    entry: query
+    needed_by: "engine/season/seam/wrappers/sigma.py — `noticed` (FIELDWORK, ED-FI-0061, called by `loop/resolve.py::_replies`): `(dials, score, z) -> 0..1`, how truly somebody reads what is before them, at an attribute's score and a little luck. Declared in `sigma.QUERY_ENTRIES`."
   social_contest.p_carried:
     target: "modules.social_contest.proceeding:p_carried"
     entry: query

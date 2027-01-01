@@ -17,7 +17,7 @@ from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
 from ..queries.world_q import AT_STEM, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, held_in_place, ordered_to, place_of, residence_of, road_cards, road_days, route, enemy_on_road
-from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
+from ..queries.world_q import governing_hold, hold_force, issuing_seat, numbers_shown                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of
 from ..state.gate import NO_CHANGE, Change, Subject, declined
@@ -181,7 +181,7 @@ def _settle(w: "World", act_id: str, who: str, dest: str) -> None:
 def arrived(w: "World", who: str, dest: str) -> tuple:
     """What the Event of an arrival shows: that he is there, and, at `arrival_report` `on`, WHAT ARRIVING TEACHES HIM ABOUT THE PLACE (B12a.16, `H-327`; [ASSUMPTION; medium; Jordan to
     correct; revert: `arrival_report = off`]): its stores of `default_store_kind`, in the `requires` vocabulary (`stores:<kind>`), and `held_by`, whoever holds it
-    (`world_q.governing_hold`; `None` where nothing at or above it is held, which WITNESS deposits nowhere). It rides the arrival's Event, so WITNESS gives it to that Event's
+    (`world_q.governing_hold`; `None` where nothing at or above it is held, which WITNESS deposits nowhere), and about how many would defend it (`world_q.numbers_shown`). It rides the arrival's Event, so WITNESS gives it to that Event's
     witnesses, the traveller among them: no new kind, no new channel."""
     mode = w.fixtures.get("arrival_report")
     require_member(mode, ARRIVAL_REPORTS, f"arrival report {mode!r} is not in the roster", "H-525",
@@ -191,7 +191,7 @@ def arrived(w: "World", who: str, dest: str) -> tuple:
         return there
     kind, hold = w.fixtures.get("default_store_kind"), governing_hold(w, dest)
     return there + (Observation(dest, f"stores:{kind}", (w.rungs[dest].stores or {}).get(kind, 0)),
-                    Observation(dest, "held_by", hold.subject if hold is not None else None))
+                    Observation(dest, "held_by", hold.subject if hold is not None else None), *numbers_shown(w, dest))
 
 
 def arrival(w: "World", who: str) -> Change:

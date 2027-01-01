@@ -8,12 +8,12 @@ from copy import copy
 from dataclasses import replace
 from types import SimpleNamespace
 
-from ..data.rosters import is_stand_in
+from ..data.rosters import NEWCOMER_PREFIX, SEEN_PREDICATE, is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
-from ..decision.choose import _sender_of, deliberation_memo, fit_term, leaving_term
-from ..epistemic import realm_news, told_of
+from ..decision.choose import _sender_of, answer_request, asker_standing, deliberation_memo, fit_term, leaving_term
+from ..epistemic import Seen, realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries.person_q import house_named
@@ -290,6 +290,57 @@ def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house()
     assert "commitment.made" in [e.kind for e in _resolve(w, d, Act(id="yes", actor=who, verb="commit", payload={"subject": tie}))]
     w.discard_caches()
     assert world_q.faction_of(w, who) == house != church
+
+
+def test_whoever_is_asked_to_take_somebody_in_weighs_whose_they_are():
+    """FALSIFIERS: the Confessor, thinking neither well nor ill of them, takes in one he knows for the Restoration's as he would a stranger of no house; being of an enemy's house bars one he likes very
+    well; whose they are is weighed where he does not know it; one of a house that serves the one asked is held back."""
+    w = build_realm(0)
+    church, confessor, king = "fac_church_of_solmund", w.persons["p_npc_021"], w.persons["p_npc_020"]
+    word = next(c for c in confessor.ledger if c.subject == "p_npc_041" and c.predicate == "commitment.made")
+    nobody = next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and house_named(confessor.ledger, p) is None and house_named(king.ledger, p) is None)
+
+    def says(who, liked, house=None, head=confessor, prop=church):
+        asked = _told(head, [replace(word, id="c_whose", subject=nobody, touched=house)] if house else [])
+        asked.stance = [(who, liked, 1)]
+        return answer_request(asked, None, Act(id="ask", actor=who, verb="commit", payload={"subject": prop, "to": head.id}), w.fixtures)
+    assert says(nobody, 0) == "yes", "control: a stranger of no house is taken in"
+    assert says("p_npc_041", 0) == says(nobody, 0, "fac_restoration_movement") == says(nobody, 0, "fac_varfell") == "no"
+    assert says(nobody, 3, "fac_varfell") == "yes", "a house not at odds with it is no bar to one he likes"
+    assert says(nobody, 3, "fac_restoration_movement") == "no" and says(nobody, 9, "fac_restoration_movement") == "yes", "an enemy's own takes more liking, and is not barred"
+    asker = lambda head, more, prop, who=nobody: asker_standing(_told(head, more), who, prop, w.fixtures)
+    of = lambda house: replace(word, id="c_whose", subject=nobody, touched=house)
+    war = replace(word, id="c_war", subject=nobody, predicate="war.declared", value=True, touched=church, when=1)
+    assert asker(confessor, [of("fac_varfell")], church) == -2 and asker(confessor, [of("fac_varfell"), war], church) == asker(confessor, [war], church) == -6, "one in arms against it is weighed as any stranger"
+    master = w.persons[world_q.hold_force(w, "off_guild_leader").subject]      # the Guilds' aim is against the Crown's treasurer, not the Crown
+    treasurer = [replace(word, id=f"c_sits_{x}", subject=x, predicate="tenure.opened", value=True, touched=None, when=1) for x in (nobody, "off_lord_treasurer")]
+    assert asker(master, [of("fac_valorsmark")], "fac_guilds") == -2 and asker(master, treasurer, "fac_guilds") == -6
+    # the same answer where it is a post they would be offered; it is a weight there too, and a post of another house's hides no joining
+    from ..decision.budget import Allowance
+    from ..decision.choose import Ranked, house_standing, pack_scenes
+    from ..state.carriers import Candidate
+    assert house_standing(confessor, "p_npc_041", w.fixtures) == -6 and house_standing(_told(confessor, [of("fac_varfell")]), nobody, w.fixtures) == -2
+    assert house_standing(_told(confessor, [of("fac_restoration_movement")]), nobody, w.fixtures) == -6
+    duke = world_q.hold_force(w, "off_duke_varfell").subject
+    assert house_standing(confessor, duke, w.fixtures) == -2
+    assert house_standing(_told(confessor, [replace(word, id="c_cause", subject=duke)]), duke, w.fixtures) == -6, "a lord known to have joined the movement was weighed by his own seat alone"
+    give = lambda to: Candidate("confer", "off_cardinal_prudence", {"to": to})
+
+    def given(*cands, met, confessor=confessor):
+        offers = Ranked(cands)
+        offers.leans = lambda c: True
+        packed = pack_scenes(confessor, offers, Allowance(met, wrote=5, day=1, last=90, end=90), w.fixtures, lambda *a: ":".join(map(str, a)))
+        return [a.payload["to"] for sc in packed for a in sc.acts if a.verb == "confer"]
+    assert given(give("p_npc_041"), give("p_npc_004"), met=5) == ["p_npc_041"], "one he has reason enough to put first was barred for whose he is"
+    sitting = lambda who: Candidate("argue", who, {"to": who})
+    assert given(sitting("p_npc_041"), give("p_npc_004"), give("p_npc_041"), met=1) == [], "an enemy was given the post for being in the room, before the one put first was asked"
+    assert given(sitting(nobody), give("p_npc_004"), give(nobody), met=1) == [nobody], "control: anybody else may be"
+    raised = f"{NEWCOMER_PREFIX}off_cardinal_prudence"      # nor does one in the room keep somebody from being sent for
+    for who, to in (("p_npc_041", raised), (nobody, nobody)):
+        here = _told(confessor, [Claim(f"c_here_{who}", confessor.id, "r_valoria", SEEN_PREDICATE, Seen(who=who), 2, "firsthand", 100, "own", 1)])
+        assert who in person_q.present_persons(here.ledger, here.id), "fixture"
+        assert given(give(raised), give(who), met=5, confessor=here) == [to], who
+    assert says(nobody, 1, "fac_löwenritter", king, "fac_valorsmark") == "yes" and says(nobody, 1, "fac_varfell", king, "fac_valorsmark") == "no"
 
 
 def test_whoever_leads_a_house_openly_is_known_for_it_on_the_first_day_and_its_other_people_are_not():
