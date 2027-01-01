@@ -292,7 +292,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         produced = []
         day, held = b.day, b.held               # counted along `open_days`, whose first is `free`
         away = riding
-        walked: set = set()                     # ED-IN-0629: the days a walk inside a town is already dated on
+        walked: set = set()                     # ED-IN-0630: the days a walk inside a town is already dated on
         for n_kept, sc in enumerate(scenes):
             sitting = next((on for a in sc.acts if a.form == SITTING and not reached[id(a)].days and (on := world_q.court_day(w, _subject_of(a), sits)) is not None), None)
             if away and sitting is None:

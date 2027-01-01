@@ -327,7 +327,7 @@ def test_one_seed_twice_gives_one_hash():
 
 
 def test_a_walk_inside_one_town_takes_no_day_and_one_a_day_is_made(monkeypatch):
-    """ED-IN-0629 (Jordan): a walk takes no day, so the road taken after it is set out on the same day; a second walk chosen for that day waits."""
+    """ED-IN-0630 (Jordan): a walk takes no day, so the road taken after it is set out on the same day; a second walk chosen for that day waits."""
     _band(monkeypatch, "Success")
     w = _world()
     for rid in ("h1", "h2"):
