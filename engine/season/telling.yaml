@@ -971,6 +971,9 @@ page:
   line: "it crosses a line of theirs"
   shut: "not now"
   court: "only at its court, on its day"
+  caller: "{who} has come to see them, wishing to {what}"       # asked of whoever is played, who may see them or not
+  caller@conspire: "{who} has come to see them on a private matter"
+  caller_word: "{who} has come to see them with something to say about {what}"       # what it is, they hear if they see them
   refused: "They were turned away when they went to {what}"
   gone: "They can no longer {what}"
   left: "They have {met}, {talk} and {wrote} left to begin this season"

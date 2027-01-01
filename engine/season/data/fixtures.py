@@ -2162,7 +2162,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures wrong_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.05 / 0.1 (SHIPPED)]
     wrong_cost_step=0.1,              # `H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)
     # v19 ROLLS (ED-IN-0615; was B28.08's `violated` obstacle term on a pledge). HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT, in score per unit of
-    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`, `issue`, `covenant`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
     # ED-FA-0141 (the coordinator, 2027-01-01). HOW MUCH IT WEIGHS AGAINST EMPTYING A POST TO KNOW OF NOBODY TO PUT THERE, in steps of stance, for a row that `weighs_gap` (`revoke`): at 1, a
     # mild dislike no longer empties one and a settled enmity still does. `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
