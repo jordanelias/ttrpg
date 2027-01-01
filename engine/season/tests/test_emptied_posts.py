@@ -15,9 +15,9 @@ from ..loop.deliberate import _settle_approaches
 from ..loop.census import _individuate
 from ..loop.driver import SeasonDriver
 from ..loop.predicates import _req_confer
-from ..data.rosters import APPROACH_REFUSED
+from ..data.rosters import APPROACH_REFUSED, church_creed
 from ..queries import world_q
-from ..queries.person_q import declined_post, holders_named, vacant_named
+from ..queries.person_q import declined_post, holders_named, stands_for, vacant_named
 from ..state.carriers import Act, Candidate, Claim, Scene
 from ..decision import assemble
 from .test_fa_office_capabilities import _OFFICE, _vacancy_world
@@ -100,6 +100,9 @@ def test_whoever_comes_forward_is_a_whole_person():
     assert any(skills) and len({tuple(sorted(s)) for s in skills}) > 3, "everybody who comes forward has the same skills"
     _individuate(w, "p_acting_x#0", at)
     assert not w.persons["p_acting_x#0"].pursuits, "a stand-in keeps the post's work and no more"
+    priest = build_realm(0).persons["p_of_off_priest_terr_T11"]      # most of that town keeps the old faith
+    assert stands_for(priest, "stands") == (church_creed(),), "the Church's own priest was raised from those who do not hold its creed"
+    assert len({c.id for c in priest.ledger}) == len(priest.ledger), "a priest raised before the game began was told the same thing twice"
 
 
 def test_two_refusals_of_one_day_are_told_apart():

@@ -1256,6 +1256,25 @@
           "source": "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
         },
         {
+          "id": "voter_028",
+          "holders": [
+            "NPC-050"
+          ],
+          "record": {
+            "kind": "dispensation",
+            "content": {
+              "terms": "set_s_028",
+              "to": [
+                "p_npc_072"
+              ],
+              "at": null,
+              "force": null,
+              "names_vote": true
+            }
+          },
+          "source": "Whoever this names casts the town's vote in Parliament. ED-IN-0612, ED-SE-0119. [ASSUMPTION; Jordan to correct: the person]"
+        },
+        {
           "id": "voter_031",
           "holders": [
             "NPC-052"
@@ -2275,28 +2294,18 @@
         },
         {
           "rung": "set_s_028",
-          "weight": 2,
-          "heritage": "northern_einhir",
+          "weight": 4,
+          "heritage": "southern_einhir",
           "conviction": {
-            "solmund_orthodoxy": 4,
-            "einhir_restoration": 1,
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
             "altonian_civics": 1
           }
         },
         {
           "rung": "set_s_028",
           "weight": 2,
-          "label": "southern",
-          "heritage": "southern_einhir",
-          "conviction": {
-            "solmund_orthodoxy": 1,
-            "einhir_restoration": 3,
-            "altonian_civics": 1
-          }
-        },
-        {
-          "rung": "set_s_029",
-          "weight": 2,
+          "label": "northern",
           "heritage": "northern_einhir",
           "conviction": {
             "solmund_orthodoxy": 4,
@@ -2306,8 +2315,7 @@
         },
         {
           "rung": "set_s_029",
-          "weight": 2,
-          "label": "southern",
+          "weight": 4,
           "heritage": "southern_einhir",
           "conviction": {
             "solmund_orthodoxy": 1,
@@ -2322,17 +2330,6 @@
           "conviction": {
             "solmund_orthodoxy": 4,
             "einhir_restoration": 1,
-            "altonian_civics": 1
-          }
-        },
-        {
-          "rung": "set_s_030",
-          "weight": 2,
-          "label": "southern",
-          "heritage": "southern_einhir",
-          "conviction": {
-            "solmund_orthodoxy": 1,
-            "einhir_restoration": 3,
             "altonian_civics": 1
           }
         },
@@ -3478,6 +3475,24 @@
           "source": "Intent only: `faction_state_authoring_v30` \u00a74 (parliamentary and procedural acts; the most rigid, procedural culture of the six); `faction_canon_v30` \u00a77 axis 3 (constitutional monarchy against theocratic governance). [ASSUMPTION; medium; Jordan to correct -- the weights.]"
         },
         {
+          "id": "goal_hafenmark_keeps_halvardshelm",
+          "org": {
+            "faction": "Hafenmark"
+          },
+          "text": "Hafenmark keeps Halvardshelm, which Varfell says is wrongly held",
+          "object": {
+            "kind": "rung",
+            "rung": "set_s_028"
+          },
+          "deeds": "keep",
+          "pursuits": {
+            "stewardship": 0.4,
+            "honour": 0.3,
+            "stability": 0.3
+          },
+          "source": "`ED-SE-0119` (Jordan, 2027-01-01): a town of Hafenmark's whose ownership is disputed. [ASSUMPTION; Jordan to correct: the weights]"
+        },
+        {
           "id": "goal_hafenmark_church_influence_suppressed",
           "org": {
             "faction": "Hafenmark"
@@ -3555,6 +3570,24 @@
             "kind": "influences"
           },
           "source": "Intent only: `valoria_geography_v30.yaml` T13 Oastad (\"Varfell southern gate to Askeheim\"), the foot of the Southernmost dominion. `influences`: the dominion goal still binds the persons who hold the gate. [ASSUMPTION; medium; Jordan to correct -- the second referent; the weights.]"
+        },
+        {
+          "id": "goal_varfell_halvardshelm_back",
+          "org": {
+            "faction": "Varfell"
+          },
+          "text": "Varfell has Halvardshelm back, and with it the whole of Sigurdshelm province",
+          "object": {
+            "kind": "rung",
+            "rung": "terr_T11"
+          },
+          "deeds": "take",
+          "pursuits": {
+            "justice": 0.4,
+            "honour": 0.4,
+            "stewardship": 0.2
+          },
+          "source": "`ED-SE-0119` (Jordan, 2027-01-01): the dispute over the town, over which there could be war. [ASSUMPTION; Jordan to correct: the weights]"
         },
         {
           "id": "goal_varfell_takes_the_crown",
@@ -4960,7 +4993,7 @@
             "territory": "T11"
           },
           "body": null,
-          "faction": "Varfell",
+          "faction": "Hafenmark",
           "remit_acts": [
             "determine",
             "convene",
@@ -4969,7 +5002,7 @@
           "modifier": "minor",
           "conferral": "appointed",
           "revocation": "rung_above_same_faction",
-          "holder": "NPC-082",
+          "holder": null,
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
           "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
@@ -5766,9 +5799,10 @@
           "conferral": "appointed",
           "revocation": null,
           "holder": null,
+          "raised_by": "NPC-050",
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
-          "note": "v19 PARISH."
+          "note": "v19 PARISH. ED-SE-0119: the Duchess had the Church installed here."
         },
         {
           "id": "off_priest_terr_T12",
@@ -6378,6 +6412,41 @@
               "dearth.began",
               "shortfall",
               "army.unpaid"
+            ]
+          }
+        },
+        "quarrel_gains": {
+          "source": "ED-FA-0144 (three rulers, part C: being gained on)",
+          "note": "THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which says to whom each is laid). They build a quarrel, are never its last straw (`WAR_STRAW_GRADE`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]",
+          "values": {
+            "matter.determined": 0.33,
+            "motion.carried": 0.33,
+            "duty.taken": 0.33,
+            "retain.accepted": 0.33
+          }
+        },
+        "soft_means": {
+          "source": "ED-FA-0144 (three rulers, where the ladder ends)",
+          "note": "THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]",
+          "values": {
+            "petition": [
+              "subject",
+              "to"
+            ],
+            "motion": [
+              "subject"
+            ],
+            "open_case": [
+              "subject"
+            ],
+            "covenant": [
+              "to"
+            ],
+            "argue": [
+              "to"
+            ],
+            "transfer": [
+              "to"
             ]
           }
         },
@@ -7254,6 +7323,9 @@
             },
             "order_unit": {
               "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
+            },
+            "seize_place": {
+              "why": "`brute: seat` -- v19 A TOWN CAN FALL (ED-IN-0615): the field was the trial; keeping what one's army stands in is one's own decision"
             }
           }
         },
@@ -10436,7 +10508,9 @@
             "rung.ceded",
             "succession.claimed",
             "matter.dismissed",
-            "lie.called"
+            "lie.called",
+            "matter.determined",
+            "arrest.made"
           ],
           "rows": {
             "army.arrived": {
@@ -10708,6 +10782,16 @@
               "doer": "actor",
               "touched": "subject",
               "weigh": "none"
+            },
+            "matter.determined": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "harm"
+            },
+            "arrest.made": {
+              "doer": "actor",
+              "touched": "subject",
+              "weigh": "none"
             }
           }
         },
@@ -10749,7 +10833,7 @@
           }
         },
         "counterparty_kinds": {
-          "source": "B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and whose doer is read off the `seen.who` pairing, as a several-row kind's is.",
+          "source": "B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and whose doer is read off his own claim, which names whom he did it to (`deed_touches`, ED-SC-0109), else off the `seen.who` pairing, as a several-row kind's is.",
           "cite": "B27.03",
           "note": "`matter.determined` (`determine`) and `arrest.made` (`arrest`) each have one emitting row, so `person_q.PAIRED_KINDS` (the deed kinds no single row emits) did not count them, and `attributed_deeds` read `(party, matter.determined, True)` as an act OF the party and credited the convict with judging. After `epistemic._public_edge_ends` widens a restraint and an imposed edge to its two ends, the claim's subject may be the doer's or the one it was done to, which is what a paired kind is. Members join `PAIRED_KINDS` (`queries/person_q.py`), so the deed is judged once, for the doer a `seen` names, as `lean x bond` on the convicted (`deeds_judged`'s IN-58 rule), and `suffered_deeds(ledger, x)` returns the sentence. What a verdict earns its judge changes with it: today a flat credit from every holder of the same pursuits, the convict included; after, `lean x bond`, so the convict's friends credit him less, strangers read as they did, his enemies more. Each member must be a deed kind the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_counterparty_kinds`). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its readers (`PAIRED_KINDS`, the import check); a sentence is the judge's own deed again and its claim names no one]",
           "values": [
@@ -11454,6 +11538,13 @@
           "war_appeal": {
             "answered_by": [
               "petition"
+            ]
+          },
+          "war_means": {
+            "answered_by": [
+              "petition",
+              "motion",
+              "open_case"
             ]
           },
           "demanded": {
@@ -15358,34 +15449,6 @@
               }
             }
           ]
-        }
-      }
-    },
-    "engine/season/venues/varfell.yaml": {
-      "settlements": {
-        "S-026": {
-          "buildings": [
-            {
-              "slug": "hidden_lodge",
-              "name": "Hidden Lodge",
-              "quarter": "backstreets",
-              "serves": [
-                "Einhir"
-              ]
-            }
-          ]
-        },
-        "S-027": {
-          "buildings": [
-            {
-              "slug": "weaving_house",
-              "name": "Weaving Circle House",
-              "quarter": "common",
-              "serves": [
-                "Einhir"
-              ]
-            }
-          ]
         },
         "S-028": {
           "buildings": [
@@ -15420,6 +15483,34 @@
             {
               "slug": "law_mound",
               "name": "Law Mound",
+              "quarter": "common",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "engine/season/venues/varfell.yaml": {
+      "settlements": {
+        "S-026": {
+          "buildings": [
+            {
+              "slug": "hidden_lodge",
+              "name": "Hidden Lodge",
+              "quarter": "backstreets",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-027": {
+          "buildings": [
+            {
+              "slug": "weaving_house",
+              "name": "Weaving Circle House",
               "quarter": "common",
               "serves": [
                 "Einhir"
@@ -20059,24 +20150,15 @@
           "public": false,
           "regard_sign": -1,
           "regard_sign_note": "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`).",
-          "difficulty": "routine",
-          "difficulty_note": "B23.04 (MAT-D \u00a76): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_occupied_row_writes(verb, \"Tenure.since\")`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]",
-          "capability": "argue",
-          "capability_note": "ED-FA-0158 (`proposals/2027-01-01-skills/02_for_the_builder.md` \u00a73) [ASSUMPTION; Jordan to correct]: the one it is done to, or before, is won over.",
           "stratum": "contested_physical",
-          "contests": "a task",
-          "contests_note": "B23.04 (MAT-D \u00a76, A-66): the carrier of a seizure after a won march -- the field's fold writes no title; the aggressor may form this act (title), stay in occupation (no act), or withdraw. `a task`, `raze`'s shape: one draw, nobody opposite, the bands writing different cells. The draw is `H(world_seed, tick, actor, \"seize_place.task\")` (A-30).",
+          "brute": "seat",
+          "brute_note": "ED-IN-0615 (v19 A TOWN CAN FALL): the field decided who stands in the town; to keep it is then its commander's own decision and is not rolled. Who may is `requires` and the effect (`world_q.occupying_faction`, `may_take_in_person`).",
           "eligibility": [
             "remit:dispatch",
             "remit:issue"
           ],
           "eligibility_note": "v19 SIEGES AND SEIZURES (the coordinator: who may take a town rests on soldiers of theirs being in it, not on holding a seat that may issue papers): a commander's seat takes too, and is asked first. ED-FA-0122's leaver, who holds no seat, is not met here (JOINING's). Who may is then read off who is there (`world_q.may_take_in_person`).",
           "beneficiary": "none",
-          "governing": [
-            "attr.social.charisma"
-          ],
-          "opposed_attribute": "attr.spirit.will",
-          "governing_note": "B23.04: `seize`'s cells (B05.25) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "`seize`'s: the new holder is the actor, whom no operand carries.",
           "referent_class": "Occupied",
           "referent_class_note": "B23.04 (MAT-D \u00a76 row 1, B23.03): FORMED ONLY ON AN `Occupied`-CLASSED REFERENT -- `world_q.places_occupied` over `occupying_faction` (the one owner, `unheld=True` as `_seize_rung` asks it). The class is B22.30's; `raze`'s term (`towns_occupied`) stamps it too, so each row forms on the other's referents and its effect declines what its own licence does not admit. [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `places_occupied` and its term in `questions_for`.]",
@@ -20088,36 +20170,15 @@
             "conjunct": "authority"
           },
           "requires_typed_note": "B23.04 step 7 (v14 f5 D-18; GOVERN-047): ONE BASIS, `purview_or_occupation` (`data/requires.py`, read by `world_q.WorldReader`): the exercised seat's purview reaches the place (`purview`, `seize`'s) OR the seat's faction occupies it (`occupying_faction`, its one owner). With `purview` alone a rising faction that won a field and occupied a town outside its purview was refused at `authority` while `_seize_rung` would admit it. No lineage ruling restricts title to a lawful seat (ED-IN-0316 records none). The effect's own occupation test (`_seize_rung`) still guards the act. [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview`.]",
-          "writes": {
-            "Overwhelming": [
-              "Tenure.until",
-              "Tenure.since"
-            ],
-            "Success": [
-              "Tenure.until",
-              "Tenure.since"
-            ],
-            "Partial": [
-              "Site.condition"
-            ],
-            "Failure": []
-          },
-          "writes_note": "B23.04: at Overwhelming and Success `_seize_rung` writes `seize`'s pair -- the holder's `hold` and each seat on the place whose row carries `revocation: holder_of_rung` close (`world_q.seats_on`, B23.02; the seats stand vacant, U5d-LAND reading (i)) and the seizer's `hold` opens. At Partial each garrison Site of the place falls by `_fall` (`raze`'s Partial); Failure writes nothing.",
-          "emits": {
-            "Overwhelming": [
-              "rung.seized"
-            ],
-            "Success": [
-              "rung.seized"
-            ],
-            "Partial": [
-              "seize.resisted"
-            ],
-            "Failure": [
-              "seize.resisted"
-            ]
-          },
-          "emits_note": "B23.04: `rung.seized` is `seize`'s Rung-half kind (a second emitter, so unmapped in `KIND_VERB`, B22.31's precedent for `site.damaged`); `seize.resisted` (new) is the place's: the seizure failed, naming the actor (A-81).",
+          "writes": [
+            "Tenure.until",
+            "Tenure.since"
+          ],
+          "writes_note": "`_seize_rung`, `seize`'s pair: the holder's `hold` and each seat on the place whose row carries `revocation: holder_of_rung` close (`world_q.seats_on`; the seats stand vacant) and the taker's `hold` opens.",
+          "emits": [
+            "rung.seized"
+          ],
+          "emits_note": "`rung.seized` is `seize`'s Rung-half kind too, so it is unmapped in `KIND_VERB` (B22.31's precedent for `site.damaged`).",
           "emits_on_refusal": {
             "eligibility": [
               "seize.unauthorized"
@@ -20134,7 +20195,7 @@
           },
           "refusal_note": "B23.04: `seize`'s kinds, keyed per clause as `seize` keys them: the SEAT at `authority` (neither its purview reaches the place nor its faction occupies it), the WORLD at `write` (`_seize_rung` declined). [ASSUMPTION: the plan's flat `seize.refused`; keyed so the authority control reads `seize.unauthorized` as `seize` does.]",
           "grade": "assumption",
-          "grade_note": "an argued addition (B23.04, MAT-D \u00a76 and \u00a78; A-58, A-66, A-30, A-81): the effect is `_seize_rung`, unchanged in its licence.",
+          "grade_note": "an argued addition (B23.04, MAT-D \u00a76 and \u00a78; A-58, A-66): the effect is `_seize_rung`, unchanged in its licence.",
           "source": "B23.04 (the v12 master workplan, B23), on MAT-D \u00a76 row 1 and U5d-LAND D1"
         },
         {
@@ -20365,7 +20426,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "THE PERSON TENDED (#453 \u00a79.4: *'beneficiary `subject`'*), whose body the act raises; self or another.",
           "referent_class": "Wounded",
-          "referent_class_note": "B12c.06 (`14_VERBS_MATERIAL_A` \u00a76; was `Person`, v11 CP-T03-08 [ASSUMPTION; medium; Jordan to correct; revert: `Person` here and `wounded_with` back into `queries/world_q.py::questions_for`'s `added` splice]): FORMED ONLY ON A `Wounded`-CLASSED REFERENT -- the wounded `queries/world_q.py::wounded_with` stamps (the asker himself when his own body is below his own `body_ceiling`, and each person with him whom his own ledger's newest `(person, \"body\", v)` claim -- CP-T03-02's Observation, or a told copy, or the mended body a tend itself deposits -- puts below `condition_scale`). A plain `Person` referent (a conclusion's doer, a warrant's addressee, a question's own person) no longer forms `tend`, so the offer is a belief that a man is hurt and nothing else. No other person's true body is read at formation. The fold is unchanged: a subject already whole is refused at the write (`NoOpReceipt`). Pinned by `engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py::test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige` and `engine/season/tests/test_vm_mat_a_mending.py`.",
+          "referent_class_note": "B12c.06 (`14_VERBS_MATERIAL_A` \u00a76; was `Person`, v11 CP-T03-08 [ASSUMPTION; medium; Jordan to correct; revert: `Person` here and `wounded_with` back into `queries/world_q.py::questions_for`'s `added` splice]): FORMED ONLY ON A `Wounded`-CLASSED REFERENT -- the wounded `queries/world_q.py::wounded_with` stamps (the asker himself when his own body is below his own `body_ceiling`, and each person with him whom his own ledger's newest `(person, \"body\", v)` claim -- CP-T03-02's Observation, or a told copy, or the mended body a tend itself deposits -- puts below `condition_scale`). A plain `Person` referent (a conclusion's doer, a warrant's addressee, a question's own person) no longer forms `tend`, so the offer is a belief that a man is hurt and nothing else. No other person's true body is read at formation. The fold is unchanged: a subject already whole is refused at the write (`NoOpReceipt`). Pinned by `engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py::test_hunger_is_mended_by_food_and_not_by_care` and `engine/season/tests/test_vm_mat_a_mending.py`.",
           "requires": "the person tended exists and is with the actor",
           "requires_typed": {
             "all": [
@@ -28022,7 +28083,7 @@
           "name": "Halvardshelm",
           "wood": "some",
           "iron": "none",
-          "faction": "Varfell",
+          "faction": "Hafenmark",
           "region": "Central Fjords",
           "sub": "Central Fjords",
           "anchor": [
@@ -28055,7 +28116,7 @@
             "S-029",
             "S-030"
           ],
-          "description": "Varfell central fjords. North-of-lake. Spartfell border contact."
+          "description": "Central fjords, held by Hafenmark and claimed by Varfell (ED-SE-0119). North-of-lake. Spartfell border contact."
         },
         "T12": {
           "name": "Sigurdshelm",
@@ -28743,7 +28804,7 @@
           "name": "Halvardshelm",
           "territory": "T11",
           "type": "Town",
-          "controller": "Varfell",
+          "controller": "Hafenmark",
           "coords": [
             440,
             1280
@@ -28753,14 +28814,14 @@
             0,
             2
           ],
-          "description": "Central fjord settlement."
+          "description": "Central fjord settlement. Hafenmark holds it and Varfell says it is wrongly held; its people are mostly southern Einhir (ED-SE-0119)."
         },
         "S-029": {
           "place_of": "S-028",
           "name": "Geirsvik",
           "territory": "T11",
           "type": "Village",
-          "controller": "Varfell",
+          "controller": "Hafenmark",
           "coords": [
             400,
             1240
@@ -28777,7 +28838,7 @@
           "name": "Yrnastead",
           "territory": "T11",
           "type": "Village",
-          "controller": "Varfell",
+          "controller": "Hafenmark",
           "coords": [
             480,
             1340

@@ -147,14 +147,16 @@ def test_a_bench_seat_modifier_is_one_level_for_its_own_bench_only():
     # bench with no `modifier:` authored, and the widow regent's remit was emptied (B21.16) so her `modifier:` names no bench. Authoring or
     # removing either moves the realm's content hash (an office's modifier is in it), so neither is done here.
     ducal = {"off_duke_valorsmark", "off_duchess_hafenmark", "off_duke_varfell"}
-    assert benches and set(authored) == ((benches & set(rosters.SEAT_ROW_BY_ID)) - ducal) | {"off_widow_regent"}, (sorted(authored), sorted(benches))
-    assert ducal <= benches and "off_widow_regent" not in benches, "a named departure ended: author or remove the modifier and drop it from this pin"
+    assert benches and set(authored) == ((benches & set(rosters.SEAT_ROW_BY_ID)) - ducal) | {"off_widow_regent", "off_lord_terr_T11"}, (sorted(authored), sorted(benches))
+    # ED-SE-0119: and Halvardshelm's lord's post is a bench nobody sits on when the game begins
+    assert ducal <= benches and not {"off_widow_regent", "off_lord_terr_T11"} & benches, "a named departure ended: author or remove the modifier and drop it from this pin"
     assert set(authored.values()) == {"minor"}, authored
     assert all(w.offices[s].modifier == "minor" for s in authored)
     rungs = sorted({o.scope_rung for o in w.offices.values() if o.scope_rung} | {o.rung for o in w.offices.values() if o.rung})
     holder = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live}
     checked = foreign = 0
-    for seat in sorted(authored):
+    assert set(authored) - set(holder) == {"off_lord_terr_T11"}
+    for seat in sorted(set(authored) & set(holder)):
         speaker = holder[seat]
         party = next(p for p in sorted(w.persons) if p != speaker)
         own = w.offices[seat].scope_rung
@@ -170,7 +172,7 @@ def test_a_bench_seat_modifier_is_one_level_for_its_own_bench_only():
             bare_there = sigma.contest_input(w, [speaker, party], verb="arrest",subject=party, room=away)
             assert there.leverage == bare_there.leverage, (seat, away, there.leverage, bare_there.leverage)
             foreign += 1
-    assert checked == len(authored) == 25 and foreign >= 5, (checked, foreign)   # SEA-2 adds the four electors' seats; v19 OFFICIALS the 14 lord seats
+    assert checked == len(set(authored) & set(holder)) == 24 and foreign >= 5, (checked, foreign)   # ED-SE-0119: 24 of the 25, nobody being in Halvardshelm's yet. SEA-2 adds the four electors' seats; v19 OFFICIALS the 14 lord seats
     other = next(s for s in sorted(rosters.SEAT_ROW_BY_ID) if s not in benches and s in holder)     # a seat that is no bench brings nothing
     speaker = holder[other]
     party = next(p for p in sorted(w.persons) if p != speaker)

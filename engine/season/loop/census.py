@@ -20,9 +20,9 @@ from typing import Optional
 from ..data import cast
 from ..data.matrix import Step
 from ..state.gate import waits_on_claim
-from ..data.rosters import LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
+from ..data.rosters import LIFEPATH_TEMPLATES, NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, church_creed, is_stand_in
 from ..data.geography import place_names
-from ..state.gate import CLAIM, CONFERRAL, filled_by
+from ..state.gate import CLAIM, CONFERRAL, filled_by, is_parish
 from ..state.ids import H, ROOT
 from ..queries import world_q
 from ..state.attribution import causing_act
@@ -38,11 +38,11 @@ from .resolve import PERSON_DEMANDED
 
 
 # -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
-def _crowd_at(w, at: str):
+def _crowd_at(w, at: str, faith: Optional[str] = None):
     """THE CROWD LIVING WHERE A PERSON IS MINTED, whose heritage and creed are theirs, or `None`. A crowd is a `Person` at weight > 1 whose
     residence is in the rung or under it. The heaviest wins, then the first by id; a crowd with no heritage (a guard)
     says nothing. Where the rung has none under it, its parents are asked in turn, no higher than the territory, so a
-    newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]
+    newcomer at a hearth is their town's. `faith` (somebody raised to be the Church's priest): of a town's crowds, the one that holds that creed most. [ASSUMPTION; Jordan to correct]
 
     ⚠ `04` §A.2's `loop/census` row gives CENSUS *"post-eviction ledgers once; the log for demand kinds"* to read; this
     reads persons, residence and the containment walk as well. Card NAM-1 asks for the crowd and the row has no other
@@ -53,7 +53,7 @@ def _crowd_at(w, at: str):
         crowds = [p for pid, home in homes.items()
                   if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
         if crowds:
-            return min(crowds, key=lambda p: (-p.weight, p.id))
+            return min(crowds, key=lambda p: (-p.conviction.get(faith, 0), -p.weight, p.id))
         if rung == world_q.enclosing_province(w, at):
             break
     return None
@@ -191,7 +191,8 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # assigned after it; it is a function of (seed, id, key) and never of the tick of the mint.
     # NAM-1: the id is kept; only the shown name and the descent are the crowd's. No crowd there, the id is the name.
     # `heritage` is so set here as well as at build (`04` §B writes "at world build only"): a constructor argument, as `attributes` is.
-    crowd = _crowd_at(w, at)
+    seat = w.offices.get(pid[len(NEWCOMER_PREFIX):].partition("#")[0]) if pid.startswith(NEWCOMER_PREFIX) else None
+    crowd = _crowd_at(w, at, church_creed() if seat is not None and is_parish(seat) else None)
     heritage = None if crowd is None else crowd.heritage
     name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
     taken, n = {p.name for p in w.persons.values()}, 0
