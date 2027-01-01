@@ -455,12 +455,6 @@ def _cohort_namer(oob):
 _HEADCOUNT_LINE_TYPE = 'light_infantry'
 
 
-def _headcount_order(weight):
-    """The order of battle of a side that carries none: `_HEADCOUNT_LINE_TYPE` units, the line cut as every headcount side is (B17.16, `_cut`) and named `line`, `line_2`, ... `_oob_unit` says what sizes it."""
-    sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
-    return OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t) for i, t in enumerate(sizes)))
-
-
 def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None):
     """The Army for a side when the field carries orders of battle (ED-IN-0306). `oob` None -> a single
     `_HEADCOUNT_LINE_TYPE` `UnitRow`, so both sides deploy by the same rule. Its size is the most the side's
@@ -470,8 +464,13 @@ def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None):
     revert: `max(float(weight), _MIN_TROOPS)`, and a headcount side is a tenth the army it could muster.]
     Built with `faction` 'A'/'B', the engine's deployment convention, rather than `_weighted_unit`'s side names:
     the sides must start on opposite rows, which the single-line path's shared (8, 12) never needed. `foe` is the other side's order of battle
-    (`_headcount_order` for a side that carries none), read by the approach rule of an `auto` formation and for how wide the enemy stands."""
-    army = _build_oob_unit(oob or _headcount_order(weight), f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
+    (None for a headcount side, which carries no missile arm), read by the approach rule of an `auto` formation."""
+    if oob is None:
+        # B17.16: the headcount line is cut into units as every headcount side is (`_cut`), named `line`, `line_2`, ...
+        sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
+        oob = OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t)
+                                  for i, t in enumerate(sizes)))
+    army = _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
     for unit in army.units:                  # v17 ARMY/3: the side's marshalled fall-back point, to each unit that carries no order of its own
         unit.orders = unit.orders or _retreat_orders(retreat_at)
     return army
@@ -1032,8 +1031,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
         # ED-IN-0306: a side with an order of battle fights as that order says. Its headcounts are authoritative,
         # so `troops_a`/`troops_b` (the host's count) are not applied to it -- recruiting is what bounds an
         # order of battle's size (phase 2), and scaling it here would silently overrule that.
-        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b or _headcount_order(weight_b), retreat_a)
-        unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a or _headcount_order(weight_a), retreat_b)
+        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b, retreat_a)
+        unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a, retreat_b)
         # B17.03: an army's parts are its cohorts; a headcount side facing one names none.
         namers = tuple(None if oob is None else _cohort_namer(oob) for oob in (oob_a, oob_b))
     refused = _refusal(unit_a, unit_b)

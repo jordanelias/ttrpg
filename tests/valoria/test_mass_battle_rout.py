@@ -576,7 +576,7 @@ def test_a_charge_the_horse_refused_presses_nobody(monkeypatch):
                 orchestration.run_battle(a, b, max_ticks=1)
         monkeypatch.setattr(orchestration, 'resolve_engagements', real)
         assert met[-1], 'vacuous: they never touched'
-        return getattr(horse, '_fought', False), getattr(pikes, '_fought', False), any(g.stamina < 100 for g in b.col_grid)
+        return bool(getattr(horse, '_fought', 0)), bool(getattr(pikes, '_fought', 0)), any(g.stamina < 100 for g in b.col_grid)
     assert fought(True) == (True, True, True) and fought(False) == (False, False, False)
 
 

@@ -325,16 +325,13 @@ def validate(oob: OrderOfBattle) -> None:
 
 
 def cells_for(troop_type: str, troops: float, depth: Optional[int] = None, width: Optional[int] = None,
-              arm: Optional[str] = None, facing: Optional[int] = None) -> dict:
+              arm: Optional[str] = None) -> dict:
     """B19.17: how a body of `troops` of `troop_type` is laid into cells, as the footprint keys of a `build_army` spec or a `Unit`:
     THE ONE FUNCTION `_spec_for` AND BOTH HEADCOUNT CONSTRUCTORS (`massbattle._line_spec`) CALL. A unit formation is a grid, `depth`
     rows by `width` files of cells (`footprint_for`'s explicit arm, which ignores the floor and the cap by design):
 
         depth = unit's depth or the troop type's `depth`
         width = unit's width or max(1, round(troops / (depth * deployment.cell_troops)))
-
-    `facing` is how wide the enemy's whole line is (`line_width`; None: not known). A body that would stand wider than that stands as wide and as many rows deep as its cells need, though never deeper than it is wide: its own ends would meet nobody, and a line of
-    thousands swung round on its enemy until only its tip touched him. Going round a flank is the work of other units sent there, and two units may still overlap a shorter line (the coordinating session, 2027-01-01, `ED-MB-0193`).
 
     `arm` (default `deployment.arm` of the troop file) is `cap`, today's packing and the control: a body that names no depth and no
     width is passed as the densest packing its type allows (`concentration`), exactly as before; or `grid`, which lays every body
@@ -346,9 +343,6 @@ def cells_for(troop_type: str, troops: float, depth: Optional[int] = None, width
     d = depth or _troops.depth_of(troop_type)
     w = width or max(1, round(troops / (d * dep['cell_troops'])))
     room = _MAX_COL - _MIN_COL + 1
-    front = max(facing or w, math.ceil(math.sqrt(d * w)))
-    if width is None and depth is None and w > front:
-        d, w = round(d * w / front), front      # the same cells, to the nearest rank: one surplus file is no reason for a thin rank more
     if width is None and depth is None and w > room:
         # A body wider than the field (an army mustered at build, B22.32, can be tens of thousands of one type) is laid `room` files wide and as many
         # rows deep as its cells need, where it would raise in `Unit.__post_init__`: degrade, don't crash (the rule `_centered_line_cols` keeps).
@@ -357,14 +351,7 @@ def cells_for(troop_type: str, troops: float, depth: Optional[int] = None, width
     return {'width': w, 'depth': d}
 
 
-def line_width(units) -> Optional[int]:
-    """How wide the units of an army (`UnitRow`s) stand side by side, each by its own men and depth, in cells: what the other army's units are laid against (`cells_for`'s `facing`). Every unit counts, wherever it stands. None
-    under the packing arm, which names no width."""
-    widths = [cells_for(u.troop_type, float(u.troops), u.depth, u.width).get('width') for u in units]
-    return None if None in widths else sum(widths)
-
-
-def _spec_for(sf: UnitRow, strategy: str, facing: Optional[int] = None) -> dict:
+def _spec_for(sf: UnitRow, strategy: str) -> dict:
     """The `build_army` spec dict for one unit (placement is added by `_place`)."""
     cls = class_of(sf.troop_type)
     # No role named -> a plain Line with no instruction package, the shape the headcount line has always fought as.
@@ -374,7 +361,7 @@ def _spec_for(sf: UnitRow, strategy: str, facing: Optional[int] = None) -> dict:
     # with no role stands off as Kite, and naming a shape here would opt it out of that.
     role = sf.role or default_role_for(sf.troop_type)   # [B17.11] the troop file's `default_role` (`Kite` for `mounted_archers`)
     spec = dict(name=sf.name, troop_type=sf.troop_type, troops=float(sf.troops),   # [27A-4] the row's name rides on the unit `commander_post` names
-                **cells_for(sf.troop_type, float(sf.troops), sf.depth, sf.width, facing=facing))
+                **cells_for(sf.troop_type, float(sf.troops), sf.depth, sf.width))
     # POSTURE PRECEDENCE: the unit's own, then the one its role's instructions set (ShieldWall and Hold hold,
     # Push presses -- `Unit.eff_stance` reads them only while the engine stance was never written on purpose), then
     # the strategy's for its class. Always writing the strategy's posture made a role unable to set it.
@@ -543,13 +530,12 @@ def build_unit(oob: OrderOfBattle, name: str, side: str, *, morale_start: int, f
     the TROOP TYPE's own stats override them per subunit (`Unit.of_type`). [ASSUMPTION; medium; Jordan to correct:
     the side's morale is every subunit's start, so a troop type's own morale preset (levy 2, knights 6) does not apply
     -- in the season morale is a fact about the SIDE (stance, loyalty, battle history, `massbattle._morale_start`);
-    revert: pass no `morale` here so `Unit.of_type`'s preset applies.] `foe` is the army it will meet (None: nothing known of it, and no missile troops in it), read
-    by the approach rule of a formation whose `opening_rows` is `auto` and for how wide it stands (`cells_for`'s `facing`)."""
+    revert: pass no `morale` here so `Unit.of_type`'s preset applies.] `foe` is the army it will meet (None: one with no missile troops), read
+    only by the approach rule of a formation whose `opening_rows` is `auto`."""
     if side not in _SIDE_DIR:
         raise ValueError(f"side must be 'A' or 'B', got {side!r}")
     validate(oob)
-    facing = None if foe is None else line_width(foe.units)
-    specs = [_spec_for(sf, oob.strategy, facing) for sf in oob.units]
+    specs = [_spec_for(sf, oob.strategy) for sf in oob.units]
     classes = [class_of(sf.troop_type) for sf in oob.units]
     _place(specs, classes, side, [sf.post for sf in oob.units], oob.formation, tuple(u.troop_type for u in foe.units) if foe is not None else ())
     army = build_army(specs, name, side, power=_UNIT_POWER, command=_UNIT_COMMAND, discipline=_UNIT_DISCIPLINE,
