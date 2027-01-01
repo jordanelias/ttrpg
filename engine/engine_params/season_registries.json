@@ -6746,7 +6746,8 @@
             "wrong.told"
           ],
           "slights": [
-            "bond.refused"
+            "bond.refused",
+            "birth.refused"
           ],
           "broken_oath": {
             "homage": 2
@@ -6766,6 +6767,7 @@
             "requisition.taken": 0.33,
             "commitment.ended": 0.33,
             "bond.refused": 0.33,
+            "birth.refused": 0.33,
             "plot.laid": 1,
             "record.forged": 1,
             "lie.called": 0.33,
@@ -7751,7 +7753,8 @@
             "motion_lapsed": "motion.lapsed",
             "vote_uncast": "vote.uncast",
             "sitting_put_off": "sitting.put_off",
-            "sitting_unkept": "sitting.unkept"
+            "sitting_unkept": "sitting.unkept",
+            "birth_refused": "birth.refused"
           }
         },
         "logged_kinds": {
@@ -10863,13 +10866,14 @@
         },
         "deed_touches": {
           "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
-          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `accused`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `accused`, `asked`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
           "values": [
             "deed.condemned",
             "tenure.opened",
             "tenure.revoked",
             "bond.formed",
             "bond.refused",
+            "birth.refused",
             "commitment.ended",
             "tenure.closed",
             "war.declared",
@@ -11082,6 +11086,11 @@
             },
             "bond.refused": {
               "doer": "to",
+              "touched": "actor",
+              "weigh": "harm"
+            },
+            "birth.refused": {
+              "doer": "asked",
               "touched": "actor",
               "weigh": "harm"
             },
@@ -22759,11 +22768,20 @@
         },
         {
           "kind": "Person",
-          "field": "undecided",
+          "field": "passes_for",
           "steps": [],
           "class": "\u2014",
           "social": "n/a",
-          "by": "ED-FA-0144: the quarrels of the realm (`rosters.yaml: political_axes`) the person has taken no side in, seated at world build from their `npcs.yaml` row's `undecided:` (`boot/realm.py::_authored_undecided`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.cause_against`.",
+          "by": "ED-FA-0175: the descent the person passes for where it is not their own, seated at world build from their `npcs.yaml` row's `passes_for:` (`boot/realm.py`) and written NOWHERE in play yet. `null` for nearly everybody. Read where others see who they are (`epistemic.py`).",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Person",
+          "field": "sides",
+          "steps": [],
+          "class": "\u2014",
+          "social": "n/a",
+          "by": "ED-FA-0144, ED-FA-0175: the side the person takes themself in the quarrels of the realm (`rosters.yaml: political_axes`), or null where they have decided on none, seated at world build from their `npcs.yaml` row's `sides:` (`boot/realm.py::_authored_sides`) and written NOWHERE in play, as `lines` is. Empty where they take their house's. Read by `person_q.side_on`.",
           "emits": "\u2014"
         },
         {
@@ -23435,6 +23453,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": "Southernmost",
+          "heritage": "southern_einhir",
           "territory": "T15 (Southernmost)",
           "ts": "75\u201380",
           "coherence": 9,
@@ -23547,6 +23566,7 @@
           ],
           "age": null,
           "birthplace": "Western fjords (near southern Einhir communities in Varfell territory)",
+          "heritage": "southern_einhir",
           "territory": null,
           "ts": "~50",
           "coherence": null,
@@ -23659,6 +23679,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "southern_einhir",
           "territory": null,
           "ts": 25,
           "coherence": null,
@@ -23767,6 +23788,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": 15,
           "coherence": null,
@@ -23893,6 +23915,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "southern_einhir",
           "territory": null,
           "ts": 35,
           "coherence": null,
@@ -24008,6 +24031,7 @@
           ],
           "age": null,
           "birthplace": "Halvardshelm",
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24127,6 +24151,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24232,6 +24257,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24341,6 +24367,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24449,6 +24476,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "southern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -24769,6 +24797,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25012,6 +25041,7 @@
           "title": "Confessor",
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": "T9 (Himmelenger)",
           "ts": null,
           "coherence": null,
@@ -25114,6 +25144,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": 0,
           "coherence": null,
@@ -25235,6 +25266,7 @@
           "title": "Prince",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25339,6 +25371,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": "T1 (Valorsplatz)",
           "ts": null,
           "coherence": null,
@@ -25462,6 +25495,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25575,6 +25609,7 @@
           "title": "Father",
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25689,6 +25724,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25801,6 +25837,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -25913,6 +25950,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26018,6 +26056,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26126,6 +26165,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26228,6 +26268,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26331,6 +26372,7 @@
           ],
           "age": null,
           "birthplace": null,
+          "heritage": "central_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26440,6 +26482,7 @@
           "status": "canonical",
           "age": null,
           "birthplace": null,
+          "heritage": "northern_einhir",
           "territory": null,
           "ts": null,
           "coherence": null,
@@ -26684,6 +26727,7 @@
           "last_name": "Ehrenwall",
           "faction": "L\u00f6wenritter",
           "role": "Grandmaster",
+          "heritage": "central_einhir",
           "status": "canonical",
           "stats": {
             "will": 5,
@@ -26790,6 +26834,7 @@
           "last_name": "Heljason",
           "faction": "Hafenmark (Inner Council)",
           "role": "Legal Advisor to Baralta",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -26900,6 +26945,7 @@
           "last_name": "Geirson",
           "faction": "Hafenmark (Inner Council)",
           "role": "Military Commander",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -27009,6 +27055,7 @@
           "last_name": "Holdar",
           "faction": "Varfell (Jarl Council)",
           "role": "Senior Jarl of the Western Highlands",
+          "heritage": "northern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -27108,6 +27155,7 @@
           "last_name": "Stenskald",
           "faction": "Varfell (Jarl Council)",
           "role": "Skald-Chief",
+          "heritage": "southern_einhir",
           "status": "canonical",
           "kin": [
             {
@@ -27207,6 +27255,7 @@
           "last_name": null,
           "faction": "Independent (Southernmost Wardens)",
           "role": "Second Senior Warden",
+          "heritage": "southern_einhir",
           "status": "canonical",
           "stats": {
             "focus": 5
@@ -27302,6 +27351,7 @@
           "last_name": "Haldorsen",
           "faction": "L\u00f6wenritter (Riskbreakers)",
           "role": "Riskbreaker (doctrine-following \u2014 foil to Torsvald)",
+          "heritage": "northern_einhir",
           "lifepath": "3-LO3",
           "status": "proposed",
           "kin": [
@@ -27407,6 +27457,7 @@
           "last_name": "Falkenrath",
           "faction": "Hafenmark (Inner Council)",
           "role": "Commune Representative (Banneret)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27502,6 +27553,7 @@
           "last_name": "Torberg",
           "faction": "Varfell (Jarl Council)",
           "role": "Military Jarl",
+          "heritage": "southern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27600,6 +27652,7 @@
           "last_name": "Kronvald",
           "faction": "Crown",
           "role": "Governor of Ehrenfeld (T14)",
+          "heritage": "central_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27697,6 +27750,7 @@
           "last_name": "Kessler",
           "faction": "Guilds",
           "role": "Zunftmeisterin (Guildmaster Council)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27802,6 +27856,7 @@
           "last_name": "Grindvold",
           "faction": "Guilds",
           "role": "Guild Advocate (legal representative at Crown court)",
+          "heritage": "southern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -27902,6 +27957,7 @@
           "last_name": "Bergvall",
           "faction": "Guilds",
           "role": "Guild Surveyor (mapping maritime Forgetting boundary)",
+          "heritage": "northern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -28000,6 +28056,7 @@
           "last_name": "Askeland",
           "faction": "Restoration Movement",
           "role": "Buditel (hedge school teacher)",
+          "heritage": "southern_einhir",
           "status": "proposed",
           "kin": [
             {
@@ -28098,6 +28155,7 @@
           "last_name": "Vedel",
           "faction": "Restoration Movement",
           "role": "Copyist (hand-copies suppressed Einhir cultural texts)",
+          "heritage": "central_einhir",
           "lifepath": "3-CF4",
           "status": "proposed",
           "stats": {
@@ -28192,6 +28250,7 @@
           "last_name": "Palaiologina",
           "faction": "Altonia",
           "role": "Katepano (frontier governor)",
+          "heritage": "altonian",
           "status": "proposed",
           "stats": {
             "acuity": 4,
@@ -28286,6 +28345,7 @@
           "last_name": "Doukas",
           "faction": "Altonia",
           "role": "Kommerkiarios (trade prefect at Schoenland interface)",
+          "heritage": "altonian",
           "status": "proposed",
           "stats": {
             "acuity": 4,

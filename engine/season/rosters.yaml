@@ -590,10 +590,11 @@ rosters:
       `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]
     ends: [person.died, rung.razed]          # the harms that end the one they are done to
     unsent: [plot.laid, record.forged, lie.called, confidence.broken, wrong.told]      # FORGERIES [ASSUMPTION; Jordan to correct]: nobody writes to the head of the house of a secret bargain or a false paper, which are found out, nor of a quarrel of words or of somebody told on
-    slights: [bond.refused]                  # a refusal that cools liking and is no wrong between two houses: it neither builds a quarrel nor carries a demand (`world_q.harms_between`; ED-FA-0127) [ASSUMPTION; Jordan to correct]
+    slights: [bond.refused, birth.refused]                  # a refusal that cools liking and is no wrong between two houses: it neither builds a quarrel nor carries a demand (`world_q.harms_between`; ED-FA-0127) [ASSUMPTION; Jordan to correct]
     broken_oath: {homage: 2}          # ED-FA-0144: what either side of a homage swore not to do to the other, done all the same: as grave as a post or land taken, and done to them themself (`person_q.oaths_broken`) [ASSUMPTION; Jordan to correct]
     values: {person.died: 3, rung.razed: 3, person.captured: 2, arrest.made: 2, rung.seized: 2, tenure.revoked: 2, body.changed: 1, siege.pressed: 1, site.razed: 1, site.ravaged: 0.33, site.damaged: 0.33,
             requisition.taken: 0.33, commitment.ended: 0.33, bond.refused: 0.33,
+            birth.refused: 0.33,      # ED-FA-0176 [ASSUMPTION; Jordan to correct]: to be refused for one's birth is as grave as a friendship refused, once for each who did it
             plot.laid: 1, record.forged: 1, lie.called: 0.33, confidence.broken: 0.33, wrong.told: 0.33}      # FORGERIES [ASSUMPTION; Jordan to correct]: a bargain struck against one, a paper made to mislead one, being called a liar; and being given away by somebody one trusted or one wronged (FIELDWORK)
 
   taken_kinds:
@@ -2105,6 +2106,8 @@ rosters:
       # a sitting whose caller is not at it on its day: put off to a new one, or held by others or not at all without them; everyone summoned learns it, and why they were away.
       sitting_put_off: "sitting.put_off"
       sitting_unkept: "sitting.unkept"
+      # ED-FA-0176: somebody was told no, to their face or by letter, and it was for their birth: beside the no itself, and seen and told as any deed is.
+      birth_refused: "birth.refused"
 
   logged_kinds:
     source: >-
@@ -5475,13 +5478,13 @@ rosters:
       v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` §2; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.
     note: >-
       BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`,
-      `unseated`, `accused`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he
+      `unseated`, `accused`, `asked`, `town`, `places` (several), `house`, `promised`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he
       touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a
       row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is
       his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
       A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row.
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
-    values: [deed.condemned, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
+    values: [deed.condemned, tenure.opened, tenure.revoked, bond.formed, bond.refused, birth.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
              confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, confidence.broken, wrong.told, matter.determined, arrest.made, date.scheduled, record.forged]
@@ -5513,6 +5516,7 @@ rosters:
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
       tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}
       bond.refused:        {doer: to, touched: actor, weigh: harm}
+      birth.refused:       {doer: asked, touched: actor, weigh: harm}      # ED-FA-0176
       commitment.ended:    {doer: actor, touched: promised, weigh: harm, patient: false}
       tenure.closed:       {by: release, doer: actor, touched: lord, weigh: none, patient: false}
       bond.formed:         {doer: actor, touched: to, weigh: none, patient: false}

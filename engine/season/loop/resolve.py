@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..gaps import InstrumentDefect
 from ..data.arrangements import ARRANGEMENTS, counted
 from ..data.fixtures import SITE_YIELD
-from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, BIRTH_REFUSED, FOR_BIRTH_KEY, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
@@ -2417,6 +2417,8 @@ def resolve(self, token: Token, acts: list[Act],
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
             _chosen = a.verb in CHOSEN_ANSWERS and not put_off(a.payload)         # ED-IN-0614: chosen is done; handed, as an offer's yes or no is
             produced = self._fold(w, token, a, Resolution(_HANDED_BAND, {}) if _carried or _chosen else _debated(self, w, a) or _sitting(self, w, a))
+            if isinstance(a.payload, dict) and a.payload.get(FOR_BIRTH_KEY):      # ED-FA-0176: the no came by letter (`loop/deliberate.py::_settle_approaches`)
+                produced = [*produced, *_for_birth(self, w, a)]
         if self._host is not None and self._host.ended is not None:
             self._host.ended(a, produced)
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
@@ -2556,6 +2558,16 @@ def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     events = _act_events(self, w, a, (kind,), observed=lapse_reads(missing))
     for e in events:
         self.act_of[e.id], self._asked[e.id] = a, sc.asked.who
+    if kind == APPROACH_REFUSED and sc.asked.for_birth:
+        events += _for_birth(self, w, a)
+    return events
+
+
+def _for_birth(self, w: "World", a: Act) -> list:
+    """ED-FA-0176: THE NO THAT SAYS WHY. Beside the no, that it was for the asker's birth: a deed of whoever said it, done to whoever was refused, seen by those who were there."""
+    events = _act_events(self, w, a, (BIRTH_REFUSED,))
+    for e in events:
+        self.act_of[e.id] = a
     return events
 
 

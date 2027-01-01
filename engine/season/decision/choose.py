@@ -66,7 +66,7 @@ from ..queries.person_q import (telling_costs, wrong_known, faith_in, cause_agai
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     declined_post, known_persons, present_persons,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
-    content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
+    content_said, heritage_regard, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.states import state_line
@@ -1118,6 +1118,17 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     whose = asker_standing(p, act.actor, c.subject, fx) if act.verb == "commit" else 0.0        # v19 JOINING: asked to take somebody in, they weigh whose they are
     toward = feeling_toward(p, act.actor, fx, whose) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
     return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
+
+
+@functools.cache
+def _birth_aside(fx: "Fixtures") -> "Fixtures":
+    return fx.sweep("heritage_gain", 0.0)
+
+
+def refused_for_birth(p: Person, act: Act, fx: "Fixtures", draw=None) -> bool:
+    """ED-FA-0176: WAS `p`'S NO TO `act` FOR THE ASKER'S BIRTH: what they believe of it counts against them (`person_q.heritage_regard`), and with that left out, all else as it was, they would have said yes?
+    No threshold and no number: it is `answer_request` asked twice. Asked only where the no was the computed one; why a player says no is not read."""
+    return heritage_regard(p, act.actor, fx) < 0 and answer_request(p, None, act, _birth_aside(fx), draw) == YES
 
 
 def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:

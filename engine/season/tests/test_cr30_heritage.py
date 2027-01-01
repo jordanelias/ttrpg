@@ -14,11 +14,15 @@ CR-30 commit body, not asserted here: an event list is no pin (CLAUDE.md §0.1 p
 """
 import pytest
 
-from engine.season.data import cast
+from engine.season import epistemic as EP
+from engine.season.boot.realm import build_realm
+from engine.season.data import cast, goals as goals_data
 from engine.season.data.matrix import matrix_row
 from engine.season.data.rosters import SEEN_PREDICATE
 from engine.season.gaps import Unspecified
 from engine.season.loop.driver import mint_token
+from engine.season.queries import person_q
+from engine.season.state.carriers import Act, Tenure
 from engine.season.state.gate import WriteClass
 from engine.season.state.world import Step
 from .test_in12_conceal import DUKE, WATCHER, _convene, _witness, _world
@@ -121,3 +125,25 @@ def test_the_carrier_has_no_matrix_row_and_the_gate_refuses_a_write():
 # ======================================================================================
 
 #: `{case id: heritage}` -- the whole authored set, pinned so a value added without a ground reddens here.
+
+
+def test_everybody_of_name_has_a_birth_and_a_side_on_the_caste_that_is_theirs_before_their_houses():
+    """ED-FA-0175. FALSIFIERS: one of the cast has no descent; the Queen keeps the caste with the Crown, or the King does; one who passes for a northerner is seen for what he is; a jarl who would keep it is drawn to his
+    duke's aim of ending it; somebody's word to a cause says nothing of one whose row is silent."""
+    side_on = person_q.side_on
+    w = build_realm(0)
+    cast_ = {pid: p for pid, p in w.persons.items() if pid.startswith("p_npc_")}
+    assert len(cast_) >= 70 and not [p.name for p in cast_.values() if p.heritage is None]
+    on = lambda n: side_on(cast_[f"p_npc_{n}"], "caste", w.fixtures)
+    assert {n: on(n) for n in ("032", "020", "050", "052", "110", "084", "021")} == {
+        "032": "end", "020": None, "050": "keep", "052": "end", "110": "keep", "084": "keep", "021": None}      # Queen, King, Duchess, Duke, Krag, a guild master, the Confessor
+    clerk = cast_["p_npc_093"]
+    act = Act("a", clerk.id, "utter", payload={"subject": "fac_valorsmark"})
+    assert clerk.heritage == SOUTH and EP._term_marks(w, None, act, "x")[0] == "northern_einhir"
+    krag, duke = cast_["p_npc_110"], cast_["p_npc_052"]
+    (end,) = [g for g in goals_data.world_rows(w.fixtures) if g.id == "goal_varfell_caste_overturned"]
+    assert person_q._stake(krag, person_q._member_of(krag), end)[0] == (-1, "mild") and person_q._stake(duke, person_q._member_of(duke), end)[0] == (1, "strong")
+    strand = cast_["p_npc_009"]
+    assert side_on(strand, "caste", w.fixtures) == "keep"
+    strand.tenures.append(Tenure("t_word", strand.id, "goal_restoration_caste_ended", "commit", w.tick))
+    assert side_on(strand, "caste", w.fixtures) == "end", "his own word says nothing against his house's side"

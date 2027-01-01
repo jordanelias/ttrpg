@@ -1066,6 +1066,7 @@ def seat_admits(sid: str) -> bool:
 
 
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
+FOR_BIRTH_KEY = "for_birth"      # ED-FA-0176: beside it, where that no was for the writer's birth
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
 NEWCOMER_PREFIX = "p_of_"
 #: ED-FA-0126 (Jordan, 30 December: "allow filling a post by a generic placeholder for now"): the id of the STAND-IN who keeps a post nobody of name has, `<prefix><seat id>#<season>`, and the few acts one does.
@@ -1085,6 +1086,7 @@ def is_event_kind(k) -> bool:
 
 _FOLD_KEY_INELIGIBLE = "ineligible"
 _FOLD_KEY_REFUSED = "refused"
+_FOLD_KEY_BIRTH = "birth_refused"      # ED-FA-0176
 _FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast", "sitting_put_off", "sitting_unkept")      # v17 M.D3
 
 
@@ -1098,7 +1100,7 @@ def check_fold_kinds(mapping: dict) -> dict:
     (`verbs.py`, `H-115`), naming the row."""
     # The KEYS are the fold's own call sites (`FOLD_INELIGIBLE` and `FOLD_REFUSED` below read exactly
     # these), named once as constants so no literal collection stands here.
-    wanted = frozenset((_FOLD_KEY_INELIGIBLE, _FOLD_KEY_REFUSED, *_FOLD_KEYS_APPROACH))
+    wanted = frozenset((_FOLD_KEY_INELIGIBLE, _FOLD_KEY_REFUSED, _FOLD_KEY_BIRTH, *_FOLD_KEYS_APPROACH))
     missing, extra = sorted(wanted - set(mapping)), sorted(set(mapping) - wanted)
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if missing or extra or bad:
@@ -1115,6 +1117,7 @@ def check_fold_kinds(mapping: dict) -> dict:
 FOLD_KINDS = check_fold_kinds(roster_map("fold_kinds", "values"))
 FOLD_INELIGIBLE = FOLD_KINDS[_FOLD_KEY_INELIGIBLE]
 FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
+BIRTH_REFUSED = FOLD_KINDS[_FOLD_KEY_BIRTH]
 APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, SITTING_PUT_OFF, SITTING_UNKEPT = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
 
 

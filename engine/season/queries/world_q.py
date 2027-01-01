@@ -2275,7 +2275,7 @@ def condemned(w: World, doer: str) -> list:
 
 
 #: ED-FA-0144: the harms that are a lord's or a person's own affair, whoever is hurt by them: the Church judges no one for these
-UNJUDGED = frozenset({"tenure.revoked", "bond.refused"})
+UNJUDGED = frozenset({"tenure.revoked", "bond.refused", "birth.refused"})
 
 
 def deeds_to_judge(w: World, p: Person) -> tuple:

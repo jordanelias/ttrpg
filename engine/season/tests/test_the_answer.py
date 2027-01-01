@@ -10,12 +10,13 @@ import pytest
 from ..data.days import LATER, NO, YES
 from ..data.matrix import Step, WriteClass
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, BIRTH_REFUSED, SEEN_PREDICATE, FOLD_INELIGIBLE
 from ..decision.choose import Request, answer_request, settle_requests
 from ..harness import probes as P
 from ..loop import deliberate as DEL
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import world_q
+from ..epistemic import Seen
+from ..queries import person_q as PQ, world_q
 from ..state.carriers import Act, Asked, Claim, Scene, Tenure, Underway
 from ..state.world import canonical, decode, encode
 
@@ -360,3 +361,31 @@ def test_a_plot_joined_to_a_friendship_gives_its_scene_back_when_he_is_not_seen(
         assert r.d._spent.get((A, "met"), 0) == 0 == r.d._spent.get((A, "talk"), 0), r.d._spent      # not seen: neither is spent
     else:
         assert r.d._spent.get((A, "met"), 0) == 1, r.d._spent      # put to another day of this season, held then with its plot
+
+
+def _keeps_the_caste(w, who, caller, born="southern_einhir"):
+    """`who` is for the caste, has seen `caller` for a southerner and owes them no other dislike."""
+    p = w.persons[who]
+    p.sides = {"caste": "keep"}
+    p.ledger.append(Claim(f"c_born_{caller}", who, "Hh", SEEN_PREDICATE, Seen(stratum="speech", marks=(born,), who=caller), w.tick, "firsthand", 100, "own"))
+
+
+def test_a_no_for_somebodys_birth_says_so_and_they_and_whoever_was_there_remember_it():
+    """ED-FA-0176. FALSIFIERS: one who is for the caste turns a southerner away and nobody learns why; the reason is given for a no that birth did not decide (a grudge beside it, a northerner, one who would end the
+    caste); a southerner refused by three people holds one wrong; the no of somebody played is given a reason."""
+    def asked(prepare, said=None):
+        w = _town()
+        prepare(w)
+        r = Run(w, lambda pid, lap: [_tie(A, B)] if pid == A and not lap else [], said).season()
+        return w, len(r.events(APPROACH_REFUSED)), r.events(BIRTH_REFUSED)
+    w, noes, why = asked(lambda w: _keeps_the_caste(w, B, A))
+    assert noes == len(why) == 1
+    mine = [c for c in w.persons[A].ledger if c.predicate == BIRTH_REFUSED]
+    assert [(c.subject, c.touched) for c in mine if c.touched is not None] == [(B, A)], mine
+    by = [pid for pid, p in w.persons.items() if pid not in (A, B) and any(c.predicate == BIRTH_REFUSED and c.subject == B for c in p.ledger)]
+    assert by, "nobody who was there learned it"
+    assert PQ._harms(w.persons[A], B)[0] < 0 == PQ._harms(w.persons[A], "p_x")[0]
+    assert asked(lambda w: (_keeps_the_caste(w, B, A), _grudge(w, B, A)))[1:] == (1, []), "a grudge would have been no enough"
+    assert asked(lambda w: _keeps_the_caste(w, B, A, "northern_einhir"))[1:] == (0, [])
+    assert asked(lambda w: (_keeps_the_caste(w, B, A), setattr(w.persons[B], "sides", {"caste": "end"})))[1:] == (0, [])
+    assert asked(lambda w: _keeps_the_caste(w, B, A), lambda who, act: "no")[1:] == (1, []), "a reason was put in a player's mouth"
