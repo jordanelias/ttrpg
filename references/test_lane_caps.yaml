@@ -66,6 +66,10 @@ lanes:
         added: 3
         behaviour: >-
           an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
+      - batch: v19 who marches, step 1 (`ED-SE-0124`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          who sees a town or is turned back from its walls knows about how many would defend it, and nobody else does; an army at drill leaves it only to relieve a town of its own side
       - batch: v19 a starving town may yield (`ED-SE-0123`, 2027-01-01)
         added: 1
         behaviour: >-

@@ -1528,9 +1528,9 @@ def _truth(w):
 
 def _told(w, strength=None, walls=None, subject=_TARGET):
     """The Spymaster holds a claim of the target's defenders' strength (`STRENGTH_CLAIM`, troops) and, if given, of its walls (`WALLS_CLAIM`),
-    in his OWN ledger, as `B14.24`'s kit claims are held (no depositor exists today; the reading is what is built). Returns `w`."""
+    in his OWN ledger, as `B14.24`'s kit claims are held (a claim of the walls has no depositor today; the reading is what is built). Returns `w`."""
     from engine.season.state.carriers import Claim
-    for n, (predicate, value) in enumerate(((PQ.STRENGTH_CLAIM, strength), (PQ.WALLS_CLAIM, walls))):
+    for n, (predicate, value) in enumerate(((PQ.STRENGTH_CLAIM, None if strength is None else strength * 1000), (PQ.WALLS_CLAIM, walls))):      # the claim is in men, a thousand to a weight
         if value is not None:
             w.persons[_BELIEVER].ledger.append(Claim(f"c_b2013_{n}", _BELIEVER, subject, predicate, value, w.tick, "told", 5, "own"))
     return w
@@ -1556,6 +1556,7 @@ def test_no_claim_no_estimate():
     assert _chance(told) is not None
     other = _march_act("p_npc_013", _TARGET, "off_cardinal_prudence", "b2013o")
     assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
+    assert _chance(_told(_small_field(0, 2), strength=0.9), ("Unopposed",)) == 0 and _chance(_told(_small_field(0, 2), strength=0), ("Unopposed",)) == 1      # nine hundred men are not nobody
     assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
     assert _chance(told, ("Won", "Invested")) is None                                               # `march`'s own `Invested` is not the field's band
 
