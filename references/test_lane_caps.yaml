@@ -38,6 +38,10 @@ lanes:
         added: 1
         behaviour: >-
           nobody orders, offers or pledges for the other side's cause as readily as for their own, and the choice stays there
+      - batch: the faith and the Empire contended (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the realm is at odds over the faith, or over the Empire, where powers on both sides give orders for their own, until one side has given none for four seasons
       - batch: whoever leads a house openly is known for it (2027-01-01)
         added: 2
         behaviour: >-
@@ -197,6 +201,10 @@ lanes:
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: the first strife cards told as news (`ED-WR-0126`, `ED-WR-0136`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          a trouble past its line is told once to the realm and told again when it is over; whoever hears the card knows of the trouble, and takes it to stand until told it does not; the holder of the place and the sides keep it in mind meanwhile; and every card reads as a sentence
       - batch: no man sent home from an army at its floor (2027-01-01)
         added: 1
         behaviour: >-
