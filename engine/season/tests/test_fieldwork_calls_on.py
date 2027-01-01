@@ -144,6 +144,7 @@ def _asked(asker="p_high", on="Hh", reply=None, stance=0):
     """`asker`, elsewhere in the town, asks `p_low` about `on`; the sitting's Events, witnessed."""
     w, d = _town()
     w.persons["p_low"].stance.extend([(asker, 1 if stance > 0 else -1, abs(stance))] if stance else ())
+    w.persons["p_low"].ledger += [Claim(f"c_seat_{x}", "p_low", x, "tenure.opened", True, 0, "told_by", 90, "own") for x in ("off_king", asker)]      # LIES: the asker holds a higher office, so a store said to be less is worth saying
     d.day, d._reply = 1, reply
     a = Act("a_ask", asker, "interview", payload={"subject": "p_low", "on": on}, day=1, form="met")
     out = d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth"))
@@ -252,3 +253,16 @@ def test_a_matter_two_people_argued_out_rests_until_there_is_news_of_it(argued, 
     d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     had = {a.actor for e in w.log if e.kind in ("argument.won", "argument.held", "argument.lost") and (a := d.act_of[e.id])}
     assert ("p_low" in had, "p_mid" in had) == (argued, bool(answered))
+
+
+@pytest.mark.parametrize("knower, called", [("p_mid", True), ("p_a", False)])
+def test_a_lie_told_in_answer_is_called_out_by_whoever_is_in_the_room(monkeypatch, knower, called):
+    """Each has seen the store for themselves: `p_mid` is where the question was put; `p_a` is where the asker stands before and after, and heard nothing."""
+    from ..loop import resolve as R
+    monkeypatch.setattr(R, "reads_the_lie", lambda w, who, act: True)
+    w, d = _town()
+    w.persons["p_low"].ledger += [Claim(f"c_seat_{x}", "p_low", x, "tenure.opened", True, 0, "told_by", 90, "own") for x in ("off_king", "p_high")]
+    w.persons[knower].ledger.append(Claim("c_k", knower, "Hh", "stores:grain", 8, 0, "firsthand", 90, "own"))
+    d.day, d._reply = 1, _says("lie")
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act("a_ask", "p_high", "interview", payload={"subject": "p_low", "on": "Hh"}, day=1, form="met")], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert [e.kind for e in out][:2] == ["interview.asked", "news.told"] and ("lie.called" in [e.kind for e in out]) is called

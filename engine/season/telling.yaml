@@ -155,6 +155,7 @@ sentences:
   confession.partial: "{whom} admitted part of it to {who}"
   confession.withheld: "{whom} would not confess to {who}"
   confidence.broken: "{who} passed on what was told in confidence about {whom}"
+  lie.called: "{who} was called a liar over what they said of {whom}"
   construal.impossible: "{who} found no other way to read {whom}"
   contest.undecided: "{who} and {whom} fought and neither won"
   convene.refused: "{who} could not call a sitting on {whom}"
@@ -464,6 +465,7 @@ feelings:
   home: "it was for their own home"
   charge: "that place was in their charge"
   friend: "it was for a friend"
+  faith: "it was what they believed"
   harmed: "of what that one had done to them or theirs"
 
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
@@ -954,8 +956,9 @@ sitting:
   matters.post: "It touches their post"
   matters.kin: "It touches their family"
   matters.harmed: "They have been wronged by the one they face"
+  matters.long: "It will not be settled in a word"        # a talk of more than one turn each
   matters.all: "They speak for themselves in every talk"
-  matters.few: "They speak for themselves only where it matters to them"
+  matters.few: "They speak for themselves only where it matters to them, or the talk is a long one"
   for: "for the side that raised it"
   against: "for the side it was raised against"
   leans: "The room leans their way"

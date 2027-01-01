@@ -304,6 +304,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season._DEED_DOERS_SIDE",
+      "name": "_DEED_DOERS_SIDE",
+      "value": -1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/data/goals.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season._STANCE_SIGNS",
       "name": "_STANCE_SIGNS",
       "value": [
@@ -1044,17 +1055,6 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, \"two seasons standing\") [ASSUMPTION; Jordan to correct]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season._DEED_DOERS_SIDE",
-      "name": "_DEED_DOERS_SIDE",
-      "value": -1,
-      "kind": "scalar",
-      "module": "engine.season",
-      "file": "engine/season/queries/world_q.py",
-      "note": "",
       "citation": null,
       "citation_grade": null
     },
