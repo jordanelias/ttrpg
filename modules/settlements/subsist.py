@@ -33,7 +33,7 @@ THE RULE (items 3a/3b and plan position `19d`):
     eaters whose home's chain passes through it, summed by `drawn_under` -- kept only where positive.
     It NESTS (a hearth and its settlement can both report one hungry household): the Query's meaning.
   * THE BODY: `lost = body_step x (units short, summed in kind order) x the eater's severity multiplier
-    (1 when none is given)`, truncated to an int; under `per_head` (fixture `hunger_loss`, B12b.35) the
+    (1 when none is given)`, truncated to an int, the units short being the share of its bread it lacks (the kinds `SubsistInput.hungers` names; ED-SE-0122) of its whole meal; under `per_head` (fixture `hunger_loss`, B12b.35) the
     `body_step x units` magnitude is first divided by the eater's `Person.weight` (floor division: one
     ladder for the body, per head), so a weight-20 cohort short the same per head loses what a weight-2 one does; the multiplier is the host's draw (`SubsistInput.severity`),
     this module draws nothing. Nothing falls at `lost <= 0` (the `body_step = 0` control arm, or a severity
@@ -41,6 +41,8 @@ THE RULE (items 3a/3b and plan position `19d`):
   The ORDER RULE (#353 §25: draw before produce) is the host's: MATTER calls this before the yield.
 """
 from __future__ import annotations
+
+from fractions import Fraction
 
 from engine.season.queries.inputs import BodyFall, SubsistInput, SubsistOutcome, Under
 
@@ -110,9 +112,13 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
     bodies = dict(inp.bodies)
     sev = dict(inp.severity)
     weight_of = {e.pid: e.weight for e in inp.larder.eaters}
+    meal = {row.pid: {cell[0]: cell[1] for cell in row.cells} for row in draw.rows}
     falls = []
     for pid in sorted(short):
-        units = sum(short[pid].values())
+        # ED-SE-0122: a want of bread does all the harm a want of the whole meal would, in proportion, and a want of salt none
+        bread = [kind for kind in meal[pid] if inp.hungers is None or kind in inp.hungers]
+        units = Fraction(sum(short[pid].get(kind, 0) for kind in bread) * sum(meal[pid].values()), sum(meal[pid][kind] for kind in bread) or 1)
+        units = int(units) if units.denominator == 1 else units
         # B12b.35: the Partial band's magnitude, per head under `per_head`. The severity multiplies BEFORE the one rounding (an `int` cut of the whole product), so a
         # per-head loss under a severity above one is not floored first and then scaled; `per_cohort` is the product cut once, as it was.
         raw = inp.body_step * units * sev.get(pid, 1)

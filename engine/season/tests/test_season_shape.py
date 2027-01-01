@@ -9314,7 +9314,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # (`loop/matter.py`, B12a.10 and B12a.64) and the hunger severity draw and the ending draw (`queries/world_q.py`, B12a.61 and B12a.12). None resolves an act, a contest or an
     # inquiry, which is what `S27.2`'s refusal of a second resolver guards; they are the world's own keyed draws (`16_PESSIMIST_GAME_the_world_draws`). The set is EQUALITY, so a
     # third file that rolls turns this red as before.
-    WORLD_DRAWS = {"loop/matter.py", "queries/world_q.py"}
+    # ED-FA-0167: and how well each lord kept their town this season (`loop/keeping.py`), one keyed draw a season, which grades no act.
+    WORLD_DRAWS = {"loop/keeping.py", "loop/matter.py", "queries/world_q.py"}
     assert producers == WORLD_DRAWS, (
         f"the season package produces a margin in {sorted(producers)} (expected only the world draws in {sorted(WORLD_DRAWS)}). Since `31a` the host builds "
         "the typed input record and calls the module entry; the dice and the net are the module's (the "

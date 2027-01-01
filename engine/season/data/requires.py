@@ -527,6 +527,7 @@ class Basis(Requirement):
     `purview_or_occupation` (B23.04, v14 f5 D-18; GOVERN-047) is `purview` OR the seat's faction occupies the subject (`world_q.occupying_faction` with `unheld=True`, the one
     owner of occupation, as `_seize_rung` asks it): `seize_place`'s authority, so the precondition stops refusing what the effect admits. WORLD-ONLY for `command`'s reason
     (who stands where NOW is the world's to decide; a deposited stale reading would stop a later seizure from being formed on).
+    `purview_or_within` (ED-SE-0123) is `purview` OR the actor stands inside the subject (`state/gate.py::commands_within`): `surrender`'s. WORLD-ONLY for the same reason.
     `command` (B21.20, A-22) is `world_q.commands`: whom the seat may order (the sworn, the holder of a seat it may
     revoke, an unseated person in its land), which is not the purview of the person's place. Each is
     a `REQUIRES_STEMS` member, so a misspelt rule refuses at load rather than reading UNKNOWN forever.
@@ -908,7 +909,7 @@ READS_OTHERWISE_STEM = "reads_otherwise"
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "contain.path", "held_by", "present_at",
-    "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
+    "claim.held", "rank", "purview", "purview_or_occupation", "purview_or_within", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
     "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
     "at_liberty", "answerable", "forgivable", "holdable", "keeps",
@@ -962,7 +963,7 @@ CLAUSE_STEM = "clause"
 SPELL_STEM = "spell"      # R04.c2d B37.04: the stem of `spell:season/want/age`, the Observations a spell's `body.changed` carries
 # `SPELL_STEM` is in the set below: `spell:season/want/age` is what a spell read of a person, a record on his `body.changed`, never a claim about him.
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute", SPELL_STEM,
-                              "stage_open", "command", "admitted", "purview_or_occupation",
+                              "stage_open", "command", "admitted", "purview_or_occupation", "purview_or_within",
                               "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
                               "at_liberty", "answerable", "forgivable", "holdable", "keeps",
                               CLAUSE_STEM}) | SENSITIVITY_STEMS

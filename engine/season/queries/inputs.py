@@ -1475,6 +1475,7 @@ class SubsistInput:
     per_head: bool = False
     short_before: tuple = ()
     once_held: tuple = ()
+    hungers: Optional[tuple] = None     # ED-SE-0122: the kinds whose want harms a body (bread, never salt); None is every kind
 
 
 @dataclass(frozen=True)
