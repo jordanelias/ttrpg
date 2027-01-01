@@ -644,24 +644,30 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
     """THE HOST THAT PLAYS `person` IN A SITTING (`headless --world hearing --play <id>`; `queries/inputs.py::PlayHost`, B24.05): his exchanges are read from `read` -- one line
     each, the index of the `Option` he makes (blank: the first) -- after the board, his hand and his options are printed through `out`. The rest of the world, the season's
     own acts included, is the shipped chooser's: the played form of the sitting is the automatic form with one decider swapped (REM-31's shape: no Event, carrier or id records
-    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a blank is what they think best, and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
+    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a blank leaves it to their own judgement (`None`: whatever decides for them unplayed), and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
     from ..queries.inputs import Choice, PlayHost
     from ..seam.wrappers.sigma import PROCEEDING_ROLE
 
-    def decide(view) -> Choice:
+    def decide(view) -> Optional[Choice]:
         if pages is not None:
+            if pages().left:
+                return None
             for line in pages().sitting(view):
                 out(line)
-            best = max(range(len(view.options)), key=lambda i: view.options[i].ev)
             while True:
-                text = _typed("They say (a number; blank, what they think best; or more): ", read)
+                text = _typed("They say (a number; blank, their own judgement; leave, the rest of it to them; or more): ", read)
                 if text.strip().casefold() == "more":
                     for line in pages().sitting(view, everything=True):
                         out(line)
                     continue
+                if text.strip().casefold() == "leave":
+                    pages().left = True
+                    return None
                 chosen = picked(text, len(view.options))
-                if chosen is None or (not isinstance(chosen, str) and len(chosen) == 1):
-                    o = view.options[best if chosen is None else chosen[0]]
+                if chosen is None:
+                    return None
+                if not isinstance(chosen, str) and len(chosen) == 1:
+                    o = view.options[chosen[0]]
                     return Choice(o.move, o.ground, o.item, o.relation)
                 out(chosen if isinstance(chosen, str) else "One thing is said at a time.")
         out(f"-- exchange {view.n} · {view.mover} · {view.side} · issue {view.issue} · turns left {view.turns_left}")
@@ -677,7 +683,7 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
             raise SystemExit(f"{at} is not in the options 0..{len(view.options) - 1}")
         o = view.options[at]
         return Choice(o.move, o.ground, o.item, o.relation)
-    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide})
+    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide}, asks=None if pages is None else lambda pid, inp, act: pages().talk(pid, inp, act))
 
 
 def board_lines(w: World, pid: str) -> list:

@@ -50,9 +50,9 @@ def test_a_want_lost_or_given_up_makes_way_for_the_second():
     s = next(r for r in won.fixtures.get("own_wants") if r.met is not None and r.about in won.persons)
     seeker = won.persons[s.holder]
     _hears(seeker, s.met, "held_by", s.about, when=won.tick + 1)
-    assert world_q.want_state(seeker, s) == "open", "another's taking the seat is not their winning it"
+    assert world_q.want_state(seeker, s, won.fixtures) == "open", "another's taking the seat is not their winning it"
     _hears(seeker, s.met, "held_by", s.holder, when=won.tick + 2)
-    assert world_q.want_state(seeker, s) == "met"
+    assert world_q.want_state(seeker, s, won.fixtures) == "met"
     next(t for t in p.tenures if t.kind == "commit" and t.object == x.prop).until = w.tick      # released
     w.discard_caches()
     assert _wants(w, p.id) == [f"{x.prop}_2"]

@@ -2497,7 +2497,7 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
         law="B12b.19 -- a share is a part of a stock handed over (A-56); a member no arithmetic can apply would be a choice nothing performs")
-# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interview` and `interrogate` carry as a choice.
+# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interrogate` carries as a choice.
 # Ordered, because `choice_sourced` fans the Candidates in this order; exactly `calm` (the default and the control: no level) and `press`. Refused at import for any other roster.
 QUESTIONING_LEVELS = roster("questioning_levels", ordered=True)
 QUESTIONING_KEY = "questioning"
@@ -3149,6 +3149,7 @@ def check_capability_fixtures(fixtures: dict) -> None:
 # Events of named kinds and never stored. This loader keeps the rows' shape and refuses a bad one; what a row MEANS is the fold's,
 # `queries/clock.py::clock_fold`, and the attribution an Event carries into it is `queries/world_q.py::clock_events`'.
 # ---------------------------------------------------------------------------
+_OTHER_FACTION = "other"     # roster-exempt: this loader's own grammar too, whoever is not of the faction a feeder's other cell names (`queries/clock.py::OTHER`, the same word)
 _ANY_FACTION = "any"     # roster-exempt: this loader's own grammar, the token a feeder writes for "every faction" (no member is spelt here)
 
 
@@ -3195,6 +3196,8 @@ def _load_clocks(rows, kinds, factions) -> dict:
     def _faction(v, where):
         if v == _ANY_FACTION:
             return None
+        if v == _OTHER_FACTION:
+            return v
         if v not in factions:
             bad.append(f"{where}: {v!r} is neither `{_ANY_FACTION}` nor one of `rosters: factions` {sorted(factions)}")
             return None
@@ -3224,6 +3227,8 @@ def _load_clocks(rows, kinds, factions) -> dict:
                 bad.append(f"{where}: sign {f['sign']!r} is not +1 or -1")
             if not is_number(f["weight"]) or f["weight"] < 0:
                 bad.append(f"{where}: weight {f['weight']!r} is no number not below 0")
+            if _OTHER_FACTION in (f["actor_faction"], f["against"]) and {f["actor_faction"], f["against"]} <= {_ANY_FACTION, _OTHER_FACTION}:
+                bad.append(f"{where}: `{_OTHER_FACTION}` beside no faction: other than whom?")
             feeders.append(ClockFeeder(f["kind"], f["sign"], f["weight"], _faction(f["actor_faction"], where), _faction(f["against"], where)))
         bands = []
         for i, b in enumerate(row.get("bands") or ()):
@@ -3347,7 +3352,7 @@ OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() i
 def church_faction() -> Optional[str]:
     """THE CHURCH, structurally (v12 B21d.04's reading, moved here as its one owner at B21d.06): the faction Proposition id the `church_influence` row's
     feeders name as an actor's faction, read from the row and named nowhere in code; `None` where they name none (or several)."""
-    named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None}
+    named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None, _OTHER_FACTION}
     return next(iter(named)) if len(named) == 1 else None
 
 

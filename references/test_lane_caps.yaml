@@ -9,6 +9,20 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a head leans against a peace that leaves a lost town with the enemy, and to it once the war is weary, a ruler is held or a town of theirs is besieged; the player is offered it throughout
+      - batch: LIES (workplan v19 part 4, 2027-01-01)
+        added: 15
+        behaviour: >-
+          a person seen alive is not believed dead, and a look outweighs word of no later time; a lie forms only where it gains its teller something and nobody he takes to know better is by; one
+          who knows better calls it before those there, who remember it; a hated teller is doubted; an honest repeat of old news is no lie; nobody talks to somebody they believe dead
+      - batch: whom a joining asks and what the Church's influence counts (`ED-IN-0343` to `0345`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          a believer is held back from an enemy creed and one who has turned is drawn; a letter gets no yes for a house thought less of than one's own, but where family is; the Church's own business moves nothing and
+          deeds across its edge do, both ways; whose somebody was is read at the moment of the deed, from the world's first day, and after a death; towns yielded count
       - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
         added: 3
         behaviour: >-
@@ -55,13 +69,18 @@ lanes:
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 10
+        added: 14
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they
       - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: FIELDWORK, the visit and the answer (`ED-FI-0059`, `ED-FI-0060`, `ED-IN-0615`, 2027-01-01)
+        added: 19
+        behaviour: >-
+          a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
   engine:
     base: 1017
     warrants: []
