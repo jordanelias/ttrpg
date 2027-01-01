@@ -8574,8 +8574,8 @@ def _harm_of(verb: str) -> float:
 def presses(w: World, p: Person, classes) -> tuple:
     """A REFUSED DEMAND GOES ON PRESSING BOTH HOUSES: `((verb, id, steps), ...)`, what it adds, in occasion steps, to each act `rosters.yaml: occasion_answers` lists under `demand_refused` that a head `p` could already do (`classes`, the ids
     their questions carry for it) to the other house: to its people, its posts and its stores, and to raise their own men. It grows a step for each season the demand stands (`_pressed_since`), up to what an occasion is worth, less what the act itself
-    does to the other (`_harm_of`): so a word, a case or a motion is thought of first and a post taken later, and each is still weighed with what it costs them. And to giving up what is asked of them it adds the harm the asker's house
-    has done theirs since it asked, never the mere waiting: nobody gets a town by asking. `()` for who heads nothing."""
+    does to the other (`_harm_of`): so a word, a case or a motion is thought of first and a post taken later, and each is still weighed with what it costs them. And to giving up what is asked of them it adds the harm they have heard of the asker's house
+    doing theirs since it asked, the worst of each season, never the mere waiting: nobody gets a town by asking. `()` for who heads nothing."""
     worth: dict = {}
     for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id):
         for other in (f for f in FACTION_BY_PROP if f != own):
@@ -8588,10 +8588,14 @@ def presses(w: World, p: Person, classes) -> tuple:
                 for verb in OCCASION_ANSWERS["demand_refused"]["answered_by"]:
                     steps = stood - _harm_of(verb)
                     for x in {i for i, c in classes if c == VERB_TABLE[verb].referent_class} if steps > 0 else ():
-                        if _presses_on(w, p, verb, x, other) and steps > worth.get((verb, x), 0.0):
+                        if _presses_on(w, p, own, verb, x, other) and steps > worth.get((verb, x), 0.0):
                             worth[verb, x] = steps
-                if house == own and (done := ltr_sum(g for when, g, _i in harms_between(w, p, own, asker) if when > asked.when)):
-                    worth["surrender", asked.value] = done
+                gravest: dict = {}      # the worst of each season they heard of any: one deed may be told them twice
+                for when, grade, _i in harms_between(w, p, own, asker) if house == own else ():
+                    if when > asked.when:
+                        gravest[when] = max(gravest.get(when, 0.0), grade)
+                if gravest:
+                    worth["surrender", asked.value] = min(ltr_sum(gravest.values()), w.fixtures.get("occasion_steps"))
     return tuple((*k, v) for k, v in sorted(worth.items()))
 
 
@@ -8600,8 +8604,8 @@ def _told_no_court(w: World, accuser: str, accused: str) -> bool:
     return any(r.kind == CASE_KIND and isinstance(r.subject_matter, dict) and (r.subject_matter.get("accuser"), r.subject_matter.get("terms")) == (accuser, accused) and r.subject_matter.get("unheard") for r in w.records.values())
 
 
-def _presses_on(w: World, p: Person, verb: str, x: str, other: str) -> bool:
-    """Would `verb` on `x`, by `p`, press on the house `other`: one of its people, a post one of them sits in that `p` may take back, land of its own that `p` may levy; or `p`'s own army, with men still to raise?"""
+def _presses_on(w: World, p: Person, own: str, verb: str, x: str, other: str) -> bool:
+    """Would `verb` on `x`, by `p`, press on the house `other`: one of its people, a post one of them sits in that `p` may take back, land of its own that `p` may levy; or an army of `own`'s that `p` commands, with men still to raise?"""
     if x in w.offices:
         sits = hold_force(w, x)
         return sits is not None and faction_holding(w, sits.subject) == other and any(may_dismiss(w, p.id, t.object, w.offices[x]) for t in w.seat_holds(p.id))
@@ -8609,7 +8613,7 @@ def _presses_on(w: World, p: Person, verb: str, x: str, other: str) -> bool:
         return faction_holding(w, x) == other and not (verb == "open_case" and _told_no_court(w, p.id, x))
     if x in w.rungs:
         return holder_faction_of(w, x) == other and consented(w, p.id, x, verb=verb)
-    return x in dict(army_needs(w, p)).get("muster_room", ())
+    return x in dict(army_needs(w, p)).get("muster_room", ()) and w.records[x].subject_matter["faction"] == own
 
 
 def _in_person(said: "dict | None") -> bool:

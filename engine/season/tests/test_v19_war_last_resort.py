@@ -170,9 +170,24 @@ def test_a_demand_refused_goes_on_pressing_both_houses_and_waiting_wins_no_town(
     q = Question("q:x", "need", (DUCHESS,), DUCHESS, demand_adds=(("open_case", DUCHESS, 3.0),))
     case = Candidate("open_case", DUCHESS, {"subject": DUCHESS})
     assert choose.occasion_of(duke, case, q, w.fixtures) == (DUCHESS, "demand_refused", 3.0) and choose.occasion_of(duke, case, replace(q, demand_adds=()), w.fixtures) is None
+    assert choose.occasion_of(duke, case, replace(q, occasions=((DUCHESS, "war_means"),)), w.fixtures) == (DUCHESS, "war_means", w.fixtures.get("occasion_steps") + 3.0), "it did not add to another reason"
+    post = next(o for o in sorted(w.offices) if (h := Q.hold_force(w, o)) is not None and h.subject != DUKE and any(Q.may_dismiss(w, DUKE, t.object, w.offices[o]) for t in w.seat_holds(DUKE)))
+    sits, army = Q.hold_force(w, post), next(r for r, x in w.records.items() if x.kind == "army" and x.subject_matter["faction"] == VAR)
+    hers = next(x for x in sorted(w.persons) if x != DUCHESS and not w.persons[x].is_cohort and Q.faction_holding(w, x) == HAF)
+    more = {*about, (post, "Office"), (army, "Record.army")}
+    assert "revoke" not in {v for v, _x, _s in Q.presses(w, duke, more)}, "his own man's post"
+    sits.until = w.tick
+    w.add_tenure(Tenure("t_hers", hers, post, "hold", since=w.tick))
+    assert {("revoke", post, 1.0), ("recruit", army, 3.0)} <= set(Q.presses(w, duke, more)), "a post taken back weighs less by the harm it does"
+    asks = Q.questions_for(w, duke)
+    assert asks and all(("recruit", army, 3.0) in x.demand_adds for x in asks), "no question of his carries it"
+    w.tick += 9
+    assert {s for _v, _x, s in Q.presses(w, duke, about)} == {w.fixtures.get("occasion_steps")}, "it grew past what an occasion is worth"
+    w.tick -= 9
     w.records["rec_no_court"] = Record("rec_no_court", TOWN, "case", subject_matter={"terms": DUCHESS, "accuser": DUKE, "charge": None, "arrangement": None, "unheard": "no court"})
     assert dict((v, s) for v, _x, s in Q.presses(w, duke, about)) == {"petition": 3.0}, "pressed to a case he has been told no court will hear"
     straw = _harmed(w, DUCHESS, DUKE, "tenure.revoked", w.tick)
+    _harmed(w, DUCHESS, DUKE, "arrest.made", w.tick)      # told again, or another that season: the worst of it counts
     assert ("surrender", asked.value, 2) in Q.presses(w, duchess, about) and straw, "pressed on, she has no more reason to yield"
     with monkeypatch.context() as war:
         war.setattr(Q, "at_war", lambda *_: True)

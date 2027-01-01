@@ -6642,7 +6642,7 @@
         },
         "quarrel_gains": {
           "source": "ED-FA-0144 (three rulers, part C: being gained on)",
-          "note": "THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which says to whom each is laid). They build a quarrel, are never its last straw (`WAR_STRAW_GRADE`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]",
+          "note": "THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which says to whom each is laid). They build a quarrel, are never its last straw (`world_q.last_straw`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]",
           "values": {
             "matter.determined": 0.33,
             "motion.carried": 0.33,
