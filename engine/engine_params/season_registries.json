@@ -6490,6 +6490,7 @@
             "duel.yielded": "settlement",
             "duel.fought": "settlement",
             "card.spread": "province",
+            "strife.told": "realm",
             "card.spell": "province",
             "town.refused": "realm",
             "riot.made": "realm",
@@ -7598,7 +7599,8 @@
           "values": [
             "finding.none",
             "inquiry.refused",
-            "interview.refused"
+            "interview.refused",
+            "strife.told"
           ]
         },
         "finding_none_deposit_arms": {
@@ -14193,7 +14195,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 0
-          }
+          },
+          "says": "{whom} is going hungry"
         },
         "dearth": {
           "deck": "hunger",
@@ -14218,7 +14221,8 @@
               1
             ],
             "least": 2
-          }
+          },
+          "says": "hunger stands in town after town of {whom}"
         },
         "hungry_realm": {
           "deck": "hunger",
@@ -14234,7 +14238,8 @@
               6
             ],
             "least": 2
-          }
+          },
+          "says": "more than one town in six of {whom} is hungry"
         },
         "lean_harvest": {
           "deck": "hunger",
@@ -14242,7 +14247,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "after the harvest a town of {whom} has less than a year's food within reach"
         },
         "kept_from_food": {
           "deck": "hunger",
@@ -14250,7 +14256,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 1
-          }
+          },
+          "says": "{whom} starves, cut off from food by war|: {sides}"
         },
         "fever": {
           "deck": "hunger",
@@ -14258,7 +14265,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a fever fell on {whom}"
         },
         "fever_carried": {
           "deck": "hunger",
@@ -14266,7 +14274,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a fever was carried into {whom}"
         },
         "failing_holder": {
           "deck": "succession",
@@ -14294,7 +14303,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a seat is disputed at {whom}|: {sides}"
         },
         "child_in_chair": {
           "deck": "succession",
@@ -14302,7 +14312,8 @@
           "clock": null,
           "line": {
             "stood": 1
-          }
+          },
+          "says": "a child holds a seat at {whom}|: {sides}"
         },
         "seats_unfilled": {
           "deck": "succession",
@@ -14319,7 +14330,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "more than half the seats of {whom} are empty"
         },
         "contested": {
           "deck": "succession",
@@ -14327,7 +14339,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "the seat of {whom} is claimed by more than one|: {sides}"
         },
         "uneven_levy": {
           "deck": "dues",
@@ -14336,7 +14349,8 @@
           "line": {
             "many": 2,
             "within": 4
-          }
+          },
+          "says": "{whom} has been taken from again and again, where another town of the same holder was spared|; last by {sides}"
         },
         "dues_refused": {
           "deck": "dues",
@@ -14344,7 +14358,8 @@
           "clock": null,
           "line": {
             "stood": 1
-          }
+          },
+          "says": "{whom} refuses what it is asked to pay"
         },
         "dues_withheld": {
           "deck": "dues",
@@ -14361,7 +14376,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} refuses what it is asked to pay"
         },
         "plea_unanswered": {
           "deck": "governance",
@@ -14369,7 +14385,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 2
-          }
+          },
+          "says": "a plea from {whom} lies unanswered by {sides}"
         },
         "land_unheard": {
           "deck": "governance",
@@ -14386,7 +14403,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} has asked and had no answer"
         },
         "case_waiting": {
           "deck": "governance",
@@ -14394,7 +14412,8 @@
           "clock": "docket_lapse",
           "line": {
             "stood": 2
-          }
+          },
+          "says": "a case waits to be heard at {whom}|: {sides}"
         },
         "seat_unobeyed": {
           "deck": "governance",
@@ -14403,7 +14422,8 @@
           "line": {
             "within": 4,
             "least": 2
-          }
+          },
+          "says": "at {whom}, more orders are refused than obeyed|: {sides}"
         },
         "oath_given_back": {
           "deck": "governance",
@@ -14411,7 +14431,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "an oath was given back, and the ground kept, at {whom}|: {sides}"
         },
         "blood": {
           "deck": "governance",
@@ -14428,7 +14449,8 @@
           "line": {
             "stood": 0,
             "least": 3
-          }
+          },
+          "says": "three troubles stand at once in {whom}"
         },
         "occupation": {
           "deck": "foreign_rule",
@@ -14436,7 +14458,8 @@
           "clock": 0,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "soldiers of another side stand in {whom}|: {sides}"
         },
         "land_held": {
           "deck": "foreign_rule",
@@ -14453,7 +14476,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "soldiers of another side stand in most of {whom}"
         },
         "not_given_up": {
           "deck": "foreign_rule",
@@ -14461,7 +14485,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "{whom} was taken and has not been given back|: {sides}"
         },
         "fields_lost": {
           "deck": "foreign_rule",
@@ -14510,7 +14535,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "the Church took {whom}"
         },
         "church_asks": {
           "deck": "faith",
@@ -14518,6 +14544,25 @@
           "clock": null,
           "line": {
             "stood": 1
+          },
+          "says": "the Church has asked about {whom} and had no answer from {sides}"
+        },
+        "faith_contended": {
+          "deck": "faith",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "faith",
+            "within": 4
+          }
+        },
+        "empire_contended": {
+          "deck": "foreign_rule",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "empire",
+            "within": 4
           }
         },
         "risen": {
@@ -14543,7 +14588,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} has risen"
         },
         "lower_plea": {
           "deck": "rank",
@@ -14552,7 +14598,8 @@
           "line": {
             "stood": 2,
             "asker": "southern_einhir"
-          }
+          },
+          "says": "those held lower in {whom} have asked and had no answer from {sides}"
         },
         "fed_short_abroad": {
           "deck": "soldiers",
@@ -14560,7 +14607,8 @@
           "clock": null,
           "line": {
             "stood": 2
-          }
+          },
+          "says": "soldiers fed from {whom} go short abroad|: {sides}"
         },
         "sentenced": {
           "deck": "persecution",
@@ -14569,7 +14617,8 @@
           "line": {
             "many": 3,
             "within": 4
-          }
+          },
+          "says": "one court has sentenced person after person of {whom}|: {sides}"
         }
       }
     },
@@ -22730,6 +22779,17 @@
           "social": "false",
           "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
           "emits": "`card.drawn` \u00b7 `card.spread` \u00b7 `card.spell`"
+        },
+        {
+          "kind": "Rung",
+          "field": "strife",
+          "steps": [
+            "CAL"
+          ],
+          "class": "CALENDAR",
+          "social": "false",
+          "by": "the Chronicle; strife decks S3 (ED-WR-0126). A strife's card is told at a place, or told as over. NOTHING IS STORED on the Rung, as with `card`: the write is the record, and `loop/strife_cards.py::tell_strife`, its one writer, reads what has been told off the log. CALENDAR's, as a date's firing is: it comes due as a stretch ends and nobody does it",
+          "emits": "`strife.told`"
         },
         {
           "kind": "Rung",

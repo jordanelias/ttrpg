@@ -42,47 +42,51 @@ figures:
 # A row: `deck`, the kind of strife it belongs to, one of `decks`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's name,
 # or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so often;
 # `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose plea and what part of a body's health the kind
-# is about. NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord (card S4 waits
+# is about. NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`; the cards are told by it (`loop/strife_cards.py`). NOT READ: a town turned against its lord (card S4 waits
 # for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn ground or a broken grant.
-# [ASSUMPTION; Jordan to correct: every line]
+# `says`: what the card tells the realm (`loop/strife_cards.py`), `{whom}` the place and `{sides}` those it is between; what follows `|` is said only where it names any; a row without it is told by no card. Those with a card and no `says`: an empty chair
+# and a town risen, whose own news names them; a failing holder, told in private (`31_framework.md` section 11) and not yet built; blood between two houses, whose sides name a killer nobody may have found out; and two fields lost, a war gone quiet and captives still held, which have no place.
+# [ASSUMPTION; Jordan to correct: every line, and every sentence]
 decks: [hunger, succession, dues, governance, foreign_rule, faith, rank, soldiers, persecution]
 troubles:
-  hunger:           {deck: hunger, card: The empty granary, clock: recall_suspicion, line: {stood: 0}}
+  hunger:           {deck: hunger, card: The empty granary, clock: recall_suspicion, line: {stood: 0}, says: "{whom} is going hungry"}
   dearth:           {deck: hunger, card: null, clock: null, line: {stood: 0}}
-  hungry_land:      {deck: hunger, card: The hungry province, clock: recall_suspicion, line: {of: hunger, over: [territory, duchy], share: [0, 1], least: 2}}
-  hungry_realm:     {deck: hunger, card: The realm goes short, clock: null, line: {of: hunger, over: [realm], share: [1, 6], least: 2}}
-  lean_harvest:     {deck: hunger, card: The lean year, clock: null, line: {stood: 0}}
-  kept_from_food:   {deck: hunger, card: Whose granary is full, clock: recall_suspicion, line: {stood: 1}}
-  fever:            {deck: hunger, card: The fever town, clock: null, line: {stood: 0}}
-  fever_carried:    {deck: hunger, card: The fever road, clock: null, line: {stood: 0}}
+  hungry_land:      {deck: hunger, card: The hungry province, clock: recall_suspicion, line: {of: hunger, over: [territory, duchy], share: [0, 1], least: 2}, says: "hunger stands in town after town of {whom}"}
+  hungry_realm:     {deck: hunger, card: The realm goes short, clock: null, line: {of: hunger, over: [realm], share: [1, 6], least: 2}, says: "more than one town in six of {whom} is hungry"}
+  lean_harvest:     {deck: hunger, card: The lean year, clock: null, line: {stood: 0}, says: "after the harvest a town of {whom} has less than a year's food within reach"}
+  kept_from_food:   {deck: hunger, card: Whose granary is full, clock: recall_suspicion, line: {stood: 1}, says: "{whom} starves, cut off from food by war|: {sides}"}
+  fever:            {deck: hunger, card: The fever town, clock: null, line: {stood: 0}, says: "a fever fell on {whom}"}
+  fever_carried:    {deck: hunger, card: The fever road, clock: null, line: {stood: 0}, says: "a fever was carried into {whom}"}
   failing_holder:   {deck: succession, card: The holder is failing, clock: null, line: {stood: 0, below: [1, 2]}}
   empty_chair:      {deck: succession, card: The vacant chair, clock: 0, line: {stood: 0}}
-  disputed_chair:   {deck: succession, card: Two claimants, clock: null, line: {stood: 0}}
-  child_in_chair:   {deck: succession, card: A child in the chair, clock: null, line: {stood: 1}}
-  seats_unfilled:   {deck: succession, card: Seats unfilled, clock: null, line: {of: empty_chair, over: [territory, duchy], share: [1, 2], least: 2}}
-  contested:        {deck: succession, card: Two claimants, clock: null, line: {stood: 0}}
-  uneven_levy:      {deck: dues, card: The uneven levy, clock: null, line: {many: 2, within: 4}}
-  dues_refused:     {deck: dues, card: The writ defied, clock: null, line: {stood: 1}}
-  dues_withheld:    {deck: dues, card: The dues withheld, clock: null, line: {of: dues_refused, over: [territory, duchy], share: [1, 2], least: 2}}
-  plea_unanswered:  {deck: governance, card: Petitioners at the gate, clock: recall_suspicion, line: {stood: 2}}
-  land_unheard:     {deck: governance, card: The province unheard, clock: recall_suspicion, line: {of: plea_unanswered, over: [territory, duchy], share: [1, 2], least: 2}}
-  case_waiting:     {deck: governance, card: The assize, clock: docket_lapse, line: {stood: 2}}
-  seat_unobeyed:    {deck: governance, card: The writ defied, clock: null, line: {within: 4, least: 2}}
-  oath_given_back:  {deck: governance, card: The oath given back, clock: null, line: {stood: 0}}
+  disputed_chair:   {deck: succession, card: Two claimants, clock: null, line: {stood: 0}, says: "a seat is disputed at {whom}|: {sides}"}
+  child_in_chair:   {deck: succession, card: A child in the chair, clock: null, line: {stood: 1}, says: "a child holds a seat at {whom}|: {sides}"}
+  seats_unfilled:   {deck: succession, card: Seats unfilled, clock: null, line: {of: empty_chair, over: [territory, duchy], share: [1, 2], least: 2}, says: "more than half the seats of {whom} are empty"}
+  contested:        {deck: succession, card: Two claimants, clock: null, line: {stood: 0}, says: "the seat of {whom} is claimed by more than one|: {sides}"}
+  uneven_levy:      {deck: dues, card: The uneven levy, clock: null, line: {many: 2, within: 4}, says: "{whom} has been taken from again and again, where another town of the same holder was spared|; last by {sides}"}
+  dues_refused:     {deck: dues, card: The writ defied, clock: null, line: {stood: 1}, says: "{whom} refuses what it is asked to pay"}
+  dues_withheld:    {deck: dues, card: The dues withheld, clock: null, line: {of: dues_refused, over: [territory, duchy], share: [1, 2], least: 2}, says: "most of {whom} refuses what it is asked to pay"}
+  plea_unanswered:  {deck: governance, card: Petitioners at the gate, clock: recall_suspicion, line: {stood: 2}, says: "a plea from {whom} lies unanswered by {sides}"}
+  land_unheard:     {deck: governance, card: The province unheard, clock: recall_suspicion, line: {of: plea_unanswered, over: [territory, duchy], share: [1, 2], least: 2}, says: "most of {whom} has asked and had no answer"}
+  case_waiting:     {deck: governance, card: The assize, clock: docket_lapse, line: {stood: 2}, says: "a case waits to be heard at {whom}|: {sides}"}
+  seat_unobeyed:    {deck: governance, card: The writ defied, clock: null, line: {within: 4, least: 2}, says: "at {whom}, more orders are refused than obeyed|: {sides}"}
+  oath_given_back:  {deck: governance, card: The oath given back, clock: null, line: {stood: 0}, says: "an oath was given back, and the ground kept, at {whom}|: {sides}"}
   blood:            {deck: governance, card: Blood between two houses, clock: null, line: {stood: 2}}
-  failing_place:    {deck: governance, card: The failing town, clock: null, line: {stood: 0, least: 3}}
-  occupation:       {deck: foreign_rule, card: Under another's banner, clock: 0, line: {stood: 0}}
-  land_held:        {deck: foreign_rule, card: A province held, clock: null, line: {of: occupation, over: [territory, duchy], share: [1, 2], least: 2}}
-  not_given_up:     {deck: foreign_rule, card: The town not given up, clock: null, line: {stood: 0}}
+  failing_place:    {deck: governance, card: The failing town, clock: null, line: {stood: 0, least: 3}, says: "three troubles stand at once in {whom}"}
+  occupation:       {deck: foreign_rule, card: Under another's banner, clock: 0, line: {stood: 0}, says: "soldiers of another side stand in {whom}|: {sides}"}
+  land_held:        {deck: foreign_rule, card: A province held, clock: null, line: {of: occupation, over: [territory, duchy], share: [1, 2], least: 2}, says: "soldiers of another side stand in most of {whom}"}
+  not_given_up:     {deck: foreign_rule, card: The town not given up, clock: null, line: {stood: 0}, says: "{whom} was taken and has not been given back|: {sides}"}
   fields_lost:      {deck: foreign_rule, card: The council of war, clock: null, line: {many: 2, within: 4}}
   war_gone_quiet:   {deck: foreign_rule, card: Terms sought, clock: null, line: {stood: 2}}
   still_held:       {deck: foreign_rule, card: The prisoners of the war, clock: null, line: {stood: 1}}
   civil_war:        {deck: foreign_rule, card: null, clock: null, line: {stood: 0}}
   foreign_war:      {deck: foreign_rule, card: null, clock: null, line: {stood: 0}}
-  church_took:      {deck: faith, card: The Church takes ground, clock: null, line: {stood: 0}}
-  church_asks:      {deck: faith, card: The Church asks for ground, clock: null, line: {stood: 1}}
+  church_took:      {deck: faith, card: The Church takes ground, clock: null, line: {stood: 0}, says: "the Church took {whom}"}
+  church_asks:      {deck: faith, card: The Church asks for ground, clock: null, line: {stood: 1}, says: "the Church has asked about {whom} and had no answer from {sides}"}
+  faith_contended:  {deck: faith, card: null, clock: null, line: {axis: faith, within: 4}}
+  empire_contended: {deck: foreign_rule, card: null, clock: null, line: {axis: empire, within: 4}}
   risen:            {deck: rank, card: The town in arms, clock: recall_suspicion, line: {stood: 0}}
-  land_risen:       {deck: rank, card: The province in arms, clock: null, line: {of: risen, over: [territory, duchy], share: [1, 2], least: 2}}
-  lower_plea:       {deck: rank, card: The plea of those held lower, clock: recall_suspicion, line: {stood: 2, asker: southern_einhir}}
-  fed_short_abroad: {deck: soldiers, card: The long muster, clock: null, line: {stood: 2}}
-  sentenced:        {deck: persecution, card: The banned, clock: null, line: {many: 3, within: 4}}
+  land_risen:       {deck: rank, card: The province in arms, clock: null, line: {of: risen, over: [territory, duchy], share: [1, 2], least: 2}, says: "most of {whom} has risen"}
+  lower_plea:       {deck: rank, card: The plea of those held lower, clock: recall_suspicion, line: {stood: 2, asker: southern_einhir}, says: "those held lower in {whom} have asked and had no answer from {sides}"}
+  fed_short_abroad: {deck: soldiers, card: The long muster, clock: null, line: {stood: 2}, says: "soldiers fed from {whom} go short abroad|: {sides}"}
+  sentenced:        {deck: persecution, card: The banned, clock: null, line: {many: 3, within: 4}, says: "one court has sentenced person after person of {whom}|: {sides}"}
