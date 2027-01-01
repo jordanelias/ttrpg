@@ -2644,6 +2644,9 @@ THREAD_OPERATIONS = roster("thread_operations")
 # `04_CODE_ARCHITECTURE.md` §B.7/§E.1; r2 `05_LEDGER_AND_BUILD.md` RULED (c)) -- read
 # `_load_offices`'s docstring for the refusal shape.
 TITLE_DOMAINS = dict(_OFFICES_DOC["titles"]["domains"])
+RULERS_GROUND = roster("rulers_ground")      # ED-SC-0110
+for _r in RULERS_GROUND:
+    require_member(_r, RUNG_KINDS, "rulers_ground", "rung_kinds", "ED-SC-0110 -- a ruler is known by the ground their title governs")
 
 # ⚠ THE OFFICE'S THREE CANON AXES -- `H-99`, and they are BOUND AT IMPORT for the reason the
 # comment above gives: an unbound roster is the one whose absence goes unnoticed. Jordan asked
