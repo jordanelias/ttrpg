@@ -6874,6 +6874,8 @@ def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
         days = span(when, COURT_DAYS)
         if comes and not days & taken:
             sittings |= days
+            if u is None and not in_court(w, p.id, venue):
+                sittings |= {day_after(fx, sets_out, n) for n in range(road)}      # and the days of the road: he sits at no other court on the day he must ride to this one
             out.append((did, when))
     return sorted(out, key=lambda x: x[1])
 

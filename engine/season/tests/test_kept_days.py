@@ -8,13 +8,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from ..data.days import ROAD, WORK
+from ..data.days import MET, ROAD, WORK
 from ..data.matrix import WriteClass
+from ..data.verbs import PARTY_CLASS
 from ..decision import choose as C
+from ..decision.options import opening_set
 from ..loop.calendar import work_due
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Act, Candidate, Claim, Office, Scene, Tenure, Underway
+from ..state.carriers import Act, Candidate, Claim, Office, Question, Scene, Tenure, Underway, View
 from .test_courts import ELSEWHERE, VENUE, _date, _judged, _play, _seat_a_judge, _stands, _town
 from .test_u7_remit import DUKE, OUTSIDER, PARTY, _act
 
@@ -189,3 +191,36 @@ def test_one_who_must_leave_today_for_their_own_court_leaves_today_whatever_they
         return [_act("ride", "move", via=None, subject=ask().court, to=ask().court)]
     d.season(choose, None, contest_max_depth=1)
     assert left[:1] == [19] and next(a for a in w.acts if a.id == "ride" or a.verb == "move").day == 19
+
+
+@pytest.mark.parametrize("due,until", [(30, 18), (50, 25)], ids=["would-be-late", "still-in-time"])
+def test_a_visit_makes_their_work_no_longer_where_they_would_then_be_late_for_their_own_court(monkeypatch, due, until):
+    w = _called(monkeypatch, due)
+    w.persons[DUKE].under_way = Underway(_act("long", "research", via=None, subject="S"), ELSEWHERE, ELSEWHERE, (0, 1), (0, 18 if due == 30 else 24))
+    _stands(w, PARTY, ELSEWHERE)
+    met = Act("m", PARTY, "interview", payload={"subject": DUKE, "to": DUKE}, form=MET)
+    _kept, _ends, given = work_due(w, mint_token(w, WriteClass.ACTS), 10, {"m": Scene("m", PARTY, [met], day=10, days=1)}, {})
+    assert given == {DUKE: 1} and w.persons[DUKE].under_way.until == (0, until)
+
+
+def test_one_who_must_ride_to_their_own_court_sits_at_no_other_on_the_days_of_the_road(monkeypatch):
+    w = _called(monkeypatch, 26, VENUE)
+    w.dates["d"]["venue"] = ELSEWHERE
+    w.dates["e"] = {**w.dates["d"], "id": "e", "venue": VENUE, "due_day": 19, "caller": OUTSIDER}
+    w.persons[DUKE].ledger.extend(Claim(c, DUKE, c, "date.scheduled", True, 0, "told_by", 100, "own") for c in ("d", "e"))
+    w.discard_caches()
+    courts = lambda: [did for did, _when in world_q.courts_of(w, w.persons[DUKE], (0, 19))]
+    assert courts() == ["d"]
+    w.dates["d"]["due_day"] = 60
+    assert courts() == ["e", "d"]
+
+
+def test_a_judge_who_believes_the_accused_dead_still_rules_on_the_case_before_them(monkeypatch):
+    w = _town(monkeypatch)
+    w.persons[DUKE].ledger.append(Claim("lie", DUKE, PARTY, "exists:Person", 0, w.tick, "firsthand", 100, "own", lap=90))
+    p = w.persons[DUKE]
+    (hearing,) = world_q.hearings_before(w, p, (PARTY,))
+    for hearings, offered in (((hearing,), True), ((), False)):
+        q = Question("q", "need", (PARTY,), PARTY, classes=((PARTY, PARTY_CLASS),), hearings=hearings)
+        formed = {c.verb for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)}
+        assert ("determine" in formed) is offered

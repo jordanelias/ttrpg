@@ -124,7 +124,9 @@ def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
     for pid, u in held.items():
         p = w.persons[pid]
         if u.until >= now and given.get(pid):
-            set_under_way(w, token, p, replace(u, until=day_after(w.fixtures, u.until, given[pid])))
+            longer = day_after(w.fixtures, u.until, given[pid])
+            if not world_q.keeps_from(w, pid, WORK, u.act.verb, None, longer, 1, world_q.days_named(w, pid)):      # one who would then be late for a day they called makes up the hours instead
+                set_under_way(w, token, p, replace(u, until=longer))
         elif u.until <= now:
             if u.act.form == WORK and u.act.id not in w.acts:
                 ends.append(replace(u.act, day=day))          # `loop/resolve.py::resolve` clears the state as it folds the act
