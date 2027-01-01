@@ -44,6 +44,7 @@ People demand more readily of those who, they believe, fear and respect them.
 
 - Respect is all rank on the first day, and still mostly rank after four seasons, though deeds now raise and lower it. The rulers' respect for one another lasts.
 - Contempt spreads a little every season.
+- Fear can gather on one person. In one world nearly half of those who fear anybody fear the King most. To be looked at in play before the first part goes in.
 - Most plain errands are done anyway, because people are sworn. On the newest version, fear and respect changed 13 of 58 real orders. They would change 16 if the order hurt a friend, but orders do not yet say whom they hurt.
 - A liked lord and an equally respected one get the same yes or no.
 
