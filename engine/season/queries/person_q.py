@@ -4384,6 +4384,11 @@ def content_said(c) -> "dict | None":
     return dict(c.value)
 
 
+#: The kinds of word that somebody was taken, and that they were pardoned.
+QUARRY_TAKEN = frozenset({_verbs.VERB_TABLE["arrest"].emits[0], "person.captured", "person.taken"})
+QUARRY_FREED = frozenset(_verbs.VERB_TABLE["pardon"].emits)
+
+
 def warned_of(c) -> Optional[str]:
     """WHOM THE CLAIM (OR `Said`) `c` IS A WARNING TO, or `None`: the one a deed of `rosters.yaml: warning_kinds` touches, and the one a warrant names."""
     if c.predicate in WARNING_KINDS:
@@ -4392,9 +4397,48 @@ def warned_of(c) -> Optional[str]:
     return content.get(ABOUT_KEYS[content_kind(c)]) if content is not None and is_warrant(content_kind(c), content) else None
 
 
-def warnings_held(p: PersonInterior, about: Optional[str]) -> list:
-    """The claims `p` holds that warn somebody else, of `about`: a deed of `about`'s, or a warrant that is `about` or names them. None of a deed of `p`'s own, oldest first."""
-    return [] if about in (None, p.id) else [c for c in p.ledger if (whom := warned_of(c)) not in (None, p.id) and about in ((c.subject,) if c.predicate in WARNING_KINDS else (c.subject, whom))]
+def _heard_held(p: Person, whom: str, tick: int) -> bool:
+    """Whether the last `p` heard, this season or last, is that `whom` was taken and not since pardoned: whichever warrant they then hear of, that one is past warning."""
+    words = [(c.when, c.lap, c.predicate) for c in p.ledger if c.subject == whom and c.when >= tick - 1 and c.predicate in QUARRY_TAKEN | QUARRY_FREED]
+    return bool(words) and max(words, key=lambda x: x[:2])[2] in QUARRY_TAKEN
+
+
+def gives_warning(c) -> bool:
+    """Whether to say the claim (or `Said`) `c` is to let a danger out: it warns somebody (`warned_of`), or is any other word of a plot, as that one was asked to join it and would not."""
+    return warned_of(c) is not None or c.predicate in _verbs.VERB_TABLE["conspire"].deeds
+
+
+def live_warnings(p: Person, tick: int, fx) -> list:
+    """`[(claim, whom it is a warning to)]`: the warnings `p` holds that are still worth giving, in ledger order: word of this season or last, of no paper they know is forged, about nobody they have heard is dead; of a plot, none
+    of their own nor one they have joined; of a warrant, none whose quarry they have heard was taken. Off `p`'s own ledger and ties alone."""
+    false, joined, out = None, None, []
+    for c in p.ledger:
+        if c.when < tick - 1 or (whom := warned_of(c)) is None:
+            continue
+        since = (c.when, c.lap)
+        if c.predicate in WARNING_KINDS:
+            joined = {str(t.object).split(":")[1] for t in p.tenures if t.live and t.kind == "commit" and str(t.object).startswith("plot:")} if joined is None else joined
+            if c.subject == p.id or c.subject in joined or heard_dead(p, c.subject, since, fx):
+                continue
+        else:
+            false = doubted(p.ledger) if false is None else false
+            if c.subject in false or _heard_held(p, whom, tick):
+                continue
+        if whom == p.id or not heard_dead(p, whom, since, fx):
+            out.append((c, whom))
+    return out
+
+
+def warnings_for(p: Person, about: Optional[str], hearer: str, tick: int, fx) -> list:
+    """The live warnings `p` may give `hearer` when speaking of `about`: that `about` laid a plot, to anyone but the plotter; that there is a warrant out for `about`, to that one alone."""
+    return [c for c, whom in live_warnings(p, tick, fx) if (c.subject == about != hearer if c.predicate in WARNING_KINDS else whom == hearer and about in (whom, c.subject))]
+
+
+def to_warn(p: Person, plotter: str) -> tuple:
+    """WHO IS TO BE WARNED OF `plotter`'s plot, off `p`'s own ledger: each person they hold it is against, and whoever they think heads that one's house and could stop it; never the plotter, nor `p`."""
+    against = tuple(dict.fromkeys(c.touched for c in p.ledger if c.subject == plotter and c.predicate in WARNING_KINDS and c.touched is not None))
+    heads = (thought_to_hold(p, seat) for x in against if (seat := HEAD_SEAT.get(faction_named(p.ledger, x))) is not None)
+    return tuple(x for x in dict.fromkeys((*against, *heads)) if x not in (None, plotter, p.id))
 
 
 def content_kind(c) -> "str | None":

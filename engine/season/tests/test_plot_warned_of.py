@@ -2,16 +2,18 @@
 world: the Duke has heard that STAYS plots against WHO."""
 from __future__ import annotations
 
-from types import SimpleNamespace as NS
-
 from ..data.rosters import WARNING_KINDS
 from ..decision.choose import Candidate, _toward_arm
-from ..decision.options import _warning_first
+from ..decision.options import _warning_first, opening_set
+from ..decision.questions import assemble
+from ..epistemic import Seen
 from ..queries import world_q
-from ..queries.person_q import Said, warnings_held
-from ..state.carriers import Claim, Tenure
+from ..queries.person_q import Said, to_warn
+from ..state.carriers import Claim, Question, Tenure, interior_of
 from .test_letters import DUKE, _world
 from .test_travel import HOME, STAYS, WHO
+
+OTHER = "p_mid"
 
 (LAID,) = WARNING_KINDS
 WARNING = Said(STAYS, LAID, True, 100, (), None, WHO)
@@ -28,18 +30,46 @@ def test_the_warning_is_said_first():
     news, skill = Said(STAYS, "body", 5, 100, (), None, None), Said(STAYS, "capability:law", 5, 100, (), None, None)
     assert _warning_first((news, skill), (WARNING,)) == (WARNING, news)
     assert _warning_first((news, skill), ()) == (news, skill)
-    w = _knowing()
-    me = w.persons[DUKE]
-    assert [c.id for c in warnings_held(me, STAYS)] == ["c_plot"] and not warnings_held(me, WHO) and not warnings_held(NS(id=STAYS, ledger=me.ledger), STAYS)
-    me.ledger.append(Claim("c_writ", DUKE, "rec:w", "content:dispensation", (("terms", WHO), ("warrant", True)), 0, "firsthand", 100, "own", 1))
-    assert [c.id for c in warnings_held(me, WHO)] == ["c_writ"] == [c.id for c in warnings_held(me, "rec:w")]       # a warrant warns whom it names
+
+
+def test_a_warning_goes_to_whom_it_is_for_through_the_whole_offer():
+    """What the offer itself holds (`opening_set`, a question about the one spoken of), and not its parts: of a plotter the plot is said first; a warrant is said to the one it names, and to nobody else.
+    CONTROLS: a teller who has joined the plot, word two seasons old, a warrant known for forged, one whose quarry they have heard was taken, before or after: none is given."""
+    def said(w, about, to):
+        me = w.persons[DUKE]
+        me.ledger.extend(Claim(f"c_by_{x}", DUKE, w.persons[DUKE].tenures[0].object, "seen", Seen("social", (), x, None), 0, "firsthand", 100, "own", 3) for x in (WHO, STAYS, OTHER))
+        me = interior_of(me, w.tick, w.fixtures.claim_decay())
+        q = Question("q_about", "claim_landed", (about,), None)
+        v = assemble(me, q, w.fixtures.get("view_k"), questions=(q,))
+        return [c.operands["said"].predicate for c in opening_set(me, v, q, w.fixtures) if c.verb == "tell" and c.subject == about and c.operands["to"] == to]
+    here = {STAYS: HOME, WHO: HOME, OTHER: HOME}
+
+    def world(*more):
+        w = _world(news=False, **here)
+        me = w.persons[DUKE]
+        me.ledger[:] = [c for c in me.ledger if c.predicate != LAID]
+        me.ledger.extend(more)
+        me.ledger.extend(Claim(f"c_news_{x}", DUKE, x, "body", 5, 0, "firsthand", 100, "own", 9) for x in (STAYS, WHO))       # newer, and as sure: what would be said first
+        return w
+    plot = Claim("c_plot", DUKE, STAYS, LAID, True, 0, "firsthand", 100, "own", 1, touched=WHO)
+    writ = Claim("c_writ", DUKE, "rec:w", "content:dispensation", (("terms", WHO), ("warrant", True)), 0, "firsthand", 100, "own", 1)
+    assert said(world(plot), STAYS, WHO)[0] == said(world(plot), STAYS, OTHER)[0] == LAID
+    assert said(world(writ), WHO, WHO)[0] == "content:dispensation" and "content:dispensation" not in said(world(writ), WHO, OTHER)[:1]
+    joined = world(plot)
+    joined.add_tenure(Tenure("t_in", DUKE, f"plot:{STAYS}:off_x:{WHO}", "commit", since=0))
+    assert LAID not in said(joined, STAYS, WHO)[:1]
+    old = world(plot, writ)
+    old.tick = 2
+    assert LAID not in said(old, STAYS, WHO)[:1] and "content:dispensation" not in said(old, WHO, WHO)[:1]
+    for spent in (Claim("c_f", DUKE, "rec:w", "record.forged", True, 0, "firsthand", 100, "own", 1), Claim("c_t", DUKE, WHO, "person.taken", True, 0, "told_by", 100, "own", 2), Claim("c_t", DUKE, WHO, "person.taken", True, 0, "told_by", 100, "own", 0)):
+        assert "content:dispensation" not in said(world(writ, spent), WHO, WHO)[:1], spent.predicate
 
 
 def test_who_is_warned_and_how_gladly():
     """The one it is against is to be warned, never the plotter nor the teller; and it is the more wanted the better they think of the one threatened and the worse of who threatens."""
     w = _knowing()
     me = w.persons[DUKE]
-    assert world_q._to_warn(me, STAYS)[0] == WHO and not {STAYS, DUKE} & set(world_q._to_warn(me, STAYS))
+    assert to_warn(me, STAYS)[0] == WHO and not {STAYS, DUKE} & set(to_warn(me, STAYS))
     say = Candidate("tell", STAYS, {"subject": STAYS, "to": WHO, "said": WARNING})
     worth = lambda **likes: (setattr(me, "stance", [(x, float(v), 1.0) for x, v in likes.items()]), _toward_arm(me, say, w.fixtures, {}))[1]
     even = worth()
@@ -61,3 +91,5 @@ def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
     man.ledger.append(Claim("c_writ3", WHO, "rec:w", "content:dispensation", (("terms", WHO), ("warrant", True)), 0, "told_by", 100, "own", 2, chain=(DUKE,)))
     ((tie, places, _classed),) = card()
     assert tie == "kin" and HOME in places
+    man.ledger.append(Claim("c_gone", WHO, WHO, "travel.moved", True, 0, "firsthand", 100, "own", 5, doer=WHO))
+    assert card() == []                  # they have gone, and are not sent home again

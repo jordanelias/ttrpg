@@ -128,7 +128,7 @@ from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import faction_named, giver_named, warned_of, thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import giver_named, live_warnings, to_warn, thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
@@ -12888,17 +12888,17 @@ def _card_ordered_against(w, p, k):
 
 def _card_warrant_heard(w, p, k):
     """A WARRANT that he has read or been told of, his to serve or not but none he gave, for somebody he thinks well of and has not heard taken: that one may be warned."""
-    heard: dict = {}            # whom it is for -> when he last had word of one: only what he says of them after that is a warning given
-    for c in p.ledger:
-        if c.predicate not in WARNING_KINDS and (whom := warned_of(c)) not in (None, p.id) and p.id not in (issuer_of(w, c.subject), giver_named(p.ledger, c.subject)):
+    heard: dict = {}            # whom it is for -> when he last had word of one: only a warning given after that is one
+    for c, whom in live_warnings(p, w.tick, w.fixtures):
+        if c.predicate not in WARNING_KINDS and whom != p.id and p.id not in (issuer_of(w, c.subject), giver_named(p.ledger, c.subject)):
             heard[whom] = max((c.when, c.lap), heard.get(whom, (c.when, c.lap)))
-    return [(_nearest(k["ties"], aim), (aim,), (), since, (aim,)) for aim, since in heard.items() if regard(p, aim, w.fixtures) > 0 and _heard_taken(w, p, aim) is None]
+    return [(_nearest(k["ties"], aim), (aim,), (), since, (aim,)) for aim, since in heard.items() if regard(p, aim, w.fixtures) > 0]
 
 
 def _card_wanted(w, p, k):
     """A WARRANT OUT FOR `p` THEMSELVES, that they have had word of while still at large: they may go to where they believe one of their own is, or home, out of this town. Theirs is the nearest tie there is."""
-    words = [c for c in p.ledger if c.predicate not in WARNING_KINDS and warned_of(c) == p.id]
-    if not words or _detention_seat(p) is not None or max(c.when for c in words) < w.tick - 1:
+    words = [(c.when, c.lap) for c, whom in live_warnings(p, w.tick, w.fixtures) if c.predicate not in WARNING_KINDS and whom == p.id]
+    if not words or _detention_seat(p) is not None or any(c.doer == p.id and c.predicate in ("travel.set_out", "travel.moved") and (c.when, c.lap) > max(words) for c in p.ledger):      # gone already
         return []
     here = settlement_at(w, place_of(w, p.id))
     havens = tuple(r for r in dict.fromkeys((*whereabouts_named(w, p, tuple(k["ties"])), *home_when_away(w, p))) if r in w.rungs and settlement_at(w, r) != here and not arrival_only(w, r))
@@ -13006,13 +13006,6 @@ def _card_two_offers(w, p, k):
     return out
 
 
-def _to_warn(p: Person, plotter: str) -> tuple:
-    """WHO IS TO BE WARNED OF `plotter`'s plot, off `p`'s own ledger: each person they hold it is against, and whoever they think heads that one's house and could stop it; never the plotter, nor `p`."""
-    against = tuple(dict.fromkeys(c.touched for c in p.ledger if c.subject == plotter and c.predicate in WARNING_KINDS and c.touched is not None))
-    heads = (thought_to_hold(p, seat) for x in against if (seat := HEAD_SEAT.get(faction_named(p.ledger, x))) is not None)
-    return tuple(x for x in dict.fromkeys((*against, *heads)) if x not in (None, plotter, p.id))
-
-
 def _plots(w, p, k, asked: bool):
     """The standing plots he knows of by a claim on the plotter and has not joined: `asked` where the act he was told of was made to him, and then whom it is aimed at is what was put to him. One who only
     heard holds no word of the target, so his card rests on the plotter alone."""
@@ -13028,7 +13021,7 @@ def _plots(w, p, k, asked: bool):
         if asked and (target == p.id or target not in w.persons or plot.subject != target):      # the plot standing now is the one put to him
             continue
         ids = (plotter, target) if asked else (plotter,)
-        warn = () if asked else _to_warn(p, plotter)
+        warn = () if asked else to_warn(p, plotter)
         since = None if asked else max((c.when, c.lap) for c in p.ledger if c.subject == plotter and c.predicate in VERB_TABLE["conspire"].deeds)
         out.append((_nearest(k["ties"], *ids, *warn), ids, (), since, warn))
     return out
@@ -13380,7 +13373,8 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
             about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
             office = order < len(_OFFICE_CARDS)      # a telling, true or false, settles no office card: the matter is still theirs to answer
             if any(kind in answers and not (office and (verb == "tell" or verb in LIE_VERBS)) and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
-                   for kind, verb, subject, at, _to in done):      # answered, or tried: not asked of them again while they remember it
+                   and (office or verb not in row.get("to_named", ()) or to in hearers)      # said to one the row does not name, it is no answer
+                   for kind, verb, subject, at, to in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
                 # what they have already done about it this season, for a `once` row: said to one the row does not name is no answer of theirs yet

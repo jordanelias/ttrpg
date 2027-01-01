@@ -6668,6 +6668,13 @@
             "argument.won"
           ]
         },
+        "warning_kinds": {
+          "source": "Jordan's standing rule as the coordinator put it, 2027-01-01 (ED-IN-0634): whoever knows of a plot may tell of it, face to face or by letter, the one it is against above all.",
+          "note": "THE DEED KINDS THAT ARE A WARNING TO WHOEVER THEY TOUCH (`Claim.touched`). Of somebody who did one, it is what a teller says first (`decision/options.py::_warning_first`), and the telling is weighed by who is threatened against who threatens (`decision/choose.py::_toward_arm`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]",
+          "values": [
+            "plot.laid"
+          ]
+        },
         "referent_classes": {
           "source": "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)",
           "open": false,
@@ -11650,6 +11657,30 @@
               "sworn"
             ]
           },
+          "wanted": {
+            "answered_by": [
+              "move"
+            ],
+            "tie": [
+              "kin"
+            ],
+            "steps": 6
+          },
+          "warrant_heard": {
+            "answered_by": [
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ],
+            "to_named": [
+              "tell"
+            ],
+            "warns": true
+          },
           "ordered_against": {
             "answered_by": [
               "comply",
@@ -11736,7 +11767,8 @@
               "friend",
               "sworn",
               "bound"
-            ]
+            ],
+            "warns": true
           },
           "word_due": {
             "answered_by": [
