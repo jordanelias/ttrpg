@@ -6733,7 +6733,7 @@
         },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
-          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
+          "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. Men raised from a town harm the town (ED-FA-0166, for Jordan to overturn), but not while an enemy is on its land (`effects_army._towns_levied`). `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a seized or destroyed paper, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
           "ends": [
             "person.died",
             "rung.razed"
@@ -6766,6 +6766,7 @@
             "requisition.taken": 0.33,
             "commitment.ended": 0.33,
             "bond.refused": 0.33,
+            "men.levied": 0.33,
             "plot.laid": 1,
             "record.forged": 1,
             "lie.called": 0.33,

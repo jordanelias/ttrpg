@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: raising men is a light wrong to the town they are raised from (`ED-FA-0166`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          men raised from a town while an enemy stands on its land are taken from nobody: no levy is told of it, while its neighbours are told of theirs
       - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
         added: 1
         behaviour: >-
