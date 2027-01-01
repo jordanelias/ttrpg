@@ -7,13 +7,17 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4208
+    base: 4205
     warrants:
       - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
         added: 7
         behaviour: >-
           word of a harm done to one of a house reaches its head and says who did it (a wound, an arrest, a marriage refused, a post taken); a head remembers the harms a quarrel is built on; a harm is laid to the house its
           doer was of that day; wrongs from before the first day build a quarrel and tip none
+      - batch: v19 player death (ED-WR-0137, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a dead player's friend is shown before strangers and a stand-in never; the pipe offers the choice at a death and plays whoever is taken
       - batch: v19 DRILL, the joined batch's mends (`ED-IN-0627`, 2027-01-01)
         added: 4
         behaviour: >-
