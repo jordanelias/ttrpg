@@ -594,8 +594,8 @@ def test_letting_go_of_a_bond_is_no_violent_deed():                             
                   and any(c.subject == edge.id and c.predicate == "seen" and getattr(c.value, "who", None) == man for c in p.ledger))
     _move_to(w, king, teller)
     w.persons[king].ledger[:] = [c for c in w.persons[king].ledger if c.subject != edge.id]      # the proclamation passed him by
-    _tells(w, d, teller, king, edge.id, ("tenure.closed", "seen"))                          # and hears of it from one who saw
-    assert any(c.predicate == "tenure.closed" and c.chain for c in w.persons[king].ledger)
+    _tells(w, d, teller, king, edge.id, ("commitment.ended", "seen"))                       # and hears of it from one who saw (ED-IN-0635: under this name alone)
+    assert any(c.predicate == "commitment.ended" and c.chain for c in w.persons[king].ledger)
     assert _card(w, king) != "done_in_your_name"
 
 

@@ -13,6 +13,10 @@ lanes:
         added: 2
         behaviour: >-
           an aim given up is heard of only by those near who were told of it by the one who held it; a house left goes round the realm and is heard of once
+      - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a claim on the empty throne and land given to a house's head serve that house's aim; a deed is credited to the house its doer stood for when they did it; a first-day dislike does not hide a grudge earned in play
       - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
         added: 7
         behaviour: >-
