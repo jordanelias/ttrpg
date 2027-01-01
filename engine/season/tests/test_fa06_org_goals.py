@@ -69,7 +69,7 @@ def test_fa06_the_shipped_file_covers_every_seated_organization(shipped):
     assert all(("faction", f) in have for f in heads) and all(("body", b) in have for b in bodies)
     c = P.census(shipped)
     # ED-IN-0310: (12, 23, 0) -> (14, 24, 0), the two Altonian goal rows (`goal_altonia_conquer_valoria`, `goal_katepano_press_the_capital`) now seated by default.
-    assert (c["goals"], c["goal_orientation"], c["goal_dropped"]) == (27, 16, 0)   # AIM-1: the Praefectures goal; ED-IN-0606: eight that named nothing now name somebody or some place, and four are new
+    assert (c["goals"], c["goal_orientation"], c["goal_dropped"]) == (29, 16, 0)   # ED-SE-0119: Varfell's and Hafenmark's aims about Halvardshelm; AIM-1: the Praefectures goal; ED-IN-0606: eight that named nothing now name somebody or some place, and four are new
 
 
 _CASES_FA06_THE_READING_LISTS_EXACTLY_THE_ORGANIZATION_A_DELETED_ROW_LEAVES_BARE = [

@@ -1014,6 +1014,7 @@ def seat_the_raised(w: World, rows) -> None:
             continue
         pid, home = f"{NEWCOMER_PREFIX}{row['id']}", _seat_home(w, row["id"], None)
         _individuate(w, pid, home, by)
+        w.persons[pid].pursuits = seed_pursuits(w.world_seed, row["id"], pid)      # a person of no registry row wants things too (ED-FA-0142), drawn as such a one's are
         house = faction_prop_id(w.offices[row["id"]].faction)
         for name, obj, kind in (("home", home, RESIDE_KIND), ("member", house, "commit"), ("hold", row["id"], "hold")):
             w.add_tenure(Tenure(f"t_{pid}_{name}", pid, obj, kind, 0))

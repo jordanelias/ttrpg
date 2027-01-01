@@ -97,7 +97,7 @@ def test_a_chair_laid_down_is_empty_until_it_is_filled_and_half_a_lands_chairs_a
     assert len(held) >= line["least"], "premise: the land has more chairs to empty"
     for seat in held:
         _lay_down(w, seat)
-    assert [t.place for t in _of(W.every_trouble(w), "seats_unfilled")] == [land]
+    assert [t.place for t in _of(W.every_trouble(w), "seats_unfilled")] == [W.parent_of(w, W.enclosing_province(w, land)), land], "his land, and, since Halvardshelm's chair is not his, four of his duchy's seven (ED-SE-0119)"
 
 
 def test_a_thing_that_comes_again_is_one_spell_until_the_seasons_forget_it():
