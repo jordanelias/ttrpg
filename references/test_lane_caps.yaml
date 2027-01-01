@@ -13,6 +13,10 @@ lanes:
         added: 1
         behaviour: >-
           a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
+      - batch: NO RIDING TO AND FRO (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          an officer who looked for somebody and found nobody does not ride there again until they hear more
       - batch: THE COURT'S REACH (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-

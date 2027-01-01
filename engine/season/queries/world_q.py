@@ -17258,11 +17258,25 @@ def drills_due(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def _words_of_place(w: "World", holder: str, wanted: str) -> list:
+    """`[(season, day, its place in the ledger, where), ...]`: every word of where `wanted` is in `holder`'s own ledger."""
+    p = w.persons.get(holder)
+    return [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+
+
+ARREST_REFUSED = VERB_TABLE["arrest"].emits_on_refusal[1]
+
+
+def looked_in_vain(w: "World", officer: str, wanted: str) -> bool:
+    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING OF WHERE THEY ARE SINCE: there is nowhere better to look."""
+    tried = max(((c.when, c.lap) for c in w.persons[officer].ledger if c.subject == wanted and c.predicate == ARREST_REFUSED and not c.chain), default=None)
+    return tried is not None and max((h[:2] for h in _words_of_place(w, officer, wanted)), default=(-1, 0)) < tried
+
+
 def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
     """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
     leaves), else their home."""
-    p = w.persons.get(issuer)
-    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+    held = _words_of_place(w, issuer, wanted)
     at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
     town = settlement_at(w, at) if at is not None else None
     if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home

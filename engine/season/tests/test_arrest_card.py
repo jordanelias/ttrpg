@@ -289,3 +289,19 @@ def test_the_kings_officer_takes_the_wanted_in_another_duchy_and_a_dukes_does_no
     for court, held in (("off_king", 1), ("off_duke_varfell", 0)):
         monkeypatch.setattr(world_q, "issuing_seat", lambda _w, _rid, court=court: court)
         assert len(EI._eff_arrest(w, act).subjects) == held, court
+
+
+def test_an_officer_who_looked_and_found_nobody_waits_to_hear_before_riding_there_again():
+    """With two people to find they rode to and fro between the two homes for season after season, and answered nothing else. CONTROLS: before they have looked; and once somebody tells them more."""
+    from ..loop.driver import SeasonDriver
+
+    def rides(*claims):
+        w = _gone_world()
+        w.persons[OFFICER].ledger += [Claim("heard", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", lap=1, chain=(OTHER,)), *(c(w) for c in claims)]
+        d = SeasonDriver(w)
+        d.day = 0
+        return any(e.kind.startswith("travel.") for e in d.pursue_warrants(1))
+    looked = lambda w: Claim("looked", OFFICER, WANTED, "arrest.refused", True, w.tick, "firsthand", 100, "own", lap=2, doer=OFFICER)
+    assert rides(), "CONTROL: they have not looked there"
+    assert not rides(looked)
+    assert rides(looked, lambda w: Claim("more", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", lap=3, chain=(OTHER,))), "CONTROL: they have heard since"

@@ -37,7 +37,7 @@ from ..queries.world_q import held_in_place, questions_for, restrained
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
 from ..loop.effects import EFFECTS
 from ..loop import effects_combat
-from ..queries.world_q import last_known
+from ..queries.world_q import last_known, looked_in_vain
 from ..loop.effects_migration import MOVED
 from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
@@ -459,6 +459,8 @@ class SeasonDriver:
         elif not arriving:
             town = last_known(w, officer, wanted)
             if town is not None and town != here:
+                if looked_in_vain(w, officer, wanted):        # with two people to find, they do not ride to and fro between the two homes
+                    return out
                 if arrests and not any(warrant_reaches(w, t.object, town) for t in arrests):
                     if not self._once(officer, writ, town):           # out of their seat's reach: they do not follow, and the issuer hears it once
                         return out
