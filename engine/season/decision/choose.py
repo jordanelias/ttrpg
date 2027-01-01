@@ -44,6 +44,7 @@ from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL
 from ..data.instruments import ALSO_KEY
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
+from ..data.verbs import NO_DEFIANCE
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, post_skills
@@ -1187,14 +1188,15 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
 
 
-def on_second_thoughts(p: Person, maker: str, paper: str, terms: str, loath: float, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: float = 0.0) -> Candidate:
-    """FIELDWORK (HAVE IT OUT): WHAT `p`, WHO TURNED DOWN `maker`'S OFFER, SAYS ONCE THEY HAVE HAD IT OUT: a Candidate that gives their word on its `terms`, or one that turns it down again. The two are
-    scored as they were when it came to them, but that what they feel about `maker`, who stands before them, is the one feeling weighed (as in `answer_request`), for the yes, with how far it brought them round (`landed`, on [-1, 1], worth what
-    it is worth to somebody pressed for an answer, `press_weighs`); and `loath`, how much better they think of their own house than of the one that asks (`world_q.loath_to_take_up`), for the no. `pick` is a played person's own hand.
-    [ASSUMPTION; medium; Jordan to correct]"""
-    memo = deliberation_memo(p, fx)
-    memo[_ANSWERING] = True
-    no, yes = Candidate(min(REFUSING_ANSWERS), paper, {}), Candidate("commit", terms, {"to": maker} if terms in FACTION_BY_PROP else {})      # a house is sworn to before somebody who may take them in
+def on_second_thoughts(p: Person, offer: tuple, terms: str, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: float = 0.0) -> Candidate:
+    """FIELDWORK (HAVE IT OUT): WHAT `p`, WHO TURNED DOWN AN OFFER (`offer`, `world_q.offer_named`'s), SAYS ONCE ITS MAKER HAS HAD IT OUT WITH THEM: a Candidate that gives their word on its `terms`, or one that turns it down
+    again. The two are scored as they were when it came to them, on all it gives and asks, on what they feel for its maker and, where it is a house to swear to, on what they would leave (`leaving_term`); with one reason more for the yes, how far it
+    brought them round (`landed`, on [-1, 1], worth what it is worth to somebody pressed for an answer, `press_weighs`). `pick` is a played person's own hand.
+    A letter moves nobody to a house they think no better of than their own (`joinable`); somebody face to face may, and that they think less of it weighs in what is thought of the terms. [ASSUMPTION; medium; Jordan to correct]"""
+    maker, paper = offer[:2]
+    q, memo = Question(f"q:had_out:{paper}", ASKED_SOURCE, (terms, paper), None, issuers=((terms, offer), (paper, offer))), deliberation_memo(p, fx)
+    no = Candidate(min(REFUSING_ANSWERS), paper, {ISSUER_SEAT_KEY: offer, **({NO_DEFIANCE: True} if len(offer) == 3 else {})})
+    yes = Candidate("commit", terms, {ISSUER_SEAT_KEY: offer, **({"to": maker} if terms in FACTION_BY_PROP else {})})      # a house is sworn to before somebody who may take them in
     if not strike_scruples(p, [yes], fx, draw, lambda _c: 0.0)[0]:
         return no
     if pick is not None and (taken := pick((yes, no))) is not None:
@@ -1202,8 +1204,7 @@ def on_second_thoughts(p: Person, maker: str, paper: str, terms: str, loath: flo
             raise Forbidden(f"{p.id} was asked again about {paper} and the answer was {taken!r}, which is none offered", "decision/choose.py::on_second_thoughts", needs="one of `options`, or `None`", law="FIELDWORK")
         return taken
     gain, share = stance_scalers(fx)
-    (own, _, *more), (other, _, *rest) = score_terms(p, yes, fx, memo), score_terms(p, no, fx, memo)
-    lean = score_total((own, feeling_toward(p, maker, fx), *more)) - score_total((other, 0.0, *rest)) + (1.0 + gain) * share * (fx.get("press_weighs") * landed - loath)
+    lean = score_total(score_terms(p, yes, fx, memo, None, q)) - score_total(score_terms(p, no, fx, memo, None, q)) + (1.0 + gain) * share * fx.get("press_weighs") * landed
     tau = fx.get("choice_temperature")
     return yes if lean + (tau * (_gumbel(draw, p.id, f"takes_up:{paper}:yes") - _gumbel(draw, p.id, f"takes_up:{paper}:no")) if tau else 0.0) > 0 else no
 

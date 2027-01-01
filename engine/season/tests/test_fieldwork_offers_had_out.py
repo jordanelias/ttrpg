@@ -6,14 +6,14 @@ from dataclasses import replace
 
 import pytest
 
-from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import FACTION_BY_PROP, PRESS
+from ..data.rosters import FACTION_BY_PROP, PRESS, PURSUITS
+from ..data.verbs import align
 from ..decision.choose import FollowUp, on_second_thoughts
 from ..loop import resolve as R
 from ..loop.driver import mint_token
-from ..queries import world_q
-from ..queries.world_q import covenant_in_force, loath_to_take_up, offers_turned_down
+from ..queries.person_q import content_said, content_value, terms_worth
+from ..queries.world_q import covenant_in_force, offer_named, offers_turned_down
 from ..state.carriers import Act, Scene
 from ..state.ids import draw_factory
 from .test_fieldwork_follow_up import _script
@@ -64,7 +64,7 @@ def _moves(monkeypatch, moved):
 
 @pytest.mark.parametrize("moved, took_it", [(1.0, True), (-1.0, False)])
 def test_an_offer_turned_down_is_had_out_and_answered_again(monkeypatch, moved, took_it):
-    """Brought round, they give their word, and the paper they had turned down binds them both; otherwise it is turned down once more, and binds nobody. Whoever had it out hears which."""
+    """Brought round, they give their word, and the paper they had turned down binds them both; otherwise it is turned down once more, and binds nobody. Whoever had it out knows which."""
     w, d, terms = _turned_down()
     _moves(monkeypatch, moved)
     hand = _script(HAD_OUT)
@@ -72,8 +72,8 @@ def test_an_offer_turned_down_is_had_out_and_answered_again(monkeypatch, moved, 
     assert after[1] == ("commitment.made" if took_it else "terms.declined")
     assert covenant_in_force(w, PAPER) is took_it
     assert any(t.kind == "commit" and t.live and t.object == terms for t in w.persons[OTHER].tenures) is took_it
-    assert [heard for _who, heard, _options in hand.seen[1:]] in ([], [after[1]])
-    assert (DUKE in d._realised) and (PRESS, OTHER, PAPER) in d._realised[DUKE]
+    assert any(c.predicate == after[1] and c.when == w.tick and c.subject in (terms, PAPER, OTHER) for c in w.persons[DUKE].ledger)
+    assert (PRESS, OTHER, PAPER) in d._realised[DUKE]
 
 
 def test_it_is_offered_once_a_season_and_only_where_they_have_heard_the_no():
@@ -101,27 +101,52 @@ def test_a_played_person_answers_it_themselves(monkeypatch):
     assert [x.verb for x in shown[-1]] == ["commit", "evade / defy"] and after[1] == "commitment.made"
 
 
-@pytest.mark.parametrize("wants", [True, False])
-def test_somebody_nobody_plays_has_it_out_where_it_is_worth_it_to_them(monkeypatch, wants):
+@pytest.mark.parametrize("liking, has_it_out", [(0, True), (25, False)])
+def test_somebody_nobody_plays_has_it_out_where_it_is_worth_it_to_them(liking, has_it_out):
+    """The Duke wants what was offered more than they mind asking twice; liking OTHER as much as anybody can be liked, they let it be."""
     w, d, terms = _turned_down()
-    monkeypatch.setattr(R, "presses", lambda p, other, on, q, fx, offer=None: wants and offer == terms)
+    duke = w.persons[DUKE]
+    duke.pursuits = {max(PURSUITS, key=lambda ax: align("covenant", ax)): 1.0}
+    if liking:
+        duke.stance.append((OTHER, 1, liking))
     _out, after = _visit(w, d, None)
-    assert (after is not None) is wants
+    assert (after is not None) is has_it_out
 
 
-def test_to_leave_ones_house_takes_more_than_to_take_up_a_bargain():
-    """In the realm: what somebody would give up by swearing to another house is what a friend is worth and more; a bargain that asks for no such thing costs nothing. Half brought round is enough for the one and not for the other."""
-    w = build_realm(0)
-    checked = 0
-    for p in (p for p in w.persons.values() if not p.is_cohort and world_q.own_factions(w, p)):
-        house = next((h for h in sorted(FACTION_BY_PROP) if h not in world_q.own_factions(w, p) and not world_q.may_take_up(w, p, h)), None)
-        if house is None:
-            continue
-        checked += 1
-        assert loath_to_take_up(w, p, house) >= 2.0 and loath_to_take_up(w, p, "goal_crown_peninsular_sovereignty") == 0.0
-    assert checked >= 10
+def test_what_it_gives_and_asks_still_counts():
+    """The same terms, offered as a lease and as a pledge that asks nothing, to somebody brought a little of the way round: what each is worth to them is what it was when it first came. A house is sworn to before its maker."""
     w, _d, terms = _turned_down()
-    fx, draw = w.fixtures.sweep("choice_temperature", 0.0), draw_factory(w.world_seed, lambda: 0)
-    says = lambda loath, landed: on_second_thoughts(w.persons[OTHER], DUKE, PAPER, terms, loath, fx, draw, landed=landed).verb
-    assert (says(0.0, 0.5), says(2.5, 0.5), says(2.5, 1.0)) == ("commit", "evade / defy", "commit")
+    p, fx, draw = w.persons[OTHER], w.fixtures.sweep("choice_temperature", 0.0), draw_factory(w.world_seed, lambda: 0)
+    offer = offer_named(w, PAPER, DUKE, OTHER)
+
+    def turns_at(form):
+        """How far round they must be brought before they say yes to it."""
+        for c in [c for c in p.ledger if c.subject == PAPER and (content_said(c) or {}).get("terms")]:
+            c.value = content_value({**content_said(c), "form": form})
+        return next((n / 20 for n in range(-20, 21) if on_second_thoughts(p, offer, terms, fx, draw, landed=n / 20).verb == "commit"), 2.0)
+    worth = {form: terms_worth(p, {"form": form, "terms": terms, "to": [OTHER]}, offer[2], DUKE, fx) for form in ("farm", "homage")}
+    dear, cheap = sorted(worth, key=worth.get)
+    assert worth[dear] < worth[cheap] and turns_at(dear) > turns_at(cheap), (worth, turns_at(dear), turns_at(cheap))
+    house = on_second_thoughts(p, offer, min(FACTION_BY_PROP), fx, draw, pick=lambda options: options[0])
+    assert (house.verb, house.operands["to"]) == ("commit", DUKE)
+
+
+def test_a_word_given_when_pressed_is_a_word_and_broken_wrongs_whoever_it_was_given():
+    w, d, terms = _turned_down()
+    _visit(w, d, _script(HAD_OUT), lambda p, asked, options: options[0])
+    assert covenant_in_force(w, PAPER)
+    w.tick += 1
+    word = next(t for t in w.persons[OTHER].tenures if t.kind == "commit" and t.live and t.object == terms)
+    out = _fold(w, d, [Act("goes_back", OTHER, "release", payload={"subject": terms})])
+    assert not word.live and not covenant_in_force(w, PAPER), [e.kind for e in out]
+    assert any(c.predicate == "commitment.ended" and c.touched == DUKE for c in w.persons[DUKE].ledger)
+
+
+def test_one_sent_again_since_is_the_one_that_stands():
+    """The Duke has sent OTHER a newer paper on the same terms: the old one is not gone back to."""
+    w, d, terms = _turned_down()
     assert offers_turned_down(w, w.persons[DUKE]) == ((OTHER, PAPER, terms),) and offers_turned_down(w, w.persons[OTHER]) == ()
+    w.tick += 1
+    made = w.acts.get("cv_c")
+    assert _fold(w, d, [Act("cv_d", DUKE, "covenant", via=made.via, payload=dict(made.payload), form="wrote")])[0].kind == "covenant.offered"
+    assert offers_turned_down(w, w.persons[DUKE]) == ()

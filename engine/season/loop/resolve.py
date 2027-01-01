@@ -1799,7 +1799,7 @@ def _offer_again(self, w: "World", token: Token, a: Act, terms: str, landed: flo
     who, paper = a.payload["subject"], a.payload[TOPIC_OPERAND]
     me = interior_of(w.persons[who], w.tick, w.fixtures.claim_decay())
     hand = self._reply
-    said = on_second_thoughts(me, a.actor, paper, terms, world_q.loath_to_take_up(w, w.persons[who], terms), w.fixtures, draw_factory(w.world_seed, lambda: w.tick),
+    said = on_second_thoughts(me, world_q.offer_named(w, paper, a.actor, who), terms, w.fixtures, draw_factory(w.world_seed, lambda: w.tick),
                               pick=None if hand is None else lambda options: hand(me, deepcopy(a), options), landed=landed)
     reply = Act(H(w.world_seed, w.tick, who, f"answers:{a.id}"), who, said.verb, payload=payload_of(said), day=a.day, form=SMALL, prompt=a.id, at=place_of(w, who))
     out = self._fold(w, token, reply, Resolution(_HANDED_BAND, {}), formed=a.id)
@@ -1885,7 +1885,7 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
         if sc is not None:
             options += tuple(FollowUp(x, t, above=True) for x in world_q.about_town(w, a.actor, reversed(named), above=True) if x not in met and x not in turned_away for t in topics if t != x)
         if may_press:
-            options += tuple(x for x in (*reversed(refused), *offers) if x.who not in turned_away)
+            options += tuple(x for x in (*(x for x in reversed(refused) if x not in offers), *offers) if x.who not in turned_away)
         taken = hand(me(a.actor), deepcopy(last), heard, options) if options else None
         if taken is None:
             return more
