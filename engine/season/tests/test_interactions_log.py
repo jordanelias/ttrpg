@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from engine.season.data.rosters import is_warrant
+from engine.season.data.rosters import PRESS, QUESTIONING_KEY, is_warrant
 from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED, VERB_TABLE
 
 from ..data import tensions
@@ -156,6 +156,8 @@ def test_the_re_read_table_is_the_choosers(season_one):
     # FIELDWORK: and an answer, chosen by whoever was asked as the question was put to them: it names the asking act
     unchosen = [r for r in rows if r["kind"] == "act" and r["deliberation"] is None
                 and not ((a := w.acts.get(r["act"])).prompt and (q := w.acts.get(a.prompt)) is not None and q.verb == "interview" and q.payload["subject"] == a.actor)]
+    # and the pressing of somebody who would not answer, which is part of the asker's own visit (`loop/resolve.py::_press`): it names the act the visit was made for
+    unchosen = [r for r in unchosen if not ((a := w.acts.get(r["act"])).payload.get(QUESTIONING_KEY) == PRESS and (q := w.acts.get(a.prompt)) is not None and q.actor == a.actor)]
     # v19 MOTION: and what the calendar puts on the floor on a motion's day (`loop/calendar.py::_motions`): the count, only against the holder a day was named for
     moved_against = {dt["against"] for dt in w.dates.values() if "motion" in dt}
     # v19 ARREST: and an officer who obeys a warrant arrests the person it names on arriving (`driver.serve_warrants`): their arrest was chosen when they chose to obey
