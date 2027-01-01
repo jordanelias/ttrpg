@@ -25,9 +25,9 @@ from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
-from ..data.rosters import (
+from ..data.rosters import (HARM_GRADES, 
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -53,12 +53,12 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, announced, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import RELEASE_KIND, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said, subject_of
@@ -142,6 +142,18 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     if _sent_terms(rec, verb):
         return addressed_to(rec.subject_matter, pid)
     return (verb in READ_TO_ADDRESSEE.get(rec.kind, ()) or _bench_warrant(rec, verb)) and addressed_to(rec.subject_matter, pid)
+
+
+def _sealed(w, e: Event, act) -> tuple:
+    """ED-IN-0639: `(the papers, who may know what they say)` where `e` is the writing of a paper that is nobody else's business (`rosters.yaml: sealed_papers`), else `()`: its writer, whoever it is addressed to
+    and whoever holds it."""
+    if act is None:
+        return ()
+    papers = {r.id: r for c in e.changes if (r := w.records.get(c.subject)) is not None and act.verb in SEALED_PAPERS.get(r.kind, ()) and w.first_event_naming(r.id).id == e.id}
+    if not papers:
+        return ()
+    held = {h.subject for rid in papers if (h := hold_force(w, rid)) is not None}
+    return frozenset(papers), {act.actor, *held, *(a for r in papers.values() for a in addressees_of(r.subject_matter))}
 
 
 def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple] = None) -> Optional[str]:
@@ -662,12 +674,18 @@ def keep_holders(self, events: list) -> None:
     self._holders.update(_holders_by(self.w, events, self.w.tick))
 
 
+def _of_house(w, house: str) -> frozenset:
+    """Whoever is of `house`, and its dead: who was of it when they died (`World.estates`)."""
+    return frozenset(world_q.members(w, house)) | {d for d, e in w.estates.items() if any(k == "commit" and o == house and until in (None, e["tick"]) for k, o, _since, until in e.get("ties", ()))}
+
+
 def forget(w, token, p, cap: int, cited) -> None:
     """`p`'s ledger cut to `cap`, and the opinion that rested on what left it KEPT (`ED-IN-0320`: a person's opinion of nobody moves on the day
     a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each person and faction the leaving claims
     bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
-    rank = held_longer(p, cited, w.tick, world_q.wars_heard_over(w, p))
+    house = world_q.faction_holding(w, p.id)
+    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p), w.tick, world_q.wars_heard_over(w, p), _of_house(w, house) if house is not None else frozenset())
     going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
     referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
     rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "scar_hold", "scar_primary_mass",
@@ -781,6 +799,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
         (pid, e, ch) for e in events
         if not changes_only_held_claims(w, e, held, mode) and (mode == "total" or e.kind not in APPROACH_KINDS)
         for pid, ch in observers_for(w, e, mode, everyone)]
+    # ED-IN-0635: A COMMITMENT LET GO is two Events over one write (`tenure.closed`, `commitment.ended`); whoever both reach hears of it once, as the second, and draws once to notice it. Where the first
+    # also ends something else (a post left with a house) it is its own news. Not under `total`, which fans every Event to everyone.
+    if mode != "total":
+        let_go = {e.causes[0]: (e.id, {c.subject for c in e.changes}) for e in events if e.kind == RELEASE_KIND and e.causes}
+        once = {e.id: let_go[e.causes[0]][0] for e in events if e.kind == TENURE_CLOSED and e.causes and e.causes[0] in let_go and {c.subject for c in e.changes} <= let_go[e.causes[0]][1]}
+        reached = {(pid, e.id) for pid, e, _ch in fan}
+        fan = [(pid, e, ch) for pid, e, ch in fan if e.id not in once or (pid, once[e.id]) not in reached]
     # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`notice.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
     # `noticed` is `{(pid, event id): band}` for the pairs that drew; a Failure leaves the fan -- he was there and did not see; a later telling can still reach him -- and a Partial
     # deposits the deed with the hand withheld (below); `notice_trail` is the reason trail, written on each of his deposits' `observed`. A telling is no deed SEEN: its hearer
@@ -796,7 +821,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
-            elif realm_news(e.kind) or town_news(w, e, pid):            # NEWS (v19), SITES: who missed the deed still hears it in their town, as news and not as something seen
+            elif announced(w, e) or town_news(w, e, pid):            # NEWS (v19), SITES: who missed the deed still hears it in their town, as news and not as something seen
                 del noticed[(pid, e.id)]
                 notice_trail.pop((pid, e.id), None)
                 missed_deed.add((pid, e.id))
@@ -1072,7 +1097,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
     post = Post([], [], [], {})
     owed: dict = {}
     if mode != "total":
-        owed.update((e.id, told) for e in events if (told := told_of(w, e)))      # AFTERMATH (v19): sent to them by name, by rider where they are not there
+        owed.update((e.id, told) for e in events if (told := {pid for pid in told_of(w, e) if (pid, e.id) not in forestalled}))      # a paper taken on the road is not served twice
+           # AFTERMATH (v19): sent to them by name, by rider where they are not there
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         fan += [(pid, e, DELIVERY_CHANNEL) for e in events for pid in sorted(owed.get(e.id, ())) if (pid, e.id) not in admitted]
         fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id)) or _bench_warrant(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
@@ -1083,7 +1109,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS or e.kind in HARM_GRADES) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
@@ -1181,6 +1207,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
                  for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                  if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
+    sealed = {e.id: got for e in seen_events if (got := _sealed(w, e, causing_act(w, e)))} if mode != "total" else {}      # ED-IN-0639, read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1249,7 +1276,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # B11.58 (CP-T06-09): a channel that shows `who` files a covered deed under the actor, not the alias (`deposit_anchor`).
         # B11.66: A PARTIAL NOTICE KEEPS THE DEED AND NOT THE HAND (`_found_claims`' Partial shape): the anchor is not filed under the actor and the claim about the anchor is dropped.
         # v12 B26.15: AND A CHANNEL WHOSE OWN MASK WITHHELD THE HAND (`hand_masked`, above) keeps the deed and not the hand, the same shape.
-        masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not realm_news(e.kind)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
+        masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not announced(w, e)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
         masked = masked or (channel == "reach" and e.kind in STRIFE_REACH and e.kind in COVERT_KINDS)      # v19 STRAWS (BND-039): a town hears of covert damage (`sabotage`'s), not whose hand
         hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
         subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS else
@@ -1262,10 +1289,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 subjects = list(dict.fromkeys((*subjects, town)))
                 if e.kind in TAKEN_KINDS:      # a siege is told, and nothing has been taken
                     _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, town, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
+        # ED-IN-0639: WHO WAS MERELY IN THE ROOM SAW A PAPER WRITTEN, AND BY WHOM: the paper and its writer, under the one kind (`WRITTEN_AS`), and nobody and nothing it names.
+        papers, parties = sealed.get(e.id, (None, ()))
+        outside = papers is not None and only is None and pid not in parties and (pid, e.id) not in taken
+        what = WRITTEN_AS if outside else e.kind
+        if outside:
+            subjects = [x for x in subjects if x in papers or x == anchor_of(w, e)]
         # v19 OWN DEED: WHOSE DEED IT IS AND WHOM IT TOUCHED ride the event-kind claim (`Claim.touched`); the doer is claimed beside what the Event changed. A half-notice that
         # withholds the actor withholds both where either is him.
         did = lost = None
-        if subjects:
+        if subjects and not outside:
             _act, _anchor = self.act_of.get(e.id), deposit_anchor(w, e, hand_seen)
             if (e.id, _anchor) not in touches:          # a property of the Event, asked once however many witness it
                 touches[(e.id, _anchor)] = deed_touch(w, e, _act, _anchor), contest_mark(w, e, _act, _anchor)
@@ -1289,7 +1322,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
             touched = None if did is None else did[1] if subj == did[0] else subj if subj == did[3] and did[2] else None
-            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, conf, "own", e.day,
+            c = Claim(cid, pid, subj, what, True, w.tick, src, conf, "own", e.day,
                       doer=doer, touched=touched)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)
@@ -1298,6 +1331,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # witnessed`, which is what #353 §19.4 means by the substrate of the emergent-narrative
             # claim.
             _deposit(p, c, e)
+        # v19 WAR AND PEACE (ED-FA-0127): WORD TO THE HEAD OF A POWER OF A DEATH, A WOUND OR AN ARREST NAMES THE HAND: those claims are about the one it was done to, a letter, or the talk of the town, shows nobody the deed, and a wrong by nobody is no quarrel
+        if subjects and e.kind in HAND_KINDS and pid in owed.get(e.id, ()) and world_q.heads_any(w, pid) and (by := doer_known(w, e)) not in (None, pid):
+            for n, subj in enumerate(s for s in subjects if s != by):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"hand:{e.id}:{n}"), pid, subj, HAND_PREDICATE, by, w.tick, src, conf, "own", e.day), e)
         # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q.deeds_judged_steps` reads it into his regard.
         if lost and pid == (actor if lost[1] == _anchor else lost[1]):      # a covered loser knows he lost
             c = Claim(H(w.world_seed, w.tick, pid, f"bested:{e.id}"), pid, lost[0], BESTED, True, w.tick, src, conf, "own", e.day, doer=doer, touched=pid)

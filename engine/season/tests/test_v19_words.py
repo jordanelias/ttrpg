@@ -594,8 +594,8 @@ def test_letting_go_of_a_bond_is_no_violent_deed():                             
                   and any(c.subject == edge.id and c.predicate == "seen" and getattr(c.value, "who", None) == man for c in p.ledger))
     _move_to(w, king, teller)
     w.persons[king].ledger[:] = [c for c in w.persons[king].ledger if c.subject != edge.id]      # the proclamation passed him by
-    _tells(w, d, teller, king, edge.id, ("tenure.closed", "seen"))                          # and hears of it from one who saw
-    assert any(c.predicate == "tenure.closed" and c.chain for c in w.persons[king].ledger)
+    _tells(w, d, teller, king, edge.id, ("commitment.ended", "seen"))                       # and hears of it from one who saw (ED-IN-0635: under this name alone)
+    assert any(c.predicate == "commitment.ended" and c.chain for c in w.persons[king].ledger)
     assert _card(w, king) != "done_in_your_name"
 
 
@@ -630,12 +630,15 @@ def test_an_answer_is_read_by_what_the_act_was_about_and_not_before_the_news(): 
     assert _card(w, king) != "one_charged", "they sent for him: answered"
 
 
-def test_a_warrant_is_news_only_to_who_it_was_put_to():                               # fault 7
+def test_a_warrant_is_news_only_to_who_it_was_put_to(monkeypatch):                     # fault 7
+    from ..data.rosters import SEALED_PAPERS
+    monkeypatch.setitem(SEALED_PAPERS, "dispensation", frozenset())      # the room reads it, as whoever takes it on the road does (ED-IN-0639 keeps it from the room itself)
     w, d, king = _realm()
     _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": "p_npc_052"}))
     assert _play(w, d, Act("w1", king, "warrant", via="off_king", payload={"subject": "p_npc_052", "to": "p_npc_033"})) == ["warrant.issued"]
     stander = next(x for x in sorted(w.persons) if x not in (king, "p_npc_033") and any(c.predicate == "warrant.issued" for c in w.persons[x].ledger))
     assert not [n for n in Q._heard_news(w, w.persons[stander], {}) if n[0] == "warrant"], stander
+    assert [n for n in Q._heard_news(w, w.persons["p_npc_033"], {}) if n[0] == "warrant"], "whoever it was put to has the news of it"
 
 
 def test_judge_and_harmed_need_no_word_of_the_oath_only_the_oath():                    # fault 8

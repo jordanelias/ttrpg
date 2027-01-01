@@ -448,11 +448,12 @@ rosters:
     # THE TABLE, KIND BY KIND, AND WHY (`person.died` is NOT a key: A-33 -- a death reaches only those who were there,
     # on its trail, or told, and the seats it empties earn `tenure.closed`, below, which does travel):
     #   binding_decision kinds -> realm: what the public record carried before this channel replaced it (a decision
-    #     by an institution is public to the realm that institution is of; `order.given`, `date.scheduled`, `tenure.*`,
+    #     by an institution is public to the realm that institution is of; `order.given`, `tenure.*`,
     #     `succession.claimed`, `place.surrendered`, `dispensation.issued` ...). Where the event's place lies in no realm
     #     (Altonia, a territory) the outermost rung above it is the reach (`_ch_reach`). ⚠ WHAT THIS DOES NOT CARRY, because
     #     the Event has no place: an act of an unplaced actor exercised through no seat (`release`'s `tenure.closed` and
-    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). The kinds
+    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). ED-IN-0635: nor does
+    #     somebody's giving up an aim or a belief of their own go to the realm (`epistemic.py::aims_given_up`). The kinds
     #     `unannounced_kinds` names are left out of it (NEWS, v19: `pursuit.moved` was H-333's leak).
     #   the unrest kinds -> settlement: the signs of coercion (a wound, a field won, a seizure, a requisition) are deposited
     #     at the settlement they happened in, to the persons who stand in it. ⚠ NO READER YET: `person_q.stability` counts
@@ -464,8 +465,7 @@ rosters:
     #     outcome the crowd is meant to learn, only the room in 6 of 6). The yield is told where the wound already travels, so the
     #     settlement that heard a man was hurt hears he gave way. [ASSUMPTION; medium; Jordan to correct; revert: drop the row,
     #     and a yield is known by presence and telling alone]
-    #   a matter docketed by MATTER (`matter.docketed`) -> realm: the court's docket is public to the realm it sits in, as a binding decision is (S-R04.c3.01); the judge it names holds it by this
-    #     channel alone, so the row cannot be dropped without the docket question reaching nobody.
+    #   a matter docketed by MATTER (`matter.docketed`) -> settlement: the town its court sits in (ED-IN-0637). The judge it is addressed to is served with it by name (`epistemic.py::_served`), which the docket question rests on.
     event_reach:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
@@ -479,7 +479,7 @@ rosters:
       riot.made: realm
       riot.put_down: realm
       site.built: settlement     # SITES: a new building is town news, measured from where it stands (`town_news`), however far off its builder was
-      duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
+      duty.lapsed: settlement    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; the town's since ED-IN-0637
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
       # and `arrest.made` among them, which `from_unrest` does not) to the settlement, so its residents hold a claim of it and `world_q.flows_known` / `flow_stakes` reach more than the one or
       # two persons who stood there (measured at the design: 6 to 9 openers a four-season run left 0 to 1 persons holding a strand). Read only while `Fixtures strife_reach` is on
@@ -487,7 +487,14 @@ rosters:
       # be one). `arrest.made` rides here (B51.21 adds no row). The reach is measured from `world_q.event_place`, the actor's place: right for a refusal, a season late for a taking from afar.
       # [ASSUMPTION; medium; Jordan to correct; revert: `Fixtures strife_reach` False, or delete this row]
       from_strife: settlement   # H-1143
-      matter.docketed: realm
+      # ED-IN-0637: A COURT'S DAILY BUSINESS, A TERM OF SERVICE RUN OUT AND A FOUNDING NOBODY ACCEPTED are news of the town they happened in, and are served by name on whom they concern (`epistemic.py::_served`);
+      # a sitting of Parliament is the realm's (`epistemic.py::announced`). A warrant is no news at all: it is served on whoever is to carry it out (`unannounced_kinds`).
+      matter.docketed: settlement
+      matter.dismissed: settlement
+      matter.undetermined: settlement
+      matter.voided: settlement
+      date.scheduled: settlement
+      office.unrecognised: settlement
 
   town_news:
     source: "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]"
@@ -495,8 +502,9 @@ rosters:
     note: >-
       KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a
       resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not
-      do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.
-    values: [site.built]
+      do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's. ED-IN-0637: a kind that names no Site is measured from where it happened,
+      and a docketing from its court (`epistemic.py::_town_news_place`).
+    values: [site.built, matter.docketed, matter.dismissed, matter.undetermined, matter.voided, date.scheduled, office.unrecognised, duty.lapsed]
 
   matter_docketing_kinds:
     source: "S-R04.c3.01 (workplan v16 §7.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)"
@@ -568,7 +576,30 @@ rosters:
       (`dispensation.ignored`) is not announced before anyone has read it; land changing hands (`rung.ceded`) is a private gift as often as a house taking back its own (v19 JOINING,
       which put it on `release`; the leaving itself is still announced). Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
-    values: [pursuit.moved, dispensation.ignored, rung.ceded]
+    values: [pursuit.moved, dispensation.ignored, rung.ceded, warrant.ignored, warrant.issued, tenure.payload_set]
+    # ED-IN-0635: `warrant.ignored` is a writer's failed writ, as `dispensation.ignored` is; `tenure.payload_set` is the seat's holders' grants written again at its founding, which `office.established` already tells.
+
+  sealed_papers:
+    source: "ED-IN-0639 (the coordinating session's ruling, 2027-01-01): whoever is in the room sees that a paper was written and by whom, and not what it says or whom it names"
+    open: false
+    note: >-
+      `{record kind: [the verbs whose writing of it is nobody else's business]}`. A bystander of the writing holds that a paper was written (`bystander`, the one kind they know it by) and by whom; the rest
+      is for its writer, whoever it is addressed to or held by, and anyone it is shown, read or told to. NOT LISTED, because it is said aloud by its nature or is no secret: what is proclaimed (`proclaimed`:
+      an order given, a decree), a case opened and its citation, a judgment, a motion, a challenge, an army or a building begun; and a forgery and a cover, which are deeds seen or not on their own rules.
+      Read by `loop/witness.py`. [ASSUMPTION; medium; Jordan to correct: which papers]
+    bystander: {holds: record.created}
+    values:
+      account: [create_record]
+      dispensation: [covenant, warrant]
+      faction_sheet: [survey]
+      petition: [petition]
+
+  aim_told_kinds:
+    source: "ED-IN-0635 (the coordinating session's ruling, 2027-01-01): an aim given up is known to whoever near had been told of it by them"
+    note: >-
+      THE KINDS BY WHICH SOMEBODY HEARS ANOTHER'S AIM FROM THE ONE WHOSE IT IS, beside a telling that began with them: an utterance of it, and a plot laid in their hearing. Whoever is in the plot knows it by that. Read by
+      `epistemic.py::_told_of_aim`. [ASSUMPTION; medium; Jordan to correct]
+    values: [proposition.uttered, plot.laid]
 
   seat_founding_kinds:
     source: "v12 B11 close, the merge with B21 (A-32's `vacant_named` against `establish`: a founded seat is empty from the moment it exists)"
@@ -3253,14 +3284,15 @@ rosters:
       `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and
       hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between
       one of them and the King; `to_head` lists kinds that count only toward the head of
-      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had
+      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. A CLAIM ON THE EMPTY THRONE (a seat of `successions`) is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144).
+      FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had
       hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.]
       The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one.
       NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place
       sacked, damaged or raised (each names its town and not the building).
     values: [rule, against, safe, shelter, keep, mend, take, unity, orthodoxy]
     rows:
-      rule:       {serves: [duty.taken, detention.ended], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
+      rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
       against:    {serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # no blow struck at them: to curb a rival is not to kill one
       safe:       {serves: [detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
       shelter:    {serves: [body.tended, detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
@@ -5374,7 +5406,7 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended]
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5387,6 +5419,8 @@ rosters:
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
+      rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
+      succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
       tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}
@@ -5562,61 +5596,6 @@ rosters:
       `world_q.ERA_CONDITION_READERS`. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
       (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.
     values: [troubled, contested, civil_war, foreign_war, occupation, dearth, hunger]
-
-  trouble_kinds:
-    source: >-
-      Strife decks, card S1 (`proposals/2026-12-30-strife-decks/33_build_order.md`, 3.1; the states and their lines are its `30_deck_states.md`): every kind of trouble the game reads, and the
-      kind of strife (deck) each belongs to. Read by `data/rosters.py::TROUBLE_KINDS`; the reader of each is a row of `queries/world_q.py::TROUBLE_READERS`, held to this list at import.
-    cite: "ED-WR-0126; ED-WR-0127"
-    note: >-
-      `values` are the nine DECKS. One row a kind: `deck`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's
-      name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so
-      often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose
-      plea and what part of a body's health the kind is about.
-      NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord
-      (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn
-      ground or a broken grant. [ASSUMPTION; Jordan to correct: every line]
-    values: [hunger, succession, dues, governance, foreign_rule, faith, rank, soldiers, persecution]
-    kinds:
-      hunger:           {deck: hunger, card: The empty granary, clock: recall_suspicion, line: {stood: 0}}
-      dearth:           {deck: hunger, card: null, clock: null, line: {stood: 0}}
-      hungry_land:      {deck: hunger, card: The hungry province, clock: recall_suspicion, line: {of: hunger, over: [territory, duchy], share: [0, 1], least: 2}}
-      hungry_realm:     {deck: hunger, card: The realm goes short, clock: null, line: {of: hunger, over: [realm], share: [1, 6], least: 2}}
-      lean_harvest:     {deck: hunger, card: The lean year, clock: null, line: {stood: 0}}
-      kept_from_food:   {deck: hunger, card: Whose granary is full, clock: recall_suspicion, line: {stood: 1}}
-      fever:            {deck: hunger, card: The fever town, clock: null, line: {stood: 0}}
-      fever_carried:    {deck: hunger, card: The fever road, clock: null, line: {stood: 0}}
-      failing_holder:   {deck: succession, card: The holder is failing, clock: null, line: {stood: 0, below: [1, 2]}}
-      empty_chair:      {deck: succession, card: The vacant chair, clock: 0, line: {stood: 0}}
-      disputed_chair:   {deck: succession, card: Two claimants, clock: null, line: {stood: 0}}
-      child_in_chair:   {deck: succession, card: A child in the chair, clock: null, line: {stood: 1}}
-      seats_unfilled:   {deck: succession, card: Seats unfilled, clock: null, line: {of: empty_chair, over: [territory, duchy], share: [1, 2], least: 2}}
-      contested:        {deck: succession, card: Two claimants, clock: null, line: {stood: 0}}
-      uneven_levy:      {deck: dues, card: The uneven levy, clock: null, line: {many: 2, within: 4}}
-      dues_refused:     {deck: dues, card: The writ defied, clock: null, line: {stood: 1}}
-      dues_withheld:    {deck: dues, card: The dues withheld, clock: null, line: {of: dues_refused, over: [territory, duchy], share: [1, 2], least: 2}}
-      plea_unanswered:  {deck: governance, card: Petitioners at the gate, clock: recall_suspicion, line: {stood: 2}}
-      land_unheard:     {deck: governance, card: The province unheard, clock: recall_suspicion, line: {of: plea_unanswered, over: [territory, duchy], share: [1, 2], least: 2}}
-      case_waiting:     {deck: governance, card: The assize, clock: docket_lapse, line: {stood: 2}}
-      seat_unobeyed:    {deck: governance, card: The writ defied, clock: null, line: {within: 4, least: 2}}
-      oath_given_back:  {deck: governance, card: The oath given back, clock: null, line: {stood: 0}}
-      blood:            {deck: governance, card: Blood between two houses, clock: null, line: {stood: 2}}
-      failing_place:    {deck: governance, card: The failing town, clock: null, line: {stood: 0, least: 3}}
-      occupation:       {deck: foreign_rule, card: Under another's banner, clock: 0, line: {stood: 0}}
-      land_held:        {deck: foreign_rule, card: A province held, clock: null, line: {of: occupation, over: [territory, duchy], share: [1, 2], least: 2}}
-      not_given_up:     {deck: foreign_rule, card: The town not given up, clock: null, line: {stood: 0}}
-      fields_lost:      {deck: foreign_rule, card: The council of war, clock: null, line: {many: 2, within: 4}}
-      war_gone_quiet:   {deck: foreign_rule, card: Terms sought, clock: null, line: {stood: 2}}
-      still_held:       {deck: foreign_rule, card: The prisoners of the war, clock: null, line: {stood: 1}}
-      civil_war:        {deck: foreign_rule, card: null, clock: null, line: {stood: 0}}
-      foreign_war:      {deck: foreign_rule, card: null, clock: null, line: {stood: 0}}
-      church_took:      {deck: faith, card: The Church takes ground, clock: null, line: {stood: 0}}
-      church_asks:      {deck: faith, card: The Church asks for ground, clock: null, line: {stood: 1}}
-      risen:            {deck: rank, card: The town in arms, clock: recall_suspicion, line: {stood: 0}}
-      land_risen:       {deck: rank, card: The province in arms, clock: null, line: {of: risen, over: [territory, duchy], share: [1, 2], least: 2}}
-      lower_plea:       {deck: rank, card: The plea of those held lower, clock: recall_suspicion, line: {stood: 2, asker: southern_einhir}}
-      fed_short_abroad: {deck: soldiers, card: The long muster, clock: null, line: {stood: 2}}
-      sentenced:        {deck: persecution, card: The banned, clock: null, line: {many: 3, within: 4}}
 
   strand_link_rules:
     source: >-
@@ -5807,6 +5786,7 @@ rosters:
       # a worn site by the last thing that wore it (`fabric_news.lowers`); a man under restraint by what put him there; a restive town as a town in need is.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete the nine rows]
       Record.dispensation: [order.given, matter.determined]
+      Record.resolution:   [motion.carried]    # what a carried motion licenses is done because it carried (ED-WR-0132: an act names its cause)
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
@@ -6002,7 +5982,7 @@ rosters:
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     # v19 WAR AND PEACE: `commit` too, the yes a head gives for their power; at `field`'s worth, so peace weighs with a head what the next march does. [ASSUMPTION; Jordan to correct]
     peace_offered: {answered_by: [commit, release], steps: 6}
-    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: the first two at the common worth, the last at `field`'s]. `war_aim`: a power the head has a reason against, to ask first and, a season on, to go to war with;
+    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: the first two at the common worth, the last at `field`'s]. `war_aim`: a power whose harms to the head's house have built up (`built_up`), to ask first and, once a last straw falls (`last_straw`), to go to war with;
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
@@ -7484,8 +7464,8 @@ tables:
   # when asked and NEVER STORED: the store is `w.log`, so nothing is written twice and `write_matrix.yaml` has no row for a clock. Loaded and refused at load by
   # `data/rosters.py::clocks` (`_load_clocks`): a feeder `kind` outside `data/verbs.py::EMITTED_KINDS`, a `sign` outside {+1, -1}, a `start` outside `range`, a
   # faction outside `rosters: factions` (or `any`), a `weight` or `season_cap` that is no number not below 0; a band's `at` names a `Fixtures` field
-  # (`data/fixtures.py`), checked by `check_clock_bands` from `fixtures.py::load`. Folded by `queries/clock.py::clock_fold`; read world-side by
-  # `queries/world_q.py::clock` and person-side by `queries/person_q.py::believed_clock`. Nothing in the season loop reads a clock at B21d.02 (hash EQUAL).
+  # (`data/fixtures.py`), checked by `check_clock_bands` from `fixtures.py::load`. Folded by `queries/clock.py::clock_fold`; read by
+  # `queries/world_q.py::clock`. Nothing in the season loop reads a clock at B21d.02 (hash EQUAL).
   clocks:
     source: >-
       `proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b) (the form, the feeder table, the band table); workplan v12 B21d.02

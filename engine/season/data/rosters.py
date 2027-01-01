@@ -948,6 +948,11 @@ _DOCUMENT_REACH = check_record_verb_rosters(
     {n: roster_map(n, "values") for n in ("read_to_addressee", "proclaimed")})
 READ_TO_ADDRESSEE = _DOCUMENT_REACH["read_to_addressee"]
 PROCLAIMED = _DOCUMENT_REACH["proclaimed"]
+SEALED_PAPERS = {kind: frozenset(verbs) for kind, verbs in roster_map("sealed_papers", "values").items()}      # ED-IN-0639: whose writing tells a bystander nothing but that it was written
+WRITTEN_AS = roster_map("sealed_papers", "bystander")["holds"]
+if not set(SEALED_PAPERS) <= set(RECORD_KINDS) or any(PROCLAIMED.get(k, frozenset()) & v for k, v in SEALED_PAPERS.items()):
+    raise Forbidden("`sealed_papers` names no record kind, or a paper `proclaimed` cries aloud", "rosters.yaml -- sealed_papers", needs="`record_kinds` members, under verbs `proclaimed` does not list",
+                    law="ED-IN-0639 -- a paper is a secret of its room or the realm's news, never both")
 # ⚠ ONE STEM READS BOTH VOCABULARIES, SO THEY MAY NOT SHARE A WORD. `exists:<kind>`
 # (`queries/world_q.py::WorldReader.read`) answers a `tenure_kinds` member as a live EDGE and a
 # `record_kinds` member as a Record OF THAT KIND; a word in both rosters would be answered by
@@ -2281,21 +2286,6 @@ STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
 #: B38.57: who rules (`standing`) and what is the matter with the realm (`condition`), the two closed sets an era reads, in roster order.
 ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
 ERA_CONDITIONS = roster("era_conditions", ordered=True)
-
-
-class TroubleKind(NamedTuple):
-    """One row of `rosters.yaml: trouble_kinds.kinds`; its note says what each field means."""
-    deck: str
-    card: Optional[str]
-    clock: "int | str | None"
-    line: dict
-
-
-#: Strife decks S1: `{kind of trouble: TroubleKind}` in the file's order. A row naming no deck, or a field the class has not, is refused here.
-TROUBLE_KINDS = {k: TroubleKind(**row) for k, row in roster_map("trouble_kinds", "kinds").items()}
-for _k in TROUBLE_KINDS.values():
-    require_member(_k.deck, roster("trouble_kinds"), f"trouble kind of deck {_k.deck!r}", "strife decks S1", law="rosters.yaml -- trouble_kinds")
-del _k
 #: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
 STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
 #: B38.75: the kinds of a portent `decision/sheet.py::portents` reads, in the order it lists them (`rosters.yaml: portent_kinds`).

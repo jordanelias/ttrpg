@@ -19,7 +19,7 @@ from typing import Any, NamedTuple
 from ..data.days import FIRST_DAY, LETTERS, day_after
 from ..data.verbs import SCHEDULED_KIND, VERB_TABLE, WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
-from ..epistemic import _public_edge_ends, _seat_place, declared_on, realm_news
+from ..epistemic import SERVICE_RUN_OUT, _public_edge_ends, _seat_place, announced, declared_on
 from ..queries import world_q
 from ..queries.person_q import addressees_of
 from ..state.attribution import causing_act
@@ -65,7 +65,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         if e.id in about:
             continue
         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
-        realm = realm_news(e.kind)
+        realm = announced(w, e)
         answers = act is not None and act.verb in WRIT_ANSWERS and world_q.answers_a_writ(act.verb, e)
         offered = world_q.offers_answered(w, act, e)     # v19 DELIVERED: a word on a paper of terms goes back to who drew it
         served = world_q.warrant_issuers(w, act.actor, subject_of(act)) if act is not None and act.verb == "arrest" else ()     # v19 ARREST: word of an arrest goes back to the warrant's issuer
@@ -186,7 +186,7 @@ def deliver(self, token, last: int) -> Post:
         day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
         if day is None and x.to not in w.persons or x.lost:
             # nobody writes back to say that whoever took it is dead; and nobody WROTE the word of a death or a lost town (AFTERMATH), nor what no act caused
-            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None and (e.kind != TENURE_CLOSED or x.to == act.sent_to):     # v19 JOINING: whoever gave up a post wrote to nobody who may fill it
+            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT, SERVICE_RUN_OUT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None and (e.kind != TENURE_CLOSED or x.to == act.sent_to):     # v19 JOINING: whoever gave up a post wrote to nobody who may fill it
                 back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
                 queue.append(Letter(x.event, act.actor, x.channel, x.until, back, about=x.to))
             continue

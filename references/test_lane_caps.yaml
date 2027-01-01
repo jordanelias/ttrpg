@@ -7,12 +7,37 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4205
+    base: 4202
     warrants:
       - batch: v19 CAST, who may claim a head seat by blood (ED-FA-0161)
         added: 6
         behaviour: >-
           a child or brother claims a seat that descends by blood before the widow, who claims it where no blood lives; a churchman's or mastership seat is not inherited
+      - batch: who hears of warrants, courts and service, and what the room sees of a paper (`ED-IN-0637`, `ED-IN-0639`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a court called, a matter dismissed and a founding nobody accepted reach their own town and no other; a sitting of Parliament reaches the realm; the person wanted, in the room, sees the King write and not what or of whom
+      - batch: who struck them is forgotten last (`ED-IN-0636`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          in a full memory an old blow, and whose hand it was, outlasts this season's idle sights; a harm to a housemate outlasts strangers' news
+      - batch: an aim given up is no news of the realm (`ED-IN-0635`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          an aim given up is heard of only by those near who were told of it by the one who held it; a house left goes round the realm and is heard of once
+      - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a claim on the empty throne and land given to a house's head serve that house's aim; a deed is credited to the house its doer stood for when they did it; a first-day dislike does not hide a grudge earned in play
+      - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
+        added: 7
+        behaviour: >-
+          word of a harm done to one of a house reaches its head and says who did it (a wound, an arrest, a marriage refused, a post taken); a head remembers the harms a quarrel is built on; a harm is laid to the house its
+          doer was of that day; wrongs from before the first day build a quarrel and tip none
+      - batch: the Empire's people cross the border (`ED-IN-0609`, `ED-WR-0079`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          an Altonian who has heard of the realm is offered the two pass towns, sets out, and may go home; the road across the border runs by a pass and is priced the way it is gone; a ruined pass town stops no traveller
       - batch: a trouble records its end (`ED-IN-0631`, 2027-01-01, landed by #1165)
         added: 4
         behaviour: >-
@@ -25,6 +50,10 @@ lanes:
         added: 2
         behaviour: >-
           every act and every trouble that stood at a season's close is in the record, and reading it changes nothing; a line reached and left is seen, and a death is no recovery
+      - batch: what one person knows (A-49, `ED-WR-0137`, `ED-IN-0631`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          nothing outside a person's own ledger moves what they are shown; what they were told stands beside what they have seen since, and beside what was so once the world is given up
       - batch: v19 player death (ED-WR-0137, 2027-01-01)
         added: 2
         behaviour: >-
@@ -38,9 +67,9 @@ lanes:
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 8
+        added: 10
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
   engine:
     base: 1017
     warrants: []

@@ -490,7 +490,7 @@ def dock_petitions(w: "World", token: Token) -> None:
     (`state/gate.py::sits_over`, the write gate's own test), is not himself the matter and is not in custody (a detained holder's seats are suspended, `state/gate.py::_seat_grants`)
     has it docketed, one per seat per season: one gate write of the docket item `carry` writes (`_docket_item`, the petition named under `DOCKET_PETITION`), `matter.docketed` its Event,
     `causes[]` the Event that first named the petition Record, its making (AX-5), its anchor the petition. The complaint is the petition's, read from the Record (matter), never from a
-    judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
+    judge's ledger; the Event is served on the judge by name (`epistemic.py::_served`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
     Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
     bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
     v19 PARLIAMENT: a petition about a rung that needs Parliament's leave is docketed nowhere; the leave is asked by a `motion` and counted on the sitting day.

@@ -1,20 +1,40 @@
 """`harness/whole_view.py`, the whole record of a played world (`proposals/2027-01-01-chronicle.md` sections 1 and 6)."""
 from __future__ import annotations
 
+import base64
+import gzip
+import json
 from types import SimpleNamespace
 
 from ..boot.realm import build_realm
+from ..data.matrix import Step, WriteClass
+from ..data.requires import Observation
 from ..data.states import state_line
 from ..harness import populated
 from ..harness import whole_view as V
+from ..loop.driver import mint_token
+from ..loop.matter import _write_body
+from ..queries import world_q
 
 
 def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_nothing():
     w = build_realm(0, 15)
-    populated.run(2, 0, w=w)
+
+    def hurt(w):
+        """ONE TROUBLE BROUGHT ABOUT, NOT WAITED FOR (ED-IN-0635; one stood by chance in 3 of 8 such worlds): a lord is badly hurt as the second season opens."""
+        if w.tick == 1:
+            step, w.step = w.step, Step.MATTER
+            who = next(h.subject for o in sorted(w.offices) if o.startswith("off_lord_terr_") and (h := world_q.hold_force(w, o)) is not None)
+            body = w.persons[who].body_ceiling // 10
+            _write_body(w, mint_token(w, WriteClass.MATTER), who, w.persons[who], body, observed=(Observation(who, "body", body),))
+            w.step = step
+    populated.run(2, 0, w=w, on_season=hurt)
     before = w.content_hash(), len(w.log)
     d = V.record(w)
     assert (w.content_hash(), len(w.log)) == before
+
+    packed = V.page(d, V.PAGE).partition('type="text/plain">')[2].partition("</script>")[0]
+    assert json.loads(gzip.decompress(base64.b64decode(packed))) == json.loads(json.dumps(d, default=str))      # the page holds all of it
 
     told = {a["who"] for a in d["acts"].values()}
     assert {a.id for a in V.CH._act_of(w).values()} <= set(d["acts"]) and len(told) > 5
