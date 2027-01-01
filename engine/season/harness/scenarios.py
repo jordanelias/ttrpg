@@ -69,7 +69,7 @@ from . import probes as P
 from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
 from .carin import build_world
 from .governance_spine import ACCUSED, ACCUSER, HEARING_ENDINGS, build_hearing, hearing_ending, sitting_events, sitting_exchanges, sitting_writes
-from .play_surface import board, carry_on, creation_lines, deliberation_lines, dispatching_chooser
+from .play_surface import PAGE_MORE, Pages, board, carry_on, creation_lines, deliberation_lines, dispatching_chooser, person_called
 
 #: What an ending is for the seated person. The one closed tuple; a row's `kinds` values are members of it.
 ENDING_KINDS = ("won", "lost", "drawn")
@@ -193,7 +193,7 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
     from . import aperture                                     # lazy: aperture imports harness modules a row may import in turn
     premise = frozenset(a.id for a in w.acts)
     verbs = resolvable_verbs() if row.verbs is None else row.verbs
-    pid = row.seat(w) if person is None else person
+    pid = row.seat(w) if person is None else person_called(w, person)
     mint = lambda who, verb, subj: H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")      # `boot/chooser.py::chooser`'s own mint and draw
     draw = draw_factory(w.world_seed, lambda: w.tick)
     asked = {"n": 0}
@@ -682,40 +682,84 @@ def _parse(argv) -> argparse.Namespace:
     ap.add_argument("name", help="a name in SCENARIOS")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--seasons", type=int, default=1)
-    ap.add_argument("--person", help="the seated person's id (default: the row's `seat`; a row with none, `life`, prints the creation sheet and exits)")
+    ap.add_argument("--person", help="the seated person's name, or id (default: the row's `seat`; a row with none, `life`, prints the creation sheet and exits)")
     how = ap.add_mutually_exclusive_group()
-    how.add_argument("--play", action="store_true", help="read each pick from stdin: indices, blank takes the ranking whole")
+    how.add_argument("--play", action="store_true", help="a person plays: a short page in words at each stop, and each pick read from stdin (numbers, blank to leave it to them, `none`, or a word for more)")
     how.add_argument("--script", metavar="FILE", help="one line of indices per deliberation (and one index per offer of ties, once the seat is dead); once the file is spent the ranking is taken whole and the first tie")
-    ap.add_argument("--developer", action="store_true", help="also print the sheet's budget, decisiveness, pursuits and tenures")
+    ap.add_argument("--developer", action="store_true", help="print the instrument's lines (ids, score terms, the board) in place of the player's pages")
     return ap.parse_args(argv)
 
 
+def picked(text: str, n: int) -> "Optional[list] | str":
+    """A player's reply as row indices: `None` for a blank (the ranking taken whole), `[]` for `none`, or, as a string, what is wrong with it."""
+    words = text.replace(",", " ").split()
+    if not words:
+        return None
+    if words == ["none"]:
+        return []
+    if not all(x.isdecimal() for x in words):
+        return f"{text.strip()!r} is not a choice."
+    chosen = [int(x) for x in words]
+    if max(chosen) >= n:
+        return f"There is no choice {max(chosen)}."
+    return "Each choice can be named once." if len(set(chosen)) != len(chosen) else chosen
+
+
 def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) -> Callable[[DevelopmentSheet], list]:
-    """The command line's `pick`. `world()` returns the built world (`run`'s `on_build`): with it each stretch prints `board_lines` for the seated person between its
-    header and the offered acts; without it no board is printed (a caller that has no world). `pick.tie` is the `tie` for `run` (B11.79): when the seat is dead
+    """The command line's `pick`. `world()` returns the built world (`run`'s `on_build`): with it each stretch prints, for a player (`--play` without `--developer`), the seated person's page in
+    words (`pick.pages`, a `play_surface.Pages` `main` hands it as the world is built), and otherwise the instrument's lines, `board_lines` between the header and the offered acts; without it no board is printed (a caller that has no world).
+    A reply that is no choice is said to be none and ASKED AGAIN under `--play`; a script's is an error in the script and stops the run. `pick.tie` is the `tie` for `run` (B11.79): when the seat is dead
     and `carry_on` offers his living ties, it prints them and takes the index the script's next line (or stdin, under `--play`) gives, blank the first."""
     lines = open(a.script).read().splitlines() if a.script else []
     state = {"stretch": 0, "read": 0}
+    player = a.play and not a.developer and world is not None
 
-    def next_line(prompt: str) -> str:
-        if a.play:
-            return input(prompt)
-        state["read"] += 1
-        return lines[state["read"] - 1] if state["read"] <= len(lines) else ""
+    def reply(prompt: str, n: int, more: Callable[[str], Optional[list]] = lambda word: None) -> Optional[list]:
+        """One reply that is a choice (`picked`) among `n`; a word `more` answers is answered, and asked past."""
+        while True:
+            if a.play:
+                try:
+                    text = input(prompt)
+                except EOFError:
+                    raise SystemExit("the input ended, and the run with it") from None
+            else:
+                state["read"] += 1
+                text = lines[state["read"] - 1] if state["read"] <= len(lines) else ""
+            said = more(text)
+            if said is not None:
+                print("\n".join(said))
+                continue
+            chosen = picked(text, n)
+            if not isinstance(chosen, str):
+                return chosen
+            if not a.play:
+                raise SystemExit(f"line {state['read']} of the script: {chosen}")
+            print(chosen)
 
     def tie(offer: tuple):
-        print(f"-- the seat is dead; {len(offer)} tie(s) carry his line on")
-        for i, c in enumerate(offer):
-            print(f"   [{i}] {c.person} · {c.tie}")
-        text = next_line("carry on as (index, blank = the first): ").strip()
-        at = int(text) if text else 0
-        if not 0 <= at < len(offer):
-            raise SystemExit(f"{at} is not in the offer 0..{len(offer) - 1}")
-        print(f"   carry on as {offer[at].person}")
-        return offer[at]
+        if player:
+            print("Another must carry the line on:")
+        else:
+            print(f"-- the seat is dead; {len(offer)} tie(s) carry his line on")
+        for line in pick.pages.heirs(offer) if player else [f"   [{i}] {c.person} · {c.tie}" for i, c in enumerate(offer)]:
+            print(line)
+        while len(chosen := reply("carry on as (number, blank = the first): " if player else "carry on as (index, blank = the first): ", len(offer)) or [0]) > 1:
+            print("One must be chosen.")
+        if not player:
+            print(f"   carry on as {offer[chosen[0]].person}")
+        return offer[chosen[0]]
 
     def pick(sheet: DevelopmentSheet) -> list:
         state["stretch"] += 1
+        if player:
+            print()
+            for line in pick.pages.open(sheet):
+                print(line)
+            chosen = reply("They will (numbers in order; blank, their own judgement; none; or " + ", ".join(PAGE_MORE) + "): ", len(sheet.candidates), pick.pages.ask)
+            chosen = list(take_ranked(sheet)) if chosen is None else chosen
+            for line in pick.pages.chose(chosen):
+                print(line)
+            return chosen
         print(f"-- stretch {state['stretch']} · {sheet.person_id} · budget {sheet.budget}")
         if a.developer:
             print(f"   decisiveness {sheet.decisiveness:.3f} · pursuits {dict(sheet.pursuits)} · tenures {list(sheet.tenures)}")
@@ -727,11 +771,11 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         else:
             for i, c in enumerate(sheet.candidates):
                 print(f"   [{i}] {c.verb} {c.subject if c.subject is not None else ''}".rstrip())
-        text = next_line("pick (indices, blank = take the ranking): ")
-        chosen = [int(t) for t in text.replace(",", " ").split()] if text.strip() else list(take_ranked(sheet))
+        chosen = reply("pick (indices, blank = take the ranking): ", len(sheet.candidates))
+        chosen = list(take_ranked(sheet)) if chosen is None else chosen
         print(f"   pick {chosen}")
         return chosen
-    pick.tie = tie
+    pick.tie, pick.pages = tie, None
     return pick
 
 
@@ -749,8 +793,18 @@ def main(argv=None) -> int:
         return 2
     built: list = []
     pick = _picker(a, lambda: built[0])
-    r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=built.append, tie=pick.tie)
+    playing = a.play and not a.developer
+
+    def on_build(w: World) -> None:
+        built.append(w)
+        pick.pages = Pages(w) if playing else None
+    r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie)
     w, seat = r["world"], r["seat"]
+    if playing:                             # a player reads how it ended, and none of the instrument's figures
+        print()
+        for text in pick.pages.close(seat, r["ending"], r["kind"]):
+            print(text)
+        return 0
     null, total = aperture.null_reading(w, scope=lambda attempt: attempt[0].id not in r["premise"])
     line = f"{a.name} · seed {a.seed} · {r['seasons']} season(s) · tick {r['tick']} · ending {r['ending']} · kind {r['kind']} · seat {' > '.join(r['passed'])}"
     if row.reading is not None:

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import io
 import re
 from types import SimpleNamespace
 
@@ -37,7 +38,7 @@ from ..decision import options as O
 from ..decision.choose import _writing_bands
 from ..harness import populated as POP
 from ..harness import probes as P
-from ..harness.play_surface import creation_lines, serve
+from ..harness.play_surface import creation_lines, person_called, serve
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
 from ..queries.world_q import questions_for
@@ -105,7 +106,7 @@ def test_transcript_hash_equals_plain_run(seed, capsys):
     POP.run(1, seed, w=w)
     plain = w.content_hash()
     capsys.readouterr()
-    assert PS.main(["--seed", str(seed), "--person", SEATED, "--seasons", "1"]) == 0
+    assert PS.main(["--seed", str(seed), "--person", SEATED, "--seasons", "1", "--developer"]) == 0
     out = capsys.readouterr().out
     hashes = re.findall(r"content_hash\W+([0-9a-f]{32})", out)
     assert hashes, f"the transcript printed no content_hash:\n{out[-1500:]}"
@@ -361,7 +362,7 @@ def test_a_reached_victory_stops_the_transcript_for_every_seat(monkeypatch):
     checked = 0
     for pid in (alone, heir):
         lines: list = []
-        r = PS.transcript("life", 0, 2, pid, out=lines.append)
+        r = PS.transcript("life", 0, 2, pid, out=lines.append, developer=True)
         assert (r["seasons"], r["ending"], r["kind"]) == (1, "realm_ended", "drawn"), pid
         assert any("planted_end" in line for line in lines), lines[-6:]
         assert lines[-1] == "ENDING realm_ended drawn", lines[-1]
@@ -378,7 +379,7 @@ def test_an_ending_that_is_no_victory_is_recorded_and_plays_on(monkeypatch):
     monkeypatch.setattr(world_q, "endings_reached",
                         lambda w, season=None: [world_q.EndingReached("planted_end", False, (), (), ())] if w.tick > 0 else [])
     lines: list = []
-    r = PS.transcript("life", 0, 2, heir, out=lines.append)
+    r = PS.transcript("life", 0, 2, heir, out=lines.append, developer=True)
     assert (r["seasons"], r["ending"]) == (2, "unfinished"), (r["seasons"], r["ending"])
     assert r["recorded"] == ["planted_end"] and any("planted_end" in line for line in lines)
 
@@ -404,7 +405,7 @@ def test_a_killed_seat_continues_under_the_heir(monkeypatch):
         return row.ending(w, who, left)
     monkeypatch.setitem(SC.SCENARIOS, "life_dying", SC.Scenario(build=build_realm, seat=None, ending=ending, kinds=row.kinds))
     lines: list = []
-    r = PS.transcript("life_dying", 0, 2, pid, out=lines.append)
+    r = PS.transcript("life_dying", 0, 2, pid, out=lines.append, developer=True)
     assert done == [pid] and pid not in r["world"].persons
     assert r["passed"] == (pid, heir) and r["seat"] == heir and r["seasons"] == 2, (r["passed"], r["seasons"])
     assert any(line.startswith("-- re-seated") and pid in line and heir in line for line in lines), lines[-8:]
@@ -427,7 +428,7 @@ def test_the_transcript_stops_on_an_ending_and_prints_its_kind(monkeypatch):
     held_sizes: list = []                                  # his ledger's size at each deliberation, read where the printer is called
     real = PS.deliberation_lines
     monkeypatch.setattr(PS, "deliberation_lines", lambda w, sheet, verbs=None: (held_sizes.append(len(w.persons[sheet.person_id].ledger)), real(w, sheet, verbs))[1])
-    r = PS.transcript("planted", 0, 3, SEATED, out=lines.append)
+    r = PS.transcript("planted", 0, 3, SEATED, out=lines.append, developer=True)
     assert (r["seasons"], r["ending"], r["kind"]) == (1, "planted_won", "won"), (r["seasons"], r["ending"], r["kind"])
     assert [x for x in lines if x.startswith("ENDING")] == ["ENDING planted_won won"] and lines[-1] == "ENDING planted_won won", lines[-4:]
     assert lines.index(f"content_hash {r['hash']}") < len(lines) - 1
@@ -870,8 +871,9 @@ def test_the_first_page_is_answers_then_folds_and_holds_every_row_once(seat_run)
 
 def test_only_people_who_can_act_are_listed_to_play():
     w = build_realm(0)
-    listed = {line.split()[0] for line in creation_lines(w)}
-    assert listed == {p.id for p in w.persons.values() if not p.is_cohort}
+    lines = creation_lines(w)
+    listed = {person_called(w, line.partition(":")[0]) for line in lines}                 # the list names people, and a name printed there is one a player can be seated by
+    assert listed == {p.id for p in w.persons.values() if not p.is_cohort} and len(lines) == len(listed)
     assert listed and len(listed) < len(w.persons)
 
 
@@ -952,3 +954,69 @@ def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
     paper = {"the_paper": SimpleNamespace(subject_matter={"terms": "the_terms"})}
     held = SimpleNamespace(occasions=(("the_terms", "terms_held"), ("the_paper", "terms_held")))
     assert PS.asked_of((held,), paper) == (("terms_held", "the_terms"),)
+
+
+# -- the page in words ------------------------------------------------------------------------------------------------------------------------------------
+# GAME-STATE, lane season_loop: one season of the valley and two stretches of the realm are played from the seat, and the page is read as a player has it.
+
+#: What no line for a player may hold: an id, a dotted or colon-joined code, `predicate = value`, a Python value, or a score.
+CODE = re.compile(r"[A-Za-z0-9]_[A-Za-z0-9]|[0-9a-f]{12,}|\b[a-z]+:[a-z0-9]|\b[a-z]+\.[a-z]+\b|=|[{}]|\b(?:True|False|None)\b|\d\.\d")
+
+
+@pytest.mark.stretches(2)
+@pytest.mark.parametrize("name, person", [("valley", None), ("life", "Edeyja")])
+def test_what_a_player_reads_holds_no_code_and_leaves_the_run_as_it_was(name, person):
+    """Each stop's page is short, every word for more is answered, no line holds an id, a code or a score, and the world played under the pages is the plain run's. CONTROL: the instrument's own
+    lines of the same stop do hold them, so the pattern can see one."""
+    from ..harness import play_surface as PS, scenarios as SC
+    made, pages, raw = [], [], []
+
+    def pick(sheet):
+        page = made[0].open(sheet)
+        pages.append(page)
+        raw.extend(PS.deliberation_lines(made[0].w, sheet))
+        taken = list(PS.take_ranked(sheet))
+        pages.append([line for word in PS.PAGE_MORE for line in made[0].ask(word)] + made[0].chose(taken))
+        assert len(page) <= 13 and "They may:" in page, page
+        assert made[0].ask("nonsense") is None
+        return taken
+    r = SC.run(name, 0, 1, pick=pick, person=person, on_build=lambda w: made.append(PS.Pages(w)))
+    pages.append(made[0].close(r["seat"], r["ending"], r["kind"]))
+    lines = [line for page in pages for line in page]
+    assert r["seat_deliberations"] >= 1 and len(lines) > 40
+    assert not [x for x in lines if CODE.search(x)]
+    assert any(CODE.search(x) for x in raw)
+    assert r["hash"] == SC.run(name, 0, 1, person=person)["hash"]
+
+
+def test_a_mistyped_choice_asks_again_and_ends_nothing(monkeypatch, capsys):
+    """`--play`: a word, a number the page does not hold and a number twice are each said to be no choice and asked again; the season plays to its end."""
+    from ..harness import scenarios as SC
+    monkeypatch.setattr("sys.stdin", io.StringIO("abc\n99999\n-1\n0 0\nself\n0\nnone\n" + "\n" * 40))
+    assert SC.main(["valley", "--play"]) == 0
+    said = capsys.readouterr().out
+    assert said.count("is not a choice.") == 2 and "There is no choice 99999." in said and "Each choice can be named once." in said
+    assert "They let the days go by." in said and said.rstrip().endswith("The seasons asked for have been played.")
+
+
+def test_a_page_names_nothing_the_reader_could_not():
+    """A paper is named by what it says only to one who has read it, and a tie by its two ends only to one whose tie it is. CONTROL: the telling that knows everything names both."""
+    from types import SimpleNamespace as NS
+    from ..harness import scenarios as SC
+    from ..harness.act_render import Words
+    from ..harness.chronicle import telling
+    w = SC.inquiry_world(0)
+    sheet, reader = f"rec:{SC.FORGE_ID}", w.persons[SC.INVESTIGATOR_SEAT]
+    tie = next(t for t in w.tenures if t.kind == "hold" and t.subject == "p_bench_a").id
+    told, shown = Words(w, telling(), {}), Words(w, telling(), {}, reader)
+    assert shown.name(sheet) == "a paper" != told.name(sheet)
+    assert shown.name(tie) == "something" != told.name(tie)
+    has_read = NS(id=reader.id, tenures=reader.tenures, ledger=[*reader.ledger, NS(subject=sheet, predicate="content:faction_sheet")])
+    assert Words(w, telling(), {}, has_read).name(sheet) == told.name(sheet)
+
+
+def test_every_ending_a_scenario_can_reach_has_its_words():
+    from ..harness import scenarios as SC
+    from ..harness.chronicle import telling
+    ends = {name for row in SC.SCENARIOS.values() for name in row.kinds} | set(SC.ENDING_KINDS)
+    assert ends == set(telling().endings)
