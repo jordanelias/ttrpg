@@ -3,9 +3,8 @@
 A **clock** is a running total folded from the log's Events of named kinds, read when asked and never stored, as a doomsday
 clock is a count that advances as things happen. Its row is `rosters.yaml: tables.clocks` (`data/rosters.py::clocks`, a
 `ClockRow`); its store is `w.log`. This module owns the arithmetic and nothing else: it takes Events ALREADY ATTRIBUTED
-(`ClockEvent`) and a row, and reads no world, so the world-side reading (`queries/world_q.py::clock`, every act-caused Event in
-the log) and the person-side reading (`queries/person_q.py::believed_clock`, the Events a person holds a claim of) are the same
-fold over two sets of Events. Attribution -- who acted and on whom -- is `world_q.clock_events`', its one owner.
+(`ClockEvent`) and a row, and reads no world, so it is the same
+fold over any set of Events; its reader is `queries/world_q.py::clock`, over every act-caused Event in the log. Attribution -- who acted and on whom -- is `world_q.clock_events`', its one owner.
 
 THE FOLD: from `row.start`, season by season in order of `ClockEvent.tick`, add `sign * weight` for every feeder each Event
 matches (its `kind`; its `actor_faction` unless the feeder's is `None`, "any"; a faction in its `against` unless the feeder's is
