@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: LOOK FIRST, ANSWER AFTER (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord who means both to answer a complaint and to have it looked into sends first, and answers once word comes, or the one sent refuses, or the season is ending; an answer meant alone is given as ever
       - batch: LETTERS THAT TELL (after `ED-IN-0622`, 2027-01-01)
         added: 2
         behaviour: >-

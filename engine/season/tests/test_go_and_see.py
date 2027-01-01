@@ -4,14 +4,15 @@ from __future__ import annotations
 from dataclasses import replace
 
 from ..boot.realm import build_realm
-from ..data.days import REPLY, WROTE
+from ..data.days import REPLY, WROTE, stretch_days
 from ..data.matrix import WriteClass
 from ..decision import opening_set
-from ..decision.choose import occasion_of
+from ..decision.budget import Allowance
+from ..decision.choose import occasion_of, pack_scenes
 from ..loop import resolve
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Claim, View
+from ..state.carriers import Act, Candidate, Claim, View
 from .test_order_faults import _stand
 from .test_orders_to_drill import KING, _do
 from .test_v19_plea import _run
@@ -141,3 +142,29 @@ def test_who_is_not_sent():
         assert world_q.sees_due(w, lord) == ()
     _stand(w, LORD, town)
     assert world_q.sees_due(w, lord) == (), "she can ask for herself"
+
+
+def test_a_lord_who_sends_to_look_answers_after():
+    """LOOK FIRST, ANSWER AFTER: of a plan holding both, the sending is done and the answer stands back, whichever was wanted more; an answer planned alone is given as ever. Once somebody is sent the answer waits until their word comes,
+    or they refuse, or the season's last stretch, and another complaint of the lord's waits for nothing."""
+    w, d, accused, asker, town = _complaint()
+    lord = w.persons[LORD]
+    q = next(q for q in world_q.questions_for(w, lord) if any(n == "plea_ask" for _i, n in q.occasions))
+    no = Candidate("evade / defy", "pet", {"subject": "pet", "plea": "pet"})
+    man, _town, _x, _seat = world_q.sees_due(w, lord)[0]
+    look = Candidate("dispatch", man, {"subject": man, "dest": town, "deed": "see", "about": accused, "via": SEAT})
+    allow = Allowance(5, wrote=5, day=1, last=18, end=90)
+    plan = lambda *cands: [a.verb for sc in pack_scenes(lord, list(cands), allow, w.fixtures, lambda *a: ":".join(a), q) for a in sc.acts]
+    assert plan(no) == ["evade / defy"] and plan(no, look) == plan(look, no) == ["dispatch"]
+    shut = lambda: world_q.reach_query(w, lord, {})("evade / defy", dict(no.operands)).shut
+    assert not shut(), "CONTROL: nobody is sent"
+    _run(w, d, Act(id="o1", actor=LORD, verb="dispatch", via=SEAT, payload=dict(look.operands), day=2))
+    assert shut() and world_q.answers_waiting(w, lord) == {"pet"}
+    for heard in (Claim("c_word", LORD, accused, "duty.declined", True, w.tick, "told_by", 60, "own", lap=9, chain=(accused, man)),
+                  Claim("c_no", LORD, "rec:o1", "compliance.withheld", True, w.tick, "told_by", 100, "own", lap=9, chain=(man,))):
+        lord.ledger.append(heard)
+        assert not shut(), heard.predicate
+        lord.ledger.pop()
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(world_q, "opening", lambda _w: (w.tick, stretch_days(w.fixtures, int(w.fixtures.get("season_laps")) - 1)[0]))
+        assert not shut(), "the last stretch: the answer is given, word or none"

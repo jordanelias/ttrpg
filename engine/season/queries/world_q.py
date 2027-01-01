@@ -6523,6 +6523,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return towns[x]
 
     @functools.cache
+    def unanswered() -> frozenset:
+        return answers_waiting(w, p)
+
+    @functools.cache
     def owed_word() -> frozenset:
         return frozenset((giver, x) for _rid, x, giver, _asked, found in sent_to_see(w, p) if found)
 
@@ -6538,6 +6542,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
+        if isinstance(payload, dict) and payload.get("plea") in unanswered():
+            return r._replace(shut=True)
         # LETTERS: an argument is two people answering each other, so none is had by letter; and a prisoner speaks to whoever comes, and sends none
         if r.form in LETTERS and (verb == "argue" or verb in WRITTEN_TELLINGS and in_custody(p.tenures)):
             return r._replace(shut=True)
@@ -17161,6 +17167,17 @@ def sees_due(w: World, p: Person) -> tuple:
             told.add(man)
             out.append((man, town, x, s))
     return tuple(out)
+
+
+def answers_waiting(w: World, p: Person) -> frozenset:
+    """LOOK FIRST, ANSWER AFTER: the petitions `p` holds that wait on word: each complains of somebody `p` sent one of their own to ask after this season, who has neither refused, as far as `p` has heard, nor sent word.
+    It waits no longer than the season: in its last stretch the answer may be given, word or none. Resolver-side and read-only. [ASSUMPTION; Jordan to correct]"""
+    if next_opening(w.fixtures, opening(w))[0] != w.tick:
+        return frozenset()
+    refused = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_WITHHELD}
+    waits = {rec.subject_matter.get("about") for rid, rec in _my_orders(w, p, SEE_ORDER, lambda *_a: True) if made_at(w, rid) == w.tick and rid not in refused
+             and not any(c.chain and c.subject == rec.subject_matter.get("about") and c.chain[-1] in addressees_of(rec.subject_matter) and (c.when, c.lap) >= (w.tick, _made_day(w, rid) or 0) for c in p.ledger)}
+    return frozenset(rid for rid in pleas_held(w, p) if _petition_terms(w.records[rid].subject_matter) in waits) if waits else frozenset()
 
 
 def sent_to_see(w: World, p: Person) -> tuple:
