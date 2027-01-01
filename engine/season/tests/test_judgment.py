@@ -111,3 +111,43 @@ def test_to_speak_of_somebody_is_no_judgment_on_them():
     duchess = w.persons[DUCHESS]
     word = lambda **more: house_term(duchess, Candidate("utter", DUCHESS, {"subject": DUCHESS, **more}), w.fixtures, {}, None)
     assert word() == 0.0 > word(condemns="x|y|z|0")
+
+
+def test_churchmen_hold_a_judged_wrong_against_whoever_did_it_until_it_is_put_right():
+    """A Cardinal who would not have minded the King's levy on a town of the Duchess's thinks less of him once the Confessor has judged it, less again at a second, and no less once the King has sent that town goods.
+    CONTROLS: the same news with no judgment; the Duke, who is no churchman; goods sent to another town."""
+    w = build_realm(0)
+    fx, (town, other) = w.fixtures, [r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == "fac_hafenmark"][:2]
+    cardinal, duke = w.persons["p_npc_034"], w.persons[DUKE]
+    blame = lambda p: person_q.regard_parts(p, KING, fx).harmed
+    for p in (cardinal, duke):
+        _heard(w, p.id, KING, "requisition.taken", town, 50)
+    assert blame(cardinal) == 0.0, "control"
+    dukes = blame(duke)
+    seen = [0.0]
+    for n in (0, 1):
+        _heard(w, CONFESSOR, KING, "requisition.taken", town, n)
+        _declares(w, _judgments(w, CONFESSOR)[0][1], n)
+        w.tick += 1
+        w.discard_caches()
+        seen.append(blame(cardinal))
+    assert seen[0] > seen[1] > seen[2] and blame(duke) == dukes
+    _heard(w, "p_npc_034", KING, "transfer.made", other, 60)
+    assert blame(cardinal) == seen[2]
+    _heard(w, "p_npc_034", KING, "transfer.made", town, 61)
+    assert blame(cardinal) == 0.0
+
+
+def test_a_wrong_put_right_is_not_judged_and_the_next_is_not_the_same_wrong_again():
+    """CONTROL: the same, nothing put right (`test_the_like_done_again_by_one_who_had_been_told_is_judged_as_that`)."""
+    w = build_realm(0)
+    _heard(w, CONFESSOR, KING, "requisition.taken", DUCHESS)
+    _declares(w, _judgments(w, CONFESSOR)[0][1])
+    w.tick += 1
+    _heard(w, CONFESSOR, KING, "transfer.made", DUCHESS, 1)
+    _heard(w, CONFESSOR, KING, "requisition.taken", DUKE, 2)
+    ((_q, cand),) = _judgments(w, CONFESSOR)
+    assert AGAIN_KEY not in cand.operands
+    w.tick += 1
+    _heard(w, CONFESSOR, KING, "transfer.made", DUKE, 3)
+    assert _judgments(w, CONFESSOR) == []

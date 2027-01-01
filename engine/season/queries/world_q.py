@@ -75,7 +75,7 @@ from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
-from .person_q import harms_known, instrument_ground, instrument_parties, kept
+from .person_q import harms_known, instrument_ground, instrument_parties, kept, put_right
 from .person_q import present_persons     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
@@ -2254,7 +2254,7 @@ def condemned(w: World, doer: str) -> list:
 
 def deeds_to_judge(w: World, p: Person) -> tuple:
     """ED-FA-0144, A JUDGMENT ON A DEED: `((deed, claim, "1" where its doer had been told such a deed was wrong and then did it), ...)`, such a one first and then the gravest: for the head of the Church, whoever it is, each harm
-    (`harms_known`) this season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already. A deed is `doer|kind|whom it was done to|season`, the season it
+    (`harms_known`) this season's or last's news tells them of, done by somebody who holds office and is not of their Church, that they have not judged already and its doer has not put right (`put_right`; nor is a deed "again" where the one judged before was). A deed is `doer|kind|whom it was done to|season`, the season it
     was DONE in where the log holds it (the doer's newest of that kind by the time it was heard of), so the same deed heard of twice is one; else the season it was heard of.
     [ASSUMPTION; Jordan to correct: the two seasons, and that the Church's own people are left to its courts]"""
     if p.is_cohort or not heads_church(w, p.id):
@@ -2268,7 +2268,9 @@ def deeds_to_judge(w: World, p: Person) -> tuple:
         key, before = ERRAND_SEP.join((doer, kind, to, str(c.when if done is None else done.emitted_at))), condemned(w, doer)
         if key in out or any(k == key for _e, k in before):
             continue
-        again = done is not None and any(k.split(ERRAND_SEP)[1] == kind and w.log.positions[e.id] < w.log.positions[done.id]
+        if put_right(p, doer, to, (c.when, c.lap)):
+            continue
+        again = done is not None and any(k.split(ERRAND_SEP)[1] == kind and not put_right(p, doer, k.split(ERRAND_SEP)[2], (e.emitted_at, -1)) and w.log.positions[e.id] < w.log.positions[done.id]
                                          and any(x.predicate == CONDEMNED_KIND and x.touched == doer and e.emitted_at <= x.when <= done.emitted_at for x in w.persons[doer].ledger) for e, k in before)
         out[key] = (not again, -HARM_GRADES[kind], key, c.id)
     return tuple((key, cid, "" if fresh else "1") for fresh, _grade, key, cid in sorted(out.values()))

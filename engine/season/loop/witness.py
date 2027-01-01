@@ -59,7 +59,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
 from ..data.instruments import UNLESS_KEY
-from ..data.verbs import CONDEMNED_KIND
+from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
 from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
@@ -1405,7 +1405,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
-        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED)      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, CONDEMNED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED)      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
         reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
@@ -1416,7 +1416,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
+                if pid != actor and e.kind in (CONDEMNED_KIND, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (CONDEMNS_KEY, world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat

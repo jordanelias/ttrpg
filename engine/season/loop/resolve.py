@@ -1100,6 +1100,8 @@ def _fold(self, w: "World", token: Token, a: Act,
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
             if _causes:
                 e = replace(e, causes=list(dict.fromkeys([*e.causes, *_causes])))
+            if k == CONDEMNED_KIND:          # ED-FA-0144: a judgment says which deed it is on
+                e = replace(e, observed=(*e.observed, Observation(subject_of(a), CONDEMNS_KEY, a.payload[CONDEMNS_KEY])))
             out.append(e)
     # IN-08 H3: THE SCAR, AFTER THE ACT'S EVENTS ARE FORMED, BY THE OUTCOME. `changed` is the
     # gate's own receipts for this act's writes, so it is empty on every path that is not a deed:

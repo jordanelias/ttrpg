@@ -7,12 +7,12 @@ import re
 
 from ..data.geography import place_names
 from ..data.instruments import ALSO_KEY, UNLESS_KEY
-from ..data.verbs import counterparty_of
+from ..data.verbs import CONDEMNS_KEY, counterparty_of
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING
+from ..data.rosters import ERRAND_SEP, MARGIN_ENDING
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
 from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS
@@ -409,6 +409,8 @@ class Words:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
         if stem == UNLESS_KEY:
             v = self.t.promises.get(value, v)
+        if stem == CONDEMNS_KEY:
+            v = self.name(value.split(ERRAND_SEP)[2])
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")
         if stem in _GOODS:

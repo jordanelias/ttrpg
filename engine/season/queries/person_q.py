@@ -50,7 +50,7 @@ from ..data.rosters import PROMISE_SIGNS
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
-from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
+from ..data.rosters import ERRAND_SEP, BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -60,7 +60,7 @@ from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, SHORTFALL_PREDICATE,
     UNKNOWN, WORLD_ONLY_STEMS, binding_of, evaluate,
 )
-from ..data.verbs import NO_PRECONDITION, VERB_TABLE
+from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY, NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
@@ -423,6 +423,23 @@ def harms_known(p: Person) -> tuple:
     return tuple((x, kind, to, c) for x in sorted({*filed.deeds, *filed.taken} - {p.id, None}, key=str) for kind, to, c, _left in harm_deeds(p, x))
 
 
+def put_right(p: Person, doer: str, to: str, since: tuple) -> bool:
+    """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, HELPED `to` (`USE_HELPS`) SINCE `(when, lap)`: what was done to them is put right. [ASSUMPTION; Jordan to correct: any help counts, however small, and only one to whoever was wronged]"""
+    return any(c.predicate in USE_HELPS and _done_to(c) == to and (c.when, c.lap) > since for c in attributed_deeds(p.ledger, doer))
+
+
+def judged_wrongs(p: Person, x: str) -> tuple:
+    """ED-FA-0144, CHURCHMEN REMEMBER: `((what it was, whom it was done to), ...)` for each deed of `x`'s that, as `p` gave out or heard, somebody of a house of `p`'s declared wrong (`deed.condemned`), and that `x` has not put
+    right since (`put_right`). Their own ledger (AX-2)."""
+    judged = _filed(p.ledger).judged.get(x)
+    if judged is None:
+        return ()
+    mine = _member_of(p)
+    ours = {(c.when, c.lap) for c in p.ledger if c.predicate == CONDEMNED_KIND and c.touched == x and not mine.isdisjoint(_houses_of(p, c.subject))}
+    deeds = {c.value: c for c in judged if (c.when, c.lap) in ours}
+    return tuple((kind, to) for key, c in sorted(deeds.items()) for _x, kind, to, _when in (key.split(ERRAND_SEP),) if not put_right(p, x, to, (c.when, c.lap)))
+
+
 def _harms(p: Person, referent: str) -> tuple:
     """`(seen, told)`: WHAT `referent`'S HARMS TO `p` AND THEIRS COST THEM IN `p`'S EYES (ED-IN-0606), in stance steps at or below 0: for each kind of deed and each one it was done to, once, at its gravest,
     the kind's grade (`rosters.yaml: harm_grades`) by how dear that one was to `p` when it was done: 5 for `p` themself, else how much `p`'s own they were and how far liked (the written liking, never `regard`,
@@ -445,7 +462,8 @@ def _harms(p: Person, referent: str) -> tuple:
         cost = HARM_GRADES[kind] * dear * factor
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
-    return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
+    judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] for kind, _to in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
+    return tuple(0.0 - ltr_sum([*(cost for cost, seen in worst.values() if seen is half), *(judged if not half else ())]) for half in (True, False))
 
 
 def beset(p: Person, place: str, window: int) -> bool:
@@ -1350,6 +1368,15 @@ class _Filed:
         out: dict = {}
         for c in self.claims:
             if c.predicate in COUNTERPARTY_KINDS and is_deed(c):
+                out.setdefault(c.subject, []).append(c)
+        return out
+
+    @functools.cached_property
+    def judged(self) -> dict:
+        """`{person: the claims of which deed of theirs was declared wrong}` (`judged_wrongs`)."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate == CONDEMNS_KEY:
                 out.setdefault(c.subject, []).append(c)
         return out
 

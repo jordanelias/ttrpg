@@ -408,6 +408,7 @@ stems:
   order.held: "{whom} was kept: he held where he was sent"
   plea: "the petition about {whom} was answered: {value}"
   unless: "{whom} would be agreed to if its maker also promised {value}"
+  condemns: "what {whom} did to {value} was judged to be wrong"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"
