@@ -20,10 +20,10 @@
 #   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, on no war,
-#                no creed and no plot. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. leases: the same, on no creed and no plot, for a yes to the paper is a pledge
-#                to what it rests on and a lease joins nobody to a house or to a plot. rules_a_place: they hold a seat.
+#                no creed and no plot. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. rules_a_place: they hold a seat.
 #                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. church_on_land: the
-#                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- a ward needs an age the game does not
+#                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- a lease (`farm`) may rest only on what yields money, and no
+#                paper can name a town; a ward needs an age the game does not
 #                hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
 #                [ASSUMPTION; Jordan to correct; revert: drop the column]
 #   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
@@ -156,7 +156,7 @@ forms:
     made_by:     covenant
     in_person:   false
     grantor_act: issue
-    offered_when: leases
+    offered_when: never
     term:        4
     lapse:       reverts
     due:

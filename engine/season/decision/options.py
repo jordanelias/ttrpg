@@ -2429,7 +2429,6 @@ FORM_REASONS = {
     "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith(f"{PLOT_PREDICATE}:"),       # on no war, no creed and no plot (`_eff_covenant`)
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
-    "leases": lambda o, s, to: FORM_REASONS["holds_land"](o, s, to) and s not in FACTION_BY_PROP and not str(s).startswith(f"{PLOT_PREDICATE}:"),      # ED-FA-0144: a yes to a lease on a house would join them to it
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,
     "church_on_land": lambda o, s, to: s == TITHE_PROP and HEAD_SEAT.get(PARISH["faction"]) in o.seats and to not in o.ours,      # v19 PARISH: who holds land is the fan's (`q.flock`)
