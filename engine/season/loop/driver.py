@@ -19,7 +19,7 @@ from typing import Any, Callable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import MET, NO, ROAD, YES, season_days, stretch_days
+from ..data.days import LATER, MET, NO, ROAD, YES, season_days, stretch_days
 from ..data.rosters import APPROACH_KINDS, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, is_warrant
 from ..data.verbs import ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
@@ -400,30 +400,40 @@ class SeasonDriver:
             out.extend(self._serve(a.actor, writ, e.id, depth, arriving=True))
         return out
 
-    def call_on_them(self, came: list) -> list:
-        """FIELDWORK, TRAVELLING TO SOMEBODY: THE VISIT OF EACH PERSON WHO HAS COME IN FROM A ROAD OF THEIR OWN CHOOSING TODAY and has cause to call on somebody in that town (`world_q.calls_on_arrival`): one day and one of their five,
-        like any visit, with its one press. Whoever they call on may turn them away, as anybody may. They are not asked again whether to call, as an officer come in on a warrant is not. A played person chooses whom to call on for themselves."""
+    def call_on_them(self, rode_in: list, taken: set) -> list:
+        """FIELDWORK, TRAVELLING TO SOMEBODY: THE VISIT OF EACH PERSON OF `rode_in` (`(the act that brought them, the Event of their coming in)`) who has cause to call on somebody in the town they have come to (`world_q.calls_on_arrival`), today if they have nothing else on (`taken`: who has)
+        and a meeting left of their five; else they keep for another day of this stretch. One day and one of their five, like any visit, with its one press. They are not asked again whether to call, as an officer come in on a warrant is not; whoever
+        they call on may turn them away, as anybody may, or put them off, and then nothing comes of it. A played person chooses whom to call on for themselves. Those dealt with are taken out of `rode_in`."""
         w, out = self.w, []
-        for e in came:
-            a = self.act_of.get(e.id)
-            if a is None or e.kind != MOVED or a.verb != "move" or "serving" in a.payload or a.actor not in w.persons or held_in_place(w, a.actor) or (self._follow is not None and self._follow(a.actor) is not None):
+        for a, came in list(rode_in):
+            p = w.persons.get(a.actor)
+            if p is None or "serving" in a.payload or p.under_way is not None or held_in_place(w, p.id) or (self._follow is not None and self._follow(p.id) is not None):
+                rode_in.remove((a, came))
                 continue
-            if (found := world_q.calls_on_arrival(w, w.persons[a.actor])) is None:
+            if p.id in taken or self.day in self._busy.get(p.id, ()):
+                continue
+            rode_in.remove((a, came))
+            me = deepcopy(p)
+            left = decision.budget(me, decision.assemble(me, None, w.fixtures.get("view_k")), w.fixtures.get("scene_budget"), w.fixtures) - self._spent.get((p.id, MET), 0)
+            if left - sum(b["asker"] == p.id for b in w.booked) - world_q.courts_called(w, p.id) <= 0 or (found := world_q.calls_on_arrival(w, p)) is None:
                 continue
             q, calls = found
-            sid = H(w.world_seed, w.tick, a.actor, f"scene:rode:{a.id}")
-            acts = [Act(H(w.world_seed, w.tick, a.actor, f"calls_on:{a.id}:{who}"), a.actor, KIND_VERB[ASKED_KIND], payload={"subject": who, TOPIC_OPERAND: on}, day=self.day, form=MET, scene=sid) for who, on in calls.items()]
-            for x in acts:
-                self._why[x.id] = [e.id]
-            sc = Scene(sid, a.actor, acts, occasion=q, day=self.day, days=1, visit=True)
-            for x in acts:
-                if self._asks(x) != YES:
-                    who = subject_of(x)
-                    sc.noes[who] = Asked(who, NO, None, 1, world_q.gathered(w, world_q.place_of(w, a.actor)))
+            sc = Scene(H(w.world_seed, w.tick, p.id, f"scene:rode:{a.id}"), p.id, [], occasion=q, day=self.day, days=1, visit=True)
+            for who, on in calls.items():
+                x = Act(H(w.world_seed, w.tick, p.id, f"calls_on:{a.id}:{who}"), p.id, KIND_VERB[ASKED_KIND], payload={"subject": who, TOPIC_OPERAND: on}, day=self.day, form=MET, scene=sc.id)
+                said = self._asks(x) if who in w.persons and world_q.in_the_same_town(w, p.id, who) else YES      # one who is not there says nothing, and the fold finds it out
+                if said == LATER:
+                    continue
+                if said != YES:
+                    sc.noes[who] = Asked(who, NO, None, 1, world_q.gathered(w, world_q.place_of(w, p.id)))
+                sc.acts.append(x)
+                self._why[x.id] = [came]
+            if not sc.acts:
+                continue
             out.append(sc)
             for form, n in sc.spends.items():
-                self._spent[a.actor, form] = self._spent.get((a.actor, form), 0) + n
-            self._busy.setdefault(a.actor, set()).add(self.day)
+                self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n
+            self._busy.setdefault(p.id, set()).add(self.day)
         return out
 
     def pursue_warrants(self, depth: Optional[int]) -> list:
@@ -624,6 +634,7 @@ class SeasonDriver:
             # exists so a Tenure added before its subject Person existed still reaches its owner;
             # `person_side_eligible` and `questions_for` read `p.tenures` directly (`budget` reads none since B43.01).
             happened: list = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: who arrives on the stretch's first day is there to be asked
+            rode_in = [(a, e.id) for e in happened if e.kind == MOVED and (a := self.act_of.get(e.id)) is not None and a.verb == "move"]
             happened.extend(self.happen(self.serve_warrants(list(happened), contest_max_depth)))
             happened.extend(self.happen(self.pursue_warrants(contest_max_depth)))
             w._rehome()
@@ -642,8 +653,6 @@ class SeasonDriver:
                 happened.extend(came)
                 happened.extend(self.happen(self.serve_warrants(came, contest_max_depth)))
                 todays, _mark = by_day.get(self.day, {}), len(w.log)
-                for sc in self.call_on_them(came):      # FIELDWORK: and whoever rode here to see somebody calls on them today
-                    todays[sc.id] = sc
                 # v17 M.D3: WHAT HAD BEEN SET FOR THIS DAY COMES FIRST: a meeting put off to it joins the day's scenes and is one of its asker's five from here.
                 fallen, held = self.fall_due(mint_token(w, WriteClass.ACTS), self.day)
                 for sc in held:
@@ -654,6 +663,9 @@ class SeasonDriver:
                         self._heard[sc.asked.who, given] = self._heard.get((sc.asked.who, given), 0) + 1
                     for pid in (sc.actor, *((sc.asked.who,) if sc.asked is not None else ())):     # v19 MOTION: a count asks nobody
                         self._busy.setdefault(pid, set()).update(range(self.day, self.day + sc.days))
+                rode_in.extend((a, e.id) for e in came if e.kind == MOVED and (a := self.act_of.get(e.id)) is not None and a.verb == "move")
+                for sc in self.call_on_them(rode_in, {sc.actor for sc in todays.values()}):      # FIELDWORK: and whoever rode here to see somebody calls on them, the first day they can
+                    todays[sc.id] = sc
                 planned = todays
                 todays, ended, self._given = work_due(w, mint_token(w, WriteClass.ACTS), self.day, planned, self._lent)     # v17 M.D8: long work that ends today is folded today
                 for sid in planned.keys() - todays.keys():

@@ -10748,23 +10748,41 @@ def offers_turned_down(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
+def _calls_answered(w: World) -> dict:
+    """FIELDWORK, TRAVELLING TO SOMEBODY: `{who asked: {whom: ((season, day), what about)}}`, HOW THE LAST CALL OF EACH ON ANOTHER ENDED, read once off the log: `what about` where they would not answer and it is still to be had out, `None` where it is
+    done with: it was had out (`PRESSED_KIND`), they would not see whoever came, or they said no a second time."""
+    def build() -> dict:
+        out: dict = {}
+        for _i, e in w.log.of_kinds((ASKED_NO, PRESSED_KIND, APPROACH_REFUSED)):
+            a = causing_act(w, e)
+            if a is None or a.verb != KIND_VERB[ASKED_NO] or e.kind == ASKED_NO and pressed(a.payload):      # a no when it was had out is the end of it, and was counted then
+                continue
+            mine, who = out.setdefault(a.actor, {}), a.payload.get("subject")
+            again = mine.get(who, (None, None))[1] is not None
+            mine[who] = (e.emitted_at, a.day or 0), None if e.kind != ASKED_NO or again else a.payload.get(TOPIC_OPERAND) or who
+        return out
+    return w.cache_at_barrier(f"calls_answered:{len(w.log)}", build)
+
+
 def matters_to_have_out(w: World, p: Person) -> dict:
-    """FIELDWORK, TRAVELLING TO SOMEBODY: `{whom: what about}`, WHOM `p` HAS SOMETHING TO HAVE OUT WITH: who turned down an offer of theirs (`offers_turned_down`; asked after themself, and the offer comes up), and who would not
-    answer them this season or last, on what they were asked. What they have had out with somebody since is done with, and so it is where that one would not see them. Of their own doings and their own ledger. A crowd has nobody to go back to. [ASSUMPTION; Jordan to correct: for how long]"""
+    """FIELDWORK, TRAVELLING TO SOMEBODY: `{whom: what about}`, WHOM `p` HAS SOMETHING TO HAVE OUT WITH: who turned down an offer of theirs since they last had anything out (`offers_turned_down`; asked after themself, and the offer comes
+    up), and who would not answer them this season or last, on what they were asked (`_calls_answered`). Of their own doings and their own ledger. A crowd has nobody to go back to. [ASSUMPTION; Jordan to correct: for how long]"""
     if p.is_cohort:
         return {}
-    noes, done = {}, {}          # whom, by when in the log
-    for i, e in w.log.of_kinds((ASKED_NO, PRESSED_KIND, APPROACH_REFUSED)):
-        a = causing_act(w, e) if e.emitted_at >= w.tick - 1 else None
-        if a is not None and a.actor == p.id and a.verb == KIND_VERB[ASKED_NO]:
-            who = a.payload.get("subject")
-            if e.kind == ASKED_NO and not pressed(a.payload):      # a second no, when it was had out, is the end of it
-                noes[who] = i, a.payload.get(TOPIC_OPERAND) or who
-            else:
-                done[who] = i
+    calls = _calls_answered(w).get(p.id, {})
+    heard = {c.subject: (c.when, c.lap) for c in p.ledger if c.predicate == TERMS_DECLINED}
+    offered = {who: who for who, rid, _terms in offers_turned_down(w, p) if calls.get(who, ((-1, 0), ""))[1] is not None or heard[rid] > calls[who][0]}
     known = known_persons(p.ledger, p.id)
-    offered = {who: who for who, _rid, _terms in offers_turned_down(w, p) if who not in done}
-    return {who: on for who, on in {**offered, **{x: on for x, (i, on) in noes.items() if i > done.get(x, -1)}}.items() if who in known}
+    return {who: on for who, on in {**offered, **{x: on for x, (when, on) in calls.items() if on is not None and when[0] >= w.tick - 1}}.items() if who in known}
+
+
+def worth_going_to_see(w: World, p: Person, q: Question) -> dict:
+    """FIELDWORK, TRAVELLING TO SOMEBODY: `{whom: what about}`, WHOM `q` GIVES `p` CAUSE TO GO AND SEE (`rosters.yaml: worth_a_ride`): a no to have out, or talk against `p` or a harm done them by nobody knows whom, where `p` has not had it out with them or
+    been turned away by them this season or last. Of `p`'s own mind: somebody dead they have not heard is dead is among them."""
+    told_no, calls = matters_to_have_out(w, p), _calls_answered(w).get(p.id, {})
+    known = known_persons(p.ledger, p.id)
+    done = {x for x, (when, on) in calls.items() if on is None and when[0] >= w.tick - 1}
+    return {i: told_no.get(i, i) for i, name in q.occasions if name in WORTH_A_RIDE and i in known and (i in told_no or i not in done)}
 
 
 def town_last_seen_in(w: World, p: Person, who: str) -> Optional[str]:
@@ -10788,12 +10806,11 @@ def town_last_seen_in(w: World, p: Person, who: str) -> Optional[str]:
 
 
 def worth_the_road(w: World, p: Person, q: Question) -> dict:
-    """FIELDWORK, TRAVELLING TO SOMEBODY: `{the town to ride to: how much of the worth of it is left}`, for whoever `q` gives `p` cause to go and see (`rosters.yaml: worth_a_ride`: a no to have out, talk against `p`, a harm done to
-    them by nobody knows whom) who is not where `p` is. Each is taken to be where `p` last saw or heard of them (`town_last_seen_in`), never where they are. The worth falls by the share of a season the road there and back takes, and two people in one
-    town are two reasons. Whoever is found there is called on the day `p` comes in (`calls_on_arrival`); whoever is gone is no reason to stay, nor to ride there again before there is newer word of them. A crowd
-    rides to nobody. [ASSUMPTION; Jordan to correct]"""
+    """FIELDWORK, TRAVELLING TO SOMEBODY: `{the town to ride to: how much of the worth of it is left}`, for whoever `p` has cause to go and see (`worth_going_to_see`) who is not where `p` is. Each is taken to be where `p` last saw or heard of them
+    (`town_last_seen_in`), never where they are. The worth falls by the share of a season the road there and back takes, and two people in one town are two reasons. Whoever is found there is called on as soon as `p` has a free day (`calls_on_arrival`);
+    whoever is gone is no reason to stay, nor to ride there again before there is newer word of them. A crowd rides to nobody. [ASSUMPTION; Jordan to correct]"""
     here, rides = settlement_at(w, place_of(w, p.id)), {}
-    for who in dict.fromkeys(i for i, name in q.occasions if name in WORTH_A_RIDE and i in w.persons) if here is not None and not p.is_cohort else ():
+    for who in worth_going_to_see(w, p, q) if here is not None and not p.is_cohort else ():
         town = town_last_seen_in(w, p, who)
         if town not in (None, here) and (days := road_days(w, here, town, knower=p.id)) is not None and (left := 1.0 - 2 * days / season_days(w.fixtures)) > 0.0:
             rides[town] = rides.get(town, 0.0) + left
@@ -10801,12 +10818,12 @@ def worth_the_road(w: World, p: Person, q: Question) -> dict:
 
 
 def calls_on_arrival(w: World, p: Person) -> "tuple[Question, dict] | None":
-    """FIELDWORK, TRAVELLING TO SOMEBODY: WHOM `p`, COME IN FROM THE ROAD, CALLS ON THAT DAY: `(their question, {whom: what about})`, those they have cause to go and see (`worth_a_ride`) who are about the town and do not stand above them;
-    `None` where there is nobody."""
-    q = next(iter(questions_for(w, p)), None)
-    cause = dict.fromkeys(i for i, name in q.occasions if name in WORTH_A_RIDE) if q is not None else {}
-    about, matter = set(about_town(w, p.id)) if cause else (), matters_to_have_out(w, p) if cause else {}
-    calls = {who: matter.get(who, who) for who in cause if who in about}
+    """FIELDWORK, TRAVELLING TO SOMEBODY: WHOM `p`, COME IN FROM THE ROAD, CALLS ON: `(their question, {whom: what about})`, those they have cause to go and see who are about the town and do not stand above them, and those they came to find who
+    are not there, which is how they learn it (the call is refused and leaves its `absent` claim); `None` where there is nobody."""
+    q, here = next(iter(questions_for(w, p)), None), settlement_at(w, place_of(w, p.id))
+    cause = worth_going_to_see(w, p, q) if q is not None else {}
+    about = set(about_town(w, p.id)) if cause else ()
+    calls = {who: on for who, on in cause.items() if who in about or town_last_seen_in(w, p, who) == here and not (who in w.persons and in_the_same_town(w, p.id, who))}
     return (q, calls) if calls else None
 
 
@@ -14797,9 +14814,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[0] = _stamped(out[0], (), w, named=tuple((key, "deed_to_judge") for key, _c, _a in judged) + tuple((ERRAND_SEP.join((cid, again, key)), "deed_to_judge_by") for key, cid, again in judged))
     if out and (told_no := matters_to_have_out(w, p)):       # FIELDWORK: and whom they have a no to have out with
         out[0] = _stamped(out[0], tuple(told_no), w, (), tuple((x, "had_out") for x in told_no), frozenset(told_no))
-    if out and not sitting and (rides := worth_the_road(w, p, out[0])):      # and the towns where those they would call on were last heard of, as places to go to (`Haven`) and no more
-        out[0] = _stamped(out[0], (), w, tuple((t, HAVEN_CLASS) for t in rides), tuple((t, "ride_to") for t in rides))
-        out[0] = replace(out[0], pressed=(*out[0].pressed, *((("ride_to", t), left) for t, left in rides.items())))
     if out and (yields := tuple(i for i, n in out[0].occasions if n == "siege")):      # ED-SE-0123: and how many reasons they have to yield each town shut in
         out[0] = replace(out[0], pressed=(*out[0].pressed, *((("siege", t), reasons_to_yield(w, p, t)) for t in yields)))
     # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
@@ -14812,6 +14826,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[0] = replace(_stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered)), peaces=peace_terms(w, p, offered))
     if out and (lead := leads_named(w, p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
+    if out and not sitting and (rides := worth_the_road(w, p, out[0])):      # FIELDWORK: and, once every reason to call on somebody is known, the towns where those they would call on were last seen or heard of, as places to go to (`Haven`) and no more
+        out[0] = _stamped(out[0], (), w, tuple((t, HAVEN_CLASS) for t in rides), tuple((t, "ride_to") for t in rides))
+        out[0] = replace(out[0], pressed=(*out[0].pressed, *((("ride_to", t), left) for t, left in rides.items())))
     if out and hearings:      # HEAR/2: and, for each man before his bench, the seat that may hear him and the paper (`Question.hearings`)
         out[:1] = [replace(out[0], hearings=hearings)]
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.

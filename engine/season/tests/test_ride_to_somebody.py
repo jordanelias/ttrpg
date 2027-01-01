@@ -9,6 +9,7 @@ from ..data.rosters import ABSENT_PREDICATE
 from ..epistemic import Seen
 from ..decision import opening_set
 from ..decision.choose import occasion_of
+from ..loop.driver import SeasonDriver
 from ..loop.effects_migration import MOVED
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Event, View
@@ -22,7 +23,7 @@ def _told_no(monkeypatch):
     w = build_realm(0)
     town = lambda x: world_q.settlement_at(w, world_q.place_of(w, x))
     named = [x for x in sorted(w.persons) if not w.persons[x].is_cohort and town(x)]
-    p, who = next((p, x) for p in named for x in named if town(x) not in (None, town(p)) and world_q.road_days(w, town(p), town(x), knower=p))
+    p, who = next((p, x) for p in named for x in named if town(x) not in (None, town(p)) and x in world_q.known_persons(w.persons[p].ledger, p) and world_q.road_days(w, town(p), town(x), knower=p))
     monkeypatch.setattr(world_q, "matters_to_have_out", lambda _w, x: {who: who} if x.id == p else {})
     _heard_at(w, w.persons[p], who, town(who), lap=0)
     return w, w.persons[p], who, town(who)
@@ -83,21 +84,54 @@ def test_a_no_is_had_out_once_and_then_it_is_done_with():
     assert world_q.matters_to_have_out(w, w.persons[DUKE]) == {}
 
 
+def _rode_in(w, d, pid, to):
+    ride = Act(f"a_ride_{pid}", pid, "move", payload={"to": to}, day=1, form="road")
+    w.acts.append(ride)
+    came = Event(f"e_came_{pid}", MOVED, [], [ride.id], w.tick)
+    w.log.extend([came])
+    d.day = 2
+    return [(ride, came.id)]
+
+
 @pytest.mark.usefixtures("give_at_success")
 @pytest.mark.parametrize("seen, kinds", [(True, "interview.pressed"), (False, "approach.refused")])
 def test_whoever_rides_in_calls_on_them_that_day_and_may_be_turned_away(seen, kinds):
-    """The Duke comes in from the road to where OTHER is: nobody asks the Duke again whether to call. Turned away, the matter is answered; seen, the offer is had out."""
+    """The Duke comes in from the road to where OTHER is: nobody asks the Duke again whether to call. Turned away, the matter is answered, as it is once had out. CONTROLS: with something else on that day it keeps; with no meeting left there is none."""
     w, d, _terms = _turned_down()
-    d.day, d._answer = 2, lambda p, v, act: YES if seen else NO
+    d._answer = lambda p, v, act: YES if seen else NO
     d._reply = lambda p, asked, options: options[-1]
-    ride = Act("a_ride", DUKE, "move", payload={"to": world_q.place_of(w, OTHER)}, day=1, form="road")
-    w.acts.append(ride)
-    came = Event("e_came", MOVED, [], [ride.id], w.tick)
-    d.act_of[came.id] = ride
-    w.log.extend([came])
-    (sc,) = d.call_on_them([came])
+    rode = _rode_in(w, d, DUKE, world_q.place_of(w, OTHER))
+    assert d.call_on_them(rode, {DUKE}) == [] and len(rode) == 1, "another day will do"
+    d._spent[DUKE, "met"] = 9
+    assert d.call_on_them(list(rode), set()) == []
+    d._spent.clear()
+    (sc,) = d.call_on_them(rode, set())
+    assert rode == [] and d._spent[DUKE, "met"] == 1
     assert (sc.actor, sc.visit, sc.day, [(a.verb, a.payload["subject"]) for a in sc.acts]) == (DUKE, True, 2, [("interview", OTHER)])
     out = _fold(w, d, sc.acts, scenes={sc.id: sc})
     assert kinds in [e.kind for e in out]
     assert world_q.matters_to_have_out(w, w.persons[DUKE]) == {}
-    assert d.call_on_them([came]) == [], "and there is nobody left to call on"
+    w.tick += 4
+    assert world_q.matters_to_have_out(w, w.persons[DUKE]) == {}, "and it stays so, though the offer is not forgotten"
+
+
+def test_a_harm_by_an_unknown_hand_is_cause_to_ride_and_an_empty_house_ends_it():
+    """In the realm: somebody who has heard that a man in another town was hurt, and not by whom, may ride to ask him. He has left by then: they find it out by calling, and do not ride back."""
+    w = build_realm(0)
+    town = lambda x: world_q.settlement_at(w, world_q.place_of(w, x))
+    named = [x for x in sorted(w.persons) if not w.persons[x].is_cohort and town(x)]
+    pid, who, there = next((p, x, t) for p in named for x in named for t in (town(x),) if t != town(p) and x in world_q.known_persons(w.persons[p].ledger, p) and world_q.road_days(w, town(p), t, knower=p) and x not in world_q.officers_heard_of(w, w.persons[p]))
+    p = w.persons[pid]
+    p.ledger.append(Claim("c_hurt", pid, who, "body.changed", True, 0, "told_by", 90, "own"))
+    assert who in world_q.leads_named(w, p) and there not in _rides(w, p)
+    _heard_at(w, p, who, there, lap=0)
+    assert there in _rides(w, p)
+    seat = next(t for t in p.tenures if t.kind == "contain" and t.live)
+    away = next(t for t in w.persons[who].tenures if t.kind == "contain" and t.live)
+    away.object, seat.object = seat.object, there       # they have changed places
+    w.discard_caches()
+    d = SeasonDriver(w)
+    (sc,) = d.call_on_them(_rode_in(w, d, pid, there), set())
+    assert who in [a.payload["subject"] for a in sc.acts]
+    _fold(w, d, sc.acts, scenes={sc.id: sc})
+    assert world_q.town_last_seen_in(w, p, who) is None, "he was not there, and they know it"
