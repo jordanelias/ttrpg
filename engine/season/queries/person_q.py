@@ -49,7 +49,7 @@ from ..data.content import gravity, offences              # v17 CRT-1: the offen
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed
-from ..data.rosters import PROMISE_SIGNS, SEASONS_OF_YEAR
+from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -3050,7 +3050,7 @@ def stability(p: Person, rung: str, window) -> int:
       * a deed claim (`is_deed`) of an `UNREST_KINDS` kind: `person.died`, `body.changed`,
         `field.won`, `rung.seized`, `record.seized`, `requisition.taken` (the dominance roster's
         members at IN-23), or
-      * a shortfall claim, `(rung, "shortfall:<kind>", units)` (`SHORTFALL_PREDICATE`, deposited by
+      * word that it is short of bread (`is_dearth_claim`), `(rung, "shortfall:<kind>", units)` (`SHORTFALL_PREDICATE`, deposited by
         WITNESS from MATTER's larder write).
     Firsthand and told count alike, one each [ASSUMPTION; medium; Jordan to correct -- unweighted by
     confidence or by teller; one deed can count twice, but only where `loop/witness.py`'s `T5` guard
@@ -3065,13 +3065,20 @@ def stability(p: Person, rung: str, window) -> int:
     return -len(unrest_signs(p, rung, window))
 
 
+def is_dearth_claim(c) -> bool:
+    """IS `c` WORD THAT A PLACE IS SHORT OF BREAD: a shortfall claim, or an Observation, of a grown kind (ED-SE-0122: a want of salt is news, and no hunger)?"""
+    stem, _sep, kind = str(c.predicate).partition(":")
+    return stem == SHORTFALL_PREDICATE and kind in GROWN_KINDS
+
+
 def unrest_signs(p: Person, rung: str, window) -> tuple:
     """THE CLAIMS `stability` COUNTS, in ledger order (B38.75: a portent of unrest cites them): the claims in `recent_claims(p.ledger, window)` whose subject is `rung` and that
     are an `UNREST_KINDS` deed or a shortfall claim. `stability` is minus their number; the definition of a sign is `stability`'s docstring."""
     return tuple(c for c in recent_claims(p.ledger, window)
                  if c.subject == rung and (
                      (is_deed(c) and c.predicate in UNREST_KINDS)
-                     or str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE))
+                     or is_dearth_claim(c)))
+
 
 def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx=None) -> tuple:
     """`(pursuit, affiliation, regard)`: THE THREE TERMS OF `p`'s OPINION OF A FACTION, each on `[-1, +1]`

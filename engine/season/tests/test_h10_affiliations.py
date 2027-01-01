@@ -129,7 +129,8 @@ def test_h10_world_builder_fills_conviction_from_the_authored_row(monkeypatch):
     w = build_realm(0)
     # a COHORT is not a cast row: its conviction is `cohorts.yaml`'s authored one (CR-107, B11F1.04), read by another owner, so the
     # planted cast row must not reach it, and the cast rows' fill is read over the persons that are not cohorts
-    filled = [pid for pid, p in w.persons.items() if p.conviction and not p.is_cohort]
+    raised = [pid for pid in w.persons if pid.startswith("p_of_")]      # nor is one raised to a post before the game began (ED-SE-0119): they hold what the people they come from hold
+    filled = [pid for pid, p in w.persons.items() if p.conviction and not p.is_cohort and pid not in raised]
     assert filled, "the builder filled no person's conviction from the planted rows"
     for pid in filled:
         assert w.persons[pid].conviction == planted, pid

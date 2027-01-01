@@ -15,7 +15,7 @@ Run once and not kept: dropping the draw condition makes the third world read a 
 
 from __future__ import annotations
 
-from ..data.requires import SHORTFALL_PREDICATE
+from ..queries.person_q import is_dearth_claim
 from ..harness import strife as H
 from ..queries import world_q
 from .test_season_weather import TOWN, UNIT, _matter, _no_spoilage, _town as _weather_town  # noqa: F401  (`_no_spoilage` is the file's autouse fixture)
@@ -49,7 +49,7 @@ def _two_barriers(seed: int, stores=None):
     ticks = []
     for _ in range(4):
         evs = _matter(w)
-        if any(str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE for e in evs for o in e.observed):
+        if any(is_dearth_claim(o) for e in evs for o in e.observed):
             ticks.append(w.tick)
         w.tick += 1
     return w, ticks

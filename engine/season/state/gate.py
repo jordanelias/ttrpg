@@ -1607,6 +1607,11 @@ def _committed_to(w: "World", person: Optional[str], fac: str) -> bool:
                                        for c in w.persons[person].tenures)
 
 
+def commands_within(w: "World", actor: Optional[str], seat: Office, rung: Optional[str]) -> bool:
+    """ED-SE-0123: DOES `seat` COMMAND `rung` FOR WHOEVER SITS IN IT AS A CASTELLAN DOES: its purview reaches the place (`purview_reaches`), or `actor` stands inside it."""
+    return purview_reaches(w, seat, rung) or (at := ground_of(w, actor)) is not None and rung in ancestry(w, at)
+
+
 def may_cede(w: "World", actor: Optional[str], via: Optional[str], place: Optional[str], *,
              to: Optional[str] = None, yielder: Optional[str] = None,
              holder_faction: Optional[str] = None) -> bool:
@@ -1616,7 +1621,7 @@ def may_cede(w: "World", actor: Optional[str], via: Optional[str], place: Option
     `may_warrant`'s shape, four conjuncts, each the ONE owner of its rule:
       1. `via` is a seat the actor SITS in (`seat_hold`);
       2. its GRANT carries `CESSION_ACT` (the `13e` snapshot -- never the office's live field);
-      3. the seat's PURVIEW reaches `place` (`purview_reaches`, ruling (4), `04:330` -- asked of the seat);
+      3. the seat's PURVIEW reaches `place` (`purview_reaches`, ruling (4), `04:330` -- asked of the seat), or the actor stands inside it (`commands_within`);
       4. the seat belongs to a faction at all, and the persons named fit the two readings: an OPENING names `to`, a person
          other than the actor who is NOT committed to the seat's faction (a place is yielded to the other side); a CLOSURE
          names `yielder`, a person who IS (the yielding seat's own faction's hold). Exactly one of the two is given.
@@ -1631,7 +1636,7 @@ def may_cede(w: "World", actor: Optional[str], via: Optional[str], place: Option
     fac = seat_faction(w, via)
     if fac is None or (holder_faction is not None and holder_faction != fac):
         return False
-    if not purview_reaches(w, w.offices[via], place):
+    if not commands_within(w, actor, w.offices[via], place):
         return False
     if (to is None) == (yielder is None):
         return False
