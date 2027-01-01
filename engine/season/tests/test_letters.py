@@ -156,6 +156,13 @@ def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     w.under_way.clear()
     send(d, token, [(WHO, e, "document_key")], {}, "document_key")
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 13))]
+    # and one riding to the very town it is written in reads it on arriving
+    w.under_way.clear()
+    p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 30), to=HOME, by=(HOME,))
+    d.act_of["ev2"] = w.acts.append(Act("word", DUKE, "tell", payload={"subject": WHO, "to": WHO}, day=10, form="reply", sent_to=WHO))
+    told = Event("ev2", "news.told", [], ["word"], 0, degree="Success", day=10)
+    send(d, token, [(DUKE, told, "co_located")], {}, "document_key")
+    assert (WHO, (0, 30)) in [(x.to, x.until) for x in w.under_way]
 
 
 def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_nobody_it_was_for():
