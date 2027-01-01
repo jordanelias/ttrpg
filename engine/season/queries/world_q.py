@@ -4725,8 +4725,8 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, ra
 
 
 def cut_too_small(record: dict, facts: dict) -> bool:
-    """WOULD THE DOCTRINE'S DISCHARGE LEAVE TOO FEW TO BE AN ARMY of one that is big enough now: then no man is to spare (`army_state`) and the act is refused (`_eff_discharge_troops`). To send every man home is another matter.
-    [ASSUMPTION; Jordan to correct: a peace target under the least an army holds does not cut it below that]"""
+    """WOULD THE DOCTRINE'S DISCHARGE LEAVE TOO FEW TO BE AN ARMY of one that is big enough now: then no man is to spare (`army_state`) and the act is refused (`_eff_discharge_troops`, over the cohorts of the one seat it is done through; the offer reads every seat of the commander's). To send every man home is another matter.
+    [ASSUMPTION; Jordan to correct: a peace target under the least an army holds does not cut it below that, and the whole cut is refused, not made smaller]"""
     return army_floor() <= army_men(record) and 0 < army_men(_entry(ARMY)(ArmyCommand(record, "discharge", facts))) < army_floor()
 
 
@@ -11182,9 +11182,8 @@ def worn_news(w: World, rows) -> tuple:
 
 
 def worn_known(w: World, p: Person) -> frozenset:
-    """v19 FIELDS: THE RUNGS WHERE `p` KNOWS A BUILT THING THAT PRODUCES (a kind with a `site_yield` cell) WAS LEFT WORSE AND CAN BE MENDED, by his own newest news of it. It reads no condition."""
-    gone = w.fixtures.get("lattice_coupling")      # v19 TORN GROUND: what his news says was left at nothing is past mending (`_eff_restore`), so no man is sent to it
-    return frozenset(w.sites[sid].rung for sid, c in _fabric_claims_of(w, p).items() if c.predicate in FABRIC_NEWS["lowers"] and SITE_YIELD.get(w.sites[sid].kind) and not (gone and c.value == 0))
+    """v19 FIELDS: THE RUNGS WHERE `p` KNOWS A BUILT THING THAT PRODUCES (a kind with a `site_yield` cell) WAS LEFT WORSE, by his own newest news of it. It reads no condition, so a man may be sent to one broken past mending, where `_eff_restore` refuses him."""
+    return frozenset(w.sites[sid].rung for sid, kind in _fabric_news_of(w, p).items() if kind in FABRIC_NEWS["lowers"] and SITE_YIELD.get(w.sites[sid].kind))
 
 
 def fabric_known(w: World, p: Person) -> tuple:
