@@ -16830,7 +16830,7 @@ def men_to_order(w: World, p: Person, s: str) -> tuple:
     read, sworn = commanded_read(p, s), {t.subject for t in sworn_to(w, s)}
     lord = lord_seat(w, w.offices[s]) or s in HEAD_SEATS and getattr(w.rungs.get(w.offices[s].rung), "kind", None) != "realm"
     return tuple(x for x in sorted({*known_persons(p.ledger, p.id), *read}) if x != p.id and x in w.persons and (x in read or not w.persons[x].is_cohort)
-                 and (lord or w.seat_holds(x) or x in sworn) and commands(w, p.id, s, x))
+                 and (lord or x in read or x in sworn or w.seat_holds(x)) and commands(w, p.id, s, x))
 
 
 def _my_orders(w: World, p: Person, order: Optional[str] = None, also: Optional[Callable] = None):
@@ -16975,14 +16975,14 @@ def holds_due(w: World, p: Person) -> tuple:
 def drills_due(w: World, p: Person) -> tuple:
     """`ED-IN-0627`: `(commander, town, seat)` for each commander a seat of `p`'s commands whose army has a unit to drill: one of raw men, or any not yet trained where `p` fears for the army's faction
     or the seat's own (`unfriendly_near`). The town is where the men of such a unit are, in the seat's purview: the commander's own where he is in one, else the nearest to him by road. One whose army has had its drill this
-    season, who sits before a town, is on the road or is held, who no longer serves the army's house, or who has an order of `p`'s to drill that stands (unanswered, or obeyed and not yet done) is not told. Resolver-side and read-only."""
+    season, who sits before a town, is on the road or is held, who no longer serves the army's house, or who has an order of `p`'s to drill or to muster that stands (unanswered, or obeyed and not yet done) is not told. Resolver-side and read-only."""
     seats = _dispatch_seats(w, p)
     armies = _armies_held(w) if seats else ()
     if not armies:
         return ()
     complied = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_GIVEN}
     pledged = lambda rid, rec: rid in complied and not _lapsed(w, rec) and not any(deed_seen(w, man, rec) for man in addressees_of(rec.subject_matter))
-    standing = {man for _rid, rec in _my_orders(w, p, "drill", pledged) for man in addressees_of(rec.subject_matter)}
+    standing = {man for _rid, rec in _my_orders(w, p, None, pledged) if rec.subject_matter.get("order") in ("drill", "muster") for man in addressees_of(rec.subject_matter)}      # one about to gather his men is not set to drill them
     out, told = [], set(standing)
     for s in seats:
         mine, against, afraid = men_to_order(w, p, s), _against_of(w, p, s), unfriendly_near(w, p, seat_faction(w, s))
