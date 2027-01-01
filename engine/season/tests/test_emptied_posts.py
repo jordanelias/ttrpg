@@ -120,3 +120,23 @@ def test_two_refusals_of_one_day_are_told_apart():
     assert len({c.lap for c in p.ledger if c.predicate == "confer.declined"}) == 1, "fixture: one day"
     assert [declined_post(p, seat) for seat, _ in offers] == [{who} for _, who in offers]
     assert any(c.predicate == "confer.put_off" for c in p.ledger) and not declined_post(p, "off_riskbreaker_commander"), "not yet is no refusal"
+
+
+def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for():
+    w = _vacancy_world()
+    p = w.persons["p_king"]
+    p.ledger = [c for c in p.ledger if c.subject not in ("p_mid", "p_low")]
+    p.stance = []
+    fx = w.fixtures.sweep("choice_temperature", 0.0)
+
+    def asked():
+        q = world_q.questions_for(w, p)[0]
+        full = CH.make_ranker(fx, verbs=frozenset({"confer"}))(p, assemble(p, q, 12))
+        full[:] = [c for c in full if c.operands["to"] != p.id]      # taking it themselves is another matter
+        return [a.payload["to"] for sc in CH.pack_scenes(p, full, 5, fx, lambda *k: ":".join(map(str, k)), q) for a in sc.acts if a.payload["subject"] == _OFFICE]
+    assert asked() == [f"p_of_{_OFFICE}"], "control: nobody is at hand, so somebody is sent for"
+    _individuate(w, "p_of_off_other", world_q.place_of(w, p.id), p.id)
+    _hears(p, "p_of_off_other", "exists:Person", 0)
+    assert asked() == ["p_of_off_other"]
+    p.stance = [("p_of_off_other", -3, 3)]
+    assert asked() == [f"p_of_{_OFFICE}"], "one they dislike is passed over"
