@@ -1230,13 +1230,14 @@ def test_which_talks_are_put_to_the_player():
     other = next(p.id for p in w.persons.values() if p.id != SEATED and not p.is_cohort and not any(t.kind == "kin" and me.id in (t.subject, t.object) for t in p.tenures))
     for name, subject in (("idle", "set_s_020"), ("mine", SEATED), ("seat", next(t.object for t in me.tenures if t.kind == "hold"))):
         w.propositions[name] = Proposition(name, "HOLDS", subject, "is spoken of", True, 0)
-    def talk(matter, rite="conversation", act=None, mine="for", theirs="against"):
+    def talk(matter, rite="conversation", act=None, mine="for", theirs="against", turns=1):
         """Why it is put to the player, or `None`."""
         room = [NS(id=SEATED, side=mine, decides=mine == "against"), NS(id=other, side=theirs, decides=theirs == "against")]
-        put = page.talk(SEATED, NS(matter=matter, rite=NS(id=rite), room=room), act)
+        put = page.talk(SEATED, NS(matter=matter, rite=NS(id=rite, turns=turns), room=room), act)
         return None if not put else "sitting" if page.now is None else page.now[4]
     assert [talk("idle"), talk("mine"), talk(world_q.ambitions(w, me)[0]), talk("seat"), talk("idle", rite="default")] == [None, "self", "aim", "post", "sitting"]
     assert talk("mine") and page.now[5] == "talk." and talk("mine", mine="against", theirs="for") and page.now[5] == "own."      # whose mind is to be moved
+    assert talk("idle", turns=6) == "long"
     argue = Act(id="a_talk", actor=SEATED, verb="argue", payload={"subject": "idle", "to": other})
     assert not talk("idle", act=argue)
     page.picked[SEATED] = {PS.plan_key("argue", "idle", argue.payload)}
@@ -1256,6 +1257,19 @@ def test_a_sitting_left_to_them_is_decided_as_it_is_unplayed():
     from .test_sc_hearing_sitting import _sit
     seen = [[_sit(seed, decide=d)[4] for seed in range(6)] for d in (None, lambda v: None, lambda v: Choice("rest"))]
     assert seen[0] == seen[1] != seen[2]
+
+
+def test_the_rest_of_a_talk_can_be_left_to_them(monkeypatch):
+    """`leave` at the first turn asks nothing more of this talk, which is then decided as it is unplayed; the next talk asks again."""
+    from ..harness import governance_spine as G, scenarios as SC
+    from .test_sc_hearing_sitting import _sit
+    made, asked, real = [], [], G.build_hearing
+    monkeypatch.setattr(G, "build_hearing", lambda *a: (made.append(SC.Pages(w := real(*a))), w)[1])
+    host = lambda: SC.played_host(G.ACCUSER, read=lambda prompt: (asked.append(prompt), "leave")[1], out=lambda line: None, pages=lambda: made[-1])
+    assert _sit(2, decide=host())[4] == _sit(2)[4] and len(asked) == 1
+    assert made[0].left
+    _sit(2, decide=host())
+    assert len(asked) == 2
 
 
 def test_every_ending_a_scenario_can_reach_has_its_words():

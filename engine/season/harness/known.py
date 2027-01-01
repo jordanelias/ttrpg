@@ -15,11 +15,10 @@ from typing import Optional
 from ..data.rosters import PERSON_DIED, SEASONS_OF_YEAR, SEEN_PREDICATE
 from ..queries import world_q
 from ..queries.person_q import HELD_BY_PREDICATE, SOURCE_TAG, _seen_index, account, deed_doer, heard_dead, is_deed
-from ..state.attribution import causing_act
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
-from .act_render import Words
-from .play_surface import _UNSAID, _VAGUE, _sentence, as_they, reveal
+from .act_render import Words, as_they, sentence as _sentence
+from .play_surface import reveal
 from .record_page import page, played
 
 PAGE = Path(__file__).with_suffix(".html")
@@ -32,22 +31,9 @@ GONE = "exists:Person"
 
 
 def say(w, p, row, words: Words, link: dict, seen) -> Optional[str]:
-    """One claim of `p`'s in a sentence, `None` where it says nothing a reader could use. `row` is `person_q.account`'s; `link` is `world_q.events_by_claim(w)`; `seen` is `p`'s own sightings
-    (`_seen_index`). A deed of their own is told as they did it; any other as the claim says it, its doer named only where `p`'s own sightings name one."""
-    c, stem = row.claim, str(row.claim.predicate).partition(":")[0]
-    if (stem in _UNSAID and not (stem == "exists" and not c.value)) or not (c.predicate in words.t.sentences or stem in words.t.stems) or words.name(c.subject) in ("something", "someone"):
-        return None
-    e = link.get(c.id) if row.own else None
-    act = causing_act(w, e) if e is not None and e.kind == c.predicate else None
-    if c.predicate == GONE and not c.value:
-        text = f"{words.name(c.subject)} is dead"
-    elif act is not None and act.actor == p.id and c.predicate not in ("tenure.closed", "tenure.revoked"):     # of whom they stripped, the act asks the world, which forgets the dead
-        wrote = [x.subject for x in e.changes]                  # their own deed's claim is about themselves as often as about whom they did it to
-        hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
-        text = words.act(act, e.kind, hurt, (hurt,))
-    else:
-        text = words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if row.own else ""), c.touched)
-    return None if _VAGUE.search(text) and words.name(p.id) not in text else text
+    """One claim of `p`'s in a sentence (`act_render.Words.say`, whose arguments these are), `None` where it says nothing a reader could use."""
+    text = words.say(p, row, link, seen)
+    return None if text is None or words.vague(text, p) else text
 
 
 def topic(w, words: Words, x: str) -> Optional[str]:
