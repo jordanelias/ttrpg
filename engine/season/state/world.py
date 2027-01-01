@@ -462,7 +462,7 @@ def encode(w: "World", scenario: "str | None" = None) -> bytes:
               ("fixtures", fixtures_digest(w.fixtures)), ("scenario", scenario), ("unowned", list(w._unowned)),
               ("log", list(w.log)), ("covers_logged", w._covers_logged),
               ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall),
-              ("scenes", _scenes_still_read(w))]
+              ("scenes", _scenes_still_read(w)), ("readings", list(w.readings))]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
     return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
@@ -623,6 +623,7 @@ def _world_from(frames: dict, fixtures: Fixtures) -> "World":
     for n in World._STATE_SEQUENCES:
         getattr(w, n)[:] = frames[n]
     w._unowned[:] = frames["unowned"]
+    w.readings[:] = frames["readings"]
     w._tenure_version += 1
     for a in frames["acts"]:
         w.acts.append(a)
@@ -743,6 +744,9 @@ class World:
         # game state, so in `_STATE_COLLECTIONS` (a dict entry, `dates`' shape, so the entity snapshot reads it). Nothing is deposited by it.
         # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `state/gate.py::heir_of`.
         self.estates: dict[str, dict] = {}
+        # THE CHRONICLE (ED-WR-0132): WHAT EVERY STATE OF THE LIST READ AT EACH SEASON'S CLOSE, and once before the first season, oldest first (`queries/states_q.py::season_reading`): a record of the
+        # past, appended by `SeasonDriver.season` and never edited. Saved with the world; out of the content hash, because nothing in play reads it and a world with it is the same world.
+        self.readings: list[dict] = []
         self.docket: list[dict] = []
         # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
         # (`"occasion"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).

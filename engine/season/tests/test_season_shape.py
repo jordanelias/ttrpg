@@ -442,7 +442,8 @@ def _case_h118_content_hash_folds_every_game_state_collection():
     reclassified, so there is no longer a name here for it to occupy."""
     w = _w()
     declared = set(World._STATE_COLLECTIONS) | set(World._STATE_SEQUENCES) | {"tenures"}
-    INFRASTRUCTURE = {"log", "writes", "manifest", "fixtures", "docket_seen"}
+    INFRASTRUCTURE = {"log", "writes", "manifest", "fixtures", "docket_seen",
+                      "readings"}       # the Chronicle's dated readings: a record of the past nothing in play reads
     missed = []
     for name, val in vars(w).items():
         if name.startswith("_") or name in INFRASTRUCTURE or name in declared:
@@ -7537,6 +7538,9 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # with the block emptied and `fight` stays in it (an exclusion would drop the one combat row from the binding check).
     from ..decision import options as _options
     monkeypatch.setattr(_options, "VIOLENCE_CONTEXTS", {})
+    # LIES: likewise what a lie must gain its teller, a rule of formation: here whatever he holds may be said falsely, so `lie` stays in the walk of bindings
+    from ..queries.person_q import HIDES, lie_said_of
+    monkeypatch.setattr(_options, "lies_worth_telling", lambda p, subject, hearer, fx, knows, feels, **kw: tuple((s, HIDES, None) for s in lie_said_of(p.ledger, subject, fx, p, **kw)))
     monkeypatch.setattr(_options, "OWN_FACTION_DECLINES", frozenset())   # v12 B26.08: likewise `survey`'s own-faction decline (a walk of binding, not formation)
     # v9 IN-12 step 11 ADDED `raze` BESIDE `march`, FOR `march`'s OWN LICENSED REASON: its one
     # `eligibility:` alternative is `remit:dispatch` and `p_low` holds no office (#453 §9.2).

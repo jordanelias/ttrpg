@@ -7,8 +7,20 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4208
+    base: 4205
     warrants:
+      - batch: a trouble records its end (`ED-IN-0631`, 2027-01-01, landed by #1165)
+        added: 4
+        behaviour: >-
+          a trouble is still read after it ends; a failing holder is dated from the first fall until they mend; a case stops waiting when it is given a day or judged; a plea and the rising over it keep their ends
+      - batch: the list of states and the season's reading (`ED-WR-0132`, `ED-IN-0631`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          each season's close keeps one reading that changes nothing in play; a reading kept does not move when the world does; food and standing are read as the game tests them
+      - batch: v19 player death (ED-WR-0137, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a dead player's friend is shown before strangers and a stand-in never; the pipe offers the choice at a death and plays whoever is taken
       - batch: v19 DRILL, the joined batch's mends (`ED-IN-0627`, 2027-01-01)
         added: 4
         behaviour: >-
@@ -17,6 +29,10 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words
   engine:
     base: 1017
     warrants: []
