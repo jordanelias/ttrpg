@@ -15758,9 +15758,7 @@ def _world_strands(w: World, rd: _StrifeReading, terminal: Optional[Callable] = 
 
 
 # The opened twin of `state/gate.py::TENURE_CLOSED` (the gate spells only the closing kind), and the custody kinds a rule turn reads.
-TENURE_OPENED = "tenure.opened"
-# A SEAT IS TAKEN BY AN OPENING (`confer`'s `tenure.opened`) OR BY AN HEIR'S CLAIM (`_eff_succeed` opens its `hold` under `succession.claimed`, never `tenure.opened`).
-SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
+from .person_q import SEAT_OPENING_KINDS, TENURE_OPENED
 #: ORDERS: the kind that tells each town men were raised from it, and what it reads of how many.
 MEN_LEVIED, LEVIED_STEM = "men.levied", "levied"
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
