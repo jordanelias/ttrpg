@@ -230,6 +230,7 @@ sentences:
   interview.asked: "{who} asked {whom} some questions"
   interview.declined: "{whom} would not answer {who}'s questions"
   interview.unknown: "{whom} could tell {who} nothing of it"
+  interview.pressed: "{who} would not let it lie, and had it out with {whom}"
   interview.refused: "{who} could not put questions to {whom}"
   issue.refused: "{who} could not issue an order concerning {whom}"
   levy.shirked: "the levy on {whom} went unpaid"
@@ -686,6 +687,7 @@ unattributed:
   interview.refused: "questions could not be put to {whom}"
   interview.declined: "{whom} would not answer questions"
   interview.unknown: "{whom} could tell nothing of what was asked"
+  interview.pressed: "{whom} was pressed for an answer"
   matter.determined: "judgment was given in the matter of {whom}"
   plot.refused: "a plot against {whom} could not be laid"
   field.won: "a battle was won that concerned {whom}"
@@ -794,6 +796,8 @@ unattributed:
   compliance.withheld@person: "{whom} refused an order"
   covenant.offered@person: "{whom} offered terms to someone"
   date.scheduled@person: "{whom} set a day for something"
+  date.scheduled@against: "{who} has moved that {whom} be unseated"      # a motion names whom it is against; a day set for a court does not
+  date.scheduled@leave: "{who} has asked Parliament for its leave over {whom}"      # or the land it asks leave for
   determine.declared@person: "a matter that had to do with {whom} began to be heard"
   determine.refused@person: "a matter that had to do with {whom} could not be judged"
   dispensation.ignored@person: "{whom} drew up an order badly, and it carries little weight"
@@ -1012,6 +1016,8 @@ sitting:
   talk.conversation.against: "{who} talks with them about {what}"
   talk.conversation.for@cause: "They try to win {who} over to {what}"                      # the matter is a cause, a plot or a claim, and whoever began speaks for it
   talk.conversation.against@cause: "{who} tries to win them over to {what}"
+  talk.pressing.for: "They press {who} for an answer about {what}"
+  talk.pressing.against: "{who} presses them for an answer about {what}"
   talk.negotiation.for: "They bargain with {who} over {what}"
   talk.negotiation.against: "{who} bargains with them over {what}"
   talk.rally.for: "They speak to {who} about {what}"
