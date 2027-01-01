@@ -37,7 +37,7 @@ from ..data import geography as geo_data                    # B12b.02: `route`'s
 from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS, PLANNABLE, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
-from ..data.verbs import LIE_VERBS, aimed_at, reach_of
+from ..data.verbs import LIE_VERBS, SITS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -149,7 +149,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import is_clock_stage, Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
+from ..state.carriers import is_clock_stage, subject_of, Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -6387,8 +6387,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         if named is not None and strands(verb, payload, r):
             return r._replace(shut=True)
         if days_ahead and r.form in (WORK, ROAD):      # the days they called others to: what would keep them from one is weighed against it (`choose.road_to_court`)
-            r = r._replace(misses=works_past(w, p.id, opening(w), r.days) if r.form == WORK
-                           else too_late_for(w, day_after(w.fixtures, opening(w), r.days), _bound_for(w, p, verb, payload), days_ahead))
+            r = r._replace(misses=keeps_from(w, p.id, r.form, verb, payload, opening(w), r.days, days_ahead))
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
         if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or not of_the_parish(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, from outside a priest's area, or standing in
@@ -6507,10 +6506,10 @@ def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
     return [(who, "elsewhere") for who in (asked, asker) if gathered(w, place_of(w, who)) != at]
 
 
-def lapse_reads(missing: list) -> tuple:
-    """v17 M.D3: what `approach.lapsed` says: who was missing and why, and of the dead that they are."""
+def lapse_reads(missing: list, kind: str = APPROACH_LAPSED) -> tuple:
+    """v17 M.D3: what `approach.lapsed`, or word of a sitting whose caller was away (`kind`), says: who was missing and why, and of the dead that they are."""
     return tuple(o for who, why in missing
-                 for o in (Observation(who, APPROACH_LAPSED, why), *((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
+                 for o in (Observation(who, kind, why), *((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
 
 
 # -- COURTS BY DAY (v17 M.D6) ------------------------------------------------
@@ -6709,7 +6708,7 @@ def road_to_sitting(w: World, at: Optional[str], venue: Optional[str], knower: O
 def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, called: list, knower: Optional[str] = None) -> tuple:
     """THE EARLIEST LAWFUL DAY of a court `caller` calls at `venue` on `now`: for each one called, the day the summons is with him, then the opening of the next stretch, when he next
     chooses, then his road; the latest of these. Whoever is on a road, held, or at long work somewhere else is called and not waited for. The caller is reckoned as one who has heard, and at long work
-    somewhere else as free when it ends: nobody names a day they know they cannot keep."""
+    somewhere else as free when it ends: nobody names a day their own work keeps them from."""
     fx, ready = w.fixtures, []
     busy = w.persons[caller].under_way if caller in w.persons else None
     here = place_of(w, caller) or (busy.to if busy is not None else None)      # one on a road is reckoned from where it ends
@@ -6738,30 +6737,51 @@ def days_named(w: World, pid: str) -> list[tuple]:
     return [(when, d["venue"]) for d in w.dates.values() if d.get("caller") == pid and not d.get("closed") and not for_parliament(w, d) and (when := (d["due_at"], due_day(d))) >= opening(w)]
 
 
-def too_late_for(w: World, until: tuple, at: Optional[str], days: list) -> bool:
-    """Would one on a road or at work to the end of `until`, and then at `at`, be late for one of `days` (`days_named`)? They set out from there at the next opening, when they next choose."""
+def keeps_from(w: World, pid: str, form: str, verb: str, payload: Any, begins: tuple, days: int, named: list) -> bool:
+    """Would long work where `pid` stands, or a journey of their own, of `days` begun on `begins`, make them late for one of `named` (`days_named`)? They set out from where it leaves them at the first
+    opening they are free at, when they next choose. One who works where the court sits attends it beside the work; an order to go somewhere is no journey of their own."""
+    if form == WORK:
+        at, free, left = place_of(w, pid), day_after(w.fixtures, begins, days), [(when, venue) for when, venue in named if not in_court(w, pid, venue)]
+    elif form == ROAD and verb in JOURNEY_VERBS:
+        at, free, left = _bound_for(w, w.persons[pid], verb, payload), day_after(w.fixtures, begins, days), named
+    else:
+        return False
+
     def there(venue: str) -> Optional[tuple]:
-        if at is not None and (venue in ancestry(w, at) or settlement_at(w, at) == settlement_at(w, venue) is not None):
-            return until
-        road = road_to_sitting(w, at, venue)[0]
-        return None if road is None else day_after(w.fixtures, next_opening(w.fixtures, until), road)
-    return any((comes := there(venue)) is None or comes > when for when, venue in days)
+        road = 0 if in_court(w, pid, venue, {pid: at}) else road_to_sitting(w, at, venue)[0]
+        return road if not road else day_after(w.fixtures, next_opening(w.fixtures, day_after(w.fixtures, free, -1)), road)
+    return any((comes := there(venue)) is None or (comes or free) > when for when, venue in left)
 
 
-NOT_COMING = ("dead", "held", "unseated", "besieging", "marching")      # what keeps somebody away with no day they could name in its place
+def day_to_be_named(w: World, a: Act, now: tuple) -> list[tuple]:
+    """`days_named`'s shape, for the court or plot's motion `a` calls today, whose day is not known until it is folded: the soonest it could be, the caller's own road from the next opening. `[]` where it
+    calls nobody they must be there with."""
+    if SITS not in VERB_TABLE[a.verb].writes or not isinstance(a.payload, dict) or MOTION_KEY in a.payload:
+        return []
+    venue = subject_of(a)
+    if venue not in w.rungs or a.verb == "motion":
+        opened = motion_open(w, w.persons[a.actor], venue, now) if venue in w.persons else None
+        if opened is None or w.offices[opened[0]].revocation in PARLIAMENT_BASES:
+            return []
+        venue = w.offices[opened[0]].rung
+    road = road_to_sitting(w, place_of(w, a.actor), venue)[0]
+    return [] if road is None else [(day_after(w.fixtures, next_opening(w.fixtures, now), road), venue)]
+
+
+PUT_OFF_FOR = ("abed", "sent", "travelling", "no_judge")      # a caller who could not come, and may yet; one who chose to be elsewhere, or cannot say when they could come, names no new day
 
 
 def why_absent(w: World, d: dict) -> Optional[str]:
-    """Why the caller of the Date `d` is not at it on the day being folded, or is there with no seat left to judge from; `None` where they are there and may sit."""
-    pid, venue = d["caller"], d["venue"]
+    """Why the caller of the Date `d` is not at it on the day being folded, or is there without the seat they called it through; `None` where nothing is amiss."""
+    pid = d["caller"]
     p = w.persons.get(pid)
     if p is None:
         return "dead"
     if in_custody(p.tenures):
         return "held"
-    if "list" in d and pid not in judging_set(w, venue):
+    if d["holder"] is not None and not any(t.object == d["holder"] for t in w.seat_holds(pid)):
         return "unseated"
-    if in_court(w, pid, venue):
+    if in_court(w, pid, d["venue"]):
         return None
     if held_in_place(w, pid):
         return "abed"
@@ -6784,12 +6804,6 @@ def clear_of_sittings(w: World, asker: str, asked: str, when: tuple, days: int) 
         return when
     booked = booked_days(w)
     return first_free(w.fixtures, sittings | booked.get(asker, set()) | booked.get(asked, set()), when, days)
-
-
-def works_past(w: World, pid: str, begins: tuple, days: int) -> bool:
-    """Would long work of `days` begun on `begins` where `pid` stands keep them from a day they named? One who works where the court sits attends it beside the work."""
-    away = [(when, venue) for when, venue in days_named(w, pid) if not in_court(w, pid, venue)]
-    return bool(away) and too_late_for(w, day_after(w.fixtures, begins, days - 1), place_of(w, pid), away)
 
 
 def first_court_day(w: World, caller: str, lawful: tuple) -> tuple:
@@ -6815,8 +6829,6 @@ def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
     heard = []
     for did, d in called:
         told = min(((c.when, c.lap) for c in p.ledger if tells_of_sitting(w, c, did)), default=None)
-        if told is None and d.get("caller") == p.id:
-            told = d.get("named_at", now)
         if told is not None:
             heard.append((d.get("caller") != p.id, told, (d["due_at"], due_day(d)), did, d["venue"]))
     u, at = p.under_way, place_of(w, p.id)

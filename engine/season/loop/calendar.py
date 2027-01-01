@@ -17,9 +17,7 @@ from dataclasses import replace
 from ..data.days import FIRST_DAY, MET, NO_END, SITTING, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.days import REPLY
 from ..data.matrix import Step
-from ..data.requires import Observation
-from ..data.verbs import SITS, VERB_TABLE
-from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED, MOTION_QUORUM, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST
+from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Act, Asked, Event, Scene, in_custody, subject_of
@@ -92,18 +90,20 @@ def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
             set_under_way(w, token, p, None)
     sits = {pid: world_q.courts_of(w, w.persons[pid], (w.tick, day)) for pid in held}
     begins = {sc.actor for sc in scenes.values() if any(a.form == WORK for a in sc.acts)}      # one who begins today may be visited today too
-    if not held and not begins:
-        return scenes, [], {}
     now, kept, given = (w.tick, day), {}, {}
     opened = max(first for first, _last in (stretch_days(w.fixtures, n) for n in range(int(w.fixtures.get("season_laps")))) if first <= day)
     fresh = {d["caller"] for d in w.dates.values() if d.get("named_at", NO_DAY) >= (w.tick, opened)}       # who has named a day in this stretch
     for pid, courts in sits.items():
         if held[pid].until >= now and any(when == now for _did, when in courts):          # he sits in the court of the place he works in, whether or not he judges anything there
             given.setdefault(pid, set()).update(range(day, day + world_q.COURT_DAYS))
-    calls = {sc.actor for sc in scenes.values() for a in sc.acts if SITS in VERB_TABLE[a.verb].writes and world_q.MOTION_KEY not in (a.payload or {})}
+    calls: dict = {}        # who calls a sitting today: `[(the soonest its day could be, its venue), ...]`
+    for sc in scenes.values():
+        for a in sc.acts:
+            calls.setdefault(sc.actor, []).extend(world_q.day_to_be_named(w, a, now))
     for sid, sc in scenes.items():
-        # Long work chosen before he had named a day, which would keep him from it, waits: he weighs the two when he next chooses (`choose.road_to_court`).
-        if any(a.form == WORK for a in sc.acts) and (sc.actor in calls or sc.actor in fresh and world_q.works_past(w, sc.actor, now, sc.days)):
+        # Long work or a journey chosen before he had named a day, which would keep him from it, waits: he weighs the two when he next chooses (`choose.road_to_court`).
+        named = calls.get(sc.actor, []) + (world_q.days_named(w, sc.actor) if sc.actor in fresh else [])
+        if named and any(world_q.keeps_from(w, sc.actor, a.form, a.verb, a.payload, now, sc.days, named) for a in sc.acts):
             continue
         if sc.actor in held and held[sc.actor].until >= now:
             reach = world_q.reach_query(w, w.persons[sc.actor], {}, sits[sc.actor])
@@ -284,41 +284,38 @@ def _tell(self, kind: str, did: str, d: dict, who, observed: tuple = ()) -> list
 
 
 def _without_their_caller(self, token: Token, day: int) -> list:
-    """THE SITTINGS OF `day` WHOSE CALLER IS NOT AT THEM, and the courts nobody there may judge at (a man who called one over his own case, and no other judge came). Where others who can judge the matter, or enough of a plot to be counted, have come, they hold it in the caller's place; where not, a caller who can
-    still come names it a new day, once, and word of the first day is word of the new one (`world_q.tells_of_sitting`); else it is not held, and its matters wait for another court. Everyone summoned learns
-    which, and why the caller was away. [ASSUMPTION; Jordan to correct: put off once, to the first day the caller can keep]"""
+    """THE SITTINGS OF `day` THAT CANNOT BE HELD AS THEY WERE CALLED: the caller is not there, or has lost the seat they called it through, or nobody who came may judge (a man called one over his own case).
+    A court another judge has come to is held by them; a plot's motion is brought by its mover or not at all. Else a caller who could not come names it a new day, once (`world_q.PUT_OFF_FOR`), and word of
+    the first day is word of the new one (`world_q.tells_of_sitting`); one who chose to be elsewhere, or cannot say when they will be free, does not, and its matters wait for another court. All who had heard
+    of it learn which, and why. [ASSUMPTION; Jordan to correct: put off once, to the first day they can be reckoned to keep]"""
     w, out = self.w, []
     for did, d in list(w.dates.items()):
-        if (d["due_at"], due_day(d)) != (w.tick, day) or d.get("closed") or "named_by" not in d or world_q.for_parliament(w, d):
+        if "named_by" not in d or d.get("closed") or (d["due_at"], due_day(d)) != (w.tick, day) or world_q.for_parliament(w, d):
             continue
-        why = world_q.why_absent(w, d)
-        caller, old = d["caller"], [i for i in w.docket if i.get("date") == did]
-        if d.get("motion"):
-            held = why is None or sum(x in w.persons and world_q.motion_present(w, x, did) for x in d["called"]) >= MOTION_QUORUM
-        else:
-            held = any((x != caller or why is None) and did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) and world_q.hearings_before(w, w.persons[x], (i["matter"],))
-                       for i in old for x in world_q.judging_set(w, d["venue"], i["matter"]))
-        if held and why is None:
+        caller, why = d["caller"], world_q.why_absent(w, d)
+        matters = [i for i in w.docket if i.get("date") == did and i.get("matter") is not None]
+        judges = {x for i in matters for x in world_q.judging_set(w, d["venue"], i["matter"]) if did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) and world_q.hearings_before(w, w.persons[x], (i["matter"],))}
+        if caller in judges or (why is None and (judges or d.get("motion"))) or ("list" in d and not matters):       # held as it was called, or nothing is left to hear
             continue
-        why = why or "no_judge"
-        put_off = not held and why not in world_q.NOT_COMING and "adjourned_from" not in d
-        later = None
-        if put_off:
+        why, later = why or "no_judge", None
+        kind = SITTING_UNKEPT
+        if not judges and why in world_q.PUT_OFF_FOR and "adjourned_from" not in d:
+            kind = SITTING_PUT_OFF
             due = world_q.first_court_day(w, caller, world_q.earliest_sitting(w, caller, d["venue"], (w.tick, day), list(d["called"])))
-            new = H(w.world_seed, w.tick, caller, f"put_off:{did}")
             # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
-            later = {**d, "id": new, "due_at": due[0], "due_day": due[1], "fired": False, "adjourned_from": (did,)}
-        if put_off or (not held and not d.get("motion")):
-            def close(d=d, later=later, old=old) -> None:
+            later = {**d, "id": H(w.world_seed, w.tick, caller, f"put_off:{did}"), "due_at": due[0], "due_day": due[1], "fired": False, "adjourned_from": (did,)}
+        told = [x for x in d["called"] if world_q._heard_of_court(w, x, did)]
+        if not judges:
+            def close(d=d, later=later, matters=matters) -> None:
                 d["closed"] = True
                 if later is not None:
                     w.dates[later["id"]] = later
-                    for item in old:
+                    for item in matters:
                         item["date"] = later["id"]
-            w.step, w.frozen = Step.RESOLVE, False          # as `fall_due`'s own writes
+            w.step, w.frozen = Step.RESOLVE, False          # as `fall_due`'s own writes; and under `Date.due_at`'s row, whose act is the caller's own of calling it (CONVENTION: nobody acts today)
             w.write("Date", token, close, record_kind="Date", fieldname="due_at", driver="Act", actor=caller)
             w.discard_caches()
-        out += _tell(self, SITTING_PUT_OFF if put_off else SITTING_UNKEPT, did, d, d["called"], (Observation(caller, SITTING_PUT_OFF if put_off else SITTING_UNKEPT, why),))
+        out += _tell(self, kind, did, d, told, world_q.lapse_reads([(caller, why)], kind))
     return out
 
 

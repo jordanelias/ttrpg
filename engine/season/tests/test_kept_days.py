@@ -8,13 +8,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from ..data.days import WORK, YES
+from ..data.days import ROAD, WORK
 from ..data.matrix import WriteClass
 from ..decision import choose as C
 from ..loop.calendar import work_due
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Act, Candidate, Claim, Scene, Underway
+from ..state.carriers import Act, Candidate, Claim, Office, Scene, Tenure, Underway
 from .test_courts import ELSEWHERE, VENUE, _date, _judged, _play, _seat_a_judge, _stands, _town
 from .test_u7_remit import DUKE, OUTSIDER, PARTY, _act
 
@@ -32,9 +32,22 @@ def _called(monkeypatch, due, at=ELSEWHERE, named=(0, 5)):
                          ids=["too-long", "done-in-time", "where-the-court-sits", "day-known-when-chosen"])
 def test_long_work_planned_before_the_day_was_named_waits_where_it_would_keep_them_from_it(monkeypatch, due, at, named, begins):
     w = _called(monkeypatch, due, at, named)
-    sc = Scene("sc", DUKE, [Act("a", DUKE, "research", payload={"subject": "S"}, form=WORK)], day=10, days=20)
-    kept, _ends, _given = work_due(w, mint_token(w, WriteClass.ACTS), 10, {"sc": sc}, {})
-    assert ("sc" in kept) is begins
+    for form, act in ((WORK, Act("a", DUKE, "research", payload={"subject": "S"}, form=WORK)), (ROAD, Act("b", DUKE, "move", payload={"subject": ELSEWHERE, "to": ELSEWHERE}, form=ROAD))):
+        if form == ROAD and at == VENUE:
+            continue                # a journey from there, unlike work, does leave them elsewhere
+        sc = Scene("sc", DUKE, [act], day=10, days=20)
+        kept, _ends, _given = work_due(w, mint_token(w, WriteClass.ACTS), 10, {"sc": sc}, {})
+        assert ("sc" in kept) is begins, form
+
+
+@pytest.mark.parametrize("at,begins", [(ELSEWHERE, False), (VENUE, True)])
+def test_work_begun_the_day_the_court_is_called_waits_only_where_it_would_keep_them_from_it(monkeypatch, at, begins):
+    w = _town(monkeypatch, legs=1)
+    _stands(w, DUKE, at)
+    w.discard_caches()
+    scenes = {"cv": Scene("cv", DUKE, [_act("cv", "convene", subject=VENUE)], day=5), "sc": Scene("sc", DUKE, [Act("a", DUKE, "research", payload={"subject": "S"}, form=WORK)], day=5, days=30)}
+    kept, _ends, _given = work_due(w, mint_token(w, WriteClass.ACTS), 5, scenes, {})
+    assert "cv" in kept and ("sc" in kept) is begins
 
 
 @pytest.mark.parametrize("score,due,leant", [(0.5, 24, False), (99.0, 24, True), (0.5, 80, True)], ids=["worth-less", "worth-more", "in-time"])
@@ -67,8 +80,8 @@ def test_one_at_long_work_elsewhere_names_a_day_after_it(monkeypatch):
     assert first() == (0, 62), "asked again on day 55, and a week on the road"
 
 
-@pytest.mark.parametrize("second", [False, True], ids=["nobody-to-judge", "another-judge"])
-def test_a_caller_who_is_not_there_is_heard_of_and_the_court_put_off_or_held_without_them(monkeypatch, second):
+@pytest.mark.parametrize("second,why", [(False, "comply"), (False, "research"), (True, "comply")], ids=["sent-away", "stayed-away", "another-judge"])
+def test_a_caller_who_is_not_there_is_heard_of_and_the_court_put_off_dropped_or_held_without_them(monkeypatch, second, why):
     w = _town(monkeypatch, legs=1)
     if second:
         _seat_a_judge(w, OUTSIDER)
@@ -77,17 +90,19 @@ def test_a_caller_who_is_not_there_is_heard_of_and_the_court_put_off_or_held_wit
     def sent_off(w, d):
         if d.day == 19:
             _stands(w, DUKE, ELSEWHERE)
-            w.persons[DUKE].under_way = Underway(_act("long", "research", via=None, subject="S"), ELSEWHERE, ELSEWHERE, (0, 19), (0, 50))
+            w.persons[DUKE].under_way = Underway(_act("long", why, via=None, subject="S"), ELSEWHERE, ELSEWHERE, (0, 19), (0, 50))
             w.discard_caches()
     _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), (PARTY, 19, _act("s", "survey", actor=PARTY, via=None, subject="x"))], watch=sent_off)
-    kind = "sitting.unkept" if second else "sitting.put_off"
+    kind = "sitting.put_off" if why == "comply" and not second else "sitting.unkept"
     told = [e for e in w.log if e.kind.startswith("sitting.")]
     assert {(e.kind, e.day) for e in told if e.day == 40} == {(kind, 40)}
-    assert all(e.observed[0].subject == DUKE and e.observed[0].value == "working" for e in told if e.day == 40)
+    assert all(e.observed[0].subject == DUKE and e.observed[0].value == {"comply": "sent", "research": "working"}[why] for e in told if e.day == 40)
     assert any(c.predicate == kind for c in w.persons[PARTY].ledger)
     later = [d for d in w.dates.values() if d.get("adjourned_from")]
     if second:
         assert not later and (OUTSIDER, 40) in _judged(w)
+    elif why == "research":
+        assert not later and not _judged(w) and world_q.waiting_matters(w, VENUE) == [PARTY], "no new day is named for one who chose to be elsewhere"
     else:
         (new,) = later
         assert (new["due_at"], new["due_day"]) > (0, 50) and new["list"] == (PARTY,) and not [j for j in _judged(w) if j[1] == 40]
@@ -128,3 +143,31 @@ def test_a_court_a_man_calls_over_his_own_case_waits_for_another_judge(monkeypat
     _play(w, [(PARTY, 5, call), (DUKE, 19, _act("long", "research", via=None, subject="S"))], watch=lambda w, d: w.persons[DUKE].ledger.clear() if d.day in (19, 37) else None)
     told = {(e.kind, e.observed[0].value) for e in w.log if e.kind.startswith("sitting.") and e.day == 40}
     assert told == {("sitting.put_off", "no_judge")}, [(e.kind, e.day) for e in w.log if e.day == 40]
+
+
+def test_a_court_called_through_a_seat_that_cannot_judge_is_held_by_a_judge_and_nobody_is_told_it_was_not(monkeypatch):
+    w = _town(monkeypatch, legs=1)
+    w.offices["off_marshal"] = Office("off_marshal", "Marshal", "D", ["convene"], faction="Valorsmark")
+    w.offices["off_marshal"].scope_rung = "D"
+    w.add_tenure(Tenure("t_marshal", OUTSIDER, "off_marshal", "hold", since=0))
+    _stands(w, OUTSIDER, VENUE)
+    _play(w, [(OUTSIDER, 5, Act("cv", OUTSIDER, "convene", payload={"subject": VENUE, "when": 0, "day": 40}, via="off_marshal"))])
+    assert (DUKE, 40) in _judged(w) and not [e for e in w.log if e.kind.startswith("sitting.")]
+
+
+@pytest.mark.parametrize("why,kind", [("comply", "sitting.put_off"), ("research", "sitting.unkept")])
+def test_a_plots_motion_is_not_counted_without_its_mover(why, kind):
+    from ..loop.calendar import _motions, _without_their_caller
+    from .test_motion import BACKER, BRINGER, _bring_motion, _plot
+    w, _plot_id = _plot()
+    d, _ = _bring_motion(w)
+    (date,) = [x for x in w.dates.values() if x.get("motion")]
+    w.tick, d.day = date["due_at"], date["due_day"]
+    here = world_q.place_of(w, BRINGER)
+    away = next(r for r in sorted(w.rungs) if r.startswith("set_") and not world_q.in_court(w, BRINGER, date["venue"], {BRINGER: r}))
+    _stands(w, BRINGER, away)
+    w.persons[BRINGER].under_way = Underway(_act("x", why, via=None, subject="S"), away, here, (w.tick, 1), (w.tick, d.day))
+    w.discard_caches()
+    told = _without_their_caller(d, mint_token(w, WriteClass.ACTS), d.day)
+    assert {(e.kind, d._asked[e.id]) for e in told} == {(kind, BRINGER), (kind, BACKER)}
+    assert _motions(d, d.day) == ([], []), "no count, so nobody's name gets out"
