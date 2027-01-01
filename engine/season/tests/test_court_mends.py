@@ -70,17 +70,25 @@ def test_a_ruler_does_not_judge_the_case_they_brought_and_the_justice_they_named
     _knows(w, ruler, accused)
     assert _kinds(_fold(w, d, Act(id="oc", actor=ruler, verb="open_case", via=seat, payload={"subject": accused}))) == ["case.opened"]
     court = world_q.court_of(w, accused)
+    w.dates["d1"] = {"id": "d1", "venue": court, "holder": seat, "due_at": 0, "due_day": 1, "fired": True, "caller": ruler, "called": (ruler, justice, accused), "list": (accused,)}      # and it sits today
+    world_q.docketed(w, accused)[0]["date"] = "d1"
+    for who in (ruler, justice, accused):
+        w.persons[who].ledger.append(Claim(f"c_word_{who}", who, "d1", "date.scheduled", True, 0, "told_by", 100, "own"))
+    w.discard_caches()
+    called = lambda who: ([m for _d, _c, ms in world_q.sittings_before(w, w.persons[who]) for m in ms], list(world_q.parties_before(w, w.persons[who], [])))
     asked = lambda who: {s for _m, s, _p in world_q.hearings_before(w, w.persons[who], (accused,))}
     bench = lambda: set(world_q.judging_set(w, court, accused))
     posts = {t.object for t in w.seat_holds(ruler) if "determine" in t.granted_acts}
     assert len(posts) > 1 and not asked(ruler) and ruler not in bench() and not world_q._room_allows(w, ruler, accused)
+    assert called(ruler) == ([], []) and accused in called(justice)[0]
     assert justice in bench() and justice_seat in asked(justice)
     for n, post in enumerate(sorted(posts)):
         assert _kinds(_fold(w, d, Act(id=f"own{n}", actor=ruler, verb="determine", via=post, payload={"subject": accused}))) == ["determine.refused"], post
     file = w.records[world_q.case_file_for(w, accused)]
     w.discard_caches()
     file.subject_matter["accuser"] = "p_npc_005"                       # CONTROL
-    assert seat in asked(ruler) and ruler in bench()
+    w.discard_caches()
+    assert seat in asked(ruler) and ruler in bench() and called(ruler) == ([accused], [accused])
     file.subject_matter["accuser"] = ruler
     for who in bench():                                               # the post emptied, and nobody else to sit
         for t in w.persons[who].tenures:
@@ -89,7 +97,7 @@ def test_a_ruler_does_not_judge_the_case_they_brought_and_the_justice_they_named
     w.discard_caches()
     assert not bench() and not asked(ruler) and not world_q._room_allows(w, ruler, accused)
     assert world_q.bringer_of(w, accused) == ruler and not world_q.restrained(w, accused, "detain")
-    w.persons[ruler].ledger.append(Claim("c_empty", ruler, justice_seat, "tenure.revoked", True, w.tick, "firsthand", 100, "own", 5))
+    w.persons[ruler].ledger.append(Claim("c_empty", ruler, justice_seat, "tenure.closed", True, w.tick, "firsthand", 100, "own", 5))
     assert justice_seat in world_q.vacancies(w, w.persons[ruler])
 
 
