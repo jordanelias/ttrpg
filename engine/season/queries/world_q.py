@@ -6528,7 +6528,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     @functools.cache
     def listed() -> frozenset:
-        return frozenset(m for _c, ms in _docketed_in_ledger(w, p) for m in ms)
+        return frozenset(m for _c, ms in _docketed_in_ledger(w, p) for m in ms if any(case_file_held(w, d) for d in docketed(w, m)))      # a case whose file is gone may be brought afresh
 
     @functools.cache
     def owed_word() -> frozenset:

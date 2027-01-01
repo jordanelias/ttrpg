@@ -6,7 +6,7 @@ from ..queries import world_q
 from ..queries.world_q import reach_query
 from ..state.carriers import Record, Tenure
 
-KING, DUKE = "p_npc_020", "p_npc_070"
+KING, ACCUSED = "p_npc_020", "p_npc_070"
 
 
 def test_a_post_only_another_may_empty_is_not_offered_to_the_king():
@@ -24,14 +24,17 @@ def test_nobody_brings_a_case_against_someone_they_know_is_before_a_court(monkey
     """Their own case, or another's they have heard of. CONTROLS: another's they have not heard of; and the same person once the court is done with them."""
     w = build_realm(0)
     king = w.persons[KING]
-    shut = lambda: reach_query(w, king, {})("open_case", {"subject": DUKE}, "off_king").shut
+    shut = lambda: reach_query(w, king, {})("open_case", {"subject": ACCUSED}, "off_king").shut
     assert not shut()
-    w.records["rec:c"] = Record("rec:c", w.offices["off_king"].rung, "case", subject_matter={"terms": DUKE, "charge": None, "arrangement": None, "accuser": "p_npc_050"})
-    w.docket.append({"date": None, "matter": DUKE, "case": "rec:c"})
+    w.records["rec:c"] = Record("rec:c", w.offices["off_king"].rung, "case", subject_matter={"terms": ACCUSED, "charge": None, "arrangement": None, "accuser": "p_npc_050"})
+    w.docket.append({"date": None, "matter": ACCUSED, "case": "rec:c"})
     assert not shut(), "CONTROL: another's, unheard of"
     with monkeypatch.context() as m:
-        m.setattr(world_q, "_docketed_in_ledger", lambda _w, p: [(None, (DUKE,))] if p is king else [])
+        m.setattr(world_q, "_docketed_in_ledger", lambda _w, p: [(None, (ACCUSED,))] if p is king else [])
         assert shut(), "another's they have heard of"
+        file = w.records.pop("rec:c")
+        assert not shut(), "CONTROL: its file is gone, and it may be brought afresh"
+        w.records["rec:c"] = file
     w.records["rec:c"].subject_matter["accuser"] = KING
     assert shut()
     w.docket[-1]["matter"] = None
