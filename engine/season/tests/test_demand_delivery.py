@@ -57,7 +57,6 @@ from ..data.requires import (
     Observation, _check_shortfall_stem, _check_operand_subset,
 )
 from ..data.rosters import RECORD_CONTENT
-from ..queries.trouble_q import card_named
 from ..decision import make_chooser
 from ..decision.options import _derive_operand, _from_shortfall_claim, opening_set
 from ..gaps import InstrumentDefect, Unspecified
@@ -257,8 +256,8 @@ def test_19d_control_without_the_hold_the_steward_learns_nothing():
     w = S.build(fixtures=X1, steward_holds=False)
     _season(w)
     assert _held(w, S.STEWARD) == {}
-    assert not [c for c in w.persons[S.STEWARD].ledger if c.subject == S.HUNGRY and card_named(c.predicate) is None], (      # the strife's card is told to everybody, and names no want
-        "with no `hold` on the hungry town and no presence there, nothing about it reaches him")
+    assert {c.predicate for c in w.persons[S.STEWARD].ledger if c.subject == S.HUNGRY} <= {"strife:hunger:"}, (
+        "with no `hold` on the hungry town and no presence there, nothing about it reaches them but the news told to the whole realm that it is hungry")
     assert _held(w, S.POPULACE), "the shortfall was still recorded and seen where it happened"
 
 
