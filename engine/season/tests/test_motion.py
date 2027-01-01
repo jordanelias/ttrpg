@@ -251,14 +251,33 @@ def test_a_king_has_a_season_to_mend_a_wrong():
     assert _offered(w, members[0], king)
 
 
+def test_a_wrong_forgiven_lends_no_age_to_a_new_one():
+    """ED-FA-0119. Wounded, wholly forgiving it, and wounded again this season: the King has his season for the new wrong, and not one day longer."""
+    w, king, _confessor, members = _reign()
+    who = members[0]
+    w.tick = 6
+    _wronged(w, who, king, ago=3)
+    w.discard_caches()
+    assert _offered(w, who, king), "control: the old wrong, unforgiven"
+    w.persons[who].stance = [*(w.persons[who].stance or []), (king, 0.0, 0.0, 4, 0.0, 0)]      # the mark a whole forgiveness leaves (`person_q.forgiven_since`)
+    w.discard_caches()
+    assert not _offered(w, who, king), "forgiven"
+    w.persons[who].ledger += [replace(c, id=f"{c.id}_again", when=6) for c in w.persons[who].ledger if c.id in (f"c_blow_{who}", f"c_hand_{who}")]
+    w.discard_caches()
+    assert not _offered(w, who, king), "a wrong of this season"
+    w.tick = 7
+    w.discard_caches()
+    assert _offered(w, who, king)
+
+
 @pytest.mark.parametrize("before, war, ending", [(False, False, "motion.failed"), (True, False, "motion.carried"), (False, True, "motion.carried")])
 def test_the_first_count_against_a_king_unseats_nobody_while_the_houses_are_at_peace(monkeypatch, before, war, ending):
-    """ED-FA-0129, 0130. Every member is for it. With no earlier motion failed it fails and who voted is known; with one, or once two houses are at war, it carries."""
+    """ED-FA-0129, 0130. Every member is for it. With no earlier motion failed it fails; with one, or once two houses are at war, it carries."""
     w, king, _confessor, members = _reign()
     if before:
         _failed_once(w, king)
     if war:
-        monkeypatch.setattr(Q, "war_between", lambda w, a, b: SimpleNamespace(id="a war"))
+        monkeypatch.setattr(Q, "war_between", lambda w, a, b: SimpleNamespace(id="a war") if {a, b} == {"fac_valorsmark", "fac_hafenmark"} else None)
     for who in members:
         _wronged(w, who, king)
     d, _ = _move(w, members[0], king)
@@ -334,6 +353,7 @@ def test_a_player_who_lives_where_the_sitting_is_can_stay_away():
 def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_mover(monkeypatch):
     monkeypatch.setattr(resolve, "_debated", lambda self, w, a: None)      # v19 DEBATE: nobody speaks, so it is counted on what the voters brought (`test_parliament_members.py` has the debate)
     w, king, confessor, members = _reign()
+    _failed_once(w, king)      # so it is the votes that decide
     mover, sworn = members[0], members[1:4]
     _wronged(w, mover, king)
     for who in sworn:
