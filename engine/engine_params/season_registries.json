@@ -16843,7 +16843,7 @@
             "Proposition.exists",
             "Tenure.since"
           ],
-          "writes_note": "v19 WAR AND PEACE: THE FIRST TIME IT IS A DEMAND (`demand.made`: a `DEMAND` Proposition, no `commit`); A SEASON ON, UNMET, A WAR (`world_q.war_stage`). ONE MINT, ONE WRITE: `_eff_declare` mints the WAR Proposition through `_eff_utter`'s one mint (`_mint_utterance`; mood `WAR`, `world_q.WAR_MOOD`, subject the seat's faction's creed, value the target) and opens the DECLARER'S OWN `commit` to it in the same write (`_commit_edge`, `commit`'s edge), so a war is never 'of one' (FA-G03). The maker's `hold` opens beside it and is not a declared pair (`utter`'s convention). `world_q.at_war` is a Query over the live commits of a Proposition a `declare` made.",
+          "writes_note": "v19 WAR AND PEACE: THE FIRST TIME IT IS A DEMAND (`demand.made`: a `DEMAND` Proposition, no `commit`); ONCE IT HAS STOOD UNMET AND A LAST STRAW FALLS, A WAR (`world_q.war_stage`). ONE MINT, ONE WRITE: `_eff_declare` mints the WAR Proposition through `_eff_utter`'s one mint (`_mint_utterance`; mood `WAR`, `world_q.WAR_MOOD`, subject the seat's faction's creed, value the target) and opens the DECLARER'S OWN `commit` to it in the same write (`_commit_edge`, `commit`'s edge), so a war is never 'of one' (FA-G03). The maker's `hold` opens beside it and is not a declared pair (`utter`'s convention). `world_q.at_war` is a Query over the live commits of a Proposition a `declare` made.",
           "emits": [
             "war.declared",
             "demand.made"

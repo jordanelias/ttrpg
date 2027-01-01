@@ -5990,7 +5990,7 @@ rosters:
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     # v19 WAR AND PEACE: `commit` too, the yes a head gives for their power; at `field`'s worth, so peace weighs with a head what the next march does. [ASSUMPTION; Jordan to correct]
     peace_offered: {answered_by: [commit, release], steps: 6}
-    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: the first two at the common worth, the last at `field`'s]. `war_aim`: a power the head has a reason against, to ask first and, a season on, to go to war with;
+    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: the first two at the common worth, the last at `field`'s]. `war_aim`: a power whose harms to the head's house have built up (`built_up`), to ask first and, once a last straw falls (`last_straw`), to go to war with;
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
@@ -7472,8 +7472,8 @@ tables:
   # when asked and NEVER STORED: the store is `w.log`, so nothing is written twice and `write_matrix.yaml` has no row for a clock. Loaded and refused at load by
   # `data/rosters.py::clocks` (`_load_clocks`): a feeder `kind` outside `data/verbs.py::EMITTED_KINDS`, a `sign` outside {+1, -1}, a `start` outside `range`, a
   # faction outside `rosters: factions` (or `any`), a `weight` or `season_cap` that is no number not below 0; a band's `at` names a `Fixtures` field
-  # (`data/fixtures.py`), checked by `check_clock_bands` from `fixtures.py::load`. Folded by `queries/clock.py::clock_fold`; read world-side by
-  # `queries/world_q.py::clock` and person-side by `queries/person_q.py::believed_clock`. Nothing in the season loop reads a clock at B21d.02 (hash EQUAL).
+  # (`data/fixtures.py`), checked by `check_clock_bands` from `fixtures.py::load`. Folded by `queries/clock.py::clock_fold`; read by
+  # `queries/world_q.py::clock`. Nothing in the season loop reads a clock at B21d.02 (hash EQUAL).
   clocks:
     source: >-
       `proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b) (the form, the feeder table, the band table); workplan v12 B21d.02
