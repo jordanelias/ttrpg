@@ -194,6 +194,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: a storm is no open field (`ED-MB-0193`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          horse neither charge nor flank people who hold a wall, and do once it is lost there; 30,312 men storm 6,057 in waves, the foot in front as wide as the town and each body of levy behind, and through a breach in one row
       - batch: storms of towns (`ED-MB-0192`, 2027-01-01)
         added: 1
         behaviour: >-
