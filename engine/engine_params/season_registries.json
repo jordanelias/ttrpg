@@ -4073,6 +4073,11 @@
           ],
           "forbears": [
             {
+              "by": "grantee",
+              "kind": "march.declared",
+              "over": "grantor"
+            },
+            {
               "by": "grantor",
               "kind": "tenure.closed",
               "over": "grantee"
@@ -4228,7 +4233,7 @@
           "made_by": "covenant",
           "in_person": false,
           "grantor_act": "issue",
-          "offered_when": "leases",
+          "offered_when": "never",
           "term": 4,
           "lapse": "reverts",
           "due": [
@@ -6665,6 +6670,14 @@
             "confidence.broken",
             "wrong.told"
           ],
+          "slights": [
+            "bond.refused",
+            "confidence.broken",
+            "wrong.told"
+          ],
+          "broken_oath": {
+            "homage": 2
+          },
           "values": {
             "person.died": 3,
             "rung.razed": 3,
@@ -7626,7 +7639,9 @@
             "approach_deferred": "approach.deferred",
             "approach_lapsed": "approach.lapsed",
             "motion_lapsed": "motion.lapsed",
-            "vote_uncast": "vote.uncast"
+            "vote_uncast": "vote.uncast",
+            "sitting_put_off": "sitting.put_off",
+            "sitting_unkept": "sitting.unkept"
           }
         },
         "logged_kinds": {
@@ -17063,6 +17078,7 @@
           "writes": [
             "Record.exists",
             "Record.stages",
+            "Proposition.exists",
             "Tenure.since"
           ],
           "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. `_eff_covenant` mints the `dispensation` with no `force` (read as `Success`, `world_q.covenant_in_force`) and binds its maker.",
