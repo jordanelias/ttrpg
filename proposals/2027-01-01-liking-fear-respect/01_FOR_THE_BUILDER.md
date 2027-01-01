@@ -59,7 +59,7 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 
 - **Fading.** Neither fades by the calendar. When memory drops a claim, the feeling moves back toward its first guess. A lord who harms nobody is feared at the first guess for ever, unless refusals are seen to be let go.
 - **What goes with the post**: place, and the fear for post, freedom and town, once I believe somebody else holds it. **What stays**: shown, manner, wounds given.
-- **Believed dead, not feared** (the coordinator's ruling, 1 January 2027): while `believed_dead` (pq:4150) says so, every part of fear is 0; it returns whole when they are seen or heard to live. Respect stays. Today false rumours are common (after one season 9, 19 and 11 people wrongly believed the living King dead), so landing 1 waits for the session "Lies and rumours that make sense", which makes them rare. **The probes' figures were taken without this rule.**
+- **Believed dead, not feared** (the coordinator's ruling, 1 January 2027): while `believed_dead` (pq:4150) says so, every part of fear is 0; it returns whole when they are seen or heard to live. Respect stays. Today false rumours are common (after one season 9, 19 and 11 people wrongly believed the living King dead), so landing 1 waits for the session "Lies and rumours that make sense", which makes them rare. The figures on these pages were taken without this rule. With it, respect is unmoved and the King is the person most feared by 10, 9 and 11 people after one season, where it was 19, 20 and 20 (worlds 0 to 2): so many believe him dead.
 - **Giver unknown**: the post alone is feared and respected, by its rank.
 
 ### The first day
@@ -257,6 +257,7 @@ Accuracy is `accuracy` (`modules/social_contest/proceeding.py`:804): 0.08 at Att
 
 - `score_terms` gains `fear` and `respect`; `TERM_NAMES` and `telling.yaml`'s `reasons` gain two words (`harness/chronicle.py:342` refuses a mismatch). Place is counted under `respect` when it was the largest owed, else under `duty`.
 - **A reason below 0 is moved to the other answer with its sign turned.** The choice is the same, and `spoke` (choose:1416) then names why somebody refused.
+- **Keep fear outside `admission_weight`** (choose:449): a remembered refusal multiplies every other reason toward nothing, costs included, so a refused order would make the next one look safer. (From the session that built how people choose, which found no other error of fact in 3.7 and 3.8.) If respect is ever joined to `fit_term`, regard is already halved there.
 - `felt_for` (choose:1423) says what the fear was for and whether the respect was for place or deeds.
 - Loudest reason for a yes or a putting off, in the saves: fear 42%, respect 27%, liking 24%, duty 7%.
 
