@@ -6,6 +6,7 @@ them all: `every_trouble`, then which grew from which (`trouble_over`, `strife_o
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Callable, Optional
 
 from ..data.requires import SHORTFALL_PREDICATE, STOCK_PREDICATE
@@ -40,6 +41,7 @@ _MARCH_KIND = VERB_TABLE["march"].emits_at(DECLARED)[0]
 _FIGHTING_KINDS = (_FIELD_WON, _FIELD_LOST, _MARCH_KIND, *(VERB_TABLE["march"].emits_at(b)[0] for b in (DRAWN, INVESTED)))
 _LEVY_RESISTED = VERB_TABLE["requisition"].draw_kinds
 _DISMISSED = VERB_TABLE["revoke"].emits[1]
+_BURNED_KIND = VERB_TABLE["destroy_record"].emits[0]
 _CHAIR_EMPTIED = (TENURE_CLOSED, _DISMISSED, PERSON_DIED)
 
 
@@ -264,9 +266,22 @@ def _plea_end(w: World, rid: str, rec, deaf: str):
     return next((e for i, e in w.log.of_kinds(kinds) if i > made and ends(e)), None)
 
 
+def _burned(w: World) -> list:
+    """`[(a petition since destroyed, as far as the act that filed it says, the Event that destroyed it)]`: whom it was sent to and what it was about. What it asked for is gone with it."""
+    out = []
+    for _i, e in w.log.of_kinds((_BURNED_KIND,)):
+        for rid in {c.subject for c in e.changes} - set(w.records):
+            made = w.first_event_naming(rid)
+            a = causing_act(w, made) if made is not None else None
+            if a is not None and a.verb == "petition":
+                out.append((SimpleNamespace(id=rid, subject_matter={"terms": a.payload.get("subject"), "to": [a.payload.get("to")]}), e))
+    return out
+
+
 def _pleas(rd: _StrifeReading, _key) -> list:
     """`[(petition, the Event that made it, asker, whom it was asked of, its town, the Event that ended it or `None` while it is unanswered)]`, in log order. One its lord
-    has forgotten was never answered, and stands. STATED LIMIT: one taken for forged, or whose end the record does not show, is left out."""
+    has forgotten was never answered, and stands. One whose paper was destroyed ends with it, where it was not answered before: read by the lord who destroyed it, or a season old. STATED LIMIT: one taken for forged, or whose end the
+    record does not show, is left out; and what a destroyed one asked is not known, so it is no plea of those held lower."""
     w, out = rd.w, []
     for rid, rec in w.records.items():
         if rec.kind != PETITION_RECORD_KIND or (made := w.first_event_naming(rid)) is None or (asker := w.persons.get(issuer_of(w, rid))) is None:
@@ -279,6 +294,11 @@ def _pleas(rd: _StrifeReading, _key) -> list:
         if deaf is None:
             continue
         out.append((rec, made, asker, deaf, _petition_town(w, rec) or home_settlement(w, asker.id), ended))
+    for rec, gone in _burned(w):
+        made, lord = w.first_event_naming(rec.id), rec.subject_matter["to"][0]
+        if (asker := w.persons.get(issuer_of(w, rec.id))) is not None and (made.emitted_at < gone.emitted_at or getattr(causing_act(w, gone), "actor", None) == lord):
+            ended = min((e for e in (_plea_end(w, rec.id, rec, lord), gone) if e is not None), key=lambda e: w.log.positions[e.id])
+            out.append((rec, made, asker, lord, _petition_town(w, rec) or home_settlement(w, asker.id), ended))
     return sorted(out, key=lambda x: w.log.positions[x[1].id])
 
 
