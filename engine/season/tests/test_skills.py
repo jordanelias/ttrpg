@@ -234,7 +234,7 @@ def test_whoever_is_argued_with_and_gives_no_ground_practises_answering(monkeypa
     from ..loop.driver import mint_token
     from ..state.gate import WriteClass
 
-    def after(verb="argue", degree="Failure", crowd=False, **payload):
+    def after(degree, verb="argue", crowd=False, **payload):
         w = _world()
         w.step = Step.RESOLVE
         p = w.persons["p_mid"]
@@ -249,8 +249,8 @@ def test_whoever_is_argued_with_and_gives_no_ground_practises_answering(monkeypa
         out = p.capability["rebut"], "rebut" in (w.persons["p_low"].capability or {})
         monkeypatch.undo()
         return out
-    assert after() == (4, False)
-    assert after(degree="Partial") == after(degree="Success") == after("tell") == after(crowd=True) == after(quiet=True) == (3, False)
+    assert after("Failure") == (4, False)
+    assert after("Partial") == after("Success") == after("Failure", "tell") == after("Failure", crowd=True) == after("Failure", quiet=True) == (3, False)
 
 
 def test_whoever_is_won_over_outside_a_sitting_resists_as_they_would_in_one():
