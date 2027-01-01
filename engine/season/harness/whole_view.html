@@ -35,9 +35,9 @@ const nameOf = id => CREED[id] || D.names[id] || words(String(id ?? ''));
 const figureName = k => cap(words(k.replace(/_realm$/, '')));
 
 // -- seasons and readings. Reading i stands at the close of season D.first + i; the first stands before any season was played.
-const season = t => t < 0 ? 'the start' : D.seasons[t] ? `${D.seasons[t][0]}, year ${D.seasons[t][1]}` : `season ${t}`;
+const season = t => t < 0 ? 'the start' : `${D.year[t % D.year.length]}, year ${Math.floor(t / D.year.length)}`;
 const readings = D.courses && Object.values(D.courses).map(c => Object.values(c)[0]).find(Boolean) || [];
-const readAt = readings.map((_, i) => D.first + i), now = D.seasons.length - 1;
+const readAt = readings.map((_, i) => D.first + i);
 const span = (o, c) => `${esc(cap(season(o)))} to ${c == null ? '<b>still open</b>' : esc(season(c))}`;
 
 // -- links. Every page is `#part` or `#part/id`.
@@ -51,10 +51,13 @@ const table = (heads, rows) => `<div class="scroll"><table><thead><tr>${heads.ma
 // -- acts
 const keys = Object.keys(D.acts), followed = {};
 for (const k of keys) for (const u of D.acts[k].led) (followed[u] ??= []).push(k);
-const FIELD = {exists: 'made', until: 'ended', since: 'began', condition: 'state of the building', body: 'health', stance: 'feeling', capability: 'skill', under_way: 'journey',
-  scar: 'a belief wounded or healed', pursuits: 'what they care for', card: 'what befell it', due_at: 'the day it is due', subject_matter: 'what it holds', matured: 'a term ran out', weight: 'heads'};
+const FIELD = {exists: 'made', until: 'ended', since: 'began', within: 'began and ended the same season', condition: 'state of the building', body: 'health', stance: 'feeling', capability: 'skill', under_way: 'journey',
+  scar: 'what they believe was tried', pursuits: 'what they care for', card: 'what befell it', due_at: 'the day it is due', subject_matter: 'what it holds', matured: 'a term ran out', weight: 'heads'};
 const more = (list, n, what = 'more') => list.length > n ? `<div class="dim">and ${list.length - n} ${what}</div>` : '';
-const changes = a => [...new Set(a.changed.map(([who, field, from, to]) => `${who}: ${FIELD[field] || words(field)}${to == null ? '' : ` ${from} to ${to}`}`))];
+const changes = a => [...new Set(a.changed.map(([who, field, from, to]) => {
+  const what = field === 'scar' && from < to ? 'a belief wounded,' : field === 'scar' && from > to ? 'a belief healed,' : FIELD[field] || words(field), moved = to == null || from === to ? '' : ` ${from} to ${to}`;
+  return who === 'Something' || who === 'something' ? cap(what) + moved : `${who}: ${what}${moved}`;
+}))];
 const largest = (list, n = 25) => {
   const order = new Map(list.map((k, i) => [k, i])), weight = k => D.acts[k].size + 5 * Math.min(followed[k]?.length || 0, 5);
   const shown = [...list].sort((a, b) => weight(b) - weight(a)).slice(0, n).sort((a, b) => order.get(a) - order.get(b));
@@ -78,7 +81,7 @@ const lineOf = l => {
   else if (l.many) parts.push(`${l.many} times in ${l.within} seasons`);
   else parts.push(l.stood ? `stood ${l.stood} season${l.stood > 1 ? 's' : ''}` : 'as it happens');
   if (l.below) parts.push(l.below.join() === '1,2' ? 'and health below half' : `and health below ${l.below[0]} in ${l.below[1]}`);
-  for (const [k, v] of Object.entries(l)) if (!['below', 'of', 'share', 'over', 'least', 'many', 'within', 'stood'].includes(k)) parts.push(`${words(k)} ${v}`);
+  for (const [k, v] of Object.entries(l)) if (!['below', 'of', 'share', 'over', 'least', 'many', 'within', 'stood'].includes(k)) parts.push(k === 'asker' ? `asked by ${words(String(v)).replace(/\b[a-z]/g, c => c.toUpperCase())}` : `${words(k)} ${v}`);
   return parts.join(', ');
 };
 const ends = list => [Math.min(...list.map(t => t.opened)), list.some(t => t.closed == null) ? null : Math.max(...list.map(t => t.closed))];
@@ -94,6 +97,7 @@ const cells = (fig, whose) => D.courses[fig][whose].map((v, i) => {
   const c = (crossed[`${fig} ${whose}`] || []).filter(c => c.i === i), by = c.find(c => c.by)?.by, text = shownValue(fig, v) || (c.length ? 'back' : '');
   return !c.length ? text : by ? `<a class="hit" href="#act/${encodeURIComponent(by)}">${text}</a>` : `<span class="hit">${text}</span>`;
 });
+const plain = s => cap(words(s.replace(/\s*\([^)]*(ED-|`)[^)]*\)/g, '')));           // without the notes meant for whoever edits the list
 const linesOf = f => Object.entries(f.lines).map(([k, v]) => `${words(k)} ${Math.round(v * 100) / 100}`).join('; ') || 'none set';
 const at = readAt.map(t => cap(season(t)));
 const figuresOf = id => {
@@ -105,7 +109,7 @@ const QUESTIONS = ['The old faith or Solmund', 'Einhir or Altonian ways of rule'
 const within1 = id => { const all = new Set([id]); for (const k of all) for (const [c, x] of Object.entries(D.places)) if (x.above === k) all.add(c); return all; };
 const LAND = ['duchy', 'territory', 'province'];
 const realm = Object.keys(D.places).find(k => D.places[k].kind === 'realm');
-const course = (fig, id) => (D.courses[fig][id] || []).map(v => v ?? 'none').join(', ');
+const course = (fig, id) => (D.courses[fig][id] || []).map((v, i) => `${season(readAt[i]).split(',')[0]} ${v ?? 'none'}`).join(', ');
 
 const PARTS = {
   era: ['Era', () => {
@@ -123,8 +127,8 @@ const PARTS = {
     for (const [k, who] of Object.entries(D.judges)) (by[who] ??= []).push(k);
     return `<h2>Regimes of truth</h2><p>The rules by which things count as true here, for people who never agreed to them: what can be true, by what proof, and who may say so. Laws and public rites are not in the game yet, so all that can be read is what each power’s courts have taken up and decided.</p>`
       + none(Object.entries(by).map(([who, ks]) => {
-        const decided = ks.filter(k => D.acts[k].kinds.some(x => x !== 'case.opened')), opened = ks.filter(k => D.acts[k].kinds.includes('case.opened'));
-        return `<h3>${esc(who ? cap(nameOf(who)) : 'No power’s court')}</h3><p>Decided or sent away: ${decided.length}. Cases opened: ${opened.length}.</p>${decided.length ? largest(decided) : ''}${opened.length ? `<p>Opened:</p>${largest(opened)}` : ''}`;
+        const of = kind => ks.filter(k => D.acts[k].kinds.includes(kind)), lists = [['Decided', of('matter.determined')], ['Sent away', of('matter.dismissed')], ['Opened', of('case.opened')]];
+        return `<h3>${esc(who ? cap(nameOf(who)) : 'No power’s court')}</h3>${lists.filter(([, l]) => l.length).map(([n, l]) => `<p>${n}: ${l.length}</p>${largest(l)}`).join('')}`;
       }), 'No court has taken up a case.');
   }],
   strife: ['Strife', () => `<h2>Strife</h2><p>Every trouble, under the one it grew from, by kind of strife: ${troubles.length} troubles in ${roots.length} strifes.</p>`
@@ -149,8 +153,8 @@ const PARTS = {
       .map(([k, t, a]) => row(`<b>${thing(k)}</b>`, `${t ? `${t} trouble${t > 1 ? 's' : ''}, ` : ''}${a} acts`)).join('');
   }],
   states: ['States', () => `<h2>States and their lines</h2><p>Every figure the game keeps, its lines, and what follows when one is crossed.</p>`
-    + [...new Set(Object.values(D.figures).map(f => f.level))].map(l => `<h3>${cap(l)}</h3>` + table(['Figure', 'Lines', 'What follows', 'Crossed'], Object.entries(D.figures).filter(([, f]) => f.level === l).map(([k, f]) =>
-      [`<b>${link('state', k, figureName(k))}</b><br><span class="dim">${esc(cap(f.measures))}</span>`, esc(linesOf(f)), esc(cap(words(f.then))), D.crossings.filter(c => c[0] === k).length || '']))).join('')
+    + [...new Set(Object.values(D.figures).map(f => f.level))].map(l => `<h3>${cap(l)}</h3>` + table(['Figure', 'Lines', 'What follows', 'Times crossed'], Object.entries(D.figures).filter(([, f]) => f.level === l).map(([k, f]) =>
+      [`<b>${link('state', k, figureName(k))}</b><br><span class="dim">${esc(cap(f.measures))}</span>`, esc(linesOf(f)), esc(plain(f.then)), D.crossings.filter(c => c[0] === k).length || '']))).join('')
     + `<h3>Troubles</h3>` + table(['Trouble', 'Strife', 'Its line', 'Card it plays', 'In this world'], Object.entries(D.trouble_kinds).map(([k, r]) => {
       const seen = troubles.filter(t => t.kind === k); return [`<b>${esc(cap(words(k)))}</b>`, DECK[r.deck], esc(lineOf(r.line)), esc(r.card || 'none'), seen.length ? `${seen.length}, ${seen.filter(t => t.past).length} past the line` : '<span class="dim">none</span>'];
     }))],
@@ -163,7 +167,7 @@ const ONE = {
     const r = troubles[id], all = r && within(r).sort((a, b) => a.opened - b.opened);
     return r && ['strife', `<h2>${esc(title(r))}</h2><p>${DECK[r.deck]}. ${esc(nameOf(r.place))}. ${span(...ends(all))}.</p>` + all.map(t => {
       const a = D.acts[t.opener], next = followed[t.opener] || [];
-      const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : t.closer === t.opener ? 'By the same act' : act(t.closer);
+      const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : t.closer === t.opener ? 'By the same act that opened it' : act(t.closer);
       return `<h3>${esc(title(t))}</h3><dl><dt>Where and when</dt><dd>${thing(t.place)}; ${span(t.opened, t.closed)}</dd><dt>Who</dt><dd>${t.sides.map(thing).join('; ') || 'nobody'}</dd>
         <dt>Its line</dt><dd>${esc(lineOf(D.trouble_kinds[t.kind].line))}${t.past ? `: <span class="hit">passed${t.line_season == null ? '' : ', ' + esc(season(t.line_season))}</span>; plays <i>${esc(t.card || 'no card')}</i>` : t.past === false ? ': not passed' : ''}${t.closed == null && t.deadline != null ? `. Time runs out: ${esc(season(t.deadline))}` : ''}</dd>
         <dt>Following from</dt><dd>${(a?.led || []).slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${more(a?.led || [], 6)}</dd>
@@ -200,7 +204,7 @@ const ONE = {
   },
   state(id) {
     const f = D.figures[id], hit = k => crossed[`${id} ${k}`]?.length || 0, last = c => typeof c.at(-1) === 'number' ? c.at(-1) : -Infinity;
-    return f && ['states', `<h2>${esc(figureName(id))}</h2><p>${esc(cap(f.measures))}. Lines: ${esc(linesOf(f))}. What follows: ${esc(words(f.then))}.</p>`
+    return f && ['states', `<h2>${esc(figureName(id))}</h2><p>${esc(cap(f.measures))}. Lines: ${esc(linesOf(f))}. What follows: ${esc(plain(f.then))}.</p>`
       + table(['', ...at], Object.entries(D.courses[id]).sort((a, b) => hit(b[0]) - hit(a[0]) || (f.side === 'up' ? last(b[1]) - last(a[1]) : last(a[1]) - last(b[1]))).map(([k]) => [thing(k), ...cells(id, k)]))
       + '<p class="dim">An empty place: it stood as it ordinarily does, or was not there. Red: a line was reached or left.</p>'];
   },
@@ -218,6 +222,6 @@ function go() {
   if (!one && top === 'acts') { $('find').oninput = find; find(); }
   scrollTo(0, 0);
 }
-$('sub').textContent = `World ${D.seed}, after ${D.seasons.length} season${D.seasons.length > 1 ? 's' : ''}: ${D.counts.acts.toLocaleString('en-CA')} acts. Everything here is so in that world, whoever knows it.`;
+$('sub').textContent = `World ${D.seed}, after ${D.played} season${D.played > 1 ? 's' : ''}: ${D.counts.acts.toLocaleString('en-CA')} acts. Everything here is so in that world, whoever knows it.`;
 addEventListener('hashchange', go); go();
 }</script></body></html>

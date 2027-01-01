@@ -1,6 +1,8 @@
 """`harness/whole_view.py`, the whole record of a played world (`proposals/2027-01-01-chronicle.md` sections 1 and 6)."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from ..boot.realm import build_realm
 from ..data.states import state_line
 from ..harness import populated
@@ -33,3 +35,8 @@ def test_a_line_reached_and_left_is_seen_and_a_death_is_no_recovery():
         (-1, {"a": 30, "b": 30}, {}), (0, {"a": 30, "b": 30}, {"a": at, "b": at}), (1, {"a": 30}, {}))]
     seen = [(whose, i, past) for f, whose, line, i, past, _by in V.crossings(w) if (f, line) == ("scars", "crisis")]
     assert seen == [("a", 1, True), ("b", 1, True), ("a", 2, False)]
+
+    # a duel writes the loser's health with its ceiling after it, and what both learned to the same field: the first is a wound, the second a skill and no health
+    wound, skill = (SimpleNamespace(subject="a", field="body", delta=((True, x), (True, y)) if isinstance(x, dict) else ((True, x, 1000), (True, y, 1000)))
+                    for x, y in ((1000, 100), ({"arms": 5}, {"arms": 6})))
+    assert (V._from_to(wound), V._field(wound, 0, {})) == ([1000, 100], "body") and (V._from_to(skill), V._field(skill, 0, {})) == ([], "capability")

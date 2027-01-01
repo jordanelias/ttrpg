@@ -53,9 +53,10 @@ def _courses(w) -> dict:
 
 
 def _from_to(c) -> list:
-    """What a write took a figure of `MOVED_BY` from and to, `[]` where it does not say: a number, or of many (a wound to each belief) the greatest."""
-    ends = [p[1] for p in c.delta if isinstance(p, tuple) and len(p) == 2] if isinstance(c.delta, tuple) and c.field in MOVED_BY else []
-    ends = [max(v.values(), default=0) if isinstance(v, dict) else v for v in ends]
+    """What a write took a figure of `MOVED_BY` from and to, `[]` where it does not say: a number, or of the wounds to each belief the greatest. Health may be written with its ceiling after it, and
+    a skill is written to the same field as health, as a table: it is no health."""
+    ends = [p[1] for p in c.delta if isinstance(p, tuple) and len(p) > 1] if isinstance(c.delta, tuple) and c.field in MOVED_BY else []
+    ends = [max(v.values(), default=0) if c.field == "scar" and isinstance(v, dict) else v for v in ends]
     return ends if len(ends) == 2 and all(isinstance(v, int) for v in ends) else []
 
 
@@ -80,6 +81,16 @@ def crossings(w, moved: Optional[dict] = None) -> list:
                         by = [k for k, a, b in (moved or {}).get((name, whose, w.readings[i]["season"]), ()) if over(a) != past and over(b) == past]
                         out.append((name, whose, line, i, past, by[-1] if by else None))
     return out
+
+
+def _field(c, season: int, tenures: dict) -> str:
+    """The field a write moved, by what it was: a skill, not health, where the body's table of skills was written; and a hold or an oath begun, not ended, where its end was written as it opened."""
+    if c.field == "body" and isinstance(c.delta, tuple) and any(isinstance(p, tuple) and len(p) > 1 and isinstance(p[1], dict) for p in c.delta):
+        return "capability"
+    t = tenures.get(c.subject) if c.field == "until" else None
+    if t is not None and t.since == season:
+        return "since" if t.until != season else "within"
+    return c.field
 
 
 def _acts(w, words: Words) -> tuple:
@@ -110,7 +121,7 @@ def _acts(w, words: Words) -> tuple:
             text = f"{words.name(health.subject)}'s health came to {health.value}"                        # up or down: the Event says only where it came to
         else:
             text = words.fact(e.kind, "", words.name(CH._about_of(e)) if CH._about_of(e) else "", "")
-        why = words.because(a.decided.split("+")) if a is not None and a.decided else []
+        why = [f"because {said}" for said in words.because(a.decided.split("+"))] if a is not None and a.decided else []
         asked = getattr(w.acts.scene_of(a.id), "occasion", None) if a is not None else None
         if asked is not None and asked.source == "need" and asked.about in w.propositions and subject_of(a) in asked.asked_about():     # else the aim is not what this act was about
             why.insert(0, f"in pursuit of {words.proposition(asked.about)}")
@@ -121,7 +132,7 @@ def _acts(w, words: Words) -> tuple:
         rows[k] = {"text": text[:1].upper() + text[1:], "season": events[0].emitted_at, "who": a.actor if a is not None else None,
                    "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)),
                    "led": [u for u in dict.fromkeys(item_of.get(c, c) for c in led) if u in items and u != k],
-                   "changed": [[words.name(c.subject), c.field, *_from_to(c)] for x in events for c in x.changes],
+                   "changed": [[words.name(c.subject), _field(c, x.emitted_at, words.tenures), *_from_to(c)] for x in events for c in x.changes],
                    "know": len(know[k]), "size": max(size.get(x.kind, 0) for x in events), "kinds": sorted({x.kind for x in events} & set(JUDGED))}
     return rows, item_of
 
@@ -163,7 +174,7 @@ def record(w, names: Optional[dict] = None) -> dict:
     above = {r: next((x for x in world_q.ancestry(w, r) if x != r and x in w.rungs), None) for r in w.rungs}
     shown = {x for c in courses.values() for x in c} | {x for t in troubles for x in (t["place"], *t["sides"])} | set(w.rungs) | set(people) | set(FACTION_BY_PROP)
     shown |= {v for vs in courses["holder"].values() for v in vs if v}
-    return {"seed": w.world_seed, "seasons": [[SEASONS_OF_YEAR[t % len(SEASONS_OF_YEAR)], t // len(SEASONS_OF_YEAR)] for t in range(w.tick)], "first": w.readings[0]["season"],
+    return {"seed": w.world_seed, "year": list(SEASONS_OF_YEAR), "played": w.tick, "first": w.readings[0]["season"],
             "counts": {"events": len(w.log), "acts": sum(a["who"] is not None for a in acts.values())},
             "figures": {k: {**f._asdict(), "lines": {n: v[0] / v[1] if isinstance(v, tuple) else v for n, v in f.lines.items()}} for k, f in FIGURES.items()},
             "courses": courses, "crossings": crossings(w, moved), "creeds": {k: _num(v) for k, v in states_q.realm_creed_shares(w).items()},
