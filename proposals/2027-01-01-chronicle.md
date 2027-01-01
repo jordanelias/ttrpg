@@ -43,10 +43,10 @@ The run also shows a gap. The vote on the King is in the record, and the Confess
 
 **A strife that stands from the first day**, such as the contest of the three rulers (`ED-FA-0128`, `ED-FA-0129`), opens with the world. Its page shows each step up or down in order, with the act that made it. The steps themselves belong to that design.
 
-**If the Church splits** over the Duchess's divine right (`ED-FA-0137` to `0139`), the two sides differ on one article: whether God speaks with the chosen sovereign too, or with the Confessor alone. The record would hold:
+**If the Church splits** over who may speak with God (`ED-FA-0137`, `ED-FA-0138`; the article itself is still being settled with Jordan), the record would hold:
 
-- two regimes of truth, alike but for who may speak with divinity;
-- what the Duchess and the Confessor each claim, when, and who believes which, town by town. It never says whether either is right;
+- two regimes of truth, alike but for that article;
+- what the Duchess and the Confessor each claim, when, and who believes which, town by town. Belief in her right to rule is counted apart, since someone may hold either without the other. It never says whether either is right;
 - a strife of faith, opened by the act that first set her claim against the Confessor's, with every step after it.
 
 The split alone is not a new era. It is a dispute inside the present one, on question 6. An era turns only when the courts and rites that bind people take up the other answer and hold to it for two seasons, or when one side prevails and the dispute stays settled as long. Counting who follows whom needs something new: today both sides would be counted as Solmund.
