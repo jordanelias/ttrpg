@@ -30,7 +30,7 @@ from __future__ import annotations
 import functools
 import math
 from fractions import Fraction
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
@@ -1312,6 +1312,17 @@ class _Filed:
         self.officers: dict = {}           # `_houses_of`'s officers, by the moment asked of: `{person: the factions whose seat they sat in}`
 
     @functools.cached_property
+    def alive(self) -> dict:
+        """`{person: the (season, day) the holder last saw them alive}` (LIES): doing something in front of them, or there when they looked."""
+        out: dict = {}
+        for c in self.claims:
+            who = (getattr(c.value, KNOWN_PERSON_CLAIM.get("seen_term"), None) if c.predicate == SEEN_PREDICATE
+                   else c.subject if c.predicate == KNOWN_PERSON_CLAIM.get("predicate") and c.value else None)
+            if who and c.firsthand and c.seen_at > out.get(who, (-1 << 60, 0)):
+                out[who] = c.seen_at
+        return out
+
+    @functools.cached_property
     def sentences(self) -> dict:
         """`{subject: the deed claims of a `COUNTERPARTY_KINDS` kind about them}`: what `sentenced_deeds` weighs."""
         out: dict = {}
@@ -1373,16 +1384,17 @@ class _Filed:
 
     @functools.cached_property
     def stores(self) -> dict:
-        """`{rung: {stock kind: ((when, lap, position), value)}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
-        newest: dict = {}
+        """`{rung: {stock kind: [((season, day, own look, position), value, teller), ...]}}`: these claims on each `(rung, "stores:<kind>")`, the one of the latest time first, whatever its value, and
+        of one time his own look before a word (LIES)."""
+        said: dict = {}
         for i, c in enumerate(self.claims):
             stem, sep, kind = str(c.predicate).partition(":")
             if sep and kind and stem == _requires.STOCK_PREDICATE:
-                kinds = newest.setdefault(c.subject, {})
-                key = (c.when, c.lap, i)
-                if kind not in kinds or key > kinds[kind][0]:
-                    kinds[kind] = (key, c.value)
-        return newest
+                said.setdefault(c.subject, {}).setdefault(kind, []).append(((*c.seen_at, not c.chain, i), c.value, c.teller))
+        for kinds in said.values():
+            for kept in kinds.values():
+                kept.sort(key=lambda row: row[0], reverse=True)
+        return said
 
     @functools.cached_property
     def offers_made(self) -> frozenset:
@@ -1551,9 +1563,14 @@ def _filed(ledger) -> _Filed:
     return kept
 
 
-def stores_said(p: "Person", rung, since: Optional[tuple] = None) -> dict:
-    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(when, lap)`. World-free."""
-    return {k: v for k, (key, v) in _filed(p.ledger).stores.get(rung, {}).items() if since is None or key[:2] >= since}
+def stores_said(p: "Person", rung, fx, since: Optional[tuple] = None) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(season, day)`, and from nobody he gives no credit (`distrusts`, LIES). World-free."""
+    out: dict = {}
+    for kind, rows in _filed(p.ledger).stores.get(rung, {}).items():
+        row = next((r for r in rows if r[2] is None or not distrusts(p, r[2], fx)), None)
+        if row is not None and (since is None or row[0][:2] >= since):
+            out[kind] = row[1]
+    return out
 
 
 def offers_made(p: "Person") -> frozenset:
@@ -2072,7 +2089,7 @@ def listed_wrong(ledger, matter: str, excused: frozenset = frozenset(), untried:
 def cited_said(c) -> Said:
     """THE `Said` A CITED CLAIM CARRIES (`payload["cited"][id]`, B24.24; B24.27): the claim as he holds it, its confidence and chain as stored. The one construction of it: the chooser
     copies it onto the act at CHOOSE (`held_cites`' claims), and `world_q.filings` builds the same for a cite whose act carries none."""
-    return Said(c.subject, c.predicate, c.value, c.confidence, c.chain, touched=c.touched)
+    return Said(c.subject, c.predicate, c.value, c.confidence, c.chain, touched=c.touched, as_of=c.seen_at)
 
 
 def claim_origin(chain, holder: str) -> str:
@@ -2612,6 +2629,11 @@ def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx
 
 
 OPINION_MAX = 3  # [JUSTIFIED: `opinion`'s own range, the SUM of `opinion_terms`' three terms each on [-1, +1] (pursuit, affiliation, regard) -- the bound its docstring states, named once for the reader that scales it to a unit (`sigma.py::_opinion_hostility_of`)]
+
+
+def faith_in(p: Person, faction: Optional[str], fx=None) -> float:
+    """HOW FAR `p`'S OWN FAITH STANDS WITH WHAT A HOUSE STANDS FOR, on `[-1, +1]`: `opinion_terms`' affiliation term alone; `0.0` for a house of no creed, and for none."""
+    return opinion_terms(p, {}, _goals.engaged_poles(faction, fx), (), fx)[1] if faction is not None else 0.0
 
 
 def opinion(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx=None) -> float:
@@ -3184,20 +3206,39 @@ class LedgerReader:
         asserting a property the tree lacks is worse than no comment"*)."""
         return self._rank([c for c in self._filed.claims if match(c)])
 
+    def _less_outseen(self, matches) -> list:
+        """`matches` LESS WHAT HIS OWN EYES OUTWEIGH (LIES): a told cell his own look at it, no older than the time the telling is of, shows otherwise, and a told death of somebody he has
+        seen alive since. What he is told of a later time stands, and is weighed as any word is."""
+        looks: dict = {}
+        for c in matches:
+            if c.firsthand and is_cell(c) and ((c.subject, c.predicate) not in looks or c.seen_at > looks[(c.subject, c.predicate)].seen_at):
+                looks[(c.subject, c.predicate)] = c
+        death = KNOWN_PERSON_CLAIM.get("predicate")
+
+        def outseen(c) -> bool:
+            look = looks.get((c.subject, c.predicate))
+            return (look is not None and look.value != c.value and look.seen_at >= c.seen_at
+                    or c.predicate == death and not c.value and self._filed.alive.get(c.subject, (-1 << 60, 0)) >= c.seen_at)
+        return [c for c in matches if not (c.chain and outseen(c))]
+
     def _rank(self, matches):
         """`_best`'s comparator over claims already matched. The fade is read here, on the matches alone, so a question about
         one cell does not price every claim in the ledger."""
         if self._fades:
             matches = [c for c in matches if self.present(c) > 0]
+        if any(c.chain for c in matches):
+            matches = self._less_outseen(matches)
         if self._weigh is None:
             best = None
             for c in matches:
-                if best is None or (c.when, c.lap, self.present(c)) > (best.when, best.lap, self.present(best)):
+                if best is None or (c.seen_at, self.present(c)) > (best.seen_at, self.present(best)):
                     best = c
             return best
         best, best_key = None, None
         for c, s in zip(matches, self._support(matches)):
-            key = (s, c.when, c.lap, self.present(c))
+            if c.chain and s <= 0.0:
+                continue                    # LIES: nobody he trusts says so
+            key = (s, c.seen_at, self.present(c))
             if best is None or key > best_key:
                 best, best_key = c, key
         return best
@@ -3544,15 +3585,16 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
             if hit:
                 pool = hit
                 break
+    if any(c.chain for c in pool):
+        pool = LedgerReader(claims)._less_outseen(pool)      # LIES: nor does he pass on what his own eyes have since shown him is not so
     reader =LedgerReader(pool, weigh, tick=tick, decay=0 if fx is None else fx.claim_decay())
-    # ABSENT: H-198 deception  (an `absent` hole row, read by harness/register.py; nothing reads this marker)
     # The pool holds the subject's claims, and at `told_pairing` `on` the deeds he did: its members are what is asked, so no second subject test is made.
     c = reader._best(lambda c: c.predicate != SEEN_PREDICATE) or reader.belief_among()
     if c is None:
         return None
     # B11.22 (`08_FI_06` edit 2): A PAIRED DEED CARRIES THE SIGHTING THE TELLER PAIRS WITH IT -- his own, or the one his telling carried to him.
     pairing = paired_sighting(c, _seen_index(claims)) if told_on and c.predicate in PAIRED_KINDS and is_deed(c) else None
-    return Said(c.subject, c.predicate, c.value, reader.present(c), c.chain, pairing, c.touched)
+    return Said(c.subject, c.predicate, c.value, reader.present(c), c.chain, pairing, c.touched, c.seen_at)
 
 
 def said_set(claims, subject, fx, teller: "Person | None" = None, *, pick=None, tick: int = 0, weigh=None, choose: bool = True) -> tuple:
@@ -3670,8 +3712,8 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
         no id at CHOOSE, so none is built; it would be a WITNESS-side change).
       * anything else -- a value that is neither -- has no roster: `()`.
     A claim that is no CELL (`data/requires.py: CELL_STEMS`: a deed kind, a `seen` sighting, a `content:` or
-    `shortfall:` claim) is never lied about: the pool is cells only, so the DEED lie (H-198 rule (ii)) stays
-    unbuilt. The chain is EMPTY: the liar is the origin of what he says, so the hearer's claim reads
+    `shortfall:` claim) is never lied about: the pool is cells only, a lie about who did a deed is
+    `lies_worth_telling`'s. The chain is EMPTY: the liar is the origin of what he says, so the hearer's claim reads
     `(liar,)` and a falsehood is never fathered on whoever told the liar the truth.
 
     ⚠ A FALSE VALUE IS NEVER THE HELD ONE, so the hearer's exact-triple guard (`loop/witness.py`) does not
@@ -3702,7 +3744,105 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
     for false in falses:
         if false != held and false not in out:
             out.append(false)
-    return tuple(Said(said.subject, said.predicate, false, said.confidence, ()) for false in out)
+    return tuple(Said(said.subject, said.predicate, false, said.confidence, (), as_of=said.as_of) for false in out)
+
+
+#: THE KIND A LIE CAUGHT OUT LOUD EMITS (`verb_table.yaml`: `lie`): the liar was called one before everybody there.
+LIE_CALLED = "lie.called"
+#: And what the liar learns by it: who called it.
+LIE_CALLED_BY = "called_by"
+#: What a lie gains its teller, carried on the act (`LIE_GAIN_KEY`), with whom it is told against (`LIE_AGAINST_KEY`).
+LIE_GAIN_KEY, LIE_AGAINST_KEY = "gain", "against"
+HIDES, HARMS, DELAYS = "hides", "harms", "delays"
+
+
+def distrusts(p: Person, teller: Optional[str], fx) -> bool:
+    """WHETHER `p` GIVES `teller`'S WORD NO CREDIT (LIES): they remember them called a liar, or think ill of them by a whole step of regard (`MEMBER_BAND`).
+    [ASSUMPTION; Jordan to correct: one step.]"""
+    return LIE_CALLED in _filed(p.ledger).deeds_of.get(teller, ()) or regard(p, teller, fx) <= MEMBER_BAND
+
+
+def shown_false(p: Person, said, hand: Optional[str] = None) -> bool:
+    """DO `p`'S OWN EYES SHOW `said` (a `Claim`, or a `Said` carrying `as_of`) WAS FALSE WHEN IT WAS SAID TO BE SO (LIES)? The one test of knowing better; his ledger and nothing else.
+      * somebody is dead: he saw them alive then or later, or is the one named; somebody lives: he had already seen them gone;
+      * any other cell: he looked that season and never found it so (what he saw another season may have changed since);
+      * who did a deed (`hand`, where a sighting rides beside it, else its subject): he saw that very deed done by somebody else, or is the one named and did no such thing."""
+    at = said.seen_at if isinstance(said, Claim) else said.as_of
+    if at is None:
+        return False
+    at, filed, exists = tuple(at), _filed(p.ledger), KNOWN_PERSON_CLAIM.get("predicate")
+    if said.predicate == exists:
+        if said.value:
+            return any(c.firsthand and not c.value and c.seen_at <= at for c in filed.cell(said.subject, exists))
+        return said.subject == p.id or filed.alive.get(said.subject, (-1 << 60, 0)) >= at
+    if is_cell(said):
+        looks = [c.value for c in filed.cell(said.subject, said.predicate) if c.firsthand and c.seen_at[0] == at[0]]
+        return bool(looks) and said.value not in looks
+    if not is_deed(said):
+        return False
+    paired = said.predicate in PAIRED_KINDS
+    doer = hand if paired else said.subject
+    if doer is None or not paired and said.touched == said.subject:
+        return False
+    mine = [c for c in p.ledger if c.predicate == said.predicate and c.firsthand and c.seen_at == at]
+    if doer == p.id:
+        return not any(c.doer == p.id for c in mine)
+    seen = _seen_index(p.ledger)
+    known = {p.id, *known_persons(p.ledger, p.id)}
+    did = {deed_doer(c, seen) for c in mine if c.subject == said.subject} if paired else {c.subject for c in mine if c.touched == said.touched and c.subject in known}
+    return bool(did - {None}) and doer not in did
+
+
+def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows: Callable, feels: Callable, *, tick: int = 0, weigh=None) -> tuple:
+    """WHAT `p` GAINS BY SAYING FALSELY OF `subject` TO `hearer`: `((Said, gain, against), ...)`, `()` where a lie would serve nothing, and then none is offered (LIES). His own ledger and Tenures.
+
+      * A DEED PUT ON ANOTHER: a wrong (`offences.yaml`) he did, or saw a third person do, told as done by somebody he thinks ill of: `hides` his own, else `harms`. The gravest, his own first.
+      * A DEATH: somebody he thinks ill of who holds an office is said to be dead to one of their own people who stands below them (`harms`: who obeys a dead lord?). It is soon found out, so
+        he says it of nobody who is about where he is, and not once he has spoken of them this season.
+      * A STORE: what he keeps in a place of his own, said to be less than it is to somebody of a higher office than his (`delays` what they would ask of it).
+
+    `knows` is his belief of what the hearer, or anybody else about him, already has (`decision/options.py::_known_about`): nobody lies before somebody he takes to have seen the truth, nor
+    puts a deed on somebody who is there to deny it, nor speaks of what was done where they both are to one who was about then, nor lies again in the season he was caught at it; `feels` is his regard for a person. Each `Said` carries the time
+    of what the liar truly knows, so whoever looked later knows better. [ASSUMPTION; Jordan to correct: these gains and their conditions; NOT BUILT: a lie to win a post or a favour.]"""
+    if hearer is None or subject is None or any(c.predicate == LIE_CALLED and c.doer == p.id and c.when == tick for c in p.ledger):
+        return ()
+    filed, exists, here = _filed(p.ledger), KNOWN_PERSON_CLAIM.get("predicate"), present_persons(p.ledger, p.id)
+    out: list = []
+    people = known_persons(p.ledger, p.id)
+    others = [x for x in people if x not in (hearer, subject)]
+    foe = (min((x for x in others if x not in here), key=lambda x: (feels(x), x), default=None) if any(c.subject == subject and c.predicate in PAIRED_KINDS for c in p.ledger) else None)
+    wrongs = []
+    moved, met = _last_moved(p.ledger, p.id) or (-1 << 60, 0), min((c.seen_at for c in p.ledger if c.firsthand and getattr(c.value, KNOWN_PERSON_CLAIM.get("seen_term"), None) == hearer), default=None)
+    for c in p.ledger:
+        if met is not None and met <= c.seen_at >= moved:
+            continue                        # done here, and the hearer was about the place by then
+        if not is_deed(c) or c.chain or not c.firsthand:
+            continue
+        rank = next((n for n, o in enumerate(offences()) if c.predicate in o.events), None)
+        if rank is None or c.predicate in PERSON_SUBJECT_KINDS or knows(c):
+            continue
+        if c.predicate in PAIRED_KINDS:
+            sight = paired_sighting(c, filed.seen) if c.subject == subject else None
+            if sight is not None and foe not in (None, sight.who) and feels(foe) < 0:
+                wrongs.append(((sight.who != p.id, rank, c.id), c, replace(sight, who=foe, marks=None), foe, sight.who))
+        elif c.subject != subject and c.touched != c.subject and (c.subject == p.id or c.subject in others) and subject in people and subject not in (c.touched, hearer, *here) and feels(subject) < 0:
+            wrongs.append(((c.subject != p.id, rank, c.id), c, None, subject, c.subject))
+    if wrongs:
+        _, c, pairing, blamed, doer = min(wrongs, key=lambda x: x[0])
+        out.append((Said(c.subject if pairing else subject, c.predicate, True, present_confidence(c.confidence, c.when, tick, fx.claim_decay()), (), pairing, c.touched, c.seen_at),
+                    HIDES if doer == p.id else HARMS, blamed))
+    alive = filed.alive.get(subject)
+    if (alive is not None and subject not in (p.id, hearer, *here) and feels(subject) < 0 and named_station(p.ledger, subject) > named_station(p.ledger, hearer)
+            and (house := faction_named(p.ledger, subject)) is not None and faction_named(p.ledger, hearer) == house and not believed_dead(p, subject, fx)
+            and not any(c.doer == p.id and c.subject == subject and c.when == tick and c.predicate.startswith("news.") for c in p.ledger)
+            and not any(knows(c) for c in p.ledger if c.predicate == SEEN_PREDICATE and getattr(c.value, KNOWN_PERSON_CLAIM.get("seen_term"), None) == subject)):
+        out.append((Said(subject, exists, 0, fx.get("confidence_default"), (), as_of=alive), HARMS, subject))
+    if any(t.live and t.object == subject and t.kind in ("hold", "reside") for t in p.tenures) and named_station(p.ledger, hearer) > own_station(p):
+        stores = [c for c in p.ledger if c.subject == subject and str(c.predicate).partition(":")[0] == "stores"]      # who stands by while he counts does not learn the count
+        held = said_of(stores, subject, fx, p, tick=tick, weigh=weigh, news=False)
+        if held is not None:
+            out.extend((s, DELAYS, None) for s in lie_said_of(stores, subject, fx, p, tick=tick, weigh=weigh) if 0 <= s.value < held.value)
+    return tuple(out)
 
 
 def confided_outside(claims, said: "Said", hearer: str) -> bool:
@@ -4148,12 +4288,12 @@ HELD_BY_PREDICATE = "held_by"      # the stem a `requires` cell reads (`data/req
 
 
 def believed_holder_claim(p: Person, x: str, at: Optional[int] = None) -> Optional[Claim]:
-    """THE CLAIM `believed_holder` READS: `p`'s newest `held_by` claim on `x` (by `(when, lap)`, the later append breaking a tie, with `when <= at` when `at` is given),
+    """THE CLAIM `believed_holder` READS: `p`'s newest `held_by` claim on `x` (by the time it speaks of, `Claim.seen_at`, his own look before a word and then the later append breaking a tie, with `when <= at` when `at` is given),
     or `None` where he holds none. The one scan; a surface that cites what a belief rests on (B38.75's portents and marker) asks it."""
     best = None
     for c in _filed(p.ledger).cell(x, HELD_BY_PREDICATE):
         if at is None or c.when <= at:
-            if best is None or (c.when, c.lap) >= (best.when, best.lap):
+            if best is None or (c.seen_at, not c.chain) >= (best.seen_at, not best.chain):
                 best = c
     return best
 
@@ -4182,31 +4322,41 @@ def heard_captive(ledger, who: str) -> bool:
     return any(c.subject == who and c.predicate in TAKING_NEWS for c in ledger)
 
 
-def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
-    """DOES `ledger` SAY `who` DIED, at `since` (a `(when, lap)`) or after: an `exists:Person` claim on him that reads false, or a `person.died` claim about him. A killing is claimed about the
+def heard_dead(p: Person, who: Optional[str], since: tuple, fx) -> bool:
+    """DOES `p`'S LEDGER SAY `who` DIED, at `since` (a `(when, lap)`) or after: an `exists:Person` claim on him that reads false, or a `person.died` claim about him. A killing is claimed about the
     KILLER too (`deed_doer`), so the `person.died` claim alone does not say he is the one who died where the holder saw `who` strike in that pass, or where the same pass says somebody else is no more
-    (news from afar shows no hand). World-free."""
+    (news from afar shows no hand). LIES: word of a death is nothing once he has seen them alive at a later time (a bare word that they are gone, at the same time), nor from a teller he does not
+    trust (`distrusts`). World-free."""
+    filed = _filed(p.ledger)
     exists = KNOWN_PERSON_CLAIM.get("predicate")
-    acting = _seen_index(ledger)[1]
-    gone = {(c.when, c.lap, c.subject) for c in ledger if c.predicate == exists and not c.value}
+    word = [c for c in (*filed.cell(who, exists), *filed.cell(who, PERSON_DIED)) if (c.when, c.lap) >= since and (c.predicate == PERSON_DIED or not c.value)]
+    if not word:
+        return False
+    acting = _seen_index(p.ledger)[1]
+    gone = {(c.when, c.lap, c.subject) for c in filed.claims if c.predicate == exists and not c.value}
+    alive = filed.alive.get(who, (-1 << 60, 0))
 
     def killer(c) -> bool:
         at = (c.when, c.lap)
         return any(a == who and st in _KIND_STRATA[PERSON_DIED] for a, st in acting.get(at, ())) or any(g[:2] == at and g[2] != who for g in gone)
-    return any(c.subject == who and (c.when, c.lap) >= since and ((c.predicate == exists and not c.value) or (c.predicate == PERSON_DIED and not killer(c))) for c in ledger)
+    return any(c.seen_at >= alive and not (c.chain and (c.predicate == exists and c.seen_at == alive or distrusts(p, c.teller, fx)))
+               and not (c.predicate == PERSON_DIED and killer(c)) for c in word)
 
 
-def believed_dead(p: Person, who: str) -> bool:
-    """WHETHER `p` HAS HEARD THAT `who` IS DEAD (`heard_dead`), asked through the filed ledger first, so a person nobody has been said to have lost
-    costs two look-ups and no walk. World-free."""
+def believed_dead(p: Person, who: str, fx) -> bool:
+    """WHETHER `p` BELIEVES `who` IS DEAD: has heard so (`heard_dead`), and not since, and only since, that they live. World-free."""
     filed = _filed(p.ledger)
-    if all(c.value for c in filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))) and not filed.cell(who, PERSON_DIED):
+    said = filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))
+    if all(c.value for c in said) and not filed.cell(who, PERSON_DIED) or not heard_dead(p, who, (float("-inf"), 0), fx):
         return False
-    if not heard_dead(p.ledger, who, (0, 0)):
-        return False
-    said = filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))      # newest word wins: heard since, and only since, that they live
-    alive = max(((c.when, c.lap) for c in said if c.value), default=None)
-    return alive is None or any((c.when, c.lap) >= alive for c in (*(c for c in said if not c.value), *filed.cell(who, PERSON_DIED)))
+    alive = max((c.seen_at for c in said if c.value and not (c.chain and distrusts(p, c.teller, fx))), default=None)
+    return alive is None or any(c.seen_at >= alive for c in (*(c for c in said if not c.value), *filed.cell(who, PERSON_DIED)))
+
+
+def believed_gone(p: Person, fx) -> frozenset:
+    """THE PERSONS `p` HAS BEEN SAID TO HAVE LOST AND BELIEVES DEAD (`believed_dead`, of everyone an `exists:Person` claim of theirs reads false of)."""
+    exists = KNOWN_PERSON_CLAIM.get("predicate")
+    return frozenset(x for x in {c.subject for c in p.ledger if c.predicate == exists and not c.value} if believed_dead(p, x, fx))
 
 
 def gave_up(p: Person, seat: str, since: int) -> bool:
@@ -4838,18 +4988,16 @@ def record(p: Person, teller: str, fx: "Fixtures", tick: int = 0) -> float:
 
     A PAIR is one claim of `p`'s own ledger whose `Claim.teller` is `teller`, against `p`'s own
     firsthand claim (empty chain, source `firsthand`) on the SAME `(subject, predicate)` cell: it
-    agrees if the values are `==`, else it disagrees. The pairing step is `_pair`, the one
-    `agreement` uses; only the key (a cell, not a predicate) and the roster differ. It reads
+    agrees if one of his own looks found that value, and disagrees as below. It reads
     `p.ledger` and nothing else, so another person's claims cannot move it (`p` never reads a
     ledger it does not hold).
 
     ⚠ ONLY CELL PREDICATES PAIR (`is_cell`, `data/requires.py: CELL_STEMS`), BOTH SIDES. A `seen`
     claim is not a cell -- each sighting is a distinct `Seen` value, so a told sighting would
     "disagree" with the very sighting it reports -- and an event-kind claim (`news.told` ...) is
-    always `True`, so any pair of them agrees for free. The firsthand claim paired against is the
-    one `LedgerReader` reads as the belief AMONG FIRSTHAND CLAIMS (`_pair`). A claim stores no time of
-    observation, so a told claim that has itself since replaced that belief is still scored against
-    the older firsthand one (recorded at `H-183`).
+    always `True`, so any pair of them agrees for free.
+
+    LIES: it disagrees only where `p`'s own look shows it was false WHEN IT WAS SAID TO BE SO (`shown_false`), so an honest repeat of old news is no pair at all.
 
     ⚠ ZERO PAIRS IS NEUTRAL, 1.0 -- DELIBERATELY NOT `standing_of`'s POLARITY. `standing_of` maps
     zero pairs to the MAXIMUM gap because there the thing measured is a flattering reading, and
@@ -4863,9 +5011,15 @@ def record(p: Person, teller: str, fx: "Fixtures", tick: int = 0) -> float:
     credited on the next cell -- and it is also why `record_gain` 0 (the control) is the only arm on
     which a told claim's weight is independent of the firsthand claims it contradicts."""
     gain = fx.get("record_gain")
-    told = [c for c in p.ledger if c.teller == teller and is_cell(c)]
-    own = [c for c in p.ledger if c.firsthand and is_cell(c)]
-    agree, dis = _pair(told, own, lambda c: (c.subject, c.predicate), None, tick, fx.claim_decay())
+    filed = _filed(p.ledger)
+    agree = dis = 0
+    for c in p.ledger:
+        if c.teller != teller or not is_cell(c) or c.chain[0] == p.id:      # his own word come back to him says nothing of the teller
+            continue
+        if shown_false(p, c):
+            dis += 1
+        elif any(o.firsthand and o.value == c.value for o in filed.cell(c.subject, c.predicate)):
+            agree += 1
     if agree + dis == 0:
         return 1.0
     return 1.0 + gain * (agree - dis) / (agree + dis)
@@ -4913,7 +5067,7 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
     ledger with no teller in it reads none of them. `weigh_confidence` and, when it is on, `confidence_default` and the
     decay rate are read once, at the closure's build.
     ⚠ AT THE CONTROL VALUES (`told_weight` 1.0, `rank_gain`, `regard_gain`, `rival_gain` and `record_gain` all
-    0) EVERY CLAIM WEIGHS EXACTLY 1.0.
+    0) EVERY CLAIM WEIGHS EXACTLY 1.0, save one from a teller he gives no credit (`distrusts`, LIES), which weighs 0 at any setting and is not believed.
     ⚠ THE ONE-HOP BOUND. `told_weight` x `relation` x `record` is clamped at 1.0, and a one-hop claim
     at the shipped 0.5 stays strictly below a firsthand claim's 1.0 only while `relation` x `record`
     stays below 2. At NEUTRAL regard a good record ALONE gives 0.5 x 1 x 1.5 = 0.75 (< 1); 1.0 needs
@@ -4954,6 +5108,8 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
                 + regard_gain * _clamp(regard(p, teller, fx) / STANCE_MAX, -1.0, 1.0))
             if tie_gain:     # B25.20: at 0 (the control) `tied` is not read and `relation` is the sum above exactly
                 relation += tie_gain * tied(p, teller)
+            if distrusts(p, teller, fx):      # LIES: his word weighs nothing with somebody who does not trust him
+                relation = 0.0
             relation_of[teller] = relation
         # H-180 (B10.63): a rival's report is discounted as interested. Read from `p`'s own ledger only; at gain 0 the factor is exactly 1.0.
         stake = 1.0
@@ -5118,17 +5274,12 @@ def false_items(p, matter: str, side: str, fx, tick: int, *, said=None) -> tuple
     """Where a false item comes from (V2 p2 §G; p4 §F 37, §K B2, D6): only HIS OWN FALSE WORD, one `testimony` he knows false
     (`sincere: False`), weighing as much as he is sure of what it contradicts; else `()`. Two routes to it, both reading his claims at `tick`:
       * `said` -- the false word his act carries (`Act.payload["said"]`, fixed at CHOOSE from `lie_said_of`) where the act's verb row
-        proceeds with item `false` (S-R04.c3.07, PR #687 SCPC-2): it is his item where it is one of the false values `lie_said_of` gives
-        against what he still holds, weighing his sureness of the held cell (`believes`' ratio). A spoken lie is mostly a CELL (an amount),
-        which `believes` never reads, so without this route a lie brought no false item to its sitting;
+        proceeds with item `false` (S-R04.c3.07, PR #687 SCPC-2): it is his item, weighing his sureness of what it denies (`believes`' ratio);
       * otherwise, where `believes` runs against the `side` he speaks for and `lie_said_of` has a false value to say of what he holds, his
         own assertion of the contrary, weighing `|believes|`.
     A forged `Record` is `[HOOK]`: no act writes one."""
     if said is not None:
-        hit = next((s for s in lie_said_of(p.ledger, matter, fx, p, tick=tick) if (s.subject, s.predicate, s.value) == (said.subject, said.predicate, said.value)), None)
-        if hit is None:
-            return ()
-        return (Item(f"word:{p.id}:{matter}", "testimony", _clip(hit.confidence / fx.get("confidence_default"), 0.0, 1.0),
+        return (Item(f"word:{p.id}:{matter}", "testimony", _clip(said.confidence / fx.get("confidence_default"), 0.0, 1.0),
                      source=p.id, about=matter, sincere=False),)
     b = believes(p, matter, fx, tick)
     if SIDE_SIGN[side] * b >= 0 or not lie_said_of(p.ledger, matter, fx, p, tick=tick):

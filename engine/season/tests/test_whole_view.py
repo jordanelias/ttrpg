@@ -10,6 +10,7 @@ from ..boot.realm import build_realm
 from ..data.states import state_line
 from ..harness import populated
 from ..harness import whole_view as V
+from ..queries import world_q as Q
 
 
 def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_nothing():
@@ -26,6 +27,16 @@ def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_not
     assert {a.id for a in V.CH._act_of(w).values()} <= set(d["acts"]) and len(told) > 5
     assert all(u in d["acts"] for a in d["acts"].values() for u in a["led"])                # every step back leads somewhere
     assert all(0 <= t["opened"] < w.tick for t in d["troubles"])
+    who = next(p for _i, p in sorted(w.persons.items()) if not p.is_cohort and Q.ambitions(w, p))
+    aim = Q.ambitions(w, who)[0]
+    stood = lambda: {r[5] for r in V._aims(w, V.Words(w, V.CH.telling(), {})) if r[:2] == [who.id, aim]}
+    assert stood() == {"held"}
+    edge = next(t for t in who.tenures if t.kind == "commit" and t.object == aim and t.live)
+    edge.until = w.tick - 1                          # given up in the last season played
+    w.discard_caches()
+    assert stood() == {"past"}
+    edge.until = None
+    w.discard_caches()
     shown = {(t["kind"], t["place"], tuple(t["sides"])) for t in d["troubles"]}
     assert shown >= {t[:3] for r in w.readings for t in r["troubles"]}
     assert all(d["troubles"][t["root"]]["root"] == t["root"] for t in d["troubles"]) and shown
