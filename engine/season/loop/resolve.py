@@ -31,7 +31,7 @@ from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW,
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
-from ..data.rosters import FORM_KEY, PRESS, QUESTIONING_KEY, pressed
+from ..data.rosters import seat_opens, FORM_KEY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
@@ -363,7 +363,7 @@ def _eligible(self, w: "World", a: Act, row: "VerbRow") -> bool:
             # grant carries the act, and is not in custody", so a detained holder exercises no remit here either -- `seat_hold`
             # alone admitted a hand-built `issue` / `confer` / `revoke` through a detained man's seat. A computed act of his
             # already carries `via=None` (`decision/options.py::seat_of`), so this refuses nothing computed play forms.
-            if _seat_grants(w, a.actor, a.via, arg):
+            if _seat_grants(w, a.actor, a.via, arg) and seat_opens(a.via, arg, a.verb):
                 return True
         elif kind == "hold":
             # ⚠ THE ARGUMENT IS COMPARED, as it is person-side: admitting anyone holding ANY
@@ -2397,6 +2397,8 @@ def resolve(self, token: Token, acts: list[Act],
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
             _chosen = a.verb in CHOSEN_ANSWERS and not put_off(a.payload)         # ED-IN-0614: chosen is done; handed, as an offer's yes or no is
             produced = self._fold(w, token, a, Resolution(_HANDED_BAND, {}) if _carried or _chosen else _debated(self, w, a) or _sitting(self, w, a))
+        if self._host is not None and self._host.ended is not None:
+            self._host.ended(a, produced)
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
         # inside the contest branch would be a second copy of a rule that gets to disagree with
         # the first.
@@ -2521,10 +2523,11 @@ def resolve(self, token: Token, acts: list[Act],
 def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
     (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded.
+    The day is moved past a sitting either of them has called since it was agreed (`world_q.clear_of_sittings`).
     Where one of them has died or left before the day of asking, `approach.lapsed`, and it is no one's no."""
     missing = missing_from(w, a.actor, sc.asked.who, sc.asked.at)       # what was done on an earlier day may have parted them: then nobody was asked, and nothing was said
     if sc.asked.said == LATER and not missing:
-        season, day = sc.asked.when
+        season, day = world_q.clear_of_sittings(w, a.actor, sc.asked.who, sc.asked.when, sc.asked.days)
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
                                                           "days": sc.asked.days, "at": sc.asked.at, "acts": [replace(x) for x in sc.asked.acts],
                                                           "occasion": sc.occasion, "forgone": sc.forgone}),
