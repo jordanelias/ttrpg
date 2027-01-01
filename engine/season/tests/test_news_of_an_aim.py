@@ -7,7 +7,8 @@ from ..data.matrix import Step, WriteClass
 from ..epistemic import _ch_reach, aims_given_up, announced
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Act, Claim, Event, Receipt
+from ..seam.contest import Resolution
+from ..state.carriers import Act, Claim, Event, Receipt, Tenure
 
 ENDINGS = ("commitment.ended", "tenure.closed")
 
@@ -92,3 +93,38 @@ def test_a_courts_business_is_its_towns_news_and_a_sitting_of_parliament_the_rea
     assert heard("date.scheduled", "d_court") == ([True, False], False)
     w.dates["d_court"].update(motion="prop_leave", leave="give")
     assert heard("date.scheduled", "d_court") == ([True, True], True)
+
+
+def test_whoever_is_in_the_room_sees_a_warrant_written_and_not_whom_it_names():
+    """ED-IN-0638: the person wanted, standing by, holds that the King wrote a paper, and nothing that is called a warrant or names them. CONTROLS: the officer it is addressed to knows it for a warrant; an order
+    the King gives in the same room is proclaimed, and everybody there has its words."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king = world_q.hold_force(w, "off_king").subject
+    here = world_q.place_of(w, king)
+    officer = next(p for p in sorted(w.persons) if p != king and not w.persons[p].is_cohort and world_q.commands(w, king, "off_king", p) and any("dispatch" in t.granted_acts for t in w.seat_holds(p)))
+    wanted, other = [p for p in sorted(w.persons) if p not in (king, officer) and not w.persons[p].is_cohort][:2]
+    for p in (wanted, officer, other):
+        for t in w.persons[p].tenures:
+            if t.kind == "contain" and t.live:
+                t.until = w.tick
+        w.add_tenure(Tenure(f"t_in_{p}", p, here, "contain", w.tick))
+    w.persons[king].ledger.append(Claim("c_order", king, "goal_crown_peninsular_sovereignty", "exists:Proposition", 1, w.tick, "firsthand", 100, "own"))      # what the order is about
+    w.discard_caches()
+    held = {}
+    for verb, subject in (("warrant", wanted), ("issue", "goal_crown_peninsular_sovereignty")):
+        before = {c.id for p in w.persons.values() for c in p.ledger}
+        w.step, w.frozen = Step.RESOLVE, False
+        act = w.acts.append(Act(id=f"a_{verb}", actor=king, verb=verb, via="off_king", payload={"subject": subject, "to": officer}))
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+        rid = f"rec:{act.id}"
+        assert rid in w.records, [(e.kind, e.observed) for e in out]
+        w.log.extend(out)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        held[verb] = {p: {(c.predicate, c.subject) for c in w.persons[p].ledger if c.id not in before and c.predicate != "seen"} for p in (wanted, officer, other)}, rid
+    got, paper = held["warrant"]
+    assert got[wanted] <= {("record.created", paper), ("record.created", king)} and got[other] <= got[wanted] | {("record.created", king), ("record.created", paper)}, got
+    assert got[wanted] or got[other], "nobody in the room noticed: the test observes nothing"
+    assert ("warrant.issued", paper) in got[officer] and ("content:dispensation", paper) in got[officer], got[officer]
+    got, paper = held["issue"]
+    assert any(("content:dispensation", paper) in got[p] for p in (wanted, other)), got

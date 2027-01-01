@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (HARM_GRADES, 
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, SEALED_PAPERS, WRITTEN_AS, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -142,6 +142,18 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     if _sent_terms(rec, verb):
         return addressed_to(rec.subject_matter, pid)
     return (verb in READ_TO_ADDRESSEE.get(rec.kind, ()) or _bench_warrant(rec, verb)) and addressed_to(rec.subject_matter, pid)
+
+
+def _sealed(w, e: Event, act) -> tuple:
+    """ED-IN-0638: `(the papers, who may know what they say)` where `e` is the writing of a paper that is nobody else's business (`rosters.yaml: sealed_papers`), else `()`: its writer, whoever it is addressed to
+    and whoever holds it."""
+    if act is None:
+        return ()
+    papers = {r.id: r for c in e.changes if (r := w.records.get(c.subject)) is not None and act.verb in SEALED_PAPERS.get(r.kind, ()) and w.first_event_naming(r.id).id == e.id}
+    if not papers:
+        return ()
+    held = {h.subject for rid in papers if (h := hold_force(w, rid)) is not None}
+    return frozenset(papers), {act.actor, *held, *(a for r in papers.values() for a in addressees_of(r.subject_matter))}
 
 
 def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple] = None) -> Optional[str]:
@@ -1195,6 +1207,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
                  for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                  if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
+    sealed = {e.id: got for e in seen_events if (got := _sealed(w, e, self.act_of.get(e.id)))} if mode != "total" else {}      # ED-IN-0638, read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1276,10 +1289,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 subjects = list(dict.fromkeys((*subjects, town)))
                 if e.kind in TAKEN_KINDS:      # a siege is told, and nothing has been taken
                     _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, town, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
+        # ED-IN-0638: WHO WAS MERELY IN THE ROOM SAW A PAPER WRITTEN, AND BY WHOM: the paper and its writer, under the one kind (`WRITTEN_AS`), and nobody and nothing it names.
+        papers, parties = sealed.get(e.id, (None, ()))
+        outside = papers is not None and only is None and pid not in parties and (pid, e.id) not in taken
+        what = WRITTEN_AS if outside else e.kind
+        if outside:
+            subjects = [x for x in subjects if x in papers or x == anchor_of(w, e)]
         # v19 OWN DEED: WHOSE DEED IT IS AND WHOM IT TOUCHED ride the event-kind claim (`Claim.touched`); the doer is claimed beside what the Event changed. A half-notice that
         # withholds the actor withholds both where either is him.
         did = lost = None
-        if subjects:
+        if subjects and not outside:
             _act, _anchor = self.act_of.get(e.id), deposit_anchor(w, e, hand_seen)
             if (e.id, _anchor) not in touches:          # a property of the Event, asked once however many witness it
                 touches[(e.id, _anchor)] = deed_touch(w, e, _act, _anchor), contest_mark(w, e, _act, _anchor)
@@ -1303,7 +1322,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
             touched = None if did is None else did[1] if subj == did[0] else subj if subj == did[3] and did[2] else None
-            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, conf, "own", e.day,
+            c = Claim(cid, pid, subj, what, True, w.tick, src, conf, "own", e.day,
                       doer=doer, touched=touched)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)
