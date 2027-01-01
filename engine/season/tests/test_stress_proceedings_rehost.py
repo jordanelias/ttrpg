@@ -150,7 +150,7 @@ def test_st14_a_verdict_is_a_tenure_its_determiner_opened_and_disposes_has_a_wri
         checked += 1
     assert checked == 7, checked      # B24p.03: `audience` (disposes `oblige`) is the seventh; B24.31: `negotiation` (a `consent` close, its agreement each party's own act) left the eight
     # B24p.03: the rows disposing a non-Tenure kind are `conversation`, `rally` (`none`) and `interrogation` (`yield`); B21c.04: the two `Record` rows mint
-    assert record_rows == ["conversation", "interrogation", "negotiation", "rally"], record_rows
+    assert record_rows == ["conversation", "interrogation", "negotiation", "pressing", "rally"], record_rows
     assert seat_rows == ["election", "succession"], seat_rows
     assert minting_rows == ["council_of_state", "parliamentary_debate"], minting_rows
 

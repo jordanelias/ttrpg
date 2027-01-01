@@ -60,7 +60,7 @@ def _world(lie_offered=True, record_gain=None):
     for pid in (T, HOLDER):               # each looked on day 1, and T saw neither of the others there then
         w.persons[pid].ledger.append(Claim(f"c_held_{pid}", pid, *CELL, TRUE_VALUE, 0, "firsthand", 80, "own", 1))
     # LIES: `Hh` is T's home, and to T's knowledge each hearer holds an office and could ask for what is in it: so a lie that there is less serves T
-    opened = sorted(PQ.HOLD_OPEN_KINDS)[0]
+    opened = PQ.TENURE_OPENED
     for day, (pid, seat) in enumerate(((HOLDER, "off_king"), (KNOWNOT, "off_senior_inquisitor")), 2):
         for x in (pid, seat):
             w.persons[T].ledger.append(Claim(f"c_seat_{x}", T, x, opened, True, 0, "firsthand", 80, "own", day))
