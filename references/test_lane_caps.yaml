@@ -10,7 +10,7 @@ lanes:
     base: 4201
     warrants:
       - batch: FIELDWORK, a part of the truth (`ED-FI-0061`, 2027-01-01)
-        added: 4
+        added: 6
         behaviour: >-
           a witness may say that a deed was done and keep back whose doing it was, where the name would cost them, and is as uneasy as if they had kept it all; one who knows the name finds that it does not fit; where it costs nothing the name is told with the deed; to have seen somebody at it gives them away as the name would
       - batch: FIELDWORK, hints (`ED-FI-0061`, 2027-01-01)
