@@ -69,6 +69,7 @@ from ..data.instruments import TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS
 from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
+from ..data.states import state_line      # the Chronicle: a line no setting varies
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
@@ -2433,11 +2434,15 @@ def creed_shares(w: World, town: str) -> dict:
     return {} if not total else {creed: sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS}
 
 
-def creed_divide(w: World, town: str) -> float:
-    """v19 DIVIDED TOWNS: HOW DIVIDED `town` IS BETWEEN THE TWO CREEDS, eight times one share times the other (`creed_shares`): 2 for an even split, 0 where all agree."""
-    shares = creed_shares(w, town)
+def divide_of(shares: dict) -> float:
+    """HOW DIVIDED A CROWD OF THESE CREED SHARES IS, eight times one share times the other: 2 for an even split, 0 where all agree or nobody is counted."""
     # [canonical: workplans/valoria_workplan_v19_part10.md §1 DIVIDED TOWNS] eight times one share times the other: 2 for an even split, 0 where all agree
     return 8 * math.prod(shares.values()) if shares else 0.0
+
+
+def creed_divide(w: World, town: str) -> float:
+    """v19 DIVIDED TOWNS: HOW DIVIDED `town` IS BETWEEN THE TWO CREEDS (`divide_of` its `creed_shares`)."""
+    return divide_of(creed_shares(w, town))
 
 
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:
@@ -2999,19 +3004,23 @@ def cut_off_by(w: World, town: str) -> tuple:
     return tuple(dict.fromkeys(out))
 
 
-def short_of_a_years_food(w: World) -> set:
-    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): the grown food held where a town draws (its own stock, the towns
-    and lords' stores `_beyond_towns` reaches for it) is less than a year of what all who eat at those towns ask. A town cut off has only its own."""
+def food_within_reach(w: World) -> dict:
+    """`{town: seasons}` OF GROWN FOOD HELD WHERE A TOWN DRAWS (its own stock, the towns and lords' stores `_beyond_towns` reaches for it), against what all who eat at those towns ask in a season;
+    a town where nobody asks for any is left out. A town cut off has only its own."""
     draw, reach = subsistence_draw(w), _beyond_towns(w)
-    year = {t: len(SEASONS_OF_YEAR) * sum(n for k, n in demanded(w, t, draw).items() if k in GROWN_KINDS) for t in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND)}
-    out = set()
-    for town in year:
+    need = {t: sum(n for k, n in demanded(w, t, draw).items() if k in GROWN_KINDS) for t in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND)}
+    out = {}
+    for town in need:
         pool = {town, *(reach.get(town, ancestry(w, town)) or ())}
-        under = pool.union(*(descendants(w, r) for r in pool & year.keys()))
-        held = sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS)
-        if held < sum(year[r] for r in pool & year.keys()):
-            out.add(town)
+        under = pool.union(*(descendants(w, r) for r in pool & need.keys()))
+        if asked := sum(need[r] for r in pool & need.keys()):
+            out[town] = Fraction(sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS), asked)
     return out
+
+
+def short_of_a_years_food(w: World) -> set:
+    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): `food_within_reach` below the line the list of states gives it."""
+    return {town for town, seasons in food_within_reach(w).items() if seasons < state_line("food_within_reach", "a_year")}
 
 
 #: Why a town goes hungry, `hunger_cause`'s answers: food war keeps from it, a harbour broken, a harvest that failed, a late ship, hands short at its sites, or more mouths than the land in reach feeds.
@@ -3983,6 +3992,12 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
+def grown_cover(w: World, rung_id: str, draw: Optional[dict] = None) -> Optional[Fraction]:
+    """SEASONS OF ITS OWN NEED IN A SETTLEMENT'S OWN STORES, of the grown kind (`rosters.yaml: grown_kinds`) it has least of: kind by kind, for the draw substitutes none. `None` where nobody there needs any."""
+    stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
+    return min((Fraction(sum(held.get(kind, 0) for held in stores), need) for kind, need in demanded(w, rung_id, draw).items() if need and kind in GROWN_KINDS), default=None)
+
+
 @kept_while_reading
 def failed_harvest_at(w: World, rung_id: str) -> bool:
     """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the weather of the last harvest over the settlement's territory was
@@ -4002,9 +4017,8 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     at = harvest_tick(w)
     if at is None or season_band_of(w, enclosing_province(w, rung_id), at) != "bad":
         return False
-    stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
-    seasons = w.fixtures.get("dearth_store_seasons")
-    return any(sum(held.get(kind, 0) for held in stores) < seasons * need for kind, need in demanded(w, rung_id).items() if kind in GROWN_KINDS)
+    cover = grown_cover(w, rung_id)
+    return cover is not None and cover < w.fixtures.get("dearth_store_seasons")
 
 
 # ===========================================================================
@@ -7461,7 +7475,7 @@ def demands_on(w: World, p: Person) -> dict:
 
 
 WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
-WAR_WEARY = 2          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
+WAR_WEARY = state_line("war_standing", "weary")          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
 
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
@@ -8143,12 +8157,23 @@ def terms_to_hand(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def orders_ignored(w: World, p: Person) -> dict:
+    """`{other: suspicion}` of each person whose answers to orders of `p`'s own `p` has heard (`person_q.suspicions`), counting only the answers of those the order's seat commands (A-22),
+    amends by the deed and not the word, and no offer turned down."""
+    def counts(other, writ, kind):
+        rec = w.records.get(writ)
+        if is_amends(rec):      # amends are read from the deed: a word that one obeys pays nothing off, and one who refused aloud and then went defied nobody
+            return _made_amends(w, other, rec) if kind == COMPLIANCE_GIVEN else order_ignored_by(w, writ) is not None
+        return may_order(w, p.id, issuing_seat(w, writ), other, rec) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
+    return suspicions(p, counts)
+
+
 def recalls(w: World, p: Person) -> tuple:
     """THE RECALL OCCASION (B21.23, `06_FA_decree_binds` edit 4; rulings A-24, A-47), `vacancies`' shape: for each person `other`
     whose `person_q.suspicions` in `p`'s own ledger has reached `Fixtures recall_suspicion`, `other` (stamped `Person`) and each seat
     he holds that `may_dismiss` admits through one of `p`'s own seats (stamped `Office`), in that order, each person's seats by id.
     Suspicion counts only the answers of persons the writ's issuing seat commands (`commands`, the A-22 basis `writs_addressed`
-    asks): `admit` hands it the command basis, so a writ to someone the seat does not command enters no count. `()` at
+    asks): `orders_ignored` hands it the command basis, so a writ to someone the seat does not command enters no count. `()` at
     `recall_suspicion: None` (the revert), for a person with no seat of his own, and for nearly everyone else.
 
     ⚠ IT OPENS THE ISSUER'S QUESTION AND DECIDES NOTHING (A-24, A-47): the recall itself is `revoke`'s resistible draw, the fold's. It
@@ -8161,14 +8186,8 @@ def recalls(w: World, p: Person) -> tuple:
     mine = [t.object for t in w.seat_holds(p.id)]
     if not mine:
         return ()
-
-    def counts(other, writ, kind):
-        rec = w.records.get(writ)
-        if is_amends(rec):      # amends are read from the deed: a word that one obeys pays nothing off, and one who refused aloud and then went defied nobody
-            return _made_amends(w, other, rec) if kind == COMPLIANCE_GIVEN else order_ignored_by(w, writ) is not None
-        return may_order(w, p.id, issuing_seat(w, writ), other, rec) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
     out = []
-    for other, n in suspicions(p, counts).items():
+    for other, n in orders_ignored(w, p).items():
         if n < threshold or other not in w.persons:
             continue
         seats = sorted({t.object for t in w.seat_holds(other) if any(may_dismiss(w, p.id, s, w.offices[t.object]) for s in mine)})

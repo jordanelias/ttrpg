@@ -30,7 +30,7 @@ from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, towns
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (GOAL_DEEDS, SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -901,7 +901,7 @@ def goal_named_seats(w: World) -> dict:
     named: dict = {}
     for g in goals_data.world_rows(w.fixtures):
         prop = w.propositions.get(g.id)
-        if g.object["kind"] == "seat_holders" and prop is not None and g.stance == -1:
+        if g.object["kind"] == "seat_holders" and prop is not None and (g.stance == -1 or GOAL_DEEDS.get(g.deeds, {}).get("follows")):
             for seat in prop.scope or ():
                 named.setdefault(seat, set()).add(g.id)
     return {seat: frozenset(gids) for seat, gids in named.items()}

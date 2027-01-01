@@ -8378,7 +8378,7 @@
         },
         "goal_deeds": {
           "source": "ED-IN-0606, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/06_house_ambitions.md`, `07_axes.md`",
-          "note": "THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows. `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between one of them and the King; `to_head` lists kinds that count only toward the head of the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. `follows` (ED-FA-0144): whoever the goal is about is to be used and not put down. Whether to curb them or to favour them follows the last thing they did to the house (`person_q.last_use`); until they have done something it pulls neither way. What others think of such a deed is as on `against`. `helps` lists the kinds that are a help there, beside `rule`'s; a harm is any of `harm_grades`, of `rule`'s `hurts`, or a judgment. A CLAIM ON AN EMPTY SEAT is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144). FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.] The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one. NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place sacked, damaged or raised (each names its town and not the building).",
+          "note": "THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows. `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between one of them and the King; `to_head` lists kinds that count only toward the head of the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. `follows` (ED-FA-0144): whoever the goal is about is to be used and not put down. Whether to curb them or to favour them follows the last thing they did to the house (`person_q.last_use`); until they have done something it pulls neither way. What others think of such a deed is as on `against`. `helps` lists the kinds that are a help there, beside `rule`'s; a harm is any of `harm_grades`, of `rule`'s `hurts`, a judgment or a war declared. A CLAIM ON THE EMPTY THRONE (a seat of `successions`) is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144). FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.] The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one. NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place sacked, damaged or raised (each names its town and not the building).",
           "values": [
             "rule",
             "against",
@@ -10264,7 +10264,7 @@
         },
         "deed_touches": {
           "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
-          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `town`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `accused`, `town`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
           "values": [
             "tenure.opened",
             "tenure.revoked",
@@ -10396,7 +10396,7 @@
             "matter.dismissed": {
               "by": "determine",
               "doer": "actor",
-              "touched": "subject",
+              "touched": "accused",
               "weigh": "none",
               "patient": false,
               "wrong": false
@@ -13663,6 +13663,283 @@
               ]
             }
           }
+        }
+      }
+    },
+    "engine/season/states.yaml": {
+      "figures": {
+        "faith_divide_realm": {
+          "level": "realm",
+          "measures": "how divided the realm's townspeople are between the faith's two creeds: 0 agreed, 2 an even split",
+          "lines": {},
+          "side": "up",
+          "feeds": "the era, question 1",
+          "then": "the question opens, or closes"
+        },
+        "church_influence": {
+          "level": "realm",
+          "measures": "the Church's influence, 0 to 100",
+          "lines": {
+            "assertive": 40,
+            "reach": 55,
+            "mass_seizure": 60,
+            "dominant": 65,
+            "ascendant": 80
+          },
+          "side": "up",
+          "feeds": "the era, question 6; faith",
+          "then": "it reports; from mass_seizure its head is to be allowed to claim land (ED-IN-0343, not built)"
+        },
+        "towns_hungry": {
+          "level": "realm",
+          "measures": "the share of peopled towns whose next meal is short",
+          "lines": {
+            "dearth_ends": [
+              1,
+              4
+            ],
+            "dearth_begins": [
+              1,
+              2
+            ]
+          },
+          "side": "up",
+          "feeds": "hunger; the ending",
+          "then": "dearth bars the ending"
+        },
+        "quiet_seasons": {
+          "level": "realm",
+          "measures": "seasons since the last great trouble ended, 0 while one stands",
+          "lines": {
+            "settled": 2
+          },
+          "side": "up",
+          "feeds": "the ending",
+          "then": "the ending may be reached, if as long has passed since any town or oath changed hands"
+        },
+        "war_standing": {
+          "level": "war",
+          "measures": "seasons since a war now being fought was declared",
+          "lines": {
+            "weary": 2
+          },
+          "side": "up",
+          "feeds": "war",
+          "then": "either head has cause to seek terms"
+        },
+        "towns_held": {
+          "level": "house",
+          "measures": "towns held",
+          "lines": {},
+          "side": "up",
+          "feeds": "the era, question 5; the ending",
+          "then": "the ending, where every town is one house's and the realm is quiet"
+        },
+        "coin": {
+          "level": "store",
+          "measures": "coin in a chest",
+          "lines": {},
+          "side": "down",
+          "feeds": "dues",
+          "then": "nothing by itself"
+        },
+        "unpaid": {
+          "level": "army",
+          "measures": "seasons running a company has gone without pay",
+          "lines": {
+            "goes_home": 2
+          },
+          "side": "up",
+          "feeds": "soldiers",
+          "then": "it goes home"
+        },
+        "food_missing": {
+          "level": "town",
+          "measures": "the share of its next meal that the stores it eats from would leave unfed",
+          "lines": {},
+          "side": "up",
+          "feeds": "hunger",
+          "then": "above nothing at all, hunger begins"
+        },
+        "food_on_hand": {
+          "level": "town",
+          "measures": "seasons of its own need in its own stores, of the grown food it has least of",
+          "lines": {
+            "failed_harvest": 2
+          },
+          "side": "down",
+          "feeds": "hunger",
+          "then": "after bad weather, the harvest counts as failed"
+        },
+        "food_within_reach": {
+          "level": "town",
+          "measures": "seasons of grown food in the stores it may draw on, its own among them, for all who draw on them",
+          "lines": {
+            "a_year": 4
+          },
+          "side": "down",
+          "feeds": "hunger",
+          "then": "below the line, no births at the harvest"
+        },
+        "people": {
+          "level": "town",
+          "measures": "heads living there",
+          "lines": {},
+          "side": "down",
+          "feeds": "hunger",
+          "then": "nothing yet"
+        },
+        "faith_divide": {
+          "level": "town",
+          "measures": "how divided the town is between the faith's two creeds, 0 to 2",
+          "lines": {},
+          "side": "up",
+          "feeds": "faith; the era, question 1",
+          "then": "nothing yet"
+        },
+        "holder": {
+          "level": "town",
+          "measures": "the house that holds the town",
+          "lines": {},
+          "side": "up",
+          "feeds": "strangers' rule",
+          "then": "a figure of record"
+        },
+        "building": {
+          "level": "building",
+          "measures": "the state of a building, 0 to 1000",
+          "lines": {},
+          "side": "down",
+          "feeds": "hunger",
+          "then": "by its kind's floors (`rosters.yaml: band_floors`), a use is shut until it is mended"
+        },
+        "post": {
+          "level": "post",
+          "measures": "who holds the post",
+          "lines": {},
+          "side": "up",
+          "feeds": "succession",
+          "then": "a figure of record"
+        },
+        "case_waiting": {
+          "level": "court",
+          "measures": "seasons a matter has been before a court undecided",
+          "lines": {
+            "lapses": 4
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "it lapses as the next season opens"
+        },
+        "orders_ignored": {
+          "level": "person",
+          "measures": "seasons in which a superior has heard that one officer ignored an order they had to obey, less the seasons in which they obeyed",
+          "lines": {
+            "asked": 3
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "the superior is asked whether to dismiss them"
+        },
+        "oath_age": {
+          "level": "person",
+          "measures": "seasons an oath of service has run since it was given or renewed; one given on probation starts halfway, one renewed early stands below 0",
+          "lines": {
+            "lapses": 4
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "the oath lapses"
+        },
+        "health": {
+          "level": "person",
+          "measures": "health, 0 to 1000",
+          "lines": {},
+          "side": "down",
+          "feeds": "succession, for a holder",
+          "then": "by the body's floors (`rosters.yaml: band_floors`), one scene fewer at each"
+        },
+        "scars": {
+          "level": "person",
+          "measures": "wounds to the belief most wounded",
+          "lines": {
+            "weakens": 2,
+            "crisis": 3
+          },
+          "side": "up",
+          "feeds": "",
+          "then": "the belief weakens; then they must face it"
+        },
+        "wrongs": {
+          "level": "person",
+          "measures": "the weight of what the lord over them they hold most against did to them, as it has faded",
+          "lines": {
+            "complains": 1.0
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "they may complain of that lord; of an officer of their own side, only from the line that lifts their duty"
+        },
+        "wrongs_by_own_side": {
+          "level": "person",
+          "measures": "what an officer holds against the officer of their own side they hold most against: wrongs, a grudge and a rival creed",
+          "lines": {
+            "duty_lifts": 2.0,
+            "duty_to_head_lifts": 3.0
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "above the line, they may act against that officer; against the head of their side, above the second"
+        },
+        "bodily_wrong": {
+          "level": "person",
+          "measures": "the worst single unanswered death or wound anyone did to them or their kin, as it was done",
+          "lines": {
+            "serious": 1.5
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "they may call that person out to fight to blood, and the other's rank alone no longer lets it be laughed off"
+        },
+        "hatred": {
+          "level": "person",
+          "measures": "how far they are set against the person they are most set against, 0 to -1",
+          "lines": {
+            "may_kill": -0.16
+          },
+          "side": "down",
+          "feeds": "",
+          "then": "with a reason as well, they may try to kill them, and after a serious wrong may call them out to fight to the death"
+        },
+        "ill_will": {
+          "level": "person",
+          "measures": "the regard of a side's head for the other head they regard least, where it is below nothing",
+          "lines": {
+            "ground_to_march": -5.0
+          },
+          "side": "down",
+          "feeds": "war",
+          "then": "below the line, it is a ground to march; the same line lets anyone who may muster march on a foreign holder of a place, which is not read here"
+        },
+        "age": {
+          "level": "person",
+          "measures": "years of age",
+          "lines": {
+            "of_age": 16
+          },
+          "side": "up",
+          "feeds": "succession",
+          "then": "a regent sitting for them no longer stops them claiming a post"
+        },
+        "standing": {
+          "level": "person",
+          "measures": "the gap between what others say of them and what they know of themselves, 0 to 1000",
+          "lines": {
+            "asked": 500
+          },
+          "side": "up",
+          "feeds": "",
+          "then": "crossed either way, they are asked what to do about it"
         }
       }
     },
