@@ -8317,6 +8317,12 @@
           "serves": {
             "L\u00f6wenritter": "Valorsmark"
           },
+          "openly_led_by": {
+            "Restoration Movement": [
+              "NPC-003",
+              "NPC-041"
+            ]
+          },
           "creed": {
             "mood": "OUGHT",
             "predicate": "carries the creed of",

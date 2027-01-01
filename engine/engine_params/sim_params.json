@@ -962,11 +962,11 @@
     {
       "key": "engine.season.SEEN_KEPT_MOST",
       "name": "SEEN_KEPT_MOST",
-      "value": 256,
+      "value": 2048,
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/person_q.py",
-      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]",
+      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons, each with the copy they choose by and the lists they pick what to tell from; no result reads it]",
       "citation": null,
       "citation_grade": null
     },

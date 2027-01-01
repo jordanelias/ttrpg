@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: whoever leads a house openly is known for it (2027-01-01)
+        added: 2
+        behaviour: >-
+          a house's open leaders are known for it on the first day by those who would know, and its other people by nobody; word of a joining names the house, and the newest of it stands
       - batch: FIELDWORK, pressing (`ED-FI-0060`, `ED-IN-0631`, 2027-01-01)
         added: 13
         behaviour: >-
