@@ -38,6 +38,7 @@ from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
+from engine.substrate.descriptors import CAPABILITIES
 from engine.substrate.descriptors import (
     AFFILIATION_CONCERNS, HELD_LOW, HERITAGES, PEOPLE_OF, PURSUITS, about_mid, scale_of,
 )
@@ -53,7 +54,7 @@ from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, BROKEN_O
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
-from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, HINTS, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -150,17 +151,32 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
-def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
+def _was_dear(p: Person, x: Optional[str], when: int) -> bool:
+    """Was `x`, whom something was done to in season `when`, `p` themself, their kin, or a person they were tied to or sworn with (`BOUND_KINDS`, as `world_q.bereaved_by` reads it) or liked? The tie as it stood THEN:
+    a death ends every tie to the dead, and is the last thing to forget."""
+    return x is not None and (x == p.id or x in _filed(p.ledger).kin_and_sworn[0] or (x not in FACTION_BY_PROP and stance_toward(p, x) > 0)
+                              or any(t.object == x and t.kind in BOUND_KINDS and (t.live or t.until >= when) for t in p.tenures))
+
+
+BOUND_KINDS = ("kin", "tie", "knot", "oblige")
+
+
+def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. ED-IN-0636: and by WHOM A DEED WAS DONE TO (`_done_to`), for a graded harm or a kindness: 2, with its sighting and hand, where
+    that is the holder, their kin or somebody they were tied to or liked (`_was_dear`), so an idle sight goes long before who struck them; 1 for somebody of their `house`, its dead among them, and for their home or a place in their charge (`own_by`). After three seasons nobody held more than nine of the first,
+    so they cannot fill a memory. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
+    def touches(c) -> bool:
+        return c.predicate in HARM_GRADES or DEED_TOUCHES.get(c.predicate, {}).get("weigh") == "kindness"
+
     def is_cited(c) -> bool:
-        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
+        return (touches(c) and _was_dear(p, _done_to(c), c.when)) or c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
     seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
@@ -209,7 +225,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
             return 2
         if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
             return 2
-        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c))
+        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c) or (touches(c) and (_done_to(c) in house or _done_to(c) is not None and own_by(p, _done_to(c), c.when)[0] != "")))
     return rank
 
 
@@ -491,17 +507,14 @@ def _harms(p: Person, referent: str) -> tuple:
     worst: dict = {}
     fellows = None
     for kind, x, c, factor in harm_deeds(p, referent):
-        if x == p.id:
-            dear = OWN_WORTH["self"]
-        else:
+        worth = None
+        if x != p.id:
             by, worth = own_by(p, x, c.when, kind in ENDING_KINDS)
             if by == "charge":            # what an officer of their own house does to a place they only govern is their own side's business
                 fellows = officers_named(p, _houses(p)) if fellows is None else fellows
                 if referent in fellows:
                     continue
-            liking = stance_toward(p, x)
-            dear = max(0.0, liking + _over(liking, worth))
-        cost = HARM_GRADES[kind] * dear * factor
+        cost = HARM_GRADES[kind] * how_dear(p, x, worth) * factor
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
     marks = forgiven_since(p, referent)
@@ -2979,14 +2992,14 @@ def stands_for(p: Person, reading: str) -> tuple:
 
 def _descent_held_against(p: Person, q: str, descent: str, most: float, fx) -> float:
     """WHAT `p` HOLDS AGAINST SOMEBODY OF `descent` AS ONE OF THEIR PEOPLE, in stance steps, `most` at the most. Nothing against their own people, and nothing for a creed or for what they think of a
-    government: one is a faith, the other indifference. Of a descent the caste holds down: `most`, where `p` is of a house that keeps the caste (`rosters.yaml: political_axes`). Of another power's people:
+    government: one is a faith, the other indifference. Of a descent the caste holds down: `most`, where `p` is of a house that keeps the caste (`rosters.yaml: political_axes`) and has not stayed undecided on it themself (`npcs.yaml: undecided`). Of another power's people:
     `most`, where `p` has heard of a war between that power and their house in the last `estimate_window_seasons`; else the worst that another of that people, seen for such, has done `p` or theirs
     (`_harms`; what `q` did is weighed already)."""
     houses, power = _member_of(p), PEOPLE_OF.get(descent)
     if descent == p.heritage or power in houses:
         return 0.0
     if descent in HELD_LOW:
-        return most if any("keep" in AXIS_SIDES.get(house, {}).get("caste", {}) for house in houses) else 0.0
+        return most if "caste" not in p.undecided and any("keep" in AXIS_SIDES.get(house, {}).get("caste", {}) for house in houses) else 0.0
     if power is None:
         return 0.0
     if faction_prop_id(power) in foes_declared(p, houses, fx.get("estimate_window_seasons")):
@@ -4141,7 +4154,7 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
 
 def _sayable(filed: _Filed, subject, fx) -> list:
     """The claims of `filed` a telling about `subject` may pick among, in ledger order (`said_of`, whose notes say why each is in or out)."""
-    pool = [c for c in filed.about_subject(subject) if c.predicate not in (ABSENT_PREDICATE, BESTED)
+    pool = [c for c in filed.about_subject(subject) if c.predicate not in (ABSENT_PREDICATE, BESTED, *HINTS)
             and not (c.predicate.startswith(_SELF_STEMS) and not c.chain and c.holder == subject)]
     if fx is not None and told_pairing_on(fx):
         # B11.22 (`08_FI_06` edit 2): AT `told_pairing` `on` THE POOL ALSO HOLDS THE DEEDS `subject` DID (`attributed_deeds`, the one owner), so a
@@ -4519,8 +4532,8 @@ def lies_worth_telling(p: Person, subject: str, hearer: Optional[str], fx, knows
     return tuple(out)
 
 
-def confided_outside(claims, said: "Said", hearer: str) -> bool:
-    """v9 IN-18 `G6`: DOES A COPY OF `said` IN `claims` HOLD A CONFIDENCE CIRCLE `hearer` IS OUTSIDE?
+def confided_outside(claims, said: "Said", hearer: str) -> Optional[tuple]:
+    """v9 IN-18 `G6`: DOES A COPY OF `said` IN `claims` HOLD A CONFIDENCE CIRCLE `hearer` IS OUTSIDE? That circle, or `None`.
     The copy is the claim with the said `(subject, predicate, value, chain)` -- the four fields
     `said_of` copies out of it above, so the match lives beside the copy it inverts. A circle is a
     tuple `Claim.visibility` (a confided telling's deposit, `loop/witness.py::_circle_of`); `"own"`
@@ -4528,10 +4541,89 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
     _confidence_broken`). Asker-less like its sibling `said_of`; a `PersonInterior` exists
     (`state/carriers.py`) but no act carries one to the fold, so `claims` is the live ledger;
     graded CONVENTION either way."""
-    key = (said.subject, said.predicate, said.value, tuple(said.chain))
-    return any(isinstance(c.visibility, tuple) and hearer not in c.visibility
-               and (c.subject, c.predicate, c.value, c.chain) == key
-               for c in claims)
+    return next((c.visibility for c in claims if isinstance(c.visibility, tuple) and hearer not in c.visibility and _passed_on_as(c, said)), None)
+
+
+def believed_known(p: Person, hearer: str) -> Callable:
+    """A test `c -> bool`: does `p` BELIEVE `hearer` already has the claim `c`? The hearer told it him or did the deed (`attributed_deeds`), or `p` saw it himself at a moment
+    he also saw the hearer (`seen.who`). His ledger is read once here, not once per claim."""
+    with_him = {(s.when, s.lap) for s in p.ledger if s.predicate == SEEN_PREDICATE and s.source == "firsthand" and getattr(s.value, "who", None) == hearer}
+    theirs = {c.id for c in attributed_deeds(p.ledger, hearer)}
+    return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
+
+
+def wrong_known(p: Person, on: str, hearer: str) -> Optional["Said"]:
+    """FIELDWORK: THE GRAVEST WRONG `p` KNOWS `on` DID (`listed_wrong`), as they would tell `hearer` of it, whose hand it was with it. `None` where they know of none that `hearer` is not taken to know (`believed_known`)."""
+    known = believed_known(p, hearer)
+    fresh = [c for c in p.ledger if not known(c)]
+    said = (listed_wrong(fresh, on) or (None,))[0]
+    if said is None or said.predicate not in PAIRED_KINDS:
+        return said
+    return next((said._replace(pairing=paired_sighting(c, _seen_index(fresh))) for c in fresh if _passed_on_as(c, said)), said)
+
+
+def _passed_on_as(c, said: "Said") -> bool:
+    """Is `c` the claim `said` passes on: the four fields `said_of` copies out of it."""
+    return (c.subject, c.predicate, c.value, c.chain) == (said.subject, said.predicate, said.value, tuple(said.chain))
+
+
+def gives_away(p: Person, hearer: str, said: "Said") -> dict:
+    """FIELDWORK: WHOM `p` GIVES AWAY BY TELLING `hearer` `said`, as `p` has it: `{"wrong": whoever did it, "confidence": whoever told them in confidence}`, either left out where there is nobody; only the second where
+    they are one person, whose own confession it was. A wrong is a deed `offences.yaml` lists, laid at the door of a person `p` knows, or is tied to, and holds did it (`charge_offence`): never of the place, the paper or the
+    person it was done to. Nobody gives `hearer` away to themself, nor tells them what they are taken to know already (`believed_known`)."""
+    known = believed_known(p, hearer)
+    if hearer in said.chain or any(known(c) for c in p.ledger if _passed_on_as(c, said)):
+        return {}
+    people = {p.id, *known_persons(p.ledger, p.id), *(t.object for t in p.tenures if t.kind in ("kin", TIE_KIND))} - {hearer}
+    hands = (x for x in (said.subject if said.touched != said.subject else None, getattr(said.pairing, "who", None)) if x in people)
+    wrong = next((x for x in hands if charge_offence(p.ledger, x, said)[1] is not None), None)
+    told = next((x for x in confided_outside(p.ledger, said, hearer) or () if x != p.id), None)
+    return {k: x for k, x in (("wrong", None if wrong == told else wrong), ("confidence", told)) if x is not None}
+
+
+def how_dear(p: Person, x: str, own: Optional[float] = None) -> float:
+    """HOW DEAR `x` IS TO `p`, in stance steps, at least 0: `p` to themself by `rosters.yaml: own_worth`, another by how far liked, and never less than being `p`'s own is worth (`own_by`, or `own` where the caller has read it)."""
+    if x == p.id:
+        return float(OWN_WORTH["self"])
+    liking = stance_toward(p, x)
+    return max(0.0, liking + _over(liking, own_by(p, x)[1] if own is None else own))
+
+
+def telling_costs(p: Person, hearer: str, said: "Said") -> float:
+    """FIELDWORK: WHAT `p` STANDS TO LOSE BY TELLING `hearer` `said`, in stance steps: how dear whoever it gives away is to them (`gives_away`, `how_dear`), the dearest alone; and a confidence is a promise, never worth
+    less to them than a friend is. 0 for a trifle. [ASSUMPTION; medium; Jordan to correct]"""
+    return max((max(how_dear(p, x), OWN_WORTH["friend"] if why == "confidence" else 0.0) for why, x in gives_away(p, hearer, said).items()), default=0.0)
+
+
+def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool, fx, tick: int = 0, there: tuple = ()) -> float:
+    """FIELDWORK (ED-FI-0061): HOW UNEASY `p` IS, 0 TO 1, AS THEY ANSWER `hearer` ABOUT `on`: the largest of
+      * what they keep back, or have just given up: what telling the worst of it costs them (`telling_costs`);
+      * a lie, the less the better they are at deceit;
+      * the matter itself: what they tell is a harm done to them or to somebody dear, the graver and the dearer the more; or it is somebody whose office stands above theirs, the further the more, and half as much at most;
+      * who is listening, `hearer` or one of `there`: how ill they think of them.
+    So the honest may be uneasy, and a practised liar with nothing at stake is not. Their own memory and ties. `said`: what they told, or `None`. [ASSUMPTION; medium; Jordan to correct]"""
+    worst = [x for x in (None if false else said, said_of(p.ledger, on, fx, p, tick=tick), wrong_known(p, on, hearer)) if x is not None]
+    kept = max((telling_costs(p, hearer, x) for x in worst), default=0.0) / OWN_WORTH["self"]
+    lie = 1.0 - (p.capability or {}).get("deceit", 0) / CAPABILITIES["deceit"].ceiling if false else 0.0
+    hurt = None if said is None or false or said.predicate not in HARM_GRADES else _done_to(said)
+    dread = 0.0 if hurt is None else HARM_GRADES[said.predicate] / max(HARM_GRADES.values()) * how_dear(p, hurt) / OWN_WORTH["self"]
+    theirs = max((seat_rank(seat) for seat in {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.value == on} if believed_holder(p, seat) == on), default=0)      # by who is believed to sit, as whom one may call on is (`world_q.officers_heard_of`)
+    mighty = (theirs - own_station(p)) / (2 * (len(RUNG_KINDS) - 1)) if on != p.id else 0.0
+    fear = max(-stance_toward(p, x) for x in (hearer, *there)) / OWN_WORTH["self"]
+    return max(0.0, min(1.0, max(kept, lie, dread, mighty, fear)))
+
+
+def misfits(p: Person, on: str, teller: str, said: "Optional[Said]") -> bool:
+    """FIELDWORK (ED-FI-0061): DOES WHAT `teller` ANSWERED ABOUT `on` NOT FIT WHAT `p` REMEMBERS: it says otherwise than their own eyes (`shown_false`), or than a later look they have heard of the same season (`contradicts`: what was so before may have changed since), or it
+    passes over a wrong they know `on` did. Which of the two is right it does not say. `said` is `None` where the teller said they knew nothing. Their own memory alone."""
+    known = (listed_wrong(p.ledger, on) or (None,))[0]
+    if known is not None and teller not in known.chain and (said is None or said[:3] != known[:3]):
+        return True
+    if said is None:
+        return False
+    return shown_false(p, said, getattr(said.pairing, "who", None)) or (
+        is_cell(said) and said.predicate != KNOWN_PERSON_CLAIM.get("predicate") and said.as_of is not None
+        and any(contradicts(c, said) and c.seen_at >= tuple(said.as_of) and c.seen_at[0] == said.as_of[0] and c.chain[-1:] != (teller,) for c in _filed(p.ledger).cell(said.subject, said.predicate)))
 
 
 def content_said(c) -> "dict | None":
@@ -5181,6 +5273,14 @@ def _names_a_house(c) -> bool:
     return c.predicate in (JOINED_KIND, RELEASE_KIND) and c.touched is not None and is_faction_proposition(c.touched)
 
 
+def house_joined(ledger, who: str) -> frozenset:
+    """The house `who` was last heard to join and not to leave, by the holder's own claims: empty where there is none."""
+    moves = _filed(ledger).moves.get(who, ())
+    last = max(((c.when, c.lap) for c in moves), default=None)
+    joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
+    return frozenset(joined - left)
+
+
 def _factions_named(ledger, who, held) -> frozenset:
     """THE FACTION PROPOSITIONS THE HOLDER'S OWN CLAIMS GIVE `who`: those paired with him by a claim of a kind a `commit` opener emits (the subjects of
     the claims of that kind deposited at his claim's `(when, lap)` that are rostered factions, `is_faction_proposition`: an emerged creed is not
@@ -5189,12 +5289,7 @@ def _factions_named(ledger, who, held) -> frozenset:
     that word of a joining carries); a post outranks it, since whoever takes up a cause may keep their seat, and old news told late is the last heard. `held` is `{seat: holders_named(ledger, seat)}`, read once by the caller."""
     out = set(_filed(ledger).joined.get(who, ()))
     out |= {faction_prop_id(f) for f, seats in SEATS_OF_FACTION.items() if any(who in held[s] for s in seats)}
-    if not out:
-        moves = _filed(ledger).moves.get(who, ())
-        last = max(((c.when, c.lap) for c in moves), default=None)
-        joined, left = ({c.touched for c in moves if (c.when, c.lap) == last and c.predicate == kind} for kind in (JOINED_KIND, RELEASE_KIND))
-        out = joined - left
-    return frozenset(out)
+    return frozenset(out or house_joined(ledger, who))
 
 
 class SeatHolders(dict):

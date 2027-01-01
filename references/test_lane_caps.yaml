@@ -13,10 +13,34 @@ lanes:
         added: 1
         behaviour: >-
           the Church's head alone dismisses a parish priest, whoever named them, and may write orders to one named in play once they hear who it is; nobody replaces a priest who is in the post
+      - batch: LOOK FIRST, ANSWER AFTER (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord who means both to answer a complaint and to have it looked into sends first, and answers once word comes, or the one sent refuses, or the season is ending; an answer meant alone is given as ever
       - batch: LETTERS THAT TELL (after `ED-IN-0622`, 2027-01-01)
         added: 2
         behaviour: >-
           news and lies go by letter, are read when they come and are held from their writer, with no sight of them; an argument with somebody who is not here is not offered; a letter finds a reader who has just come, and nobody in the room; a prisoner sends none
+      - batch: v19 CAST, who may claim a head seat by blood (ED-FA-0162)
+        added: 6
+        behaviour: >-
+          a child or brother claims a seat that descends by blood before the widow, who claims it where no blood lives; a churchman's or mastership seat is not inherited
+      - batch: who hears of warrants, courts and service, and what the room sees of a paper (`ED-IN-0637`, `ED-IN-0639`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a court called, a matter dismissed and a founding nobody accepted reach their own town and no other; a sitting of Parliament reaches the realm; the person wanted, in the room, sees the King write and not what or of whom, and knows the hand they saw though he wears a cover
+      - batch: who struck them is forgotten last (`ED-IN-0636`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          in a full memory an old blow, and whose hand it was, outlasts this season's idle sights; a harm to a housemate outlasts strangers' news
+      - batch: an aim given up is no news of the realm (`ED-IN-0635`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          an aim given up is heard of only by those near who were told of it by the one who held it; a house left goes round the realm and is heard of once
+      - batch: whoever is asked to take somebody in weighs whose they are (2027-01-01)
+        added: 1
+        behaviour: >-
+          one known for another house is held back from a yes, and one of an enemy's house further, beside what the one asked thinks of them; neither is barred, and somebody of no known house is not held back
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
@@ -34,6 +58,18 @@ lanes:
         added: 1
         behaviour: >-
           somebody whose house takes no side in a quarrel, once pledged to one or having put out a paper for it, signs less readily for the other until they let it go; and nobody of the realm helps a foreign conquest for nothing
+      - batch: what somebody looks into (the page session's finding, 2027-01-01)
+        added: 1
+        behaviour: >-
+          of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
+      - batch: FIELDWORK, hints (`ED-FI-0061`, 2027-01-01)
+        added: 9
+        behaviour: >-
+          whoever asks may notice that the one who answered was uneasy, or that it does not fit what they remember, the likelier the better they read people or reason, and never where there is nothing; the honest may be uneasy and a master of deceit is not; it is theirs alone, the word is believed less and its teller liked no less, and it may be pressed on
+      - batch: FIELDWORK, what somebody stands to lose by telling (`ED-IN-0631`, 2027-01-01)
+        added: 9
+        behaviour: >-
+          a wrong of one's own, a friend's, and a thing told in confidence are each kept in that order where a stranger's is told; one asked about somebody may tell, keep or deny knowing the gravest wrong they did, whatever newer news there is; argument brings out what is held back and not something else; whoever is given away, and whoever's confidence is broken, holds it against the one who told, and a refusal is held against nobody; what the asker already knows, and what was done to a place, is no secret; an answer that is none of theirs is refused
       - batch: FIELDWORK, who is to be met in a town (2027-01-01)
         added: 9
         behaviour: >-
@@ -241,6 +277,10 @@ lanes:
         added: 1
         behaviour: >-
           nobody offers a skill they have no rank in, nor to a pupil they believe has as much, and whoever knows nothing of the pupil still offers; and the probe that capability gates no other act fails where one does
+      - batch: a holder failing in health, told in private (`ED-WR-0128`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord's failing health is told by name to their kin and those sworn to them and to nobody else, and told again when they mend; and a death ends it unsaid
   engine:
     base: 1017
     warrants: []

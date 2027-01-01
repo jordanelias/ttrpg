@@ -955,6 +955,11 @@ _DOCUMENT_REACH = check_record_verb_rosters(
     {n: roster_map(n, "values") for n in ("read_to_addressee", "proclaimed")})
 READ_TO_ADDRESSEE = _DOCUMENT_REACH["read_to_addressee"]
 PROCLAIMED = _DOCUMENT_REACH["proclaimed"]
+SEALED_PAPERS = {kind: frozenset(verbs) for kind, verbs in roster_map("sealed_papers", "values").items()}      # ED-IN-0639: whose writing tells a bystander nothing but that it was written
+WRITTEN_AS = roster_map("sealed_papers", "bystander")["holds"]
+if not set(SEALED_PAPERS) <= set(RECORD_KINDS) or any(PROCLAIMED.get(k, frozenset()) & v for k, v in SEALED_PAPERS.items()):
+    raise Forbidden("`sealed_papers` names no record kind, or a paper `proclaimed` cries aloud", "rosters.yaml -- sealed_papers", needs="`record_kinds` members, under verbs `proclaimed` does not list",
+                    law="ED-IN-0639 -- a paper is a secret of its room or the realm's news, never both")
 # ⚠ ONE STEM READS BOTH VOCABULARIES, SO THEY MAY NOT SHARE A WORD. `exists:<kind>`
 # (`queries/world_q.py::WorldReader.read`) answers a `tenure_kinds` member as a live EDGE and a
 # `record_kinds` member as a Record OF THAT KIND; a word in both rosters would be answered by
@@ -2094,6 +2099,10 @@ KIN_ROLES = roster("kin_roles")
 # his own `kin` edge naming the dead man (`state/gate.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
 ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
 ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
+SEAT_HEIR_ORDER = roster("seat_heir_order", ordered=True)
+if set(SEAT_HEIR_ORDER) != set(ESTATE_HEIR_ORDER):
+    raise Unspecified("`rosters.yaml: seat_heir_order` names other roles than `estate_heir_order`", "rosters.yaml",
+                      needs=f"an order of {sorted(ESTATE_HEIR_ORDER)}", law="ED-FA-0162 -- one family, two orders")
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
     raise Unspecified(f"`rosters.yaml: estate_heir_order` names {sorted(set(ESTATE_HEIR_ORDER) - KIN_ROLES)!r}, no `kin_roles` member", "rosters.yaml",
                       needs=f"members of {sorted(KIN_ROLES)}", law="B37p.03 -- the heir's precedence is read off a kin edge's role")
@@ -2302,6 +2311,7 @@ DONE_TO_HOLDER = roster("done_to_holder")
 DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
 # B27.29: the deed kinds an Event that wrote nothing deposits ABOUT THE ACTOR, not about what the act named. Checked against the verb table's deed kinds at import, in `data/verbs.py::_check_actor_deed_kinds`; read by `epistemic.claim_subjects`.
 ACTOR_DEED_KINDS = roster("kinds_about_the_actor")
+GAVE_AWAY_KEY = "gave_away"       # FIELDWORK: what the fold writes on a telling that gave somebody away (`person_q.gives_away`), for WITNESS to name them by
 # B27.03 (SC_C edit 2): the deed kinds a sentence's Event emits -- the claim's subject may be the one the deed was done TO. Checked against the verb table's deed kinds at import, in
 # `data/verbs.py::_check_counterparty_kinds`; unioned into `queries/person_q.py::PAIRED_KINDS`.
 COUNTERPARTY_KINDS = roster("counterparty_kinds")
@@ -2573,6 +2583,11 @@ if tuple(QUESTIONING_LEVELS) != (CALM, PRESS):
 
 #: B26.01 (R-19-10): the predicate of the one claim a questioned man holds of being asked, `(questioner, questioned_about, <the question's subject>)` (`loop/witness.py`); a `person_predicates` member.
 QUESTIONED_ABOUT = "questioned_about"
+#: FIELDWORK (ED-FI-0061): what somebody who asked noticed of the answer, `(the matter, <one of these>, whoever answered)`: that they were uneasy, or that it does not fit. Each is one's own impression and is told to nobody.
+UNEASY, MISFIT = HINTS = ("uneasy", "misfit")
+HINT_KEY = "hints"       # the same, on the act that asked
+if not set(HINTS) <= set(PERSON_PREDICATES):
+    raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks one of {HINTS!r}", "rosters.yaml -- person_predicates", needs="both among the members", law="ED-FI-0061")
 if QUESTIONED_ABOUT not in PERSON_PREDICATES:
     raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks {QUESTIONED_ABOUT!r}", "rosters.yaml -- person_predicates",
                       needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")

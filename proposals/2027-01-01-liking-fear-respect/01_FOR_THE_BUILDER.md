@@ -1,6 +1,6 @@
 # Liking, fear and respect: for the builder
 
-## Status: PROPOSED and HELD, 2027-01-01 (merging does not approve it). Lane FA (reaches every lane in which a person chooses). Nothing here is built. Reference under `CLAUDE.md` §0.05. Answers `ED-FA-0144` to `0149`; carries out `ED-IN-0620` (`../2026-12-30-character-feeling/08_to_obey.md`, "08" here). Mended once after one critic (section 10). **The mended figures have had no second reader.**
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0172`: fear gets less, and later, than liking or respect, which changes 08's rule). Lane FA (reaches every lane in which a person chooses). Nothing here is built. Reference under `CLAUDE.md` §0.05. Answers `ED-FA-0144` to `0149`; carries out `ED-IN-0620` (`../2026-12-30-character-feeling/08_to_obey.md`, "08" here). Mended once after one critic (section 10). **The mended figures have had no second reader.**
 
 **Every number is an assumption for Jordan to correct.** Paths are under `engine/season/` unless they say otherwise. `pq` is `queries/person_q.py`, `choose` is `decision/choose.py`, `wq` is `queries/world_q.py`, `gate` is `state/gate.py`. "W1 s3" is world 1 after three seasons.
 
@@ -11,7 +11,7 @@
 3. **One join in talk:** the conversations session's `feeling_toward` returns three feelings, not one.
 4. What somebody *believes* another feels is one claim that a meeting leaves, read by Attunement.
 
-The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
+The unit is the step of feeling: a post is 10, a town one governs 7 (the war session's price, 1 January 2027: a part of one's rule, where a post is the whole), an oath 3. It belongs in `theirs_worth` (rosters.yaml), beside kin and post.
 
 ## 1. What each feeling is
 
@@ -27,7 +27,7 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 |---|---|---|
 | my post | 10 | they hold a seat that may dismiss me: ask `may_dismiss` (gate:1104) |
 | my freedom | 10 | theirs is the nearest seat over my home that stands above me: a commoner's lord, a lord's duke, a duke's King |
-| a town I govern | 4 | they lead another power |
+| a town I govern | 7 | they lead another power |
 | my body | wound 5, capture 10, death 15 | they are known to have done it to somebody, and not in a duel the hurt person accepted (`_duel_hurt`, pq:404) |
 
 **How likely** = (1 + times done) ÷ (4 + times done + times it came to nothing). This is 08's first guess, 1 in 4, worth four sightings.
@@ -36,7 +36,7 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 
 **My Will**: 1.5 at Will 1, 1 at 4, 0.5 at 7 (`about_mid`). **Their Presence**, once I have met them: from 0.25 at 1, through 1 at 4, to 1.75 at 7.
 
-**The King and the two rulers.** He cannot dismiss either (`may_dismiss` says no in all three worlds; Jordan's ruling of 2026-10-12). He can have them taken: `may_warrant` (gate:1418) says yes in all three. So by the one rule they fear him for their freedom: the Duke 2.5 to 3.8, the Duchess 1.7 to 2.5. 08 calls a duke "very hard to jail in their own seat", and nothing in the game reads that yet. If the rule stopped at one's own land, they would fear him only for a town: 1.0 to 1.5 and 0.7 to 1.0.
+**The King and the two rulers.** He cannot dismiss either (`may_dismiss` says no in all three worlds; Jordan's ruling of 2026-10-12). He can have them taken: `may_warrant` (gate:1418) says yes in all three. So by the one rule they fear him for their freedom: the Duke 2.5 to 3.8, the Duchess 1.7 to 2.5. 08 calls a duke "very hard to jail in their own seat", and nothing in the game reads that yet. If the rule stopped at one's own land, they would fear him only for a town: 1.8 to 2.6 and 1.2 to 1.8.
 
 ### Respect: what is due to their place, and what they have shown
 
@@ -47,19 +47,19 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 
 | mark | kinds of deed |
 |---|---|
-| good | `argument.won`, `motion.carried`, `field.won`, `duel.fought`, `determine.declared` (gave judgment), `site.built`, `site.restored`, `finding.made`, `plea.granted`, `compliance.given`, `body.tended`, `peace.accepted`; a skill believed at 5 or more |
+| good | `argument.won`, `motion.carried`, `field.won`, `duel.fought`, `determine.declared` (gave judgment), `site.built`, `site.restored`, `finding.made`, `plea.granted`, `compliance.given`, `body.tended`, `peace.accepted` |
 | bad | `challenge.declined`, `conceal.failed`, `record.forged`, `confidence.broken`, `petition.ignored`, `requisition.taken`, `commitment.ended` (only where it was owed to somebody) |
 | bold and wrong: good or bad by the onlooker (section 2) | `tenure.revoked`, `person.died`, `rung.seized`, `riot.put_down` |
 
 - A deed counts once for its kind and each one it touched, whoever it was done for. A harm to *me* is not counted here: liking has it.
 - **Manner** = a third of a step for each point of Grace over or under 4, once I have met them.
-- **Ability** comes from the skills session's `believed_capability` (pq:2224); `None` adds nothing. Leave `fit_term` to them, or ability counts twice.
+- **Ability is left out.** It is the skills session's, in `fit_term`. Counting a skill believed at 5 or more as a good mark was tried on main at 381654d0b, where everybody begins by knowing what everybody else is good at: 35 of 46 people then respected the Duchess most on the first day, before anybody had done anything.
 
 ### Shared
 
 - **Fading.** Neither fades by the calendar. When memory drops a claim, the feeling moves back toward its first guess. A lord who harms nobody is feared at the first guess for ever, unless refusals are seen to be let go.
 - **What goes with the post**: place, and the fear for post, freedom and town, once I believe somebody else holds it. **What stays**: shown, manner, wounds given.
-- **Believed dead, not feared** (the coordinator's ruling, 1 January 2027): while `believed_dead` (pq:4150) says so, every part of fear is 0; it returns whole when they are seen or heard to live. Respect stays. Today false rumours are common (after one season 9, 19 and 11 people wrongly believed the living King dead), so landing 1 waits for the session "Lies and rumours that make sense", which makes them rare. **The probes' figures were taken without this rule.**
+- **Believed dead, not feared** (the coordinator's ruling, 1 January 2027): while `believed_dead` (pq:4150) says so, every part of fear is 0; it returns whole when they are seen or heard to live. Respect stays. Today false rumours are common (after one season 9, 19 and 11 people wrongly believed the living King dead), so landing 1 waits for the session "Lies and rumours that make sense", which makes them rare. The figures on these pages were taken without this rule. With it, respect is unmoved and the King is the person most feared by 10, 9 and 11 people after one season, where it was 19, 20 and 20 (worlds 0 to 2): so many believe him dead.
 - **Giver unknown**: the post alone is feared and respected, by its rank.
 
 ### The first day
@@ -68,9 +68,9 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 
 | | of the King | of the Duchess | of the Duke | respect for an ordinary lord |
 |---|---|---|---|---|
-| King | | -2.6, 1.0, **2.9** | 0.4, 1.0, **2.9** | 0.97 |
-| Duchess | -3.0, 1.7 to 2.5, **2.2** | | 0.0, 0.7 to 1.0, **1.7** | 0.56 |
-| Duke | 0.0, 2.5 to 3.8, **1.7** | -4.0, 1.0 to 1.5, **1.3** | | 0.44 |
+| King | | -2.6, 1.8, **2.9** | 0.4, 1.8, **2.9** | 0.97 |
+| Duchess | -3.0, 1.7 to 2.5, **2.2** | | 0.0, 1.2 to 1.8, **1.7** | 0.56 |
+| Duke | 0.0, 2.5 to 3.8, **1.7** | -4.0, 1.8 to 2.6, **1.3** | | 0.44 |
 
 Only the Confessor stands level with them. All of it is place: nobody has seen a deed. One bad mark would cost the Duchess 1.9 with the Duke, more than her 0.9 over an ordinary lord, so if the past gives her one, give her a good one too.
 
@@ -118,6 +118,8 @@ Putting off is in the game: word that the order must wait (`PUT_OFF`, choose:184
 
 A liked lord and an equally respected one get the same yes or no. They differ in how the feeling is won and lost, and in who is believed.
 
+**What an order will say** (agreed with "Orders that move people", not built). Its paper carries `touches`, the ids the deed is done to, the receiver among them where it costs them something of their own, and the person who gives it. An empty list touches nobody; no key means the paper does not say. The deed weighs the gravest grade of the order's verb in `harm_grades` × how dear each id is to the receiver. **Decided by the coordinator, 1 January 2027, for Jordan to overturn:** raising men from a town is a harm to it at the lightest grade (0.33, as taking goods), except while an enemy army is on its land or before its walls; at most once a year for a town. Not built: one muster draws men from several towns in one act, and its news names the army and never the towns (`_raise`, loop/effects_army.py), so nobody can hold it against anybody. The news must first name each town. Once it does, no yearly cap is needed: a harm counts once for its kind and the one it touched (`_harms`, pq:409), so a townsman's whole resentment of a ruler for musters is 0.33 × 3, one step, however often they come.
+
 ### 3.2 Changes to 08
 
 1. Somebody moved only by fear puts an order off. 08 had putting off for anybody within half a step of undecided. **The largest change.**
@@ -157,9 +159,11 @@ The ask stage of `declare`; `wq.war_stage` stays free of feeling. At the strife 
 
 > + what I suppose they fear and respect in me - what I fear and respect in them
 
-"Suppose" is the newest reading from a meeting (section 5), else the first guess: the worst I could do ÷ 4, and my place. On the first day the King leans +1.6 toward asking either; the Duke -1.0 to -2.2 and the Duchess -0.7 to -1.5 toward asking the King; the Duke and Duchess +0.4 to +0.9 toward asking each other.
+"Suppose" is the newest reading from a meeting (section 5), else the first guess: the worst I could do ÷ 4, and my place. On the first day the King leans +0.8 toward asking either; the Duke -0.2 to -1.5 and the Duchess +0.1 to -0.7 toward asking the King; the Duke and Duchess +0.1 to +1.1 toward asking each other.
 
-The one asked weighs it by 3.1, with no middle: they yield or are silent. Asked for a town (-4) on the first day, five of the six pairs stay silent in every world. **The Duke yields one to the King (+1.5 to +2.8).** That comes of an oath of 3 and a town of only 4. Strife sets the price; at 7 nobody yields.
+The one asked weighs it by 3.1, with no middle: they yield or are silent. Asked for a town (-7) on the first day, nobody yields one. The Duke comes nearest, to the King (-1.5 to -0.2): a little more fear, or a favour, would do it.
+
+**A yes must cost something first.** On main an `accord` "reads here as all gift" (`terms_worth`, pq): in one trial the accused accepted all five old quarrels opened against them, though they dislike whoever offered. The rulers session has priced it on `claude/v19-rulers-terms` (not merged, not read here): land made over to the maker, and what that does to the aims of one's house. Join the feelings after that lands, in one place: `person_q.offer_weighed(p, who, terms, offer, fx)` (pull request 1207, read; it takes `p` alone, so the seats that stand over `p` must be handed to it for fear), which both the answer and "no, unless you also promise this" read. It also makes a broken promise touch whoever it was owed to, which is the `commitment.ended` mark respect counts (section 1).
 
 ### 3.5 Being received
 
@@ -257,6 +261,7 @@ Accuracy is `accuracy` (`modules/social_contest/proceeding.py`:804): 0.08 at Att
 
 - `score_terms` gains `fear` and `respect`; `TERM_NAMES` and `telling.yaml`'s `reasons` gain two words (`harness/chronicle.py:342` refuses a mismatch). Place is counted under `respect` when it was the largest owed, else under `duty`.
 - **A reason below 0 is moved to the other answer with its sign turned.** The choice is the same, and `spoke` (choose:1416) then names why somebody refused.
+- **Keep fear outside `admission_weight`** (choose:449): a remembered refusal multiplies every other reason toward nothing, costs included, so a refused order would make the next one look safer. (From the session that built how people choose, which found no other error of fact in 3.7 and 3.8.) If respect is ever joined to `fit_term`, regard is already halved there.
 - `felt_for` (choose:1423) says what the fear was for and whether the respect was for place or deeds.
 - Loudest reason for a yes or a putting off, in the saves: fear 42%, respect 27%, liking 24%, duty 7%.
 
@@ -283,18 +288,39 @@ Each runs worlds 0 to 2, four seasons, and moves the season's hash pins; say so 
 
 In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), `probe_design.py` (formulas, yearly report), `probe_orders`, `probe_parts`, `probe_scale`, `probe_cases`, `probe_years`, `tune_marks`. The first version is in `v1/`.
 
-| after three seasons | world 0 | world 1 | world 2 |
+Main at 381654d0b, 1 January 2027, with the judge's mend (#1217), the lies work and the war in it. Without skills (section 1).
+
+| after three / four seasons | world 0 | world 1 | world 2 |
 |---|---|---|---|
-| liking with fear / liking with respect / fear with respect | .08 / .10 / .31 | .02 / -.05 / .27 | .15 / .09 / .29 |
-| among the 48 to 54 pairs that hold fear: liking with fear, fear with respect | .02, .01 | -.06, .11 | .07, -.01 |
-| liked, not respected | 19 | 8 | 13 |
-| respected, not liked | 174 | 205 | 282 |
-| feared, not liked | 17 | 20 | 17 |
+| liking with fear | .03 / .06 | .06 / .11 | .16 / .02 |
+| liking with respect | .02 / .13 | -.02 / .00 | .04 / .00 |
+| fear with respect | .25 / .25 | .28 / .24 | .24 / .27 |
+| among the 45 to 52 pairs that hold fear: liking with fear; fear with respect (four seasons) | -.01; .08 | .11; .00 | -.09; .15 |
+| liked, not respected | 17 / 12 | 14 / 16 | 18 / 14 |
+| respected, not liked | 280 / 295 | 397 / 373 | 293 / 309 |
+| feared, not liked | 27 / 27 | 23 / 25 | 18 / 23 |
+| respect follows place | .75 / .75 | .73 / .69 | .71 / .76 |
+| rulers' mean respect for one another (first day 2.11) | 3.61 / 2.91 | 3.89 / 3.87 | 2.85 / 2.83 |
+| pairs in contempt | 70 / 89 | 94 / 106 | 47 / 86 |
+| different people most feared | 7 / 7 | 6 / 7 | 7 / **5** |
+| most fear the King, of those who fear anybody | 17 of 40 / 16 of 40 | 21 of 43 / 17 of 43 | 19 of 42 / 19 of 39 |
 
 **Tried and dropped:** failed motions as a bad mark (`tune_marks`: contempt 204 to 329 after four seasons in place of 112 to 169); lost arguments and botched papers, likewise; a dismissal resisted and an order ignored as bad marks (fear counts them already, and they alone had drained the rulers' respect); the three feelings as one plain sum; liking without a bound; a duke's fear of the lord of his own hall, whom he appointed himself.
 
 ## 9. Not verified
 
+- **What has been read again on main at 381654d0b:** section 8, and the figures in this entry. The worked choices (3.9), the first-day table (1), section 2, section 4 and the talk of section 5 are still from the older worlds.
+  - *First day:* the rulers now dislike one another by 1 each (the King 0.7). Respect is as it was but for one thing: the Duke's for the Duchess is 1.5 and for the King 2.0. All three receive one another.
+  - *Orders* (3.3): liking / fear / shown and manner / all three change 42 / 33 / 9 / 45% of answers. Errands: 74% done, 12% put off and then done, 12% put off and then refused, 2% refused.
+  - *Talk:* 12 / 3 / 9 / 16%.
+  - *Real orders to named people:* 58, where there were 18. Fear and respect change 13, and 16 if the order hurt a friend.
+  - *What people did in play:* 46 of the 58 were answered. In 37 the rule ends in the same yes or no. In 7 that were refused it has them obeyed, 5 at once and 2 late; in 2 that were obeyed, refused. The feelings are those at the season's end, not at the moment of answering.
+  - *The worked choices:* Stenskald no longer hates the Duke (-0.4, 0.4, -0.2), Solberg no longer dislikes the King, no throne changes hands, and the Duchess now goes when called, in time or late, in all four cases on record. Cases to take their place: fear, W2, the King calls Kolbrun Thale to attend (liking held to -5, fear of arrest 4.2): refused in play, put off and then done by the rule. Respect over dislike, W1, the King calls the Duchess (-2.8, fear 1.7, shown and manner 2.6): refused in play; she goes, and without respect would put it off. Scorn behind good manners, W1 s3, Frieda Kessler (Grace 6) and the Confessor (-1.6): he reads 1.6, the King, looking on, -0.2. The Duchess's dismissals, W1 s4, still part the same three: Torvi Heljason fears her at 8.0, where it would be 3.8 without them; the Duke respects her 1.1 more for them; Yrsa Vossen 2.1 less.
+  - None of this separates the judge's mend from everything else merged since e620d18c5.
+
+- **The price of a town went from 4 to 7 after the other tables were made.** Redone by it: the first day, 3.4, and `play/`. It moves only what rulers fear of one another; over the years the count of pairs in fear, the median and who is most feared stay as they were. Case 3's small fear (0.8) would be a little larger.
+
+- The worked choices and the tables are from worlds played before main's mend of the change of faith. `play/` holds the probes, what to run before landing 1, and the same readings on main at e620d18c5: the yearly shape holds, but of 18 real orders fear and respect change 1 as it stands, and case 1 (Stenskald) no longer occurs.
 - Who may dismiss whom was asked of each world's first day and used for all its seasons.
 - I did not check that new marks on a sighting leave `heritage_regard` and `title_ordinal` undisturbed.
 - 26 real orders to named people exist in the saves. What they would cost anybody is invented. House loyalty, wants and 08's two scales were not in the trial.
@@ -308,4 +334,4 @@ In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), 
 - *Mended:* "the letter of an order" was no act; it is now putting off. "Cornered" fired for nearly everybody.
 - *Mended:* two marks were counted twice and drained respect; princes outranked dukes; duels counted as harms; Grace and Presence hardly acted; offence was common; six changes to 08 went unlisted.
 - *Mended by removal:* the claim about ruling by fear alone, and the hearing's operands.
-- *Unmended:* respect is still mostly rank; the Duke gives up a town too easily (strife's price); Presence changes few answers, since few have met those they fear.
+- *Unmended:* respect is still mostly rank; Presence changes few answers, since few have met those they fear.

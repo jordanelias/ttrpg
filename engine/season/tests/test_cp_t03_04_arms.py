@@ -69,7 +69,7 @@ def test_only_the_authored_capabilities_hold_arms_at_landing_not_the_overlay():
     from ..harness.corpus_run import cast_overlay
     authored = {f"p_{cid.lower().replace('-', '_')}": cast.capabilities_of(r)[KEY]
                 for cid, r in cast.load().items() if KEY in cast.capabilities_of(r)}
-    assert len(authored) == 12, authored
+    assert len(authored) == 17, authored        # ED-WR-0130: five more
     seen = 0
     for seed in (0, 1, 2):
         got = {}
@@ -150,13 +150,14 @@ def test_falsifier_arms_5_rolls_pool_11_and_is_attacked_at_ob_mu_x_5_through_the
 
 
 def _a_season_of_fights(w, skip=(), rounds: int = 1) -> int:
-    """HAND-BUILT: who fights is chosen here; how each fight goes, and what it writes, is the game's own. In each of three places, in each of the first `rounds`
+    """HAND-BUILT: who fights is chosen here; how each fight goes, and what it writes, is the game's own. In each of three places with people enough that a
+    death in an earlier round leaves two, in each of the first `rounds`
     stretches, the first of the two living people there (by id, one person each, none of `skip`) chooses to `fight` the second. Returns the fights chosen."""
     rooms: dict = {}
     for pid in sorted(w.persons):
         if w.persons[pid].weight == 1 and pid not in skip:
             rooms.setdefault(place_of(w, pid), []).append(pid)
-    three = [ps for place, ps in sorted(rooms.items(), key=lambda x: str(x[0])) if place is not None and len(ps) > 1][:3]
+    three = [ps for place, ps in sorted(rooms.items(), key=lambda x: str(x[0])) if place is not None and len(ps) > rounds][:3]
     assert len(three) == 3
     d, chosen = SeasonDriver(w), {}
 
@@ -188,7 +189,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
-    assert len(authored) == 12 and set(authored.values()) == {3, 5}, authored
+    assert len(authored) == 17 and set(authored.values()) == {3, 4, 5}, authored        # ED-WR-0130: five more, at 3, 4 and 5
     assert _a_season_of_fights(w, skip=authored, rounds=2) == 6          # two rounds, so whoever the first mints a rank rolls again while he holds it
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
