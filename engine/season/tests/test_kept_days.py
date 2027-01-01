@@ -118,3 +118,13 @@ def test_a_court_whose_caller_cannot_sit_is_not_held_and_nobody_is_heard_at_it(m
     assert [(e.kind, e.observed[0].value) for e in w.log if e.kind.startswith("sitting.")][:1] == [("sitting.unkept", why)]
     assert _date(w)["closed"] and not any(a.verb == "speak" for a in w.acts) and not _judged(w)
     assert world_q.waiting_matters(w, VENUE) == [PARTY], "his case waits for another court"
+
+
+def test_a_court_a_man_calls_over_his_own_case_waits_for_another_judge(monkeypatch):
+    w = _town(monkeypatch, legs=1)
+    _seat_a_judge(w, PARTY)
+    _stands(w, DUKE, ELSEWHERE)
+    call = Act("cv", PARTY, "convene", payload={"subject": VENUE, "when": 0, "day": 40}, via="off_second")
+    _play(w, [(PARTY, 5, call), (DUKE, 19, _act("long", "research", via=None, subject="S"))], watch=lambda w, d: w.persons[DUKE].ledger.clear() if d.day in (19, 37) else None)
+    told = {(e.kind, e.observed[0].value) for e in w.log if e.kind.startswith("sitting.") and e.day == 40}
+    assert told == {("sitting.put_off", "no_judge")}, [(e.kind, e.day) for e in w.log if e.day == 40]

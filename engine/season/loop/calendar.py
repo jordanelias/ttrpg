@@ -284,19 +284,23 @@ def _tell(self, kind: str, did: str, d: dict, who, observed: tuple = ()) -> list
 
 
 def _without_their_caller(self, token: Token, day: int) -> list:
-    """THE SITTINGS OF `day` WHOSE CALLER IS NOT AT THEM. Where others who can judge the matter, or enough of a plot to be counted, have come, they hold it in the caller's place; where not, a caller who can
+    """THE SITTINGS OF `day` WHOSE CALLER IS NOT AT THEM, and the courts nobody there may judge at (a man who called one over his own case, and no other judge came). Where others who can judge the matter, or enough of a plot to be counted, have come, they hold it in the caller's place; where not, a caller who can
     still come names it a new day, once, and word of the first day is word of the new one (`world_q.tells_of_sitting`); else it is not held, and its matters wait for another court. Everyone summoned learns
     which, and why the caller was away. [ASSUMPTION; Jordan to correct: put off once, to the first day the caller can keep]"""
     w, out = self.w, []
     for did, d in list(w.dates.items()):
-        if (d["due_at"], due_day(d)) != (w.tick, day) or d.get("closed") or "named_by" not in d or world_q.for_parliament(w, d) or (why := world_q.why_absent(w, d)) is None:
+        if (d["due_at"], due_day(d)) != (w.tick, day) or d.get("closed") or "named_by" not in d or world_q.for_parliament(w, d):
             continue
+        why = world_q.why_absent(w, d)
         caller, old = d["caller"], [i for i in w.docket if i.get("date") == did]
         if d.get("motion"):
-            held = sum(x in w.persons and world_q.motion_present(w, x, did) for x in d["called"]) >= MOTION_QUORUM
+            held = why is None or sum(x in w.persons and world_q.motion_present(w, x, did) for x in d["called"]) >= MOTION_QUORUM
         else:
-            held = any(x != caller and did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) and world_q.hearings_before(w, w.persons[x], (i["matter"],))
+            held = any((x != caller or why is None) and did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) and world_q.hearings_before(w, w.persons[x], (i["matter"],))
                        for i in old for x in world_q.judging_set(w, d["venue"], i["matter"]))
+        if held and why is None:
+            continue
+        why = why or "no_judge"
         put_off = not held and why not in world_q.NOT_COMING and "adjourned_from" not in d
         later = None
         if put_off:
