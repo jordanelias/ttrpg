@@ -11649,6 +11649,16 @@
             ],
             "steps": 6
           },
+          "had_out": {
+            "answered_by": [
+              "interview"
+            ]
+          },
+          "ride_to": {
+            "answered_by": [
+              "move"
+            ]
+          },
           "siege": {
             "answered_by": [
               "surrender"
