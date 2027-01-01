@@ -68,6 +68,7 @@ from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
+from ..data.rosters import APPROACH_REFUSED, SEASONS_OF_YEAR
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data import goals as _goals
@@ -155,7 +156,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order to go and see that they gave and the word its bearer sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -195,6 +196,8 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
 
     def rank(c) -> int:
         if id(c) in served:
+            return 2
+        if c.predicate in POST_DECLINED_KINDS and c.doer == p.id and c.when >= tick - len(SEASONS_OF_YEAR):      # who turned a post down, for as long as they are not asked again (`declined_post`)
             return 2
         if c.predicate == WAR_DECLARED_KIND and (c.when, c.lap, c.chain) not in past:
             return 2
@@ -4956,6 +4959,12 @@ if not SEAT_FOUNDING_KINDS or not SEAT_FOUNDING_KINDS <= _FOUNDING_EMITS:
     raise SystemExit(f"rosters.yaml: seat_founding_kinds {sorted(SEAT_FOUNDING_KINDS)} is empty or names kinds no verb writing `Office.exists` emits ({sorted(_FOUNDING_EMITS)})")
 
 
+#: The two ways an offer of a post comes to a no: they would not see whoever offered it, or answered the letter so.
+POST_DECLINED_KINDS = frozenset((APPROACH_REFUSED, *_verbs.VERB_TABLE["confer"].refusals_by_clause["declined"]))
+#: And the ways an appointment comes to nothing: a no, or the room that would not have it.
+APPOINTMENT_LOST = POST_DECLINED_KINDS | frozenset(_verbs.VERB_TABLE["confer"].emits_by_degree["Failure"])
+
+
 def _seat_news(ledger, obj) -> list:
     """`[(when, lap, predicate)]` OF EVERY CLAIM IN `ledger` ABOUT `obj` THAT SAYS SOMEBODY CAME TO HOLD IT OR CEASED
     TO, or THAT IT WAS FOUNDED EMPTY (`SEAT_FOUNDING_KINDS`), in ledger order. `vacant_named`'s read; `holders_named` reads its own."""
@@ -4967,6 +4976,12 @@ def opening_kinds(obj) -> "tuple | frozenset":
     """The kinds of claim that say somebody came to hold `obj`. A SEAT is held by what fills one (`SEAT_OPENING_KINDS`): a ruling also opens a hold, on its paper, and names the judge's
     seat beside whoever it was given on, who holds no seat by it."""
     return SEAT_OPENING_KINDS if str(obj).startswith(SEAT_PREFIX) else HOLD_OPEN_KINDS
+
+
+def declined_post(p: Person, seat: str) -> frozenset:
+    """ED-FA-0141: WHOM `p`'S OWN LEDGER SAYS TURNED `seat` DOWN WITHIN THE YEAR WHEN THEY OFFERED IT, face to face or by letter."""
+    since = fade_of(p)[0] - len(SEASONS_OF_YEAR)
+    return frozenset(c.touched for c in p.ledger if c.subject == seat and c.predicate in POST_DECLINED_KINDS and c.doer == p.id and c.touched is not None and c.when >= since)
 
 
 def holders_named(ledger, obj) -> tuple:
