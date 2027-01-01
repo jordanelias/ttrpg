@@ -43,14 +43,14 @@ from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16:
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.cast import MEMBER_BAND
-from ..data.rosters import HARM_GRADES, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
+from ..data.rosters import HARM_GRADES, QUARREL_GAINS, SOFT_MEANS, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
-    FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+    CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
@@ -126,7 +126,7 @@ from .person_q import (
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import _last_moved, is_news      # ORDERS: what one sent to see has learned since he came
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
-from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
+from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
@@ -150,6 +150,7 @@ from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, 
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
 from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
+from ..state.containment import edge_named
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
 from ..state.carriers import is_clock_stage, Act, Claim, Event, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
@@ -4274,6 +4275,10 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     TRACE.query("mustered", "resolver")
     here = _subtree(w, rung_id)
     inside = set(members(w, faction))
+    if FACTION_BY_PROP.get(faction) in CAUSE_FACTIONS:      # whoever heads a house stands with it in arms, though sworn to a cause (`faction_holding`), and on one side only
+        inside = {p for p in inside if not headed_houses(w, p)}
+    elif (chief := head(w, faction)) in w.persons and faction_holding(w, chief) == faction:
+        inside.add(chief)
     return sorted(p for p in _present_in(w, here) if p in inside and not held_in_place(w, p))
 
 
@@ -4320,7 +4325,7 @@ def _marched_in(w: World) -> dict:
                 if a is not None and to == subject_of(a):       # only a `march` emits `army.arrived`
                     whose = seat_faction(w, a.via) or faction_of(w, a.actor)     # `_occupation_opens`' own reading of an act that names no seat
                     held_by = next((o.value for o in e.observed if o.subject == to and o.predicate == HELD_BY_PREDICATE), None)
-                    if held_by is None or _faction_at(w, held_by, e.emitted_at, faction_props(w)) != whose:
+                    if held_by is None or whose not in (_faction_at(w, held_by, e.emitted_at, faction_props(w)), faction_holding(w, held_by)):
                         got[who] = (to, whose)
                     else:
                         got.pop(who, None)
@@ -4989,7 +4994,7 @@ def may_take_in_person(w: World, via: str, actor: str, rid: str) -> bool:
 
 
 def place_seizable_by(w: World, via: str, rid: str, side_of: Optional[Callable] = None) -> Optional[str]:
-    """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), ADMITTED (`purview_or_occupation`'s occupation arm) AND RESISTED (its Partial band) ON:
+    """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), AND ADMITTED (`purview_or_occupation`'s occupation arm) ON:
     the occupying faction (`occupying_faction`, `unheld=True` as `_seize_rung` asks it) where the place carries NO hold of its own (a town held through its
     territory: there is no holder's `hold` for the gate's `seizure` to close) or the seat's purview reaches it (`may_seize`'s third conjunct alone; a territory
     always carries a hold). `None` otherwise. IT IS NARROWER THAN SUCCESS: it does not ask `may_seize`'s other conjuncts (the seat's grant carrying
@@ -5445,8 +5450,49 @@ def away(w: World, abroad: Optional[dict] = None) -> dict:
     return out
 
 
+def army_larder(w: World, treasury: str, left: Optional[dict] = None) -> list:
+    """v19 A TOWN CAN FALL: `[(rung, {kind: units}), ...]`, WHAT THE ARMIES ABROAD THAT EAT FROM `treasury` MAY EAT, in the order it is eaten: that store, which goes with them, then, while the road behind them is open
+    (`_road_behind`), the town each set out from and the other towns OF THEIR OWN SIDE that it is joined to (`_beyond_towns`: the open roads a hungry town is fed by, nearest first). A town gives only what it holds past
+    its own people's food until the next harvest, and nobody has to send it (ED-SE-0097). `left`, `{rung: {kind: units}}`, is what a barrier's eating has already left. A town that is itself shut sends nothing out.
+    [LIMIT: two hosts that marched through seats of one place share its store and each other's towns.] [ASSUMPTION; Jordan to correct]"""
+    line, reach, draw = [treasury], _beyond_towns(w), subsistence_draw(w)
+    hosts = {c: read["faction"] for c, (read, at) in _abroad(w).items() if at == treasury}
+    hosts.update({b.id: seat_faction(w, b.under_way.act.via) for b in besiegers(w) if seat_treasury(w, b.under_way.act.via) == treasury})
+    for leader, mine in hosts.items():
+        town = _road_behind(w, leader, mine)
+        line += [r for r in ((town, *reach[town]) if reach.get(town) is not None else ()) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND and holder_faction_of(w, r) == mine]
+    out, eaten = [], sorted(field_ration(w))
+    year = len(SEASONS_OF_YEAR)
+    to_harvest = max(1, next((n for n in range(left is None, year + 1) if harvest_tick(w, w.tick + n) == w.tick + n), year))       # the seasons its people eat before grain comes in again; while a barrier's eating is done (`left`) this season's harvest is still to come. Never less than one, for a harvest may be bad
+    for r in dict.fromkeys(line):
+        held = {**(w.rungs[r].stores or {}), **(left or {}).get(r, {})}
+        kept = demanded(w, r, draw) if r != treasury else {}
+        out.append((r, {k: max(0, held.get(k, 0) - to_harvest * kept.get(k, 0)) for k in eaten}))
+    return out
+
+
+def _road_behind(w: World, leader: str, mine: str) -> Optional[str]:
+    """THE TOWN THE ARMY `leader` LEADS ABROAD SET OUT FROM (for one who stands in an enemy's town, the town he lives in), or `None` where the road from it is closed: a town on the way, its two ends aside, is held by a side
+    at war with `mine`, or another's host shuts it. So an army is cut off by whoever takes a town behind it."""
+    p = w.persons[leader]
+    u = p.under_way
+    if marching(p) is not None:
+        base, to = u.mustered or u.origin, u.to
+    elif u is not None:
+        base, to = march_origin(w, leader), subject_of(u.act)
+    else:
+        base, to = residence_of(w).get(leader), march_origin(w, leader)
+    a, b = (settlement_at(w, r) if r is not None else None for r in (base, to))
+    if a is None:
+        return None
+    roads = _war_roads(w)
+    shut = {roads.rung_of[c] for c, cuts in roads.shut.items() if any(cut.who not in (None, mine) for cut in cuts)}
+    between = list((route(w, a, b) or ((),))[0])[1:-1] if b is not None and a != b else ()
+    return None if any(r in shut or ((h := holder_faction_of(w, r)) not in (None, mine) and at_war(w, mine, h)) for r in between) else a
+
+
 def unfed(w: World, leader: Optional[str]) -> bool:
-    """v19 TIRED AND HUNGRY: WHETHER THE ARMY `leader` LEADS ABROAD, or the host he besieges with, EATS FROM A STORE THAT CANNOT FEED IT NOW: `settlements.provision` feeds fewer than all who eat from that store (`away`)."""
+    """v19 TIRED AND HUNGRY: WHETHER THE ARMY `leader` LEADS ABROAD, or the host he besieges with, CANNOT BE FED NOW: what it may eat (`army_larder`) feeds fewer than all who eat from it (`away`, `settlements.provision`)."""
     if leader not in w.persons:
         return False
     abroad = _abroad(w)
@@ -5455,7 +5501,13 @@ def unfed(w: World, leader: Optional[str]) -> bool:
     if treasury is None:
         return False
     units = sum(n for n, at in away(w, abroad).values() if at == treasury)
-    return _entry(PROVISION)(ProvisionInput(units, tuple((w.rungs[treasury].stores or {}).items()), tuple(sorted(field_ration(w).items())))).troops < units
+    return _entry(PROVISION)(provision_input(w, units, army_larder(w, treasury))).troops < units
+
+
+def provision_input(w: World, units: int, larder: list) -> ProvisionInput:
+    """THE PROJECTION `settlements.provision` reads: `units` weight units, what there is to eat (`army_larder`) summed by kind, and the ration (`field_ration`). Read-only."""
+    ration = field_ration(w)
+    return ProvisionInput(units, tuple((k, sum(there.get(k, 0) for _r, there in larder)) for k in sorted(ration)), tuple(sorted(ration.items())))
 
 
 MARCH_UP_KINDS = tuple(dict.fromkeys(k for band, kinds in VERB_TABLE["march"].emits_by_degree.items() if band != DECLARED for k in kinds[:1])) + tuple(VERB_TABLE["march"].emits_on_refusal)
@@ -5530,7 +5582,7 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
 
 
 def enclosing_province(w: World, rung_id: Optional[str]) -> Optional[str]:
-    """v19 PROVINCES: THE PROVINCE `rung_id` LIES IN, its `province` rung (itself included), answering the land's own territory where no province lies over it (Himmelenger) and
+    """v19 PROVINCES: THE PROVINCE `rung_id` LIES IN, its `province` rung (itself included), answering the land's own territory where no province lies over it (Himmelenger, and Halvardshelm, whose land hangs under another duchy than its province's: ED-SE-0120) and
     `None` where there is no land. It is ONE for the season's weather and cards, word of hunger between sister towns and the march limit. `enclosing_territory` is THE TOWN'S OWN
     LAND: what is held, seized, occupied, cut off in war or counted for victory. What an old map area states is read by its code (`geography.area_of`) or its chief land (`area_rung`)."""
     for r in ancestry(w, rung_id) if rung_id else ():
@@ -5769,15 +5821,17 @@ def sovereign_fraction(w: World, rung_id: str) -> tuple[float, int]:
 def provinces_of(w: World, rung_id: str) -> dict:
     """`{faction Proposition id: [province rung ids]}` -- the provinces beneath `rung_id` that one faction holds WHOLE (ED-SE-0112).
 
-    A province is a fixed list of towns (`valoria_geography_v30.yaml: provinces`), built as a `province` rung over their territories. It belongs to a faction only while that
+    A province is a fixed list of towns (`valoria_geography_v30.yaml: provinces`), built as a `province` rung over their territories; a listed town another power held when the game began hangs under that
+    power's duchy and counts all the same (ED-SE-0119; `geography.province_lands`). It belongs to a faction only while that
     faction holds EVERY one of them; lose one and it is nobody's, the others still held. No hold is ever written on the province itself, and nothing is stored (L3): a town
     changing hands breaks it and its return makes it whole. A province rung asked about is not in its own answer."""
     TRACE.query("provinces_of", "resolver")
     out: dict = {}
+    listed = geo_data.province_lands()
     for prov in sorted(r for r in descendants(w, rung_id) if r in w.rungs and w.rungs[r].kind == "province"):
         holders = set()
-        for land in descendants(w, prov):
-            if w.rungs[land].kind == "territory":
+        for land in {*descendants(w, prov), *listed.get(prov, ())}:
+            if land in w.rungs and w.rungs[land].kind == "territory":
                 t = governing_hold(w, land)
                 holders.add(None if t is None else faction_holding(w, t.subject))
         if len(holders) == 1 and (holder := holders.pop()) is not None:
@@ -5797,6 +5851,12 @@ def faction_props(w: World) -> frozenset:
     the set, as `FACTION_BY_PROP` always answered; a caller that needs the Proposition tests `w.propositions` too.
     ⚠ NO `TRACE.query` ROW: `faction_holding` reads it on `endings_reached`'s route, which must write none."""
     return frozenset(FACTION_BY_PROP).union(pid for pid, q in w.propositions.items() if is_faction_proposition(pid, q))
+
+
+def headed_houses(w: World, pid: str) -> list:
+    """THE HOUSES (not causes, `rosters.yaml: cause_templates`) WHOSE HEAD SEAT `pid` HOLDS, as their Propositions."""
+    mine = {t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live}
+    return [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in mine]
 
 
 def faction_holding(w: World, subject: str) -> "str | None":
@@ -5826,7 +5886,20 @@ def faction_holding(w: World, subject: str) -> "str | None":
     allegiances, so inventing one here would put a ruling in a Query.
 
     B21b.05 (IN-30): "a faction" is `faction_props`' answer, so a holder committed to an EMERGED creed holds land
-    under it and that land is not `uncontrolled`."""
+    under it and that land is not `uncontrolled`.
+
+    A HEAD SWORN TO A CAUSE (the Church, the Restoration) OR TO NOBODY keeps their seat (`loop/effects_information.py::_eff_commit`), so what they hold is still their house's
+    (ED-FA-0122, ED-FA-0124: land stays with the house): a king who swears to the Church does not hand it his towns. Of two houses headed, the one they were sworn to last. What a person
+    is SWORN to is `sworn_faction`'s: the law a king rules by and a throne's ending read that."""
+    sole = sworn_faction(w, subject)
+    if subject not in w.persons or (FACTION_BY_PROP.get(sole) not in CAUSE_FACTIONS if sole is not None else own_factions(w, w.persons[subject])):
+        return sole
+    sworn = lambda house: max((t.until or 0 for t in w.persons[subject].tenures if t.kind == "commit" and t.object == house), default=-1)
+    return max(headed_houses(w, subject), key=sworn, default=sole)
+
+
+def sworn_faction(w: World, subject: str) -> "str | None":
+    """THE ONE FACTION `subject` IS SWORN TO by a live `commit`, itself where it is a faction, or `None` for none or several."""
     factions = faction_props(w)
     if subject in w.propositions and subject in factions:
         return subject
@@ -6203,12 +6276,17 @@ def _ending_selected(w: World, row) -> list:
                     f"a branch for it, beside `ENDING_SELECTORS`' three")
 
 
+def _under(w: World, place: str, t: Tenure) -> Optional[str]:
+    """WHOSE `place` COUNTS AS for an ending: land its holder's house's, a seat that of the faction its holder is sworn to (a king converted)."""
+    return (faction_holding if place in w.rungs else sworn_faction)(w, t.subject)
+
+
 def _counts_for(w: World, selected: list) -> tuple:
     """`([faction or None, ...], [Tenure, ...])` for `_ending_selected`'s places: the faction each counts for -- its holder's, or, for LAND an accord in force binds to the
     faction in the realm's highest office, that one (R21: treaties count; a seat is never bound) -- and the edges those accords stand on, whose opening is a change of control."""
     top = hold_force(w, seat) if (seat := realm_head_seat(w)) is not None else None
     crown = faction_holding(w, top.subject) if top is not None else None
-    accords, own = accords_in_force(w, crown), [faction_holding(w, t.subject) if t is not None else None for _, t in selected]
+    accords, own = accords_in_force(w, crown), [_under(w, r, t) if t is not None else None for r, t in selected]
     bound = [f in accords and r in w.rungs for (r, _), f in zip(selected, own)]
     return [crown if b else f for b, f in zip(bound, own)], [x for f in sorted({f for b, f in zip(bound, own) if b}) for x in accords[f]]
 
@@ -6228,8 +6306,8 @@ def _ending_edges(w: World, row) -> tuple:
     if None in counted or set(counted) != want:
         return ()
     commits = []
-    for t in holds:
-        own = faction_holding(w, t.subject)     # his own faction, on bound land too: his changing it moves control
+    for place, t in selected:
+        own = _under(w, place, t)     # his own faction, on bound land too: his changing it moves control
         mine = [c for c in (w.persons[t.subject].tenures if t.subject in w.persons else ())
                 if c.kind == "commit" and c.live and c.object == own]
         if len(mine) == 1:                  # the SOLE commit: one the condition fails without
@@ -7538,6 +7616,7 @@ def demands_on(w: World, p: Person) -> dict:
 # WAR BUILDS UP, THEN TIPS (Jordan, 2026-12-31, ED-FA-0127: "War is something that needs to occur after building up over time then there's a tipping point"). No number is kept: both are read from what the head remembers.
 WAR_BUILD = len(SEASONS_OF_YEAR)      # the seasons since the first harm before a quarrel has built up: a year. [Jordan, 2027-01-01: "with the build-up and last straw", put as at least a year]
 WAR_HARM_SEASONS = 2   # and the different seasons harm must have come in, so that one bad season is no build-up [ASSUMPTION; Jordan to correct]
+WAR_MEANS = 2          # the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]
 WAR_STRAW_GRADE = 1    # the least grave harm that can be the last straw (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]
 
 
@@ -7577,8 +7656,66 @@ def held_then(w: World, place: str, when: int) -> frozenset:
     return frozenset({holder_faction_of(w, place)} - {None})
 
 
+def _brought_by(w: World, e: Event, judge: str) -> Optional[str]:
+    """WHO BROUGHT THE MATTER A JUDGMENT SETTLED: the maker of the petition it was docketed or opened on, else whoever opened the case; `None` where that was the judge, of their own motion, or nothing says."""
+    for cause in (event_by_id(w, k) for k in e.causes):
+        if cause is None:
+            continue
+        opening = causing_act(w, cause) if cause.kind == "case.opened" else None
+        plea = opening.payload.get(DOCKET_PETITION) if opening is not None and isinstance(opening.payload, dict) else next(
+            (x.subject for x in cause.changes if getattr(w.records.get(x.subject), "kind", None) == PETITION_RECORD_KIND), None) if cause.kind in DOCKETING_KINDS else None
+        by = asker_of(w, plea) if plea in w.records else opening.actor if opening is not None else None
+        if by is not None:
+            return None if by == judge else by
+    return None
+
+
+@kept_while_reading
+def gains_done(w: World) -> tuple:
+    """ED-FA-0144, BEING GAINED ON: `((Event, who brought it, whom it was done to), ...)`: the quiet ways one house has lost ground to another (`rosters.yaml: quarrel_gains`), each laid to whoever BROUGHT it, never to the judge
+    or to whoever counted the votes: a judgment that binds somebody, to `_brought_by`; a motion carried, to its mover; a lord won away -- an oath to one house given up before its term, and one sworn to another by the same lord
+    that season or the next, asked for or offered (`retain`), with no tie left to the first -- to whoever sat in the seat sworn to. Read off the log, once a reading."""
+    out = []
+    for _i, e in w.log.of_kinds(tuple(QUARREL_GAINS)):
+        act = causing_act(w, e)
+        if act is None or not isinstance(act.payload, dict):
+            continue
+        if e.kind == DETERMINED_KIND:
+            man = subject_of(act)
+            if any((t := edge_named(w, x.subject)) is not None and t.subject == man and (t.kind in RESTRAINT_KINDS or t.imposed) for x in e.changes) and (by := _brought_by(w, e, act.actor)) is not None:
+                out.append((e, by, man))
+        elif act.verb == "motion":
+            if (d := w.dates.get(act.payload.get(MOTION_KEY))) is not None:
+                out.append((e, d["caller"], d["against"]))
+        else:
+            man, seat = (act.actor, subject_of(act)) if act.verb == "oblige" else (act.payload.get("to"), act.via)
+            if man not in w.persons or seat not in w.offices:
+                continue
+            ties = [(seat_faction(w, t.object) if t.kind == "oblige" else t.object, t) for t in w.persons[man].tenures if t.kind in ("oblige", "commit") and not t.imposed]
+            kept = {f for f, t in ties if t.since <= e.emitted_at and (t.until is None or t.until > e.emitted_at)}
+            left = {f for f, t in ties if t.kind == "oblige" and t.until is not None and e.emitted_at - 1 <= t.until <= e.emitted_at and (t.term is None or t.until < t.term.matures_at)}
+            lord = next((t.subject for t in sorted(edges_to(w, "hold", seat), key=lambda t: -t.since) if t.since <= e.emitted_at), None)
+            out += [(e, lord, f) for f in sorted(left - kept - {None, seat_faction(w, seat)}) if lord is not None]
+    return tuple(out)
+
+
+def gains_known(w: World, p: Person) -> tuple:
+    """`((who brought it, its kind, whom it was done to, claim), ...)`: of `gains_done`, those `p` has heard of, from the public record or from anybody, and not wholly forgiven: each by the first claim they hold of its kind about
+    anything or anyone in it, no older than the deed. They build a quarrel and feed no feeling (`person_q._harms` reads none of them)."""
+    heard = [c for c in p.ledger if c.predicate in QUARREL_GAINS]
+    out, done = [], gains_done(w) if heard else ()
+    for e, by, to in done:
+        act = causing_act(w, e)
+        about = {to, *(x.subject for x in e.changes), act.actor, act.payload.get("subject"), act.payload.get("to")}
+        later = min((o.emitted_at for o, _by, x in done if o.kind == e.kind and x == to and o.emitted_at > e.emitted_at), default=math.inf)      # word of a later loss of the same kind is no word of this one
+        c = next((c for c in heard if c.predicate == e.kind and c.subject in about and e.emitted_at <= c.when < max(later, e.emitted_at + 1)), None)
+        if c is not None and by != p.id and not any((c.when, c.lap) <= at and not left for at, left in forgiven_since(p, by)):
+            out.append((by, e.kind, to, c))
+    return tuple(out)
+
+
 def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
-    """THE QUARREL OF `own` WITH `target`, as its head `p` knows it: `((season heard, grade, claim id), ...)` in the order heard, one for each harm done by anyone of `target` to anyone, any place or any work of `own`, that `p`
+    """THE QUARREL OF `own` WITH `target`, as its head `p` knows it: `((season heard, grade, claim id), ...)` in the order heard, one for each harm done, or ground gained (`gains_known`), by anyone of `target` to anyone, any place or any work of `own`, that `p`
     has heard of and not forgiven since the last peace between the two. A demand refused is no harm, or a house could build its own quarrel. Each is read by the house they were of when it was heard (`house_then`, `held_then`). STATED LIMIT: a work
     pulled down is no longer anybody's, and is not read. A wrong from before the first season counts, dated below 0 (ED-FA-0151)."""
     since = _last_peace(w, own, target)
@@ -7591,7 +7728,8 @@ def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
         if kind == SEIZED_KIND and (when < 0 or place not in w.rungs):      # lost before the first season, or razed: nothing says whose it was but the word sent to its lord that it was taken
             return True
         return place in w.rungs and own in held_then(w, place, when)
-    out = {(c.when, HARM_GRADES[kind], c.id): (c.when, c.lap) for doer, kind, to, c in harms_known(p) if c.when > since and house_then(w, doer, c.when) == target and ours(to, c.when, kind)}
+    graded = (*((*x, HARM_GRADES[x[1]]) for x in harms_known(p)), *((*x, QUARREL_GAINS[x[1]]) for x in gains_known(w, p)))
+    out = {(c.when, grade, c.id): (c.when, c.lap) for doer, kind, to, c, grade in graded if c.when > since and house_then(w, doer, c.when) == target and ours(to, c.when, kind)}
     return tuple(sorted(out, key=lambda k: (out[k], k)))
 
 
@@ -7617,13 +7755,38 @@ def last_straw(w: World, harms: tuple, asked: Proposition) -> Optional[tuple]:
     return None if fresh is None or fresh == harms[0][2] else (fresh, harms[0][2])
 
 
-WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
+WAR_ASK, WAR_APPEAL, WAR_MEANS_OWED, WAR_OPEN = "ask", "appeal", "means", "open"
 WAR_WEARY = state_line("war_standing", "weary")          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
+
+
+def means_tried(w: World, p: Person, target: str, since: int) -> frozenset:
+    """ED-FA-0144: THE KINDS OF SOFT MEANS `p` HAS THEMSELVES USED ON ANYONE OR ANY LAND OF `target` SINCE THE SEASON `since`: each act of `rosters.yaml: soft_means` that came to something (an Event its row emits, not a refusal),
+    where what that row says it is aimed at is theirs. What they did is so whether or not they remember it. Counting another's motion is no motion of one's own."""
+    def theirs(x) -> bool:
+        return isinstance(x, str) and (house_then(w, x, w.tick) if x in w.persons else holder_faction_of(w, x) if x in w.rungs else None) == target
+    done = set()
+    for verb, aimed_at in SOFT_MEANS.items():
+        for _i, e in w.log.of_kinds(tuple(VERB_TABLE[verb].emits or sorted({k for ks in VERB_TABLE[verb].emits_by_degree.values() for k in ks}))):
+            act = causing_act(w, e) if verb not in done and e.emitted_at >= since else None
+            if act is not None and act.verb == verb and act.actor == p.id and isinstance(act.payload, dict) and MOTION_KEY not in act.payload and any(theirs(act.payload.get(k)) for k in aimed_at):
+                done.add(verb)
+    return frozenset(done)
+
+
+def _struck_first(p: Person, harms: tuple) -> bool:
+    """IS ONE OF `harms` A TOWN OR LAND OF THEIRS BESIEGED OR TAKEN: the two soft means bind whoever opens a war, and not a head answering force."""
+    ids = {i for _when, _grade, i in harms}
+    return any(c.id in ids and c.predicate in WAR_ON_PLACES for c in p.ledger)
+
+
+def means_owed(w: World, p: Person) -> tuple:
+    """WHOSE HOUSE `p` COULD GO TO WAR WITH BUT FOR SOFT MEANS NOT YET TRIED (`WAR_MEANS_OWED`), by their heads: the occasion `war_means`, which says so to whoever plays them."""
+    return tuple(h for own in declares_for(w, p) for target in sorted(FACTION_BY_PROP) if war_stage(w, p, own, target) == WAR_MEANS_OWED and (h := head(w, target)) is not None)
 
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
     """HOW FAR THE QUARREL OF `own` WITH `target` HAS COME, for its head `p`: `ask`, a demand may be made; `appeal`, it is made and the King is to be asked; `open`, both have stood a season
-    unmet and a last straw has fallen: war may be declared; `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
+    unmet, they have tried two soft means on that house since the first harm (`means_tried`), or it has besieged or taken ground of theirs, and a last straw has fallen: war may be declared; `means`, all but the two means; `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
     nor with or by one from outside the realm (ED-FA-0112, 0113)."""
     if own == target or head(w, target) == p.id or {own, target} & FOREIGN_FACTION_IDS or at_war(w, own, target) or not any(
             holder_faction_of(w, r) == target for r in w.rungs if w.rungs[r].kind in MARCH_TARGET_KINDS):
@@ -7636,7 +7799,9 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
         return WAR_ASK
     if _king_apart(w, own, target) not in (None, p.id) and not _king_asked(w, asked.id, w.tick):
         return None if _king_asked(w, asked.id, w.tick + 1) else WAR_APPEAL
-    return WAR_OPEN if asked.when < w.tick and last_straw(w, harms, asked) is not None else None
+    if asked.when >= w.tick or last_straw(w, harms, asked) is None:
+        return None
+    return WAR_OPEN if _struck_first(p, harms) or len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else WAR_MEANS_OWED
 
 
 def war_straws(w: World, p: Person, targets) -> tuple:
@@ -9450,7 +9615,7 @@ def homeward(w: World, p: Person) -> tuple:
 
 
 def held_by_his_siege(w: World, p: Person) -> bool:
-    """IS `p` SITTING BEFORE A TOWN HELD BY A SIDE THEIR OWN IS AT WAR WITH (v19 SIEGES): such a commander is offered no road away but a relief; a lord's order, obeyed, still takes them off it.
+    """IS `p` SITTING BEFORE A TOWN HELD BY A SIDE THEIR OWN IS AT WAR WITH (v19 SIEGES): such a commander is offered no road away but a relief, and the storm of the walls before him; a lord's order, obeyed, still takes them off it.
     No war, no holder, or a new holder their side has no war with: nothing binds them, since no act gives a siege up [ASSUMPTION; Jordan to correct]."""
     u = p.under_way
     if u is None or u.until != NO_END or not any(b.id == p.id for b in besiegers(w)):
@@ -9469,6 +9634,11 @@ def army_at_drill(w: World, p: Person) -> bool:
     return any(at_drill(w, f, host) for f, host in _hosts(w, p))
 
 
+def _reliefs(w: World, p: Person, mine: set) -> set:
+    """The places of the sides `mine` that `p` knows to be shut in by another's siege (`sieges_known`)."""
+    return {march_place(w, t) for b, shut in sieges_known(w, p) for t in shut if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)}}
+
+
 def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct; revert: `march` declares `Rung` again and drop the term in `questions_for`]), sorted by id: the
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
@@ -9480,15 +9650,15 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     out.update(field_occasions(w, p, named))
     mine = {seat_faction(w, v) for v in _muster_seats(w, p)}
     # A RELIEF: a town of their side that is shut in is a place they may march on, once `sieges_known` (ED-WR-0124) [ASSUMPTION; Jordan to correct]
-    for b, shut in sieges_known(w, p):
-        out.update(t for t in shut if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)})
+    out |= _reliefs(w, p, mine)
     out.update(town for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, _muster_seats(w, p)[0]) if _muster_seats(w, p) else None))      # v19 RISING: a town they have HEARD will not answer them
     out = {march_place(w, r) for r in out}
-    if held_by_his_siege(w, p):
-        # v19 SIEGES: A SIEGE HOLDS HIM until he gives it up for a reason he could state: of the places he might march on, only a town of his own side that is shut in (the loop above), never his own siege again.
+    if held_by_his_town(w, p):
+        out = _reliefs(w, p, mine)
+    elif held_by_his_siege(w, p):
+        # v19 SIEGES: A SIEGE HOLDS HIM until he gives it up for a reason he could state: of the places he might march on, only a town of his own side that is shut in. The storm of the walls before him is the occasion `camp`, offered at no more than a march's own worth: who can wait often does.
         own = subject_of(p.under_way.act)
-        out = {march_place(w, t) for b, shut in sieges_known(w, p) for t in shut if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)}}
-        out -= {own, *towns_shut_by(w, own)}
+        out = _reliefs(w, p, mine) - {own, *towns_shut_by(w, own)}
     return tuple(sorted(out))
 
 
@@ -9726,8 +9896,30 @@ def places_occupied(w: World, p: Person) -> tuple:
     if not seats:
         return ()
     side = side_heard(w, p.id)      # v19 SIDES: what he is offered turns only on what he has heard
-    return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS
-                        and any(place_seizable_by(w, v, r.id, side) is not None and may_take_in_person(w, v, p.id, r.id) for v in seats)))
+    return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS and _his_to_take(w, p, seats, r.id, side)))
+
+
+def _his_to_take(w: World, p: Person, seats: list, rid: str, side: Callable) -> bool:
+    return any(place_seizable_by(w, v, rid, side) is not None and may_take_in_person(w, v, p.id, rid) for v in seats)
+
+
+def held_by_his_town(w: World, p: Person) -> bool:
+    """DOES `p` STAND IN A TOWN HIS MARCH TOOK AND NOBODY HAS YET SETTLED (v19 A TOWN CAN FALL; decision A1: who wins a town says whether to keep it, hold it or leave)? He is offered no march on another
+    place but a relief until it is his side's. He may keep it (`seize_place`), raze it, sit in it, or lead his men home (`way_home`), as one too weak to hold it may. [ASSUMPTION; Jordan to correct]"""
+    at, mine = march_origin(w, p.id), faction_holding(w, p.id)
+    seats = [v for v in _muster_seats(w, p) if mine is not None and seat_faction(w, v) == mine]
+    return at is not None and bool(seats) and _his_to_take(w, p, seats, at, side_heard(w, p.id))
+
+
+def way_home(w: World, p: Person) -> tuple:
+    """THE PLACE OF HIS OWN SIDE `p` MAY LEAD HIS MEN BACK TO FROM ANOTHER'S TOWN HIS SIDE'S MARCH BROUGHT HIM INTO (`_marched_in`), whether or not he could still keep it: the town he lives in, or a muster seat's own ground,
+    as a one-entry tuple; else `()`."""
+    at, mine = march_origin(w, p.id), faction_holding(w, p.id)
+    if at is None or mine is None or holder_faction_of(w, at) == mine or _marched_in(w).get(p.id) != (at, mine):
+        return ()
+    places = (residence_of(w).get(p.id), *(w.offices[v].rung for v in _muster_seats(w, p)))
+    towns = [march_place(w, r) for x in places if x in w.rungs for r in (settlement_at(w, x) or x,)]
+    return tuple(r for r in towns if is_field_kind(w, r) and holder_faction_of(w, r) == mine)[:1]
 
 
 def propositions_heard(w: World, p: Person) -> tuple:
@@ -12600,10 +12792,15 @@ def _ties(w: World, p: Person) -> dict:
 
 def _act_behind(w: World, c) -> Optional[Act]:
     """THE ACT THAT CAUSED THE EVENT A CLAIM WAS DEPOSITED FROM, or `None`: what was done, to whom, as its holder saw or was told it."""
+    heard = _event_behind(w, c)
+    return causing_act(w, heard) if heard is not None else None
+
+
+def _event_behind(w: World, c) -> Optional[Event]:
+    """The Event a claim was deposited from, or `None`."""
     dep = w.last_emission_of("claim.deposited", c.id)
     ev = event_by_id(w, dep) if dep is not None else None
-    heard = next((e for e in (event_by_id(w, k) for k in ev.causes) if e is not None), None) if ev is not None else None
-    return causing_act(w, heard) if heard is not None else None
+    return next((e for e in (event_by_id(w, k) for k in ev.causes) if e is not None), None) if ev is not None else None
 
 
 def _heard_acts(w: World, p: Person, kinds, since: float = -math.inf):
@@ -13165,11 +13362,11 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_spent", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "war_spent", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
-    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "terms_held", "terms_to_hand", "field", "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -14066,6 +14263,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
     held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
+    held_terms.append(("way_home", tuple((r, FIELD_CLASS) for r in way_home(w, p) if not army_at_drill(w, p))))      # v19 A TOWN CAN FALL: out of a won town he will not keep; no occasion answers it, so it weighs as a march and no more
+    held_terms.append(("camp", ((march_place(w, subject_of(p.under_way.act)), FIELD_CLASS),) if sitting and p.under_way.begun[0] < w.tick else ()))        # v19 A TOWN CAN FALL: the walls he has sat before since an earlier season, to storm them; as `way_home`, it has no row in `occasion_answers`
     held_terms.append(("homeward", tuple((r, FIELD_CLASS) for r in homeward(w, p) if not army_at_drill(w, p))))      # v19 WAR AND PEACE
     # B22.30 (`14_VERBS_PHYSICAL_B` B2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `raze`'s `referent_class`]): AND THE TOWNS HIS SEAT OCCUPIES OR TOOK (`towns_occupied`), as `Occupied`, which `raze` alone
     # declares. Empty for a man whose seat grants no muster and for every realm in which no army stands in a town, and then the output is byte-identical.
@@ -14105,7 +14304,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     # v19 WAR AND PEACE: to march on it takes a war they know of, unless it is their own again, nobody's or an outsider's
     open_to = {None, faction_holding(w, p.id), *_wars_known(w, p), *FOREIGN_FACTION_IDS} if lost else ()
-    held_terms.append(("fallen", tuple((r, c) for r in lost for c in ((COMPLAINT_CLASS,) if sitting or army_at_drill(w, p) else (FIELD_CLASS, COMPLAINT_CLASS)) if c != FIELD_CLASS or holder_faction_of(w, r) in open_to)))
+    held_terms.append(("fallen", tuple((r, c) for r in lost for c in ((COMPLAINT_CLASS,) if sitting or held_by_his_town(w, p) or army_at_drill(w, p) else (FIELD_CLASS, COMPLAINT_CLASS)) if c != FIELD_CLASS or holder_faction_of(w, r) in open_to)))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x)))))
     # v19 STRAWS, LAST STRAW: the lord as a matter to petition and a man to plot against, and the town to rise at where `riot` already forms (`riot_place`).
     place = riot_place(w, p)
@@ -14202,6 +14401,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + tuple((ERRAND_SEP.join(row), "tithe_over") for row in refusers)     # v19 PARISH: whom a refused tithe is carried to, a seat over the refuser
                            + tuple((ERRAND_SEP.join(row), "war_foe") for row in war_foes(w, p))      # v19 WAR AND PEACE: with whom each war is to be ended
+                           + tuple((h, "war_means") for h in means_owed(w, p))      # ED-FA-0144: the soft means a war still waits on
                            # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
                            + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)
                            + tuple((ERRAND_SEP.join((m, x)), "pardon_at") for x, _s, o in straws if x in w.persons and o in w.records and pleads_for(w, p, m := _petition_terms(w.records[o].subject_matter)))      # a friend's plea raised again goes to the same holder
@@ -16637,13 +16837,13 @@ def constitution_of(faction: Optional[str]) -> str:
 def constitution_in_force(w: World) -> str:
     """B51.01 (R-5, R-26): THE CONSTITUTION IN FORCE -- the `arrangements.yaml: context.constitutions` key the proceeding is tried under. A Query
     computed when read: no stored field, no map from a faction to a constitution, no token. In one fixed order: the row the faction the
-    head seat's holder answers to (`realm_head_seat`, `hold_force`, `faction_holding`) selects (`constitution_of`); else, the head seat held by nobody (or the realm having none), `Fixtures default_constitution`, which no held seat reads. A first
+    head seat's holder answers to (`realm_head_seat`, `hold_force`, `sworn_faction`) selects (`constitution_of`); else, the head seat held by nobody (or the realm having none), `Fixtures default_constitution`, which no held seat reads. A first
     branch, a Record that changes the law, is B51.52's to add before these two; nothing is read for it here."""
     seat = realm_head_seat(w)
     t = hold_force(w, seat) if seat is not None else None
     if t is None:
         return w.fixtures.get("default_constitution")
-    return constitution_of(FACTION_BY_PROP.get(faction_holding(w, t.subject)))
+    return constitution_of(FACTION_BY_PROP.get(sworn_faction(w, t.subject)))      # a king who takes up a cause changes the law he rules by
 
 
 def lawful(w: World, row: dict, in_force: Optional[str] = None) -> bool:

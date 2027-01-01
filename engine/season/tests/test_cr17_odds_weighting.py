@@ -280,21 +280,18 @@ def _split(tau: float, seed: int = 0) -> dict:
 
 
 def _strict_top_share(tau: float, seed: int = 0) -> tuple:
-    """REM-12's split at the built realm (`decision_spread --decisions`), `(strict-top-decided, readings)` among persons holding a
-    pursuit vector: the readings the draw did NOT decide (neither a tie it ordered nor a leader it overruled)."""
-    from ..harness import decision_spread as DS
-    w = DS._build(seed, False)
-    w.fixtures = w.fixtures.sweep("choice_temperature", tau)
-    sp = DS.read_decisions(w)["split"]
-    return sp["read"] - sp["tie"] - sp["outvoted"], sp["read"] - sp["field_zero"]
+    """REM-12's split at the built realm (`decision_spread --decisions`), `(strict leader on top, readings with a strict leader)`. A person the common
+    set offers one option (`sole`) has nothing for the temperature to decide, and is in neither count."""
+    sp = _split(tau, seed)
+    return sp["strict"] - sp["strict_outvoted"], sp["strict"]
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax(seed):
-    """H-96's re-derivation, executed at seeds 0-2 as the card reads them: the shipped tau reads MORE THAN ONE HALF of the
-    vectored readings strict-top-decided, every grid value above it reads LESS, and tau 0 collapses to the argmax (every
-    reading decided, no tie and no overruled leader). MEASURED (B21b.02, three guard cohorts: 516 readings, 18 of them vectorless
-    `field_zero`, so 498 vectored), 0.05 -> 261 / 268 / 276 of 498, 0.1 -> 173 / 188 / 168.
+    """H-96's re-derivation, executed at seeds 0-2 as the card reads them: at the shipped tau the strict score leader tops MORE THAN ONE HALF of the
+    readings that have one, at every grid value above it a half or LESS, and tau 0 collapses to the argmax (no tie and no overruled leader).
+    MEASURED 2027-01-01: 0.1 -> 156 of 250, 151 of 252, 158 of 253; 0.25 -> 111, 115, 104. Red from #716 (the common people form only their heavy moves, so the
+    cast alone is read) until the one-option readings left the count: they stood as decided at every temperature.
     The test_u4 half of the rule is `test_season_shape.py::test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_temperature_control`."""
     shipped = float(DEFAULT_FIXTURES.get("choice_temperature"))
     grid = [0.0, 0.01, 0.02, 0.03, 0.05, 0.1, 0.25, 0.5, 1.0]
@@ -306,8 +303,5 @@ def test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zer
     for g in hotter:
         d, m = _strict_top_share(g, seed)
         assert d * 2 <= m, f"tau {g}, above the shipped {shipped}, also reads above one half ({d} / {m}): the rule picks the largest"
-    # a `field_zero` reading (every candidate 0; B21b.02's guard cohorts until S-R06.ch.04 gave them a vector) is counted in `n`'s subtraction, not in the
-    # tie / outvoted counts at tau 0: "every reading decided" is read off the draw's two counts directly, no tie and no overruled leader.
-    _d0, n0 = _strict_top_share(0.0, seed)
     sp0 = _split(0.0, seed)
-    assert n0 > 0 and sp0["tie"] == 0 and sp0["outvoted"] == 0, f"tau 0 is not the argmax: {sp0['tie']} ties, {sp0['outvoted']} overruled of {sp0['read']} readings"
+    assert sp0["strict"] > 0 and sp0["tie"] == 0 and sp0["outvoted"] == 0, f"tau 0 is not the argmax: {sp0['tie']} ties, {sp0['outvoted']} overruled of {sp0['read']} readings"

@@ -1,8 +1,6 @@
 """Strife decks S1: the kinds of trouble read off the world and its log. Every test asks a world something happened in, and none runs a season."""
 from __future__ import annotations
 
-import pytest
-
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..data.states import TROUBLE_KINDS
@@ -11,7 +9,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _write_body
 from ..queries import trouble_q as Q
 from ..queries import world_q as W
-from ..state.carriers import Act, Claim, Event
+from ..state.carriers import Act, Claim, Event, Tenure
 from ..state.ids import ROOT
 from ..data.requires import Observation
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT
@@ -100,7 +98,7 @@ def test_a_chair_laid_down_is_empty_until_it_is_filled_and_half_a_lands_chairs_a
     assert len(held) >= line["least"], "premise: the land has more chairs to empty"
     for seat in held:
         _lay_down(w, seat)
-    assert [t.place for t in _of(Q.every_trouble(w), "seats_unfilled")] == [land]
+    assert [t.place for t in _of(Q.every_trouble(w), "seats_unfilled")] == [land, W.parent_of(w, W.enclosing_province(w, land))], "his land, and, since Halvardshelm's chair is not his, four of his duchy's seven (ED-SE-0119)"
 
 
 def test_a_thing_that_comes_again_is_one_spell_until_the_seasons_forget_it():
@@ -113,9 +111,8 @@ def test_a_thing_that_comes_again_is_one_spell_until_the_seasons_forget_it():
     assert Q._many("uneven_levy", FIELD, (), hits[:1], line, 5) == []
 
 
-@pytest.mark.parametrize("seasons,seed,among", [(4, 0, None), (5, 39, "land_risen")])
-def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends(seasons, seed, among):
-    """The Chronicle (`proposals/2027-01-01-chronicle.md`, section 6): every trouble that stood at a season's close is in every later reading, its opening unmoved and, once it is over, with its end. A realm of fifteen, four seasons and five."""
+def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
+    """The Chronicle (`proposals/2027-01-01-chronicle.md`, section 6): every trouble that stood at a season's close is in every later reading, its opening unmoved and, once it is over, with its end. A realm of fifteen, four seasons."""
     stood, ends = {}, {}
 
     def after(w) -> None:
@@ -126,9 +123,35 @@ def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends(seasons, seed
         assert not (moved := [k for k, end in ends.items() if (rows[k].closed, rows[k].closed_season) != end]), f"season {now}: the end of {moved} moved"
         stood.update({k: now for k, t in rows.items() if t.closed_season is None})
         ends.update({k: (rows[k].closed, rows[k].closed_season) for k in stood if rows[k].closed_season is not None})
-    populated.run(seasons, seed, cap=15, on_season=after)
+    populated.run(4, 0, cap=15, on_season=after)
     assert ends, "nothing that stood at a season's close ended in the run, so it shows nothing"
-    assert among is None or among in {k[0] for k in ends}, "and of one counted over a land, which ends when one of those it counts does"
+
+
+def test_a_land_in_arms_keeps_its_opening_and_its_end_in_every_later_reading():
+    """By hand, in the Duke's four towns: one rises, two more a season after, and the land is in arms from the third. The first is over, so the land's is, whatever its towns do later."""
+    w, duchy = build_realm(0), "duchy_varfell"
+    towns = sorted(r for r, g in w.rungs.items() if g.kind == "settlement" and duchy in W.ancestry(w, r))
+    (over, of), began = TROUBLE_KINDS["land_risen"].line["share"], w.tick
+    assert over * len(towns) // of + 1 == 3, "premise: three of them make the land's"
+
+    def rises(n):
+        w.log.append(Event(id=f"rose{n}", kind=W.TOWN_REFUSED, changes=[], causes=[ROOT], emitted_at=w.tick, observed=(Observation(towns[n], W.ROSE_PREDICATE, f"pet{n}"),)))
+
+    def read(season):
+        w.tick = season
+        return [t for t in _of(Q.every_trouble(w), "land_risen") if t.place == duchy]
+    rises(0)
+    w.tick = began + 1
+    rises(1)
+    assert read(began + 1) == [], "two of four are not most of them"
+    rises(2)
+    (stood,) = read(began + 1)
+    assert (stood.opened, stood.opened_season, stood.closed) == ("rose2", began + 1, None)
+    (ended,) = read(began + 2)
+    assert ended == stood._replace(closed="rose0", closed_season=began + 2), "two are left"
+    assert read(began + 3) == [ended], "the other two are over as well"
+    rises(3)
+    assert read(began + 4) == [ended], "one town risen after is not the land"
 
 
 def test_a_failing_holder_is_dated_from_the_first_fall_and_ends_when_they_mend():
@@ -195,6 +218,22 @@ def test_a_plea_and_the_rising_over_it_keep_their_ends_whatever_comes_after():
     assert read("risen") == [over], "a grant long after moves no end"
     del w.persons[lord]
     assert [t.closed for t in read("plea_unanswered")] == [refused.closed], "the lord is dead, and the record still reads"
+
+
+def test_a_plea_whose_paper_the_lord_burned_ends_there_and_is_not_forgotten():
+    """A town's plea stands unanswered; its lord burns the paper. The plea keeps its opening and ends with the burning. CONTROL: one he refused first ends at the no."""
+    for refused in (False, True):
+        w = build_realm(0)
+        d, pid = SeasonDriver(w), PLEADERS[0]
+        lord = _plead(w, d, pid, "pet0")
+        (stood,) = _of(Q.every_trouble(w), "plea_unanswered")
+        if refused:
+            _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(_answers(w, lord, "pet0")["evade / defy"].operands)))
+        w.add_tenure(Tenure("t_paper", lord, "pet0", "hold", since=w.tick))
+        assert "record.destroyed" in _run(w, d, Act(id="burn", actor=lord, verb="destroy_record", payload={"subject": "pet0"})) and "pet0" not in w.records
+        (after,) = _of(Q.every_trouble(w), "plea_unanswered")
+        assert after._replace(closed=None, closed_season=None) == stood
+        assert w.log.by_id(after.closed).kind == ("terms.declined" if refused else "record.destroyed")
 
 
 def test_a_plea_is_of_those_held_lower_where_another_town_was_given_what_they_asked():

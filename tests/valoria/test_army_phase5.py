@@ -223,7 +223,7 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     0 to 9 only 9 failed, so 0, the first, is the one used."""
     w = build_realm(0, fixtures=armyless_fixtures())
     cohorts = _crown_levy(w, strategy="line", troop_type="spearmen")
-    hafen = _governed_cohorts(w, HAFEN)
+    hafen = [c for c in _governed_cohorts(w, HAFEN) if world_q.enclosing_territory(w, world_q.residence_of(w)[c]) != "terr_T11"]      # the ten beside Halvardshelm's (ED-SE-0119)
     cmdr = world_q.members(w, HAFEN)[0]
     inside = RUINS_LAND      # ED-SE-0112: open ground that is still marched on itself; a town is stormed, and only the units that storm it bleed
     for t in w.tenures:
