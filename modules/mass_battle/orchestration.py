@@ -695,7 +695,7 @@ def _is_moving_atom(atom):
                 or (atom._route_idx < len(atom.route) and hasattr(atom, '_node_anchor')))
 
 
-from modules.mass_battle.battle_loop import _chasing_now, _reach, chase_step, run_battle  # `run_battle` is re-exported here
+from modules.mass_battle.battle_loop import _chasing_now, _in_reach, _stands_to_strike, chase_step, run_battle  # `run_battle` is re-exported here
 
 # ─── BETWEEN-TURN CONSTANTS (D-1, D-9) ──────────────────────────────────────
 # The multi-turn loops that read these live in systems/mass_battle/sim/multi.py (workbench code), which reads
@@ -1412,7 +1412,7 @@ def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):
         for u in winner.units:
             u.reforming = False                     # a change of weapon costs its tick, no more
         resolve_toi_and_commit(unit_a.units, unit_b.units)
-        if not _chasing_now(chasing) and not any(_reach(u, r)[1] for u in winner.units if u.present and not u.routed for r in routed.units if r.present):
+        if not _chasing_now(chasing) and not any(_in_reach(u, r)[0] for u in winner.units if _stands_to_strike(u) for r in routed.units if r.present):
             break
         if on_window is not None and (t - tick) % TICKS_PER_PHASE == 0:
             on_window(t)
@@ -1424,7 +1424,7 @@ def rout_exits(unit_a, unit_b, tick, chasing=None, on_window=None, daylight=18):
 def captured_exits(unit_a, unit_b, chasing, tick):
     """THE CAPTURED, once, at the end of `run_battle` after `rout_exits` (B19.60, 26_MASS_BATTLE section 4): for each unit of either army the other's chase felled men of
     since the last such draw (`pursuit_lost` above what it had seen), `captured_share` of those men are taken alive, and the unit's `captured_men` takes
-    them (`massbattle` reads it into `PartOutcome.captured`). Per pursued unit, the pursuer being the one that chased it inside the bout (`chasing`'s entry for it) or,
+    them (`massbattle` reads it into `PartOutcome.captured`). Per pursued unit, the pursuer being the one that chased it inside the bout (`chasing`'s entry for it), else the first that felled men of it (`Unit.felled_by`), else
     for the rout's chase, the army's first unit that `may_pursue` and stands; no such pursuer, no draw. Behind `STAND['arm']`: at `off` nothing runs and
     nothing is captured. The men felled stay in `pursuit_lost`; the captured among them still leave the loser's body (custody is not wired), and the count rides the band's Event."""
     if STAND['arm'] != 'on':
@@ -1435,7 +1435,7 @@ def captured_exits(unit_a, unit_b, chasing, tick):
             if fresh <= 0:
                 continue
             atom._captured_seen = atom.pursuit_lost
-            pursuers = [e[0] for e in chasing.values() if e[1] is atom] or [a for a in winner.units if may_pursue(a)]
+            pursuers = [e[0] for e in chasing.values() if e[1] is atom] or [*atom.felled_by, *(a for a in winner.units if may_pursue(a))]
             lead = next((a for a in pursuers if not a.routed and not a.disordered), None)
             if lead is not None:
                 atom.captured_men += fresh * captured_share(winner, lead, routed, atom, tick)

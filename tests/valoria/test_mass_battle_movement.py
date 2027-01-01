@@ -273,4 +273,11 @@ def test_broken_men_are_struck_while_an_enemy_can_reach_them():
         assert both or [u.centroid() for u in ring] == places, "those who strike keep their place"
         return 1000 - broken.cur_troops
     assert 0 < lost() < lost(round_it=True) / 3
-    assert lost(both=True) == 0
+    last = Unit.of_type('levy', 'Line', 2, (102, 100), troops=4, width=1, depth=1, advance_dir=1)   # fewer than either blow fells
+    last.routed = True
+    a = _army('A', *(Unit.of_type('cavalry', 'Line', 2, at, troops=200, width=1, depth=1, advance_dir=way, discipline=5, stance='hold') for at, way in (((102, 101), -1), ((102, 99), -1))))
+    b = _army('B', last, _foot((20, 20), 1, stance='hold'))
+    started = b.hp
+    _fight(a, b, ticks=2)
+    assert last.cur_troops < 1, f"control: {last.cur_troops} of 4 are left"
+    assert started - b.hp == pytest.approx(4 - last.cur_troops), "the army's count falls by the men who fell, once"

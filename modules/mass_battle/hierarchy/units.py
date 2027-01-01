@@ -441,6 +441,7 @@ class Unit:
     gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
     pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
     taken: Set[Tuple[int, int]] = field(default_factory=set, repr=False)   # the cells of a broken unit the enemy took on the field (`battle_loop._run`): gone from it
+    felled_by: tuple = ()   # the enemy units that have cut down men of this one as it ran, in order (`battle_loop._fell_runners`)
     called_back: bool = False   # its commander has told it to leave the runners be (`core.contact._apply_order`); read by `battle_loop.chase_step`
     captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive; set ONLY by `orchestration.captured_exits` (the draw's share of a chase) and `battle_loop._run` (men with nowhere to go); read by `massbattle` into `PartOutcome.captured`
     captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`, `battle_loop._run`); None is the troop file's share
@@ -899,6 +900,10 @@ class Unit:
     def troop_total(self):
         return sum(self.cell_troops.values())
 
+    def emptied(self, cid):
+        """Whether the men of cell `cid` have all fallen or gone forward (`close_ranks`): its place bars nobody and touches nobody."""
+        return self.cell_troops.get(cid, 1.0) <= 0.0
+
     def close_ranks(self):
         """[ED-MB-0028, task #29; Jordan 2026-07-23] Cell-level closing-ranks — the internal-subunit
         version of rotating troops. After casualties, redistribute the subunit's LIVING troops so the
@@ -933,6 +938,8 @@ class Unit:
         fr, fc = self.front()
 
         def _depth(pid):   # rounded so float noise inside one rank never outranks the label
+            if pid in self._astray:   # gone round the enemy's end, his file follows its front man there
+                return round(-self.advance_dir * self._node_rel[pid][0], 9)
             p = pos[pid]
             return round(-(p[0] * fr + p[1] * fc), 9)   # [canonical: epsilon: float noise floor for rank ties]
         # A file is refilled from behind ITSELF: walked over the whole unit in label order, every loss of the unit was charged to its last file, so
@@ -1827,6 +1834,9 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             x, y = r * front[0] + k * front[1], k * front[0] - r * front[1]
             x0, x1, y0, y1 = min(bodies, key=lambda b: (max(b[2] - y, y - b[3], 0.0), b))   # the nearest body along the line
             flank = x1 - x0 + pitch
+            if past is not None and not -(y1 - y0) / 2 - 3.0 * pitch <= side * y - (y1 if side > 0 else -y0) <= past + 3.0 * pitch:
+                self._astray[c] = None   # the body he went round is gone: he sets out afresh from where he is, or walks back
+                past, side, front, second = None, 0.0, self.front(), False
             if past is None:
                 before = bisect.bisect_left(asides, y - pitch + TIE)
                 side = 1.0 if y > y1 else -1.0
@@ -1835,7 +1845,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                     continue   # somebody before him, not yet level, the end man (his own place is beside the enemy's: he turns to him as any man does), or too far out
             edge = y1 if side > 0 else -y0
             at, a = x - x0, side * y - edge - pitch   # from the post: the place beside the enemy's end man
-            second = second or past > flank and a <= pitch / 2 and at > 0.0   # past the flank: about its far corner now
+            second = past > flank and (second or a <= pitch / 2 and at > 0.0)   # past the flank: about its far corner now
             self._astray[c] = (past, side, front, second)
             far, bearing = (past - flank, fmath.atan2(-a, at - flank)) if second else (past, fmath.atan2(at, a))
             end = math.pi / 2 - (ranks.index(c[0]) * pitch / far if second or past <= flank else 0.0)
@@ -2397,7 +2407,7 @@ def _meet(cells_a, cells_b):
     going = [w != (0.0, 0.0) for w in v]
     top = max((fmath.hypot(*w) for w in v), default=0.0)
     pairs = [(i, j, D - (_SAME_UNIT_SLACK if cells[i].atom is cells[j].atom else 0.0), (i < n_a) != (j < n_a))
-             for i, j in _pairs_within(s, D + 2.0 * top + eps) if (going[i] or going[j]) and not _slips(cells[i].atom, cells[j].atom)]
+             for i, j in _pairs_within(s, D + 2.0 * top + eps) if (going[i] or going[j]) and not _slips(cells[i].atom, cells[j].atom) and not any(cells[k].atom.emptied(cells[k].cid) for k in (i, j))]
 
     def at(k, t):
         t = min(t, stop[k])
@@ -2516,7 +2526,7 @@ _FACE_BALANCE_TOL = 0.1  # [canonical: ED-MB-0081 -- an ASSUMPTION of this modul
 def turn_to_face_aggressors(unit_a, unit_b):
     """Per-cell facing under attack. Every cell with enemy cells within OCTAGON_LOCAL_REACH (the same local set the
     octagon zone is judged against) turns toward the centroid of those cells, at most `Unit.turn_rate`
-    per tick. A cell caught between enemies on opposite sides has a centroid on top of itself and keeps its facing; a
+    per tick (a man gone round the end of the enemy turns as a lone man does, at once). A cell caught between enemies on opposite sides has a centroid on top of itself and keeps its facing; a
     cell whose aggressors lie in its rear blind arc does not see them and does not turn (MB_FACING_FOV_GATE, the same
     arc `_octagon_cell_mods` uses). Routed bodies are left alone (MB_FACING_ROUT owns theirs). It writes
     cell_turn, each man's angle off his unit's front, for held cells and `hold` stances too, which `_node_advance` never reaches: a cell in contact is
