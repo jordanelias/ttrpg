@@ -1,5 +1,5 @@
 """PROBE for "liking, fear and respect" (proposals/2027-01-01-liking-fear-respect), SECOND version, mended after one critic (the first is in v1/).
-   python3 probe_design.py            yearly report      |  python3 probe_design.py drop=<dead|skill|will|rank|bold|presence|grace|deeds|place>   with one part left out
+   python3 probe_design.py            yearly report      |  python3 probe_design.py drop=<dead|will|rank|bold|presence|grace|deeds|place>   with one part left out
 Reads saved worlds only. Who may dismiss whom comes from the game's own gate (`ask_game.py` -> ask_game.pkl). EVERY NUMBER IS AN ASSUMPTION."""
 import sys, pickle, statistics as st
 from collections import Counter, defaultdict
@@ -114,8 +114,6 @@ class Mind:
             if k in OWED and whom is None or whom == self.p.id and k in HARM: continue      # a harm to myself is weighed in liking, and not again here
             v = 1.0 if k in GOOD else -1.0 if k in BAD else self.results if k in BOLD else 0.0
             up, down = up + max(0, v), down - min(0, v)
-        for c in self.p.ledger if "skill" not in DROP else ():                 # a skill believed at 5 or more, where the skills session has written one
-            if c.subject == x and c.predicate.startswith(Q.CAPABILITY_CLAIM) and isinstance(c.value, (int, float)) and c.value >= 5: up += 1
         return up, down
 
     def respect_parts(self, x, world):

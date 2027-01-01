@@ -28,3 +28,18 @@ Run from this folder:
 
 - False rumours of the King's death are what parts 9 from 19. Until the lies work lands, the fourth test above cannot pass.
 - Of 18 real orders to named people, fear and respect together change the answer to 1 as it stands, and to 9 if the order would hurt a friend (that harm is invented: orders do not yet say whom they hurt).
+
+## Read again, main at 381654d0b, 1 January 2027: the war, the lies work and the judge's mend are in
+
+| after four seasons | world 0 | world 1 | world 2 |
+|---|---|---|---|
+| rulers' mean respect for one another (first day 2.11) | 2.91 | 3.87 | 2.83 |
+| respect follows place | .75 | .69 | .76 |
+| pairs in contempt, of 2,070 | 89 | 106 | 86 |
+| most feared: how many different people | 7 | 7 | **5** |
+| people who fear the King most: with the rule about the dead / without it, after one season | 20 / 20 | 21 / 21 | 18 / 18 |
+
+- **Three of the four tests pass in every world. One fails in world 2**: five people are most feared there after four seasons, and six were asked for.
+- False rumours of the King's death no longer matter: in no season of any world does the rule about the dead move more than one person.
+- Of 58 real orders to named people, fear and respect change the answer to 13, and to 16 if the order would hurt a friend.
+- A skill somebody is believed to have no longer counts as a good mark (`../01_FOR_THE_BUILDER.md` section 1).

@@ -47,13 +47,13 @@ The unit is the step of feeling: a post is 10, a town one governs 7 (the war ses
 
 | mark | kinds of deed |
 |---|---|
-| good | `argument.won`, `motion.carried`, `field.won`, `duel.fought`, `determine.declared` (gave judgment), `site.built`, `site.restored`, `finding.made`, `plea.granted`, `compliance.given`, `body.tended`, `peace.accepted`; a skill believed at 5 or more |
+| good | `argument.won`, `motion.carried`, `field.won`, `duel.fought`, `determine.declared` (gave judgment), `site.built`, `site.restored`, `finding.made`, `plea.granted`, `compliance.given`, `body.tended`, `peace.accepted` |
 | bad | `challenge.declined`, `conceal.failed`, `record.forged`, `confidence.broken`, `petition.ignored`, `requisition.taken`, `commitment.ended` (only where it was owed to somebody) |
 | bold and wrong: good or bad by the onlooker (section 2) | `tenure.revoked`, `person.died`, `rung.seized`, `riot.put_down` |
 
 - A deed counts once for its kind and each one it touched, whoever it was done for. A harm to *me* is not counted here: liking has it.
 - **Manner** = a third of a step for each point of Grace over or under 4, once I have met them.
-- **Ability** comes from the skills session's `believed_capability` (pq:2224); `None` adds nothing. Leave `fit_term` to them, or ability counts twice.
+- **Ability is left out.** It is the skills session's, in `fit_term`. Counting a skill believed at 5 or more as a good mark was tried on main at 381654d0b, where everybody begins by knowing what everybody else is good at: 35 of 46 people then respected the Duchess most on the first day, before anybody had done anything.
 
 ### Shared
 
@@ -288,19 +288,35 @@ Each runs worlds 0 to 2, four seasons, and moves the season's hash pins; say so 
 
 In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), `probe_design.py` (formulas, yearly report), `probe_orders`, `probe_parts`, `probe_scale`, `probe_cases`, `probe_years`, `tune_marks`. The first version is in `v1/`.
 
-| after three seasons | world 0 | world 1 | world 2 |
+Main at 381654d0b, 1 January 2027, with the judge's mend (#1217), the lies work and the war in it. Without skills (section 1).
+
+| after three / four seasons | world 0 | world 1 | world 2 |
 |---|---|---|---|
-| liking with fear / liking with respect / fear with respect | .08 / .10 / .31 | .02 / -.05 / .27 | .15 / .09 / .29 |
-| among the 48 to 54 pairs that hold fear: liking with fear, fear with respect | .02, .01 | -.06, .11 | .07, -.01 |
-| liked, not respected | 19 | 8 | 13 |
-| respected, not liked | 174 | 205 | 282 |
-| feared, not liked | 17 | 20 | 17 |
+| liking with fear | .03 / .06 | .06 / .11 | .16 / .02 |
+| liking with respect | .02 / .13 | -.02 / .00 | .04 / .00 |
+| fear with respect | .25 / .25 | .28 / .24 | .24 / .27 |
+| among the 45 to 52 pairs that hold fear: liking with fear; fear with respect (four seasons) | -.01; .08 | .11; .00 | -.09; .15 |
+| liked, not respected | 17 / 12 | 14 / 16 | 18 / 14 |
+| respected, not liked | 280 / 295 | 397 / 373 | 293 / 309 |
+| feared, not liked | 27 / 27 | 23 / 25 | 18 / 23 |
+| respect follows place | .75 / .75 | .73 / .69 | .71 / .76 |
+| rulers' mean respect for one another (first day 2.11) | 3.61 / 2.91 | 3.89 / 3.87 | 2.85 / 2.83 |
+| pairs in contempt | 70 / 89 | 94 / 106 | 47 / 86 |
+| different people most feared | 7 / 7 | 6 / 7 | 7 / **5** |
+| most fear the King, of those who fear anybody | 17 of 40 / 16 of 40 | 21 of 43 / 17 of 43 | 19 of 42 / 19 of 39 |
 
 **Tried and dropped:** failed motions as a bad mark (`tune_marks`: contempt 204 to 329 after four seasons in place of 112 to 169); lost arguments and botched papers, likewise; a dismissal resisted and an order ignored as bad marks (fear counts them already, and they alone had drained the rulers' respect); the three feelings as one plain sum; liking without a bound; a duke's fear of the lord of his own hall, whom he appointed himself.
 
 ## 9. Not verified
 
-- **A fault in liking, found 1 January 2027:** whoever hears of a judgment from afar holds the judge to be sentenced too (`sentenced_deeds`, pq). The Chronicle session mends it. It touches 31 to 89 of 2,070 pairs in seasons 3 and 4, so the pair counts of section 8 and the tried sizes of 3.3 must be taken again. None of the worked choices has a sentence in it, and neither fear nor respect reads one.
+- **What has been read again on main at 381654d0b:** section 8, and the figures in this entry. The worked choices (3.9), the first-day table (1), section 2, section 4 and the talk of section 5 are still from the older worlds.
+  - *First day:* the rulers now dislike one another by 1 each (the King 0.7). Respect is as it was but for one thing: the Duke's for the Duchess is 1.5 and for the King 2.0. All three receive one another.
+  - *Orders* (3.3): liking / fear / shown and manner / all three change 42 / 33 / 9 / 45% of answers. Errands: 74% done, 12% put off and then done, 12% put off and then refused, 2% refused.
+  - *Talk:* 12 / 3 / 9 / 16%.
+  - *Real orders to named people:* 58, where there were 18. Fear and respect change 13, and 16 if the order hurt a friend.
+  - *What people did in play:* 46 of the 58 were answered. In 37 the rule ends in the same yes or no. In 7 that were refused it has them obeyed, 5 at once and 2 late; in 2 that were obeyed, refused. The feelings are those at the season's end, not at the moment of answering.
+  - *The worked choices:* Stenskald no longer hates the Duke (-0.4, 0.4, -0.2), Solberg no longer dislikes the King, no throne changes hands, and the Duchess now goes when called, in time or late, in all four cases on record. Cases to take their place: fear, W2, the King calls Kolbrun Thale to attend (liking held to -5, fear of arrest 4.2): refused in play, put off and then done by the rule. Respect over dislike, W1, the King calls the Duchess (-2.8, fear 1.7, shown and manner 2.6): refused in play; she goes, and without respect would put it off. Scorn behind good manners, W1 s3, Frieda Kessler (Grace 6) and the Confessor (-1.6): he reads 1.6, the King, looking on, -0.2. The Duchess's dismissals, W1 s4, still part the same three: Torvi Heljason fears her at 8.0, where it would be 3.8 without them; the Duke respects her 1.1 more for them; Yrsa Vossen 2.1 less.
+  - None of this separates the judge's mend from everything else merged since e620d18c5.
 
 - **The price of a town went from 4 to 7 after the other tables were made.** Redone by it: the first day, 3.4, and `play/`. It moves only what rulers fear of one another; over the years the count of pairs in fear, the median and who is most feared stay as they were. Case 3's small fear (0.8) would be a little larger.
 
