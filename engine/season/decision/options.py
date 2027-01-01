@@ -25,7 +25,7 @@ from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import ADMIT_ACT, HEAD_SEATS, faction_prop_id
+from ..data.rosters import PLOT_PREDICATE, ADMIT_ACT, HEAD_SEATS, faction_prop_id
 from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import NAMES_VOTE_KEY
@@ -2454,9 +2454,10 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
 FORM_REASONS = {
     "war_other_side": _war_other_side,
     "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
-    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP,       # on no war and no creed (`_eff_covenant`)
+    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith(f"{PLOT_PREDICATE}:"),       # on no war, no creed and no plot (`_eff_covenant`)
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
+    "leases": lambda o, s, to: FORM_REASONS["holds_land"](o, s, to) and s not in FACTION_BY_PROP and not str(s).startswith(f"{PLOT_PREDICATE}:"),      # ED-FA-0144: a yes to a lease on a house would join them to it
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,
     "church_on_land": lambda o, s, to: s == TITHE_PROP and HEAD_SEAT.get(PARISH["faction"]) in o.seats and to not in o.ours,      # v19 PARISH: who holds land is the fan's (`q.flock`)

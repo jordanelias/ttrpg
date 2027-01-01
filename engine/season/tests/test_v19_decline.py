@@ -261,3 +261,16 @@ def test_one_more_promise_costs_whoever_makes_it():
     worth = {kind: stance_term(king, Candidate("covenant", "prop_x", {**bare.operands, ALSO_KEY: kind}), w.fixtures) for kind in PROMISES}
     assert all(x < stance_term(king, bare, w.fixtures) for x in worth.values()), worth
     assert promise_cost(king, "case.opened", duke, w.fixtures) > 0
+
+
+def test_a_lease_is_offered_on_no_house_and_no_plot_so_taking_one_joins_nobody_to_either():
+    """ED-FA-0144. A yes to a paper is a pledge to what it rests on: the Confessor's lease on the Church took the Duchess out of her own house. At the first day the King and the Confessor still have leases to offer, none of them on a house;
+    and none is to be drawn on a plot. CONTROL: on an aim of theirs, one is."""
+    from ..data.rosters import FACTION_BY_PROP
+    from ..decision.options import FORM_REASONS, _Offer
+    w = build_realm(0)
+    for who in ("p_npc_020", "p_npc_021"):
+        on = {c.subject for q in questions_for(w, w.persons[who]) for c in _formed(w, who, q) if c.verb == "covenant" and (c.operands or {}).get(FORM_KEY) == "farm"}
+        assert on and on.isdisjoint(FACTION_BY_PROP), (who, on)
+    king = _Offer(w.persons["p_npc_020"], frozenset())
+    assert [FORM_REASONS["leases"](king, s, "p_npc_050") for s in ("goal_crown_resist_altonia", "plot:p_npc_033:off_king:p_npc_020", "fac_valorsmark")] == [True, False, False]
