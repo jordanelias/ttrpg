@@ -1,6 +1,6 @@
 # Skills: for the builder
 
-## Status: PROPOSED, 2027-01-01. Lane IN (reaches FA, SC, SE, FI, MB). Companion to `01_for_jordan.md`. Reference under `CLAUDE.md` §0.05.
+## Status: PROPOSED, 2027-01-01; one critic's round applied. Lane IN (reaches FA, SC, SE, FI, MB). Companion to `01_for_jordan.md`. Reference under `CLAUDE.md` §0.05.
 
 Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *measured*.
 
@@ -25,7 +25,7 @@ Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *meas
 |---|---|---|
 | `rebut` | Answers another on the spot: turns a point, presses it, spoils its source. | the two debaters of section 4 become one |
 | `management` | Runs stores, works, accounts and orders so that little is lost and things get done. | the main job of 19 of 65 seats reads no skill |
-| `deceit` | Keeps a false thing looking true: a lie, a cover, a hidden paper. | the best pleader is the best liar. `lie` and `conceal` are about 230 acts a season, both unskilled |
+| `deceit` | Keeps a false thing looking true: a lie, a cover, a hidden paper. | the best pleader is the best liar. `lie` (about 180 acts a season) is spoken as an `argue`; `conceal` (about 45) reads no skill |
 
 **Ruled out before, and why it changes or does not:**
 - `rhetoric` (D-U1-03) **stays out**: it differed from `argue` only in audience. `rebut` differs in the act, which the module already distinguishes.
@@ -37,15 +37,18 @@ Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *meas
 
 ## 3. Verb cells (`verb_table.yaml`, `capability:`)
 
-| skill | verbs |
-|---|---|
-| `management` | `issue`, `requisition`, `establish`, `build`, `found`, `transfer` if it ever rolls |
-| `argue` | `confer`, `revoke`, `retain`, `oblige`, `conspire`, `give`, `utter`, `speak` (the last two from `copying`) |
-| `law` | `determine` (from `argue`), `warrant`, `construe` |
-| `deceit` | `conceal` |
-| `command` | `marshal`, `order_unit`, and the other army acts that name none |
-| none, and right | `tie` (from `copying`), `move`, `migrate`, `march` (the field reads `command`), `work`, `restore` (hands, not the lord's), `riot`, `commit`, `forgive` |
-| left open | `train`: a teacher's skill was dropped from v19 (`part7`, GOODS/3) until lessons matter; section 7 reads the teacher's rank as a limit only. `seize`, `sabotage`, `raze` |
+| skill | verbs that roll on it | cells that only make it teachable and practised |
+|---|---|---|
+| `management` | `issue`, `requisition`, `establish`, `build`, `found` | |
+| `argue` | `confer`, `revoke`, `retain`, `oblige`, `conspire`, `give`, `succeed`, `seize`, `seize_place`, `utter` (from `copying`) | `argue`, `tell`, `lie`, `speak` (from `copying`): a sitting rolls them |
+| `law` | `warrant` | `determine` (from `argue`): the sitting reads it, section 4 |
+| `inquiry` | as now | `interrogate`: section 4 |
+| `deceit` | `conceal` | |
+| `command` | `recruit`, `form_unit`, `assign_troops`, `raze` as now; `disband_unit`, `discharge_troops` where they roll | |
+| none, and right | `tie` (from `copying`), `carry`, `destroy_record`, `sabotage`, `move`, `migrate`, `work`, `restore` (hands, not the lord's), `riot`, `commit`, `forgive`; `march` (the field reads `command`); `construe`, `marshal`, `order_unit` (nothing is rolled) | |
+| left open | `train`: a teacher's skill was dropped from v19 (`part7`, GOODS/3); section 7 reads the teacher's rank as a limit only | |
+
+**Attributes moved with them.** `issue`, `requisition`, `warrant`: Reason and Presence (today Presence alone). **Grace** (ED-FA-0148) joins Presence where the act is done before company that expects form: `confer`, `oblige`, `succeed`. In a sitting Grace already meets the room's `standard`; an `audience` is the loosest there is (`plain`), so raise it to `routine`, and to `demanding` before a ruler or a cardinal. Parliament and the council are `routine`; read them again once the feelings session's work lands.
 
 ## 4. The social contest
 
@@ -56,7 +59,7 @@ What a person does, and what it rests on.
 | making a case | `argue`; Reason and Presence by ground (R11, kept) | Wilson 1560, Book I: nature, then art, then "much practise" |
 | answering, turning, pressing, spoiling a source | `rebut`; same attributes | Quintilian 6.4.5 (mediocre speakers famed "simply by their excellence in debate"), 6.4.8 (quick understanding), 6.4.21 (practised with a fellow student taking the other side); Bacon, *Of Discourse* ("weakest in the course, are yet nimblest in the turn") |
 | knowing the rules | `law` | Quintilian 12.3; Cicero, *De Oratore* 1.167 to 1.200 against 1.234 to 1.255 (Antonius never learned it, and managed); *Brutus* 145 (Crassus and Scaevola). Elyot, *Governour* I.xiv: moots taught invention and arrangement, not delivery |
-| questioning | `inquiry` | Quintilian 5.7.20, 5.7.26 to 28 |
+| questioning somebody; being questioned | `inquiry`; `rebut` | Quintilian 5.7.20, 5.7.26 to 28 |
 | lying | `deceit`, against the hint only | Bacon, *Of Simulation and Dissimulation* |
 | reading the room | Attunement | *De Oratore* 2.186. He calls it a labour of inquiry, so it is partly learned; kept an attribute by ruling |
 | holding ground; temper; manners | Spirit; Spirit and Grace; Grace | Quintilian 6.4.10 |
@@ -64,18 +67,27 @@ What a person does, and what it rests on.
 | friendly room, rank, proof in hand | circumstance | `bonds`, `power`, `items` |
 
 **Build.**
-1. `Present.rank` becomes a small map by the speech's kind: `raises` reads `argue`, or `law` on `procedure` and `definition`; `answers`, `presses`, `impugn` and `answer` read `rebut`, or `law` on those two rungs. Read at the rung being argued, not the first, so `_rank_key` and its refusal go. The chooser's menu reads the same map, so a person plays to their strength.
-2. **Resisting.** A listener resists with Will and their own rank in the same kind. A JUDGE resists with Will alone, and `law` joins Reason in `validation` (how far they weigh the soundness of a speech and not the speaker's standing).
-3. **A change of balance is needed.** *Measured* on a copy of the module with step 1's split, one neutral judge, all attributes 4, rank 5 in one skill and 0 in the other, 1,200 to 1,500 sittings a cell (standard error about 1.3 points):
+1. `Present.rank` becomes a small map by the speech's kind: `raises` reads `argue`; `answers`, `presses`, `impugn` and `answer` read `rebut`; on a `procedure` or `definition` rung all read `law`; the side that questions in an interrogation reads `inquiry` throughout. Read at the rung being argued, not the first, so `_rank_key` and its refusal go. The chooser's menu reads the same map, so a person plays to their strength.
+2. **Somewhere for `law` to be argued.** Every ladder opens on `fact` and moves on only when a side concedes. One new rite, `interpretation`, with issues `[definition, justification]`, for disputes over what a paper says: `arbitration` of an agreement and `succession` name it.
+3. **The judge.** A judge resists with Will alone. In a judge's own close, what the papers add (`_lever`) is multiplied by `0.7 + 0.1 x law`: 0.7 at rank 0, 1.0 at 3, 1.2 at 5. Today it counts the same for every judge, and the close reads no skill. `validation` (Reason) is not touched.
+4. **A change of balance is needed.** *Measured* on a copy of the module with step 1's split; one neutral judge, all attributes 4, rank 5 in one skill and 0 in the other, 1,000 to 1,500 sittings a cell (standard error about 1.5 points):
 
 | sitting | strong speaker opens | strong answerer opens | both 3 |
 |---|---|---|---|
 | set speeches, three turns each | 55 | 14 | 33 |
-| open debate, six turns | 41 | 31 | 30 |
-| questioning, six turns | 39 | 32 | 30 |
-| questioning, `answer_level` major, `press_ob` 0 | 31 | 40 | 32 |
+| open debate, six turns, as shipped | 41 | 31 | 30 |
+| open debate, `answer_level` major, `press_ob` 0 | 32 | 41 | 32 |
 
-Put the last row's two values on the questioning and council rites as cells, not on every sitting. `press_ob` 0 is outside its registered sweep (0.625 to 2.5), so the sweep widens or the answerer is favoured another way.
+How often the one questioned holds out, six turns, against a questioner with `inquiry` 5:
+
+| | strong speaker | strong answerer | both 3 |
+|---|---|---|---|
+| as shipped | 54 | 60 | 61 |
+| with the two values changed | 47 | 61 | 58 |
+
+Against a questioner with none, 74 to 84. Put the two values on the debating and questioning rites as cells, not on every sitting. `press_ob` 0 is outside its registered sweep (0.625 to 2.5), so the sweep widens, or the answerer is favoured another way.
+
+**Whose part is whose** (ED-FA-0147; agreed with session_01Ub36iMc3JfTGmMputamewY, 2027-01-01): a skill adds dice to the one acting; a feeling changes how this listener takes it. No skill frightens, and none adds liking or respect.
 
 ## 5. Posts
 
@@ -83,11 +95,11 @@ Put the last row's two values on the questioning and council rites as cells, not
 
 | part | attributes | skill | shown by |
 |---|---|---|---|
-| keeping | Reason, Focus | `management` | the season's work (5.1); `issue`, `build`, `requisition` |
-| judging | Reason, Focus | `law` | `determine`, `warrant`, `validation` |
+| keeping | Reason, with Focus (the season's work, `build`) or Presence (orders) | `management` | 5.1; `issue`, `build`, `requisition` |
+| judging | Reason (and Focus and Attunement, as the sitting reads a judge today) | `law` | the judge's close; `warrant` |
 | soldiers | Presence, Reason | `command` | `recruit` (band sizes the turnout today), the field |
 | winning over | Presence, Grace | `argue` | `confer`, `retain`, `oblige`, sittings |
-| watching | Perception, Attunement | `inquiry` | the season's work (5.1); `survey`, `interview` |
+| watching | Perception, Attunement | `inquiry` | 5.1; `survey`, `interview` |
 | secrets | Grace, Focus | `deceit` | `conceal`, lies |
 | council | Reason, Presence | `rebut` | debates |
 | records; tending; guarding | as the verbs | `copying`; `healing`; `arms` | as now |
@@ -110,24 +122,36 @@ By main skill, of 61: `argue` 25, `management` 19, `command` 6, `law` 5, `inquir
 
 ### 5.1 The season's ordinary work
 
-Two draws a season for each town, at MATTER, on the one ladder, keyed by world, tick, town and part. The roller is whoever holds the lord's seat, or the stand-in (ED-FA-0126), else an untrained nobody. This is the site `settlement_effect` that U1 §3 designed and nothing built, and `season_factor_of`'s docstring still waits for.
+**Keeping.** One draw a season for each town, at MATTER, on the one ladder, keyed by world, tick and town. The roller is whoever holds the lord's seat, or the stand-in (ED-FA-0126), else an untrained nobody. This is the site `settlement_effect` that U1 §3 designed and nothing built. It writes matter's own cells (stores and coin) and no others.
 
-| band | grain that rots (per mille, now 50) | harbour's wear | house's dues that arrive |
-|---|---|---|---|
-| Overwhelming | 10 | half | all |
-| Success | 35 | as now | all |
-| Partial | 65 | as now | nine tenths |
-| Failure | 100 | half as much again | three quarters |
+| band | grain that rots (per mille, now 50) | the house's dues that arrive |
+|---|---|---|
+| Overwhelming | 10 | all |
+| Success | 35 | all |
+| Partial | 65 | nine tenths |
+| Failure | 100 | three quarters |
 
-At `plain` difficulty the expected rot is 55 for an ordinary lord (3, rank 0) and 29 for an able one (5, rank 5), so over eight seasons an untouched store keeps 64 % against 79 %. **The harvest is not touched**: ED-SE-0106 took the steward's skill out of it. The harbour row is ED-SE-0108's, already decided. Once the granary of v19 part 14 lands, grain there does not rot, and this row shows only in towns without one.
+At `plain` difficulty the expected rot is 54 for an ordinary lord (3, rank 0) and 28 for an able one (5, rank 5), so over eight seasons an untouched store keeps 64 % against 79 %; of the dues 91 % arrive against 97 %. Dues that do not arrive are **lost**, not left with the town, or a poor lord would enrich it. Agree that with whoever holds MONEY and the DUES card (v19 part 14).
 
-**Watching.** On Success the holder hears of the gravest secret deed done in their town this season that they do not already know; on Overwhelming of two. It lands as an ordinary told claim with its usual doubt.
+- **The harvest is not touched**: ED-SE-0106.
+- **No wear.** ED-SE-0111 withdrew the harbour's wear and with it the steward's part, so buildings show a lord only through `build` and through orders.
+- **Granaries.** Part 14's approved granary stops all rot. Jordan is asked whether a careless lord may lose a little even there: if yes, Partial 10 and Failure 25 per mille in a granary; if no, the row goes quiet wherever one stands and only the dues are left.
+
+**Watching.** Not at MATTER, which runs before the season's deeds and may write nothing social. After RESOLVE, at the witnessing step, the lord is given the ordinary `notice` draw (`inquiry`, Perception) for each deed done in secret in their own town though they were not in the room, at one level harder; the doer's `deceit` opposes it, which the site does not read today. What they notice they hold as an inference, with its usual doubt.
 
 ### 5.2 Choosing somebody
 
-`fit_term` adds half the believed fitness: the weighted mean of the believed rank in each part, 0 to 7, so at most 3.5. A friend (about 5) with no gift beats an able stranger; an able stranger beats a dull one; somebody in arms (-6) is never lifted over a neutral. Unknown counts as 0, and attributes are not known to others, so a clever novice is undervalued.
+`fit_term` is today `0.5 x regard`, plus -2 for a stranger of another house and -6 for one in arms. Add, unhalved, the believed fitness: **half from the main part, half from the mean of the others**, by believed rank. Unknown counts as 0. Attributes are not known to others, so a clever novice is undervalued.
 
-**Where belief comes from,** all as `capability:<skill>` claims: at the start, each of an official's own house about the others, off by one either way one time in three; any rank 5 is known across the realm; then, a witnessed act in a skill that ends Overwhelming or Failure moves the witness's figure one step; and it travels by telling.
+Examples, for a town's lord: Strand as a stranger, 2.9 - 2 = 0.9; a housemate with no skill and no particular regard, 0; a friend with none (regard 5), 2.5. So ability beats indifference, friendship beats most strangers, and somebody in arms is never lifted above nobody.
+
+**One rule stays and blunts this.** Whoever already holds a post ranks below a stranger for a second (`_holds_a_post`, v19 JOINING). Most able people written today hold one, so ability shows mostly among spare people and after a dismissal.
+
+**Where the belief comes from.** One claim a person and skill, `capability:<skill>`, its value the believed rank, 0 to 7; no claim is unknown, never 0. Read only through `believed_capability`. Session_01Ub36iMc3JfTGmMputamewY will read it for respect and builds none of it; ability must not enter `fit_term` a second time through respect.
+1. **At the start:** the people of one house about one another, off by one either way one time in three; any rank of 5, across the realm. So the three rulers know what the others are good at on the first day.
+2. **By seeing:** a witnessed act in a skill that ends Overwhelming or in Failure moves the witness's figure one step up or down. Somebody of whom they held nothing is put at 4 or at 1.
+3. **By results:** a town's people and its lord's superior read the season's keeping the same way, at its two outer bands.
+4. **By telling:** as any claim travels, with its loss of certainty, and it can be a lie.
 
 `choose.py` belongs to session_01Ub36iNGpSBQZrFVGcFtuci: agree the edit first. That session's generated people take one or two parts of the post they stand behind, rank 1 to 3, a 4 one time in ten.
 
@@ -168,8 +192,8 @@ On `claude/big-four-cast` (its owner's to apply): `management` for Brask 4, Birg
 | PR | content | shown by | wrong if |
 |---|---|---|---|
 | 1 | rows, verb cells, people, growth, claims | 20 seasons or the longest run affordable, ranks held | over one in eight at 5; `law` still moves nothing |
-| 2 | the contest | the table of section 4 through the host's own builder, 1,000 sittings a cell; and a `definition` rung for `law` | the speaker leads in both grounds |
-| 3 | posts | one town, able and poor holder, all else equal, 30 seeds, 8 seasons, MATTER alone where no act is needed: grain, harbour, dues, secrets heard, verdicts that match the proof. Then 200 appointments from hand-built candidates | the able and the poor overlap; ability or regard decides over 80 % of contested choices |
+| 2 | the contest | the two tables of section 4 through the host's own builder, 1,000 sittings a cell, and the same for `law` under `interpretation` | the speaker leads in council too |
+| 3 | posts | one town, able and poor holder, all else equal, 30 seeds, 8 seasons: grain and dues at MATTER alone; secrets heard, works finished, and verdicts against the weight of the proof by planted cases. Then 200 appointments from hand-built candidates | the able and the poor overlap; ability or regard decides over 80 % of contested choices |
 
 PR 2 waits on session_01Ub36iN8qigz8WqysDbNr2t for `accuracy`, the hint and pressing.
 
