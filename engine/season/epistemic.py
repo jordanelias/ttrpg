@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import HARM_GRADES, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import HARM_GRADES, PRIVATE_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -58,7 +58,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import gives_away, DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -331,9 +331,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
 
     if role in ("to", "subject"):
         return pay.get(role)
-    if role in ("wrong", "confidence"):           # FIELDWORK: whom a telling gave away, by the teller's own memory
-        p = w.persons.get(act.actor)
-        return None if p is None or pay.get("said") is None else gives_away(p, pay.get("to"), pay["said"]).get(role)
+    if role in ("wrong", "confidence"):           # FIELDWORK: whom a telling gave away, as its teller had it when they told
+        return pay.get(GAVE_AWAY_KEY, {}).get(role)
     if role == "town":                            # the town the thing or place named stands in, else the place itself
         at = w.sites[subject].rung if subject in w.sites else subject
         return world_q.settlement_at(w, at) or at
@@ -956,8 +955,8 @@ def doer_known(w: "World", e) -> Optional[str]:
 
 def _heads_hurt(w: "World", e, lords: set) -> set:
     """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, small ones too, for those are what a quarrel builds from): a leader hears what is
-    done to their people. A work damaged is not sent: whoever did it did not sign it. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
-    if e.kind not in HARM_GRADES and e.kind != DUEL_FOUGHT or (act := causing_act(w, e)) is None:
+    done to their people. A work damaged is not sent: whoever did it did not sign it. `lords` is whose a taken place was. Nor is a word that gave somebody away (`PRIVATE_HARMS`). A duel accepted is owed to them too, so that what it cost is known for no wrong."""
+    if e.kind in PRIVATE_HARMS or e.kind not in HARM_GRADES and e.kind != DUEL_FOUGHT or (act := causing_act(w, e)) is None:
         return set()
     row = DEED_TOUCHES.get(e.kind, {})
 

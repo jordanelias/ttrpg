@@ -31,7 +31,7 @@ from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DE
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
-from ..data.rosters import FORM_KEY, PRESS, QUESTIONING_KEY, pressed
+from ..data.rosters import FORM_KEY, GAVE_AWAY_KEY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
@@ -1078,6 +1078,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # conditional-emission column, and `04 §A.3` says of one more column "A seventh column has no such
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
+    if WRONG_TOLD in kinds and a.actor in w.persons and (given := gives_away(w.persons[a.actor], a.payload.get("to"), a.payload["said"])):
+        a.payload[GAVE_AWAY_KEY] = given
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
     kinds = tuple(k for k in kinds if k != WRONG_TOLD or _wrong_told(w, a))
     _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
@@ -1216,11 +1218,10 @@ def _lie_called_by(w: "World", a: Act) -> Optional[str]:
 
 
 def _wrong_told(w: "World", a: Act) -> bool:
-    """FIELDWORK: DID THIS ACT ANSWER A QUESTION BY SAYING WHOSE WRONG SOMETHING WAS, somebody else's than the teller's? Gossip nobody asked for is not held against anyone here [ASSUMPTION; Jordan to correct]."""
+    """FIELDWORK: DID THIS ACT ANSWER A QUESTION BY SAYING WHOSE WRONG SOMETHING WAS, somebody else's than the teller's? Gossip nobody asked for is not held against anyone here [ASSUMPTION; Jordan to correct]; a confidence
+    passed on is, asked or unasked (`_confidence_broken`)."""
     asked = w.acts.get(a.prompt) if a.prompt is not None else None
-    p = w.persons.get(a.actor)
-    return (asked is not None and asked.verb == KIND_VERB[ASKED_KIND] and asked.actor == a.payload.get("to") and p is not None
-            and gives_away(p, asked.actor, a.payload["said"]).get("wrong") not in (None, a.actor))
+    return asked is not None and asked.verb == KIND_VERB[ASKED_KIND] and asked.actor == a.payload.get("to") and a.payload.get(GAVE_AWAY_KEY, {}).get("wrong") not in (None, a.actor)
 
 
 def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:

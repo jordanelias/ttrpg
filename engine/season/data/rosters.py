@@ -2243,6 +2243,8 @@ DONE_TO_HOLDER = roster("done_to_holder")
 DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
 # B27.29: the deed kinds an Event that wrote nothing deposits ABOUT THE ACTOR, not about what the act named. Checked against the verb table's deed kinds at import, in `data/verbs.py::_check_actor_deed_kinds`; read by `epistemic.claim_subjects`.
 ACTOR_DEED_KINDS = roster("kinds_about_the_actor")
+GAVE_AWAY_KEY = "gave_away"       # FIELDWORK: what the fold writes on a telling that gave somebody away (`person_q.gives_away`), for WITNESS to name them by
+PRIVATE_HARMS = ACTOR_DEED_KINDS & frozenset(HARM_GRADES)      # FIELDWORK: a word passed on that gave somebody away: theirs to resent if they hear of it, and no house's
 # B27.03 (SC_C edit 2): the deed kinds a sentence's Event emits -- the claim's subject may be the one the deed was done TO. Checked against the verb table's deed kinds at import, in
 # `data/verbs.py::_check_counterparty_kinds`; unioned into `queries/person_q.py::PAIRED_KINDS`.
 COUNTERPARTY_KINDS = roster("counterparty_kinds")

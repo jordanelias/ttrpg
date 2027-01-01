@@ -3967,27 +3967,44 @@ def confided_outside(claims, said: "Said", hearer: str) -> Optional[tuple]:
     _confidence_broken`). Asker-less like its sibling `said_of`; a `PersonInterior` exists
     (`state/carriers.py`) but no act carries one to the fold, so `claims` is the live ledger;
     graded CONVENTION either way."""
-    key = (said.subject, said.predicate, said.value, tuple(said.chain))
-    return next((c.visibility for c in claims if isinstance(c.visibility, tuple) and hearer not in c.visibility
-                 and (c.subject, c.predicate, c.value, c.chain) == key), None)
+    return next((c.visibility for c in claims if isinstance(c.visibility, tuple) and hearer not in c.visibility and _passed_on_as(c, said)), None)
 
 
-def wrong_known(p: Person, on: str, known: Callable) -> Optional["Said"]:
-    """FIELDWORK: THE GRAVEST WRONG `p` KNOWS `on` DID (`listed_wrong`), as they would tell it, whose hand it was with it; of what the hearer is not taken to know (`known(claim)`). `None` where they know of none."""
+def believed_known(p: Person, hearer: str) -> Callable:
+    """A test `c -> bool`: does `p` BELIEVE `hearer` already has the claim `c`? The hearer told it him or did the deed (`attributed_deeds`), or `p` saw it himself at a moment
+    he also saw the hearer (`seen.who`). His ledger is read once here, not once per claim."""
+    with_him = {(s.when, s.lap) for s in p.ledger if s.predicate == SEEN_PREDICATE and s.source == "firsthand" and getattr(s.value, "who", None) == hearer}
+    theirs = {c.id for c in attributed_deeds(p.ledger, hearer)}
+    return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
+
+
+def wrong_known(p: Person, on: str, hearer: str) -> Optional["Said"]:
+    """FIELDWORK: THE GRAVEST WRONG `p` KNOWS `on` DID (`listed_wrong`), as they would tell `hearer` of it, whose hand it was with it. `None` where they know of none that `hearer` is not taken to know (`believed_known`)."""
+    known = believed_known(p, hearer)
     fresh = [c for c in p.ledger if not known(c)]
     said = (listed_wrong(fresh, on) or (None,))[0]
     if said is None or said.predicate not in PAIRED_KINDS:
         return said
-    return next((said._replace(pairing=paired_sighting(c, _seen_index(fresh))) for c in fresh if (c.subject, c.predicate, c.value, c.chain) == said[:3] + (said.chain,)), said)
+    return next((said._replace(pairing=paired_sighting(c, _seen_index(fresh))) for c in fresh if _passed_on_as(c, said)), said)
+
+
+def _passed_on_as(c, said: "Said") -> bool:
+    """Is `c` the claim `said` passes on: the four fields `said_of` copies out of it."""
+    return (c.subject, c.predicate, c.value, c.chain) == (said.subject, said.predicate, said.value, tuple(said.chain))
 
 
 def gives_away(p: Person, hearer: str, said: "Said") -> dict:
-    """FIELDWORK: WHOM `p` GIVES AWAY BY TELLING `hearer` `said`, as `p` has it: `{"wrong": whoever did it, "confidence": whoever told them in confidence}`, either left out where there is nobody. A wrong is a deed
-    `offences.yaml` lists, laid at the door of whoever `p` knows did it (`charge_offence`); nobody gives `hearer` away to themself."""
-    hands = (x for x in (said.subject, getattr(said.pairing, "who", None)) if x is not None and x != hearer)
+    """FIELDWORK: WHOM `p` GIVES AWAY BY TELLING `hearer` `said`, as `p` has it: `{"wrong": whoever did it, "confidence": whoever told them in confidence}`, either left out where there is nobody; only the second where
+    they are one person, whose own confession it was. A wrong is a deed `offences.yaml` lists, laid at the door of a person `p` knows, or is tied to, and holds did it (`charge_offence`): never of the place, the paper or the
+    person it was done to. Nobody gives `hearer` away to themself, nor tells them what they are taken to know already (`believed_known`)."""
+    known = believed_known(p, hearer)
+    if hearer in said.chain or any(known(c) for c in p.ledger if _passed_on_as(c, said)):
+        return {}
+    people = {p.id, *known_persons(p.ledger, p.id), *(t.object for t in p.tenures if t.kind in ("kin", TIE_KIND))} - {hearer}
+    hands = (x for x in (said.subject if said.touched != said.subject else None, getattr(said.pairing, "who", None)) if x in people)
     wrong = next((x for x in hands if charge_offence(p.ledger, x, said)[1] is not None), None)
     told = next((x for x in confided_outside(p.ledger, said, hearer) or () if x != p.id), None)
-    return {k: x for k, x in (("wrong", wrong), ("confidence", told)) if x is not None}
+    return {k: x for k, x in (("wrong", None if wrong == told else wrong), ("confidence", told)) if x is not None}
 
 
 def how_dear(p: Person, x: str, own: Optional[float] = None) -> float:
