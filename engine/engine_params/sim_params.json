@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 645,
-    "uncited": 523,
+    "total": 644,
+    "uncited": 522,
     "of_which_assumption_grade": 7
   },
-  "count": 645,
+  "count": 644,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 77,
@@ -17,7 +17,7 @@
     "overview": 5,
     "threadwork": 28,
     "engine.season.settings": 339,
-    "engine.season.realm": 11
+    "engine.season.realm": 10
   },
   "params": [
     {
@@ -7296,17 +7296,6 @@
       "key": "engine.season.realm.seed",
       "name": "seed",
       "value": 0,
-      "kind": "scalar",
-      "module": "engine.season.realm",
-      "file": "engine/season/boot/realm.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.realm.from_roster",
-      "name": "from_roster",
-      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",

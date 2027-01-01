@@ -4736,8 +4736,15 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, ra
     cohorts = levy_cohorts(w, actor, raising)
     if raising:
         cohorts = tuple(c for c in cohorts if not barred_from_raising(w, rec.subject_matter["faction"], c[0]))
-    return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, cohorts, w.fixtures.get("condition_scale"), other_army_records(w, rid),
-                                                 footing_wanted(w, actor, rec.subject_matter["faction"])))
+    full, others = w.fixtures.get("condition_scale"), other_army_records(w, rid)
+    state = _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, cohorts, full, others, footing_wanted(w, actor, rec.subject_matter["faction"])))
+    return {**state, "surplus": state["surplus"] and not cut_too_small(read, {"cohorts": cohorts, "full": full, "others": others})}
+
+
+def cut_too_small(record: dict, facts: dict) -> bool:
+    """WOULD THE DOCTRINE'S DISCHARGE LEAVE TOO FEW TO BE AN ARMY of one that is big enough now: then no man is to spare (`army_state`) and the act is refused (`_eff_discharge_troops`, over the cohorts of the one seat it is done through; the offer reads every seat of the commander's). To send every man home is another matter.
+    [ASSUMPTION; Jordan to correct: a peace target under the least an army holds does not cut it below that, and the whole cut is refused, not made smaller]"""
+    return army_floor() <= army_men(record) and 0 < army_men(_entry(ARMY)(ArmyCommand(record, "discharge", facts))) < army_floor()
 
 
 def army_needs(w: World, p: Person) -> tuple:
@@ -11216,7 +11223,7 @@ def worn_news(w: World, rows) -> tuple:
 
 
 def worn_known(w: World, p: Person) -> frozenset:
-    """v19 FIELDS: THE RUNGS WHERE `p` KNOWS A BUILT THING THAT PRODUCES (a kind with a `site_yield` cell) WAS LEFT WORSE, by his own newest news of it. It reads no condition."""
+    """v19 FIELDS: THE RUNGS WHERE `p` KNOWS A BUILT THING THAT PRODUCES (a kind with a `site_yield` cell) WAS LEFT WORSE, by his own newest news of it. It reads no condition, so a man may be sent to one broken past mending, where `_eff_restore` refuses him."""
     return frozenset(w.sites[sid].rung for sid, kind in _fabric_news_of(w, p).items() if kind in FABRIC_NEWS["lowers"] and SITE_YIELD.get(w.sites[sid].kind))
 
 
@@ -14446,7 +14453,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
                            + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)
                            + tuple((ERRAND_SEP.join((m, x)), "pardon_at") for x, _s, o in straws if x in w.persons and o in w.records and pleads_for(w, p, m := _petition_terms(w.records[o].subject_matter)))      # a friend's plea raised again goes to the same holder
-                           + (tuple((rid, "mend_at") for rid in worn if rid not in w.sites or w.sites[rid].condition > 0 or not w.fixtures.get("lattice_coupling")) if errand_rows else ())
+                           + (tuple((rid, "mend_at") for rid in worn) if errand_rows else ())
                            + tuple((ERRAND_SEP.join(row), "duty_at") for row in (called if errand_rows else ()))
                            + tuple((ERRAND_SEP.join(row), "muster_at") for row in mustering) + tuple((ERRAND_SEP.join(row), "hold_at") for row in holding)
                            + tuple((ERRAND_SEP.join(row), "drill_at") for row in drilling), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for

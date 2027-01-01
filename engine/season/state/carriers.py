@@ -1107,6 +1107,8 @@ class Person:
     # `ED-IN-0606` D: WHAT THIS PERSON WILL NOT DO, the verbs of their `npcs.yaml` row's `lines:`. Filled ONCE at world build (`boot/realm.py::_authored_lines`) and written nowhere in
     # play (`write_matrix.yaml`'s row has no step); empty for most. Read by `decision/choose.py::strike_scruples` and shown on the player's sheet.
     lines: tuple = ()
+    # THE QUARRELS OF THE REALM THEY HAVE NOT TAKEN A SIDE IN (`rosters.yaml: political_axes`), whatever their house's: their `npcs.yaml` row's `undecided:`, filled at world build as `lines` is. Read by `person_q.cause_against`.
+    undecided: tuple = ()
     # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None
@@ -1184,6 +1186,7 @@ class PersonInterior:
     claim_decay: int = 0
     remembered: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.remembered`, read-only (`kept_opinion`)
     lines: tuple = ()     # `Person.lines`
+    undecided: tuple = ()     # `Person.undecided`
 
     @property
     def is_cohort(self) -> bool:
@@ -1204,7 +1207,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
         p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
-        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines)
+        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines, p.undecided)
 
 
 def fade_of(p) -> tuple:
