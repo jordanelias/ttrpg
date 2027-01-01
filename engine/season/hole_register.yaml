@@ -3808,15 +3808,15 @@ rows:
 
   - id:        H-198
     tier:      1
-    hole:      "DECEPTION (telling `G7`) -- THE DEED LIE: a teller may lie on a cell value (H-357, CR-27), but a deed claim is `(x, <kind>, True)` and no deposit ever holds it False, so a lie about a deed can never be told or caught"
+    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of, a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there whose own eyes show it false, where he reads it as a lie"
     kind:      "RULING"
-    owner:     "`queries/person_q.py::said_of`, at the field-less `ABSENT: H-198 deception` marker"
-    grade:     "absent"
-    default:   "none"
-    site:      ""
+    owner:     "`queries/person_q.py::lies_worth_telling`, `::shown_false`, `::distrusts`; `loop/resolve.py::_lie_called_by`"
+    grade:     "assumption"
+    default:   "[ASSUMPTION; Jordan to correct]: the three gains and their conditions; each worth one step in the choice; one step of ill regard makes a teller doubted; whoever was heard called a liar is given no credit while it is remembered"
+    site:      "queries/person_q.py::lies_worth_telling; decision/choose.py::_toward_arm"
     sweep:     []
-    unblocks:  "a liar whose caught lies cost them credit -- `record` (`H-183`) already prices it: `test_t6_a_teller_contradicted_twice_weighs_less_than_one_confirmed_twice` is §5's G7 falsifier ('after two caught lies, the liar's record is below an honest teller's') and passes with no lie mechanism, so that falsifier cannot observe a lie rule's failure"
-    cite:      "RULE (i), THE CELL LIE, BUILT AT v11 CR-27 UNDER H-357 (`lie_said_of`; M9 taken (a)); RULE (ii), THE DEED LIE, STAYS UNBUILT and the `ABSENT` marker in `said_of` stands for it (trigger: a deposit that can hold a deed `False` and a reader that pairs it). The text below is the record as of v9 IN-18. TRIGGER MET (M0a > 0; G2 and G3 built at v9 IN-18, 2026-10-09). NOT BUILT: §5's falsifier observes `record`, which T6 built and which passes today, so a lie rule built here would land with no falsifier able to fail on it -- the gate rule ('a field lands only with its reader and its falsifier'). THE LADDER (`CLAUDE.md` section 0): not superseded; not irrelevant; no design document gives when or what a person lies; no precedent; architecture (5): two defensible lie rules (alter a held cell value vs. assert an unheld deed) lead to different games and the second can never be caught by the shipped deposits, so nothing is chosen here. Rule (ii) HELD on its own trigger (a deed deposit that can hold `False`); rule (i) is M9 (a), built; no ruling owed (B44.08)"
+    unblocks:  "a lie to win a post or a favour, which is not built"
+    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`. A lie about a deed is that deed told with another hand, not a deed held `False`. LIMITS: an amount that truly changed within the season makes an honest word of it look false to whoever looked that season (`shown_false`), and so does a garbled copy read before the reader looked; who holds a seat is not weighed by trust (`believed_holder_claim`)."
     source:    "v9 IN-18 G7 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §5, `ED-IN-0282`, 2026-10-09"
   - id:        H-199
     tier:      1
@@ -5357,7 +5357,7 @@ rows:
     site:      "Fixtures lie_offered, read by `decision/options.py::opening_set` for each row in `rosters.yaml: lie_verbs` (formation only; `loop/driver.py::resolvable_verbs()` does not read it)"
     sweep:     [false, true]
     unblocks:  "a liar whose caught lies cost him credit: `record` (`H-183`) now meets a told claim that contradicts what the hearer holds firsthand; CP-T06-05's false replies (`lie`, `lie_said_of`); R-05's `lie` execution"
-    cite:      "BUILT at CR-27 (B10-13). The DEED lie (H-198 rule (ii)) stays unbuilt: no deposit can hold a deed `False` and no reader pairs one, so `lie_said_of` draws from cell claims only. `lie` emits `tell`'s kinds and no `lie.*` kind, so `news.told`, `news.untold`, `tell.refused` and `confidence.broken` have two emitters and the three deed kinds among them join `PAIRED_KINDS` (`data/verbs.py::_derive_kind_verb`); none carries an authored `deed:<kind>` cell. `lie` has no `verb_capability` row, so it rolls at `pool_default` against `obstacle_default` while `tell` rolls at its faculty (CR-20 and CR-96 never reach a lie, and `train` cannot raise it; adding `lie: copying` is a data edit and a declared mover, not taken); `tell` and `lie` are separate opportunities (`opportunity_key`), so a teller may tell and lie about one cell to one hearer in a season. The plan's premise that CR-21 celled `tell` was false (`tell` is `uncelled:`); `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`. Falsifier and control: `engine/season/tests/test_cr27_lie.py`"
+    cite:      "BUILT at CR-27 (B10-13). What is offered is what gains its teller something since LIES (H-198); `lie_said_of` gives the false amount. `lie` emits `tell`'s kinds and `lie.called`, so `news.told`, `news.untold`, `tell.refused` and `confidence.broken` have two emitters and the three deed kinds among them join `PAIRED_KINDS` (`data/verbs.py::_derive_kind_verb`); none carries an authored `deed:<kind>` cell. `lie` has no `verb_capability` row, so it rolls at `pool_default` against `obstacle_default` while `tell` rolls at its faculty (CR-20 and CR-96 never reach a lie, and `train` cannot raise it; adding `lie: copying` is a data edit and a declared mover, not taken); `tell` and `lie` are separate opportunities (`opportunity_key`), so a teller may tell and lie about one cell to one hearer in a season. The plan's premise that CR-21 celled `tell` was false (`tell` is `uncelled:`); `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`. Falsifier and control: `engine/season/tests/test_cr27_lie.py`"
     source:    "v11 CR-27 (B10-13), `workplans/valoria_master_workplan_v11_part4.md` CR-27; M9 taken (a), `workplans/valoria_master_workplan_v11_part6.md`"
   - id:        H-358
     tier:      1
@@ -7594,13 +7594,13 @@ rows:
 
   - id:        H-633
     tier:      1
-    hole:      "THE CHURCH INFLUENCE CLOCK'S VALUES ARE THE ARCHIVED ONES, NOT MEASURED. Church Influence 0-100, start 28, season cap +/-5; every feeder weight 1 per Event; the bands CI 40 assertive, 55 reach, 60 mass seizure, 65 dominant, 80 ascendant. The feeder rows read WIDER than the source's table where its clauses (through a seat, at a venue, on realm soil, by a non-member) have no column in the feeder shape, and `against` is read off the Event's changes (`world_q.clock_events`); the source's peace row is not carried (its kind is UNVERIFIED there). Nothing reads a clock or a band at B21d.02, so no run moves."
+    hole:      "THE CHURCH INFLUENCE CLOCK'S VALUES ARE THE ARCHIVED ONES, NOT MEASURED. Church Influence 0-100, start 28, season cap +/-5; the bands CI 40 assertive, 55 reach, 60 mass seizure, 65 dominant, 80 ascendant. The weights (1 an outsider's own answer to the Church, 2 a thing done to somebody by judgment or force, 3 land or a ruler unseated) are [ASSUMPTION; Jordan to correct], set by what they mean and not toward a figure; the Church's own business counts for nothing (2027-01-01: it had filled the cap in every season of every world). Read by the list of states and the whole view alone, so no run moves."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body, not B98's); B21d.06 to B21d.09 build and flip the band triggers on CR-90's reading"
     grade:     "assumption"
     default:   "the archived values above [ASSUMPTION; medium; Jordan to correct; revert: per-kind weights from the archived tables (CR-89), and for a band the archived threshold it names]"
     site:      "`engine/season/rosters.yaml: tables.clocks` (range, start, season_cap, feeders' weight) and `engine/season/data/fixtures.py::Fixtures` ci_assertive, ci_reach, ci_mass_seizure, ci_dominant, ci_ascendant; folded by `queries/clock.py::clock_fold`"
-    sweep:     ["every feeder weight 0 (the control: each clock at its start)", "every feeder weight 1 (SHIPPED)", "every feeder weight 2"]
+    sweep:     ["every feeder weight 0 (the control: each clock at its start)", "the weights by meaning, 1, 2 and 3 (SHIPPED)", "every feeder weight 1"]
     unblocks:  "B21d.04 (CR-90's instrument reads each band's first crossing), B21d.06 (each band's trigger)"
     cite:      "CR-89 commit (1) (`proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b)); ED-IN-0343, ED-IN-0345; archived: ci_political_v30.md §2.1, §2.3, §2.4; victory_v30.md:678; peninsular_strain_v30.md §4.3. CONTROL: `engine/season/tests/test_cr89_clocks.py::test_every_weight_zero_reproduces_the_start_values`."
     source:    "workplan v12 B21d.02 (B21d's H block slot 1)"
@@ -8961,6 +8961,19 @@ rows:
     cite:      "`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25. [ASSUMPTION: the first value `minor` and the sweep `None` / `minor` / `moderate` -- basis: `LEVEL_SIGMA`'s smallest names; no source states them]. CONTROL: `None` -- a press brings no level. FALSIFIER: `engine/season/tests/test_questioning.py` -- a pressed interview's engagement share is above a calm one's and below 1 (a share, not a lock), and `calm` and `press` carry equal obstacle terms."
     source:    "workplan v16 R04.c7 (B26.01), H-1361..1380"
 
+  - id:        H-2424
+    tier:      1
+    hole:      "HOW MANY QUESTIONS SOMEBODY TAKES FROM ONE PERSON IN A DAY -- `talk_patience`, before what they feel about the asker adds to it or takes from it; one they would not answer counts twice."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.talk_patience` the one home. READER: `decision/choose.py::patience_for`, asked by `loop/resolve.py::_follow_ups`"
+    grade:     "assumption"
+    default:   "6 -- SHIPPED with the same day's follow-up question [ASSUMPTION; Jordan to correct]. Moves no world that nobody plays: only a played person asks again"
+    site:      "Fixtures talk_patience, read by `decision/choose.py::patience_for`"
+    sweep:     [1, 3, 6, 12]
+    unblocks:  "a player asking on what they have just been told, with an end to it that is the other person's"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 5, *A stranger gives you about six turns for the whole day (A)*. FALSIFIER: `engine/season/tests/test_fieldwork_follow_up.py`, where the one asked stops taking questions"
+    source:    "ED-IN-0631 (the design's approval)"
+
   - id:        H-1362
     tier:      1
     hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."
@@ -9337,15 +9350,15 @@ rows:
 
   - id:        H-1688
     tier:      1
-    hole:      "PROVISIONAL-CONTENT: THE REALM'S THREE STANDING ENMITIES ARE MANDATORY GOAL STAGES. `goal_stages` gains `stages_restoration_evade_capture`, `stages_church_suppress_restoration` and `stages_hafenmark_church_influence_suppressed`, each the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
+    hole:      "PROVISIONAL-CONTENT: TWO OF THE REALM'S STANDING ENMITIES ARE MANDATORY GOAL STAGES. `goal_stages` gains `stages_restoration_evade_capture` and `stages_church_suppress_restoration` (a third, Hafenmark's against the Church, went with ED-FA-0144), each the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
     kind:      "CONTENT"
     owner:     "`engine/season/goals.yaml` (`goal_stages`)"
     grade:     "assumption"
-    default:   "the three rows"
+    default:   "the two rows"
     site:      "goals.yaml goal_stages"
     sweep:     []
     unblocks:  "R-06's goal-driven deliberation; Jordan's correction of which enmities press and what passes the first stage"
-    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the three rows at the end of goals.yaml, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686): ABLATED once on the integrated tree (current main 8be26571e + the pass, seed 0, two seasons, PYTHONHASHSEED=0): WITH this row need-org-goal deliberations 74, scenes about a goal 41, argue 46/38, conspire 57; WITHOUT it (goals.yaml from main) 10, 8, argue 57/46, conspire 73. `move`/`migrate` are the SAME with and without it (6/2 and 94-95/19-20): this row does not cause that shift (main alone reads move 9/2, migrate 81/2 since R04.c6/1). At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the two rows at the end of goals.yaml, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686): ABLATED once on the integrated tree (current main 8be26571e + the pass, seed 0, two seasons, PYTHONHASHSEED=0): WITH this row need-org-goal deliberations 74, scenes about a goal 41, argue 46/38, conspire 57; WITHOUT it (goals.yaml from main) 10, 8, argue 57/46, conspire 73. `move`/`migrate` are the SAME with and without it (6/2 and 94-95/19-20): this row does not cause that shift (main alone reads move 9/2, migrate 81/2 since R04.c6/1). At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
     source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
 
   - id:        H-1521

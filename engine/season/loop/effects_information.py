@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import is_stand_in
@@ -418,6 +418,10 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
         if getattr(INSTRUMENTS.get(form), "made_by", None) != a.verb:
             return NO_CHANGE
         content[FORM_KEY] = form
+        if (also := a.payload.get(ALSO_KEY)) is not None:      # ED-FA-0144: the one promise the other asked for
+            if also not in PROMISES:
+                return NO_CHANGE
+            content[ALSO_KEY] = also
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
@@ -1377,20 +1381,6 @@ def _press_cost(w: "World", a: "Act") -> "Optional[tuple]":
     if who is None or who.id == a.actor or not pressed(a.payload):
         return None
     return who, [*who.stance, (a.actor, _PRESSED_VALENCE, _PRESSED_WEIGHT)]
-
-
-@effect_for("interview")
-def _eff_interview(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """B26.01 (R-19-11) -- A PRESSED INTERVIEW COSTS THE QUESTIONER ONE STEP OF THE QUESTIONED MAN'S REGARD (`_press_cost`). The fold runs this only at a band whose `writes:` is `Person.stance`
-    (Overwhelming, Success, Partial: the man engaged); a `calm` interview declines (`NO_CHANGE`), which `rosters.yaml: write_optional` answers with the band's own kinds and no refusal. The product
-    of the interview is still a deposit and a question (`interview.asked`, B25.14); this is its one write."""
-    cost = _press_cost(w, a)
-    if res is None or cost is None:
-        return NO_CHANGE
-
-    def perform() -> None:
-        cost[0].stance = cost[1]
-    return Change((Subject.entity("persons", cost[0].id, fields=("stance",)),), perform)
 
 
 def _founded_confession(w: "World", prisoner: str, case: str) -> bool:

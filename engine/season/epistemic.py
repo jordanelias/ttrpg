@@ -340,6 +340,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return next((t.subject for t in edges("hold") if t.until is not None), None)
     if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
         return next((t.object for t in edges("commit") if is_faction_proposition(t.object)), None)
+    if role == "promised":                        # ED-FA-0144: whom a released `commit` was a promise to: that faction, else the other side of the agreement it made binding
+        return _named_role(w, e, act, "house") or next((x for t in edges("commit") if (x := world_q.promised_to(w, t, e)) is not None), None)
     if role == "lord":                            # the one a released oath was sworn to: the seat's holder, else the seat
         seat = next((t.object for t in edges("oblige")), None)
         return None if seat is None else held(seat) or seat
@@ -350,6 +352,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return changed[0] if changed else None
     if role == "other_party":                     # the party to a two-party fight who did not yield
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
+    if role == "accused":                         # the one a charge is against, and nobody where the matter was a seat to fill
+        return subject if _named_role(w, e, act, "filer") is not None else None
     if role == "filer":                           # who keeps the case file of the matter, whether or not this sitting wrote a stage on it
         rec = world_q.case_file_for(w, subject)
         # the verdict's own write has cleared the docket by now, so a conviction's file is read off the `case.opened` it cites
@@ -394,7 +398,7 @@ def contest_mark(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[
 
 def released_as_heard(w: "World", p: "Person", e: "Event", subjects: list) -> list:
     """NEWS (v19): the subjects of a release as `p` hears it. What was let go is named only to one it touches -- it is `p`, or `p` is committed, sworn, seated or tied to it, so it is nothing they did not know
-    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable)."""
+    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable). Whom it was promised to they do learn (`deed_touch`), not on what terms."""
     if e.kind != RELEASE_KIND:
         return subjects
     mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
@@ -595,6 +599,10 @@ def _ch_co_located(w: "World", e, pid) -> bool:
     place = world_q.event_place(w, e, homes=cache.home_index(w))
     if place is None:
         return False
+    act = causing_act(w, e)
+    asking = w.acts.get(act.prompt) if act is not None and act.prompt is not None else None
+    if act is not None and pid in (act.actor, None if asking is None else asking.actor):
+        return True                             # FIELDWORK: they were where they did it, wherever they stood before and after
     then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
     return then.get(pid) == place if then is not None else pid in cache.presence_index(w).get(place, ())
 

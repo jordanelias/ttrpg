@@ -429,6 +429,14 @@ class Claim:
     # someone; `None` otherwise. `subject` is whoever DID it, except where `touched == subject`: the claim then says it was done TO him and is nobody's deed of
     # his. A claim of predicate `bested` (`contest_marks`) is the loser's own: `subject` won, `touched` lost. Stamped by WITNESS, carried by a telling. KEYWORD-ONLY.
     touched: Optional[str] = field(default=None, kw_only=True)
+    # `as_of` (LIES, KNOW-032) -- WHEN WHAT IS CLAIMED WAS SEEN TO BE SO, `(season, day)`, where that is not when this claim landed: a telling carries the time of the look it reports
+    # through every retelling. `None` on a claim nobody told. Read through `seen_at`. KEYWORD-ONLY.
+    as_of: Optional[tuple] = field(default=None, kw_only=True)
+
+    @property
+    def seen_at(self) -> tuple:
+        """The `(season, day)` this claim speaks of: its `as_of`, else when it landed."""
+        return (self.when, self.lap) if self.as_of is None else tuple(self.as_of)
 
     @property
     def teller(self) -> Optional[str]:
@@ -472,6 +480,7 @@ class Said(NamedTuple):
     chain: tuple = ()
     pairing: Any = None
     touched: Any = None      # v19 OWN DEED: `Claim.touched`, passed on with the deed it belongs to
+    as_of: Any = None        # LIES: `Claim.seen_at`, when the teller's word is of
 
 
 
@@ -629,13 +638,14 @@ class Question:
     plans: tuple = ()      # v19 PLANS: `((town, site kind), ...)`, the buildings the person may have a plan drawn for (`world_q.plans_open`); never hashed
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
-    card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
-    told_to: tuple = field(default=(), metadata={"unhashed": True})      # and whom the card's row says is told: a `to_named` verb answers it only said to one of them
+    card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on, and the people a vote in Parliament is between (`world_q.canvassing`); a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
+    told_to: tuple = field(default=(), metadata={"unhashed": True})      # `(((occasion, id), persons), ...)`: whom a `to_named` verb must be said to, to answer that occasion on that id
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
     flock: tuple = field(default=(), metadata={"unhashed": True})      # v19 HOLY PLACES: `((question, persons, spoken), ...)`, whom he may address on each (`world_q.pulpit`)
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
+    peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
@@ -758,6 +768,8 @@ class Scene:
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what the person's own lines struck that he ranked above his lead act, and any it crosses; the docstring names it
+    visit: bool = False    # ED-FI-0059: a day about a whole town, with as many people as he would speak to, for one of his five
+    noes: dict = field(default_factory=dict)       # of a visit: `{who would not see him that day: their `Asked`}`, a no or another day, settled as `asked` is
 
     @property
     def slots(self) -> int:
@@ -784,7 +796,7 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(spends_form(a.form, a.verb) == MET for a in self.acts))
+        return int(self.visit or any(spends_form(a.form, a.verb) == MET for a in self.acts))
 
     @property
     def talk(self) -> int:
@@ -853,6 +865,9 @@ class Act:
     form: str = field(default="", kw_only=True)
     # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it as the stretch opened (`queries/world_q.py::other_party`). `None` for any other act.
     sent_to: Optional[str] = field(default=None, kw_only=True)
+    # FIELDWORK: WHERE IT WAS SAID, for an act done with somebody its doer went to in their town (`queries/world_q.py::calls_on`), settled as it is folded, since either may be elsewhere,
+    # held or dead by the time it is witnessed; `None`, where its doer stood. Out of equality, as `prompt` is. KEYWORD-ONLY.
+    at: Optional[str] = field(default=None, compare=False, kw_only=True, metadata={"unhashed": True})
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,

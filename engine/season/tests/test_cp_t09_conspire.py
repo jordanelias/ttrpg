@@ -200,7 +200,7 @@ def test_a_plotter_is_never_offered_his_target_as_a_backer(monkeypatch):
     its subject (the invitee is never the target), and others do form."""
     w = _world()
     p = w.persons[PLOTTER]
-    assert Q.plot_targets(w, p) == (TARGET,), "control failed -- the plotter has no occasion"
+    assert Q.plot_targets(w, p) == ("p_npc_020", TARGET), "control failed -- the plotter has no occasion"      # and the King, disliked from the first day (ED-FA-0144), a house head (ED-FA-0129)
     for who in (MAN, OTHER, TARGET):
         _saw(w, PLOTTER, who, w.tick)      # BONDS/3: the invited person is offered only where the plotter has seen them
     formed = [c for q in Q.questions_for(w, p) for c in _formed(w, PLOTTER, q) if c.verb == "conspire" and c.subject == TARGET]
