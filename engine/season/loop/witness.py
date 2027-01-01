@@ -1127,7 +1127,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
             cited.add((r.id, TERMS_DECLINED, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
-        if r.kind == world_q.PETITION_RECORD_KIND and content.get("cause") and r.id not in answered and not world_q.plea_closed(w, r.id):     # v19 PLEA: a waiting petition is not forgotten; answered, or its town fed, it may be
+        if r.kind == world_q.PETITION_RECORD_KIND and r.id not in answered and not world_q.plea_closed(w, r.id):     # v19 PLEA: a waiting petition is not forgotten, of hunger or of a person; answered, or its town fed, it may be
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
     cited.update((did, SCHEDULED_KIND) for did, d in w.dates.items()      # v19 PARLIAMENT: word of a sitting still to come is kept, months as it may wait
                  if world_q.for_parliament(w, d) and "votes" not in d and d["due_at"] >= w.tick)

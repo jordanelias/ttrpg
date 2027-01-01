@@ -160,6 +160,9 @@ def test_a_lord_who_sends_to_look_answers_after():
     assert not shut(), "CONTROL: nobody is sent"
     _run(w, d, Act(id="o1", actor=LORD, verb="dispatch", via=SEAT, payload=dict(look.operands), day=2))
     assert shut() and world_q.answers_waiting(w, lord) == {"pet"}
+    w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # a full memory
+    _run(w, d, Act(id="more", actor=asker, verb="petition", payload={"record": "another", "subject": asker, "to": LORD, "from": world_q.place_of(w, asker)}))
+    assert "pet" in world_q.pleas_held(w, lord), "a complaint that waits is not forgotten"
     for heard in (Claim("c_word", LORD, accused, "duty.declined", True, w.tick, "told_by", 60, "own", lap=9, chain=(accused, man)),
                   Claim("c_no", LORD, "rec:o1", "compliance.withheld", True, w.tick, "told_by", 100, "own", lap=9, chain=(man,))):
         lord.ledger.append(heard)
