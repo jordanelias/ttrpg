@@ -1926,7 +1926,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for e in events:
         act = causing_act(w, e)
         if act is not None and act.verb in WRITTEN_TELLINGS and act.form in LETTERS and act.actor in w.persons and act.sent_to in present_persons(w.persons[act.actor].ledger, act.actor) and (here := world_q.event_place(w, e)) is not None:
-            _deposit(w.persons[act.actor], Claim(H(w.world_seed, w.tick, act.actor, f"absent:{e.id}:{act.sent_to}"), act.actor, act.sent_to, ABSENT_PREDICATE, here, w.tick, CHANNEL_CLAIM_SOURCE[WITNESS_CHANNELS[0]], conf, "own", e.day), e)
+            _deposit(w.persons[act.actor], Claim(H(w.world_seed, w.tick, act.actor, f"absent:{e.id}:{act.sent_to}"), act.actor, act.sent_to, ABSENT_PREDICATE, here, w.tick, CHANNEL_CLAIM_SOURCE[WITNESS_CHANNELS[0]], conf, "own", e.day, doer=act.actor), e)
     # AN OATH IS KNOWN TO WHOEVER IT IS SWORN TO, wherever they stand, and by who swore it: it is how a lord knows whom he may order (`person_q.commanded_read`). He takes the two claims an oath is, who swore and
     # the oath itself, where the fan left him without: one sworn in writing when the letter reaches him, any other in the stretch it was sworn in. [ASSUMPTION; Jordan to correct: that he is there, or hears of it at once]
     sworn = [(h.subject, e, t) for e in events if e.kind in DUTY_OATHS for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == "oblige" and (h := hold_force(w, t.object)) is not None]
