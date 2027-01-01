@@ -442,3 +442,14 @@ def test_the_window_decider_draws_nothing_from_the_battles_stream(monkeypatch):
         assert _result(got) == _result(base) and rng.n == base_rng.n, f"seed {s}: the decider moved the battle's stream ({rng.n} draws against {base_rng.n})"
         checked += 1
     assert checked >= 30 and any(a is not None for a in answers) and any(a is None for a in answers), (checked, len(answers))
+
+
+def test_a_seat_of_no_faction_has_neither_side_to_win_or_lose_with(monkeypatch):
+    """A successor may belong to no faction: both settlements in one side's hands is not his loss, and the run plays out to `time`."""
+    from ..harness import field_scene as F
+    w = F.build(0)
+    pid = F.seat(w)
+    monkeypatch.setattr(world_q, "holder_faction_of", lambda w, rung: F.FOE)
+    assert F.field_ending(w, pid, 1) == "loses_both"
+    monkeypatch.setattr(world_q, "faction_holding", lambda w, who: None)
+    assert (F.field_ending(w, pid, 1), F.field_ending(w, pid, 0)) == (None, "time")
