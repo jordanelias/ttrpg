@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import is_stand_in
@@ -418,6 +418,10 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
         if getattr(INSTRUMENTS.get(form), "made_by", None) != a.verb:
             return NO_CHANGE
         content[FORM_KEY] = form
+        if (also := a.payload.get(ALSO_KEY)) is not None:      # ED-FA-0144: the one promise the other asked for
+            if also not in PROMISES:
+                return NO_CHANGE
+            content[ALSO_KEY] = also
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 

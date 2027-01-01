@@ -58,6 +58,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
+from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
@@ -1345,16 +1346,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `(questioner, questioned_about, <the question's subject>)`, with the act's own `when`, through the observation deposit (`observation_deposit_mode`: `none` deposits nothing, the control).
         # The topic is the one the act carried (`on`), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
         # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
-        # De-duplicated on `(questioner, questioned_about, day)` through `seen_obs`, as every observation is.
+        # De-duplicated on `(questioner, questioned_about, day, topic)` through `seen_obs`, as every observation is.
         asking = self.act_of.get(e.id)
         if (obs_mode != "none" and only is None and asking is not None and (asking.verb == KIND_VERB[ASKED_KIND] or QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ()))
                 and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
             qrow = VERB_TABLE[asking.verb]
             asked_kinds = {k for ks in qrow.emits_by_degree.values() for k in ks}      # the kinds of an act that was folded and asked him: a refusal, a lost draw or a fold's own `act.ineligible` is none of them
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
-            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day) not in seen_obs:
-                seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day))
-                topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
+            topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
+            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day, topic) not in seen_obs:
+                seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day, topic))
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
@@ -1415,7 +1416,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY) and obs_mode != "total":
+                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if pid != actor and e.kind == world_q.MEN_LEVIED and o.predicate != world_q.LEVIED_STEM and obs_mode != "total":
                     continue

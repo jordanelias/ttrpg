@@ -9,6 +9,38 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          gossip pushes out neither who serves under a lord nor that a post stands empty; an order names its giver and whom it touches; a muster is known in each town it drew men from and in no other
+      - batch: how a king is unseated (`ED-FA-0119`, `ED-FA-0144`, 2027-01-01, #1201)
+        added: 5
+        behaviour: >-
+          the King has a season to mend a wrong before it moves anybody against the throne, and one forgiven lends no age to another; the first count against him carries nothing while the houses are at peace, a later one may, and one may in war
+      - batch: favour follows use (`ED-FA-0144`, 2027-01-01, #1199)
+        added: 2
+        behaviour: >-
+          a post-holder of a house that uses somebody favours or opposes them by the last thing they did to it, and turns within a season; whoever was tried knows who sentenced them and who let them off
+      - batch: canvassing (`ED-FA-0144`, 2027-01-01, #1204)
+        added: 1
+        behaviour: >-
+          whoever brought a question to Parliament, and whoever it is about once they have heard, tells those who will vote of the people it is between, and nobody else is gone to
+      - batch: the price of a promise (`ED-FA-0144`, 2027-01-01, #1205)
+        added: 6
+        behaviour: >-
+          accepting somebody costs what it does to one's own house; letting an agreement go wrongs whoever still keeps their side, and one whose term has run, or that was refused or never came, is no broken promise
+      - batch: yes, on a condition (`ED-FA-0144`, 2027-01-01, #1207)
+        added: 4
+        behaviour: >-
+          an offer a little short of worth taking is refused unless one thing is promised, asked once and for what the asker now fears or lacks, only of somebody who could do it, and the promise costs whoever makes it
+      - batch: troubles counted and compared (ED-FA-0156, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a region's rising keeps its end when the towns it counts settle; a plea is of those held lower only where another town was given what they asked, and a lord who tried and was barred is not deaf
+      - batch: v19 rulers' safety (ED-FA-0129, 2027-01-01)
+        added: 5
+        behaviour: >-
+          the three rulers do not die of a dealt blow or an illness while they are largely immune; after eight seasons only an old plot lets a hand take one; what an attacker believes is unchanged; after a successor is taken up, a ruled-against forger has not won the inquiry and a seat of no faction does not lose the field
       - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
         added: 2
         behaviour: >-
@@ -68,10 +100,6 @@ lanes:
         added: 5
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
-      - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
-        added: 3
-        behaviour: >-
-          gossip pushes out neither who serves under a lord nor that a post stands empty; an order names its giver and whom it touches; a muster is known in each town it drew men from and in no other
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 14
         behaviour: >-
@@ -81,6 +109,10 @@ lanes:
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
           no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: FIELDWORK, the same day's follow-up (`ED-IN-0631`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          a played person asks again on what an answer named, of whoever it was had from the same day; no question is put twice; one in custody asks nobody; only a player asks on; people tire of it, sooner of what they will not answer; and a player goes round a town for one scene
       - batch: FIELDWORK, the visit and the answer (`ED-FI-0059`, `ED-FI-0060`, `ED-IN-0615`, 2027-01-01)
         added: 19
         behaviour: >-
@@ -94,6 +126,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: storms of towns (`ED-MB-0192`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          13,944 men storm a whole wall held by 4,534 townspeople and carry it, at more than twice what a breach costs them; no man still in the fight stands in an enemy, or in a friend of another unit still in it
       - batch: workplan v19 DRILL (`ED-IN-0627`, 2026-12-30)
         added: 2
         behaviour: >-

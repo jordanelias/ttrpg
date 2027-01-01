@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 634,
-    "uncited": 512,
+    "total": 638,
+    "uncited": 516,
     "of_which_assumption_grade": 7
   },
-  "count": 634,
+  "count": 638,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 76,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 333,
     "engine.season.realm": 11
   },
   "params": [
@@ -4221,6 +4221,39 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.ruler_safe_seasons",
+      "name": "ruler_safe_seasons",
+      "value": 8,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, eight seasons]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ruler_plot_seasons",
+      "name": "ruler_plot_seasons",
+      "value": 4,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, a plot laid four seasons before]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ruler_mortal_share",
+      "name": "ruler_mortal_share",
+      "value": 0.01,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, \"all but never kills\"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.majority_years",
       "name": "majority_years",
       "value": 16,
@@ -6641,6 +6674,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1361`, swept None (control) / minor (SHIPPED) / moderate",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.talk_patience",
+      "name": "talk_patience",
+      "value": 6,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12",
       "citation": null,
       "citation_grade": null
     },
