@@ -145,17 +145,22 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
-def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
+def held_longer(p: Person, cited, tick: int, over=frozenset(), house=frozenset()) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. A leader or a war that is past is forgotten like anything else. ED-IN-0636: and by WHOM A DEED WAS DONE TO (`_done_to`), for a graded harm or a kindness: 2, with its sighting and hand, where
+    that is the holder, their kin or somebody they are tied to, so an idle sight goes long before who struck them; 1 for somebody of their `house`. After three seasons nobody held more than nine of the first,
+    so they cannot fill a memory. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
+    def touches(c) -> bool:
+        return c.predicate in HARM_GRADES or DEED_TOUCHES.get(c.predicate, {}).get("weigh") == "kindness"
+
     def is_cited(c) -> bool:
-        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
+        return (touches(c) and _done_to(c) in tied) or c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
     seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
@@ -177,7 +182,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
             return 2
         if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
             return 2
-        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c))
+        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c) or (touches(c) and _done_to(c) in house))
     return rank
 
 

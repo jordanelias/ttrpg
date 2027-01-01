@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4202
     warrants:
+      - batch: who struck them is forgotten last (`ED-IN-0636`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          in a full memory an old blow, and whose hand it was, outlasts this season's idle sights; a harm to a housemate outlasts strangers' news
       - batch: an aim given up is no news of the realm (`ED-IN-0635`, 2027-01-01)
         added: 2
         behaviour: >-
