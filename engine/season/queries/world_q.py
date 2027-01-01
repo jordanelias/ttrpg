@@ -129,6 +129,7 @@ from .person_q import _last_moved, is_news      # ORDERS: what one sent to see h
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
+from ..data.content import offences
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
@@ -4864,7 +4865,7 @@ def at_drill(w: World, faction: Optional[str], host) -> bool:
 
 
 def unit_to_drill(w: World, p: Person, rid: str) -> Optional[str]:
-    """`ED-IN-0627`: THE UNIT OF HIS ARMY `rid` THAT `p` CAN SPEND THIS SEASON DRILLING, the least drilled first, or `None`: he fears for his faction (`unfriendly_near`) or has been told to (`told_to_drill`), he is in a town some of its men come from, none of
+    """`ED-IN-0627`: THE UNIT OF HIS ARMY `rid` THAT `p` CAN SPEND THIS SEASON DRILLING, the least drilled first, or `None`: he fears for his faction (`unfriendly_near`) or has been told to (`told_to`), he is in a town some of its men come from, none of
     them is on the march nor has he marched this season, he sits before no town, and he has not drilled the army yet this season. A unit that fought this season has no season left to drill in. [ASSUMPTION; Jordan to correct:
     a unit is drawn from several towns, and its men come in to him]"""
     record = army_read(w, w.records[rid])[0]
@@ -12904,14 +12905,28 @@ def heirs_named(w: World, p: Person) -> tuple:
     return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
 
 
-def leads_named(p: Person) -> tuple:
+def leads_named(w: World, p: Person) -> tuple:
     """WHAT HIS LEADS ARE ABOUT (v12 B26.18; SOCIAL-026, EPISTEMIC-020): the subject of each deed claim his own ledger names no doer for (`person_q.leads_held`), in ledger
     order, each once -- the one a deed was done to (a `PAIRED_KINDS` claim's subject, its patient), which is what the answering inquiry takes as its `subject`: `interview`
     asks the man it was done to, `reconstruct` reasons about him, and a lead about a Site, a Record or a Rung is `examine`'s, `research`'s or `surveil`'s (each row forms
     on its own class only, so one id answers the row of its class). Stamped by `questions_for` as the occasion `lead` (`rosters.yaml: rosters.occasion_answers`), NAMED
     ONLY: it adds no classed referent, so it forms nothing and is read only by the occasion's worth. Standing, as `vacancies` is, not bounded by `since`: a lead is an
-    occasion while he holds it unanswered (EPISTEMIC-020). His own ledger only (D-6, AX-2); `()` for a man who holds no lead."""
-    return tuple(dict.fromkeys(c.subject for c in leads_held(p.ledger, p.id)))
+    occasion while he holds it unanswered (EPISTEMIC-020). His own ledger only (D-6, AX-2); `()` for a man who holds no lead.
+    ONLY WHAT SOMEBODY WOULD WANT TO KNOW: a deed that did harm, broke a law or a trust, or was done in secret (`WORTH_KNOWING`), or that touches what he is about himself (`_about_him`). Who passed on a piece of
+    news, set out on a road or looked and found nothing is nobody's to look into.  [ASSUMPTION; medium; Jordan to correct]"""
+    held = leads_held(p.ledger, p.id)
+    his = _about_him(w, p) if held else frozenset()
+    return tuple(dict.fromkeys(c.subject for c in held if c.predicate in WORTH_KNOWING or c.subject in his or c.touched in his))
+
+
+#: The deeds worth looking into whoever one is: the harms, the offences a court tries, and what is done under cover.
+WORTH_KNOWING = frozenset(HARM_GRADES) | COVERT_KINDS | {k for o in offences() for k in o.events}
+
+
+def _about_him(w: World, p: Person) -> frozenset:
+    """WHAT `p`'S OWN AIMS ARE ABOUT: who and what each names (`ambitions`)."""
+    props = [w.propositions[a] for a in ambitions(w, p) if a in w.propositions]
+    return frozenset(x for pr in props for x in (pr.subject, pr.value) if isinstance(x, str)) - {p.id}
 
 
 def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
@@ -14632,7 +14647,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     if out and (offered := peace_offered(w, p)):
         out[0] = replace(_stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered)), peaces=peace_terms(w, p, offered))
-    if out and (lead := leads_named(p)):
+    if out and (lead := leads_named(w, p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     if out and hearings:      # HEAR/2: and, for each man before his bench, the seat that may hear him and the paper (`Question.hearings`)
         out[:1] = [replace(out[0], hearings=hearings)]

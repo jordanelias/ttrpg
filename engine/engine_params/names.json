@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 530,
+  "count": 531,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -386,6 +386,7 @@
     "event.stance.moved": "grudge set aside",
     "event.standing.band_crossed": "standing crossed a band",
     "event.stores.changed": "stores changed",
+    "event.strife.told": "a strife was made known",
     "event.succession.claimed": "succession claimed",
     "event.succession.contested": "succession contested",
     "event.succession.refused": "succession refused",
