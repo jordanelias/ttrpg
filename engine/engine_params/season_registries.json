@@ -4540,6 +4540,141 @@
           }
         }
       },
+      "post_kinds": {
+        "town_lord": {
+          "main": "management",
+          "also": [
+            "law",
+            "command",
+            "argue",
+            "inquiry"
+          ],
+          "posts": [
+            "Lord"
+          ]
+        },
+        "ruler": {
+          "main": "argue",
+          "also": [
+            "management",
+            "law",
+            "command"
+          ],
+          "posts": [
+            "King",
+            "Duke",
+            "Duchess",
+            "Confessor"
+          ]
+        },
+        "keeper": {
+          "main": "management",
+          "also": [
+            "law"
+          ],
+          "posts": [
+            "Lord Treasurer",
+            "Lord Steward",
+            "Guild Comptroller",
+            "Kommerkiarios",
+            "Cardinal of Prudence"
+          ]
+        },
+        "commander": {
+          "main": "command",
+          "also": [
+            "management"
+          ],
+          "posts": [
+            "Royal Marshal",
+            "Grand Master",
+            "Military Jarl",
+            "Military Commander",
+            "Cardinal of Fortitude",
+            "Katepano"
+          ]
+        },
+        "judge": {
+          "main": "law",
+          "also": [
+            "copying"
+          ],
+          "posts": [
+            "Cardinal of Justice",
+            "Chief Parliamentary Clerk",
+            "Legal Advisor to Baralta",
+            "Senior Jarl of the Western Highlands",
+            "Skald-Chief",
+            "Knight of the Peace"
+          ]
+        },
+        "finder": {
+          "main": "inquiry",
+          "also": [
+            "deceit",
+            "law"
+          ],
+          "posts": [
+            "Crown's Spymaster",
+            "Senior Inquisitor",
+            "Royal Investigator"
+          ]
+        },
+        "agent": {
+          "main": "deceit",
+          "also": [
+            "arms",
+            "inquiry"
+          ],
+          "posts": [
+            "Riskbreaker",
+            "Riskbreaker Commander"
+          ]
+        },
+        "spokesman": {
+          "main": "argue",
+          "also": [],
+          "posts": [
+            "Archbishop's Representative",
+            "Guild Leader",
+            "Commune Representative (Banneret)",
+            "Leader"
+          ]
+        },
+        "priest": {
+          "main": "argue",
+          "also": [
+            "healing"
+          ],
+          "posts": [
+            "Parish Priest"
+          ]
+        },
+        "guard": {
+          "main": "arms",
+          "also": [
+            "command"
+          ],
+          "posts": [
+            "Royal Guard Captain"
+          ]
+        },
+        "archivist": {
+          "main": "copying",
+          "also": [
+            "law"
+          ],
+          "posts": [
+            "Cardinal of Temperance"
+          ]
+        }
+      },
+      "unasked": [
+        "Queen",
+        "Prince (Heir Apparent)",
+        "Princess",
+        "Warden-Chief"
+      ],
       "meta": {
         "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",

@@ -1,18 +1,8 @@
-"""B04.21 -- a seat row may name the skill its post calls on (`capability:`, row data, not a `Seat` field).
-
-Created here because B04.19 is a POINTER (the social contest's V2 fold, ED-IN-0378); B04.22 and B04.23 add to it.
-`data/rosters.py::_load_offices` refuses a `capability:` that is not a defined skill (`descriptors.CAPABILITIES`),
-naming the row. The loader is pointed at a throwaway copy of the shipped file (as
-`test_governance_build.py::test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed` does); the unchanged
-copy and a copy carrying a defined skill and a `null` are the positive controls, so a loader that refused every
-file cannot pass.
-"""
+"""WHAT A POST ASKS FOR AND HOW WHOEVER FILLS IT WEIGHS A CANDIDATE (ED-FA-0158, B04.22), and what a founding declares (B04.23). The loader is pointed at a throwaway copy of the shipped file."""
 from __future__ import annotations
 
 import pytest
 import yaml
-
-from engine.substrate.descriptors import CAPABILITIES
 
 from ..data import files, rosters
 from ..decision import assemble
@@ -35,38 +25,22 @@ def _load_with(tmp_path, monkeypatch, doc: dict) -> dict:
     return rosters._load_offices()
 
 
-def test_a_seat_row_naming_an_undefined_capability_is_refused(tmp_path, monkeypatch):
+def test_every_post_asks_for_defined_skills_or_is_said_to_ask_for_none(tmp_path, monkeypatch):
+    """ED-FA-0158 (`offices.yaml: post_kinds`): a kind naming a skill nobody has, a post in no kind, one in two, and one no seat has are each refused by name; the shipped file loads."""
     real = _real()
-    n = len(real["seats"])
-    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == n + 3  # control: the unchanged file loads, plus SEA-3's three fragment seats
-
-    row = real["seats"][0]
-    assert "capability" not in row  # control: no shipped row names one (the first commit authors none)
-    for bad in ("swordplay", "", 7, ["arms"]):
-        doc = dict(real, seats=[dict(row, capability=bad), *real["seats"][1:]])
+    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == len(real["seats"]) + 3  # control: the unchanged file loads, plus SEA-3's three fragment seats
+    lord, judge = real["post_kinds"]["town_lord"], real["post_kinds"]["judge"]
+    for name, kinds in (("town_lord", {"town_lord": dict(lord, main="swordplay")}), ("town_lord", {"town_lord": dict(lord, also=["management"])}), ("Lord", {"town_lord": dict(lord, posts=[])}),
+                        ("Lord", {"judge": dict(judge, posts=[*judge["posts"], "Lord"])}), ("Reeve", {"judge": dict(judge, posts=[*judge["posts"], "Reeve"])})):
         with pytest.raises(Unspecified) as red:
-            _load_with(tmp_path, monkeypatch, doc)
-        assert row["id"] in str(red.value) and "capability" in str(red.value), str(red.value)
-
-    # the same refusal over `foreign_seats:`, which shares the row shape
-    if real.get("foreign_seats"):
-        frow = real["foreign_seats"][0]
-        doc = dict(real, foreign_seats=[dict(frow, capability="swordplay"), *real["foreign_seats"][1:]])
-        with pytest.raises(Unspecified) as red:
-            _load_with(tmp_path, monkeypatch, doc)
-        assert frow["id"] in str(red.value)
+            _load_with(tmp_path, monkeypatch, dict(real, post_kinds={**real["post_kinds"], **kinds}))
+        assert "post_kinds" in str(red.value) and name in str(red.value), str(red.value)
 
 
-def test_a_seat_row_may_name_a_defined_skill_or_null(tmp_path, monkeypatch):
-    real = _real()
-    row = real["seats"][0]
-    checked = 0
-    for ok in (*CAPABILITIES, None):
-        doc = dict(real, seats=[dict(row, capability=ok), *real["seats"][1:]])
-        loaded = _load_with(tmp_path, monkeypatch, doc)
-        assert loaded["seats"][0]["capability"] == ok
-        checked += 1
-    assert checked == len(CAPABILITIES) + 1 and checked > 1
+def test_no_one_skill_serves_every_post():
+    mains = [rosters.post_skills(s)[0] for s in rosters.SEAT_ROW_BY_ID if rosters.post_skills(s)]
+    assert len(set(mains)) >= 6 and max(map(mains.count, set(mains))) < len(mains) / 2
+    assert rosters.post_skills("off_lord_terr_T1") == ("management", ("law", "command", "argue", "inquiry")) and rosters.post_skills("off_heir") == rosters.post_skills("off_reeve") == ()
 
 
 # ======================================================================================
@@ -155,17 +129,25 @@ def test_believed_capability_reads_the_latest_held_claim_and_none_otherwise():
     assert person_q.believed_capability(king, "p_king", "law") is None
 
 
-def test_a_seat_naming_a_skill_lifts_the_candidate_the_conferrer_believes_holds_it(monkeypatch):
-    """The believed half, with a claim planted (nothing deposits one): a seat row naming `law`, the conferrer believing
-    himself holds it at 30 and regarding `p_mid` higher. At weight 1.0 the believed skill outweighs the stance on
-    `p_mid`; at 0.0 neither is read. Control: with no seat row naming the skill the same claim is not read."""
-    w = _vacancy_world()
-    w.persons["p_king"].ledger.append(Claim("c_cap", "p_king", "p_king", person_q.CAPABILITY_CLAIM + "law", 30, 0, "told",
-                                            100, "own"))
-    assert _conferees(w, 1.0)[0] == "p_mid"
-    monkeypatch.setitem(rosters.SEAT_ROW_BY_ID, _OFFICE, {"id": _OFFICE, "capability": "law"})
-    assert _conferees(w, 1.0)[0] == "p_king"
-    assert _conferees(w, 0.0)[0] == "p_low"
+def test_believed_ability_counts_beside_liking_and_loyalty(monkeypatch):
+    """ED-FA-0158: `p_king` likes `p_mid` and has nothing against `p_low`. Somebody believed able is chosen over one merely unobjectionable, a friend over somebody a little able, and the very able over the friend; the
+    belief may be wrong; what the post does not ask for is not weighed; and what the king can do is what he can do, whatever he has heard."""
+    monkeypatch.setitem(rosters._POST_SKILLS, "Reeve", ("law", ("argue", "arms")))
+    monkeypatch.setitem(rosters.SEAT_ROW_BY_ID, _OFFICE, {"id": _OFFICE, "post": "Reeve"})
+
+    def chosen(*skills, liked=4, own=None, weight=0.5):
+        w = _vacancy_world()
+        king = w.persons["p_king"]
+        king.stance[:] = [("p_mid", liked, 2)] if liked else []
+        king.capability = own or {}
+        king.ledger.extend(Claim(f"c_cap{i}", "p_king", "p_low", person_q.CAPABILITY_CLAIM + k, v, 0, "told", 100, "own") for i, (k, v) in enumerate(skills))
+        return _conferees(w, weight)[0]
+    assert chosen(("law", 5), liked=0) == "p_low"
+    assert chosen(("law", 2)) == "p_mid"
+    assert chosen(("law", 7), ("argue", 7), ("arms", 7)) == "p_low"
+    assert chosen(("healing", 7)) == "p_mid"
+    assert chosen(own={"law": 7, "argue": 7, "arms": 7}) == "p_king"
+    assert CH.able_at(_vacancy_world().persons["p_king"], "p_low", _OFFICE) == 0.0
 
 
 def test_a_founding_value_outside_its_roster_is_refused(tmp_path, monkeypatch):

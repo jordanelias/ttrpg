@@ -249,17 +249,14 @@ def _load_offices() -> dict:
             law="`offices.yaml: meta: rule` -- one seat = one row; a repeated id is collapsed "
                 "by the seat index without a sound")
     _larder_reach_refusals([row for row in (*doc["seats"], *(doc.get("foreign_seats") or ())) if isinstance(row, dict)])
-    # A SEAT ROW MAY NAME THE SKILL ITS POST CALLS ON (B04.21): `capability: <a defined skill> | null`, row data and not a
-    # `Seat` field (the key is `capability:`, not `vocation:`). It is read through `seat_capability(id)`, below;
-    # a value that is not a member of `descriptors.CAPABILITIES` is refused here, naming the row.
-    for row in (*doc["seats"], *(doc.get("foreign_seats") or ())):
-        if isinstance(row, dict) and row.get("capability") is not None:
-            require_member(
-                row["capability"], _CAPABILITIES,
-                f"offices.yaml row {row.get('id')!r} names `capability: {row['capability']!r}`, which is not a defined skill",
-                "offices.yaml -- seats",
-                needs="a member of `descriptors.CAPABILITIES` (" + ", ".join(_CAPABILITIES) + ") or `null`",
-                law="`descriptors.CAPABILITIES` is the only skill definition in the engine; a seat row names one, it defines none")
+    # WHAT EACH POST ASKS FOR (ED-FA-0158): a kind's skills are defined ones, and every seat's post is in one kind, or in `unasked`, and in one alone.
+    kinds = doc.get("post_kinds") or {}
+    bad = sorted(k for k, row in kinds.items() if set(row) != {"main", "also", "posts"} or not {row["main"], *row["also"]} <= set(_CAPABILITIES) or row["main"] in row["also"])
+    named = [post for row in kinds.values() for post in row.get("posts", ())] + list(doc.get("unasked") or ())
+    amiss = sorted({str(s.get("post")) for s in (*doc["seats"], *(doc.get("foreign_seats") or ())) if isinstance(s, dict)} ^ set(named)) + sorted({x for x in named if named.count(x) > 1})
+    if bad or amiss:
+        raise Unspecified(f"offices.yaml `post_kinds:` is wrong at the kinds {bad} and the posts {amiss}", "offices.yaml -- post_kinds",
+                          needs="`{main: <skill>, also: [<other skills>], posts: [...]}` for each kind, and each seat's post in one kind or in `unasked`, once", law="ED-FA-0158 -- whoever fills a post weighs what it asks for")
     # A SEAT ROW MAY NAME THE ONE LEVEL AN ACT THROUGH IT BRINGS (B05.20, U1-D, D-U1-01a): `modifier: <a level> | null`, copied onto
     # `Office.modifier` by the realm builder and read by `seam/wrappers/sigma.py`'s `office` source alone. Absent or `null` is none.
     # A value that is no `sigma_leverage.LEVEL_SIGMA` name is refused here, naming the row: a typo would otherwise be a seat
@@ -533,6 +530,7 @@ DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v1
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+_POST_SKILLS = {post: (row["main"], tuple(row["also"])) for row in _OFFICES_DOC["post_kinds"].values() for post in row["posts"]}
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
 for _rs, _rw in REGENT_FOR.items():
@@ -3108,11 +3106,10 @@ CAPABILITY_USE_SITES = _capability_use_sites()
 _CAPABILITY_USES: Optional[tuple] = None
 
 
-def seat_capability(seat_id: str) -> Optional[str]:
-    """The skill a seat's post calls on (`offices.yaml`, `capability:`, B04.21), or `None`. The one declaration a decision
-    reads off a seat row: `decision/` reads the table's declarations (`04` §A.2), never the raw row, which also carries the
-    occupant authored at build (`holder:`)."""
-    return (SEAT_ROW_BY_ID.get(seat_id) or {}).get("capability")
+def post_skills(seat_id: str) -> tuple:
+    """WHAT THE POST OF THE SEAT `seat_id` ASKS FOR (`offices.yaml: post_kinds`, ED-FA-0158): `(its main skill, the others)`, or `()` where it asks for nothing in particular or no row authors the seat. The one declaration a decision
+    reads off a seat row: `decision/` reads the table's declarations (`04` §A.2), never the raw row, which also carries the occupant authored at build (`holder:`)."""
+    return _POST_SKILLS.get((SEAT_ROW_BY_ID.get(seat_id) or {}).get("post"), ())
 
 
 def require_use_site(site: str) -> str:
