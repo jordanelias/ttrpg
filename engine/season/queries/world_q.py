@@ -16083,7 +16083,7 @@ def _court_opened_at(w: World, e) -> Optional[str]:
 def _case_waiting(w, rd, now, line):
     """One for each matter put before a court with no day set: from the Event that docketed it to the one that gave it a day, or decided it, dismissed it or let it lapse with none, whichever came first. One
     given its day at once never waited, and one no court could hear (`unheard`) was put before none."""
-    at, ends = w.log.positions, {}
+    at, ends, days = w.log.positions, {}, {}
     for lapse, put in _lapse_pairs(w):
         ends.setdefault(put and put.id, []).append(lapse)
     for _i, e in w.log.of_kinds(_CASE_ENDED):
@@ -16094,7 +16094,7 @@ def _case_waiting(w, rd, now, line):
             date = w.dates.get(c.subject) or {}
             formed = next((x for i, x in w.log.of_kinds(("docket.formed",)) if i > at[e.id] and anchor_of(w, x) == date.get("venue")), None) if date.get("list") else None
             for matter in date["list"] if formed is not None else ():
-                ends.setdefault((matter, date["venue"]), []).append(formed)
+                days.setdefault(matter, []).append(formed)
     for _i, e in w.log.of_kinds(DOCKETING_KINDS):
         ref, court = _docketing_ref(w, e), _court_opened_at(w, e)
         said, files = _matters_of(w, ref)
@@ -16102,7 +16102,7 @@ def _case_waiting(w, rd, now, line):
         if any((getattr(w.records.get(x), "subject_matter", None) or {}).get("unheard") for x in mine):
             continue
         item = next((d for d in w.docket if (d.get("case") or d.get(DOCKET_PETITION)) in mine), {})
-        dated = [x for k, xs in ends.items() if isinstance(k, tuple) and k[0] == matter and court in (None, k[1]) for x in xs if at[x.id] > at[e.id]]
+        dated = [x for x in days.get(matter, ()) if at[x.id] > at[e.id]]                 # a matter is before one court at a time
         if item.get("date") is not None and not dated:
             continue
         over = [*dated, *(x for key in (e.id, matter) for x in ends.get(key, ()) if at[x.id] > at[e.id])]
