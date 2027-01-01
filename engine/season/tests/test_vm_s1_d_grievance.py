@@ -245,8 +245,18 @@ def test_whoever_s_house_takes_no_side_is_held_by_their_own_word():
     assert against(duke) == strong
     confessor.tenures[-1] = dataclasses.replace(confessor.tenures[-1], until=1)
     assert against(confessor) == (conquered, stood), "let go, it holds them to nothing"
-    confessor.ledger.append(Claim("c_order", confessor.id, "rec:order", "content:dispensation", (("terms", conquest),), 2, "firsthand", 100, "own", doer=confessor.id))
-    assert against(confessor) == pledged, "an order they remember giving since is their word again"
+
+    def paper(rid, terms, when, kind):
+        for predicate, value in (("content:dispensation", (("terms", terms),)), (kind, True)):
+            confessor.ledger.append(Claim(f"c_{predicate}_{rid}", confessor.id, rid, predicate, value, when, "firsthand", 100, "own", doer=confessor.id))
+    paper("rec:seized", conquest, 2, "record.seized")
+    assert against(confessor) == (conquered, stood), "a paper they seized is not their word"
+    paper("rec:order", conquest, 2, "dispensation.issued")
+    assert against(confessor) == pledged, "an order they remember giving since is"
+    paper("rec:later", stand, 3, "dispensation.issued")
+    assert against(confessor)[0] == pledged[1] and against(confessor)[1] == 0.0, "and the newest says where they stand now"
+    word(confessor, conquest)
+    assert against(confessor) == (pledged[1], pledged[1]), "pledged to one and since ordering for the other, each goes against them until one is let go"
 
 
 def test_a_call_out_laughed_off_is_no_news_of_his_own():
