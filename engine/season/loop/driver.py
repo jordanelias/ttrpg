@@ -474,6 +474,7 @@ class SeasonDriver:
         DELIBERATE passed when it made this call itself."""
         w = self.w
         world_q.practice_index(w)       # built here, before the choosing: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.sat_through(w)          # likewise
         with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
             return {p.id: questions_for(w, p, self._deliberated_at.get(p.id))
                     for p in w.persons.values()}

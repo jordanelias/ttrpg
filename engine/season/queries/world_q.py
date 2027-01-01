@@ -1408,24 +1408,40 @@ def ending_rattles(event, person: str) -> int:
     return sum(1 for b in ending_beats(event) if b.rattled == person)
 
 
+_BEAT_RATTLED, _SITTING_COND = 1 + EndedBeat._fields.index("rattled"), 1 + written(Sitting).index("cond")      # where a written beat and a written sitting hold them, after the tag
+
+
+def sat_through(w: World) -> dict:
+    """`{person: {act: how many rattles landed on them in the sitting it opened}}` over THIS SEASON's proceedings, the sitting logged last standing last: what `rattled_since` asks for each
+    person of each room. An act's Events are one sitting, read off the newest that holds one. KEPT FOR THE BARRIER AND THE SEASON, AND BROUGHT UP TO THE LOG AT EACH ASK: it rests on `EventLog.ended()` alone,
+    which is only added to (a logged Event is not edited), so what was filed stays true and only the Events since are read. Inside a parallel map nothing is logged and nothing may be
+    built: one that is not there, or is behind, is read afresh."""
+    ended, key = w.log.ended(), f"sat_through:{w.tick}"
+    kept = w.barrier_cache_get(key)
+    if kept is None or (w.in_parallel_map and kept[0] != len(ended)):
+        fresh = [next((n for n in range(len(ended), 0, -1) if ended[n - 1].emitted_at < w.tick), 0), {}, {}]
+        kept = fresh if w.in_parallel_map else w.cache_at_barrier(key, lambda: fresh)
+    upto, by_person, sat = kept
+    for e in ended[upto:]:
+        held = _tagged(e, ENDING_SITTING)
+        if not held:
+            continue
+        act = e.causes[0]
+        for who in sat.pop(act, ()):
+            del by_person[who][act]
+        landed = Counter(b[_BEAT_RATTLED] for b in _tagged(e, ENDING_BEAT))
+        sat[act] = tuple(dict.fromkeys(who for who, _c in held[0][_SITTING_COND]))
+        for who in sat[act]:
+            by_person.setdefault(who, {})[act] = landed[who]
+    kept[0] = len(ended)
+    return by_person
+
+
 def rattled_since(w: World, person: str) -> tuple:
     """`(scenes since, ...)`, one for each rattle that landed on `person` in a proceeding THIS SEASON, freshest first: what `person_q.strain_carried` reads
     (V2 p2 §A.4, a derived read of his own acts' endings). A scene is a proceeding act in which he sat (the sitting's `cond` holds him); an act's Events
-    are one scene, counted once. Read off `w.log` newest first, stopping where the season ends; stores nothing."""
-    out, scenes, seen = [], 0, set()
-    for e in reversed(w.log.ended()):
-        if e.emitted_at < w.tick:
-            break
-        if e.causes[0] in seen:
-            continue
-        sitting = ending_sitting(e)
-        if sitting is None:
-            continue
-        seen.add(e.causes[0])
-        if any(who == person for who, _c in sitting.cond):
-            out.extend([scenes] * ending_rattles(e, person))
-            scenes += 1
-    return tuple(out)
+    are one scene, counted once. Read off `w.log` (`sat_through`), newest first; stores nothing."""
+    return tuple(since for since, landed in enumerate(reversed(sat_through(w).get(person, {}).values())) for _ in range(landed))
 
 
 # ===========================================================================
