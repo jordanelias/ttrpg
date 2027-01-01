@@ -145,54 +145,23 @@ def test_a_believed_wound_beside_him_forms_tend_on_the_other_through_questions_f
     assert w.persons[B].body == scale
 
 
-def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
-    """THE REALM READING, PINNED (seed 0, one season), AS IT NOW STANDS: REM-52's hunger lowers every short cohort's body in MATTER,
-    `wounded_with` stamps each for himself below his ceiling, and `_eff_tend` restores `tend_share` of the headroom (the whole of it until #745) to the persons who choose it. The history below is in the older terms (whole headroom, tended within short);
-    the assertions are what holds now. History:
-    18 of the 40 short (31 at B12b.44's x1 arm, 30 before B34.24's seat-news draw, H-758, 29 since B12a.99, at the `uniform` arm: the pin below), each named by a `body.tended`, every one tended whole, none tended who was not short. THE SIX THE OLD READING TENDED
-    ARE A REGRESSION THIS PIN RECORDS, NOT A FINDING: (37, 37) -> (37, 31) at v12 B11.08 (and (37, 30) at B11.14), whose `seed_seat_news` tells every person of every
-    seat of his realm, so `seats_named` stamps ~31 Offices on his question and `oblige` forms on them for everyone (`hole_register.yaml`'s
-    B11.08 row); the cohorts spend the season on it. The mechanism itself (`wounded_with`, `_eff_tend`'s whole-headroom magnitude, CP-T10-04's
-    `tend_share`, unbuilt) is the hand-built tests of this file, unmoved."""
-    # B12a.99: the shipped realm leaves nobody short at season 0 (B12a.55's `granary_seasons` 4: every treasury is stocked), so the fall this test reads cannot be
-    # observed there; the world is pinned to the `uniform` arm (every settlement a harbour and a seam, every larder empty at build, so all 37 cohorts are short at
-    # the first draw), the arm the (37, 30) was measured at, as B12a.54 pinned its sibling tests (`test_hunger.py`'s `UNIFORM`). The arm is set at call time so the
-    # `flat_fold` mark's `task_draw_arm: off` is kept.
+def test_hunger_is_mended_by_food_and_not_by_care():
+    """THE REALM READING (seed 0, one season, `uniform` endowment: every larder empty at build, so the common people go short, which the shipped realm leaves nobody in its first season).
+    Hunger lowers the bodies of those it reaches, and none of them is mended by care. Two rules see to it: a crowd is tended only where the stores can give it its whole ration (B12b.42,
+    `cohort_ration`, asked of the stores as they stand), and a town's crowd only by a churchman where a church stands, never by itself (v19 HOLY PLACES, #1107). Whoever is mended was hurt by something and gets back `tend_share` of
+    what they lacked, rounded down and at least 1.
+    UNTIL 2027-01-01 THIS PINNED HOW MANY OF THE SHORT WERE TENDED, (54, 30) at the last. It was red from #920, and the count was kept up by `labour_mode` `off`, a control #966 (v19 FIELDS)
+    retired with the arm: 52 were mended the merge before it and none at it, and none is now at any of seeds 0, 1 and 2."""
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     run(1, 0, w=w)
     short = {pid for pid in w._subsistence_shortfall if pid in w.persons}
-    tended = {c.subject for e in w.log if e.kind == "body.tended" for c in e.changes}
-    assert short, "setup: nobody went hungry"
-    # RE-RECORDED, SAID PLAINLY (measured merge by merge under this file's own marks, seed 0, `PYTHONHASHSEED=0`): `tended <= short` and (40, 31) held up to #737. Since then others are wounded too
-    # and tend themselves: `p_npc_001`, `p_npc_075` from #737 (provisional content; a `body.changed` with no act) and `p_npc_073` from #750 (a field he lost on his own march, the armies shipped `mustered`).
-    # #743 takes the short from 40 to 54; the hungry who tend read 32 (#737), 29 (#743), 27 (#745), 29 (#750).
-    # RE-DERIVED (v17 M.C, the season in days): `p_npc_073` out, `p_npc_004` and `p_npc_084` in; people meet and fight on other days, so others are wounded. That something wounded each is asserted next.
-    assert sorted(tended - short) == ["p_npc_001", "p_npc_004", "p_npc_075", "p_npc_084"], sorted(tended - short)
-    assert all(any(c.subject == pid and e.kind in ("body.changed", "field.lost", "field.won") for e in w.log for c in e.changes) for pid in tended - short), "a tend by a man nothing wounded"
-    # B37p.04 (#745, `tend_share` 0.5): a tend heals that share of the headroom to the ceiling, floored (at least 1, GOODS/2), so a tended man need not end whole. Each receipt's `delta` is ((set, before), (set, after)).
-    share, healed = w.fixtures.get("tend_share"), [c for e in w.log if e.kind == "body.tended" for c in e.changes]
-    assert healed and all(c.delta[1][1] == c.delta[0][1] + max(int((w.persons[c.subject].body_ceiling - c.delta[0][1]) * share), 1) > c.delta[0][1] for c in healed), healed
-    # B11 lane A (the duel chain's reach; re-pinned in B01.02): (37, 37) -> (37, 38): one person tended who was not short
-    # (`p_npc_033`, wounded by the reach's new formations). With `revert_b11a_scores` alone it reads (37, 38); with
-    # `revert_b11a` too, (37, 37) (scratch, not kept).
-    # B01a.99 (every person's attributes are drawn, a population change): (37, 38) -> (37, 37): the duels the drawn sheets
-    # resolve do not wound `p_npc_033`, so the tended are exactly the short (`tended - short` and `short - tended` both empty,
-    # read in process at PYTHONHASHSEED=0).
-    # v12 B11.08 re-pin, SAID PLAINLY: (37, 37) -> (37, 31); the cause is the docstring's.
-    # v12 B11.14 (one more cohort no longer tends, attributed to B11.14 by the B11.99 reading):
-    # (37, 31) -> (37, 30). A measured pin moved by a declared mover, re-recorded here; the six lost to the flood stand.
-    # B12a.99 re-pin, at the `uniform` arm: (37, 30) -> (37, 29). The mover is B12a.62's `hunger_severity_draw` flip (False -> True): one cohort's draw differs where a cohort
-    # is short (read at `PYTHONHASHSEED=0`, one season, seed 0, `task_draw_arm: off`: the flip alone, `False` reads (37, 30), `True` (37, 29); `larder_walk` `first` or `through` reads the
-    # same). B12a.15 (a same-place `move` refused) and the other movers of the batch leave (37, 30) at this arm (its reading on B12a.15's tree and on B12a.55's: 37, 30).
-    # B21b.02 (the guards ship on, three guard cohorts join the realm), on the merge with B12a: (37, 29) -> (40, 30), read at PYTHONHASHSEED=0; `tended <= short` above still holds.
-    # B12b.44 re-pin (the x5 `subsistence_weight` arm ships; the world here is not planted at `SUBSISTENCE_X1`, because this pin records the SHIPPED realm's fall): (40, 31) -> (40, 18).
-    # Attributed by control, read at `PYTHONHASHSEED=0`, 1 and 7 alike on the B21d-merged tree (89674f4): the same world at `SUBSISTENCE_X1` reads (40, 31), so the arm alone moves it and
-    # B21b to B21d move nothing here (the tree before B21d, 19ba197, read (40, 18) too). Of the 13 cohorts that tend at x1 and not at x5: 3 form `tend` and are refused at B12b.42's
-    # `fed` conjunct (neutralising it alone reads (40, 21), not (40, 31)); 9 choose an `examine` on their own id that the fold refuses (`exists:Site` 0), the act that stands where
-    # the tend stood at x1 (one cohort is in both sets: 11 of the 13 accounted for, 2 not) -- why a refused `examine` outranks `tend` is NOT EXPLAINED here, an owner's (B12b/B98) to read.
-    # 21 of the 22 untended are below their ceiling at the season's end, none dead.
-    # RE-PIN (Jordan, 2026-12-24: the common people move only when hungry, homeless or in danger): (54, 29) -> (54, 30), seed 0, one season, `uniform` arm, Python 3.11. The mover is that
-    # gate (`rosters.yaml: occasion_answers`' `uprooted`, `cohorts_only`): a cohort forms `migrate` only in need. With `OCCASION_COHORT_NARROWS` emptied the same tree reads (54, 29).
-    # RE-PIN (v17 DEC-2): (54, 30) -> (54, 31), same arm and seed. The mover is the three weather cards (`deck/weather.yaml`): the season now draws them; on `main` without them the pin reads (54, 30).
-    # RE-PIN (v17 DEC-3): (54, 31) -> (54, 30), same arm and seed. The mover is the two sickness cards (`deck/sickness.yaml`), which the season now draws.
-    assert (len(short), len(tended & short)) == (54, 30)      # history below read `len(tended)`, the same set while none but the short tended. R08.IN/1 RE-PIN, SAID PLAINLY: (40, 11) -> (40, 30) -> (40, 31) on the merge of e270d4d83 (main reads red here too), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. The mover is the slate repair: `oblige` forms only on a faction's own seats, so the flood this docstring names no longer spends the cohorts' season, and the tends the flood cost (37 of 37 before B11.08) come back, to 30 of 40. (Read on the tree that already holds R06.ch's `tend` cells, B45.01; before the merge, with `tend` uncelled and with an R08.in draft of the cells, the world read (40, 30) both ways.) CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96's rule after B12c.12; `PYTHONHASHSEED=0`, one season, seed 0): (40, 18) -> (40, 11), a colder draw's re-draw of who tends. B34.24, the seat-news draw (H-758): (40, 30) -> (40, 31), read at PYTHONHASHSEED=0
+    assert sum(w.persons[pid].body < w.persons[pid].body_ceiling for pid in short) >= 30, "setup: hunger hurt too few to show anything"
+    healed = [(e, c) for e in w.log if e.kind == "body.tended" for c in e.changes]
+    assert healed and not {c.subject for _, c in healed} & short, "one who went short was mended by care"
+    hurt_by = ("body.changed", "field.lost", "field.won")
+    assert all(any(c.subject == h.subject and e.kind in hurt_by for e in w.log for c in e.changes) for _, h in healed), "a tend by a man nothing wounded"
+    share = w.fixtures.get("tend_share")
+    assert all(c.delta[1][1] == c.delta[0][1] + max(int((w.persons[c.subject].body_ceiling - c.delta[0][1]) * share), 1) > c.delta[0][1] for _, c in healed), healed
+    refused = [{o.predicate: o.value for o in e.observed} for e in w.log if e.kind == "tend.refused"]
+    unfed = [seen for seen in refused if "ration.asked" in seen and seen["ration.taken"] < seen["ration.asked"]]
+    assert unfed, "the control: nobody the stores cannot feed was offered care, so the ration was never asked"

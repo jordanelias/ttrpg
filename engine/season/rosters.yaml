@@ -5387,7 +5387,7 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called]
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5432,6 +5432,8 @@ rosters:
       men.levied:          {doer: actor, touched: places, weigh: none}      # ORDERS: each town men were raised from
       siege.pressed:       {doer: actor, touched: subject, weigh: none}
       person.captured:     {doer: actor, touched: subject, weigh: none}
+      matter.determined:   {doer: actor, touched: subject, weigh: harm}       # ED-SC-0109: the news of a sentence says on whom it was passed, so nobody takes the judge for the one sentenced
+      arrest.made:         {doer: actor, touched: subject, weigh: none}       # and of an arrest, whom it took
 
   contest_marks:
     source: >-
@@ -5454,7 +5456,7 @@ rosters:
   counterparty_kinds:
     source: >-
       B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and
-      whose doer is read off the `seen.who` pairing, as a several-row kind's is.
+      whose doer is read off his own claim, which names whom he did it to (`deed_touches`, ED-SC-0109), else off the `seen.who` pairing, as a several-row kind's is.
     cite: "B27.03"
     note: >-
       `matter.determined` (`determine`) and `arrest.made` (`arrest`) each have one emitting row, so `person_q.PAIRED_KINDS` (the deed kinds no single row emits) did not count them, and
