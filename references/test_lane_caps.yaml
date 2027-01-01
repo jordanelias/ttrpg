@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4202
     warrants:
+      - batch: an aim given up is no news of the realm (`ED-IN-0635`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          an aim given up is heard of only by those near who were told of it by the one who held it; a house left goes round the realm and is heard of once
       - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
         added: 7
         behaviour: >-
