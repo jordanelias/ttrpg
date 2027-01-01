@@ -574,6 +574,19 @@ def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success)
     assert king not in got and heir not in got
 
 
+def test_a_duke_who_wins_is_grudged_by_the_duchess_though_she_began_by_disliking_him(seat_at_success):
+    """ED-FA-0144: the mild dislike written for the first day looks exactly like the grudge, and does not stand for it. Whoever won the crown's duchy before earns no second grudge."""
+    duchess, duke = "p_npc_050", "p_npc_052"
+    for sat_before, more in ((False, 1), (True, 0)):
+        w, d, king, _ = _realm()
+        if sat_before:
+            w.add_tenure(Tenure("t_sat_before", duke, "off_duke_valorsmark", "hold", -4, until=-2))
+        _vacate_by_release(w, d, king)
+        began = len(_grudges(w, duke)[duchess])
+        assert began == 1 and "succession.claimed" in _act(w, d, duke, "succeed", "wins", subject=THRONE)
+        assert _holder(w, THRONE) == duke and len(_grudges(w, duke)[duchess]) == began + more, sat_before
+
+
 def test_a_failed_claim_leaves_no_grudge(monkeypatch):
     """B32.33's falsifier, the other half: a claim that does not land (the Failure band: `succession.contested`, the seat stays vacant) and a
     refused one (a non-title-holder's) write no grudge row."""
