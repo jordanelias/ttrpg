@@ -4425,8 +4425,10 @@ rosters:
     note: >-
       WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that
       house they would lay down, against kin of theirs they know to be in the other. Only the rows that reader takes. [ASSUMPTION; Jordan to correct]
-    values: [kin, sworn_lord, post]
-    worth: {kin: 5, sworn_lord: 3, post: 10}
+      `faith`: how much further their own faith stands from the house they would join than from the one they leave (`person_q.faith_in`, from -2 to 2), each point worth what family there is worth: a believer
+      does not take an enemy creed because a letter asks for an answer, and one whose own faith has gone over is drawn by it. Before it, a leader of the old faith joined the Church on a letter in every world.
+    values: [kin, sworn_lord, post, faith]
+    worth: {kin: 5, sworn_lord: 3, post: 10, faith: 5}
 
   cause_templates:
     source: "v19 JOINING; the coordinator's ruling of 28 December on decision C2: a head may take up a cause or a faith in their seat, and leaves it to join another house."

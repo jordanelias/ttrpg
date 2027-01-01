@@ -343,7 +343,7 @@ def load_telling(text: Optional[str] = None) -> Telling:
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
-    strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed"}))
+    strays += sorted(set(doc["feelings"]) ^ (set(OWN_WORTH) - {"self"} | {"harmed", "faith"}))
     strays += sorted(set(doc["reasons"]) ^ {"house", *CHOOSE.TERM_NAMES} - {"occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS))
     strays += sorted({k.partition("@")[0] for k in doc["choices"]} - set(VERB_TABLE)) + sorted(set(VERB_TABLE) - set(doc["choices"]))
     if strays:

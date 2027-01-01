@@ -210,3 +210,24 @@ def test_a_head_counts_their_own_house_when_asked_to_leave_it():
             t.until = w.tick
     w.discard_caches()
     assert cost("fac_valorsmark") == house, "a head no longer sworn to their house paid nothing to leave it"
+
+
+def test_a_believer_is_held_back_from_an_enemy_creed_and_one_who_has_turned_is_drawn_to_it():
+    """One measure both ways: what a joining costs is their own faith's distance from the house joined less that from the house left. The record says faith where it was faith.
+    FALSIFIERS: the old faith's believer and the same person with no faith at all pay alike; one whose faith has gone over is not drawn by it."""
+    from ..decision.choose import felt_for, leaving_steps
+    w = build_realm(0)
+    church, old = "fac_church_of_solmund", "fac_restoration_movement"
+    joins = lambda to: SimpleNamespace(verb="commit", subject=to, operands={})
+    steps = lambda p, to: leaving_steps(p, joins(to), w.fixtures, {})
+    for house, other, own_faith, their_faith in ((old, church, "einhir_restoration", "solmund_orthodoxy"), (church, old, "solmund_orthodoxy", "einhir_restoration")):
+        p = next(w.persons[x] for x in sorted(world_q.members(w, house)) if not w.persons[x].is_cohort and not any(t.kind == "kin" for t in w.persons[x].tenures))
+        p.conviction = {own_faith: 5}
+        believing = steps(p, other)
+        p.conviction = {}
+        faithless = steps(p, other)
+        assert believing["faith"] < 0 == faithless["faith"] and believing["sworn_lord"] == faithless["sworn_lord"], (house, believing, faithless)
+        p.conviction = {their_faith: 5}
+        assert steps(p, other)["faith"] > 0 and felt_for(p, joins(other), w.fixtures, {}) == "faith", (house, steps(p, other))
+    p.conviction = {"solmund_orthodoxy": 5}      # a churchman still: a house of no creed is a step away from what he believes, and no more than that
+    assert steps(p, old)["faith"] <= steps(p, "fac_guilds")["faith"] < 0
