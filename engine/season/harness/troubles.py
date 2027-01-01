@@ -1,16 +1,16 @@
 """`harness.troubles` -- HOW OFTEN EACH KIND OF TROUBLE PASSES ITS LINE, AND WHETHER IT IS ONLY A DATE (strife decks S1).
 
-An INSTRUMENT, like `harness/strife.py`: it reads the log and the world and writes nothing, so it moves no hash. After each season it reads `world_q.every_trouble` as of the season just
-closed and counts the troubles that passed their line (`rosters.yaml: trouble_kinds`) in it, each spell once: a kind, a place and its sides that stood past the line last season pass nothing new.
+An INSTRUMENT, like `harness/strife.py`: it reads the log and the world and writes nothing, so it moves no hash. After each season it reads `trouble_q.every_trouble` as of the season just
+closed and counts the troubles that passed their line (`states.yaml: troubles`) in it, each spell once: a kind, a place and its sides that stood past the line last season pass nothing new.
 
     by season   how many passed in each season, summed over the worlds
     a world     how many passed in each world
     everywhere  of those, how many passed at the same place, between the same sides, in the same season in EVERY world: a line all of whose crossings are so is a DATE, and is struck
     open        the most that stood past the line at once, in any one world
-    of its own  how many were over no other trouble (`world_q.trouble_over`)
+    of its own  how many were over no other trouble (`trouble_q.trouble_over`)
     heard       of those at a place somebody holds, how many its holder had heard of when the season closed, and by the last season
 
-It also prints, for each season of each world, how many troubles that play a card passed their line, and in how many STRIFES (`world_q.strife_of`: troubles over one root) they were; and, over all the
+It also prints, for each season of each world, how many troubles that play a card passed their line, and in how many STRIFES (`trouble_q.strife_of`: troubles over one root) they were; and, over all the
 seasons, how many strifes of each deck there were, and the most troubles one gathered.
 
     python -m engine.season.harness.troubles <seasons> <seed> [seed ...]
@@ -23,8 +23,8 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import NamedTuple, Optional
 
 from ..boot.realm import build_realm
-from ..data.rosters import TROUBLE_KINDS
-from ..queries import world_q
+from ..data.states import TROUBLE_KINDS
+from ..queries import trouble_q, world_q
 from . import populated
 
 
@@ -55,11 +55,11 @@ def level_of(w, kind: str, place: Optional[str]) -> str:
 
 def read(w, now: int, stood: set) -> tuple:
     """`(every trouble, those that passed their line in the season `now`, the keys of those standing past it, how many stand of each kind at each level)`; `stood` is last season's keys."""
-    rows = world_q.every_trouble(w, now)
-    past = [t for t in rows if world_q.past_line(t, now)]
+    rows = trouble_q.every_trouble(w, now)
+    past = [t for t in rows if trouble_q.past_line(t, now)]
     key = lambda t: t[:3]
     standing = {key(t) for t in past if t.closed_season is None}
-    new = [t for t in past if world_q.line_season(t) == now and key(t) not in stood]
+    new = [t for t in past if trouble_q.line_season(t) == now and key(t) not in stood]
     return rows, list(dict.fromkeys(new)), standing, Counter((k, level_of(w, k, place)) for k, place, _ in standing)
 
 
@@ -74,15 +74,15 @@ def run(seed: int, seasons: int) -> dict:
         most.update({k: n - most[k] for k, n in count.items() if n > most[k]})
         knows: dict = {}
         for t in new:
-            over, root, lord = world_q.trouble_over(w, t, rows), world_q.strife_of(w, t, rows), _holder(w, t.place)
+            over, root, lord = trouble_q.trouble_over(w, t, rows), trouble_q.strife_of(w, t, rows), _holder(w, t.place)
             if lord is not None and lord.id not in knows:
-                knows[lord.id] = {x[:2] + (x.opened,) for x, _ in world_q.troubles_known(w, lord, rows, now)}
+                knows[lord.id] = {x[:2] + (x.opened,) for x, _ in trouble_q.troubles_known(w, lord, rows, now)}
             heard = lord is not None and t[:2] + (t.opened,) in knows[lord.id]
             found.append((t, over.kind if over is not None else None, lord.id if lord is not None else None, heard, now, level_of(w, t.kind, t.place), rows, (root.kind, root.opened)))
     populated.run(seasons, seed, w=w, on_season=after)
     out = []
     for t, over, lord, heard, now, level, rows, strife in found:
-        late = heard or (lord in w.persons and any(x[:2] == t[:2] for x, _ in world_q.troubles_known(w, w.persons[lord], [r for r in rows if r == t or "of" in TROUBLE_KINDS[t.kind].line or t.kind == world_q.FAILING_PLACE], now)))
+        late = heard or (lord in w.persons and any(x[:2] == t[:2] for x, _ in trouble_q.troubles_known(w, w.persons[lord], [r for r in rows if r == t or "of" in TROUBLE_KINDS[t.kind].line or t.kind == trouble_q.FAILING_PLACE], now)))
         out.append(Passed(t.kind, t.place, level, t.sides, now, over, lord is not None, heard, late, strife))
     return {"passed": out, "open": most}
 
