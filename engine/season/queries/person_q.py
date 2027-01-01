@@ -1154,6 +1154,12 @@ def giver_seen(ledger, order: str) -> Optional[str]:
     return None if given is None else _named_hand(filed.seen[0].get((order, given.when, given.lap), ()), order, _KIND_STRATA[given.predicate])
 
 
+def giver_named(ledger, order: str) -> Optional[str]:
+    """WHO THE PAPER OF `order` SAYS GAVE IT (`by`), by the newest text of it the holder has, or `None`: they have read none, or it names nobody. A forger's paper names whom the forger chose."""
+    read = _filed(ledger).papers.get(order, ())
+    return (content_said(max(read, key=lambda c: (c.when, c.lap))) or {}).get("by") if read else None
+
+
 def done_to_holder(c) -> bool:
     """IS THE CLAIM `c` A DEED DONE TO ITS HOLDER (v12 B25.23): an UNTOLD claim (no chain) of a `rosters.yaml: done_to_holder` kind -- an unpaired kind whose untold
     copy WITNESS deposits to the one it was done to alone (`petition.ignored`: the petition's holder), so the holder is the deed's counterparty and `_bond`'s self rule
