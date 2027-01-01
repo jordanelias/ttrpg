@@ -11,7 +11,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _write_body
 from ..queries import trouble_q as Q
 from ..queries import world_q as W
-from ..state.carriers import Act, Claim, Event
+from ..state.carriers import Act, Claim, Event, Tenure
 from ..state.ids import ROOT
 from ..data.requires import Observation
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT
@@ -195,6 +195,22 @@ def test_a_plea_and_the_rising_over_it_keep_their_ends_whatever_comes_after():
     assert read("risen") == [over], "a grant long after moves no end"
     del w.persons[lord]
     assert [t.closed for t in read("plea_unanswered")] == [refused.closed], "the lord is dead, and the record still reads"
+
+
+def test_a_plea_whose_paper_the_lord_burned_ends_there_and_is_not_forgotten():
+    """A town's plea stands unanswered; its lord burns the paper. The plea keeps its opening and ends with the burning. CONTROL: one he refused first ends at the no."""
+    for refused in (False, True):
+        w = build_realm(0)
+        d, pid = SeasonDriver(w), PLEADERS[0]
+        lord = _plead(w, d, pid, "pet0")
+        (stood,) = _of(Q.every_trouble(w), "plea_unanswered")
+        if refused:
+            _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(_answers(w, lord, "pet0")["evade / defy"].operands)))
+        w.add_tenure(Tenure("t_paper", lord, "pet0", "hold", since=w.tick))
+        assert "record.destroyed" in _run(w, d, Act(id="burn", actor=lord, verb="destroy_record", payload={"subject": "pet0"})) and "pet0" not in w.records
+        (after,) = _of(Q.every_trouble(w), "plea_unanswered")
+        assert after._replace(closed=None, closed_season=None) == stood
+        assert w.log.by_id(after.closed).kind == ("terms.declined" if refused else "record.destroyed")
 
 
 def test_a_plea_is_of_those_held_lower_where_another_town_was_given_what_they_asked():

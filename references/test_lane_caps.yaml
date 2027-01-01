@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: a burned plea is not forgotten (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a town's plea whose paper its lord burns keeps its opening and ends with the burning
       - batch: troubles counted and compared (ED-FA-0156, 2027-01-01)
         added: 2
         behaviour: >-
