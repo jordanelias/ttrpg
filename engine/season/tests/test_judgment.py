@@ -8,7 +8,7 @@ from ..decision.choose import house_term, occasion_of
 from ..epistemic import Seen
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q as Q
-from ..state.carriers import Act, Candidate, Claim, Event
+from ..state.carriers import Act, Candidate, Claim, Event, Tenure
 from .test_in10_record_operands import _formed
 
 KING, DUCHESS, DUKE, CONFESSOR = "p_npc_020", "p_npc_050", "p_npc_052", "p_npc_021"
@@ -40,11 +40,12 @@ def _declares(w, cand, n=0):
 
 def test_the_church_judges_one_deed_and_whose_it_was_and_the_realm_hears():
     """The King levies on a town of the Duchess's. The Confessor, who has heard, may judge that deed; everybody else who has heard it may not. Judged, it is not judged again; people who knew nothing of it hear what he did; he
-    himself is told, and his house's people take it as a blow to his place. CONTROL: with no such news there is nothing to judge, and news that he dismissed an officer is nothing to judge either."""
+    himself is told, and his house's people take it as a blow to his place. CONTROL: with no such news there is nothing to judge, and news that he dismissed an officer, or that she left her house, is nothing to judge either."""
     w = build_realm(0)
     town = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == "fac_hafenmark")
     _heard(w, CONFESSOR, KING, "tenure.revoked", DUKE)
-    assert _judgments(w, CONFESSOR) == [], "control, and nobody is judged for dismissing an officer"
+    _heard(w, CONFESSOR, DUCHESS, "commitment.ended", "fac_hafenmark")
+    assert _judgments(w, CONFESSOR) == [], "control, and nobody is judged for dismissing an officer or for leaving a house"
     for who in (CONFESSOR, DUCHESS):
         _heard(w, who, KING, "requisition.taken", town, done=who == CONFESSOR)
     assert _judgments(w, DUCHESS) == []
@@ -62,6 +63,12 @@ def test_the_church_judges_one_deed_and_whose_it_was_and_the_realm_hears():
     w.tick += 1
     _heard(w, CONFESSOR, KING, "requisition.taken", town, 9, done=False)
     assert _judgments(w, CONFESSOR) == [], "though he hears of it again, from somebody else, a season on"
+    _heard(w, CONFESSOR, DUKE, "requisition.taken", town, 10, done=False)
+    (_q, lie), = _judgments(w, CONFESSOR)
+    _declares(w, lie, 1)
+    w.tick += 1
+    _heard(w, CONFESSOR, DUKE, "requisition.taken", town, 11, done=False)
+    assert _judgments(w, CONFESSOR) == [], "and a lie told him of the Duke is believed and judged, and once only"
 
 
 def test_the_like_done_again_by_one_who_had_been_told_is_judged_as_that():
@@ -88,6 +95,11 @@ def test_a_duchess_using_the_church_turns_on_it_when_it_judges_her():
     _heard(w, CONFESSOR, DUCHESS, "requisition.taken", DUKE)
     _declares(w, _judgments(w, CONFESSOR)[0][1])
     assert person_q.last_use(duchess, CONFESSOR) == -1
+    duchess.tenures.append(Tenure("t_sworn", DUCHESS, "fac_church_of_solmund", "commit", w.tick))
+    next(t for t in duchess.tenures if t.kind == "commit" and t.object == "fac_hafenmark").until = w.tick
+    w.tick += 1
+    _heard(w, CONFESSOR, DUCHESS, "requisition.taken", DUKE, 1)
+    assert [c.subject for _q, c in _judgments(w, CONFESSOR)] == [DUCHESS], "sworn to the Church, she heads another house and is not spared"
 
 
 def test_a_judgment_on_a_killing_says_whose_hand_it_was():

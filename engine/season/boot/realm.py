@@ -26,12 +26,12 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -1176,6 +1176,32 @@ def seed_creed_news(w: World) -> list:
                 w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", -1 - n_kept))
                 written.append(cid)
     return written
+
+
+def seed_open_leaders(w: World, partial: bool = False) -> None:
+    """WHOEVER LEADS A HOUSE OPENLY IS KNOWN FOR ITS OWN FROM THE START (`rosters.yaml: factions.openly_led_by`), post or no post: one claim that they gave it their word, as word of a
+    joining leaves it (`Claim.touched` the house), so `faction_named` reads it and a telling passes it on. Held by the heads of the houses; the holders of the seats the house's own
+    goals name as against it (the Inquisition's, for the Restoration); everybody who lives in the leader's town; and the house's own people. `seed_seat_news`' shape: `when` before the
+    first floor, the `reach` channel's source, and the value `1`, no deed of the season's. A house's other people are known to nobody by this. A leader a `cap` left unseated is
+    skipped (`partial`); one the realm did not seat, or who is not of the house, is refused. [ASSUMPTION; Jordan to correct: that the house's own people know them]"""
+    conf, when, homes = w.fixtures.get("confidence_default"), landing_floor(w)[0] - 1, home_of_q(w)
+    heads = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in HEAD_SEAT.values()}
+    for house, cases in sorted(OPENLY_LED_BY.items()):
+        prop = faction_prop_id(house)
+        own = {t.subject for t in w.tenures if t.kind == "commit" and t.live and t.object == prop}
+        ours = {g.id for g in goals_data.world_rows(w.fixtures) if (g.org_kind, g.org) == ("faction", house)}
+        hunting = {seat for seat, goals in goal_named_seats(w).items() if goals & ours}
+        hunters = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in hunting}
+        for case in cases:
+            leader = f"p_{_slug(case)}"
+            if leader not in own:
+                if partial and leader not in w.persons:
+                    continue
+                raise Unspecified(f"`factions.openly_led_by` names {case!r} a leader of {house!r}, and no such member was built", "rosters.yaml -- factions",
+                                  needs="a cast id whose row is of that house", law="whoever leads a house openly is one of it")
+            town = _settlement_of(w, homes.get(leader))
+            for pid in sorted((heads | hunters | own | {p for p in w.persons if town is not None and _settlement_of(w, homes.get(p)) == town}) & set(w.persons)):
+                w.persons[pid].ledger.append(Claim(f"c_leads_{pid}_{leader}", pid, leader, JOINED_KIND, 1, when, CHANNEL_CLAIM_SOURCE["reach"], conf, "own", touched=prop))
 
 
 def seed_command_knowledge(w: World) -> list:
@@ -2618,6 +2644,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
+    seed_open_leaders(w, partial=cap is not None)
     # ROY-1 (K07a, K10): THE CLAIMS THE CONTENT FRAGMENTS SEED, and the vacancy of every seat built empty. No row and no vacant seat writes nothing.
     seed_content(w, seat_rows, anchors, partial=cap is not None)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and

@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 524,
+  "count": 525,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -267,6 +267,7 @@
     "event.interrogation.refused": "interrogation refused",
     "event.interview.asked": "questions asked",
     "event.interview.declined": "questions declined",
+    "event.interview.pressed": "pressed for an answer",
     "event.interview.refused": "questioning refused",
     "event.interview.unknown": "nothing known of it",
     "event.issue.refused": "decree refused",
