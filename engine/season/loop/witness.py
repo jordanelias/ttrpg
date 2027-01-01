@@ -145,7 +145,7 @@ def addressee_reads(rec, pid: str, verb) -> bool:
 
 
 def _sealed(w, e: Event, act) -> tuple:
-    """ED-IN-0638: `(the papers, who may know what they say)` where `e` is the writing of a paper that is nobody else's business (`rosters.yaml: sealed_papers`), else `()`: its writer, whoever it is addressed to
+    """ED-IN-0639: `(the papers, who may know what they say)` where `e` is the writing of a paper that is nobody else's business (`rosters.yaml: sealed_papers`), else `()`: its writer, whoever it is addressed to
     and whoever holds it."""
     if act is None:
         return ()
@@ -1207,7 +1207,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
                  for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                  if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
-    sealed = {e.id: got for e in seen_events if (got := _sealed(w, e, causing_act(w, e)))} if mode != "total" else {}      # ED-IN-0638, read before the parallel map
+    sealed = {e.id: got for e in seen_events if (got := _sealed(w, e, causing_act(w, e)))} if mode != "total" else {}      # ED-IN-0639, read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1289,7 +1289,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 subjects = list(dict.fromkeys((*subjects, town)))
                 if e.kind in TAKEN_KINDS:      # a siege is told, and nothing has been taken
                     _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, town, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
-        # ED-IN-0638: WHO WAS MERELY IN THE ROOM SAW A PAPER WRITTEN, AND BY WHOM: the paper and its writer, under the one kind (`WRITTEN_AS`), and nobody and nothing it names.
+        # ED-IN-0639: WHO WAS MERELY IN THE ROOM SAW A PAPER WRITTEN, AND BY WHOM: the paper and its writer, under the one kind (`WRITTEN_AS`), and nobody and nothing it names.
         papers, parties = sealed.get(e.id, (None, ()))
         outside = papers is not None and only is None and pid not in parties and (pid, e.id) not in taken
         what = WRITTEN_AS if outside else e.kind

@@ -580,7 +580,7 @@ rosters:
     # ED-IN-0635: `warrant.ignored` is a writer's failed writ, as `dispensation.ignored` is; `tenure.payload_set` is the seat's holders' grants written again at its founding, which `office.established` already tells.
 
   sealed_papers:
-    source: "ED-IN-0638 (the coordinating session's ruling, 2027-01-01): whoever is in the room sees that a paper was written and by whom, and not what it says or whom it names"
+    source: "ED-IN-0639 (the coordinating session's ruling, 2027-01-01): whoever is in the room sees that a paper was written and by whom, and not what it says or whom it names"
     open: false
     note: >-
       `{record kind: [the verbs whose writing of it is nobody else's business]}`. A bystander of the writing holds that a paper was written (`bystander`, the one kind they know it by) and by whom; the rest

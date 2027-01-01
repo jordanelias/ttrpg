@@ -96,7 +96,7 @@ def test_a_courts_business_is_its_towns_news_and_a_sitting_of_parliament_the_rea
 
 
 def test_whoever_is_in_the_room_sees_a_warrant_written_and_not_whom_it_names():
-    """ED-IN-0638: the person wanted, standing by, holds that the King wrote a paper, and nothing that is called a warrant or names them. CONTROLS: the officer it is addressed to knows it for a warrant; an order
+    """ED-IN-0639: the person wanted, standing by, holds that the King wrote a paper, and nothing that is called a warrant or names them. CONTROLS: the officer it is addressed to knows it for a warrant; an order
     the King gives in the same room is proclaimed, and everybody there has its words."""
     w = build_realm(0)
     d = SeasonDriver(w)

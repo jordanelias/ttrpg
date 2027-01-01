@@ -6388,7 +6388,7 @@
           ]
         },
         "sealed_papers": {
-          "source": "ED-IN-0638 (the coordinating session's ruling, 2027-01-01): whoever is in the room sees that a paper was written and by whom, and not what it says or whom it names",
+          "source": "ED-IN-0639 (the coordinating session's ruling, 2027-01-01): whoever is in the room sees that a paper was written and by whom, and not what it says or whom it names",
           "open": false,
           "note": "`{record kind: [the verbs whose writing of it is nobody else's business]}`. A bystander of the writing holds that a paper was written (`bystander`, the one kind they know it by) and by whom; the rest is for its writer, whoever it is addressed to or held by, and anyone it is shown, read or told to. NOT LISTED, because it is said aloud by its nature or is no secret: what is proclaimed (`proclaimed`: an order given, a decree), a case opened and its citation, a judgment, a motion, a challenge, an army or a building begun; and a forgery and a cover, which are deeds seen or not on their own rules. Read by `loop/witness.py`. [ASSUMPTION; medium; Jordan to correct: which papers]",
           "bystander": {

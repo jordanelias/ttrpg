@@ -948,11 +948,11 @@ _DOCUMENT_REACH = check_record_verb_rosters(
     {n: roster_map(n, "values") for n in ("read_to_addressee", "proclaimed")})
 READ_TO_ADDRESSEE = _DOCUMENT_REACH["read_to_addressee"]
 PROCLAIMED = _DOCUMENT_REACH["proclaimed"]
-SEALED_PAPERS = {kind: frozenset(verbs) for kind, verbs in roster_map("sealed_papers", "values").items()}      # ED-IN-0638: whose writing tells a bystander nothing but that it was written
+SEALED_PAPERS = {kind: frozenset(verbs) for kind, verbs in roster_map("sealed_papers", "values").items()}      # ED-IN-0639: whose writing tells a bystander nothing but that it was written
 WRITTEN_AS = roster_map("sealed_papers", "bystander")["holds"]
 if not set(SEALED_PAPERS) <= set(RECORD_KINDS) or any(PROCLAIMED.get(k, frozenset()) & v for k, v in SEALED_PAPERS.items()):
     raise Forbidden("`sealed_papers` names no record kind, or a paper `proclaimed` cries aloud", "rosters.yaml -- sealed_papers", needs="`record_kinds` members, under verbs `proclaimed` does not list",
-                    law="ED-IN-0638 -- a paper is a secret of its room or the realm's news, never both")
+                    law="ED-IN-0639 -- a paper is a secret of its room or the realm's news, never both")
 # ⚠ ONE STEM READS BOTH VOCABULARIES, SO THEY MAY NOT SHARE A WORD. `exists:<kind>`
 # (`queries/world_q.py::WorldReader.read`) answers a `tenure_kinds` member as a live EDGE and a
 # `record_kinds` member as a Record OF THAT KIND; a word in both rosters would be answered by
