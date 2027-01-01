@@ -3253,16 +3253,19 @@ rosters:
       `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and
       hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between
       one of them and the King; `to_head` lists kinds that count only toward the head of
-      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. A CLAIM ON AN EMPTY SEAT is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144).
+      the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. `follows` (ED-FA-0144): whoever the goal is about is to be used and not put down. Whether to curb them or to favour them follows the last thing they did to the house (`person_q.last_use`);
+      until they have done something it pulls neither way. What others think of such a deed is as on `against`. `helps` lists the kinds that are a help there, beside `rule`'s; a harm is any of `harm_grades`, of `rule`'s
+      `hurts`, or a judgment. A CLAIM ON AN EMPTY SEAT is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144).
       FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had
       hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.]
       The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one.
       NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place
       sacked, damaged or raised (each names its town and not the building).
-    values: [rule, against, safe, shelter, keep, mend, take, unity, orthodoxy]
+    values: [rule, against, use, safe, shelter, keep, mend, take, unity, orthodoxy]
     rows:
       rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
       against:    {serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # no blow struck at them: to curb a rival is not to kill one
+      use:        {follows: true, serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # `against`, but it pulls the house's own only by what was last done to them
       safe:       {serves: [detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
       shelter:    {serves: [body.tended, detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
       keep:       {serves: [transfer.made, site.built, site.restored], hurts: [requisition.taken, rung.razed, site.razed, site.ravaged, site.damaged], arms: [army.arrived, siege.pressed, rung.seized]}
@@ -3270,6 +3273,7 @@ rosters:
       take:       {serves: [], hurts: [], arms: [army.arrived, siege.pressed, rung.seized], ends: true}
       unity:      {any: realm, serves: [stance.moved, duty.taken, detention.ended], hurts: [war.declared, commitment.ended, tenure.closed, petition.ignored, tenure.revoked], to_head: [duty.taken, tenure.closed]}
       orthodoxy:  {any: own, serves: [commitment.made, site.restored], hurts: [commitment.ended, person.died, person.captured, arrest.made]}
+    helps: [transfer.made, tenure.opened, matter.dismissed]
     houses: ["Valorsmark", "Hafenmark", "Varfell", "Löwenritter"]
     holy: [worship]
 
@@ -5376,7 +5380,7 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed]
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5391,6 +5395,7 @@ rosters:
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
+      matter.dismissed:    {by: determine, doer: actor, touched: subject, weigh: none, patient: false, wrong: false}      # ED-FA-0144: a judge who throws out a case has helped the accused
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
       tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}

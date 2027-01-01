@@ -567,11 +567,15 @@ def ambition_side(p: Person, goal, kinds: frozenset, doer: str, x: str, fx, befo
 def ambition_pull(p: Person, kinds: frozenset, about, fx) -> float:
     """WHAT THE AMBITIONS OF `p`'S OWN HOUSES ADD TO A DEED THEY WEIGH, in stance steps: the most that any gains by it less the most that any loses, at `Fixtures ambition_steps` for a post-holder of the house
     and `ambition_steps_member` for anybody else in it. A body's or a seat's goal is felt by whoever holds that post alone. What would serve the other side of a quarrel their house has a side in counts
-    against it too, by how strong that side is; what would hurt that side is no aim of theirs, and adds nothing. A house chooses nothing: its aim weighs, and a head may act against it."""
+    against it too, by how strong that side is; what would hurt that side is no aim of theirs, and adds nothing. A post-holder also weighs what whoever it touches last did to their house (`_use_side`). A house chooses nothing: its aim weighs, and a head may act against it."""
     houses, posts = _member_of(p), office_factions(p)
     if not houses:
         return 0.0
     gain = loss = 0.0
+    used = frozenset(h for goal in _goals.world_rows(fx) if goal.deeds and GOAL_DEEDS[goal.deeds].get("follows") and org_faction(goal.org_kind, goal.org) in houses for h in _about(p, goal, fx))
+    for x in about if posts else ():
+        worth = _use_side(p, kinds, x, used) * fx.get("ambition_steps")
+        gain, loss = max(gain, worth), min(loss, worth)
     mild = fx.get("side_mild") / fx.get("side_strong") if fx.get("side_strong") else 0.0
     for goal in _goals.world_rows(fx):
         house = org_faction(goal.org_kind, goal.org)
@@ -580,7 +584,7 @@ def ambition_pull(p: Person, kinds: frozenset, about, fx) -> float:
             if sign < 0 and any(ambition_side(p, goal, kinds, p.id, x, fx) > 0 for x in about):
                 loss = min(loss, -fx.get("ambition_steps" if posts else "ambition_steps_member") * (1.0 if strength == "strong" else mild))
             continue
-        if goal.deeds is None or goal.org_kind != "faction" and not any(
+        if goal.deeds is None or GOAL_DEEDS[goal.deeds].get("follows") or goal.org_kind != "faction" and not any(
                 t.kind == "hold" and t.live and goal.org in (t.object, (SEAT_ROW_BY_ID.get(t.object) or {}).get("body")) for t in p.tenures):
             continue
         for x in about:
@@ -588,6 +592,30 @@ def ambition_pull(p: Person, kinds: frozenset, about, fx) -> float:
                 worth = side * fx.get("ambition_steps" if house in posts else "ambition_steps_member")
                 gain, loss = max(gain, worth), min(loss, worth)
     return gain + loss
+
+
+def last_use(p: Person, x: str) -> int:
+    """ED-FA-0144: WHAT `x` LAST DID TO `p`, OR TO ANYBODY WHO THEN ACTED FOR A HOUSE OF THEIRS: a help (1), a harm (-1), or neither that `p` knows of (0). The newest deed `p` holds and has not wholly forgiven; of two at
+    one moment, the harm. Their own ledger (AX-2)."""
+    houses, found = _member_of(p), [(-math.inf, -math.inf, 0)]
+    for c, left in attributed_deeds(p.ledger, x, forgiven_since(p, x)):
+        sign = -1 if c.predicate in USE_HARMS else 1 if c.predicate in USE_HELPS else 0
+        if sign and left and (to := _touched_by(p, c)) is not None and (to == p.id or not houses.isdisjoint(_houses_of(p, to, (c.when, c.lap)))):
+            found.append((c.when, c.lap, -sign))
+    return -max(found)[2]
+
+
+def _use_side(p: Person, kinds: frozenset, x: str, used: frozenset) -> int:
+    """DOES A DEED OF `kinds` TO `x` SUIT WHAT THEY LAST DID TO `p`'S HOUSE: to favour whoever helped it does (1) and to hurt them does not (-1). The other way about, for whoever harmed it, only where a goal says they are
+    to be used (`used`): a wrong is otherwise weighed by what `p` feels of it."""
+    who = next(iter(_sat(p, x)), None) if x in SEAT_ROW_BY_ID else x
+    if who is None or not _member_of(p).isdisjoint(_houses_of(p, who)):
+        return 0
+    last = last_use(p, who)
+    if not last or last < 0 and who not in used:
+        return 0
+    row = GOAL_DEEDS["rule"] if last > 0 else GOAL_DEEDS["against"]          # to curb them is no blow struck
+    return (not kinds.isdisjoint(row["serves"])) - (not kinds.isdisjoint(row["hurts"]))
 
 
 def _stake(houses: frozenset, goal) -> tuple:
@@ -1211,7 +1239,10 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 # the same lap being read as the deed's doer.
 _HOLY = frozenset(roster_list("goal_deeds", "holy"))
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
+DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`)
 DONE_FOR_SELF = frozenset(k for k, row in DEED_TOUCHES.items() if row["touched"] == "actor")          # ED-FA-0144: a claim made on a seat; `epistemic.deed_touch` stamps none of them
+USE_HELPS = frozenset((*GOAL_DEEDS["rule"]["serves"], *roster_list("goal_deeds", "helps"))) - DONE_FOR_SELF          # ED-FA-0144 (`last_use`)
+USE_HARMS = frozenset((*GOAL_DEEDS["rule"]["hurts"], *HARM_GRADES, DETERMINED_KIND))
 if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
     raise ValueError(f"rosters.yaml: harm_grades names kinds whose claims say nobody was harmed: {sorted(unsaid)}; each needs a `deed_touches` row (ED-IN-0606)")
 WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}
@@ -3782,7 +3813,7 @@ def addressed_to(said, pid) -> bool:
 #: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
 #: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
-DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`)
+
 BY_HAND_KINDS = PAIRED_KINDS | {COMPLIANCE_WITHHELD}      # a paired deed and a refused order name their doer elsewhere than in their subject
 #: v19 DECLINE: a no to an offer of terms. Not a refusal of an order: it reaches those there and the maker by post, opens no strife story, is charged as nothing and judged by nobody
 #: (`rosters.yaml: tables.alignment`'s `deed:terms.declined` cells).
