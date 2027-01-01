@@ -7422,6 +7422,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     GREEN."""
     w = P.tiny_world()
     p = w.persons["p_low"]
+    p.capability = {"argue": 1}                 # something to teach, or no lesson is offered (ED-FA-0168)
     # ⚠ TELLING WORKPLAN `T4`: `tell` forms only for a teller with something to say about the
     # referent AND somebody known to say it to (`operand_bags`). One `seen` claim supplies both --
     # `p_low` saw `p_mid` at `Hh` -- and no requirement reads `seen`, so no other verb's clause 4
