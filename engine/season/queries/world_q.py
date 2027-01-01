@@ -48,7 +48,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
+from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -167,7 +167,7 @@ from ..state.containment import kept_while_reading
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, town_of
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import is_parish
+from ..state.gate import across_chains, is_parish
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
@@ -2003,7 +2003,7 @@ def demanded_person(w: World, a) -> Optional[str]:
     s = b.get("subject")
     if a.verb == "confer":      # v19 JOINING (C4): or "someone of the place", raised to an empty seat by whoever may fill it
         off, s = w.offices.get(s), b.get("to")
-        if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or not ((h := hold_force(w, off.id)) is None or is_stand_in(h.subject)) or not may_fill(w, a.actor, a.via, off):
+        if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or not ((h := hold_force(w, off.id)) is None or is_stand_in(h.subject) or h.subject == a.actor) or not may_fill(w, a.actor, a.via, off):
             return None
         if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):      # no room in the cast: nobody is asked for, so the appointer is not held to them
             return None
@@ -8402,8 +8402,7 @@ def vacancies(w: World, p: Person) -> tuple:
 
 
 def of_the_parish(w: World, person, off) -> bool:
-    """v19 PARISH: A PRIEST IS A LOCAL. True for every other post; for a priest's, of whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`: somebody of its place, who has no
-    residence of record). Asked of an appointment when it is offered and when it is made."""
+    """v19 PARISH: A PRIEST IS A LOCAL. True for every other post; for a priest's, of whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`: somebody of its place). Asked of an appointment when it is offered and when it is made."""
     if not is_parish(off):
         return True
     if isinstance(person, str) and person.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}":
@@ -11843,6 +11842,15 @@ def motion_record(w: World, seat: str, holder: str) -> Optional[str]:
     return next((MOTION_RECORD + t.id for t in w.seat_holds(holder) if t.object == seat), None)
 
 
+def fills_an_empty_post(w: World, a: Act) -> bool:
+    """DOES `a` GIVE A POST OF THE APPOINTER'S OWN CHAIN OF SEATS THAT NOBODY OF NAME HOLDS, OR THAT THEY HOLD THEMSELVES AND HAND OVER? Nobody stands against it, so it is not drawn. Read by the fold
+    (`loop/resolve.py`) and by the chooser's odds (`seam/wrappers/sigma.py::_rolled_as`)."""
+    seat = (a.payload.get("office") or a.payload.get("subject")) if a.verb == "confer" and isinstance(a.payload, dict) else None
+    if not isinstance(seat, str) or seat not in w.offices or across_chains(w, a.via, seat):
+        return False
+    return all(t.subject == a.actor or is_stand_in(t.subject) for t in edges_to(w, "hold", seat) if t.live)
+
+
 def motion_carried(w: World, seat: str) -> bool:
     """DOES A CARRIED MOTION STAND AGAINST WHOEVER HOLDS `seat` NOW."""
     return (t := hold_force(w, seat)) is not None and MOTION_RECORD + t.id in w.records
@@ -13728,6 +13736,14 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         v = deed_valence(axis_w(), held) or paired_deed_term(p, axis_w(), held, seen_of)[1]
         return ((2, -abs(v) - bump(about)) if v else (4, 0.0)) + tie
     return key
+
+
+def rulers_known(w: World, pid: str, home: str) -> list:
+    """WHO RULES EACH PLACE `home` LIES IN, AS SOMEBODY WHO LIVES THERE HAS ALWAYS KNOWN IT: one `held_by` claim for `pid` a rung, dated before anything is news (`boot/realm.py::seed_held_by`, and a
+    person who comes forward in play, `loop/census.py`)."""
+    when, conf = landing_floor(w)[0] - 1, w.fixtures.get("confidence_default")
+    return [Claim(f"c_held_{pid}_{rung}", pid, rung, HELD_BY_PREDICATE, t.subject, when, CHANNEL_CLAIM_SOURCE["reach"], conf, "own")
+            for rung in ancestry(w, home) if (t := governing_hold(w, rung)) is not None and t.subject in w.persons]
 
 
 def landing_floor(w: World, since: Optional[tuple] = None) -> tuple:

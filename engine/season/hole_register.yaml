@@ -10048,6 +10048,18 @@ rows:
     unblocks:  "a `mend` order: `worn_known` of a seat's holder"
     cite:      "`engine/season/tests/test_vm_mat_a_mending.py` runs the shipped value. No sweep run."
     source:    "workplan v19, ORDERS"
+  - id:        H-2440
+    tier:      1
+    hole:      "HOW MUCH IT WEIGHS AGAINST EMPTYING A POST TO KNOW OF NOBODY TO PUT THERE. `Fixtures.gap_cost_steps`, in steps of stance, off an act whose verb row `weighs_gap` (`revoke`). No document gives a value."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.gap_cost_steps` the one home"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct; revert: 0]: one step, so a mild dislike no longer empties a post and a settled enmity still does"
+    site:      "Fixtures gap_cost_steps, read by `decision/choose.py::score_terms` where `_somebody_for` finds nobody; at 0 nothing is weighed"
+    sweep:     [0, 0.5, 1]
+    unblocks:  "a dismissal that counts what it costs (ED-FA-0141)"
+    cite:      "`engine/season/tests/test_emptied_posts.py` holds 0 against the shipped value."
+    source:    "ED-FA-0141; the coordinating session, 2027-01-01"
 
   - id:        H-2431
     tier:      1

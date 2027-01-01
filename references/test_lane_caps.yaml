@@ -132,6 +132,10 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: a post emptied is filled (`ED-FA-0141`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          a paper about a post does not say it is filled; whoever turned a post down is not asked again that year, and two refusals of one day are told apart; a post offered by letter may be declined; emptying one weighs more where nobody is known for it; whoever comes forward has a home, leanings and a creed; somebody sent for before is asked before anybody new is sent for
       - batch: the disputed town (`ED-SE-0120`, 2027-01-01)
         added: 1
         behaviour: >-

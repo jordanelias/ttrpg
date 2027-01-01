@@ -452,6 +452,8 @@ verbs:
       basis:              ["confer.no_basis"]
       term:               ["confer.bad_term"]
       conferee:           ["confer.bad_conferee", "person.demanded"]
+      declined:           ["confer.declined"]      # ED-FA-0141: they were asked by letter and said no
+      put_off:            ["confer.put_off"]       # or not yet, which is remembered as no refusal
       banned:             ["confer.banned"]
       purview:            ["confer.unauthorized"]
       nomination:         ["confer.refused"]
@@ -2263,6 +2265,8 @@ verbs:
     grade:       "assumption"
     source:      "v19 MOTION part 2"
   - verb:        "revoke"
+    weighs_gap:  true
+    weighs_gap_note: "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post."
     public:      false
     stratum:     "binding_decision"
     eligibility: ["remit:revoke"]

@@ -7,7 +7,7 @@ the World once, and hands it on. It holds no token after construction and import
 
 Three things the builder reads are read by the instruments too, so they live here: the case loader
 (`load_cases`, with `CORPUS_DEFECTS` and `CASE_SERIES`), the two derivations of a person from a case
-(`seed_pursuits`, `wants_of`), and the `scale:`/`office:` overlay (`_rescales_once`, with the
+(`state/carriers.py::seed_pursuits`, `wants_of`), and the `scale:`/`office:` overlay (`_rescales_once`, with the
 loader's own checks). `harness/run_cases.py` and `harness/corpus_run.py` import them from here.
 
 The census of what was built, the season run and the creed sweep belong to the instrument,
@@ -28,11 +28,11 @@ from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
-                               home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
+                               home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
 from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, OPENLY_LED_BY, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
-                            OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
+                            OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
 from ..data.geography import area_of, geography, place_rungs, provinces, ruins, territories, town_of
@@ -45,7 +45,7 @@ from ..data.requires import KNOWN_PERSON_CLAIM
 from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
-                              generated_attributes)
+                              generated_attributes, seed_pursuits)
 from ..state.gate import heads_parish, is_parish, NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
@@ -107,55 +107,6 @@ def load_cases(kind: str) -> list[dict]:
             out.append(c)
     return out
 
-
-def seed_pursuits(seed: int, case_id: str, pid: str) -> dict:
-    """WHAT ONE PERSON BELIEVES, DRAWN FROM THE CASE ID. `{conviction: weight}`, 1-3 entries.
-
-    ⚠ **THE SINGLE OWNER OF THIS DRAW (`CLAUDE.md` §8).** `stance` is empty in these worlds, so
-    this draw ALONE orders every candidate: a second copy of the formula would give two instruments
-    two different populations while both reported on "the corpus".
-
-    ⚠ THE PURPOSE STRING STAYS `axis:` THOUGH IT PICKS A CONVICTION. Changing it would re-draw
-    every person in the corpus and move every golden for a rename, not a behaviour --
-    `04 PART D row 35` cares about purpose UNIQUENESS, not spelling.
-
-    ⚠⚠ **ONE TO THREE CONVICTIONS, NOT ONE; #353 §14 IS WHERE THE RANGE COMES FROM:**
-    *"`convictions` | weights over the closed 13 | **1-3 primary + distributed**"*. With one, the
-    count of distinct axis directions is capped at the size of the roster, and 9 of the 13
-    convictions point within 60° of a common direction (`traditional+ sacred+ hierarchical+
-    instrumental-`), so a single-conviction person is one of about five characters. Two or three
-    COMBINE into vectors that are genuinely apart.
-
-    ⚠ THE COUNT ITSELF IS DRAWN, so cases differ in how many things their people care about.
-    Weights descend 0.9 / 0.5 / 0.3: "primary" is §14's own word for the first, and the rest are
-    the "distributed" remainder.
-
-    ⚠ THE WEIGHTS ARE OVER THE PURSUIT ROSTER, NOT OVER THE AXES. Seeding from `PURSUIT_AXES`
-    would hand every person a weight on `hierarchical_equal`, which is a basis vector and not
-    something anybody believes.
-    """
-    pursuits = sorted(PURSUITS)
-    # [JUSTIFIED: `16` is `int()`'s RADIX for H()'s blake2b hexdigest -- same as combat_seam.py:153. The `3` is #353 §14's own upper bound: "1-3 primary + distributed"]
-    n_conv = 1 + int(H(seed, 0, case_id, f"axis:{pid}:n"), 16) % 3
-    # [JUSTIFIED: a DESCENDING ladder, not three chosen magnitudes -- #353 §14 distinguishes the "primary" conviction from the "distributed" remainder and supplies no numbers. What the corpus needs is that the first outweighs the rest; 0.9 matches the single-conviction weight this replaced, so a 1-conviction case is unchanged by the ladder]
-    chosen, weights = {}, (0.9, 0.5, 0.3)
-    for k in range(n_conv):
-        purpose = f"axis:{pid}" if k == 0 else f"axis:{pid}:{k}"
-        # [JUSTIFIED: `16` is `int()`'s RADIX for H()'s hex digest -- same as combat_seam.py:153]
-        # ⚠⚠ A REPEATED PICK SILENTLY SHORTENS THE DRAW, AND THE FIX IS DELIBERATELY NOT APPLIED.
-        # `setdefault` is a no-op when the hash lands on a conviction already held, so an intended
-        # 3 becomes a 2 or a 1 and slot `k`'s weight is discarded.
-        #
-        # The fix (re-salt the purpose until the pick is not already held, bounded by the roster
-        # size) would MOVE THE WORLD: `build_realm(0).content_hash()` changes, since `build_realm`
-        # reaches this draw, and the creed-sweep table was measured under the current draw.
-        #
-        # RULED by Jordan, 2026-09-16: *"Conviction will be getting overhauled."* The overhaul is
-        # where this belongs -- it re-records whatever it moves, which this change on its own does
-        # not. Take it THEN, not before, and re-run the creed sweep when you do.
-        pick = int(H(seed, 0, case_id, purpose), 16) % len(pursuits)  # [JUSTIFIED: 16 is int()'s RADIX for H()'s blake2b hexdigest, stated in full above -- unchanged by this rename]
-        chosen.setdefault(pursuits[pick], weights[k])
-    return chosen
 
 def wants_of(case: dict) -> str:
     """WHAT THIS LOOP WANTS, in the case's own words.
@@ -992,16 +943,16 @@ def seat_parish_questions(w: World) -> None:
 
 def seat_the_raised(w: World, rows) -> None:
     """ED-SE-0119: A POST WHOSE ROW NAMES WHO HAD SOMEBODY PUT IN IT BEFORE THE GAME BEGAN (`raised_by:`), filled as play fills an empty one: somebody of its place is raised to it
-    (`census._individuate`) and thinks well of whoever raised them; but they have been there a while, so they live in the town and belong to the post's house. After the crowds, whose descent and names they take. A raiser the cast did not build leaves it empty."""
+    (`census._individuate`) and thinks well of whoever raised them, a whole person as any such one is; but they have been there a while, so they belong to the post's house. After the crowds, whose descent and names they take. A raiser the cast did not build leaves it empty."""
     for row in rows:
         by = f"p_{_slug(str(row.get('raised_by')))}"
         if row.get("raised_by") is None or by not in w.persons or row["id"] not in w.offices:
             continue
         pid, home = f"{NEWCOMER_PREFIX}{row['id']}", _seat_home(w, row["id"], None)
         _individuate(w, pid, home, by)
-        w.persons[pid].pursuits = seed_pursuits(w.world_seed, row["id"], pid)      # a person of no registry row wants things too (ED-FA-0142), drawn as such a one's are
+        w.persons[pid].ledger.clear()      # who rules them they are told with everyone else (`seed_held_by`)
         house = faction_prop_id(w.offices[row["id"]].faction)
-        for name, obj, kind in (("home", home, RESIDE_KIND), ("member", house, "commit"), ("hold", row["id"], "hold")):
+        for name, obj, kind in (("member", house, "commit"), ("hold", row["id"], "hold")):
             w.add_tenure(Tenure(f"t_{pid}_{name}", pid, obj, kind, 0))
 
 
@@ -1114,12 +1065,8 @@ def seed_held_by(w: World) -> None:
                 cid = f"c_held_{pid}_{seat}"
                 w.persons[pid].ledger.append(Claim(cid, pid, seat, HELD_BY_PREDICATE, held[seat], when, source, conf, "own"))
     for pid in sorted(w.persons):
-        home = homes.get(pid)
-        for rung in (ancestry(w, home) if home is not None else ()):
-            t = governing_hold(w, rung)
-            if t is not None and t.subject in w.persons:
-                cid = f"c_held_{pid}_{rung}"
-                w.persons[pid].ledger.append(Claim(cid, pid, rung, HELD_BY_PREDICATE, t.subject, when, source, conf, "own"))
+        if (home := homes.get(pid)) is not None:
+            w.persons[pid].ledger.extend(rulers_known(w, pid, home))
 
 
 def seed_worn_sites(w: World) -> None:
