@@ -259,7 +259,7 @@ def test_a_matter_two_people_argued_out_rests_until_there_is_news_of_it(argued, 
 def test_a_lie_told_in_answer_is_called_out_by_whoever_is_in_the_room(monkeypatch, knower, called):
     """Each has seen the store for themselves: `p_mid` is where the question was put; `p_a` is where the asker stands before and after, and heard nothing."""
     from ..loop import resolve as R
-    monkeypatch.setattr(R, "reads_the_lie", lambda w, who, act: True)
+    monkeypatch.setattr(R, "reads_as_lying", lambda w, who, act, lying: lying)
     w, d = _town()
     w.persons["p_low"].ledger += [Claim(f"c_seat_{x}", "p_low", x, "tenure.opened", True, 0, "told_by", 90, "own") for x in ("off_king", "p_high")]
     w.persons[knower].ledger.append(Claim("c_k", knower, "Hh", "stores:grain", 8, 0, "firsthand", 90, "own"))

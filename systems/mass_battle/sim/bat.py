@@ -249,6 +249,7 @@ def trial_vector(ua, ub, r):
 #   cell_field_mor0    717ad3b87ff7… -> 41a2e98485f3…
 #   cell_legacy_mor1   fbe2d87f02b4… -> 4cff46a32a54…
 # ─────────────────────────────────────────────────────────────────────────────────────────────
+RECORDED_ON = '3.11'   # CI's interpreter, which every digest the gate reads was recorded under
 EXPECTED = {
     # [2026-11-18, B06.99, the batch B06-keyed-draw's one re-pin] RE-RECORDED the three modes tools/ci_golden_modes_check.py gates, under
     # Python 3.11 (CI's interpreter). THE MOVER: B06.04 (the uniform's source changes from CPython's generator to the keyed mix, A-30; a
@@ -806,7 +807,9 @@ def main():
         if digest == exp:
             print(f"[BYTE-EXACT OK] {mode} matches baseline")
             return 0
-        print(f"[BYTE-EXACT FAIL] {mode}: expected {exp}, got {digest}")
+        here = '%d.%d' % sys.version_info[:2]
+        other = f" -- recorded on Python {RECORDED_ON} and this is {here}, whose field digests differ: run it on {RECORDED_ON}" if here != RECORDED_ON else ''
+        print(f"[BYTE-EXACT FAIL] {mode}: expected {exp}, got {digest}{other}")
         return 1
     return 0
 

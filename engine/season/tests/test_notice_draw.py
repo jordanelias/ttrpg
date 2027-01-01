@@ -97,8 +97,8 @@ def test_all_four_bands_occur(monkeypatch):
     seen: Counter = Counter()
 
     def spy(real):
-        def asked(w, pid, e, ch, trail=None):
-            band = real(w, pid, e, ch, trail)
+        def asked(w, pid, e, ch, trail=None, **kw):
+            band = real(w, pid, e, ch, trail, **kw)
             seen[band] += 1
             return band
         return asked
@@ -282,9 +282,9 @@ def test_a_telling_is_not_a_notice_draw(monkeypatch):
     asked = []
 
     def spy(real):
-        def seen(w, pid, e, ch, trail=None):
+        def seen(w, pid, e, ch, trail=None, **kw):
             asked.append(e.kind)
-            return real(w, pid, e, ch, trail)
+            return real(w, pid, e, ch, trail, **kw)
         return seen
 
     w = _realm_at_on(monkeypatch, spy)
@@ -316,3 +316,31 @@ def test_the_notice_site_rows_load_and_move_only_notice(monkeypatch):
     assert msg is not None and "notice" in msg and "unregistered site" in msg, msg
 
 
+
+
+def test_a_deed_in_secret_is_hidden_by_its_doers_deceit_and_may_reach_whoever_keeps_the_town(monkeypatch):
+    """ED-FA-0158. The same forging: seen less often of a practised deceiver. And the lord of the place, who was not in the room, gets wind of it: oftener with an able eye, by nobody at all where the deed is not secret or there is no lord."""
+    w, _d, e = _forged(ON)
+    seen = lambda pid, ch=HEAD: sum(b != "Failure" for b in _bands(w, pid, e, ch))
+    plainly = seen("p_mid")
+    w.persons[FORGER].capability = {"deceit": 5}
+    assert seen("p_mid") < plainly
+    w.persons[FORGER].capability = {}
+
+    def heard(rank, lord=INVESTIGATOR, kinds=epistemic.COVERT_KINDS, aimed=False, **fx):
+        monkeypatch.setattr(W.world_q, "lord_over", lambda _w, _rung: lord)
+        monkeypatch.setattr(W, "COVERT_KINDS", kinds)
+        out = 0
+        for seed in range(40):
+            def plant(w):
+                w.persons[INVESTIGATOR].capability = {"inquiry": rank}
+                monkeypatch.setattr(W, "observers_for", lambda w, e, mode, everyone: [pair for pair in epistemic.observers_for(w, e, mode, everyone) if pair[0] != INVESTIGATOR])
+            if aimed:
+                monkeypatch.setattr(N, "counterparty_of", lambda verb, payload: INVESTIGATOR)
+            got, _d, done = _forged(ON.sweep("fan_out_mode", fx["mode"]) if fx else ON, seed, plant=plant)
+            out += any(c.predicate == done.kind and c.source == "inferred" for c in got.persons[INVESTIGATOR].ledger)
+        return out
+    able, untrained = heard(5), heard(0)
+    assert able > untrained
+    assert heard(5, lord=None) == 0 and heard(5, kinds=frozenset()) == 0 and heard(5, mode="presence_only") == 0
+    assert heard(0, aimed=True) == untrained < 40            # that it was done against them tells them nothing by itself

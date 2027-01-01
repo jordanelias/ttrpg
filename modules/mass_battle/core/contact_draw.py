@@ -55,7 +55,7 @@ FALLBACK_ARM = 'arming'   # [ASSUMPTION: a body whose troop row names no arm (th
 def _momentum_speed(atom, contact_cells):
     """F-ii: mean cell_last_speed over the contact cells (ids), read off each cell's own record.
     [canonical: Jordan handoff §(2)]"""
-    if not contact_cells: return 0.0
+    if not contact_cells or getattr(getattr(atom, '_unit', None), 'climbing', False): return 0.0   # nobody gallops up a ladder: against a standing wall there is no charge and no weight of one
     speeds = [atom.cell_last_speed.get(c, 0) for c in contact_cells]
     return sum(speeds) / len(speeds)
 
