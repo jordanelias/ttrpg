@@ -36,7 +36,7 @@ Heeding a judgment slows the climb: a penance done, a law mended. It does not un
 ## What it does to the three rulers
 
 - **The King** reigns by the Church's blessing of his father. Each judgment on the Crown spends some of that, and the Church's word is already half of what it takes to unseat him.
-- **The Duchess** needs its blessing for her claim and denies its right to judge her. To bless her is to crown someone who stands over the Church; to refuse is to show that blessing is a weapon. He will refuse. The stronger she has made the Church, the more the refusal hurts her.
+- **The Duchess is the likeliest to lose control here.** She raises the Church while it serves her claim, and the same rise feeds a claim above hers. She needs its blessing and denies its right to judge her. To bless her is to crown someone who stands over the Church; to refuse is to show that blessing is a weapon. He will refuse, and the stronger she has made the Church, the more the refusal costs her.
 - **The Duke** is the heretic who proves the Church's point. He gains each time it overreaches, and is the first it will come for.
 - **Altonia** wants the Church strong, as a tool.
 
@@ -45,6 +45,8 @@ Heeding a judgment slows the climb: a penance done, a law mended. It does not un
 - Over a year in each of four worlds, **the Church judged no ruler**. The Confessor sent the three of them 43 petitions, and spent most of his acts on agreements and grants. What he proclaimed was nearly always about the Restoration's leader.
 - **He can already be decisive.** In one world he took the crown from the King after Parliament's vote.
 - **The Church's influence rises by the same amount every season** and nothing anyone does is moved by it.
+- **Its courts are busy with itself.** Of its cases, most were churchmen against Cardinals or other churchmen. It barred nobody from anything, in any world.
+- **The chairs:** all four Cardinals sit from the first day. Every parish priest's post begins empty. Without priests there is nobody to carry a judgment to the towns, so step 2 needs them.
 - His written aims are heresy and care. Ruling is in none of the five.
 
 ## What would change
@@ -52,7 +54,7 @@ Heeding a judgment slows the climb: a penance done, a law mended. It does not un
 1. **A judgment on a deed** (medium): the Church proclaims one named deed wrong, and who did it. Today it can proclaim things of a person. The one judged, and everyone who hears, then remembers it as a judgment.
 2. **Aims that move in steps** (small to medium). The game already lets an aim have stages, each passed by what the person has heard. This aim's stages are passed by judgments that were heard and not heeded, counted from each churchman's own memory, so each turns at his own time. It is the same rule for anybody.
 3. **Penalties** (medium): penance and barring from rites, on the plan already.
-4. **Influence that means something:** earned by what the Church does and is obeyed in, as the Chronicle design has it, and the gate to taking towns that you ruled in November.
+4. **Influence as a result, never a trigger.** It shows how far the Church is obeyed. Nobody turns because a number is reached. It still gates the taking of towns, as you ruled in November.
 5. **Each Cardinal's reasons, written** (small).
 
 **How you would know it is wrong:** the Church wants to rule in the first year; or turns in the same season in every world; or never turns in eight seasons of being disregarded; or the five turn together; or a player cannot name the judgment that was ignored before each step.
