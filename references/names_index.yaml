@@ -599,9 +599,8 @@ entries:
   event.interrogation.refused: {canonical: "interrogation refused", category: event_kind, enforce: warn}
   event.interview.asked: {canonical: "questions asked", category: event_kind, enforce: warn}
   event.interview.declined: {canonical: "questions declined", category: event_kind, enforce: warn}
-  event.interview.disclosed: {canonical: "something disclosed", category: event_kind, enforce: warn}
-  event.interview.pressed: {canonical: "questions pressed", category: event_kind, enforce: warn}
   event.interview.refused: {canonical: "questioning refused", category: event_kind, enforce: warn}
+  event.interview.unknown: {canonical: "nothing known of it", category: event_kind, enforce: warn}
   event.issue.refused: {canonical: "decree refused", category: event_kind, enforce: warn}
   event.march.declared: {canonical: "march begun", category: event_kind, enforce: warn}
   event.march.refused: {canonical: "march refused", category: event_kind, enforce: warn}

@@ -13,6 +13,10 @@ lanes:
         added: 2
         behaviour: >-
           a region's rising keeps its end when the towns it counts settle; a plea is of those held lower only where another town was given what they asked, and a lord who tried and was barred is not deaf
+      - batch: v19 rulers' safety (ED-FA-0129, 2027-01-01)
+        added: 5
+        behaviour: >-
+          the three rulers do not die of a dealt blow or an illness while they are largely immune; after eight seasons only an old plot lets a hand take one; what an attacker believes is unchanged; after a successor is taken up, a ruled-against forger has not won the inquiry and a seat of no faction does not lose the field
       - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
         added: 2
         behaviour: >-
@@ -80,6 +84,11 @@ lanes:
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: FIELDWORK, the visit and the answer (`ED-FI-0059`, `ED-FI-0060`, `ED-IN-0615`, 2027-01-01)
+        added: 19
+        behaviour: >-
+          a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
   engine:
     base: 1017
     warrants: []
