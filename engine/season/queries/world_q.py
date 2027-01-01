@@ -2433,11 +2433,15 @@ def creed_shares(w: World, town: str) -> dict:
     return {} if not total else {creed: sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS}
 
 
-def creed_divide(w: World, town: str) -> float:
-    """v19 DIVIDED TOWNS: HOW DIVIDED `town` IS BETWEEN THE TWO CREEDS, eight times one share times the other (`creed_shares`): 2 for an even split, 0 where all agree."""
-    shares = creed_shares(w, town)
+def divide_of(shares: dict) -> float:
+    """HOW DIVIDED A CROWD OF THESE CREED SHARES IS, eight times one share times the other: 2 for an even split, 0 where all agree or nobody is counted."""
     # [canonical: workplans/valoria_workplan_v19_part10.md §1 DIVIDED TOWNS] eight times one share times the other: 2 for an even split, 0 where all agree
     return 8 * math.prod(shares.values()) if shares else 0.0
+
+
+def creed_divide(w: World, town: str) -> float:
+    """v19 DIVIDED TOWNS: HOW DIVIDED `town` IS BETWEEN THE TWO CREEDS (`divide_of` its `creed_shares`)."""
+    return divide_of(creed_shares(w, town))
 
 
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:

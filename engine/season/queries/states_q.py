@@ -3,7 +3,6 @@ it, and `season_reading`, the dated reading of them all that `SeasonDriver.seaso
 live world. STATED LIMIT: what is read is what IS; what somebody believes of it is theirs."""
 from __future__ import annotations
 
-import math
 from typing import Callable, Optional
 
 from ..data.rosters import FACTION_BY_PROP
@@ -40,7 +39,7 @@ def _faith_divide_realm(w: World) -> dict:
     shares = [world_q.creed_shares(w, t) for t in heads]
     total = sum(heads.values())
     creeds = {c for s in shares for c in s}
-    return {_realm(w): 8 * math.prod(sum(s.get(c, 0.0) * n for s, n in zip(shares, heads.values())) / total for c in creeds)} if total and creeds else {}
+    return {_realm(w): world_q.divide_of({c: sum(s.get(c, 0.0) * n for s, n in zip(shares, heads.values())) / total for c in creeds})} if total and creeds else {}
 
 
 def _fed(w: World) -> dict:
