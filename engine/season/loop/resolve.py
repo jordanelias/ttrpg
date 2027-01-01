@@ -16,11 +16,13 @@ from __future__ import annotations
 
 import random
 from dataclasses import fields, is_dataclass, replace
-from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree, degree_from_net
+from engine.dice_engine.dice_engine import DEGREE_LABEL, MARGIN_SCALE, Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.arrangements import ARRANGEMENTS, counted
+from ..data.fixtures import SITE_YIELD
+from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
@@ -28,10 +30,12 @@ from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_A
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, ROAD, YES
+from ..data.rosters import FORM_KEY
+from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
+from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
+                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..decision.choose import occasion_of
 from ..loop.effects import EFFECTS
@@ -51,8 +55,9 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers
-from ..state.containment import home_of
+from ..queries import world_q
+from ..queries.world_q import CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
+from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
@@ -273,6 +278,18 @@ def _precedence_order(w: "World", scenes: list) -> tuple:
     return out, nets
 
 
+
+
+def _taken_this_season(self, w: "World", t) -> bool:
+    """v19 ARREST: is `t` a live custody opened this season? By the Event that names it, and, where this day's Events are not logged yet, by its not having stood when this RESOLVE pass opened."""
+    if t.kind != DETAIN_KIND or not t.live:
+        return False
+    took = w.first_event_naming(t.id)
+    if took is not None:
+        return took.emitted_at == w.tick
+    return t.since == w.tick and t.id not in getattr(self, "_held_at_open", (t.id,))
+
+
 def _survives(self, w: "World", a: Act) -> list:
     """S27.1: a predecessor act can remove the actor. `[]` if `a.actor` is still in `w.persons`
     and on no road -- the caller folds normally. Otherwise an `act.ineligible` Event (already registered in
@@ -297,7 +314,9 @@ def _survives(self, w: "World", a: Act) -> list:
     # WOUNDS: what was chosen before the hurt or the capture is not done after it -- no march, fight or duel by either side of the duel.
     unfit = a.verb in BED_VERBS and any(held_in_place(w, pid) for pid in (a.actor, a.payload.get("to") if a.verb == "accept" and isinstance(a.payload, dict) else None))
     abed = p is not None and a.verb in SICKBED_VERBS and bedridden(p, w.fixtures.get("band_floors")["body"])
-    if p is not None and not unfit and not abed and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
+    # v19 ARREST: nor is what was chosen before an arrest: a person taken this season does only what custody leaves them (`CUSTODY_VERBS`, what a prisoner is offered).
+    held = p is not None and a.verb not in CUSTODY_VERBS | CUSTODY_REFUSED_BY_ROW and any(_taken_this_season(self, w, t) for t in p.tenures)
+    if p is not None and not unfit and not abed and not held and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
         return []
     TRACE.decision(f"{a.actor} does not survive to act", "S27.1",
                    chose="emit `act.ineligible`; a predecessor removed the actor",
@@ -425,7 +444,7 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
     of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
     What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
     v19 WORDS (WLD-021): TWO OCCASIONS ARE OPENED BY SOMETHING OTHER THAN THE MAN THEY ARE ON, so the occasion's NAME (`name`, else the one on `thing` this verb answers) decides:
-    a `warrant` by the writing of the warrant that names him, an `errand` by the need of the place that prompted it. Neither falls back to the man's own last change."""
+    a `warrant` by the writing of the warrant that names him, an `errand` to mend by the last wear or damage to a producing Site of the place it is for (the other orders' errands cite nothing). Neither falls back to the man's own last change."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
     # HEAR/2: A RULING ON A MAN HIS QUESTION WAS NOT ABOUT IS PROMPTED BY WHAT PUT THE CHOSEN PAPER BEFORE HIS ROOM: the docketing names the paper and not the man, so no roster row on `Party` could find it.
@@ -436,9 +455,10 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
     if name in ("warrant", "errand"):
         if name == "warrant":
             about, kinds = warrants_for(w, a.actor, thing, a.verb), STANDING_OCCASION_OPENED_BY["Record"]
-        else:                                               # the order names the place it was given for (`decision/options.py::_errand_order`)
-            dest = a.payload.get("dest") if isinstance(a.payload, dict) else None
-            about, kinds = (dest,) if dest else (), STANDING_OCCASION_OPENED_BY["Needy"]
+        else:                                               # an order to mend names the place (`decision/options.py::_errand_order`): its worn Sites opened the errand
+            d = a.payload if isinstance(a.payload, dict) else {}
+            about = tuple(s.id for s in w.sites.values() if s.rung == d.get("dest") and SITE_YIELD.get(s.kind)) if d.get("deed") == "mend" else ()
+            kinds = STANDING_OCCASION_OPENED_BY["Worn"]
         eids = [e for e in (_last_written_about(w, kinds, x) for x in about) if e is not None]
         return [max(eids, key=w.log.positions.get)] if eids else []
     carried = [c for r, c in occ.classes if r == thing]
@@ -531,7 +551,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb), binding_from_act(a))
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -572,6 +592,17 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # conjuncts read, so it is named even when `observed` holds their True reads (a `tie` naming nobody: `individual` read True, `to` unbound).
             if verdict.failed is not None and (not verdict.observed or verdict.value is UNKNOWN):
                 verdict = _names_clause(verdict, a, verdict.failed)
+            # A SEAT THAT DOES NOT REACH A PERSON LEARNS WHERE THEY ARE: the read is the actor's to keep, and the deciding one stays last.
+            if verdict.observed and str(verdict.observed[-1].predicate).startswith("scope:") and (who := subject_of(a)) in w.persons and (at := ground_of(w, who)) is not None:
+                verdict = replace(verdict, observed=(*verdict.observed[:-1], Observation(who, WHERE_REFUSED, at), verdict.observed[-1]))
+            # v19 ARREST: an officer serving a warrant who does not find the person learns what somebody there knows of where they went.
+            if a.verb == "arrest" and isinstance(a.payload, dict) and a.payload.get("serving") and (who := subject_of(a)) in w.persons and (town := settlement_at(w, ground_of(w, a.actor))) is not None \
+                    and verdict.observed and (told := whereabouts_told(w, a.actor, who, town)) is not None:
+                verdict = replace(verdict, observed=(Observation(who, AT_STEM, told), *verdict.observed))      # first, so the deciding read stays last
+            if a.verb == "arrest" and isinstance(a.payload, dict) and a.payload.get("serving") and (who := subject_of(a)) in w.persons:       # and who holds them, where somebody does
+                holder = next((t.object for t in w.tenures if t.kind == DETAIN_KIND and t.subject == who and t.live), None)
+                if holder is not None:
+                    verdict = replace(verdict, observed=(Observation(who, DETAIN_KIND, holder), *verdict.observed))
             return (False, kinds, verdict)
     # ⚠ PLAN POSITION `14` (U7-own): THE SECOND PARTY, ASKED HERE AND NOWHERE ELSE. `ED-IN-0210`
     # ruling 1 -- *a real interaction has a COUNTERPARTY*; a row naming its `counterparty:` operand
@@ -609,7 +640,7 @@ IMPEACHMENT_FAILED = "impeachment.failed"
 # S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
 PROPOSITION_BELIEVED = "proposition.believed"
 
-# B10.24: declared on every row `rosters.yaml: pursuit_axes.refusable` lists (`data/verbs.py::check_refusable` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
+# B10.24: declared on every row a person's `lines` may name (`boot/realm.py::_authored_lines` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
 
 # B09.11: the kind `(Person, scar)` declares (`write_matrix.yaml`), emitted by `_scar_witnesses` beside its write.
 SCAR_TAKEN = "scar.taken"
@@ -638,6 +669,8 @@ def _demand_earned(w: "World", a: Act, kinds: tuple, at_precondition: bool) -> t
     if PERSON_DEMANDED not in kinds:
         return kinds
     keep = at_precondition and demanded_person(w, a) is not None
+    if keep and a.verb == "confer":      # v19 JOINING: somebody of the place is SENT FOR, which is no refusal: nobody is told the appointer chose badly, and none remembers a no
+        return (PERSON_DEMANDED,)
     return tuple(k for k in kinds if k != PERSON_DEMANDED or keep)
 
 
@@ -720,7 +753,7 @@ def _refusal_degree(row: "VerbRow", degree):
     """B07.10: the band a REFUSAL Event carries. A task row (`draw_kinds` set) is drawn before its write is known, so a
     refusal after the draw is a precondition failed, not an outcome: `None`, as `_admits`'s and `_refuse_party_gap`'s refusals
     carry none. A contested row keeps its band, unless no band could have carried it (`refuse`'s `impossible`). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
-    return None if row.draw_kinds else degree
+    return None if row.draw_kinds or row.verb in CHOSEN_ANSWERS else degree      # ED-IN-0614: a chosen answer is handed its band before it is checked
 
 
 #: The lost end of the ladder a rolled act lands on. A fight's bands, a march's and the deferral token are not on it.
@@ -897,8 +930,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # the Failure band's included (`changed` empty there); a scene's own `ending` replaces it in `_apply_write` (a fight's and a march's results are scenes, not margins), and a journey's entry
     # reading (F2, `move`) is APPENDED to the margin: the two share the keys `levels` and `terms`, so `harness/chronicle.py::_rolled` (which wants the key set
     # to equal `MARGIN_ENDING`) skips that act's roll line, and a `dict(event.ending)` read sees the entry's `levels`/`terms`; `entry` is the unique key. `()` for every act no margin graded.
-    # B28.13: a drawn task whose sitting followed its draw (`_sat`, `covenant`) carries BOTH -- the sitting APPENDED to the margin, as the journey's entry is (the `_tagged` readers
-    # find the sitting's tuples by tag; `_rolled` skips the act's roll line). Every other act has one of the two or neither, so its ending is what it was.
+    # B28.13: an act has one of the two or neither (the `_tagged` readers find the sitting's tuples by tag).
     _roll = _margin_ending(resolution) + _sitting
     if _roll:
         carried["ending"] = _roll
@@ -1076,7 +1108,7 @@ def _fold(self, w: "World", token: Token, a: Act,
         _scar_witnesses(w, token, a, out, self._scar_tally)
     if _gives_way:
         out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
-    return _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed)
+    return _refuses_the_lord(self, w, a, _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed), _degree, formed)
 
 
 def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, lost: bool, formed) -> list:
@@ -1088,12 +1120,32 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):
         return out
     if declines_offer(w, a):
-        if pleas_answered(w).get(rid):      # something of it is already granted: a later no takes nothing back
+        if pleas_answered(w).get(rid) and not grant_failed(w, rid):      # something of it is already granted: a later no takes nothing back
             return out
-        return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),)) if e.kind == TERMS_DECLINED else e for e in out]
-    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
+        said = (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),) + ((Observation(rid, PLEA_WHY, NOTHING_TO_GIVE),) if d.get(NOTHING_TO_GIVE) else ())
+        return [replace(e, observed=tuple(e.observed) + said) if e.kind == TERMS_DECLINED else e for e in out]
+    if a.verb == "petition":      # v19 PLEA: sent up to somebody above: an answer observed on the new paper's own filing
+        return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, PASSED_PLEA),)) if e.kind == PETITION_FILED else e for e in out]
+    ask, peace = d.get("ask"), a.verb == "covenant"
+
+    def opens(r: str) -> bool:      # a peace grants only when it goes to whoever cuts that town's road
+        town = plea_town(w, r)
+        return town is not None and (d.get("to"), d.get("subject")) in road_enemies(w, town)
+
+    if ask is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) and not _may_yet_grant(w, rid) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE) or (peace and not opens(rid)):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out
-    return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
+    also = [o for o in pleas_held(w, w.persons[a.actor]) if o != rid and ask in (w.records[o].subject_matter.get("asks") or ()) and opens(o)] if peace and d.get(FORM_KEY) in PEACE_FORMS else []      # ONE OFFER OF PEACE ANSWERS EVERY PLEA THAT ASKS FOR THAT ROAD (29 December)
+    seen = tuple(Observation(r, PLEA_PREDICATE, d["ask"]) for r in (rid, *also))
+    return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, seen, formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
+
+
+def _refuses_the_lord(self, w: "World", a: Act, out: list, degree, formed) -> list:
+    """v19 RISING: A TOWN'S OWN REFUSAL (`evade / defy` naming its petition under `rise`) is a `town.refused` beside it, observing the town -- what `world_q.risen` reads."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    town = grievance_unmet(w, a.actor, d.get("rise")) if isinstance(d.get("rise"), str) else None
+    if town is None:
+        return out
+    return out + _act_events(self, w, a, (TOWN_REFUSED,), [], degree, (Observation(town, ROSE_PREDICATE, d["rise"]),), formed_by=formed)
 
 
 def _heard(w: "World", a: Act) -> bool:
@@ -1114,9 +1166,9 @@ def _impeachment_failed(w: "World", a: Act) -> bool:
 
 
 def _scruple_overridden(w: "World", a: Act) -> bool:
-    """B10.24: DID THE ACTOR DO WHAT HIS OWN SCRUPLE FORBADE HIM? True where the Scene the act was released in (`w.acts.scene_of`)
-    keeps, in its `forgone`, the act's own `(verb, subject)` at a positive margin -- a candidate his scruple (`options.scruple`)
-    marked and the chooser let stand, so he acted against it. `Scene.forgone` is the chooser's record, read here and nowhere else; an
+    """B10.24: DID THE ACTOR CROSS A LINE OF THEIR OWN (`Person.lines`)? True where the Scene the act was released in (`w.acts.scene_of`)
+    keeps, in its `forgone`, the act's own `(verb, subject)` at a positive margin -- a candidate one of their lines
+    marked (`choose.strike_scruples`) that they did all the same. `Scene.forgone` is the chooser's record, read here and nowhere else; an
     act with no Scene (a hand-built one) or a Scene that struck nothing is False. The Event is `confidence.broken`'s shape, EARNED BY
     THE ACT, NOT BY THE BAND, and for the same forced choice: the verb row declares the kind and the fold keeps it only on this."""
     sc = w.acts.scene_of(a.id)
@@ -1243,8 +1295,9 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading off would make the sweep report the control twice")
     require_member(hold, SCAR_HOLDS, f"scar hold {hold!r} is not in the roster", "H-466",
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading `any` would make the sweep report the control twice")
-    violated = elements_violated_by(a.verb, floor)
-    upheld = _pursuits_upheld_by(a.verb, floor) if vindicating == "on" else frozenset()
+    leaning = leans_as(a.verb, a.payload)
+    violated = elements_violated_by(leaning, floor)
+    upheld = _pursuits_upheld_by(leaning, floor) if vindicating == "on" else frozenset()
     if not any(violated) and not upheld:
         return
     everyone = list(w.persons)
@@ -1676,6 +1729,12 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     prize = _deferred_prize(w, contests)
     if prize is not None:
         return self._fold(w, token, a, Resolution(prize["declares"], {}))
+    if a.verb == "arrest" and isinstance(a.payload, dict):      # v19 ARREST: whoever is wanted is asked, however the arrest was chosen; only resisting is contested
+        wanted = a.payload.get("subject")
+        writ = next(iter(warrants_for(w, a.actor, wanted)), None) if wanted in w.persons else None
+        if writ is not None and self._goes_quietly(a.actor, wanted, {**a.payload, "serving": a.payload.get("serving", writ), "issuer": issuer_of(w, writ)}):
+            a.payload["quiet"] = True
+            return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
@@ -1700,8 +1759,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     # ⚠ A PARTY-GAP IS A REFUSAL HERE, NOT A RAISE (M4). `seam/contest.py`'s S39.1 -- *"claimant[]
     # is PERSONS, ALWAYS"* -- refuses an EMPTY list exactly as it would a wrong-shaped one
     # (`if not claimants: raise Forbidden(...)`), which every verb before M4 never triggered:
-    # `sides_of`'s non-`mass_battle` branch seeds `_parties` with `a.actor`, so it is empty only for
-    # a bargain with nobody to answer it (REFUSE/4, `opposed_by: keeper`). `march`'s army-muster branch genuinely CAN be -- an actor with no seat, or an
+    # `sides_of`'s non-`mass_battle` branch seeds `_parties` with `a.actor`, so only the
+    # `mass_battle` branch (`march`'s army muster) can come out empty -- an actor with no seat, or an
     # origin that musters nobody -- and that is `march`'s own eligibility/effects question
     # (`ED-IN-0279` clause (a)), not an instrument defect. Refusing it the same way `_admits`'s
     # ineligibility already does, rather than letting `contest()`'s hard raise escape a caller
@@ -1791,36 +1850,40 @@ def _grade(self, w: "World", token: Token, a: Act, route: dict) -> list:
               effort=effort_of(a), act=a)
     if isinstance(r, ContestRefused):
         return _refuse_party_gap(self, w, a, r)
-    band = degree_of(r, _subject, w.fixtures)
-    return self._fold(w, token, a, Resolution(band, _sat(w, a, route, r, band)))
+    return self._fold(w, token, a, Resolution(degree_of(r, _subject, w.fixtures), r))
 
 
-#: B28.13: the bands at which a drafted task opens the sitting its `proceeds:` names -- "at Success or better" (`IS-B2-SC-05` step 2), read off the one ordinal.
-_SITS_AT = frozenset(DEGREE_LABEL[d] for d in Degree if DEGREE_ORDINAL[d] >= DEGREE_ORDINAL[Degree.SUCCESS])
-
-
-def _sat(w: "World", a: Act, route: dict, r: dict, band: str) -> dict:
-    """B28.13 (`IS-B2-SC-05` steps 2, 3; A-81): THE DRAW'S RESULT, AND THE SITTING IT OPENED WHERE IT OPENED ONE. A row whose sitting follows its draw
-    (`VerbRow.sits_after_draw`: `covenant`), drawn at Success or better, with `Fixtures sitting_exchanges` on, sits the maker and his counterparty under the
-    row its `proceeds:` names (`seam/contest.py::sit`), on the act's own `sitting:<act id>` stream; the provider's sitting keys (`proceeding`, `card`,
-    `arrangement`, `form`, `topic`, `read`, `starts`, `bench`) join the draw's result, which keeps its own margin, so the band stays the draw's and
-    `_proceeding_ending` writes the sitting on the act's Event. `r` unchanged otherwise: every other row, a lower band, the dial at 0 (the control: the single
-    draw B28.09 shipped), or a room the provider refused. [ASSUMPTION; medium; Jordan to correct; revert: return `r` -- basis: the switch is the hearing's
-    (`sigma._rite_of` reads it for a bench), read here as whether attendees at a sitting spend exchanges at all.]"""
+def _sitting(self, w: "World", a: Act) -> "Resolution | None":
+    """B28.13 (`IS-B2-SC-05` steps 2, 3; A-81): THE SITTING AN ACT OF A ROW THAT PROCEEDS AND NAMES NO PRIZE OPENS (`covenant`; v19 ROLLS: the drawing up itself is not
+    rolled, so every offer that is admitted sits). With `Fixtures sitting_exchanges` on, the maker and his counterparty sit under the row its `proceeds:` names
+    (`seam/contest.py::sit`), on the act's own `sitting:<act id>` stream; the provider's sitting keys (`proceeding`, `card`, `arrangement`, `form`, `topic`,
+    `read`, `starts`, `bench`) ride a resolution with no band, so `_proceeding_ending` writes the sitting on the act's Event. `None` for every other act, a
+    promise put off, an act the rules turn away, the dial at 0, or a room the provider refused."""
     row = VERB_TABLE.get(a.verb)
-    if row is None or not row.sits_after_draw() or not w.fixtures.get("sitting_exchanges") or band not in _SITS_AT:
-        return r
+    if row is None or not row.proceeds or put_off(a.payload) or not w.fixtures.get("sitting_exchanges") or not self._admits(w, a, row)[0]:
+        return None
     # v17 M.D1: NOBODY SITS ACROSS A TABLE FROM SOMEONE IN ANOTHER TOWN OR ON A ROAD. The paper is drawn up where its maker is; the two negotiate only where they are together.
     if not in_the_same_town(w, a.actor, other_party(w, a.verb, a.payload)):
-        return r
-    held = sit(w, a, route, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"),
+        return None
+    held = sit(w, a, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"),
                topic=topic_of(a, (a.payload or {}).get("subject") if isinstance(a.payload, dict) else None), effort=effort_of(a))
-    if held is None:
-        return r
-    return {**r, **{k: held[k] for k in _SITTING_KEYS}}
+    return None if held is None else Resolution(None, {k: held[k] for k in _SITTING_KEYS})
 
 
-#: the keys of a sitting's result `_proceeding_ending` and the effects read (`sigma._resolve_proceeding`'s `held`), carried onto a drawn task's result by `_sat`.
+def _debated(self, w: "World", a: Act) -> "Resolution | None":
+    """v19 DEBATE (`ED-IN-0625`): PARLIAMENT'S QUESTION IS ARGUED BEFORE IT IS COUNTED -- the sitting an act that counts one (`motion`, `MOTION_KEY`) opens under `parliamentary_debate`, whoever asks for and
+    whoever is at stake against (`world_q.debate_of`), or `None` where the count would be refused (`_admits`, asked before anyone speaks), neither can speak, or no such debate is lawful: it is then counted on what the voters brought. The count (`_eff_motion`) reads how far each
+    hearer moved; no band is graded, and nothing is drawn at the close (`counted`). Any other act, a plot's count among them, is `None`."""
+    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    if did not in w.dates or not world_q.for_parliament(w, w.dates[did]) or not self._admits(w, a, VERB_TABLE[a.verb])[0]:
+        return None
+    parties, speak, hear = world_q.debate_of(w, did)
+    held = sit(w, a, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"), topic=a.payload.get("subject"), parties=parties,
+               proceeds=(counted(ARRANGEMENTS["parliamentary_debate"]), world_q.COUNTED_FORM, None, None), house=(speak, hear)) if speak else None
+    return None if held is None else Resolution(None, {k: held[k] for k in _SITTING_KEYS})
+
+
+#: the keys of a sitting's result `_proceeding_ending` and the effects read (`sigma._resolve_proceeding`'s `held`), carried onto the act's resolution by `_sitting`.
 _SITTING_KEYS = ("proceeding", "card", "arrangement", "form", "topic", "read", "starts", "bench")
 
 
@@ -1993,6 +2056,7 @@ def resolve(self, token: Token, acts: list[Act],
     # staged before this pass came from a bare `_fold` outside any RESOLVE -- a test calling the
     # fold directly -- and belongs to no ordered fold, so it is discarded rather than applied.
     w.take_staged()
+    self._held_at_open = frozenset(t.id for t in w.tenures if t.kind == DETAIN_KIND and t.live)
     for a in ordered:
         # v17 M.D8: LONG WORK BEGINS HERE AND IS FOLDED BELOW ON ITS LAST DAY. Before the store, which keeps an act as it was folded.
         if a.form == WORK and a.verb != WATCH_CHANNEL and a.actor in w.persons and (_begun := _set_to_work(self, w, token, a)) is not None:
@@ -2004,6 +2068,7 @@ def resolve(self, token: Token, acts: list[Act],
         # the case the act store's own header names. Appended once per act, here, rather than at
         # each of the five emission sites: `CLAUDE.md` §8, and five sites is five chances to
         # forget the one that refuses.
+        a = world_q.through_the_pass(w, a)        # ED-IN-0609: a march from beyond the border is stored as the march it is, on the pass it takes
         w.acts.append(a)
         # ⚠⚠ S27.1: *each act sees the world its predecessors left.* A PREDECESSOR CAN REMOVE THE
         # ACTOR: acts are minted for everyone at DELIBERATE, resolved in stratum order at RESOLVE,
@@ -2042,6 +2107,12 @@ def resolve(self, token: Token, acts: list[Act],
         # B07.01 (18-A edit 6): `graded_route` -- a route carrying `armed_by: task_draw_arm` is taken only with the arm `on`;
         # `off` (the control) folds the act flat below, as before B07.
         _route = None if put_off(a.payload) else graded_route(a.verb, w.fixtures)      # v17 M.D5: there is nothing yet to do well or badly
+        # v19 MOTION: A REVOCATION OF A POST A CARRIED MOTION STANDS AGAINST IS NOT DRAWN: it folds at Success.
+        # v19 PARLIAMENT (`ED-IN-0615`): NOR IS A HEAD'S PAPER NAMING WHO VOTES FOR A TOWN: whom they name is their own choice, and nobody stands against it.
+        _carried = bool(_contests) and _row is not None and ("remit:revoke" in _row.eligibility and world_q.motion_carried(w, office_named_by(a))
+                                                             or a.verb in world_q.WRIT_MINTING_VERBS and world_q.names_town(w, a.actor, a.payload))
+        if _carried:
+            _contests = []
         if _contests or _route:
             # ⚠⚠ §E2's ORDER: ELIGIBILITY AND `requires` BEFORE THE SEAM, NOT AFTER IT. `_fold`, which
             # owns that check, is the branch this one is the alternative to, so a contested act's
@@ -2071,7 +2142,8 @@ def resolve(self, token: Token, acts: list[Act],
         else:
             # S27.1: CONTENTION IS AN ORDERED FOLD. Each act sees the world its predecessors
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
-            produced = self._fold(w, token, a)
+            _chosen = a.verb in CHOSEN_ANSWERS and not put_off(a.payload)         # ED-IN-0614: chosen is done; handed, as an offer's yes or no is
+            produced = self._fold(w, token, a, Resolution(_HANDED_BAND, {}) if _carried or _chosen else _debated(self, w, a) or _sitting(self, w, a))
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
         # inside the contest branch would be a second copy of a rule that gets to disagree with
         # the first.

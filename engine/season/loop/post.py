@@ -3,29 +3,29 @@ this says on what day the one a letter was for learns of it.
 
 What is written reaches its addressee at a rider's pace (`Fixtures days_per_leg_rider`), counted from where the writer stood on the day of writing to where the addressee stood then, or, for
 one on a road, to where he is going. Until that day it is a `Letter` in `World.under_way`. What travels: an act done in writing (`Act.form`, `data/days.py::LETTERS`), to the person it was sent
-to (`Act.sent_to`), to each person its document names, and to each a court's caller calls (M.D6), and to the keeper of a place an offer was made to (REFUSE/4); a proclaimed document (`witness.proclaimed`) and
+to (`Act.sent_to`), to each person its document names, and to each a court's caller calls (M.D6); a proclaimed document (`witness.proclaimed`) and
 whatever else is news of the realm (`rosters.yaml: witness_channels.event_reach`), to the people of each settlement (NEWS, v19); the answer to a writ, back to its giver, and a word on a paper of terms, back to who drew it. Whoever stood
 in the room, the writer among them, learns of it that day, and every other channel keeps the reach it has. But what a letter comes to where it is read (a contested row's Event at a band) happens there, the day it gets there:
 the news of it sets out from there, and its writer is one more reader of it, so he has it after the road there and back."""
 
 from __future__ import annotations
 
-from ..data.rosters import PERSON_DIED, PLACE_NEWS_KINDS
+from ..data.rosters import CAPTIVE_KINDS, PERSON_DIED, PLACE_NEWS_KINDS
 from ..queries.person_q import DUEL_FOUGHT
 
 from dataclasses import replace
 from typing import Any, NamedTuple
 
 from ..data.days import FIRST_DAY, LETTERS, day_after
-from ..data.verbs import VERB_TABLE, WRIT_ANSWERS
+from ..data.verbs import SCHEDULED_KIND, VERB_TABLE, WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
 from ..epistemic import _public_edge_ends, _seat_place, declared_on, realm_news
 from ..queries import world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, addressees_of
+from ..queries.person_q import addressees_of
 from ..state.attribution import causing_act
 from ..state.carriers import Letter, subject_of
 from ..state.containment import ancestry
-from .sides import bargained_with
+from ..state.gate import TENURE_CLOSED
 
 IN_THE_ROOM = ("co_located", "surveil")      # the channels of one who was there, or watched the place himself
 BY_NEWS = "reach"                            # the channel news travels a realm by
@@ -40,11 +40,6 @@ class Post(NamedTuple):
     news: list
     lapsed: list
     taken: dict
-
-
-def _key(w, place):
-    """What the people of a place are gathered under: their settlement, or the place itself where it is in none."""
-    return world_q.settlement_at(w, place) or place
 
 
 def _keep(w, token, letters: list) -> None:
@@ -71,24 +66,22 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             continue
         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
         realm = realm_news(e.kind)
-        answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED)
+        answers = act is not None and act.verb in WRIT_ANSWERS and world_q.answers_a_writ(act.verb, e)
         offered = world_q.offers_answered(w, act, e)     # v19 DELIVERED: a word on a paper of terms goes back to who drew it
-        if act is None or not (act.form in LETTERS or answers or any(p for _rec, p in docs)):     # a proclaimed paper goes to whom it names, news or no news
+        served = world_q.warrant_issuers(w, act.actor, subject_of(act)) if act is not None and act.verb == "arrest" else ()     # v19 ARREST: word of an arrest goes back to the warrant's issuer
+        if act is None or not (act.form in LETTERS or answers or served or any(p for _rec, p in docs)):     # a proclaimed paper goes to whom it names, news or no news
             about[e.id] = (act, set(), True, set(), None) if realm else None
             continue
         to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.maker_of(w, subject_of(act)) if answers else act.sent_to}
-        if (keeper := bargained_with(w, act, e), e.id) in admitted:          # REFUSE/4: an offer written to a place is answered by the man who keeps it
-            to.add(keeper)
-        to |= offered
+        to |= offered | set(served)
         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
-        summons = {pid for c in e.changes for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
+        summons = {pid for c in e.changes if e.kind == SCHEDULED_KIND or not w.dates.get(c.subject, {}).get("motion") for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
         to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
-        # a paper the act made (a writ, a warrant) is made where it is written and is known there; a bargain offered to a town is had in that town
-        reader = keeper if keeper in to else act.sent_to          # an offer written to a town is read by the man who keeps it
-        if not docs and e.degree is not None and reader in to and VERB_TABLE[act.verb].contests:
-            here_, there, riding = road_of(w, e, act.actor, reader)
+        # a paper the act made (a writ, a warrant) is made where it is written and is known there
+        if not docs and e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
+            here_, there, riding = road_of(w, e, act.actor, act.sent_to)
             if (days := world_q.road_days(w, here_, there, "rider")):
                 read_on = day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
@@ -139,7 +132,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             start, begun = far
         if (by := relayed.get(e.id)) is not None and pid != by[0] and where is not None and ancestry(w, where)[-1] == ancestry(w, by[1])[-1]:
             start, begun = by[1], by[2]
-        name = pid if pid in to else _key(w, where)
+        name = pid if pid in to else world_q.gathered(w, where)
         if (e.id, name) not in sent:
             days = world_q.road_days(w, start, where, "rider")
             if days is None and pid not in to:
@@ -171,7 +164,7 @@ def deliver(self, token, last: int) -> Post:
             for pid in sorted(there):
                 at = there[pid]
                 if at not in keys:
-                    keys[at] = _key(w, at)
+                    keys[at] = world_q.gathered(w, at)
                 if at is not None and pid in w.persons:             # nobody hears a crier from a road
                     out.setdefault(keys[at], []).append(pid)
             towns[day] = out
@@ -193,7 +186,7 @@ def deliver(self, token, last: int) -> Post:
         day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
         if day is None and x.to not in w.persons or x.lost:
             # nobody writes back to say that whoever took it is dead; and nobody WROTE the word of a death or a lost town (AFTERMATH), nor what no act caused
-            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT) and e.kind not in PLACE_NEWS_KINDS and (act := causing_act(w, e)) is not None:
+            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None and (e.kind != TENURE_CLOSED or x.to == act.sent_to):     # v19 JOINING: whoever gave up a post wrote to nobody who may fill it
                 back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
                 queue.append(Letter(x.event, act.actor, x.channel, x.until, back, about=x.to))
             continue

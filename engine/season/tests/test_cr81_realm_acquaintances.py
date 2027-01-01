@@ -48,7 +48,7 @@ from ..queries.world_q import faction_holding
 
 SEEDS = (0, 1, 2)
 PERSONS_AT_BUILD = 100           # B11F1.04: 51 authored cohort rows (the guard cohorts make 54 cohorts), 86 -> 100 persons; the 14 added cohorts know no one
-KNOW_NONE_AT_BUILD = 58          # of 100, every seed (read, see the docstring; 44 + the 14 cohorts B11F1.04 adds: a cohort, like the 37, knows no one)
+KNOW_NONE_AT_BUILD = 56          # of 100, every seed (read, see the docstring; 44 + the 14 cohorts B11F1.04 adds, less the two Wardens, who know each other since they are a body (ED-IN-0611): a cohort, like the 37, knows no one)
 JORDANS_EXAMPLE = frozenset({"King", "Queen", "Duke", "Duchess"})   # his words, an independent pin on the floor
 
 
@@ -119,7 +119,7 @@ def test_the_realm_starts_with_acquaintances_on_every_seed(worlds):
         assert _know_none(off) == PERSONS_AT_BUILD - len(knowers), (_know_none(off), sorted(knowers))
         checked += _assert_acquainted(on)
         assert sorted(on._acquaintances) == sorted(f"c_acq_{a}_{b}" for a, b in _expected_pairs(on))
-    assert checked == 3 * 236, checked
+    assert checked == 3 * 238, checked          # ED-IN-0611: the two Wardens know each other
 
 
 def test_the_high_status_set_is_the_throne_its_consort_and_the_duchy_seats(worlds):
@@ -143,8 +143,10 @@ def test_tell_forms_for_persons_it_formed_for_none():
     on, off = _seeing_those_they_know(build_realm(0)), _seeing_those_they_know(build_realm(0, acquaintances=False))
     # B21b.02: the guards' oaths give the King, the Duchess and the Duke a `duty.taken` claim each, 2 -> 4 (the test's own derivation)
     # v19 OFFICIALS: the cardinals are sworn to the Confessor, so he too is told of men sworn to him, 4 -> 5
-    assert _tell_formers(off) == len(_oath_knowers(off)) == 5, (_tell_formers(off), sorted(_oath_knowers(off)))
-    assert _tell_formers(on) == 42
+    # v19 small offices: the Riskbreakers are sworn to the Grand Master, who is told of them, 5 -> 6
+    # ED-IN-0611: Orm is sworn to the Warden-Chief, who is told of him, 6 -> 7
+    assert _tell_formers(off) == len(_oath_knowers(off)) == 7, (_tell_formers(off), sorted(_oath_knowers(off)))
+    assert _tell_formers(on) == 44          # ED-IN-0611: the two Wardens, a body now, have each other to tell of
 
 
 def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_out(worlds):
@@ -155,7 +157,7 @@ def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_ou
     for s, (on, off) in worlds.items():
         assert on.content_hash() != off.content_hash(), s
         cap = on.fixtures.get("ledger_cap")
-        added = set(on._acquaintances)
+        added = set(on._acquaintances) | set(on._want_acquaintances)      # v19 WANTS: its own step, in the arm that takes CR-81's
         for pid, p in on.persons.items():
             # the oath step (B21.55 repair, `seed_command_knowledge`) runs in both arms and registers the same
             # `c_acq_<knower>_<sworn>` ids in the on arm's `_acquaintances`: a claim the control also holds is not the

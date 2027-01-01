@@ -23,6 +23,7 @@ when they stand in `Hh`.
 
 from __future__ import annotations
 
+from ._gov_fixtures import sees_whom_they_know
 from ..data.days import FIRST_DAY
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, WITNESS_CHANNELS
@@ -246,13 +247,13 @@ def test_t1_what_hearers_receive_is_decided_at_choose_not_at_witness():
     from ..state.carriers import Question, Sensation
 
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     teller, hearer, subject = "p_low", "p_mid", "Hh"
     tp = w.persons[teller]
     tp.ledger.append(Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))
     # `T4`: a telling is told TO somebody the teller knows (`known_persons`), so the teller learns
     # the hearer exists -- the `existence` reading's shape -- or no `tell` is formed at all.
     tp.ledger.append(Claim("c_knows", teller, hearer, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    sees_whom_they_know(w)
 
     # (1) CHOOSE -- through the real chooser, so `opening_set` is what sets `said`.
     w.step = Step.DELIBERATE
@@ -909,11 +910,11 @@ def test_t4_a_planted_false_with_claim_in_the_tellers_ledger_does_not_decline_th
 
     def tells_to_hearer(plant: bool) -> list:
         w = P.tiny_world()
-        w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
         teller, hearer, subject = "p_low", "p_mid", "Hh"
         tp = w.persons[teller]
         tp.ledger.append(Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))
         tp.ledger.append(Claim("c_knows", teller, hearer, "exists:Person", 1, 0, "firsthand", 100, "own"))
+        sees_whom_they_know(w)
         if plant:
             tp.ledger.append(Claim("c_with", teller, hearer, f"with:{teller}", False, 0, "firsthand",
                                    100, "own"))
@@ -1596,9 +1597,9 @@ def test_g1_a_refusal_is_no_deed():
 def _r07_pairs(w, fx):
     """R-07's reading over one world: for every person `C` and every pair of persons holding a claim
     about `C` (neither of them `C`), whether their `regard` of `C` differs BEYOND their stored
-    stance -- `regard - stance_toward` unequal, so the difference is a claim's or a teller's and not
+    stance and what `C` is to them (`own_worth`) -- the remainder unequal, so the difference is a claim's or a teller's and not
     stance alone. Returns `(pairs read, pairs differing beyond stance)`."""
-    from ..queries.person_q import regard, stance_toward
+    from ..queries.person_q import own_worth, regard, stance_toward
     holders: dict = {}
     for p in w.persons.values():
         for c in p.ledger:
@@ -1606,7 +1607,7 @@ def _r07_pairs(w, fx):
                 holders.setdefault(c.subject, set()).add(p.id)
     read = differ = 0
     for subject, ids in sorted(holders.items()):
-        beyond = sorted((regard(w.persons[i], subject, fx) - stance_toward(w.persons[i], subject), i)
+        beyond = sorted((regard(w.persons[i], subject, fx) - stance_toward(w.persons[i], subject) - own_worth(w.persons[i], subject), i)
                         for i in ids)
         for n, (a, _ia) in enumerate(beyond):
             for b, _ib in beyond[n + 1:]:
@@ -1709,8 +1710,8 @@ def test_g2_a_grudge_raises_fight_on_its_object_under_declared_not_legacy(monkey
            .sweep("told_valence_gain", 0.0).sweep("hostile_stance_gain", None))
     for arm in ("legacy", "declared"):
         fx = ctl.sweep("stance_polarity", arm)
-        # a row NOT contested against its subject keeps the sign: telling about the disliked
-        assert stance_term(p, Candidate("tell", "p_x"), fx) == -3.0
+        # a row NOT contested against its subject keeps the sign: taking the disliked into service
+        assert stance_term(p, Candidate("retain", "p_x"), fx) == -3.0
         # a Rung subject reads 0 on both arms: its holder is the absent operand (H-195)
         assert stance_term(p, Candidate("march", "R"), fx) == 0.0
     assert stance_term(p, Candidate("fight", "p_x"), ctl.sweep("stance_polarity", "declared")) == 3.0

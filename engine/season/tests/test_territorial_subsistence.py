@@ -47,6 +47,7 @@ from pathlib import Path
 
 import pytest
 
+from ._dispatch_realm import mend_order
 from ..data import files, tensions
 from ..data.fixtures import SUBSISTENCE_X1
 from ..data.matrix import Step, WriteClass
@@ -402,13 +403,16 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     assert short, "the season recorded no cohort short; the arm has nothing to fall"
     tended = {c.subject for e in w.log if e.kind == "body.tended" for c in e.changes}
     put_down = {c.subject for e in w.log if e.kind == "riot.put_down" for c in e.changes}   # B38.84: a riot put down wounds the cohort beyond the hunger's fall, so its body is not this arm's arithmetic
-    fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and not (c.delta and c.delta[0][1] == c.delta[1][1])}      # a receipt that shows the body unmoved is a crowd that won unhurt (ED-MB-0167). v17 M.D7: nor is that of a crowd a field wounded (day 29): ninety days leave time to march
+    unsaid = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and not c.delta}     # a receipt that names a crowd on the field and not what it lost (the marching guard's): it may have come through unhurt, and does since v19 PROVINCES
+    fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and c.delta and c.delta[0][1] != c.delta[1][1]}      # a receipt that shows the body unmoved is a crowd that won unhurt (ED-MB-0167). v17 M.D7: nor is that of a crowd a field wounded (day 29): ninety days leave time to march
     checked, fell = 0, 0
     for pid in sorted(short):
         lost = int(SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values()) / w.persons[pid].weight)    # B98.31: `per_head`, divided by the cohort's weight
         body = w.persons[pid].body
         if pid in tended:
             assert body == scale, f"{pid}: tended but at {body}, not whole"
+        elif pid in unsaid - put_down - fought:
+            assert body <= max(0, scale - lost), f"{pid}: fought, and at {body} stands above the hunger's fall"
         elif pid in put_down | fought:
             assert body < max(0, scale - lost), f"{pid}: put down or wounded at {body}, not below the hunger's fall"
         else:
@@ -417,7 +421,7 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
             fell += 1
         checked += 1
     assert checked == len(short) and fell >= 1, (checked, fell)
-    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down and pid not in fought)
+    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down | fought | unsaid)
     # the home's falsifier, re-derived at the shipped step: the lowest cohort stands at scale - step * (its want)
     assert lowest == scale - max(int(SHIPPED_ARM * sum(_want(cohorts[pid].weight, w.fixtures).values()) / cohorts[pid].weight) for pid in short), (   # B98.31: `per_head`
         f"the lowest cohort body is {lowest}")
@@ -469,7 +473,8 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
         return call
 
     monkeypatch.setattr(matter_step, "_step_call", recording)
-    held_before = sum(sum((r.stores or {}).values()) for r in w.rungs.values())
+    matter = lambda: sum(n for r in w.rungs.values() for k, n in (r.stores or {}).items() if k != "coin")      # coin is earned and paid out (v19 MONEY), not matter drawn or grown
+    held_before = matter()
 
     with tensions.deck_replaced(()):          # no card falls: granary rot is the deck's write, not the draw this conserves
         evs = _matter(w)
@@ -488,7 +493,7 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
     took = {c.subject for e in evs if e.kind == "yield.taken" for c in e.changes}
     assert took, "no rung produced in the second barrier; the conservation check would be partial"
     produced = sum(sum((getattr(w.rungs[r], "yield") or {}).values()) for r in took)
-    held_after = sum(sum((r.stores or {}).values()) for r in w.rungs.values())
+    held_after = matter()
     assert held_after == held_before - sum(drawing.values()) + produced, (
         f"matter is not conserved across the draw: {held_before} held, {sum(drawing.values())} "
         f"drawn, {produced} produced, {held_after} held after")
@@ -547,11 +552,13 @@ def test_se01_a_person_keyed_crossing_is_placed_at_the_person_s_parent():
 def _dispatching(w, subject, actor="p_high", via="off_duke"):
     """A chooser that issues ONE `dispatch` naming `subject`, in the first season only."""
     sent: list = []
+    order = mend_order(w, actor, subject, "S")      # an order of a kind, whoever it names
+    if not isinstance(subject, str):
+        del order["subject"]                        # one naming nobody
 
     def choose(p, v, s, ask_budget):
         if p.id == actor and not sent:
-            a = P.Act_(w, p, "dispatch", payload=subject if not isinstance(subject, str)
-                       else {"subject": subject}, via=via)
+            a = P.Act_(w, p, "dispatch", payload=order, via=via)
             sent.append(a)
             return [a]
         return []
@@ -824,7 +831,7 @@ def test_se06_a_guard_holds_the_temperament_of_the_territory_it_lives_in(realm):
     for pid, p in _cohorts(realm).items():
         if not pid.startswith(COHORT_PREFIX + "guard_"):
             continue
-        terr = world_q.parent_of(realm, home[pid])
+        terr = world_q.area_rung(realm, home[pid])
         row = rows[terr]
         assert _agree(p.pursuits, _expected(row["alpha"], row["beta"])), (pid, terr, p.pursuits)
         assert p.conviction == {}, f"{pid} holds a creed"

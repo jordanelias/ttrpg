@@ -2,7 +2,7 @@
 v9 IN-35, its territory borders for the lattice coupling: `adjacent_territories`, below).
 
 `files.GEOGRAPHY_YAML` (canon's world map) is a DATA INPUT of the `mass_battle` module: its terrain
-lookup and river test (`modules/mass_battle/terrain.py`) read `provinces:`, `terrain:` and `water:`.
+lookup and river test (`modules/mass_battle/terrain.py`) read `areas:`, `terrain:` and `water:`.
 The module may not read it itself -- AX-4 leaves it no state between calls, so it re-parsed 37 KB on
 every fought field, and a file it opens by path is an input outside `modules/**` that the module's
 port input set cannot see. So the HOST reads it, here, and hands it on: `seam/wrappers/mass_battle.py::
@@ -16,14 +16,15 @@ into it (the module only reads it). A test that needs the file re-read sets `_CA
 from __future__ import annotations
 
 import copy
+import functools
 import heapq
 import math
 from typing import Optional
 
 from engine.dice_engine.fmath import ltr_sum
-from .files import GEOGRAPHY_YAML
+from .files import GEOGRAPHY_YAML, VENUES_YAML
 from ..gaps import Unspecified
-from .rosters import FOREIGN_CAST, MATERIAL_LEVELS, MATERIALS, load_yaml, settlement_rung_id, territory_rung_id
+from .rosters import FOREIGN_CAST, MATERIAL_LEVELS, MATERIALS, REALM_RUNG, load_yaml, province_rung_id, settlement_rung_id, territory_rung_id
 
 _CACHE: Optional[dict] = None
 
@@ -38,34 +39,96 @@ def geography() -> dict:
 
 
 def material_levels() -> dict:
-    """v19 MATERIALS: `{territory code: {material: level}}`, the file's `wood` and `iron` per province. A row lacking one, or naming a level `material_levels` does not
-    hold, is refused: nothing about a territory's wood or iron is defaulted."""
+    """v19 MATERIALS: `{area code: {material: level}}`, the file's `wood` and `iron` per old area (`areas:`). A row lacking one, or naming a level `material_levels` does not
+    hold, is refused: nothing about an area's wood or iron is defaulted."""
     out: dict = {}
-    for code, row in (geography().get("provinces") or {}).items():
+    for code, row in (geography().get("areas") or {}).items():
         out[code] = {m: row.get(m) for m in MATERIALS}
         bad = {m: v for m, v in out[code].items() if v not in MATERIAL_LEVELS}
         if bad:
-            raise Unspecified(f"territory {code} gives {bad} -- every province states {list(MATERIALS)} as one of {list(MATERIAL_LEVELS)}", "valoria_geography_v30.yaml",
-                              needs="a `wood:` and an `iron:` line under the province", law="ED-SE-0105")
+            raise Unspecified(f"area {code} gives {bad} -- every area states {list(MATERIALS)} as one of {list(MATERIAL_LEVELS)}", "valoria_geography_v30.yaml",
+                              needs="a `wood:` and an `iron:` line under the area", law="ED-SE-0105")
+    return out
+
+
+def territories() -> tuple:
+    """v19 PROVINCES part 3: `((territory code, area code, name), ...)`, the territory rungs the map's settlements stand in, area by area in file order. The chief town's
+    territory carries its area's code and name; a town split off it reads its own name."""
+    geo = geography()
+    rows, out = geo["settlements"], {}
+    for area, row in geo["areas"].items():
+        for sid in row["settlements"]:
+            code = rows[sid]["territory"]
+            if code not in out and not rows[sid].get("place_of"):
+                out[code] = (code, area, row["name"] if code == area else rows[sid]["name"])
+    return tuple(out.values())
+
+
+_TERRITORY_PREFIX = territory_rung_id("")
+
+
+def area_of(rung_id: Optional[str]) -> Optional[str]:
+    """WHICH OLD AREA A TERRITORY RUNG IS IN, the one owner: the `areas:` code (`'terr_T18'` -> `'T1'`). A territory the map does not hold (a foreign root, a hand-built one)
+    answers its own code, which no area row backs; anything that is no territory rung (a province, a town, `None`) answers `None`."""
+    s = str(rung_id or "")
+    if not s.startswith(_TERRITORY_PREFIX):
+        return None
+    code, geo = s.removeprefix(_TERRITORY_PREFIX), geography()
+    rows = geo["settlements"]
+    return next((area for area, row in geo["areas"].items() if any(rows[sid]["territory"] == code for sid in row["settlements"])), code or None)
+
+
+def town_lands() -> dict:
+    """`{territory rung id: settlement rung id}` for every territory that is ONE town and its land (ED-SE-0112): one peopled town, its places apart. The town is where an
+    army marches; the territory is what is held."""
+    towns: dict = {}
+    for sid, row in geography()["settlements"].items():
+        if not row.get("place_of") and not row.get("unpeopled"):
+            towns.setdefault(row["territory"], []).append(sid)
+    return {territory_rung_id(t): settlement_rung_id(s[0]) for t, s in towns.items() if len(s) == 1}
+
+
+def provinces() -> dict:
+    """`{province code: (name, (territory code, ...))}`, the fixed list. A province naming a place, a ruin or a town already in another, or towns of two factions, is refused."""
+    geo = geography()
+    rows, areas = geo["settlements"], geo.get("areas") or {}
+    area = {sid: a for a, row in areas.items() for sid in row["settlements"]}
+    out, seen = {}, set()
+    for pid, row in (geo.get("provinces") or {}).items():
+        towns = row["towns"]
+        bad = [t for t in towns if t not in area or rows[t].get("place_of") or rows[t].get("unpeopled") or t in seen]
+        if bad or len({areas[area[t]]["faction"] for t in towns}) != 1:
+            raise Unspecified(f"province {pid} lists {towns}", "valoria_geography_v30.yaml -- provinces",
+                              needs="towns of one faction, each a peopled town in no other province", law="ED-SE-0112")
+        seen.update(towns)
+        out[pid] = (row["name"], tuple(rows[t]["territory"] for t in towns))
     return out
 
 
 def load() -> dict:
-    """`data.load_all`'s handle on this loader: read the file now, refusing a province with no wood or iron level. The same cache `geography()` fills."""
+    """`data.load_all`'s handle on this loader: read the file now, refusing an area with no wood or iron level or a province list that does not hold. The same cache `geography()` fills."""
     material_levels()
+    provinces()
     return geography()
 
 
 def place_names() -> dict:
-    """v19 WORDS: `{rung id: the place's name}` for every settlement and province the file names, and the foreign places `rosters.yaml: foreign_cast` seats (the file
+    """v19 WORDS: `{rung id: the place's name}` for every settlement, territory and province the file names, and the places beyond the border `rosters.yaml: foreign_cast` seats (the file
     names none of them, so they read as their faction's). Display only: nothing resolves on a name."""
     geo = geography()
     out = {settlement_rung_id(s): row["name"] for s, row in (geo.get("settlements") or {}).items() if row.get("name")}
-    out.update({territory_rung_id(t): row["name"] for t, row in (geo.get("provinces") or {}).items() if row.get("name")})
+    out.update({territory_rung_id(code): name for code, _area, name in territories()})
+    out.update({province_rung_id(p): name for p, (name, _towns) in provinces().items()})
     for faction, place in FOREIGN_CAST.items():
-        out[settlement_rung_id(place["settlement"]["code"])] = faction
         out[territory_rung_id(place["territory"]["code"])] = f"the lands of {faction}"
     return out
+
+
+def altonian_passes() -> tuple:
+    """`((pass town rung, its land's rung), ...)` of the file's `altonian_passes:` mountain passes (ED-IN-0609: the two ways an army enters from beyond the
+    border). The file's `naval:` entry names no town and is not one."""
+    rows = geography()["altonian_passes"]
+    return tuple((settlement_rung_id(rows[k]["settlement"]), territory_rung_id(rows[k]["territory"])) for k in ("primary", "secondary"))
 
 
 def capitals() -> dict:
@@ -80,15 +143,52 @@ def ruins() -> frozenset:
     return frozenset(sid for sid, row in (geography().get("settlements") or {}).items() if row.get("unpeopled"))
 
 
+def town_of(sid: str, geo: Optional[dict] = None) -> str:
+    """v19 PROVINCES part 2: THE TOWN a settlement entry belongs to -- its `place_of:`, else itself. A PLACE (one with a `place_of`) is somewhere a scene happens, on its town's land: it keeps its
+    id, buildings, sites and people, is built as a `community` under its town, and is no node on the roads, its town is."""
+    return ((geography() if geo is None else geo)["settlements"].get(sid) or {}).get("place_of") or sid
+
+
+def place_rungs(geo: Optional[dict] = None) -> frozenset:
+    """The rung ids of the PLACES (`town_of`): the one reading of which rungs stand on a town's land. A quarter or a hearth is none of them."""
+    geo = geography() if geo is None else geo
+    return frozenset(settlement_rung_id(sid) for sid in geo["settlements"] if town_of(sid, geo) != sid)
+
+
+@functools.cache
+def _ground(place: str) -> tuple:
+    """`(the rung ids of `place`, what the ids of its sites begin with, the ids of the works planned there)`, read off the map: a town, its places and the province it stands in; a province and all its towns; or, for the realm, every town."""
+    geo = geography()
+    province = {settlement_rung_id(s): territory_rung_id(row["territory"]) for s, row in geo["settlements"].items()}
+    town = settlement_by_rung(geo)
+    if place in town:
+        towns = {r for r, t in town.items() if t == town[place]}
+    else:
+        towns = {r for r, t in province.items() if place in (t, REALM_RUNG)}
+    rungs = towns | {place} | (set(province.values()) if place == REALM_RUNG else set()) | ({province[place]} if place in province else set())
+    works = load_yaml(VENUES_YAML.read_text(encoding="utf-8"))["planned_works"]
+    return (frozenset(rungs), tuple(f"s_{r.removeprefix('set_')}_" for r in sorted(towns)),
+            frozenset(w["id"] for w in works if settlement_rung_id(next(iter(w["rung"].values()))) in towns))
+
+
+def on_ground(place: str, x: str) -> bool:
+    """IS `x` (a rung, a site or a planned works) `place`, or on its ground? A deed at the province of a town is done to the town: its stores are the province's. The map's fact and the ids' spelling; no World."""
+    rungs, sites, works = _ground(place)
+    return x in rungs or x in works or x.startswith(sites)
+
+
 def settlement_neighbours(geo: Optional[dict] = None) -> dict:
     """B12b.02 (CP-T10-01): `{settlement geography id: tuple of the ids it borders, sorted}`, read off the file's `settlement_adjacency:`
     edges (`from`/`to`) and made UNDIRECTED, as `adjacent_territories` does for the territories. The edge `type:` is not read: what an
     edge costs is the ground of the settlement it enters (`route_over`). Read each call, so a test that swaps `geography()`'s
     cache sees its own graph; 55 edges. `geo` `None` reads `geography()`."""
     out: dict = {}
-    for e in (geography() if geo is None else geo).get("settlement_adjacency") or ():
-        out.setdefault(e["from"], set()).add(e["to"])
-        out.setdefault(e["to"], set()).add(e["from"])
+    geo = geography() if geo is None else geo
+    for e in geo.get("settlement_adjacency") or ():
+        a, b = town_of(e["from"], geo), town_of(e["to"], geo)          # a place's roads are its town's
+        if a != b:
+            out.setdefault(a, set()).add(b)
+            out.setdefault(b, set()).add(a)
     return {s: tuple(sorted(n)) for s, n in sorted(out.items())}
 
 
@@ -125,9 +225,9 @@ TERRAIN_TYPE_AT = "mass_battle.terrain_type_at"
 
 
 def settlement_by_rung(geo: dict) -> dict:
-    """B12b.04: `{settlement Rung id: settlement geography id}` over `geo`'s `settlements:`, the inverse `rosters.settlement_rung_id` documents
+    """B12b.04: `{settlement Rung id: the geography id of its town}` over `geo`'s `settlements:` (a town's own id, a place's `place_of`), the inverse `rosters.settlement_rung_id` documents
     (read off the file, never off the spelling). The one table `world_q.route` resolves a rung by, through `ancestry`."""
-    return {settlement_rung_id(s): s for s in geo.get("settlements") or ()}
+    return {settlement_rung_id(s): town_of(s, geo) for s in geo.get("settlements") or ()}
 
 
 def route_over(a: str, b: str, geo: Optional[dict] = None) -> Optional[tuple]:

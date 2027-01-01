@@ -16,7 +16,7 @@ from .data.verbs import DEED_KINDS, VERB_TABLE, counterparty_of
 from .epistemic import NOTICE_ROLL
 from .queries import cache
 from .queries.inputs import SocialContestInput
-from .loop.sides import bargained_with, seat_named_by
+from .loop.sides import seat_named_by
 from .state.attribution import causing_act, live_cover
 from .state.carriers import EFFORT, Event, effort_of
 from .state.ids import draw_factory
@@ -66,21 +66,20 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
 
     `trail`, where given, is filled `{(pid, e.id): (Observation, ...)}` with the reason trail (D-U1-06): the band, the level `notice_ob` names, the two level steps, the cover's quality,
     and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
-    if e.kind not in DEED_KINDS:
+    if e.kind not in DEED_KINDS or EP.arrived_paper(e):      # SITES: nobody draws to notice what is put in their own hands
         return None
     if ch == "reach" and EP.realm_news(e.kind):
         return None                 # NEWS (v19): news of the realm is told in every town, and nobody draws to hear it
     act = causing_act(w, e)
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.
-    # REFUSE/4: and where that operand names a place, the man who keeps it and answered the offer (`bargained_with`).
     # So is one the row's cell asks to be WITH the doer (`VerbRow.with_operands`), whichever band the act came out at: `fight`, `tend` and `train` name no counterparty and are done to a man's face.
     if act is None and e.kind == "body.changed":
         return None                 # KNOW-017: a body that changes with no act behind it (healing, hunger, sickness) is nobody's covert deed: who stands there sees it
     pay = act.payload if act is not None and isinstance(act.payload, dict) else {}
     if e.kind == "seize.resisted" and any(t.kind == "hold" and t.live and t.object == pay.get("subject") for t in w.persons[pid].tenures):
         return None                 # KNOW-063: who held on to it knows it was tried
-    aimed = act is not None and (pid in (counterparty_of(act.verb, pay), bargained_with(w, act, e)) or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
+    aimed = act is not None and (pid == counterparty_of(act.verb, pay) or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
     if (act is not None and act.actor == pid) or aimed or gave_verdict(e, pid) or EP._location_closed(w, e, pid):
         return None
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there

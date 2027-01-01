@@ -201,6 +201,7 @@ def test_one_claim_opens_every_vacant_seat_that_names_the_title_and_closes_the_t
     kinds = _act(w, d, heir, "succeed", "both", subject=THRONE)
     assert "succession.refused" not in kinds, kinds
     assert _holder(w, THRONE) == heir and _holder(w, DUCHY) == heir, "one claim did not open both seats"
+    assert _holder(w, "off_lord_terr_T1") == heir, "v19 DEPUTIES: the dead King's own town did not go with the claim"
     assert not _live_hold(w, heir, TITLE), "the title was not closed by the claim"
     opened = [t for t in w.tenures if t.kind == "hold" and t.subject == heir and t.since == w.tick
               and t.object in (THRONE, DUCHY)]
@@ -276,11 +277,12 @@ def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim
 
     def spy(p, v, q, fx):
         out = orig(p, v, q, fx)
-        claims = [(p.id, c.subject) for c in out if c.verb == "succeed"]
+        claims = [(p.id, c.subject) for c in out if c.verb == "succeed" and c.subject == THRONE]     # v19 JOINING: other posts empty in play, and are claimed
         formed.extend(claims)
         # the title as he holds it when he forms the claim: a season can hand one over before he does (here the heir confers `off_heir` on the King who released)
         if claims and not any(t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE] for t in p.tenures):
-            untitled.extend(claims)
+            heired = world_q.estates_named(w, p)          # a dead person's lands and papers are claimed by inheritance, with no title (B37p.03)
+            untitled.extend(c for c in claims if c[1] not in heired)
         return out
     monkeypatch.setattr(CH, "opening_set", spy)
     _one_season(w, d)
@@ -545,7 +547,7 @@ def _at_failure(monkeypatch):
 
 def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success):
     """B32.33 (v14 D-26; c_succ BS-6 (a)): the throne vacated, the heir's claim lands; every OTHER living holder of a `successions` title of the
-    throne holds one grudge row `(heir, -1.0, field_grudge_weight)` and his regard of the heir is below 0. CONTROL: before the claim nobody holds
+    throne holds one grudge row `(heir, -1.0, field_grudge_weight)` and his regard of the heir, less what kinship holds up, is below 0. CONTROL: before the claim nobody holds
     one; the King (alive, titleless once he released) and every untitled seat-holder get none; the winner none on himself."""
     w, d, king, heir = _realm()
     _vacate_by_release(w, d, king)
@@ -568,7 +570,7 @@ def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success)
     fx = w.fixtures
     from ..queries import person_q as PQ
     for pid in rivals:
-        assert PQ.regard(w.persons[pid], heir, fx) < 0, pid
+        assert PQ.regard(w.persons[pid], heir, fx) - PQ.own_worth(w.persons[pid], heir) < 0, pid      # kin or not: the grudge is under whatever kinship holds up
     assert king not in got and heir not in got
 
 

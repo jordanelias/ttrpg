@@ -298,7 +298,7 @@ def _exit_world(place_regent=True, end="term"):
     if place_regent:
         payload = {"subject": _REALM_REGENT_SEAT, "to": _REALM_REGENT, **({"term": 1} if end == "term" else {})}
         kinds, _ = _fold(w, d, Act(id="cf_exit", actor=_REALM_KING, verb="confer", payload=payload, via=_REALM_VIA))
-        assert kinds == ["tenure.opened"], kinds
+        assert kinds == ["tenure.opened", "tenure.closed"], kinds      # ED-FA-0126: the stand-in who kept it gives way
     return w, d
 
 

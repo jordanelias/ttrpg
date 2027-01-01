@@ -26,6 +26,7 @@ import pytest
 from ..harness import probes as P
 from ..loop.driver import resolvable_verbs
 from ..queries import world_q
+from ..state.gate import held_by_name
 from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_fa_decree_binds import _issue_scene
 from .test_g3_not_yours import _gov_world
@@ -102,7 +103,7 @@ def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries
     checked = 0
     for ds in DRAW_SEEDS:
         w, acts = _season(_gov_world, KING, STEPS, ds)   # `off_reeve` is unheld in the World; nobody has heard it empty
-        assert SEAT in w.offices and not any(t.live and t.object == SEAT for t in w.tenures), "fixture: truly vacant"
+        assert SEAT in w.offices and not held_by_name(w, SEAT), "fixture: nobody of name holds it"      # ED-FA-0126: a stand-in may
         assert "vacancy" not in w.named
         assert not _confers(acts), f"draw {ds}: he conferred a seat his ledger never named"
         checked += 1
@@ -237,10 +238,10 @@ def test_an_oath_to_a_seat_is_weighed_by_its_believed_holder():
     swapped = person(-25, 25)
     assert CH.stance_term(swapped, Candidate("oblige", A), fx) < CH.stance_term(swapped, Candidate("oblige", B), fx), "swapping the two regards did not swap the ranks"
     p = person(25, -25)
-    sign = CH.VERB_TABLE["speak"].regard_sign
-    assert sign != 0 and CH.VERB_TABLE["speak"].referent_class != "Office", "fixture: a signed row that declares no Office class"
-    assert CH._stance_arm(p, Candidate("speak", ha), fx, None) == sign * 25.0 and CH._stance_arm(p, Candidate("speak", hb), fx, None) == sign * -25.0, "control: a person subject reads his own regard"
-    assert CH._stance_arm(p, Candidate("speak", A), fx, None) == 0.0, "control: a row that declares no Office class reads the seat id, as before"
+    sign = CH.VERB_TABLE["retain"].regard_sign
+    assert sign != 0 and CH.VERB_TABLE["retain"].referent_class != "Office", "fixture: a signed row that declares no Office class"
+    assert CH._stance_arm(p, Candidate("retain", ha), fx, None) == sign * 25.0 and CH._stance_arm(p, Candidate("retain", hb), fx, None) == sign * -25.0, "control: a person subject reads his own regard"
+    assert CH._stance_arm(p, Candidate("retain", A), fx, None) == 0.0, "control: a row that declares no Office class reads the seat id, as before"
 
 
 def _arrest_rank(w, pid, prisoner, sizes=None):

@@ -28,6 +28,7 @@ from ..queries import person_q, world_q
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Claim, Event, Question, Tenure
 from ._every_reason import every_reason
+from ._seat_at_success import war_at_will  # noqa: F401
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in10_record_operands import _acts, _content_claim, _formed, _hold_document, _knows, _reads_sworn, _resolve
 from .test_peace import ENEMY, _declared_and_heard
@@ -39,7 +40,6 @@ PROP = "prop_s"
 def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
     """BONDS/3 (change 6): a party other than the maker is bound to a covenant only by a `commit` no older than the paper. A word held since the world was built is older than any paper, the
     first season's among them, which are drawn at the build's own tick. CONTROL: the same man's commit given by an act in the season the paper was drafted, and a later one, give it force."""
-    from ._commit_helpers import covenants_at
     from .test_bond_effects import _commit, _fold
     from .test_in12_covenant import DUKE as MAKER, OTHER, _covenant, _utter, _world
     for given, later, expect in ((-1, False, False), ("built", False, False), ("act", False, True), (1, True, True)):
@@ -50,8 +50,7 @@ def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
             assert _fold(w, d, _commit(OTHER, pid, "c_other")) == ["commitment.made"]
         elif not later:
             w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick + (0 if given == "built" else given)))
-        with covenants_at("Success"):      # the drafting is a drawn task; its band is not this test's question
-            out = d.resolve(mint_token(w, WriteClass.ACTS), [_covenant(pid)], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [_covenant(pid)], contest_max_depth=w.fixtures.get("contest_max_depth"))
         w.log.extend(out)
         assert [e.kind for e in out] == ["covenant.offered"], [e.kind for e in out]
         world_q.hold_force(w, "rec:cv_c").until = w.tick      # the paper handed to him (v19 AGREEMENTS: nobody is bound by one never in his hands)
@@ -59,11 +58,10 @@ def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
         if later:
             w.tick += 1
             w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick))
-        assert (world_q.covenant_in_force(w, "rec:cv_c") > 0) is expect, (given, later)
+        assert world_q.covenant_in_force(w, "rec:cv_c") is expect, (given, later)
         if given in ("built", "act"):      # and what he gave up by releasing it is read the same way: a covenant never in force is not broken
             left = _fold(w, d, Act(id="a_rel", actor=OTHER, verb="release", payload={"subject": pid}))
             assert left == ["tenure.closed", "commitment.ended"], left
-            assert (world_q.breach_strength(w, w.log[-1]) > 0) is expect, given
     assert MAKER != OTHER
 
 
@@ -77,7 +75,7 @@ def _issue_world():
     _knows(duke, "p_mid")
     _reads_sworn(duke, "p_mid")
     duke.ledger.append(Claim("c_s", DUKE, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
-    return w, d, Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"),))
+    return w, d, Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"), (PROP, "Proposition.Deed")))
 
 
 def _issue_forms(w, q):
@@ -171,7 +169,7 @@ def test_kept_differs_by_what_the_payee_witnessed(monkeypatch):
     assert world_q.breaches(w, duke) == ()
 
 
-def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch):
+def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch, war_at_will):
     """NOTICE/4: the head writes to a far enemy whose road passes another enemy's town. Over many worlds' draws some letters are taken and most arrive;
     taken, the holder reads it, the addressee does not, and the paper stays the writer's. CONTROLS: no enemy land on the road, and chance 0."""
     w, d, head, seat, war = _declared_and_heard(monkeypatch)
@@ -197,7 +195,7 @@ def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch):
     assert all(letter_taker(w, head, far, f"rec:{n}") is None for n in range(50))
     w.fixtures = w.fixtures.sweep("intercept_chance", 1.0)
     w.step, w.frozen = Step.RESOLVE, False
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": "peace_letter"}),
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": "homage"}),
                   Resolution("Success", {}))
     w.log.extend(out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)

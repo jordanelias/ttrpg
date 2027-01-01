@@ -20,3 +20,12 @@ cards:
     effects:
       - {kind: body_step}
       - {kind: garrison_loss, per_mille: 200}
+  - id: card_road_fever
+    family: sickness
+    text: somebody came home from a sick town, and now the house has the fever
+    source: "content/02_cards.md 3.1 (the basis of v19), Fever on the road: everyone at home there worsens one step [ASSUMPTION; Jordan to correct]"
+    scale: household
+    where: {kind: household, condition: guest_from_a_sick_place}
+    learns: place
+    effects:
+      - {kind: body_step}

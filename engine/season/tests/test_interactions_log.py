@@ -15,11 +15,15 @@ from __future__ import annotations
 
 import pytest
 
+from engine.season.data.rosters import is_warrant
 from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED, VERB_TABLE
 
+from ..data import tensions
 from ..harness import interactions as I
 from ..queries import person_q, world_q
+from ..queries.person_q import ABOUT_KEYS
 from ..state.carriers import Claim, Person, Question
+from .test_courts import DUKE, ELSEWHERE, PARTY, _act, _date, _play, _stands, _town
 
 
 #: The seed the finding is read on, one season of two stretches (`Fixtures season_laps`, shipped 5). It has been re-picked at some batches as the season moved; READ in the ninety-day season: seed 0 audits
@@ -117,9 +121,14 @@ def _arm(mp) -> None:
     mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
 
 
-#: WOUNDS: seeds read beside `FINDING_SEED` for the road to a court, which any one season may not offer: it is read over them together, not on one picked seed.
-ROAD_SEEDS = (7, 9)   # v19 RE-PICK (only a wrong is charged; a plea its lord grants waits for no court): over seeds 0-11, two seasons, people ride to a court at 6, 7 and 9
-ROAD_SEASONS = 2      # v19 COURT: a court is called only where something waits, so rides are few: season one of these seeds has none
+def _called_to_court(mp):
+    """A HAND-BUILT ROAD TO A COURT, on `test_courts.py`'s world: a case is open against `PARTY`, who stands in a second town three legs from the judge, and on day 5 the judge calls a court there
+    for day 40 of the next season. The call, the word of it (the game's own letters and WITNESS) and the ride are the game's; the chooser that returns the road is `I.run`'s own."""
+    w = _town(mp)
+    _stands(w, PARTY, ELSEWHERE)
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=ELSEWHERE, when=1, day=40))])
+    assert w.tick == 1 and _date(w)["venue"] == ELSEWHERE and DUKE in _date(w)["called"]
+    return w
 
 
 def test_the_re_read_table_is_the_choosers(season_one):
@@ -132,17 +141,25 @@ def test_the_re_read_table_is_the_choosers(season_one):
     mp = pytest.MonkeyPatch()
     _arm(mp)
     try:
-        for seed in ROAD_SEEDS:
-            more = [r["table_check"] for r in I.run(seed, ROAD_SEASONS)[2] if r["kind"] == "deliberation" and r["table_check"]]
-            assert sum(t["unmatched"] for t in more) == 0, seed
-            roads += [t["to_court"] for t in more]
+        seed = "hand-built"          # `build_realm` is the hand-built world above, so `I.run`'s seed picks nothing
+        with tensions.deck_replaced(()):      # no card falls: one that offers the judge the same ride as a choice of his own has it counted among those he ranked
+            world = _called_to_court(mp)
+            mp.setattr(I, "build_realm", lambda seed, acquaintances=True: world)
+            more = [r["table_check"] for r in I.run(seed, 1)[2] if r["kind"] == "deliberation" and r["table_check"]]
+        assert sum(t["unmatched"] for t in more) == 0, seed
+        roads += [t["to_court"] for t in more]
     finally:
         mp.undo()
     assert sum(roads) >= 1 and max(roads) == 1
-    # the one act nobody chose: a guard's `capture` of whoever was stopped on the way to their victim (`loop/encounter.py::_access`), so only of someone so stopped
+    # the acts nobody chose: a guard's `capture` of whoever was stopped on the way to their victim (`loop/encounter.py::_access`), so only of someone so stopped
     stopped = {d.act_of[e.id].actor for e in w.log if e.kind == "fight.stopped" and e.id in d.act_of}
     unchosen = [r for r in rows if r["kind"] == "act" and r["deliberation"] is None]
-    assert all(r["verb"] == GUARD_VERB and r["target"] in stopped for r in unchosen)
+    # v19 MOTION: and what the calendar puts on the floor on a motion's day (`loop/calendar.py::_motions`): the count, only against the holder a day was named for
+    moved_against = {dt["against"] for dt in w.dates.values() if "motion" in dt}
+    # v19 ARREST: and an officer who obeys a warrant arrests the person it names on arriving (`driver.serve_warrants`): their arrest was chosen when they chose to obey
+    obeyed = [(a.actor, w.records.get(a.payload.get("subject"))) for e in w.log if e.kind == "compliance.given" and (a := d.act_of.get(e.id)) is not None]
+    served = {(who, rec.subject_matter.get(ABOUT_KEYS[rec.kind])) for who, rec in obeyed if rec is not None and is_warrant(rec.kind, rec.subject_matter)}
+    assert all((r["actor"], r["target"]) in served if r["verb"] == "arrest" else r["target"] in (moved_against if r["verb"] == "motion" else stopped if r["verb"] == GUARD_VERB else ()) for r in unchosen)
     acts = [r for r in rows if r["kind"] == "act" and r["deliberation"] is not None]
     assert acts
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them

@@ -114,7 +114,7 @@ def test_tie_gain_zero_hashes_as_the_control(monkeypatch):
     monkeypatch.setattr(PQ, "tied", lambda p, teller: (calls.append(teller), real(p, teller))[1])
 
     def weights(gain, tie_degree):
-        w = P.tiny_world(DEFAULT_FIXTURES.sweep("tie_gain", gain))
+        w = P.tiny_world(DEFAULT_FIXTURES.sweep("tie_gain", gain).sweep("regard_gain", 0.0))      # a friend is also liked (`own_worth`, ED-IN-0606), which `regard` weighs by its own gain
         if tie_degree != "none":
             w.add_tenure(Tenure("t_tie", ACTOR, PARTNER, "tie", since=0, degree=tie_degree))
         told = Claim("c_told", ACTOR, "Hh", "stores:grain", 0, 2, "told_by", 100, "own", chain=(PARTNER,))

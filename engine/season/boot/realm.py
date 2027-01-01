@@ -25,25 +25,26 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_province, governing_hold,
-                               home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+                               home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
-                            remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography, ruins
+                            remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
+from ..data.geography import area_of, geography, place_rungs, provinces, ruins, territories, town_of
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
+from ..loop.money import opening_purses
 from ..data.requires import KNOWN_PERSON_CLAIM
 from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes)
-from ..state.gate import NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
+from ..state.gate import heads_parish, is_parish, NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
@@ -345,13 +346,12 @@ _slug = slug  # an id fragment, `data/rosters.py::slug`'s: one owner, since `set
 # `offices.yaml` never spells a rung id, so a `build_realm` rename cannot rot the file (`CLAUDE.md`
 # §5's hand-transcription hazard, one layer earlier). A seat's `rung:` is a FORM -- a one-entry
 # mapping `{<rung kind>: <key>}` -- and there is ONE resolver over all of them. The forms in use are
-#     {realm: true} · {duchy: "<faction>"} · {territory: "<code>"} · {settlement: "<code>"}
+#     {realm: true} · {duchy: "<faction>"} · {province: "<code>"} · {territory: "<code>"} · {settlement: "<code>"}
 #     · {hearth: "<geography code>:<building slug>"} (v10 IN-45: `venues.yaml: planned_works`' `at:`)
 # and the resolver does not know that: it asks the INDEX `build_realm` fills as it mints each rung
 # (`_index_anchor`, at the mint sites, where the key is already in hand) for exactly one rung of
 # exactly that kind. It names no rung kind and no seat, so another form is a line at one more mint
-# site and a row, never a branch here -- and it is why a rung kind with no minted rung (`province`,
-# which `build_realm` deliberately never builds: a province is a QUERY) refuses instead of
+# site and a row, never a branch here -- and it is why a rung kind with no minted rung refuses instead of
 # resolving to something near it.
 # ---------------------------------------------------------------------------
 
@@ -446,8 +446,7 @@ _INST_CACHE = None
 
 def _mentions(candidate: str, text: str) -> bool:
     """Does `text` name `candidate` as a whole word? The one owner of this file's match rule
-    (`institution_of` and both loops in `concerns_of` use it). A hyphenated title like
-    `Warden-Chief` is on the `TITLES` roster and does not word-match cleanly."""
+    (`institution_of` uses it)."""
     return re.search(r"\b" + re.escape(candidate) + r"\b", text) is not None
 
 
@@ -492,64 +491,6 @@ def institution_of(case: dict) -> str | None:
     return None
 
 
-
-
-# ⚠ TITLES ARE NOT NAMES (Jordan, 2026-09-13: *"inge baralta is Duchess baralta etc. so don't
-# confuse titles with names"*). The corpus refers to a person by title and surname -- "Duchess
-# Baralta", "the Warden-Chief" -- and almost never by the full name its own `name:` field carries,
-# so the matcher reads the surname with titles stripped.
-TITLES = ("Duchess", "Duke", "Baron", "Baroness", "Count", "Countess", "Bishop", "Archbishop",
-          "Abbot", "Abbess", "Prior", "Prioress", "Sir", "Dame", "Lord", "Lady", "King", "Queen",
-          "Prince", "Princess", "Captain", "Commander", "Warden", "Warden-Chief", "Inquisitor",
-          "Master", "Mistress", "Father", "Mother", "Brother", "Sister", "Chancellor", "Marshal",
-          "Steward", "Reeve", "Provost", "The", "the")
-
-
-def surname_index(cases: list) -> dict:
-    """`surname -> [case_id, ...]`, titles removed. A surname may be SHARED -- `Almqvist` is four
-    NPC cases, which is a family and not a collision to resolve away."""
-    out: dict = defaultdict(list)
-    for c in cases:
-        toks = [t for t in re.split(r"\s+", str(c.get("name", "")).strip())
-                if t and t not in TITLES]
-        # A one-token name ("Orm") is its own surname. Short tokens are skipped: a three-letter
-        # match against free prose is a coincidence generator, not a tie.
-        if toks and len(toks[-1]) >= 4:
-            out[toks[-1]].append(str(c.get("id")))
-    return dict(out)
-
-
-def concerns_of(case: dict, by_name: dict) -> tuple:
-    """WHO THIS LOOP'S WANT CONCERNS: `(case_id | None, institution | None)`.
-
-    Read off `who_acts`, which is a list of the parties a case says are involved. Two kinds of
-    entry, and both are used:
-
-      * A NAMED PERSON who is another case's own person. Sparse, and real, so these are used first
-        and never overridden by a heuristic.
-      * A ROLE: *"any Church Inquisitor investigating the region"*, *"Guild leadership"*,
-        *"the Warden-Chief (his senior)"*. Most entries are this. A role resolves to an
-        INSTITUTION, and an institution has a canonical seat, so the tie lands on somebody seated
-        there.
-
-    ⚠ `who_acts[0]` IS NOT RELIABLY THE CASE'S OWN PERSON. So self-exclusion is done by id
-    afterwards rather than by skipping the first entry, which is what a reader would assume.
-    """
-    acts = [str(x) for x in (case.get("who_acts") or [])]
-    for entry in acts:
-        for nm, cids in by_name.items():
-            if _mentions(nm, entry):
-                # A shared surname is a FAMILY (`Almqvist` is four cases). The tie lands on the
-                # first by id and the ambiguity is real rather than resolved -- which of four
-                # siblings *"his family"* means is not answerable from the corpus.
-                for cid in sorted(cids):
-                    if cid != case.get("id"):
-                        return cid, None
-    for entry in acts:
-        for inst in _institutions():
-            if _mentions(inst, entry):
-                return None, inst
-    return None, None
 
 
 # -- THE POPULATION SYNECDOCHES (`ED-IN-0255`) --------------------------------------------------
@@ -662,7 +603,7 @@ def temperament_rows(text: str | None = None) -> list | None:
 
     Refused here, without a world: a block with no row, a field the file does not declare
     (`TEMPERAMENT_FIELDS`), an `alpha` or `beta` that is not a number in `[0, 1]` (`bool` refused: YAML's
-    `yes` is not 1), a territory that is no row of the geography file's `provinces:`, and the same territory
+    `yes` is not 1), a territory that is no row of the geography file's `areas:`, and the same territory
     twice. What needs the built world (every cohort's territory has a row) is `seat_cohorts`'s."""
     if text is None:
         text = files.COHORTS_YAML.read_text(encoding="utf-8")
@@ -674,7 +615,7 @@ def temperament_rows(text: str | None = None) -> list | None:
             "`cohorts.yaml: temperaments` declares no list of rows", "engine/season/cohorts.yaml",
             needs="one `{territory, alpha, beta}` row per territory holding a cohort, or no block at all",
             law="SE-06 -- an empty block would read as a configured realm and configure nothing")
-    provinces = set(geography()["provinces"])
+    provinces = set(geography()["areas"])
     seen: set = set()
     for n, row in enumerate(block):
         if not isinstance(row, dict) or set(row) != TEMPERAMENT_FIELDS:
@@ -693,7 +634,7 @@ def temperament_rows(text: str | None = None) -> list | None:
                 f"`cohorts.yaml: temperaments` row {n} names the territory {row['territory']!r}, "
                 f"{'twice' if isinstance(row['territory'], str) and row['territory'] in seen else 'which the geography file does not carry'}",
                 "engine/season/cohorts.yaml",
-                needs="one row per geography `provinces:` territory",
+                needs="one row per geography `areas:` area",
                 law="SE-06 -- one temperament per territory; a second would be two answers to one question")
         seen.add(row["territory"])
     return block
@@ -715,6 +656,17 @@ def _authored_age(row: dict) -> "int | None":
         raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has age_years {years!r}", "R04.c2d B37.08",
                         law="HAP_A edit 1 -- an age is authored as a non-negative whole number of years")
     return years
+
+
+def _authored_lines(row: dict) -> tuple:
+    """`npcs.yaml`'s `lines` for one roster row, `()` where it authors none. Refused here, naming the row: what is not a list of distinct verbs of the table, and a
+    verb whose row cannot emit `scruple.overridden` (crossing that line would leave no Event)."""
+    lines = row.get("lines", ())
+    if not isinstance(lines, (list, tuple)) or len(set(map(str, lines))) != len(lines) or any(
+            v not in VERB_TABLE or SCRUPLE_OVERRIDDEN not in VERB_TABLE[v].emits for v in map(str, lines)):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has lines {lines!r}", "ED-IN-0606",
+                        law=f"ED-IN-0606 D -- a line is an act of `verb_table.yaml` whose `emits:` names `{SCRUPLE_OVERRIDDEN}`, listed once")
+    return tuple(lines)
 
 
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
@@ -743,7 +695,7 @@ def _temperament_of(w, place, who: str, pid: str, vector_of) -> dict:
     with no `cohorts.yaml: temperaments` row is refused, not left uniform. The one owner of that lookup for cohorts and guards."""
     if vector_of is None:
         return {}
-    terr = territory_id_of(enclosing_province(w, place))
+    terr = area_of(enclosing_territory(w, place))
     if terr not in vector_of:
         raise Unspecified(
             f"{who} {pid!r} lives in the territory {terr!r}, which `cohorts.yaml: temperaments` has no row for",
@@ -784,7 +736,7 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
       * A CLASH WITH AN EXISTING PERSON ID REFUSES, rather than overwriting a cast member.
 
     `temperaments` is `temperament_rows()`'s output, or `None` for a uniform cohort. When given, EVERY
-    cohort's territory (the rung that CONTAINS its settlement, `territory_id_of`) must have a row, else
+    cohort's territory (the old area of the rung that CONTAINS its settlement, `geography.area_of`) must have a row, else
     `Unspecified` names the territory and the cohort: a block that covered some cohorts would leave the rest
     uniform and read as complete.
 
@@ -886,7 +838,7 @@ def _seat_id(row, cid: str) -> str:
 # THE LOWEST RUNG KIND WHOSE TITLED SEAT IS "HIGH STATUS" (CR-81, `ED-IN-0318` source (2)). A seat is high
 # status when its `offices.yaml` row's `post` is a TITLE (`title_domain`) and that title governs a rung kind
 # ranking at or above this one in `rung_kinds`: today the King and Queen (`realm`) and the Dukes and Duchess
-# (`duchy`). Province ranks between them and is never a built rung (a query, `world_q.provinces_of`).
+# (`duchy`). A province ranks between them: it is a built rung (`geography.provinces`) that carries no hold and no title (`world_q.provinces_of` says who has it whole).
 # [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] the duchy seats are the high-status
 # set with the throne and its consort (Jordan's example: "Duke Duchess king queen").
 HIGH_STATUS_FLOOR = "duchy"
@@ -943,13 +895,13 @@ def seed_acquaintances(w: World, pairs) -> list:
 
 
 def goal_named_seats(w: World) -> dict:
-    """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` lists, read off the Proposition
+    """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` is AGAINST the holder of (ED-IN-0606: whoever a house is for, its king or its heir, is public; whom one is against, a person may not have heard of), read off the Proposition
     `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`). The goals
     are the world's own (`goals_data.world_rows(w.fixtures)`, B47.08): a drawn Tension's seat is goal-named in the world that drew it."""
     named: dict = {}
     for g in goals_data.world_rows(w.fixtures):
         prop = w.propositions.get(g.id)
-        if g.object["kind"] == "seat_holders" and prop is not None:
+        if g.object["kind"] == "seat_holders" and prop is not None and g.stance == -1:
             for seat in prop.scope or ():
                 named.setdefault(seat, set()).add(g.id)
     return {seat: frozenset(gids) for seat, gids in named.items()}
@@ -1043,6 +995,26 @@ def _as_heard(seed) -> object:
     return 1 if seed.value is True and seed.predicate in DEED_KINDS else seed.value
 
 
+def seat_parish_questions(w: World) -> None:
+    """v19 PARISH: the two questions the Church speaks on beside its creed (`offices.yaml: parish.questions`), each about the rung its head sits at; none where the head's seat is not built."""
+    head = w.offices.get(HEAD_SEAT.get(PARISH["faction"]))
+    if head is None:
+        return
+    for q in PARISH["questions"].values():
+        w.propositions[q["id"]] = Proposition(q["id"], "HOLDS", head.rung, q["predicate"], q["value"], 0)
+
+
+def seat_shrines(w: World) -> None:
+    """v19 HOLY PLACES: THE OLD FAITH'S SHRINES, AS BUILDINGS. One `shrine` Site at every town with a crowd that stands for the old faith (`person_q.stands_for`'s `stands` reading). No
+    town is named; a shrine has no owner of its own, so it is held by whoever holds the ground (`faction_q.owner_of`). [ASSUMPTION; Jordan to correct: where they stand]"""
+    old = old_faith()
+    written = {town_of_rung(w, s.rung) for s in w.sites.values() if s.kind == SHRINE_KIND}      # one a town: a shrine the venue rows write (Oastad's Shore Shrine) is the town's
+    for town in sorted(r for r, g in w.rungs.items() if g.kind == HUNGER_KIND and r not in written):
+        if any(old in stands_for(p, "stands") for p in townspeople(w, town)):
+            sid = f"s_{town}_shrine"
+            w.sites[sid] = Site(sid, town, SHRINE_KIND, condition=w.fixtures.get("condition_scale"))
+
+
 def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> list:
     """WHAT THE CONTENT FRAGMENTS PUT IN PEOPLE'S HEADS AS THE WORLD IS MADE (ROY-1; K07a, W03), and what is heard of an empty seat.
 
@@ -1099,7 +1071,7 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
         off = w.offices[seat]
         for pid, seats in held.items():
             # a seat above it (`purview_reaches`, `may_fill`'s own walk), or a claim to it by a title they hold (`may_claim`)
-            if any(purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
+            if any(heads_parish(w, v, off) if is_parish(off) else purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
                 tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
     return written
 
@@ -1146,6 +1118,17 @@ def seed_held_by(w: World) -> None:
             if t is not None and t.subject in w.persons:
                 cid = f"c_held_{pid}_{rung}"
                 w.persons[pid].ledger.append(Claim(cid, pid, rung, HELD_BY_PREDICATE, t.subject, when, source, conf, "own"))
+
+
+def seed_worn_sites(w: World) -> None:
+    """A HOLDER KNOWS WHICH OF HIS SITES STAND BELOW FULL: what `world_q.worn_news` says of each producing Site below `condition_scale` as the world is made, one a town a holder, as the claim a
+    played wear deposits. `seed_held_by`'s shape (source, confidence, `when` before the first floor). `site_news_step` 0 seeds none, the control."""
+    if not w.fixtures.get("site_news_step"):
+        return
+    full, when = w.fixtures.get("condition_scale"), landing_floor(w)[0] - 1
+    rows = [(s.id, s.condition, None) for s in w.sites.values() if SITE_YIELD.get(s.kind) and s.condition < full]
+    for pid, sid, condition, _ in worn_news(w, rows):
+        w.persons[pid].ledger.append(Claim(f"c_worn_{pid}_{sid}", pid, sid, SITE_WORN_PREDICATE, condition, when, CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
 
 
 def seed_creed_news(w: World) -> list:
@@ -1342,19 +1325,23 @@ def seed_stores(w: World, geo: dict) -> None:
         no key."""
     draw = subsistence_draw(w)
     seasons = w.fixtures.get("granary_seasons")
-    for sid in geo["settlements"]:
-        srid = settlement_rung_id(sid)
+    for sid, row in geo["settlements"].items():
+        # v19 PROVINCES: each entry is reckoned by its own ground and its own mouths, as it was; what a place makes and its granary row are kept in its town's store.
+        own, srid = settlement_rung_id(sid), settlement_rung_id(town_of(sid, geo))
         made: dict = {}          # a year's harvest of a grown kind, a season's of any other
         for site in sorted(w.sites.values(), key=lambda s: s.id):
-            if site.rung == srid:
+            if site.rung == own:
                 for k, n in (SITE_YIELD.get(site.kind) or {}).items():
                     made[k] = made.get(k, 0) + n
         if made:
-            w.rungs[srid].stores = dict(made)
+            stores = dict(w.rungs[srid].stores or {})
+            w.rungs[srid].stores = {**stores, **{k: stores.get(k, 0) + n for k, n in made.items()}}
         t = treasury_above(w, srid)
         if t is None:
             continue
-        for k, want in demanded(w, srid, draw).items():
+        beneath = [demanded(w, settlement_rung_id(p), draw) for p, other in geo["settlements"].items() if other.get("place_of") == sid]
+        for k, want in demanded(w, own, draw).items():
+            want -= sum(d.get(k, 0) for d in beneath)
             owed = seasons * max(0, want - made.get(k, 0) // (len(SEASONS_OF_YEAR) if k in GROWN_KINDS else 1))
             duchy = next((r for r in ancestry(w, t)[1:] if w.rungs[r].kind == "duchy"), None) if w.rungs[t].kind == "territory" else None
             share = int(owed * DUCHY_RESERVE_SHARE) if duchy is not None else 0       # v19 OFFICIALS: `offices.yaml: duchy_reserve_share`
@@ -1629,6 +1616,7 @@ def seed_goals(w: World, rows: tuple, authored: dict, cid_of: dict, partial: boo
             for pid in bound[g.id][1]:
                 reach[cur.derives_from].setdefault(pid, bound[g.id][0])
             cur = by_id[cur.derives_from]
+    quarrels = {r.id for r in w.fixtures.get("tension_goals")}
     for g, referents in minted:
         for pid, fac in reach[g.id].items():
             if pid in taken_off[g.id]:
@@ -1641,6 +1629,8 @@ def seed_goals(w: World, rows: tuple, authored: dict, cid_of: dict, partial: boo
             st = cast.stance_from_loyalty(cast.loyalty(r, fac)) if r else None
             if st is None:
                 continue                        # no template to be loyal to: no row (the creed's rule)
+            if g.id in quarrels and g.org_kind == "seat":      # WANTS (WLD-011): a drawn quarrel an office holds gives its holder its own side, however loyal they are [ASSUMPTION; Jordan to correct]
+                st = (1, max(st[1], 1))
             # v11 CR-87 (ED-IN-0335; `Fixtures loyalty_toward_creed`, H-256): A DISLOYAL MEMBER'S INVERTED ROW NAMES THE
             # GOAL'S PROPOSITION (the org's creed), never the persons it is about, and no lower than the member band --
             # the inversion is disaffection with the creed, not a grudge against its head. A loyal member's row is the
@@ -1663,8 +1653,9 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
     from ..data.rosters import ARMS_AT_BUILD
     seeds = ARMS_AT_BUILD if seeds is None else seeds
     n = 0
+    places = place_rungs()      # v19 PROVINCES: a folded place keeps its arms
     for rid in sorted(w.rungs):
-        stock = seeds.get(w.rungs[rid].kind)
+        stock = seeds.get("settlement" if rid in places else w.rungs[rid].kind)
         if not stock:
             continue
         r = w.rungs[rid]
@@ -1712,7 +1703,7 @@ def with_tension(fixtures, tension):
 def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 goals: bool = True, goals_complete: bool = True, foreign: bool = True,
                 guards: bool = True, acquaintances: bool = True, cast_attributes: bool = True,
-                fixtures=None, wound: bool = False, tensions: bool = True, seed_holders: bool = True) -> World:
+                fixtures=None, wound: bool = True, tensions: bool = True, seed_holders: bool = True) -> World:
     """The whole map, its buildings, and one person per season loop.
 
     `seed_holders` (B38.04, `20_NARRATIVE_C` edit 1) seeds who holds each seat and rung as the person's own `held_by` claims (`seed_held_by`): every person whose
@@ -1722,7 +1713,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
 
     `wound` (B12a.07) mints the Calamity's source: the one Site `valoria_geography_v30.yaml` T15's `wound:` row names
     (`kind`, `condition`), on `terr_T15`, its id built as the producing Sites' are (`s_` + the place's key + `_` + kind).
-    `False` (the default) is the CONTROL ARM: no row is read and the realm is byte-identical to the build without it.
+    It ships on (v19 TORN GROUND); `False` is the CONTROL ARM: no row is read and the realm is byte-identical to the build without it.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row] The row's kind, `harbour`, is a kind the roster holds.
 
     `tensions` (B12b.45, CL-EVENTS commit (3)) draws ONE card of `tensions.yaml` (`draw_tension`: equally likely, keyed on the world seed) and applies it at the
@@ -1778,15 +1769,13 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     forty-three would be the confounded arm `CLAUDE.md` §0.1 pt 1 exists to refuse.
 
     `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home and
-    the SUBJECT of their tie. That file is the AUTHORITY on those fields once it exists. Its `want` is not
-    read: what a person wants is their registry row's aim (the tie block, K10).
+    whom or what they want something of. That file is the AUTHORITY on those fields once it exists; the sentence of the want is their registry row's aim.
     `False` forces the derivation and is what `tools/export_npc_roster.py` calls to regenerate --
     the one caller that must not read the file it is about to write.
 
-    ⚠ THE MATCHERS ARE CONSULTED AT RUNTIME. `institution_of` runs over EVERY case on every build,
-    roster or not, because the institution index the `institution` tie-rule pools over is built
-    from the cases; and `concerns_of` runs for any row whose `concerns` cell is blank. What the
-    roster buys is that a row it HAS FILLED is never re-derived (a hand correction survives).
+    ⚠ `institution_of` runs over EVERY case on every build, roster or not: the institution index is built from the cases. WHOM OR WHAT
+    EACH PERSON WANTS SOMETHING OF IS NEVER DERIVED: it is the roster's written `concerns` column, so a world built with `from_roster=False`
+    holds no want of anybody's own.
 
     ⚠ THE ROSTER IS READ, NOT MERELY SHIPPED. `04 §A.2:124` binds `data/` to RAISE on a
     declared-but-unread row and `01_AXIOMS.md` ID-13 calls such a thing *"a mechanism that does not
@@ -1808,7 +1797,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     w.fixtures = with_tension(w.fixtures, tension)
 
     # -- the canonical layers -------------------------------------------------
-    realm = "r_valoria"
+    realm = REALM_RUNG
     w.rungs[realm] = Rung(realm, "realm")
     # THE ANCHOR INDEX (`resolve_anchor`'s one input), filled at each mint site below -- the only
     # places the key that tells a kind's rungs apart is in hand: the realm is the one (`true`), a
@@ -1816,24 +1805,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     anchors: dict = {}
     _index_anchor(w, anchors, True, realm)
 
-    # ⚠⚠ **THE TIER THESE 17 ROWS BELONG TO IS `territory`, NOT `province`.**
-    # `systems/settlements/reference/scale_hierarchy_v1.md` — **Status: RATIFIED, direct Jordan
-    # ruling 2026-07-13** — states the ladder verbatim:
-    #
-    #     "People in one place comprise settlements comprise territories comprise provinces
-    #      comprise duchies comprise country."
-    #
-    # A TERRITORY IS THE FIXED UNIT HOLDING MULTIPLE SETTLEMENTS, which is exactly what each of
-    # geography's 17 rows is (`settlements: [S-001, ...]`). Its `provinces:` key is the label the
-    # ruling superseded; the `T` PREFIX ON EVERY ID IS RIGHT.
-    #
-    # ⚠⚠ **AND A PROVINCE IS NOT A RUNG AT ALL.** §2: *"Provinces are only formed if the same
-    # faction holds the constituent territories … a province is an emergent aggregation that exists
-    # only while its constituent territories share a common faction holder."* So it is a QUERY, never
-    # a rung this builds — `queries/world_q.provinces_of`. That is the §22 shape: an aggregate that
-    # cannot go stale because there is nothing to initialise. `contain_ascends` permits
-    # `territory -> duchy` directly (the parent need only be strictly above), so the ladder
-    # skipping a conditional tier is legal by construction.
+    # ED-SE-0112: A TERRITORY IS ONE TOWN AND ITS LAND, and a PROVINCE is a fixed list of towns, built as a rung over their territories (`geography.provinces`).
+    # A town in no province (Himmelenger, a ruin's land) sits directly under its duchy or the realm. No hold is ever written on a province.
     #
     # **THREE DUCHIES, NOT TWO.** The ruling carries PP-726's duchy tier unchanged: *"3 duchies,
     # unchanged ownership: Almud/Valorsmark, Baralta/Hafenmark, Vaynard/Varfell."* The Crown's duchy
@@ -1854,13 +1827,22 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         duchy_of[fac_name] = did
         _index_anchor(w, anchors, fac_name, did)
 
-    for tid, terr in geo["provinces"].items():          # geography's stale key; the rows are territories
+    over: dict = {}                                      # territory code -> the province rung over it
+    lands = territories()                                # (territory code, old area code, name)
+    area_by_code = {code: area for code, area, _name in lands}
+    for pid, (_name, codes) in provinces().items():
+        rid = province_rung_id(pid)
+        w.rungs[rid] = Rung(rid, "province")
+        _index_anchor(w, anchors, pid, rid)
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(cast.resolve_faction(geo["areas"][area_by_code[codes[0]]].get("faction")), realm), "contain", 0))
+        over.update(dict.fromkeys(codes, rid))
+    for tid, area, _name in lands:
         rid = territory_rung_id(tid)                    # one owner: data/rosters.py
         w.rungs[rid] = Rung(rid, "territory")
         _index_anchor(w, anchors, tid, rid)
         # CR-86: the geography's `faction: Crown` is Valorsmark's alias; `resolve_faction` is the one owner of
         # alias -> canonical, so the Crown's territories still hang off its duchy. `Uncontrolled` -> "".
-        holder = cast.resolve_faction(terr.get("faction")) or ""
+        holder = cast.resolve_faction(geo["areas"][area].get("faction")) or ""
         # ⚠ A FOREIGN TERRITORY GETS NO PARENT, AND THAT IS THE POINT RATHER THAN A GAP. Schoenland
         # is on the faction roster and is FOREIGN — `rosters.yaml` records it as not
         # player-eligible, holding its territory and granting or refusing Altonian naval passage —
@@ -1871,33 +1853,23 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             continue
         # The Church holds one territory and is not a duchy; an unheld territory has no duchy
         # either. Both hang off the realm, which the ladder permits.
-        w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(holder, realm), "contain", 0))
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, over.get(tid) or duchy_of.get(holder, realm), "contain", 0))
     for sid, s in geo["settlements"].items():
-        rid = settlement_rung_id(sid)
-        w.rungs[rid] = Rung(rid, "settlement")
+        rid, town = settlement_rung_id(sid), s.get("place_of")
+        w.rungs[rid] = Rung(rid, "community" if town else "settlement")      # v19 PROVINCES: a place is a community on its town (`geography.town_of`)
         _index_anchor(w, anchors, sid, rid)
-        w.add_tenure(Tenure(f"t_{rid}_in", rid, territory_rung_id(s["territory"]), "contain", 0))
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, settlement_rung_id(town) if town else territory_rung_id(s["territory"]), "contain", 0))
 
-    # -- THE FOREIGN FACTIONS' PLACES (v9 IN-36; `foreign=True` only) ----------------------------------
-    # A ROOT territory with no `contain` edge into `r_valoria` -- T16's own shape (above), so it is outside
-    # `descendants(realm)`, outside `endings_reached`'s victory selector (every territory under a `realm` rung)
-    # and outside `census`'s `uncontrolled_in_realm`. It is a `territory`, NEVER a `realm`: a foreign realm rung
-    # would join both of those silently. THAT ABSENCE IS THE BORDER; crossing it is a `march`'s arrival leg
-    # (`loop/effects_migration.py::_relocate`), not a path authored here. One settlement under the root is where
-    # the faction's persons live. No quarter, building, site or garrison: nothing here is marched on, and the
-    # persons are named individuals who do not eat from a larder (`ED-IN-0255`).
+    # -- THE PLACE BEYOND THE BORDER (v9 IN-36; `foreign=True` only) ------------------------------------
+    # A ROOT `territory` with no `contain` edge into `r_valoria` (T16's shape, above), so it is outside `descendants(realm)`, `endings_reached`'s
+    # victory selector and `census`'s `uncontrolled_in_realm`. ED-IN-0609: no settlement, no hold, no Site; the faction's persons stand in it, and
+    # `world_q.beyond_border` is what keeps it from being marched on or held.
     foreign_home: dict = {}
     for fac_name, place in sorted((FOREIGN_CAST if foreign else {}).items()):
-        trid, srid = territory_rung_id(place["territory"]["code"]), settlement_rung_id(place['settlement']['code'])
+        trid = territory_rung_id(place["territory"]["code"])
         w.rungs[trid] = Rung(trid, "territory")
         _index_anchor(w, anchors, place["territory"]["code"], trid)
-        w.rungs[srid] = Rung(srid, "settlement")
-        _index_anchor(w, anchors, place["settlement"]["code"], srid)
-        w.add_tenure(Tenure(f"t_{srid}_in", srid, trid, "contain", 0))
-        # B12b.20: the settlement entry's optional `stores:` is the foreign rung's builder seed (shipped absent: no write, no hash move).
-        if place["settlement"].get("stores"):
-            w.rungs[srid].stores = dict(place["settlement"]["stores"])
-        foreign_home[fac_name] = (trid, srid)
+        foreign_home[fac_name] = trid
     # A faction named in `foreign_cast` that this world did not build does not exist in it: no Proposition, no
     # member, no seat, no goal. `absent` is that set, and every site below that reads `FACTIONS` filters by it.
     absent = frozenset(FOREIGN_CAST) - frozenset(foreign_home)
@@ -1917,7 +1889,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 f"silently. Known: {sorted(ven['buildings'])}")
         srid = settlement_rung_id(sid)
         own = (ven.get("settlements") or {}).get(sid) or {}          # X1: what this settlement has beside its type's
-        for q in [*ven["quarters"][kind], *(own.get("quarters") or [])]:
+        # v19 PROVINCES: a place is itself the community its hearths stand in (`rung_kinds` puts no community inside one), so it has no quarters.
+        for q in [] if s.get("place_of") else [*ven["quarters"][kind], *(own.get("quarters") or [])]:
             qid = f"q_{_slug(sid)}_{q}"
             w.rungs[qid] = Rung(qid, "community")
             w.add_tenure(Tenure(f"t_{qid}_in", qid, srid, "contain", 0))
@@ -1928,7 +1901,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             # `venues.yaml: planned_works` row names a building the way a seat names a settlement — by what
             # tells it apart, never by a built rung id. One more line at a mint site, no branch in the resolver.
             _index_anchor(w, anchors, f"{sid}:{b['slug']}", bid)
-            w.add_tenure(Tenure(f"t_{bid}_in", bid, f"q_{_slug(sid)}_{b['quarter']}",
+            w.add_tenure(Tenure(f"t_{bid}_in", bid, srid if s.get("place_of") else f"q_{_slug(sid)}_{b['quarter']}",
                                 "contain", 0))
             buildings_at[sid].append((bid, b))
 
@@ -1941,7 +1914,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # every settlement once the table has the row.)
     for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}
-        for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
+        for k in endowment_for(w.fixtures, sid, area_of(territory_rung_id(geo["settlements"][sid]["territory"]))):
             minted[k] = minted.get(k, 0) + 1
             s_id = f"s_{_slug(sid)}_{k}" if minted[k] == 1 else f"s_{_slug(sid)}_{k}_{minted[k]}"
             w.sites[s_id] = Site(s_id, settlement_rung_id(sid), k,
@@ -1985,6 +1958,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # own scope -- there is no second garrison-bearing rung kind to seed against, and `condition
     # scale` matches every other Site's starting value, so a fresh realm starts every settlement
     # equally fortified: every settlement march target here is a `WALLS` field.
+    # v19 PROVINCES: a folded place keeps its own garrison, and `fortification_of` counts it among its town's walls (the place is no march target of its own).
     # ⚠ READ ON THE BATTLE PATH (`H-150`, `hole_register.yaml`).
     # `seam/wrappers/mass_battle.py` reads `world_q.fortification_of` at the march target and hands
     # it, with the target's territory, to `terrain.py::terrain_row_for_territory`: a garrison at
@@ -2008,8 +1982,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # -- the wound (B12a.07; `wound=True` only) ---------------------------------------------------
     # One Site per province whose geography row carries a `wound:` (Askeheim, T15, at shipped content). Off, nothing here runs.
     if wound:
-        for code in sorted(c for c, p in geo["provinces"].items() if "wound" in p):       # the rows the geography file authors; none is named here
-            row = geo["provinces"][code]["wound"]
+        for code in sorted(c for c, p in geo["areas"].items() if "wound" in p):       # the rows the geography file authors; none is named here
+            row = geo["areas"][code]["wound"]
             s_id = f"s_{_slug(code)}_{row['kind']}"
             w.sites[s_id] = Site(s_id, territory_rung_id(code), row["kind"], condition=row["condition"])
 
@@ -2056,19 +2030,19 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         if home is None:
             home = commons[n_common % len(commons)][1]
             n_common += 1
-        # v9 IN-36: a person of a faction this world seated FOREIGN lives at that faction's settlement, over
+        # v9 IN-36: a person of a faction this world seated FOREIGN lives in that faction's place, over
         # `npcs.yaml`'s home (the roster's home is the realm's derivation, which seats NPC-011 at Lowenskyst's
         # barracks and the two others in Feldmark's commons -- the empire's persons are not in the realm).
         # `foreign_home` is empty unless `foreign=True`, so the control arm reads no faction here.
         if foreign_home:
             fac_here = cast.faction_of(cast.row(cid) or {})[0]
             if fac_here in foreign_home:
-                home = foreign_home[fac_here][1]
+                home = foreign_home[fac_here]
         # They LIVE where they are -- the `reside` edge a `move` leaves behind and
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw
@@ -2252,7 +2226,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 w.persons[pid].stance.append((fid, *cast.loyalty_in_band(st)))
             else:
                 w.persons[pid].stance.append((prop.subject, st[0], st[1]))
-    # Reported by `census`, never read by the loop — the same treatment `_tie_census` gets.
+    # Reported by `census`, never read by the loop.
     w._unplaced_cast = unplaced
 
     # -- WHAT EACH FACTION HOLDS ------------------------------------------------
@@ -2288,8 +2262,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # would put a person canon does not name in charge of a territory. Counted, not swallowed: the
     # census reports it below.
     unheld_for_want_of_a_head: list = []
-    for tid, terr in geo["provinces"].items():
-        held_by = cast.resolve_faction(terr.get("faction"))
+    for tid, area, _name in territories():
+        held_by = cast.resolve_faction(geo["areas"][area].get("faction"))
         if held_by is None:
             continue
         lead_cid = cast.faction_leader(held_by)
@@ -2298,14 +2272,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             unheld_for_want_of_a_head.append((territory_rung_id(tid), held_by))
             continue
         w.add_tenure(Tenure(f"t_hold_{territory_rung_id(tid)}", lead_pid, territory_rung_id(tid), "hold", 0))
-    # v9 IN-36: and a foreign faction holds its own root territory, by its head -- the same `hold` a realm
-    # territory's holder has, so `holder_faction_of` reads the empire's settlement as the empire's (a `march`
-    # INTO it is opposed, and a seat there can `seize` what it holds). No head, no hold: the silence shows.
-    for fac_name, (trid, _srid) in sorted(foreign_home.items()):
-        lead_cid = cast.faction_leader(fac_name)
-        if lead_cid and f"p_{_slug(lead_cid)}" in w.persons:
-            w.add_tenure(Tenure(f"t_hold_{trid}", f"p_{_slug(lead_cid)}", trid, "hold", 0))
-    # Reported by `census`, never read by the loop — the same treatment `_tie_census` gets.
+    # Reported by `census`, never read by the loop.
     w._unheld_for_want_of_a_head = unheld_for_want_of_a_head
 
     # -- WHO GOVERNS: OFFICES AND TITLES ----------------------------------------
@@ -2530,110 +2497,33 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # The index `resolve_anchor` read, kept on the world so a test can resolve a form no row uses
     # (`{settlement: ...}`) and so a mutated resolver is observable. The loop never reads it.
     w._anchors = anchors
+    seat_parish_questions(w)
     w._office_census = {"seated": seated, "no_post": no_post,
                         "occupations": occupations, "proposed_seats": proposed,
                         "authored": authored, "minted": minted, "unauthored": unauthored}
 
-    # -- WHAT EACH PERSON WANTS, AND WHO IT CONCERNS ----------------------------
-    #
-    # ⚠ WITHOUT THIS THE WORLD BUILDS AND NOBODY ACTS. `questions_for` raises a question from a
-    # Date coming due (Q1), a claim the person holds (Q2), a band (Q3), or a Proposition they have
-    # a live `commit` to (Q4). A world seeded with none of those gives every person an empty
-    # option set, and an empty option set is not a quiet world -- it is no world at all.
-    #
-    # ⚠ THE WANT IS THE PERSON'S OWN AIM (K10): the first of their registry row's `goals:`, else the first of its `beliefs:`.
-    # A case's `season_requires` says what the CASE needs of the engine, which nobody in the world wants; `wants_of` is not
-    # read here (the corpus harness still reads it). A person whose row states neither holds no Proposition and no
-    # `commit`. The roster's `want` column is what `tools/export_npc_roster.py` derives and is not read back.
-    #
-    # ⚠ THE SUBJECT IS A PERSON, WHICH IS RULED RATHER THAN CHOSEN. `ED-IN-0210` Ruling 1
-    # (Jordan, 2026-09-10): *"verbs invoke mechanisms or interactions between a character and
-    # another entity/character. they are not fiats."* `world_q`'s Q4 emits `(prop.subject,)` as
-    # the referent, so a person-subject Proposition is the whole difference between an act about a
-    # granary and an act about somebody.
-    #
-    # THE TIE, IN PRIORITY ORDER, EACH WEAKER THAN THE LAST AND EACH SAID OUT LOUD:
-    #   1. a person another case NAMES in `who_acts` -- used first;
-    #   2. somebody at the seat of an INSTITUTION the case names -- the role entries;
-    #   3. a person under the same roof;
-    #   4. a person in the next inhabited building.
-    # Nobody is tied to a stranger by a draw. A draw here would read as a relationship and be one
-    # only by accident, which is the scripting drift `CLAUDE.md` §10 names.
-    by_home: dict = defaultdict(list)
-    for t in w.tenures:
-        if t.kind == "contain" and t.live and t.subject in w.persons:
-            by_home[t.object].append(t.subject)
-    homes = sorted(by_home)
-    home_of = {pid: home for home, mates in by_home.items() for pid in mates}
-    by_name = surname_index(cases)
-    at_institution: dict = defaultdict(list)
-    for case in cases:
-        # ROSTER WINS HERE TOO, as at seating -- and SPELLED THE SAME WAY: `or institution_of(case)`
-        # would re-derive on a FALSY roster value, and `npcs.yaml` ships `institution: null` and
-        # documents it as *"null for an unaffiliated life"*.
-        _row = (roster or {}).get(str(case.get("id")))
-        inst = _row.get("institution") if _row else institution_of(case)
-        if inst:
-            at_institution[inst].append(f"p_{_slug(str(case.get('id')))}")
-
-    ties = Counter()
-    tie_of: dict = {}
-    for n, case in enumerate(cases):
-        cid = str(case.get("id"))
-        pid = f"p_{_slug(cid)}"
-        row = (roster or {}).get(cid)
-        about = why = None
-        if row and row.get("concerns"):
-            cand = f"p_{_slug(str(row['concerns']))}"
-            if cand in w.persons and cand != pid:
-                about, why = cand, "roster"
-        if about is None:
-            named, inst = concerns_of(case, by_name)
-            if named is not None:
-                cand = f"p_{_slug(named)}"
-                if cand in w.persons and cand != pid:
-                    about, why = cand, "named"
-            # ⚠ ONE LOOP, NOT THREE NEAR-COPIES: the `q in w.persons` guard applies to every tier,
-            # and a change to the pick rule (the modulo, or a fifth tier) is one edit.
-            nxt = homes[(homes.index(home_of[pid]) + 1) % len(homes)] if homes else None
-            tiers = ((at_institution.get(inst, []) if inst is not None else [], "institution"),
-                     (by_home.get(home_of.get(pid, ""), []), "roof"),
-                     (by_home.get(nxt, []), "neighbour"))
-            for candidates, tag in tiers:
-                if about is not None:
-                    break
-                pool = [q for q in candidates if q != pid and q in w.persons]
-                if pool:
-                    about, why = pool[n % len(pool)], tag
-        # ⚠ ONE WRITE, AFTER THE WHOLE CHAIN, so no two paths can disagree about what a tie WRITES.
-        # A person with no tie, or no aim, writes nothing: an OUGHT about nobody
-        # is not a motive.
-        if about is None:
+    # -- WHAT EACH PERSON WANTS, AND WHOM OR WHAT IT IS ABOUT ---------------------
+    # The sentence is the person's own written aim (K10: the first of their registry row's `goals:`, else of its `beliefs:`; the second want,
+    # the second of `goals:`). Whom or what it is about, and for or against, is `npcs.yaml`'s row (`concerns`, `stance`, `second`, `met`): written,
+    # never dealt. Each want is a person's own OUGHT and `commit`; the sides ride the world as `Fixtures own_wants` (`data/goals.py::wants_of_rows`),
+    # read person-side. Both wants are committed at the build and `world_q.ambitions` says which of the two a person holds now.
+    wants = goals_data.wants_of_rows(
+        {f"p_{_slug(str(c.get('id')))}": ((roster or {}).get(str(c.get("id"))), cast.row(str(c.get("id"))) or {}) for c in cases},
+        lambda x: x if x in w.rungs else f"p_{_slug(str(x))}")
+    held = []
+    for want in wants:
+        if want.holder not in w.persons or (want.about not in w.persons and want.about not in w.rungs) or want.about == want.holder:
             continue
-        tie_of[cid] = why
-        # ⚠ A BELIEF CARRIES NO SUBJECT OF ITS OWN (`data/cast.py::beliefs_of` reads sentences), so it concerns the person the tie
-        # names, as a goal does. [ASSUMPTION; medium; Jordan to correct; revert: give `beliefs:` rows a subject and read it here]
-        # [ASSUMPTION; medium; Jordan to correct] one Proposition per person, from the first aim written.
-        r = cast.row(cid) or {}
-        aims = cast.goals_of(r) or cast.beliefs_of(r)
-        if not aims:
-            continue
-        ties[why] += 1
-        prop_id = f"prop_{_slug(cid)}"
-        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, aims[0], True, 0)
-        w.add_tenure(Tenure(f"t_{prop_id}_commit", pid, prop_id, "commit", 0))
-    w._tie_census = dict(ties)   # reported by `census`, never read by the loop
-    # WHICH RULE CHOSE EACH TIE, per case. Read by `tools/export_npc_roster.py` to fill the
-    # roster's `tie` column -- provenance a human needs to tell a real tie (`named`) from a
-    # filler one (`neighbour`) before correcting a row -- and by its `--check` round-trip. The
-    # loop never reads it; the exporter is why it is not a field nothing reads.
-    w._tie_of = tie_of
+        w.propositions[want.prop] = Proposition(want.prop, "OUGHT", want.about, want.text, True, 0)
+        w.add_tenure(Tenure(f"t_{want.prop}_commit", want.holder, want.prop, "commit", 0))
+        held.append(want)
+    w.fixtures = w.fixtures.sweep("own_wants", tuple(held))
 
     # -- WHAT EACH ORGANIZATION IS FOR: THE GOALS (v9 IN-68, A-32) ---------------------------------
     # AFTER the creed (its members are the faction goal's), the offices (a body's and a seat's holders)
     # and the ties (so a goal Proposition cannot enter a tie's pools), and before the cohorts, which
-    # commit to nothing. World-gen only: a person committed here stays committed through a succession
-    # unless a `release` ends it, while a `seat_holders` referent follows the seat (IN-67). `goals=False`
+    # commit to nothing. World-gen only: a person committed here keeps the edge through a succession
+    # unless a `release` ends it (a seat's or body's aim counts only while they hold the office, `world_q.ambitions`), while a `seat_holders` referent follows the seat (IN-67). `goals=False`
     # builds the control arm.
     # v9 FA-06: the world that seats an organization no row is about REFUSES (`goals_complete`).
     # B12b.45: the drawn Tension's goal rows are seeded beside them, in the one call (`derives` resolves across all three).
@@ -2653,14 +2543,14 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # authored rows read once here (`ED-WR-0011` option A -- no clock and no formula mints one).
     #
     # ⚠ LAST, AFTER THE WHOLE CASE-DERIVED CAST: every tie, membership, holding and office has
-    # been decided before a cohort exists, so none of them can land on one (the `roof`/`neighbour`
-    # tiers pool over `contain` edges, and would otherwise tie an NPC's want to a crowd), and
+    # been decided before a cohort exists, so none of them can land on one, and
     # `tools/export_npc_roster.py`'s derivation is untouched.
     # ⚠ AND AFTER THE DWELLINGS, because the ceiling reads `capacity`, which counts them.
     names = {settlement_rung_id(sid): str(s.get("name") or sid)
              for sid, s in geo["settlements"].items()}
     temps = temperament_rows()
     seat_cohorts(w, cohort_rows(), names, temps)
+    seat_shrines(w)
     # v9 IN-36 (IN-60's content): AFTER the population cohorts, so a guard never lands on a population row's
     # id or capacity read, and AFTER the seats, whose holders it is posted beside. `guards=False` seats none.
     if guards:
@@ -2683,6 +2573,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # `seed_holders=False` is the control arm.
     if seed_holders:
         seed_held_by(w)
+    seed_worn_sites(w)
     seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
@@ -2713,4 +2604,11 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     if arm != "off":
         from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.written_armies(w) if arm == "mustered" else army_presets.install(w, organise=False)
+    opening_purses(w)      # v19 MONEY: after the armies, whose keep the purses are counted in
+    # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: a holder none of whose claims names whom the want is about is made to know them.
+    if acquaintances:
+        w._want_acquaintances = seed_acquaintances(w, sorted({(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons
+                                      and not any(x.about in (c.subject, c.value) for c in w.persons[x.holder].ledger
+                                                                            if c.predicate != HELD_BY_PREDICATE)}))      # so that `seed_holders` adds its claims and changes nothing else
+    w.fixtures = w.fixtures.sweep("met_at_build", seed_met(w))      # WANTS: after every hold and claim the world is made with
     return w

@@ -128,8 +128,21 @@
 # rung; the rest is the territory's lord's. The realm's total is unchanged. 0 leaves it all with the territory. [ASSUMPTION; Jordan to correct: the half]
 duchy_reserve_share: 0.5
 
+# v19 HOLY PLACES, PARISH: what the code reads of the church on the ground. `post` and `faction` name the priest's posts among `seats:` below; `church` is the site kind a priest serves and
+# `shrine` the old faith's.
+parish:
+  church:     worship
+  shrine:     shrine
+  post:       "Parish Priest"
+  faction:    "Church of Solmund"
+  # v19 PARISH: THE TWO QUESTIONS THE CHURCH SPEAKS ON BESIDE ITS CREED, made at the world's making as Propositions the head seat's rung is the subject of. `tithe` is what a tithe
+  # agreement gives one's word to (`instruments.yaml: tithe`; a creed would make giving it a joining); `torn` is what a priest says where torn ground borders his territory.
+  questions:
+    tithe: {id: church_tithe, predicate: "is owed a tithe of the land", value: true}
+    torn:  {id: church_torn, predicate: "reads the torn ground as a judgment", value: true}
+
 meta:
-  source: "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS)."
+  source: "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH)."
   derivation: "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md §A.13-§A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)"
   rule: "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` §5's hand-transcription hazard, one layer earlier."
   # A row of `seats:` or `foreign_seats:` MAY carry `larder_reach: report | residence` (B12c.30, A-116; `rosters.yaml: larder_reaches`); absent reads `report`
@@ -204,7 +217,7 @@ founding:
   conferral: appointed
   revocation: rung_above_in_holdings
 
-# THE FORTY-SIX SEATS (29 until IN-64 added the Riskbreakers' two, B21.03 NPC-084's, v19 OFFICIALS the lord seats) -- id, post, rung anchor, body/faction, remit_acts, conferral, revocation,
+# THE SIXTY-TWO SEATS (29 until IN-64 added the Riskbreakers' two, B21.03 NPC-084's, v19 OFFICIALS the lord seats, v19 PARISH the priest posts) -- id, post, rung anchor, body/faction, remit_acts, conferral, revocation,
 # holder (a case id in the 46-row cast), obligees, source. `[LIVE]` / `[NEW]` are r2 `03` §A.15's
 # marks, kept as written: `[LIVE]` = the per-case loop seated this holder when r2 was drafted;
 # `[NEW]` = r2 authored the seat. They are NOT the builder's partition -- four `[NEW]` holders are
@@ -310,7 +323,7 @@ seats:
 # (he writes through his ducal seat; a second `issue` offered him writs no seat of that rung commands). Every other is held by a person the
 # cast already built, of the house whose land it is, one territory each, so nobody new is made.
 # A lord is stripped as the other appointed seats are (a founded Lord's `rung_above_in_holdings` left the heir unable to strip the lords, holding
-# none of their land); a duke's own seat by nobody. The id is the one `establish` mints, so play finds the office standing. Listed ahead of the T1
+# none of their land); a duke's own seat by the duke's seat above it (v19 DEPUTIES: handed to a deputy, it can be taken back). The id is the one `establish` mints, so play finds the office standing. Listed ahead of the T1
 # ministers: `seats_over` breaks a tie of rung by this order. T9 has benches already. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`;
 # revert: delete these rows. CONTROL: delete `determine` from them.]
   - id:         off_lord_terr_T1
@@ -321,7 +334,7 @@ seats:
     remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
-    revocation: null
+    revocation: rung_above_same_faction   # v19 DEPUTIES: a seat handed to a deputy can be taken back
     holder:     "NPC-020"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -433,7 +446,7 @@ seats:
     remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
-    revocation: null
+    revocation: rung_above_same_faction   # v19 DEPUTIES: a seat handed to a deputy can be taken back
     holder:     "NPC-052"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -475,7 +488,7 @@ seats:
     remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
-    revocation: null
+    revocation: rung_above_same_faction   # v19 DEPUTIES: a seat handed to a deputy can be taken back
     holder:     "NPC-050"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -516,7 +529,7 @@ seats:
     faction:    null
     remit_acts: [issue, convene, dispatch]
     conferral:  appointed
-    revocation: rung_above_same_faction
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
     holder:     "NPC-036"
     obligees:   []
     source:     "systems/factions/reference/faction_politics_v30.md:194"
@@ -525,12 +538,12 @@ seats:
   - id:         off_lord_treasurer
     post:       "Lord Treasurer"
     rung:       {territory: "T1"}
-    body:       "Inner Circle"
-    faction:    null
+    body:       null      # v19 PARLIAMENT: the realm's officer, not of the King's own circle
+    faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: rung_above_same_faction
-    holder:     "NPC-037"
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
+    holder:     "NPC-071"   # v19 PARLIAMENT: the Duchess's of the four realm posts, Torvi Heljason; Annalie Reichard held it before [ASSUMPTION; Jordan to correct]
     obligees:   []
     source:     "systems/factions/reference/faction_politics_v30.md:195"
     note:       "[LIVE]. draft row 2."
@@ -558,7 +571,7 @@ seats:
     # `confer` [ASSUMPTION; medium; Jordan to correct; revert: appointed]. The nominating bench is that row's `judging_set`: at a realm venue
     # the King alone -- the Widow Regent's hold carries no `determine` (B21.16; proposals/v12_B21c_court_parliament_bench.md).
     conferral:  nominated
-    revocation: rung_above_same_faction
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
     holder:     "NPC-008"
     obligees:   []
     source:     "cases/exercises/NPC-008.yaml (authored office overlay)"
@@ -584,8 +597,8 @@ seats:
     faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: rung_above_same_faction
-    holder:     "NPC-009"
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
+    holder:     "NPC-073"   # v19 PARLIAMENT: the Duke's of the four realm posts, Björn Holdar; Gerik Strand held it before [ASSUMPTION; Jordan to correct]
     obligees:   []
     source:     "faction_canon_v30.md -- Crown \"Member NPCs\""
     note:       "[NEW]. draft row; its own note: \"Not one of the five §1.1d Inner Circle NPCs\" -- so no body."
@@ -626,7 +639,7 @@ seats:
     remit_acts: [issue, convene, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-040"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:39"
@@ -641,7 +654,7 @@ seats:
     remit_acts: [issue, determine, convene, dispatch]
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-038"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:40; cases/exercises/NPC-038.yaml (authored office overlay)"
@@ -655,7 +668,7 @@ seats:
     remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-013"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:41"
@@ -669,7 +682,7 @@ seats:
     remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-039"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:42"
@@ -684,7 +697,7 @@ seats:
     remit_acts: [determine, dispatch]
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-004"
     obligees:   []
     source:     "faction_politics_v30.md -- \"Cardinal Justice (alternate) / Senior Inquisitor\""
@@ -826,7 +839,7 @@ seats:
     conferral:  appointed
     revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
     holder:     "NPC-070"
-    obligees:   []
+    obligees:   ["NPC-005", "NPC-080"]   # v19 small offices: the two Riskbreaker seats' holders are his sworn people, as the King's and Confessor's officers are theirs [ASSUMPTION; medium; Jordan to correct; revert: `[]`]
     source:     "systems/world/reference/worldbuilding_v30.md:109"
     note:       "[NEW]. The one draft seat that constructs against today's rosters unmodified (`Lions' Table` is live). Rung authored: the Löwenritter hold no territory of their own; T1 is the capital. The draft's own note flags the holder's first name (\"Lisbeth\") as untiered -- only the case id transfers, not `holder_name`."
 
@@ -879,17 +892,49 @@ seats:
     source:     "systems/world/reference/worldbuilding_v30.md §8 (\"informal\")"
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
+# v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised. The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
+# area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). No `revocation:` -- the head's
+# power to strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
+  - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T2, post: "Parish Priest", rung: {territory: "T2"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T3, post: "Parish Priest", rung: {territory: "T3"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T4, post: "Parish Priest", rung: {territory: "T4"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T5, post: "Parish Priest", rung: {territory: "T5"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T6, post: "Parish Priest", rung: {territory: "T6"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T7, post: "Parish Priest", rung: {territory: "T7"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T8, post: "Parish Priest", rung: {territory: "T8"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T9, post: "Parish Priest", rung: {territory: "T9"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T10, post: "Parish Priest", rung: {territory: "T10"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T11, post: "Parish Priest", rung: {territory: "T11"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T12, post: "Parish Priest", rung: {territory: "T12"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T13, post: "Parish Priest", rung: {territory: "T13"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T14, post: "Parish Priest", rung: {territory: "T14"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T16, post: "Parish Priest", rung: {territory: "T16"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T17, post: "Parish Priest", rung: {territory: "T17"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - id:         off_warden_chief
+    post:       "Warden-Chief"
+    rung:       {territory: "T15"}
+    body:       null
+    faction:    "Wardens"
+    remit_acts: [issue]
+    conferral:  null
+    revocation: null
+    holder:     "NPC-001"
+    obligees:   ["NPC-075"]
+    source:     "ED-IN-0611 (Jordan, 2026-12-30); `proposals/2026-12-30-character-feeling/07_axes.md`: a body with Edeyja's post at its head and Orm under her, seated at Askeheim"
+    note:       "[NEW]. [ASSUMPTION; Jordan to correct: nobody appoints or removes the Chief; she and Orm keep the homes they have, since nobody can live at Askeheim in the game yet]"
+
 # THE FOREIGN FACTION'S TWO SEATS (v9 IN-36; #457 D4, RS-21 item 4: one foreign faction, two seats). Same row
 # shape as `seats:` and NOT counted among its thirty-one: the seats of `rosters.yaml: foreign_cast`'s factions
 # exist only in a world built with `build_realm(foreign=True)`, which MINTS them (their holders have no
 # loop-built seat: a registry row with no title and no sub-organization is a life, not a seat, §11).
-# `rung` is a `settlement` anchor on the foreign place `foreign_cast` mints. [ASSUMPTION; medium; Jordan to
+# `rung` is a `territory` anchor on the place beyond the border `foreign_cast` mints. [ASSUMPTION; medium; Jordan to
 # correct] The head holds `dispatch` (the `march` gate) and `issue` (`seize`, `covenant`, `requisition`); the
 # trade prefect holds `issue` alone. Revert: another remit, or the Doux (NPC-011) in a seat.
 foreign_seats:
   - id:         off_katepano
     post:       "Katepano"
-    rung:       {settlement: "ALT-1"}
+    rung:       {territory: "ALT"}
     body:       null
     faction:    "Altonia"
     remit_acts: [dispatch, issue]
@@ -902,7 +947,7 @@ foreign_seats:
 
   - id:         off_kommerkiarios
     post:       "Kommerkiarios"
-    rung:       {settlement: "ALT-1"}
+    rung:       {territory: "ALT"}
     body:       null
     faction:    "Altonia"
     remit_acts: [issue]

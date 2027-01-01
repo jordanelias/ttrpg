@@ -17,8 +17,7 @@ line, `data/pursuits.py` one layer down):
     (seat -> body -> faction; a faction goal derives from a faction goal -- the oath, not this data,
     makes one faction subordinate to another, A-30);
   * `stance` off {-1, +1}; no `pursuits:`; a repeated id;
-  * CL-THRUST B2.1: an optional `axis:`, a member of `thrust_axes` (`rosters.yaml`), refused on an
-    `orientation` row -- it mints no Proposition, so no one can be committed to it;
+  * ED-IN-0606: `deeds:` and an optional `axis:` (`_deeds`, `_axis`);
   * CL-THRUST B2.2: an optional top-level `goal_stages:` list (a missing key reads as `[]`, the shipped
     state), each row `{id, for, stages}` and an optional `opens: mandatory | ordinary` (B10.71) -- `for:` the goals it climbs (never an `orientation` goal, never
     one claimed by a second row), `stages:` at least two in order, each `{id, term, predicate, pursuits}`:
@@ -51,8 +50,7 @@ from ..gaps import Forbidden, Unspecified
 GOALS_YAML = files.GOALS_YAML
 
 _LAW = "v9 IN-66 (A-31, ED-IN-0293 (8)) -- a goal is authored in goals.yaml and every name it carries resolves"
-_THRUST_LAW = ("CL-THRUST B2.1 -- a goal's axis is a member of the closed `thrust_axes` roster, and only a "
-               "goal that mints a Proposition can be one a person is committed to")
+_AXIS_LAW = "ED-IN-0606, ED-IN-0611 -- an ambition says which deeds serve it, and which side of which quarrel it advances"
 _STAGES_LAW = ("CL-THRUST B2.2 -- a goal's stages are authored in goals.yaml and every name they carry "
                "resolves; a stage nobody can read, or that no one can be committed to, is refused, not carried")
 
@@ -99,7 +97,7 @@ class Goal:
     """One validated `goals.yaml` row. `object` and `pursuits` are the row's own mappings -- a
     reader does not mutate them. `org_kind` is the one key `org:` carried (`faction`, `body` or
     `seat`) and `org` its name; `derives_from`/`derives_kind` are both `None` for an underived goal.
-    `axis` is the row's optional `thrust_axes` member and `stages` the `goal_stages` row that names this
+    `deeds` is its `goal_deeds` row and `axis` its `(axis, side)` of `political_axes`, either `None` where it has none; `stages` the `goal_stages` row that names this
     goal in its `for:` (CL-THRUST B2.1/B2.2); both `None` for every shipped row."""
     id: str
     org_kind: str
@@ -111,7 +109,8 @@ class Goal:
     derives_from: Optional[str]
     derives_kind: Optional[str]
     source: str
-    axis: Optional[str] = None
+    axis: Optional[tuple] = None
+    deeds: Optional[str] = None
     stages: Optional[GoalStages] = None
 
 
@@ -243,20 +242,16 @@ def _is_orientation(obj: dict) -> bool:
     return obj.get("kind") == "orientation"
 
 
-def _thrust_axes() -> frozenset:
-    """The `thrust_axes` roster, with its `opposes:` map checked against it: a pole that is not a member
-    would be an axis a row could never carry, and the map would pair it with nothing. Read on every parse,
-    so a defective roster refuses at the one entry rather than at the first row that names an axis."""
-    axes = roster("thrust_axes")
-    for axis, pole in roster_map("thrust_axes", "opposes").items():
-        for named in (axis, pole):
-            if not _in(named, axes):
-                raise Unspecified(
-                    f"rosters.yaml: thrust_axes.opposes pairs {axis!r} with {pole!r}, and {named!r} is "
-                    f"not a `values:` member", "rosters.yaml -- thrust_axes",
-                    needs="every axis and pole `opposes:` names is a `values:` member (add it, or drop the pair)",
-                    law=_THRUST_LAW)
-    return axes
+def _axis_sides() -> dict:
+    """`{axis: the sides some body takes on it}` (`rosters.yaml: political_axes`), refused where a body of the table is no faction, an axis is not rostered or a strength is neither word."""
+    out: dict = {a: set() for a in roster("political_axes")}
+    for body, stands in roster_map("political_axes", "bodies").items():
+        for axis, side in stands.items():
+            if body not in FACTIONS or axis not in out or len(side) != 1 or not set(side.values()) <= {"strong", "mild"}:
+                raise Unspecified(f"rosters.yaml: political_axes gives {body!r} {side!r} on {axis!r}", "rosters.yaml -- political_axes",
+                                  needs="a rostered faction, a rostered axis and `{<side>: strong | mild}`", law=_AXIS_LAW)
+            out[axis] |= set(side)
+    return out
 
 
 _AIM_LAW = ("CP-T02-03 (v10 AM-B-09) -- which goal kind can be met is a column of `goal_object_kinds`, "
@@ -266,7 +261,7 @@ _AIM_LAW = ("CP-T02-03 (v10 AM-B-09) -- which goal kind can be met is a column o
 def _aim_kinds() -> dict:
     """`{kind: rule}`, the `aim:` column of `goal_object_kinds`, REFUSED where it is absent or names a kind the
     roster does not (`roster_map` raises on a missing or non-mapping column). Read on every parse, as
-    `_thrust_axes` is, so a roster that lost its column refuses at the one entry. A kind with NO row is a
+    `_axis_sides` is, so a roster that lost its column refuses at the one entry. A kind with NO row is a
     kind that is never met (the shipped state is `rung` alone); the rule a row names is `world_q.AIM_RULES`'s."""
     aim = roster_map("goal_object_kinds", "aim")
     for kind, rule in aim.items():
@@ -278,18 +273,25 @@ def _aim_kinds() -> dict:
     return aim
 
 
-def _axis(gid, row: dict, obj: dict, axes: frozenset) -> Optional[str]:
-    """The row's optional `axis:`: a `thrust_axes` member, and never on an `orientation` row (it mints no
-    Proposition, so nobody can be committed to it -- a thrust about nobody). `None` where the row has none."""
+def _deeds(gid, row: dict, obj: dict) -> Optional[str]:
+    """The row's `deeds:`, a `rosters.yaml: goal_deeds` row. A goal without one leans by its pursuits on its own question. An `orientation` may have one that looks for whom it is about itself (`any`); no other may."""
+    from .rosters import GOAL_DEEDS
+    name = row.get("deeds")
+    if name is None:
+        return None
+    if not _in(name, GOAL_DEEDS) or _is_orientation(obj) != ("any" in GOAL_DEEDS[name]):
+        _refuse(Unspecified, gid, f"`deeds: {name!r}` beside `object: {obj}`", f"one of {sorted(GOAL_DEEDS)}; a row with `any` for an `orientation`, any other for the rest", _AXIS_LAW)
+    return name
+
+
+def _axis(gid, row: dict, sides: dict) -> Optional[tuple]:
+    """The row's optional `axis:` as `(axis, side)`: a rostered axis, a side some body takes on it, and only beside `deeds:`, without which nothing done could move it."""
     if "axis" not in row:
         return None
-    axis = str(row["axis"])
-    require_member(axis, axes, f"goal {gid!r}: axis {axis!r} is not rostered", f"goals.yaml -- {gid}",
-                   law=_THRUST_LAW)
-    if _is_orientation(obj):
-        _refuse(Forbidden, gid, f"an `orientation` goal carries `axis: {axis}`",
-                "drop the `axis:`, or give the row an object kind that mints a Proposition", _THRUST_LAW)
-    return axis
+    raw = row["axis"]
+    if not isinstance(raw, dict) or len(raw) != 1 or "deeds" not in row or not all(_in(side, sides.get(axis, ())) for axis, side in raw.items()):
+        _refuse(Unspecified, gid, f"`axis:` is {raw!r}", "`{<axis>: <side>}` of `rosters.yaml: political_axes`, beside a `deeds:`", _AXIS_LAW)
+    return next(iter(raw.items()))
 
 
 def _stance(gid, row: dict) -> Optional[int]:
@@ -492,7 +494,7 @@ def parse(doc) -> tuple:
                         needs=f"`goals:` and `{_STAGES_KEY}:` only (the stage rows are `{_STAGES_KEY}`, "
                               f"not `ladders`)", law=_STAGES_LAW)
     seats = SEAT_ROW_BY_ID
-    axes = _thrust_axes()
+    sides = _axis_sides()
     _aim_kinds()
     ids = []
     for i, row in enumerate(rows):
@@ -528,7 +530,7 @@ def parse(doc) -> tuple:
         out.append(Goal(
             id=gid, org_kind=org_kind, org=org, text=text, object=obj, stance=stance, pursuits=pursuits,
             derives_from=derives_from, derives_kind=derives_kind, source=source,
-            axis=_axis(gid, row, obj, axes)))
+            axis=_axis(gid, row, sides), deeds=_deeds(gid, row, obj)))
     by_id = {g.id: g for g in out}
     for g in out:
         seen, cur = {g.id}, g
@@ -618,6 +620,62 @@ def _tension_rows(fx) -> tuple:
     return () if fx is None else tuple(fx.get("tension_goals"))
 
 
+@dataclass(frozen=True)
+class Want:
+    """ONE PERSON'S OWN WANT (`npcs.yaml`): `prop` its Proposition's id, `about` the person or rung, `sign` +1 for / -1 against, `after` the
+    id of the want it waits behind (a second want), `met` the seat or rung whose holding by `holder` is the want won, or `None`."""
+    prop: str
+    holder: str
+    about: str
+    sign: int
+    text: str
+    after: Optional[str] = None
+    met: Optional[str] = None
+
+
+_WANT_SIGNS = {"for": 1, "against": -1}
+
+
+def wants_of_rows(rows: dict, id_of) -> list:
+    """EVERY WRITTEN WANT of `{person id: (npcs.yaml row | None, registry row)}`, first then second, in that order. `id_of` turns a `concerns`
+    cell into a world id. A row with no `concerns` or a person with no written sentence holds none; a `stance` off `for`/`against` refuses."""
+    from .cast import beliefs_of, goals_of          # inside: `cast` is lazy (its module docstring)
+
+    def side(cell, pid):
+        sign = _WANT_SIGNS.get(cell.get("stance"))
+        if sign is None:
+            _refuse(Unspecified, pid, f"`stance:` is {cell.get('stance')!r}", "`for` or `against`", "WANTS -- a want is for or against", "npcs.yaml")
+        return sign
+
+    out = []
+    for pid, (row, entry) in rows.items():
+        aims = goals_of(entry) or beliefs_of(entry)
+        if not row or not row.get("concerns") or not aims:
+            continue
+        first = f"prop_{pid[2:]}"
+        out.append(Want(first, pid, id_of(row["concerns"]), side(row, pid), aims[0], None, row.get("met")))
+        second = row.get("second")
+        if second and len(aims) > 1:
+            out.append(Want(f"{first}_2", pid, id_of(second["concerns"]), side(second, pid), aims[1], first))
+    return out
+
+
+def want(prop_id: str, fx) -> Optional["Want"]:
+    """The `Want` of `prop_id` in the world whose `Fixtures` is `fx`, or `None` where the id is no person's own want."""
+    return _by_id(fx.get("own_wants"), "prop").get(prop_id)
+
+
+_INDEXES: dict = {}
+
+
+def _by_id(rows: tuple, key: str) -> dict:
+    """`{row.<key>: row}` of `rows`, built once per tuple: one slot per key, rebuilt when the tuple is another one."""
+    kept = _INDEXES.get(key)
+    if kept is None or kept[0] is not rows:
+        kept = _INDEXES[key] = (rows, {getattr(r, key): r for r in rows})
+    return kept[1]
+
+
 def world_rows(fx=None) -> tuple:
     """B47.08 (H-550): THE GOALS OF THE WORLD WHOSE `Fixtures` IS `fx` -- `goals()` and then the drawn Tension's rows it carries (`Fixtures tension_goals`),
     so `goal_named_seats`, `expected` and `world_q.engaged_poles` read a world's card where they read `goals.yaml`. Exactly `goals()` without `fx` and at
@@ -630,7 +688,7 @@ def goal(goal_id: str, fx=None) -> Optional[Goal]:
     """The goal under `goal_id`: `goals.yaml`'s, else the drawn Tension's of the world whose `Fixtures` is `fx`
     (`Fixtures tension_goals`, B47.08: a reader that holds a World passes `w.fixtures`, a person-side one the `fx` it was handed), else a scenario
     world's (`plant`), or `None`."""
-    found = next((g for g in _rows() if g.id == goal_id), None)
+    found = _by_id(_rows(), "id").get(goal_id)      # asked of every live aim on every deliberation, so not a walk
     if found is None:
         found = next((g for g in _tension_rows(fx) if g.id == goal_id), None)
     return found if found is not None else _SCENARIO_ROWS.get(goal_id)

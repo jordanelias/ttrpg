@@ -21,14 +21,15 @@
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, on no war and
 #                no creed. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. rules_a_place: they hold a seat.
-#                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. never: not offered -- a ward needs an age the game does not
+#                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. church_on_land: the
+#                maker heads the Church and the terms are the tithe's (who holds land is the fan's). never: not offered -- a ward needs an age the game does not
 #                hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
 #                [ASSUMPTION; Jordan to correct; revert: drop the column]
 #   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
 #                its stages are unmatured) -- read by `world_q.in_force`
 #   lapse        reverts | stands: whether it still binds once its term has run -- read by `world_q.in_force`
 #   due          clauses the bound party performs:  {by: grantor | grantee, kind: <deed kind>, every: <seasons> | year | once, to: grantor_rung | grant_ground}
-#   forbears     clauses the bound party forbears:  {by: grantor | grantee, kind: <deed kind>, over: grant_ground | grantee}
+#   forbears     clauses the bound party forbears:  {by: grantor | grantee, kind: <deed kind>, over: grant_ground | grantee | grantor}
 #   grade        assumption | ruled
 #   source       the research paragraph the row is shaped on (a provenance string, never a reason)
 # The sides: `grantor` is the instrument's maker, `grantee` each person its `to` names. The places: `grantor_rung` is the rung the instrument was drawn up at
@@ -39,7 +40,7 @@
 # 2026-12-14: nothing ships inert). Not landed by B32.01-B32.05, each for want of a reader or a writer in this tree: `confers` (no act establishes the
 # conferred seat), `renewal`, `hardens`, `basis`, `record_kind`, `bearer`, `recites`; the clause values `addressee`, `named`, `named_rung` (no content key
 # names the person or rung they would read) and `grantee_rung`; the top-level `seeded:` (its minter is B32.08). The forms whose every clause needs one of
-# them (`warrant`, `avoidance`, `interdict`, `tithe`, `debt`) are not landed either.
+# them (`warrant`, `avoidance`, `interdict`, `debt`) are not landed either. `tithe` is landed with no clause: what it does is read off its refusal.
 # [ASSUMPTION; medium; Jordan to correct; revert: delete this file, `data/instruments.py` and the `form` content key, and `issue` and `covenant` mint bare.]
 
 forms:
@@ -89,17 +90,18 @@ forms:
     source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the march)"
 
   # BONDS/4 (v17, change 17; `ED-FA-0058`): A PEACE -- a covenant whose terms are the war (`loop/effects_information.py`: drawn up on a WAR Proposition only; its addressee's `commit` to it
-  # gives up his own part in that war). ⚠ AFTER ACCEPTANCE IT HOLDS NOBODY: no live `commit` remains, so `covenant_in_force` reads 0. It binds only in the odd case where its addressee joins the war after the drafting and both wage it. The one clause is here because a form must name one.
+  # gives up his own part in that war). v19 WAR AND PEACE: once the other side's head accepts, it stands (`world_q.in_force` reads the `accepted` stage) and a march on the other's land breaks it. The one clause is here because a form must name one.
   - id:          peace
     made_by:     covenant
     in_person:   true
     grantor_act: issue
-    offered_when: war_other_side
+    offered_when: war_other_side_here      # v19 WAR AND PEACE: to one who stands there; a letter reaches anyone
     term:        null
     lapse:       reverts
     due:         []
     forbears:
       - {by: grantor, kind: march.declared, over: grantee}
+      - {by: grantee, kind: march.declared, over: grantor}      # v19 WAR AND PEACE: it binds them both
     grade:       assumption
     source:      "ED-FA-0058; v17 part 3 card BONDS/4"
 
@@ -115,6 +117,7 @@ forms:
     due:         []
     forbears:
       - {by: grantor, kind: march.declared, over: grantee}
+      - {by: grantee, kind: march.declared, over: grantor}      # v19 WAR AND PEACE: it binds them both
     grade:       assumption
     source:      "ED-FA-0058; C29; v17 part 3 card BONDS/4"
 
@@ -132,6 +135,21 @@ forms:
       - {by: grantor, kind: march.declared, over: grantee}
     grade:       assumption
     source:      "v17 part 2 card ACCORD; 11_time J2's default"
+
+  # v19 PARISH: THE TITHE AS AN AGREEMENT. THERE IS ONE TITHE AND IT IS MONEY'S (`loop/money.py`, taken from each town's earnings), so this form carries NO clause: nothing is paid
+  # under it. The Church's head draws it up for the lords who hold land; a lord refuses it by `evade / defy` (or gives up the word they gave), and while that stands MONEY takes no
+  # tithe from the towns they hold (`world_q.tithe_withheld`). Agreeing, or never being asked, changes nothing. [ASSUMPTION; Jordan to correct]
+  - id:          tithe
+    made_by:     covenant
+    in_person:   false
+    grantor_act: issue
+    offered_when: church_on_land
+    term:        null
+    lapse:       reverts
+    due:         []
+    forbears:    []
+    grade:       assumption
+    source:      "workplans/valoria_workplan_v19_part9.md PARISH; ED-IN-0352 ruling 5"
 
   - id:          farm
     made_by:     covenant
@@ -246,7 +264,6 @@ forms:
     due:
       - {by: grantee, kind: record.given, every: year, to: grantor_rung}      # his books sent up yearly
     forbears:
-      - {by: grantee, kind: exchange.made, over: grant_ground}                # no trade on his own account
       - {by: grantee, kind: duty.taken,    over: grant_ground}                # no local oath
     grade:       assumption
     source:      "15_INSTITUTIONS_VENICE.md §1.7 (the rector's commission), §2.4 (the branch manager's contract)"

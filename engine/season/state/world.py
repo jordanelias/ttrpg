@@ -49,7 +49,7 @@ from .carriers import (
 )
 from .ids import H
 from .acts import ActStore
-from .containment import home_map, home_of
+from .containment import RESIDE_KIND, TOWN_KIND, ancestry, descendants, home_map, home_of, town_of
 from . import gate as _gate
 from .gate import (
     EDGE, ENTITY, STAGED, TENURE_WRITE_CLASSES, Change, Gate, NoToken, Subject, Token, no_op,
@@ -414,7 +414,7 @@ def _entity_moved(item: Any, was: Any) -> bool:
 # the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`, `_kept_days`,
 # `_staged`, the barrier cache and the tenure shadow (all empty at a season boundary),
 # `manifest` (resolved by `boot`), `event_kinds` (the default roster), and the realm builder's census attributes
-# (`_office_census`, `_tie_of` and the like: reported by the harness, read by no step of the loop).
+# (`_office_census`, `_goal_census` and the like: reported by the harness, read by no step of the loop).
 # A `SeatId` decodes as the plain string it encodes as, and the constructors of `Office` and `Act` tag it again.
 # An Enum has no decode rule (its class is not in the encoding); none is held.
 _SNAPSHOT_TAG = "snapshot"
@@ -728,6 +728,8 @@ class World:
         # column declares passes `event_kinds=EVENT_KINDS | {...}` here.
         self.log = EventLog(self.gate, event_kinds, lambda: self.acts.ids(), self._on_logged)
         self.dates: dict[str, dict] = {}
+        #: THE SEASON STEP'S EVENTS NOT YET LOGGED, as lists: ENCOUNTER sets it, so that a fold can ask what has already been done today (`world_q.spoken_to`); empty otherwise, and no state.
+        self._in_hand: tuple = ()
         # B12c.10 (`IS-B3-SE-06`, `proposals/v12_B11_finding_what_is_hidden.md` (4)): THE RUNGS NOBODY HAS BEEN TOLD OF EXCEPT THEIR KEEPERS -- a rung id, authored content (the content item
         # fills it at build from a `hidden:` key; none is authored yet, so it is empty and every reader below is the control). A hidden place is a WITHHELD CLAIM, not a `Rung` field (`04`
         # bars a social aggregate there): this set only names which rung the channels withhold and which a `surveil` can find (`queries/world_q.py::is_hidden`). Authored once, never
@@ -765,6 +767,8 @@ class World:
         # 04_CODE_ARCHITECTURE.md:360's NEVER-deletion). Read only for an Event of the removal's own
         # tick, so everything it decides reaches the hashed log as `claim.deposited` that same tick.
         # Unhashed for that reason, not because it is derived (`test_h118`'s underscore exclusion).
+        # v19 HOLY PLACES: `(season, town)` for each town whose faith a sermon moved this season (`effects_information._sermon`); saves fall at a season's end, so nothing is lost.
+        self._faith_moved: set = set()
         self._departed: dict[str, tuple] = {}
         # v17 M.C: `{day: (where everyone stood, who held what and was knotted to whom)}` as that day ended (`{person: rung}`, `queries/cache.py::TenureIndex`), for the days of THIS season
         # on which anyone acted. WITNESS runs once a stretch, after people have moved on, and what happened on a day was seen by who stood there on it. Per-tick scratch, `_departed`'s
@@ -882,6 +886,7 @@ class World:
         if t.kind == "hold":
             self._refuse_bad_hold(t)
             self._grant_remit(t)
+        self._name_places(t)
         if t.kind == "contain" and not self.contain_ascends(t.subject, t.object):
             sub, obj = self.rungs[t.subject], self.rungs[t.object]
             raise Forbidden(
@@ -1204,6 +1209,20 @@ class World:
         out = list(self._staged.items())
         self._staged = {}
         return out
+
+    def _name_places(self, t: Tenure) -> None:
+        """ED-IN-0606: writes `Tenure.places`: for a `reside`, the rungs above the house up to its town; for a `hold`, the rung held, or the one a title or ladder post governs (`Tenure.post`), and the towns
+        beneath it. A post that only sits in a place has none."""
+        at = t.object if t.object in self.rungs else t.seat_rung if t.kind == "hold" and t.post is not None else None
+        if at is None or t.kind not in (RESIDE_KIND, "hold"):
+            return
+        if t.kind == "hold":
+            places = [at, *(r for r in descendants(self, at) if r in self.rungs and self.rungs[r].kind == TOWN_KIND)]
+        else:
+            above, town = ancestry(self, at), town_of(self, at)
+            places = above[1:above.index(town) + 1] if town is not None else []
+        if places:
+            t.payload = {**(t.payload or {}), "places": tuple(places)}
 
     def _grant_remit(self, t: Tenure, force: bool = False, acts: Optional[tuple] = None) -> bool:
         """`H-71` arm 2, THE WRITE HALF: seating a holder writes the office's remit acts into the

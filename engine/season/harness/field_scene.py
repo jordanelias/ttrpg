@@ -54,7 +54,7 @@ from ..seam.wrappers.mass_battle import field_estimate
 from ..state.carriers import Act, Site, Tenure
 from ..state.gate import MUSTER_ACT, seat_faction
 from ..state.world import World
-from . import military_menu
+from . import military_menu, probes
 from .flat_fold import flat_fold_fixtures
 from .army_presets import _fold, install
 
@@ -216,7 +216,8 @@ def build(seed: int = 0) -> World:
     commander = _army_holder(w, PLAYED)
     seat = next(t.object for t in w.persons[commander].tenures if t.kind == "hold" and t.live and t.object in w.offices
                 and MUSTER_ACT in t.granted_acts and seat_faction(w, t.object) == PLAYED)
-    scenarios.step(w, SeasonDriver(w), Act("a_field_war", commander, "declare", payload={"subject": FOE}, via=seat))
+    with probes.war_at_will():
+        scenarios.step(w, SeasonDriver(w), Act("a_field_war", commander, "declare", payload={"subject": FOE}, via=seat))
     return w
 
 
@@ -379,7 +380,7 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
 #: The attackers (Hafenmark, stood at `HOME`, in the id order the places are laid in: files 1, 2, 3 of the front row) and the defenders (Varfell, at `TARGET`). Three against two is
 #: the size of the realm's seed-2 battle the squad proposal's gate 1 reads `[ASSUMPTION: basis the proposal's gate 1]`. Ids of this builder's own world, as `HOME` and `TARGET` are.
 SQUAD_ATTACKERS = ("p_npc_050", "p_npc_071", "p_npc_072")
-SQUAD_DEFENDERS = ("p_npc_052", "p_npc_002")
+SQUAD_DEFENDERS = ("p_npc_052", "p_npc_073")       # the Duke, and the lord of the land, who lives on the town's (v19 PROVINCES: at its place S-027), so he is there whoever else is stood
 #: The two members of the attackers who hold a seat the `march` verb is exercised through (the duchess's, the military commander's): the one who marches is the side's leader
 #: (`seam/wrappers/mass_battle.py::squad_input`), and his place is his order among the claimants, first (`leader_front`) or last (`leader_rear`).
 SQUAD_LEADERS = ("p_npc_050", "p_npc_072")
@@ -404,7 +405,8 @@ def build_squad(seed: int = 0) -> World:
     # B22.29: `march` forms only against a faction its marcher knows he is at war with, so the first leader declares on the foe through the real fold, from the seat that musters (as `build` does).
     seat = next(t.object for t in w.persons[SQUAD_LEADERS[0]].tenures if t.kind == "hold" and t.live and t.object in w.offices
                 and MUSTER_ACT in t.granted_acts and seat_faction(w, t.object) == PLAYED)
-    scenarios.step(w, SeasonDriver(w), Act("a_squad_war", SQUAD_LEADERS[0], "declare", payload={"subject": FOE}, via=seat))
+    with probes.war_at_will():
+        scenarios.step(w, SeasonDriver(w), Act("a_squad_war", SQUAD_LEADERS[0], "declare", payload={"subject": FOE}, via=seat))
     return w
 
 

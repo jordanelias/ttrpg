@@ -9,12 +9,15 @@ from dataclasses import replace
 import pytest
 
 from ..boot.realm import build_realm as shipped_realm
+from ..data import tensions
 from ..data.days import NO_END, season_days
 from ..data.matrix import Step, WriteClass
 from ..decision.budget import Allowance
 from ..decision.choose import pack_scenes
+from ..loop import matter
 from ..loop.calendar import due_days
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.effects_migration import LATE_STEM
 from ..loop.sides import sides_of
 from ..queries import world_q
 from ..state.carriers import Act, Candidate, Event, Scene, Underway
@@ -27,6 +30,7 @@ from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 SPY, SEAT, TARGET = "p_npc_033", "off_spymaster", "set_s_036"
+AWAY = "set_s_018"        # two legs from where his army stands; `TARGET` is one (v19 PROVINCES: Nordhain, between the two, is a place of his own town)
 
 
 def _realm():
@@ -56,8 +60,8 @@ def _march(day, target=TARGET, name="m1", **payload):
     return Act(name, SPY, "march", payload={"subject": target, **payload}, via=SEAT, day=day)
 
 
-def _road(w):
-    return world_q.road_days(w, world_q.march_origin(w, SPY), TARGET, "army")
+def _road(w, target=TARGET):
+    return world_q.road_days(w, world_q.march_origin(w, SPY), target, "army")
 
 
 def _army(w):
@@ -66,11 +70,11 @@ def _army(w):
 
 def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     w = _realm()
-    d, days, home = SeasonDriver(w), _road(w), world_q.place_of(w, SPY)
+    d, days, home = SeasonDriver(w), _road(w, AWAY), world_q.place_of(w, SPY)
     town = world_q.march_origin(w, SPY)
     host = set(world_q.seat_people_at(w, SEAT, town))
     assert days >= 20 and days % 10 == 0 and len(host) >= 2, (days, host)
-    assert _on(d, 1, _march(1)) == ["march.declared"]
+    assert _on(d, 1, _march(1, AWAY)) == ["march.declared"]
     assert _army(w) == host and all(world_q.place_of(w, p) is None for p in host), "all of them are on it, and in no place"
     late = next(p for p in world_q.members(w, "fac_valorsmark") if p not in host and world_q.place_of(w, p) is not None)
     for t in w.persons[late].tenures:
@@ -79,21 +83,49 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     assert _on(d, days) == [], "the day before, nothing is fought"
     seen = {}
     contest = d._contest
-    d._contest = lambda w_, t, a, *rest: (seen.update(who=sides_of(w_, a, TARGET, "a field")[0]), contest(w_, t, a, *rest))[1]
+    d._contest = lambda w_, t, a, *rest: (seen.update(who=sides_of(w_, a, AWAY, "a field")[0]), contest(w_, t, a, *rest))[1]
     fought = _on(d, days + 1)
     assert [k for k in fought if k.startswith("field.")], fought
     assert set(seen["who"]) == host, "those who set out fight, and nobody else"
     assert _army(w) == set() and all(world_q.place_of(w, p) is not None for p in host if p in w.persons)
-    assert world_q.place_of(w, SPY) == (TARGET if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
+    assert world_q.place_of(w, SPY) == (AWAY if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
 
 
-def test_the_season_brings_an_army_up_on_its_day():
-    """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand."""
-    w = _realm()
-    d, days = SeasonDriver(w), _road(w)
-    d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
-    got = {e.kind: e.day for e in w.log if e.causes and e.causes[0] in {a.id for a in w.acts if a.verb == "march"} and e.kind.split(".")[0] in ("march", "field")}
-    assert got.pop("march.declared") == 1 and set(got.values()) == {days + 1} and not _army(w), got
+def test_the_season_brings_an_army_up_on_its_day(monkeypatch):
+    """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand. v19 ROADS: a hard winter doubles the road, and each of them is told why
+    (one taken in the field is not: he learns nothing of that day)."""
+    for snow in (False, True):
+        w = _realm()
+        d, days, home = SeasonDriver(w), _road(w, AWAY) * (2 if snow else 1), world_q.march_origin(w, SPY)
+        host, land = world_q.seat_people_at(w, SEAT, home), world_q.enclosing_territory(w, home)
+        monkeypatch.setattr(matter, "_places_for", lambda *a, land=land: [land])
+        with tensions.deck_replaced(tuple(c for c in tensions.deck() if snow and c.id == "card_hard_winter")):
+            d.season(lambda p, v, s, ask: [_march(0, AWAY)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
+        got = {e.kind: e.day for e in w.log if e.causes and e.causes[0] in {a.id for a in w.acts if a.verb == "march"} and e.kind.split(".")[0] in ("march", "field")}
+        assert got.pop("march.declared") == 1 and set(got.values()) == {days + 1} and not _army(w), got
+        told = {p.id for p in w.persons.values() if any((c.subject, c.predicate, c.value) == (p.id, LATE_STEM, "snow") for c in p.ledger)}
+        assert told == ({p for p in host if not world_q.in_custody(w.persons[p].tenures)} if snow else set())
+
+
+def test_an_army_leaving_a_duchy_seat_is_told_what_lay_on_the_road_it_took(monkeypatch):
+    """game-state. Who orders it lives at the duchy's seat; the army musters in a town of theirs, and it is that road's snow each is told of, not a nearer town's clear one."""
+    w = build_realm(0)
+    duchy = next(r for r in world_q.ancestry(w, world_q.march_origin(w, SPY)) if w.rungs[r].kind == "duchy")
+    for t in w.persons[SPY].tenures:
+        if t.kind == "contain" and t.live:
+            t.object = duchy
+    w.discard_caches()
+    give_men(w, SPY, SEAT)
+    town = world_q.march_origin(w, SPY)
+    assert min(world_q.army_roads(w, duchy, TARGET))[1] != town, "a nearer town of the duchy, or this shows nothing"
+    land = world_q.enclosing_territory(w, town)
+    monkeypatch.setattr(matter, "_places_for", lambda *a: [land])
+    with tensions.deck_replaced(tuple(c for c in tensions.deck() if c.id == "card_hard_winter")):
+        d = SeasonDriver(w)
+        d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
+    got = [e.kind for e in w.log if e.kind.startswith(("march.", "field."))]
+    assert "march.refused" not in got and not _army(w), ("the march set out and arrived", got)
+    assert any((c.subject, c.predicate, c.value) == (SPY, LATE_STEM, "snow") for c in w.persons[SPY].ledger), got
 
 
 def test_a_march_on_a_land_takes_the_road_to_its_nearest_town():
@@ -230,15 +262,19 @@ def test_a_won_field_is_read_for_ninety_days_and_not_for_a_season():
 
 # -- TWO ARMIES ON ONE ROAD (v18 DAYS/1) ------------------------------------------------------------------------------------------------------------------------------------
 
-HEAD, HIS_SEAT, HIS_TOWN, CAPITAL = "p_npc_089", "off_katepano", "set_alt_1", "set_s_001"
+HEAD, HIS_SEAT, HIS_TOWN, CAPITAL = "p_npc_089", "off_katepano", "set_s_004", "set_s_001"     # as far apart as before, in two provinces (one march a season into each)
 
 
 def _facing(declarer, foe, second_day=1):
-    """The empire's host marches on the capital and the Crown's on the empire's town, one leg apart, `declarer` having declared the war (`None`: nobody has). The world, its driver, and the Crown's general."""
+    """The empire's host, already in the realm at `HIS_TOWN`, marches on the capital and the Crown's on `HIS_TOWN`, one leg apart, `declarer` having declared the war (`None`: nobody has). The world, its driver, and the Crown's general."""
     w = shipped_realm(0, fixtures=armyless_fixtures())
     d = SeasonDriver(w)
     if declarer:
         _war(w, d, declarer, foe)
+    for t in w.persons[HEAD].tenures:                       # ED-IN-0609: the empire has no town, so its army is stood in one it has come to
+        if t.live and t.kind in ("contain", "reside"):
+            t.object = HIS_TOWN
+    w.discard_caches()
     crown = next(p for p in _generals(w) if world_q.march_origin(w, p) == CAPITAL)
     seat = _generals(w)[crown]
     give_men(w, HEAD, HIS_SEAT)

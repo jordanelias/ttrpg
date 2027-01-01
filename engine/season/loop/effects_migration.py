@@ -16,7 +16,7 @@ from typing import Optional
 from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
-from ..queries.world_q import AT_STEM, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, held_in_place, ordered_to, place_of, residence_of, road_days, route, enemy_on_road
+from ..queries.world_q import AT_STEM, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, held_in_place, ordered_to, place_of, residence_of, road_cards, road_days, route, enemy_on_road
 from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of
@@ -131,6 +131,12 @@ def _delay_reason(w: "World", who: str, dest: str) -> Optional[str]:
     return ENEMY_REASON if found and enemy_on_road(w, who, found[0], (who,)) is not None else None
 
 
+def late_by(w: "World", who: str, a: Optional[str], b: str, tick: int) -> tuple:
+    """v19 ROADS: what `who` is told on arriving of the cards of season `tick` that made their road from `a` to `b` long: one read naming every reason (WITNESS keeps one a day), or none."""
+    why = " and ".join(args["why"] for _cid, args in road_cards(w, a, b, tick=tick))
+    return (Observation(who, LATE_STEM, why),) if why else ()
+
+
 def _entry_of(w: "World", a: "Act", origin: Optional[str], dest: str) -> tuple:
     """F2 (A-68, A-70; B23.05's draw belongs to the ARRIVAL, not the verb): AN ARMED MAN'S `move` ONTO LAND ANOTHER FACTION HOLDS takes the entry draw
     `march`'s unopposed entry takes (`world_q.arrival_entry`, the one body, keyed on the act) on the day he arrives, and its `travel.moved` carries the reading (`Event.ending`):
@@ -144,12 +150,12 @@ def _entry_of(w: "World", a: "Act", origin: Optional[str], dest: str) -> tuple:
     return arrival_entry(w, a.id, a.actor, dest, faction_holding(w, a.actor))
 
 
-def _set_out(w: "World", a: "Act", who: str, dest: str, days: int, settles: bool = False) -> None:
+def _set_out(w: "World", a: "Act", who: str, dest: str, days: int, settles: bool = False, mustered: Optional[str] = None) -> None:
     """v17 M.D1: THE DAY HE LEAVES. His live `contain` edges close and `Person.under_way` holds the rest: he stands nowhere until `arrival` or `turning_back` ends it."""
     origin, begun = place_of(w, who), (w.tick, a.day or FIRST_DAY)
-    by = tuple(r for r in route(w, origin, dest)[0][1:] if r in w.rungs)       # a town razed before he set out is a ruin on the road, and stops nobody
+    by = tuple(r for r in route(w, mustered or origin, dest)[0][1:] if r in w.rungs)       # a town razed before he set out is a ruin on the road, and stops nobody
     _leave(w, who)
-    w.persons[who].under_way = Underway(a, None, origin, begun, day_after(w.fixtures, begun, days), to=dest, by=by, settles=settles)
+    w.persons[who].under_way = Underway(a, None, origin, begun, day_after(w.fixtures, begun, days), to=dest, by=by, settles=settles, mustered=mustered)
 
 
 def _leave(w: "World", who: str) -> None:
@@ -196,7 +202,7 @@ def arrival(w: "World", who: str) -> Change:
     def perform() -> None:
         w.persons[who].under_way = None
         _come_to(w, u.act.id, who, u.to, settles)
-    return Change((Subject.entity("persons", who, earns=SETTLED if settles else MOVED, observed=arrived(w, who, u.to)),), perform,
+    return Change((Subject.entity("persons", who, earns=SETTLED if settles else MOVED, observed=arrived(w, who, u.to) + late_by(w, who, u.origin, u.to, u.begun[0])),), perform,
                   ending=_entry_of(w, u.act, u.origin, u.to))
 
 
@@ -236,15 +242,12 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     leaves him complying and staying, which is what a man who cannot go does; the refusal of a place outside the seat's
     purview is `_req_dispatch`'s, at the sender's act. G4: NAMES THE TRAVELLER, WHOLE, `_eff_move`'s one subject.
 
-    B28.03 (S1-B §2): OBEYING IS DRAWN, AND A WON ANSWER IS AN OBEDIENCE OWED. The row is a `graded_tasks` task, so a lost draw folds to `compliance.failed`
-    before this body (`loop/resolve.py::_fold`) and writes nothing: the writ still stands over him. At the three taking bands an `oblige` OPENS from him to the seat that issued it
-    (`world_q.issuing_seat`), carrying `OBEYED_WRIT` (`Tenure.obeyed`: an obedience, not an oath, so `state/gate.py::sworn_seats` gives the seat none of his
-    ground) and the band as `Tenure.degree`, for the writ's own term -- to its last clock stage's due tick, half of it at Partial (`_writ_term`). No edge opens
-    for a seatless writ, a seat he holds himself, or a seat he already owes a live `oblige` (an oath or an obedience: one obedience at a time, and a sworn man owes the seat already). `"oblige"` is
-    a literal here, so the opener walk (`data/verbs.py::_derive_openers_from_effects`) reads `comply` among its openers, and `stakes_ob["oblige"]` prices
-    his draw (`sigma.py::_stakes_kind`). HIS `hold` ON THE WRIT IS NOT CLOSED (S1-B §2 closes it): the writ stays in his hand as the paper of the order, the tree's one owner of
+    B28.03 (S1-B §2), ED-IN-0614: OBEYING IS CHOSEN AND NEVER DRAWN, AND IT IS AN OBEDIENCE OWED. An `oblige` OPENS from the one who obeys to the seat that issued the writ
+    (`world_q.issuing_seat`), carrying `OBEYED_WRIT` (`Tenure.obeyed`: an obedience, not an oath, so `state/gate.py::sworn_seats` gives the seat none of their ground), for the writ's own
+    term (`_writ_term`). No edge opens for a seatless writ, a seat they hold themselves, or a seat they already owe a live `oblige` (an oath or an obedience: one obedience at a time, and a
+    sworn person owes the seat already). `"oblige"` is a literal here, so the opener walk (`data/verbs.py::_derive_openers_from_effects`) reads `comply` among its openers. HIS `hold` ON THE WRIT IS NOT CLOSED (S1-B §2 closes it): the writ stays in his hand as the paper of the order, the tree's one owner of
     "already answered" is `world_q.writs_addressed`'s netting of an answered writ, and MATTER ripens a writ's stages only while someone holds it (`loop/matter.py`, "its winder is
-    gone"), so a closed hold would stop the writ's own clock. [ASSUMPTION; medium; Jordan to correct; revert: this paragraph's writes, and the row back to `brute: own`.]"""
+    gone"), so a closed hold would stop the writ's own clock. [ASSUMPTION; medium; Jordan to correct; revert: this paragraph's writes.]"""
     if put_off(a.payload):
         return NO_CHANGE                # v17 M.D5: word sent back that it waits; the fold says so (`compliance.deferred`)
     writ = subject_of(a)
@@ -257,7 +260,7 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     nt = None
     if seat is not None and not owed:
         nt = Tenure(H(w.world_seed, w.tick, a.actor, f"oblige:{seat}:{a.id}"), a.actor, seat, "oblige",
-                    since=w.tick, degree=getattr(res, "degree", None), term=_writ_term(w, a, rec, res), payload={OBEYED_WRIT: writ})
+                    since=w.tick, term=_writ_term(w, a, rec), payload={OBEYED_WRIT: writ})
         subjects += (Subject.edge(nt, _ANSWERED),)
     # Only an ADDRESSEE is sent by the order: the fold's `comply` cell asks a claim of the terms in the actor's own ledger, which every
     # witness of a proclaimed `dispatch` holds (B21.18), so the addressee test is asked here, `person_q.addressed_to`'s, the one owner.
@@ -278,17 +281,13 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     return Change(subjects, perform)
 
 
-def _writ_term(w: "World", a: "Act", rec, res: "Resolution | None") -> Optional[Term]:
-    """B28.03 (S1-B §2): THE TERM AN OBEDIENCE IS OWED FOR -- to the writ's last clock stage's due tick (`is_clock_stage`: the stages `issue` winds and MATTER
-    ripens), or HALF the ticks to it, never under one, at Partial (`effects_governance._provisional`'s reading of the band: `task_share` below 1). A writ with
-    no clock stage still due owes the `oblige` term every opener mints (`_new_oblige_term`, `oblige_term`), halved at Partial. [ASSUMPTION: the writ's due
-    ticks are its `stages` entries -- basis: S1-B §2's `evade` stage `(due, "answer:<pid>")` on `Record.stages`; revert: `_new_oblige_term` alone.]"""
-    partial = _share(res) < 1
+def _writ_term(w: "World", a: "Act", rec) -> Optional[Term]:
+    """B28.03 (S1-B §2): THE TERM AN OBEDIENCE IS OWED FOR -- to the writ's last clock stage's due tick (`is_clock_stage`: the stages `issue` winds and MATTER ripens). A writ with no
+    clock stage still due owes the `oblige` term every opener mints (`_new_oblige_term`, `oblige_term`)."""
     dues = [st[0] for st in (getattr(rec, "stages", None) or ()) if is_clock_stage(st) and st[0] > w.tick]
     if not dues:
-        return _new_oblige_term(w, a, partial)
-    n = max(dues) - w.tick
-    return Term(w.tick + (max(1, n // 2) if partial else n), a.id)
+        return _new_oblige_term(w, a, False)
+    return Term(max(dues), a.id)
 
 
 def _arrival_only(w: "World", dest) -> bool:

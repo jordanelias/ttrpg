@@ -10,10 +10,11 @@ import pytest
 from ..boot.realm import build_realm
 from ..data import rosters, tensions
 from ..data.matrix import Step, WriteClass
+from ..data.requires import Observation
 from ..loop import matter as M
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Claim, Tenure
+from ..state.carriers import Act, Claim, Tenure
 from ..state.ids import ROOT
 
 AUTUMN = rosters.SEASONS_OF_YEAR.index("autumn")
@@ -93,6 +94,35 @@ def test_hands_are_counted_in_heads_and_not_in_health_and_a_visitor_is_no_hand()
     assert world_q.labour(w, rung) == before
 
 
+def test_a_villages_own_crowd_works_its_fields_and_what_they_bring_in_is_its_towns(monkeypatch):
+    """v19 PROVINCES: a place keeps its ground and its hands (lose half its crowd and ITS harvest falls, not its town's), and what it brings in goes to the town's store, never its own."""
+    whole, halved = _fresh(), _fresh()
+    village, town = next((s.rung, world_q.settlement_at(whole, s.rung)) for s in sorted(whole.sites.values(), key=lambda s: s.id)
+                         if s.kind == "field" and world_q.settlement_at(whole, s.rung) != s.rung)
+    crowd = next(p for p in world_q.presence(halved, village) if halved.persons[p].is_cohort)
+    for w in (whole, halved):          # each made with a crowd of four; one has since lost two
+        w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((r, 4 if r == village else n) for r, n in w.fixtures.get("hands_at_founding")))
+    whole.persons[crowd].weight, halved.persons[crowd].weight = 4, 2
+    as_built, ratios = dict(world_q.labour_ratios(whole)), dict(world_q.labour_ratios(halved))
+    assert ratios[village] < 0.51 and as_built[village] > 0.9 and ratios.get(town) == as_built.get(town), (as_built.get(village), ratios[village])
+    stored = []
+    for w in (whole, halved):
+        before = (w.rungs[town].stores or {}).get("grain", 0)
+        _barrier(w, AUTUMN, stocked=0)
+        assert _harvest(w, village) > 0 and not (w.rungs[village].stores or {}).get("grain")
+        stored.append((w.rungs[town].stores or {}).get("grain", 0) - before)
+    assert stored[1] < stored[0], stored
+    # its town's dearth is told to it, and reads to it as a sign about where it stands
+    other = next(p for p in world_q.presence(whole, town) if whole.persons[p].is_cohort)
+    short = Observation(town, "shortfall:grain", 10)
+    assert crowd in world_q.cohorts_told_of(whole, short) and other not in world_q.cohorts_told_of(whole, short)   # CONTROL: the town's own crowd stands there
+    who, seen = whole.persons[crowd], []
+    monkeypatch.setattr(world_q, "governors_named", lambda _w, _p: seen.append(_p.id) or ("lord",))
+    assert world_q.unrest_governors(whole, who) == ()                        # CONTROL: they have heard of no dearth
+    who.ledger.append(Claim("c_short", crowd, town, "shortfall:grain", 10, whole.tick, "inferred", 100, None))
+    assert world_q.unrest_governors(whole, who) == ("lord",)
+
+
 def test_the_built_realm_makes_the_salt_it_eats():
     """The built realm at seed 1, one barrier with no card: the salt stock is no lower after it (v18 FOOD/1, A2; kept from the table of hands' file)."""
     w = build_realm(1)
@@ -150,3 +180,48 @@ def test_a_lord_who_heard_his_harbour_was_damaged_knows_where_to_order_it_mended
     assert site.rung not in world_q.worn_known(w, lord)
     lord.ledger.append(Claim(id="c_worn", holder=lord.id, subject=site.id, predicate="condition.worn", value=True, when=1, source="firsthand", confidence=1000, visibility="own"))
     assert site.rung in world_q.worn_known(w, lord)
+
+
+def test_a_holder_hears_that_a_storm_wore_his_harbour_and_no_one_else_does():
+    """A holder hears of the state of what he holds: the storm's fifth reaches the holder of the harbour's land wherever he stands. CONTROL: `site_news_step` 0, he is not told."""
+    for step, told in ((200, True), (0, False)):
+        w = _fresh()
+        w.fixtures = w.fixtures.sweep("site_news_step", step)
+        site = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour"
+                    and world_q.governing_hold(w, s.rung).subject not in world_q.presence(w, s.rung))      # an absent holder: presence tells him nothing
+        holder = world_q.governing_hold(w, site.rung).subject
+        card = next(c for c in tensions.deck() if c.id == "card_storm_on_the_quay")
+        d = SeasonDriver(w)
+        w.step = Step.MATTER
+        M.CARD_EFFECTS[card.effects[0][0]](w, mint_token(w, WriteClass.MATTER), world_q.settlement_at(w, site.rung), card.effects[0][1], ROOT)
+        events = list(w._emitted_by_write)
+        w._emitted_by_write.clear()
+        d.witness(mint_token(w, WriteClass.INTERIOR), events)
+        assert (site.rung in world_q.worn_known(w, w.persons[holder])) is told
+        hearers = {pid for pid, p in w.persons.items() if any(c.subject == site.id and c.predicate == "condition.worn" for c in p.ledger)}
+        there = set(world_q.presence(w, site.rung))
+        assert hearers - there == ({holder} if told else set()), hearers - there
+
+
+def test_a_holder_who_heard_his_harbour_was_worn_hears_that_it_was_mended():
+    """The holder is away: the storm tells him it fell, and another's mending, witnessed, tells him it rose, so he no longer knows the place worn."""
+    w = _fresh()
+    site = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour"
+                and world_q.governing_hold(w, s.rung).subject not in world_q.presence(w, s.rung))
+    holder = world_q.governing_hold(w, site.rung).subject
+    card = next(c for c in tensions.deck() if c.id == "card_storm_on_the_quay")
+    d = SeasonDriver(w)
+    w.step = Step.MATTER
+    M.CARD_EFFECTS[card.effects[0][0]](w, mint_token(w, WriteClass.MATTER), world_q.settlement_at(w, site.rung), card.effects[0][1], ROOT)
+    events = list(w._emitted_by_write)
+    w._emitted_by_write.clear()
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    assert site.rung in world_q.worn_known(w, w.persons[holder])
+    mender = next(p for p in world_q.presence(w, site.rung) if p != holder)
+    w.tick += 1
+    mended = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="a_mend", actor=mender, verb="restore", payload={"site": site.id})], w.fixtures.get("contest_max_depth"))
+    w.log.extend(mended)
+    assert "site.restored" in [e.kind for e in mended]
+    assert holder not in world_q.presence(w, site.rung)
+    d.witness(mint_token(w, WriteClass.INTERIOR), mended)
+    assert site.rung not in world_q.worn_known(w, w.persons[holder])

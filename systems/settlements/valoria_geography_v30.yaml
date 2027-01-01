@@ -15,10 +15,24 @@ meta:
   authority: "ED-779 / PP-707 / PP-709"
   status: PROVISIONAL
 
-# ─── PROVINCES (17) ───
-# v19 MATERIALS (ED-SE-0105): each province's `wood` and `iron` is none, some or lots -- nothing is mined or counted. "Lots" is a surplus others reach by road,
-# "some" is enough for itself. [ASSUMPTION; Jordan to correct]: every level below is a draft.
+# ─── PROVINCES (7) ───
+# v19 PROVINCES part 3 (ED-SE-0112): a province is a fixed list of towns (their settlement ids). Himmelenger is in none. No hold is ever written on a province.
 provinces:
+  P1: {name: Valorsplatz province, towns: [S-001, S-003, S-014]}
+  P2: {name: Kronmark province,    towns: [S-004, S-006, S-007]}
+  P3: {name: Feldmark province,    towns: [S-009, S-012]}
+  P4: {name: Gransol province,     towns: [S-018, S-016, S-021]}
+  P5: {name: Saltbrück province,   towns: [S-020, S-023]}
+  P6: {name: Sigurdshelm province, towns: [S-031, S-028, S-026]}
+  P7: {name: Sundfjord province,   towns: [S-033, S-034]}
+
+# ─── OLD AREAS (17) ───
+# The seventeen map areas. What an area states (wood, iron, border, anchor; and, by the same code, `cohorts.yaml`'s temperament and the season cards' scales) is read by every town that stands in it.
+# Each town has a territory rung of its own (`settlements: <id>: territory:`): the area's code for its chief town, T18..T21 for Königsbrück, Goldenfurt, Saltbrück and Sundfjord.
+# `data/geography.py::area_of` is the one reader of which area a territory is in.
+# v19 MATERIALS (ED-SE-0105): each area's `wood` and `iron` is none, some or lots -- nothing is mined or counted. "Lots" is a surplus others reach by road,
+# "some" is enough for itself. [ASSUMPTION; Jordan to correct]: every level below is a draft.
+areas:
   T1:
     name: Valorsplatz
     wood: some
@@ -274,6 +288,7 @@ settlements:
     stats: [4, 3, 4]
     description: "Royal court. Palace, Riverside trade quarter, and Cathedral collapse into this settlement as districts (PP-726). Lion's Table HQ. Torben resides here."
   S-002:
+    place_of: S-001
     name: Auerheim
     territory: T1
     type: Town
@@ -283,7 +298,7 @@ settlements:
     description: Valorsplatz province spoke. Latinate riverside market town.
   S-003:
     name: Königsbrück
-    territory: T1
+    territory: T18
     type: Town
     controller: Crown
     coords: [1440, 1200]
@@ -298,6 +313,7 @@ settlements:
     stats: [3, 1, 3]
     description: "Agricultural heartland center. Crown's breadbasket administration."
   S-005:
+    place_of: S-004
     name: Saatfeld
     territory: T2
     type: Village
@@ -307,7 +323,7 @@ settlements:
     description: Kronmark province spoke. Grain village, forms the Kronmark intra-province triangle with S-004/S-006.
   S-006:
     name: Goldenfurt
-    territory: T2
+    territory: T19
     type: Town
     controller: Crown
     coords: [1350, 830]
@@ -322,6 +338,7 @@ settlements:
     stats: [1, 4, 4]
     description: NE pass fortress. Primary Altonian chokepoint. Fort Level 3 (max 4). Garrison Town collapses into this settlement as a civilian-quarter district (PP-726).
   S-008:
+    place_of: S-007
     name: Tiefental
     territory: T3
     type: Village
@@ -338,6 +355,7 @@ settlements:
     stats: [4, 0, 3]
     description: Breadbasket territory. Granary complex. Hafenmark food dependency anchor. Storehouse collapses into this settlement as an industrial district (PP-726).
   S-010:
+    place_of: S-009
     name: Erntehof
     territory: T5
     type: Village
@@ -346,6 +364,7 @@ settlements:
     stats: [1, 0, 2]
     description: Feldmark province spoke. Harvest-collection village, forms the Feldmark intra-province triangle with S-009/S-011.
   S-011:
+    place_of: S-009
     name: Spelzdorf
     territory: T5
     type: Village
@@ -362,6 +381,7 @@ settlements:
     stats: [2, 0, 2]
     description: Southern farming settlement. Calamity-adjacent. Population uneasy. Watch collapses into this settlement as an outpost district (PP-726).
   S-013:
+    place_of: S-012
     name: Aschenbach
     territory: T6
     type: Village
@@ -379,6 +399,7 @@ settlements:
     stats: [1, 4, 4]
     description: Military headquarters. Löwenritter base. 5-way connection hub. Fort Level 3. Citadel, Market, and Barracks collapse into this settlement as districts (PP-726) — fortress-city itself is the gate.
   S-015:
+    place_of: S-014
     name: Nordhain
     territory: T14
     type: Village
@@ -395,6 +416,7 @@ settlements:
     stats: [2, 0, 2]
     description: Timber processing. Remote valley settlement.
   S-017:
+    place_of: S-016
     name: Holzbrück
     territory: T7
     type: Village
@@ -411,6 +433,7 @@ settlements:
     stats: [4, 2, 4]
     description: "Hafenmark constitutional capital. Baralta's court. Parliament, Harbor, and Market Quarter collapse into this settlement as districts (PP-726). Western sea trade, Schoenland route."
   S-019:
+    place_of: S-018
     name: Niedersol
     territory: T8
     type: Town
@@ -420,7 +443,7 @@ settlements:
     description: Gransol province spoke. Lake-shore commerce town, forms the Gransol intra-province triangle with S-018/S-020.
   S-020:
     name: Saltbrück
-    territory: T8
+    territory: T20
     type: Town
     controller: Hafenmark
     coords: [760, 500]
@@ -435,6 +458,7 @@ settlements:
     stats: [1, 3, 3]
     description: NW pass fortress. Secondary Altonian chokepoint. Fort Level 2. Village collapses into this settlement as a civilian-quarter district (PP-726).
   S-022:
+    place_of: S-021
     name: Gelbgrund
     territory: T10
     type: Village
@@ -451,6 +475,7 @@ settlements:
     stats: [2, 0, 3]
     description: Miner settlement. Guild labor presence. Mines collapse into this settlement as an industrial district (PP-726).
   S-024:
+    place_of: S-023
     name: Erzbach
     territory: T17
     type: Village
@@ -459,6 +484,7 @@ settlements:
     stats: [1, 0, 2]
     description: Halvarshelm province spoke. Ore-stream mining village, forms the Halvarshelm intra-province triangle with S-023/S-025.
   S-025:
+    place_of: S-023
     name: Schmiedhof
     territory: T17
     type: Village
@@ -475,6 +501,7 @@ settlements:
     stats: [2, 0, 2]
     description: Highland settlement. Einhir heritage site. RM presence. Lodge collapses into this settlement as a hidden-site district (PP-726).
   S-027:
+    place_of: S-026
     name: Skogheim
     territory: T4
     type: Village
@@ -491,6 +518,7 @@ settlements:
     stats: [2, 0, 2]
     description: Central fjord settlement.
   S-029:
+    place_of: S-028
     name: Geirsvik
     territory: T11
     type: Village
@@ -499,6 +527,7 @@ settlements:
     stats: [1, 0, 2]
     description: Halvardshelm province spoke. Fjord-inlet fishing village, forms the Halvardshelm intra-province triangle with S-028/S-030.
   S-030:
+    place_of: S-028
     name: Yrnastead
     territory: T11
     type: Village
@@ -515,8 +544,9 @@ settlements:
     stats: [3, 2, 3]
     description: "Varfell seat. Vaynard's court. Private Collection housed here. Cove collapses into this settlement as a fjord-port district (PP-726)."
   S-032:
+    place_of: S-033
     name: Brynjard
-    territory: T12
+    territory: T21
     type: Town
     controller: Varfell
     coords: [500, 1780]
@@ -524,7 +554,7 @@ settlements:
     description: Sigurdshelm province spoke. Ducal-capital-adjacent market town, forms the Sigurdshelm intra-province triangle with S-031/S-033.
   S-033:
     name: Sundfjord
-    territory: T12
+    territory: T21
     type: Town
     controller: Varfell
     coords: [600, 1920]
@@ -539,6 +569,7 @@ settlements:
     stats: [2, 0, 2]
     description: Southern fishing settlement. Calamity-adjacent. Shrine collapses into this settlement as a sacred-site district (PP-726).
   S-035:
+    place_of: S-034
     name: Salgrund
     territory: T13
     type: Village

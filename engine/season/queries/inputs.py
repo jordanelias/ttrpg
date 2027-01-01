@@ -487,6 +487,7 @@ def is_declined(st) -> bool:
 # the determining act, written by `_eff_determine`). The Event kind is the one `convene` and `determine` declare for it.
 # [JUSTIFIED: `voided` 4 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B27.12), not a tunable.]
 VOIDED_STAGE, VOIDED_KIND = "voided", "matter.voided"
+ACCEPTED_STAGE = "accepted"         # v19 WAR AND PEACE: `(tick, "accepted", war, act)` on a peace, written once by the other side's head: it ends that war for both sides
 STRUCK_CAUSE = "struck"        # the host's cause; `"bench"` and `"quorum"` are the `determine` conjunct names a refusal answered at (`world_q.void_cause`)
 
 
@@ -1254,8 +1255,8 @@ class PhaseSummary:
     """What one phase of a battle (six ticks, `TICKS_PER_PHASE`) cost each side (B20.05, SCN §D). `phase` counts from 0; a bout's phases fold onto the
     same three, so a field of several bouts has at most three. `attacker` and `defender` are each `(lost_share, parts_broken)`: the share of the side's
     men the phase took, an integer on the body scale (the difference of the side's quantised survivors at the phase's two ends, so the phases of a side
-    add to `scale - share` exactly), and how many of its units broke in the phase. `flanked` is `(attacker, defender)`: whether the phase's contact struck that
-    side on the flank or rear on the whole (its mean octagon multiplier over the phase's exchanges at the flank's or above)."""
+    add to `scale - share` exactly), and how many of its units broke in the phase. `flanked` is `(attacker, defender)`: whether any unit of that
+    side was struck on a side or from behind in the phase, by the place it was struck."""
     phase: int
     attacker: tuple = (0, 0)
     defender: tuple = (0, 0)
@@ -1274,16 +1275,12 @@ class FieldReport:
     battle in order, `()` where none was fought or none was traced. `orders_fired` (B20.06, MGR §6) is `((tick, unit, trigger), ...)`, each standing order
     the engine applied, in the order applied: the tick, the name the unit goes by in a window's view and an action, and the order's trigger (`()` where none fired).
     The commander's actions taken are not a second member: they are `FieldOutcome.interventions`, which the report is written beside (one copy).
-    `truncated_troops` (B20.07, R-29) is the troops the engine dropped from the fight for want of a sub-phase: the engaged-troop weight of the pairs in
-    the depth groups past the fifth (`config.MAX_SUB_PHASES`), which deal no damage that tick, summed over every tick of every bout, a whole number.
-    A troop dropped on several ticks is counted on each. `0` is a field no group of which was past the bound.
     `draws` (B20.23, 27_MB_C 27C-1) is `((bout, tick, side, unit, kind, band), ...)`, each named draw the field made, in the order it fell: the bout it fell in
     (counted from 1), then the tick (bout-local; `None` for a draw made outside a tick: the recall, the feint), the side `A` or `B`, the unit, the kind (`stand`,
-    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`, `shock`, and B30.03's `duel`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
+    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`, `shock`, `panic`, `strain`, `spent`, and B30.03's `duel`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
     field's duration, `bouts x deployment.scale.bout_minutes`; `0` where no field was traced."""
     phases: tuple = ()
     orders_fired: tuple = ()
-    truncated_troops: int = 0
     draws: tuple = ()
     minutes: int = 0
 

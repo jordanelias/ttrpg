@@ -37,7 +37,8 @@ pytestmark = pytest.mark.flat_fold
 
 ACTOR, SEAT, ORIGIN = "p_npc_033", "off_spymaster", "set_s_014"
 CROWN, CHURCH, HAFEN = "fac_valorsmark", "fac_church_of_solmund", "fac_hafenmark"
-DEFENDED_TOWN, UNDEFENDED, DEFENDED_TERR = "set_s_036", "terr_T7", "terr_T9"
+DEFENDED_TOWN, UNDEFENDED, DEFENDED_TERR = "set_s_036", "set_s_016", "terr_T9"
+RUINS_LAND = "terr_T15"     # ED-SE-0112: a town and its land are one march target, the town; a land that is no one town's is marched on itself
 
 
 
@@ -194,12 +195,12 @@ def test_a_move_cannot_seat_a_person_at_a_territory():
 def test_an_army_parked_at_a_territory_can_march_on():
     w = build_realm(0, fixtures=armyless_fixtures())
     give_army(w, ACTOR, SEAT)                      # WAR/4: the marshal commands an army with men in it, so he may set out, and set out again
-    kinds = _fold(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
-    assert "army.arrived" in kinds and world_q.standing_at(w, UNDEFENDED, CROWN)
+    kinds = _fold(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": RUINS_LAND}, via=SEAT))
+    assert "army.arrived" in kinds and world_q.standing_at(w, RUINS_LAND, CROWN)
     nxt = Act(id="m2", actor=ACTOR, verb="march", payload={"subject": DEFENDED_TOWN}, via=SEAT)
     claimants, subject, rung = sides_of(w, nxt, DEFENDED_TOWN, "a field")
     assert claimants and ACTOR in claimants, "the parked army had no origin"
-    assert set(claimants) <= set(world_q.standing_at(w, UNDEFENDED, CROWN)), "a territory mustered its whole subtree"
+    assert set(claimants) <= set(world_q.standing_at(w, RUINS_LAND, CROWN)), "a territory mustered its whole subtree"
 
 
 def test_a_territory_field_is_not_a_walled_assault():
@@ -244,12 +245,12 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     cohorts = _crown_levy(w, strategy="line", troop_type="spearmen")
     hafen = _governed_cohorts(w, HAFEN)
     cmdr = world_q.members(w, HAFEN)[0]
-    inside = sorted(world_q.descendants(w, "set_s_016"))[0]
+    inside = RUINS_LAND      # ED-SE-0112: open ground that is still marched on itself; a town is stormed, and only the units that storm it bleed
     for t in w.tenures:
         if t.subject == cmdr and t.kind == "contain" and t.live:
             t.until = w.tick
     w.add_tenure(Tenure("t_cmdr_in", cmdr, inside, "contain", w.tick))
-    assert cmdr in world_q.mustered(w, UNDEFENDED, HAFEN), "fixture: the Hafenmark commander stands in the territory"
+    assert cmdr in world_q.mustered(w, RUINS_LAND, HAFEN), "fixture: the Hafenmark commander stands in the territory"
     hvia = _seat(w, cmdr, "Hafenmark")
     _fold(w, Act(id="mkh", actor=cmdr, verb="create_record",
                  payload={"record": "hafen_army", "kind": "army", "rung": "set_s_016", "subject_matter": A.new(HAFEN)}))
@@ -261,13 +262,14 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     for i, c in enumerate(hafen):
         _fold(w, Act(id=f"ah{i}", actor=cmdr, verb="assign_troops",
                      payload={"subject": "hafen_army", "name": ("g", "g_2")[i % 2], "cohort": c, "count": R.under_arms_cap(2)}))
-    before = {c: w.persons[c].body for c in cohorts + hafen}
+    before = {p: x.body for p, x in w.persons.items() if x.is_cohort}
     _war(w, SeasonDriver(w), CROWN, HAFEN)         # at war: in peace the entry is judged first and may be let in unfought, and this test reads a fought field
-    kinds = _fold(w, Act(id="mm", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
+    kinds = _fold(w, Act(id="mm", actor=ACTOR, verb="march", payload={"subject": RUINS_LAND}, via=SEAT))
     assert {"field.won", "field.lost"} & set(kinds), kinds
     after = {c: w.persons[c].body if c in w.persons else 0 for c in before}
     hurt = {c for c in before if after[c] < before[c]}
     assert hurt, ("nobody bled", kinds)
-    side = set(cohorts) if "field.lost" in kinds else set(hafen)
-    assert hurt == side, (kinds, sorted(hurt))
-    assert all(after[c] == before[c] for c in set(before) - side), "the winning army's cohorts were hurt"
+    beaten, victors = (cohorts, hafen) if "field.lost" in kinds else (hafen, cohorts)
+    assert set(beaten) <= hurt <= set(beaten) | set(victors), (kinds, sorted(hurt))      # a victor's cohorts may bleed too, each its own part (CR-24); nobody else's do
+    lost = [1 - sum(after[c] for c in side) / sum(before[c] for c in side) for side in (beaten, victors)]
+    assert lost[0] > lost[1], ("the winning army's cohorts bled the more", lost)

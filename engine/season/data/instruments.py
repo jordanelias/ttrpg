@@ -31,14 +31,15 @@ INSTRUMENTS_YAML = files.INSTRUMENTS_YAML
 # ---------------------------------------------------------------------------
 _TOP_KEYS = frozenset({"forms"})
 _FORM_KEYS = frozenset({"id", "made_by", "in_person", "grantor_act", "offered_when", "term", "lapse", "due", "forbears", "grade", "source"})
+TITHE_FORM = "tithe"                            # the one form with no clause: MONEY takes the tithe, and refusing this agreement holds it back (`queries/world_q.py::tithe_withheld`)
 _DUE_KEYS = frozenset({"by", "kind", "every", "to"})
 _FORBEAR_KEYS = frozenset({"by", "kind", "over"})
 #: the reasons a form is offered; `decision/options.py::FORM_REASONS` reads each, and is held to this set where it is built
-OFFERED_WHEN = frozenset({"war_other_side", "head_accepting", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "never"})
+OFFERED_WHEN = frozenset({"war_other_side", "war_other_side_here", "head_accepting", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "church_on_land", "never"})
 MADE_BY = frozenset({"issue", "covenant"})           # the verbs whose mint may name a form (`rosters.yaml: choice_sourced` fans `form` on exactly these)
 SIDES = frozenset({"grantor", "grantee"})            # the instrument's maker; each person its `to` names
 DUE_PLACES = frozenset({"grantor_rung", "grant_ground"})
-FORBEAR_OVER = frozenset({"grant_ground", "grantee"})
+FORBEAR_OVER = frozenset({"grant_ground", "grantee", "grantor"})
 LAPSES = frozenset({"reverts", "stands"})
 GRADES = frozenset({"assumption", "ruled"})
 ONCE, YEAR = "once", "year"                          # `every`'s two words: one period from the making on; the length of `seasons_of_year`
@@ -139,7 +140,7 @@ def load_form(row, deed_kinds: frozenset) -> Form:
             raise SystemExit(f"instruments.yaml: {name!r} has `{key}: {row[key]!r}`, not a list of clauses (`[]` for none).")
     due = tuple(_clause(name, c, _DUE_KEYS, deed_kinds) for c in row["due"])
     forbears = tuple(_clause(name, c, _FORBEAR_KEYS, deed_kinds) for c in row["forbears"])
-    if not due and not forbears:
+    if not due and not forbears and name != TITHE_FORM:       # v19 PARISH: the tithe's effect is its refusal (`world_q.tithe_withheld`), not a clause
         raise SystemExit(f"instruments.yaml: {name!r} carries no clause; a form with none is the bare decree, which is no form.")
     return Form(name, row["made_by"], row["in_person"], row["grantor_act"], row["offered_when"], term, row["lapse"], due, forbears, row["grade"], row["source"])
 
@@ -172,6 +173,7 @@ PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows who
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
 assert ACCORD_FORM in INSTRUMENTS, "instruments.yaml lost its `accord` row"
+assert TITHE_FORM in INSTRUMENTS, "instruments.yaml lost its `tithe` row"
 
 
 def forms_made_by(verb: str, granted) -> tuple:

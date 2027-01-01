@@ -15,8 +15,15 @@ INDIVIDUATION IS A REFUSAL"*): a `dispatch` naming an id the world does not hold
 
 from __future__ import annotations
 
+from typing import Optional
+
 from ..data import cast
 from ..data.matrix import Step
+from ..state.gate import waits_on_claim
+from ..data.rosters import NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
+from ..data.geography import place_names
+from ..state.gate import CLAIM, CONFERRAL, filled_by
+from ..state.ids import H, ROOT
 from ..queries import world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Person, Rung, Tenure, generated_attributes
@@ -47,7 +54,7 @@ def _heritage_at(w, at: str):
                   if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
         if crowds:
             return min(crowds, key=lambda p: (-p.weight, p.id)).heritage
-        if w.rungs[rung].kind == "territory":
+        if rung == world_q.enclosing_province(w, at):
             break
     return None
 
@@ -92,6 +99,10 @@ def census(self, token: Token) -> None:
         # not its actor), so the person is individuated where the order was given, on the
         # day it was given (v17 M.C); a place razed since is none, and the demand individuates nobody (below).
         at = world_q.event_place(w, e)
+        raiser = None
+        if pid.startswith(NEWCOMER_PREFIX):     # v19 JOINING: someone of the seat's own place (`demanded_person` holds the cast's room for them)
+            raiser = a.actor
+            at = _seat_home(w, pid[len(NEWCOMER_PREFIX):].partition("#")[0], at)
         if at not in w.rungs:
             TRACE.note(f"{e.id} demanded {pid!r} at no place; individuated nobody "
                        "(F.30: a Person with no `contain` edge is nowhere)")
@@ -119,13 +130,61 @@ def census(self, token: Token) -> None:
                        "person; individuated nobody")
             continue
         w.write("exists", token,
-                lambda pid=pid, at=at: _individuate(w, pid, at),
+                lambda pid=pid, at=at, raiser=raiser: _individuate(w, pid, at, raiser),
                 record_kind="Person", fieldname="exists", driver="Event",
                 emits="person.individuated", subject=pid, causes=[e.id])
+    _keep_posts(w, token)
     TRACE.step("CENSUS", "leave")
 
 
-def _individuate(w, pid: str, at: str) -> None:
+def kept_by_a_stand_in(off) -> bool:
+    """ED-FA-0126: IS `off` A POST A STAND-IN KEEPS WHEN NOBODY OF NAME HAS IT: one with work to it, on ground, filled by being given. Not the great seats (a throne or duchy is claimed; a house's
+    head is the house's own to choose), not a regency, and not a title with no work. [ASSUMPTION; medium; Jordan to correct]"""
+    return (bool(off.remit_acts) and off.rung is not None and off.id not in HEAD_SEAT.values() and off.id not in REGENT_FOR
+            and CONFERRAL in filled_by(off) and CLAIM not in filled_by(off))
+
+
+def stand_in_for(w, off, at: str) -> tuple:
+    """`(person id, what they are called)` of a stand-in for `off` from `at`: named by the post and nothing else."""
+    place = place_names().get(off.rung, "")
+    return f"{STAND_IN_PREFIX}{off.id}#{w.tick}", f"the acting {off.post}" + (f" of {place}" if place else "")
+
+
+def _keep_posts(w, token: Token) -> None:
+    """ED-FA-0126: A POST THAT HAS STOOD EMPTY A SEASON IS KEPT BY SOMEBODY OF ITS PLACE, and one who has given way (their post given to another) leaves play. A stand-in's hold
+    opens in the write that brings them in and reports no `tenure.opened`, so whoever may fill the post goes on believing it empty and looking for somebody."""
+    holding = {t.subject for t in w.tenures if t.kind == "hold" and t.live}
+    for pid in [p for p in w.persons if is_stand_in(p) and p not in holding]:
+        w.write("exists", token, lambda pid=pid: w.remove_person(pid), record_kind="Person", fieldname="exists",
+                driver="Event", emits="tenure.closed", subject=pid, causes=[ROOT])
+    taken = {t.object for t in w.tenures if t.kind == "hold" and (t.live or t.until == w.tick)}
+    taken |= {o for e in w.estates.values() if e["tick"] == w.tick for o in e["objects"]}      # one who died this season: their holds have left `w.tenures`
+    for oid, off in sorted(w.offices.items()):
+        if oid in taken or not kept_by_a_stand_in(off) or waits_on_claim(w, off):      # a dead duke's own town waits on the claim
+            continue
+        at = _seat_home(w, oid, None)
+        if at not in w.rungs or not rung_kind_ascends("person", w.rungs[at].kind):
+            continue
+        pid, name = stand_in_for(w, off, at)
+
+        def come(pid=pid, name=name, at=at, oid=oid):
+            _individuate(w, pid, at)
+            w.persons[pid].name = name
+            w.add_tenure(Tenure(H(w.world_seed, w.tick, pid, f"hold:{oid}"), pid, oid, "hold", w.tick))
+        w.write("exists", token, come, record_kind="Person", fieldname="exists", driver="Event",
+                emits="person.individuated", subject=pid, causes=[ROOT])
+
+
+def _seat_home(w, seat: str, asked_at: Optional[str]) -> Optional[str]:
+    """v19 JOINING: WHERE SOMEONE OF A POST'S PLACE STANDS: where they were asked for, if that lies in the post's ground, else the first settlement of it."""
+    ground = w.offices[seat].rung if seat in w.offices else None
+    if ground is None or (asked_at is not None and ground in ancestry(w, asked_at)):
+        return asked_at
+    towns = sorted(r for r in descendants(w, ground) if r in w.rungs and w.rungs[r].kind == "settlement")
+    return towns[0] if towns else ground
+
+
+def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # `born`: a person minted now is `age_at_build` old NOW (v9 IN-34); the bare default would be
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
     # `attributes`: the sheet is drawn by the build's own owner (B01a.02), passed to the constructor and not
@@ -134,7 +193,13 @@ def _individuate(w, pid: str, at: str) -> None:
     # `heritage` is so set here as well as at build (`04` §B writes "at world build only"): a constructor argument, as `attributes` is.
     heritage = _heritage_at(w, at)
     name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
-    w.persons[pid] = Person(pid, name, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
+    taken, n = {p.name for p in w.persons.values()}, 0
+    while name in taken and heritage is not None and n < 8:      # [JUSTIFIED: a bound on tries, not a quantity of the game] no two of one full name, while the lists can tell them apart
+        n += 1
+        name = _name_of(w.world_seed, f"{pid}#{n}", heritage)
+    # a patron: they think well of whoever raised them [ASSUMPTION; Jordan to correct: one stance row at the grudge's weight]
+    stance = [] if raiser is None else [(raiser, 1.0, w.fixtures.get("field_grudge_weight"))]
+    w.persons[pid] = Person(pid, name, stance=stance, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
                             attributes=generated_attributes(w.world_seed, pid,
                                                             w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")

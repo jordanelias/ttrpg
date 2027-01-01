@@ -1,6 +1,6 @@
 """B21.51 (`16_PESSIMIST_FA_A` edit 1): THE DUCHY OF VALORSMARK PASSES WITH THE THRONE.
 
-The Crown's six council seats are strippable only through `off_duke_valorsmark` (`rung_above_same_faction`), and the King holds that
+The Crown's two council seats are strippable only through `off_duke_valorsmark` (`rung_above_same_faction`), and the King holds that
 seat as a second hold. Before B21.51 the duchy had no `conferral` and no `successions` row, so a royal death left it vacant, the
 heir's one `succeed` opened the throne alone, and every `revoke` of a council seat the new King made was refused. One home for
 the lane's `strippable` helper: B21.52 and B21.53 add their arms here.
@@ -18,7 +18,7 @@ from ..state import gate as G
 from ..state.carriers import Act
 from .test_in61_heir_hears_vacancy import _holder
 
-THRONE, TITLE, DUCHY, MARSHAL = "off_king", "off_heir", "off_duke_valorsmark", "off_royal_marshal"
+THRONE, TITLE, DUCHY, LORD = "off_king", "off_heir", "off_duke_valorsmark", "off_lord_terr_T6"
 
 
 def strippable(w) -> set:
@@ -44,17 +44,17 @@ def _resolve(w, d, act):
 
 def test_heir_holds_both_titles_after_one_succeed():
     """G2. The King dies holding the throne and the duchy; the heir's ONE `succeed` on the throne (drawn, as shipped) opens both, and the
-    claim's Failure band opens neither. `strippable` after the claim equals its value at build (the duchy's six strips are back). The new
-    King's `revoke` of the Marshal through the duchy is drawn: never refused at any seed, and it closes the hold at some. FALSIFIER: the
-    duchy left vacant (`strippable` loses six, `revoke.refused`). CONTROL: the throne's own claim is `off_king`'s row, unchanged."""
+    claim's Failure band opens neither. `strippable` after the claim equals its value at build (the duchy's strips are back). The new
+    King's `revoke` of the Lord of T6 through the duchy is drawn: never refused at any seed, and it closes the hold at some. FALSIFIER: the
+    duchy left vacant (`strippable` loses them, `revoke.refused`). CONTROL: the throne's own claim is `off_king`'s row, unchanged."""
     claimed = revoked = resisted = 0
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, heir, marshal = _holder(w, THRONE), _holder(w, TITLE), _holder(w, MARSHAL)
-        assert king and heir and marshal and _holder(w, DUCHY) == king, "fixture: the King no longer holds both seats"
+        king, heir, lord = _holder(w, THRONE), _holder(w, TITLE), _holder(w, LORD)
+        assert king and heir and lord and _holder(w, DUCHY) == king, "fixture: the King no longer holds both seats"
         at_build = strippable(w)
-        assert {(DUCHY, MARSHAL)} <= at_build
+        assert {(DUCHY, LORD)} <= at_build
         w.persons[heir].born = w.tick - 16 * len(SEASONS_OF_YEAR)      # v19: this arm tests the claim, so the heir is of age (a child waits on the widow regent)
         w.step = Step.MATTER
         w._emitted_by_write = []
@@ -69,35 +69,36 @@ def test_heir_holds_both_titles_after_one_succeed():
         assert strippable(w) == at_build
         for attempt in range(6):                        # a Failed revoke writes nothing, so the same strip may be tried again
             kinds = _resolve(w, d, Act(id=f"fa_diss_revoke_{seed}_{attempt}", actor=heir, verb="revoke", via=DUCHY,
-                                       payload={"subject": MARSHAL}))
+                                       payload={"subject": LORD}))
             assert "revoke.refused" not in kinds, kinds
             if kinds == ["tenure.closed", "tenure.revoked"]:
                 revoked += 1
-                assert _holder(w, MARSHAL) is None
+                assert _holder(w, LORD) is None
                 break
-            assert kinds == ["revocation.resisted"] and _holder(w, MARSHAL) == marshal, kinds
+            assert kinds == ["revocation.resisted"] and _holder(w, LORD) == lord, kinds
             resisted += 1
     assert claimed >= 3, claimed
     assert revoked >= 1 and resisted >= 1, (claimed, revoked, resisted)
 
 
-CROWN_SIX = {"off_guard_captain", "off_lord_steward", "off_lord_treasurer", "off_parliamentary_clerk", "off_royal_marshal", "off_spymaster"}
+CROWN_TWO = {"off_guard_captain", "off_spymaster"}
+REALM_POSTS = {"off_lord_steward", "off_lord_treasurer", "off_parliamentary_clerk", "off_royal_marshal"}      # v19 PARLIAMENT: emptied by its count alone
 COUNCIL_SIX = {"off_legal_advisor_hm", "off_military_commander_hm", "off_commune_rep_hm",
                "off_senior_jarl_west", "off_skald_chief", "off_military_jarl"}
 DUKES = {"off_duchess_hafenmark", "off_duke_varfell"}
 
 
 def test_strippable_set_at_build_includes_six_council_seats():
-    """G1 (B21.52). At build `strippable` is a superset of the Crown's six (through the duchy) and adds the six ducal council seats, each
+    """G1 (B21.52). At build `strippable` is a superset of the Crown's two (through the duchy), holds none of the four posts of the realm (v19 PARLIAMENT), and adds the six ducal council seats, each
     through its own duke's seat (`rung_above_same_faction`: the duke's seat is on the rung directly above the seat's territory anchor, in
     the seat's faction). FALSIFIER: a council whose body resolved to a faction other than its duke's. CONTROL: the Guild Comptroller
-    (faction `Guilds`) is strippable by nobody, and `off_king` strips none of the twelve (the Crown's rule is unchanged)."""
+    (faction `Guilds`) is strippable by nobody, and `off_king` strips none of them (the Crown's rule is unchanged)."""
     s = strippable(build_realm(0))
-    assert {(DUCHY, seat) for seat in CROWN_SIX} <= s
+    assert {(DUCHY, seat) for seat in CROWN_TWO} <= s and not {seat for _, seat in s} & REALM_POSTS
     assert COUNCIL_SIX <= {seat for via, seat in s if via in DUKES}, COUNCIL_SIX - {seat for via, seat in s if via in DUKES}
     assert {via for via, seat in s if seat in COUNCIL_SIX} <= DUKES, "a council seat is strippable through a seat that is not its duke's"
     assert "off_guild_comptroller" not in {seat for _, seat in s}
-    assert not any(via == THRONE and seat in CROWN_SIX | COUNCIL_SIX for via, seat in s)
+    assert not any(via == THRONE and seat in CROWN_TWO | COUNCIL_SIX for via, seat in s)
 
 
 def test_a_duke_commands_his_council_and_the_guild_comptroller_is_not_his():
@@ -115,43 +116,43 @@ def _banned(w, who) -> bool:
     return any(t.kind == "ban" and t.subject == who and t.object == DUCHY and t.live for t in w.tenures)
 
 
-def _dismissed(w, d, king, marshal, tag) -> bool:
-    """The King's `revoke` of the Marshal through the duchy, tried until it lands (a Failure writes nothing); True where it left the ban
+def _dismissed(w, d, king, lord, tag) -> bool:
+    """The King's `revoke` of the Lord of T6 through the duchy, tried until it lands (a Failure writes nothing); True where it left the ban
     (a Partial revocation unseats him without the disposal)."""
     for attempt in range(6):
         if "tenure.closed" in _resolve(w, d, Act(id=f"{tag}_rv_{attempt}", actor=king, verb="revoke", via=DUCHY,
-                                                payload={"subject": MARSHAL})):
+                                                payload={"subject": LORD})):
             break
-    return _banned(w, marshal)
+    return _banned(w, lord)
 
 
 def test_a_dismissal_tells_no_hearer_the_dismissers_seat_is_empty():
     """ORDERS/1 (W5). The ban a dismissal opens is on the dismisser's own seat; a hearer must read the DISMISSED man's seat as empty and
-    learn nothing of the dismisser's. FALSIFIER: any ledger naming the duchy vacant. CONTROL: somebody names the Marshal's seat vacant."""
+    learn nothing of the dismisser's. FALSIFIER: any ledger naming the duchy vacant. CONTROL: somebody names the Lord of T6's seat vacant."""
     checked = 0
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, marshal = _holder(w, THRONE), _holder(w, MARSHAL)
+        king, lord = _holder(w, THRONE), _holder(w, LORD)
         for attempt in range(6):
             w.step, w.frozen = Step.RESOLVE, False
             out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"fa_hear_{seed}_{attempt}", actor=king, verb="revoke", via=DUCHY,
-                            payload={"subject": MARSHAL})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+                            payload={"subject": LORD})], contest_max_depth=w.fixtures.get("contest_max_depth"))
             if "tenure.closed" in [e.kind for e in out]:
                 break
-        if not _banned(w, marshal):                  # a Partial or a resisted strip opens no ban
+        if not _banned(w, lord):                  # a Partial or a resisted strip opens no ban
             continue
         checked += 1
         w.log.extend(out)
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
-        heard = [p for p in w.persons.values() if vacant_named(p.ledger, MARSHAL)]
-        assert heard, "nobody heard the Marshal's seat fell empty"
+        heard = [p for p in w.persons.values() if vacant_named(p.ledger, LORD)]
+        assert heard, "nobody heard the Lord of T6's seat fell empty"
         assert not [p.id for p in w.persons.values() if vacant_named(p.ledger, DUCHY)], "the dismisser's seat read as empty"
     assert checked >= 3, checked
 
 
 def test_dismiss_then_pardon_through_the_ducal_seat():
-    """G3 (B21.53). The King dismisses the Marshal through `off_duke_valorsmark`, which opens the permanent ban on that seat, and the
+    """G3 (B21.53). The King dismisses the Lord of T6 through `off_duke_valorsmark`, which opens the permanent ban on that seat, and the
     reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (undrawn, v17 L6 (ED-FA-0080): one try): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
     without `determine` on its grant (the bench asks the grant and the object, not more): `pardon.refused` at every seed, the ban stands.
     Read as a count over seeds."""
@@ -159,27 +160,27 @@ def test_dismiss_then_pardon_through_the_ducal_seat():
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, marshal = _holder(w, THRONE), _holder(w, MARSHAL)
-        if not _dismissed(w, d, king, marshal, f"fa_pardon_{seed}"):    # a Partial revocation (no ban) or no landing: nothing to pardon
+        king, lord = _holder(w, THRONE), _holder(w, LORD)
+        if not _dismissed(w, d, king, lord, f"fa_pardon_{seed}"):    # a Partial revocation (no ban) or no landing: nothing to pardon
             continue
         checked += 1
-        assert _holder(w, MARSHAL) is None
+        assert _holder(w, LORD) is None
         for attempt in range(6):                        # the ban is read in the effect, after the draw: a Failure is "resisted", not "refused"
             refused = _resolve(w, d, Act(id=f"fa_pardon_cf0_{seed}_{attempt}", actor=king, verb="confer", via=DUCHY,
-                                         payload={"subject": MARSHAL, "office": MARSHAL, "to": marshal}))
+                                         payload={"subject": LORD, "office": LORD, "to": lord}))
             if refused != ["appointment.resisted"]:
                 break
-        assert refused == ["confer.banned"] and _holder(w, MARSHAL) is None, refused    # the ban bars the reappointment
-        kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}", actor=king, verb="pardon", via=DUCHY, payload={"subject": marshal}))
+        assert refused == ["confer.banned"] and _holder(w, LORD) is None, refused    # the ban bars the reappointment
+        kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}", actor=king, verb="pardon", via=DUCHY, payload={"subject": lord}))
         assert kinds == ["ban.ended"], kinds
         pardoned += 1
-        assert not _banned(w, marshal)
+        assert not _banned(w, lord)
         for attempt in range(6):
             kinds = _resolve(w, d, Act(id=f"fa_pardon_cf_{seed}_{attempt}", actor=king, verb="confer", via=DUCHY,
-                                       payload={"subject": MARSHAL, "office": MARSHAL, "to": marshal}))
+                                       payload={"subject": LORD, "office": LORD, "to": lord}))
             assert "confer.refused" not in kinds, kinds
             if "tenure.opened" in kinds:
-                assert _holder(w, MARSHAL) == marshal
+                assert _holder(w, LORD) == lord
                 reappointed += 1
                 break
     assert checked >= 3 and pardoned == checked and reappointed >= 1, (checked, pardoned, reappointed)
@@ -192,13 +193,13 @@ def test_pardon_through_off_king_still_refused():
     for seed in range(8):
         w = build_realm(seed)
         d = SeasonDriver(w)
-        king, marshal = _holder(w, THRONE), _holder(w, MARSHAL)
-        if not _dismissed(w, d, king, marshal, f"fa_pk_{seed}"):
+        king, lord = _holder(w, THRONE), _holder(w, LORD)
+        if not _dismissed(w, d, king, lord, f"fa_pk_{seed}"):
             continue
         checked += 1
-        assert _resolve(w, d, Act(id=f"fa_pk_{seed}", actor=king, verb="pardon", via=THRONE, payload={"subject": marshal})) \
+        assert _resolve(w, d, Act(id=f"fa_pk_{seed}", actor=king, verb="pardon", via=THRONE, payload={"subject": lord})) \
             == ["pardon.refused"]       # v17 L6 (ED-FA-0080): undrawn -- refused, the seat not being the ban's object
-        assert _banned(w, marshal)
+        assert _banned(w, lord)
     assert checked >= 3, checked
 
 
@@ -223,9 +224,11 @@ def test_revoke_forms_only_where_the_seats_own_rule_reaches():
         q = world_q.questions_for(w, p)[0]
         formed = {(seat_of(p, c), c.subject) for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)
                   if c.verb == "revoke"}
-        assert {(v, s) for v, s in lawful if v in mine} <= formed, (p.id, {(v, s) for v, s in lawful if v in mine} - formed)
+        held = {t.object for t in p.tenures if t.kind == "hold" and t.live}      # v19 DEPUTIES: a duke's own lord's seat can now be taken back, from a deputy and never from themself
+        due = {(v, s) for v, s in lawful if v in mine and s not in held}
+        assert due <= formed, (p.id, due - formed)
         for via, seat in formed:
-            assert (SEAT_ROW_BY_ID.get(seat) or {}).get("revocation") is not None and seat not in mine, (p.id, via, seat)
-            assert not (via == THRONE and seat in CROWN_SIX), (p.id, via, seat)
+            assert (SEAT_ROW_BY_ID.get(seat) or {}).get("revocation") is not None and seat not in held, (p.id, via, seat)
+            assert not (via == THRONE and seat in CROWN_TWO), (p.id, via, seat)
         checked += 1
     assert checked >= 4, checked

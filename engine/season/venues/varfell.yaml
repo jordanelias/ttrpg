@@ -3,7 +3,8 @@
 # [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`, the settlements
 # research (`06_settlements.md`, unmerged branch) or the deleted culture prose (cadf9c756^, C.3). Every building serves an institution.
 # `drop:` takes a building off the type's list: Sigurdshelm, a Seat, has no Royal Court.
-# ⚠ An Einhir shrine carries no `site:`: a `worship` Site is owned by the Church whoever holds the rung (`rosters.yaml: site_owner`).
+# ⚠ An Einhir shrine is never a `worship` Site, which the Church owns whoever holds the rung (`rosters.yaml: site_owner`): it is a `shrine` Site, the holder's. A town with a crowd of the
+# old faith and no shrine written here is given one (`boot/realm.py::seat_shrines`).
 settlements:
   S-026:   # Grauwald: Einhir heritage, the hidden lodge
     buildings:
@@ -34,7 +35,7 @@ settlements:
   S-034:   # Oastad: the shore shrine and the gate camp
     quarters: [south_gate]
     buildings:
-      - {slug: shore_shrine, name: "Shore Shrine", quarter: backstreets, serves: [Einhir]}
+      - {slug: shore_shrine, name: "Shore Shrine", quarter: backstreets, serves: [Einhir], site: {kind: shrine, condition: 1000}}
       - {slug: gate_camp, name: "Gate Camp", quarter: south_gate, serves: [Varfell]}
   S-035:   # Salgrund: salt-pan village
     buildings:

@@ -131,11 +131,8 @@ SHORTFALL_SOURCED_OPERANDS = roster("shortfall_sourced_operands")
 _check_operand_subset(frozenset(SHORTFALL_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS),
                            "shortfall_sourced_operands")
 SHORTFALL_PREDICATE = roster_map("shortfall_sourced_operands", "claim").get("predicate")
-# B12c.14 (`14_VERBS_MATERIAL_B` §3): the two operand names a row may read off the asker's own `stores:<kind>` claims (`stock_sourced: [kind, return_kind]`), and the stem those claims
-# carry. Unlike the shortfall stem, this one IS a `requires` stem (`stores`): the claim is the belief about a store level the `stores` form reads, so no collision check applies.
-STOCK_SOURCED_OPERANDS = tuple(roster("stock_sourced_operands", ordered=True))      # ordered: the row declares the pair in this order, and a frozenset iterates by hash seed (B12c.14 failed to import under any seed but 0)
-_check_operand_subset(frozenset(STOCK_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS), "stock_sourced_operands")
-STOCK_PREDICATE = roster_map("stock_sourced_operands", "claim").get("predicate")
+# The stem of a claim of a store level, `(rung, "stores:<kind>", units)`: a `requires` stem, the belief the `stores` form reads. `decision/options.py` and `queries/world_q.py` build and match that claim's predicate with it; where they test the form's own name they spell "stores" themselves.
+STOCK_PREDICATE = "stores"
 NEED_PREDICATE = "need"    # v19 SUPPLY: `need:<kind>` beside `stores:<kind>` on the stock report (`loop/matter.py::_need`), read by `decision/options.py::_amount_of_share`
 # Telling workplan `T4` (`ED-IN-0282`). The operand names a person answers with SOMEBODY THEY KNOW,
 # one Candidate per known person (`decision/options.py::operand_bags`), and the claim shapes that
@@ -865,12 +862,10 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # lapsed writ is answered by no `comply`. `WorldReader.read` answers it; WORLD-ONLY (below), for `with`'s reason: which
 # stages have ripened changes with MATTER, so a witness's ledger must not hold a `stage_open:<actor>` reading.
 # The relation's second argument (the actor) is not read. One stem; no form, no operand.
-# ⚠ B21.63 (`16_PESSIMIST_FA_B` edit 3): `admitted`: `relation` (form 5) asked of a PROPOSITION and the actor -- *may the actor's `commit` to
-# it stand as a joining* (`queries/world_q.py::admitted_to`, the one owner): true for any Proposition that is no rostered faction's, for a
-# faction nobody belongs to yet, for one the actor already belongs to, or where an admission stands (a member who may admit has `commit`ted to
-# an `OUGHT` naming the actor and the faction) and no incompatible faction holds him. `commit`'s second conjunct. WORLD-ONLY (below), `names`'
-# reason: who may admit and who belongs where is the world's to decide NOW, and a CELL stem would deposit an `admitted:<actor>` reading into every
-# witness's ledger from each refused `commit`. The person forms the Candidate and the fold refuses it (`commitment.refused`). One stem; no form.
+# ⚠ B21.63, rebuilt at v19 JOINING: `admitted`: `relation` (form 5) asked of a PROPOSITION and the actor -- *may the actor's `commit` to it stand as a joining* (`queries/world_q.py::admitted_to`,
+# the one owner): true for any Proposition that is no rostered faction's, for a faction nobody belongs to yet, for one the actor already belongs to, or for an individual who may be taken in
+# (somebody living may admit them; what they hold of another house is laid down as they leave it). `commit`'s second conjunct. WORLD-ONLY (below), `names`' reason: who may admit and who belongs where is the world's to decide
+# NOW, and a CELL stem would deposit an `admitted:<actor>` reading into every witness's ledger from each refused `commit`. The fold refuses it (`commitment.refused`). One stem; no form.
 # ⚠ v12 B21b.01 (IN-36 (a), A-103): `march.nth` and `march.cap`, `declared.votes`/`declared.quorum`'s pair: `scalar_threshold` (form 2) of the count of this
 # season's admitted marches into the subject's territory, WITH the one asked (`march.nth`), `<=` a SECOND READ, the cap (`march.cap`, `Fixtures march_cap_per_territory`).
 # Both read 0 where the cap is 0 or None, so `0 <= 0` holds and nothing is counted. `WorldReader.read` answers `march.nth` through `world_q.marches_into`, the one owner, and `march.cap` from the fixture;
@@ -893,7 +888,7 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # ⚠ v12 B25.16: `reads_otherwise`: `relation` (form 5) asked of the act's SUBJECT (a writ) and the actor -- *does the actor read the writ's terms otherwise* (the terms name a
 # Proposition and his own ledger's newest claim on its cell holds another value; `queries/world_q.py::construal`, the one owner). `construe`'s third conjunct: S2B §2's steps
 # 1-2 asked before the draw, so a refused act costs no draw. WORLD-ONLY (below): the terms' value is the writ's, which his ledger need not hold. One stem; no form, no operand.
-# Named once (`READS_OTHERWISE_STEM`) for this roster pair and the obstacle's row test (`sigma._construes`); the reader's branch (`world_q.WorldReader.read`) spells the literal, which the stem closure reads.
+# Named once (`READS_OTHERWISE_STEM`) for this roster pair; the reader's branch (`world_q.WorldReader.read`) spells the literal, which the stem closure reads.
 READS_OTHERWISE_STEM = "reads_otherwise"
 # ⚠ ED-FA-0059: `awaiting`: `relation` (form 5) asked of the act's SUBJECT (a writ) and the actor -- *is it addressed to him and has he not answered it*. `comply`'s, `evade / defy`'s and
 # `construe`'s conjunct, so an order is answered only by the man it names and once. WORLD-ONLY (below): the person forms only on the writs `world_q.writs_addressed` stamps.
@@ -1124,7 +1119,7 @@ def _build_clause(verb: str, cell: dict) -> Requirement:
         raise SystemExit(f"verb_table.yaml: {verb!r}'s {form!r} cell does not fit the form: {e}")
     allowed = set(REQUIRES_FORM_NEEDS.get(form) or ())
     # THE CLOSURE. A name joins `requires_operands` only by a roster edit made at the position that
-    # owns it (`exchange`'s `return_kind` and `return_amount`, v9 IN-33), never by a cell.
+    # owns it, never by a cell.
     for o in req.operands():
         if o not in REQUIRES_OPERANDS:
             raise SystemExit(

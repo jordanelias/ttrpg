@@ -45,7 +45,7 @@ import dataclasses
 import pytest
 
 from ..data.matrix import WriteClass
-from ..data.rosters import FACTION_BY_PROP, RECORD_CONTENT, RECORD_KIND_KEYS, faction_prop_id
+from ..data.rosters import FACTION_BY_PROP, RECORD_CONTENT, RECORD_KIND_KEYS, faction_prop_id, HEAD_SEAT
 from ..data.verbs import _OPENERS_FROM_EFFECTS, VERB_TABLE
 from ..decision import make_chooser
 from ..decision.options import opening_set
@@ -468,9 +468,8 @@ def test_20iii_destroy_ends_a_sheet_and_its_hold_and_the_belief_survives_but_no_
 # RULED 2026-10-13): nothing here asserts a verb executed in the seed-0 realm.
 
 def _head(w, pid):
-    """Make `pid` the Crown's head: `faction_q.head` reads the live `commit` carrying a degree, and
-    no builder in the tree writes one, so a true sheet names a head only on a hand-built world."""
-    next(t for t in w.tenures if t.id == f"t_commit_{pid}").degree = "x"
+    """Make `pid` the Crown's head: the holder of its head seat (`faction_q.head`), planted by hand on this small world."""
+    w.add_tenure(Tenure(f"t_head_{pid}", pid, HEAD_SEAT["Valorsmark"], "hold", since=0))
 
 
 def _hold_sheet(w, holder, verb="survey", subject="p_high"):
@@ -600,7 +599,7 @@ def test_in45_forges_emits_agree_with_the_matrix_row_of_the_field_it_forges():
     row no longer declares `unproduced:` (the loader's invariant 2 refuses a stale one)."""
     from ..data.matrix import matrix_row
     row = VERB_TABLE["forge"]
-    own = tuple(k for k in row.emits if k != "scruple.overridden")      # B10.24: `forge` is a refusable row, so it also declares the act's own kind
+    own = tuple(k for k in row.emits if k != "scruple.overridden")      # B10.24: `forge` may be a line of somebody's, so it also declares the act's own kind
     assert own == matrix_row("Record", "forgery_quality").emits == ("record.forged",), (
         row.emits, matrix_row("Record", "forgery_quality").emits)
     assert row.writes == ("Record.exists", "Record.forgery_quality"), row.writes

@@ -16,28 +16,31 @@ licensed in DELIBERATE.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import NamedTuple, Optional
 from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import roll_net_continuous
 from .. import manifest
 from ..data import tensions as tensions_data
-from ..data.geography import adjacent_territories
+from ..data import geography as geo_data
 from ..data.matrix import Step
 from ..data.requires import NEED_PREDICATE, SHORTFALL_PREDICATE, Observation
 from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
+from ..data.verbs import LARDER_REMIT_ACTS
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
-from ..state.containment import ancestry, descendants, edges_to
+from ..state.containment import ancestry, descendants, edges_all, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
-from ..state.carriers import Event, is_clock_stage, subject_of
+from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
+from .money import PER_MILLE, money
 from ..trace_log import TRACE
 from engine.substrate import composition
 
@@ -112,20 +115,44 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     return out
 
 
-def _need(w: "World", rid: str, kind: str) -> int:
+def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: Optional[dict] = None) -> int:
     """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
-    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
+    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`). `after` is a draw not yet written, `{rung: {kind: units}}`, laid over the stores."""
     if w.rungs[rid].kind in world_q.SETTLING_KINDS:      # a hearth, a community and a town are asked for what their own people eat
-        return world_q.demanded(w, rid).get(kind, 0)
-    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - (w.rungs[t].stores or {}).get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+        return world_q.demanded(w, rid, draw).get(kind, 0)
+    common = world_q.common_stores(w, world_q.home_of(w))
+    stock = lambda r: (after or {}).get(r, {}).get(kind, (w.rungs[r].stores or {}).get(kind, 0))
+    # THE NEAREST STORE THAT CAN ANSWER ANSWERS FIRST (ruled by the coordinator, v19): a hunger passes up past a store between only for what that store does not hold and cannot levy. A free holder of a seat there
+    # that may levy takes from a town under it only what he has the right to take (`world_q.consented`) and no siege wall bars; what one rung's answer uses is no longer there for a rung above.
+    seats: dict = {}
+    for t in edges_all(w, "hold"):
+        if t.live and t.object in w.offices and t.subject in w.persons and not world_q.held_in_place(w, t.subject) and not LARDER_REMIT_ACTS.isdisjoint(t.granted_acts):
+            seats.setdefault(w.offices[t.object].rung, []).append((t.subject, t.object))
+    left, spare, between = defaultdict(int), defaultdict(int), {}
+    for t in descendants(w, rid):
+        if t not in w.rungs or w.rungs[t].kind != "settlement":
+            continue
+        chain = ancestry(w, t)
+        chain = chain[1:chain.index(rid) + 1]
+        gap = world_q.demanded(w, t, draw).get(kind, 0) - sum(stock(r) for r in (t, *common.get(t, ())))
+        left[chain[0]] += max(0, gap)
+        for i, r in enumerate(chain[:-1]):
+            between[r] = len(chain) - i, chain[i + 1]
+            if gap < 0 and any(world_q.consented(w, who, t, via, "requisition") and not world_q.walls_between(w, t, r) for who, via in seats.get(r, ())):
+                spare[r] -= gap
+    for r, (_depth, parent) in sorted(between.items(), key=lambda kv: (-kv[1][0], kv[0])):
+        held = stock(r) if r in w.rungs else 0
+        covered = min(left[r], held + spare[r])
+        left[parent] += left[r] - covered
+        above = parent
+        while above in between:
+            spare[above] = max(0, spare[above] - max(0, covered - held))
+            above = between[above][1]
+    need = left[rid]
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
     return need
-
-
-# [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]
-PER_MILLE = 1000
 
 
 def _spoilage() -> dict:
@@ -213,34 +240,12 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
     return w._emitted_by_write[_m] if len(w._emitted_by_write) > _m else None
 
 
-def _broken_near(w: "World") -> tuple:
-    """`({site id: [the broken Sites (condition <= 0) of its own and bordering territories, itself excluded]}, {territory: [its Sites]})`, read from
-    the Sites' CURRENT conditions (the caller reads it before any wear is written, so it is the barrier's opening reading); a Site with none is absent.
-    `A-40`'s one reading of *who is beside a hole in the fabric*: the pull (`_lattice_strain`, B12a.63) and the break's draw (`_rupture_rows`, B12a.64)
-    both read it here, so the two cannot disagree about which Sites are strained. A Site with no territory above it has no neighbour."""
-    borders = adjacent_territories()
-    where = {sid: world_q.enclosing_province(w, w.sites[sid].rung) for sid in sorted(w.sites)}
-    by_terr: dict = {}
-    for sid, t in where.items():
-        if t is not None:
-            by_terr.setdefault(t, []).append(sid)
-    near: dict = {}
-    for sid, t in where.items():
-        if t is None:
-            continue
-        broken = [n for u in (t, *sorted(borders.get(t, ()))) for n in by_terr.get(u, ())
-                  if n != sid and w.sites[n].condition <= 0]
-        if broken:
-            near[sid] = broken
-    return near, where, by_terr
-
-
 def _lattice_strain(w: "World", scale: int) -> dict:
     """v9 IN-35 FORCE-HAZARD -- THE CALAMITY RE-EXPRESSED AS A COUPLING RULE (#457 `:123-143`): `{site
     id: the extra wear this season}`, which the wear loop below adds to the Site's kind's rate. ONE
     RULE, NO SOURCE AND NO SCALAR: ONLY A BROKEN SITE PULLS (A-40; `16_PESSIMIST_WR_B` edit 1). A Site
     with a BROKEN Site (condition 0, a hole in the fabric) in its own territory or a bordering one
-    (`world_q.enclosing_province`, `data/geography.py::adjacent_territories`) loses
+    (`world_q.area_rung`, `data/geography.py::adjacent_territories`) loses
     `lattice_coupling / condition_scale` of its condition, the whole of it being the gap down to 0.
     Strain flows from what is broken, so it has a source and a direction and stops when the source is
     mended; ordinary uneven wear propagates nothing, and a realm with nothing broken couples nothing.
@@ -268,7 +273,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     * EVERY SITE, WHATEVER ITS KIND -- the lattice is the territories' fabric, not a kind, so nothing
       is special-cased; a Site with no territory above it couples to nothing and nothing to it.
 
-    ⚠ THE CONTROL TAKES NOTHING: at weight 0 (shipped) this returns `{}` before reading a Site or
+    ⚠ THE CONTROL TAKES NOTHING: at weight 0 (the control) this returns `{}` before reading a Site or
     tracing a line, and the season is today's byte for byte. ⚠ WHAT IT DOES NOT BUILD: the SOURCE.
     No act yet strains the lattice AT ASKEHEIM (thread operations as a carrier, `H-85`, plan `33`) and
     the ground of Askeheim's ruins (T15) is built whole (SIT-1 (b)), so on `boot/realm.py::build_realm` a non-zero weight couples
@@ -280,7 +285,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     if not 0 <= weight <= scale:            # `not ... <=`, so a NaN is refused too
         raise ValueError(f"lattice_coupling {weight} is not a share in [0, {scale}] (H-235)")
     out: dict = {}
-    for sid, broken in _broken_near(w)[0].items():
+    for sid, broken in world_q.broken_near(w)[0].items():
         gap = max(0, w.sites[sid].condition)          # the pull is toward a hole in the fabric
         if gap > 0 and (weight * gap) // scale:
             out[sid] = (weight * gap) // scale
@@ -302,14 +307,14 @@ def _edges(w: "World", kind: str, floors_all: dict) -> tuple:
 
 def _rupture_rows(w: "World", floors_all: dict) -> dict:
     """B12a.64 (`16_PESSIMIST_WR_B` edit 2) `[ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`]`: `{site id: (pool, obstacle, opening
-    condition)}` for each Site beside a broken Site (`_broken_near`, the pull's own reading), read from the barrier's OPENING conditions like the pull is, before any
+    condition)}` for each Site beside a broken Site (`world_q.broken_near`, the pull's own reading), read from the barrier's OPENING conditions like the pull is, before any
     wear is written. The POOL is the strain upon it, the count of broken Sites in its own and bordering territories, capped at `rupture_pool_cap`; the
     OBSTACLE is what holds it, `rupture_base` plus the Sites of its own territory standing in their top band (`_edges`; sound fabric beside it resists).
-    `{}` at the shipped weight 0 before a Site or a row is read: the control takes no draw."""
+    `{}` at weight 0 before a Site or a row is read: the control takes no draw."""
     if not w.fixtures.get("lattice_coupling"):
         return {}
     cap, base = (w.fixtures.get(name) for name in ("rupture_pool_cap", "rupture_base"))
-    near, where, by_terr = _broken_near(w)
+    near, where, by_terr = world_q.broken_near(w)
     sound = {t: sum(1 for n in ids if w.sites[n].condition >= _edges(w, w.sites[n].kind, floors_all)[1]) for t, ids in by_terr.items()}
     return {sid: (min(len(broken), cap), base + sound[where[sid]], w.sites[sid].condition) for sid, broken in near.items()}
 
@@ -488,68 +493,42 @@ def dock_petitions(w: "World", token: Token) -> None:
     judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
     Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
     bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
-    v18 COUNCIL/2 -- A REQUEST FOR A COUNCIL'S COUNT IS DOCKETED TOO: a petition naming a rung that needs one, by a man an act of whose on that rung was refused for want of it and who still lacks it
-    (`consented`). The matter is then the man who ASKS (`carried_matter`), the room and row `petition_venue`'s, whoever it was addressed to; it takes the room's open sitting where there is one, and no
-    one-a-season rule binds it (the room's sittings do). [ASSUMPTION; medium; Jordan to correct; revert: petitions about persons alone]
+    v19 PARLIAMENT: a petition about a rung that needs Parliament's leave is docketed nowhere; the leave is asked by a `motion` and counted on the sitting day.
     ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
-    pass reads Records, the log, Tenures, Dates and the asker's ledger (`consented`), each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
+    pass reads Records, the log, Tenures and Dates, each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
     from .effects_information import _dock
     from ..queries.person_q import addressees_of
     from ..state.carriers import in_custody
     from ..state.gate import BENCH_BASIS, sits_over
     # A petition is done when a docketing Event names it (`docketed_petitions`) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
-    petitions = sorted((rid for rid in w.records if w.records[rid].kind == "petition"), key=lambda rid: (world_q._counted_rung(w, rid), rid))      # a charge before a request, which it would displace
+    petitions = sorted(rid for rid in w.records if w.records[rid].kind == "petition")
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
     done = world_q.docketed_petitions(w)
-    refused = world_q.refusals(w.log, w)               # {(who, what): the act last refused for want of a council's count}
     used: set = set()
     for rid in petitions:
         if rid in done or world_q.REFUSED_PLEA in world_q.pleas_answered(w).get(rid, ()):      # v19 PLEA: a lord's written no keeps it off their bench
             continue
         sm = w.records[rid].subject_matter or {}
-        matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
-        counted = world_q._counted_rung(w, rid)
-        if not isinstance(matter, str) or matter not in w.persons or world_q.docket_holds(w, matter, rid):
+        if "pardon" in (sm.get("asks") or ()):      # v19 STRAWS: a friend's plea for a man's release is no charge against him
             continue
-        land = world_q.petition_matter(w, rid)
-        verb = refused.get((matter, land))
-        if counted and (verb is None or world_q.consented(w, matter, land, verb=verb)):      # a hungry town's plea about itself asks for bread, not for leave to levy it
+        matter = world_q.carried_matter(w, rid)
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
         if world_q.reopening_barred(w, rid):
             continue
-        place, row, room = world_q.ground_of(w, matter), None, None
-        if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
-            room, row = world_q.petition_venue(w, matter, rid) or (None, None)
-            if room is None:
-                continue
-        else:
-            seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
-                     for t in w.persons[to].tenures
-                     if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
-                     and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
-            if seat is None:
-                continue
-            used.add(seat)
+        place = world_q.ground_of(w, matter)
+        seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
+                 for t in w.persons[to].tenures
+                 if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
+                 and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
+        if seat is None:
+            continue
+        used.add(seat)
         first = w.first_event_naming(rid)
-        w.write("DocketItem", token, lambda matter=matter, row=row, rid=rid, room=room: _dock(w, matter, row, rid, lambda: world_q.carried_slot(w, matter, room) if room else None),
+        w.write("DocketItem", token, lambda matter=matter, rid=rid: _dock(w, matter, None, rid, lambda: None),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
-
-
-def _short_of_a_years_food(w: "World") -> set:
-    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): the grown food held where a town draws (its own stock, the towns
-    and lords' stores `world_q._beyond_towns` reaches for it) is less than a year of what all who eat at those towns ask. A town cut off has only its own."""
-    draw, reach = world_q.subsistence_draw(w), world_q._beyond_towns(w)
-    year = {t: len(SEASONS_OF_YEAR) * sum(n for k, n in world_q.demanded(w, t, draw).items() if k in GROWN_KINDS) for t in _rungs_of(w, world_q.HUNGER_KIND)}
-    out = set()
-    for town in year:
-        pool = {town, *(reach.get(town, ancestry(w, town)) or ())}
-        under = pool.union(*(descendants(w, r) for r in pool & year.keys()))
-        held = sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS)
-        if held < sum(year[r] for r in pool & year.keys()):
-            out.add(town)
-    return out
 
 
 def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: dict) -> bool:
@@ -560,7 +539,7 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
     `shortfall:<kind>` Observation exactly as a drained larder's does (`short_seen`). Nothing else is written: the occupied settlement is read nowhere. Returns whether any treasury
     was debited, so the yield is credited on the stores as this left them.
 
-    PEACE ENDS A SIEGE (ruled by the coordinator, v19): a besieger who has heard that a peace ended the war between him and the town's holder lifts it and is home; the town keeps its holder and its stores. Until word comes he sits on,
+    PEACE ENDS A SIEGE (ruled by the coordinator, v19): a besieger who has heard that a peace ended the war between him and the town's holder lifts it and is home; the town keeps its holder and its stores. So does a commander still on the road to it. Until word comes he sits, or marches, on,
     and that is nobody's breach. [ASSUMPTION; Jordan to correct: he lifts it as soon as he has heard, so no besieger stays on past the news]
 
     A BESIEGER ITS MARCH'S TREASURY CANNOT FEED GOES HOME: where a treasury fed fewer than its units, each siege whose march it fed is lifted, its commander no longer in the middle of it (he stands where he set out from
@@ -589,10 +568,11 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
                 post[k] = post.get(k, 0) - n
             larder_after[treasury] = post
             debited = True
-    for p in world_q.besiegers(w):
+    sitting = world_q.besiegers(w)
+    for p in (*sitting, *(q for _i, q in sorted(w.persons.items()) if world_q.marching(q) is not None)):
         act = p.under_way.act
         held_by = world_q.holder_faction_of(w, subject_of(act))
-        if world_q.seat_treasury(w, act.via) in starved or world_q.peace_heard(w, p, seat_faction(w, act.via), held_by):
+        if (p in sitting and world_q.seat_treasury(w, act.via) in starved) or world_q.peace_heard(w, p, seat_faction(w, act.via), held_by):
             w._ended.append((p.id, p.under_way))
             w.write("under_way", token, lambda p=p: setattr(p, "under_way", None), record_kind="Person", fieldname="under_way",
                     driver="Event", emits="travel.turned_back", subject=p.id, causes=[act.id])
@@ -610,6 +590,10 @@ def _holding_a_site(w: "World", site_kind: str, rung_kind: str, standing: bool =
                    for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind})
 
 
+def _provinces_over(w: "World", lands: list) -> list:
+    return sorted({world_q.enclosing_province(w, r) for r in lands})
+
+
 def _of_the_realm(w: "World", rungs: list) -> list:
     """v19 DRAW: the rungs that stand in the realm. A foreign root and what it holds is no place for a card to fall: nobody of the realm would meet it. A world built with
     no realm rung at all (a hand-made one) has no foreign ground, and every rung stands."""
@@ -620,8 +604,8 @@ def _of_the_realm(w: "World", rungs: list) -> list:
 
 #: `data/tensions.py::PLACE_SCALES`' kinds, each found in the world, foreign ground left out; `seat` is the holder's place and reads its card (`_places_for`).
 _FOUND = {
-    "territory": lambda w: _rungs_of(w, "territory"),
-    "farming_territory": lambda w: _holding_a_site(w, "field", "territory"),
+    "territory": lambda w: _provinces_over(w, _rungs_of(w, "territory")),          # a card on the land falls on the whole province, or on a land no province lies over
+    "farming_territory": lambda w: _provinces_over(w, _holding_a_site(w, "field", "territory")),
     "settlement": lambda w: _rungs_of(w, "settlement"),
     "harbour_town": lambda w: _holding_a_site(w, "harbour", "settlement", standing=True),
     "garrison": lambda w: [s for s in _rungs_of(w, "settlement") if _guard_cohorts(w, s)],   # men, not walls [ASSUMPTION; Jordan to correct]
@@ -664,9 +648,20 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
-    """A territory next to one holding a broken Site, `_broken_near`'s reading of broken (`condition <= 0`, which a works not yet raised also reads)."""
-    near = adjacent_territories().get(world_q.enclosing_province(w, rid), frozenset())
-    return any(s.condition <= 0 and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
+    """A territory next to one with TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`, the Southernmost's). A works not yet raised is not torn ground."""
+    return world_q.borders_torn_ground(w, rid)
+
+
+def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
+    """v19 SITES: somebody at home in `rid` stood, last season, in ANOTHER town where a sickness card had then fallen. The town and not the house; nobody travelling, nobody carries it."""
+    if "carried" not in seen:
+        then = w.tick - 1
+        sick = {world_q.settlement_at(w, o.subject) for _, e in w.log.of_kinds(tensions_data.CARD_KINDS) if e.emitted_at == then
+                for o in e.observed if (card := tensions_data.card_of(o.predicate)) is not None and card.family == "sickness"} - {None}
+        homes = _at_home(w) if sick else {}
+        seen["carried"] = {homes[t.subject] for t in w.tenures if t.kind == "contain" and t.subject in homes and t.since <= then and (t.live or t.until >= then)
+                           and world_q.settlement_at(w, t.object) in sick - {world_q.settlement_at(w, homes[t.subject])}}
+    return rid in seen["carried"]
 
 
 def _coming_harvest(w: "World") -> int:
@@ -682,6 +677,10 @@ PLACE_CONDITIONS = {
     "hungry_and_lived_in": _hungry_and_lived_in,
     "borders_broken_site": _borders_broken_site,
     "seat_held_free": lambda w, rid, seen: True,     # `_places_for` offers a seat's place only where its holder is live and free
+    "spring": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] == "spring",
+    "guest_from_a_sick_place": _guest_from_sick,
+    "winter": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] == "winter",
+    "spring_or_autumn": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] in ("spring", "autumn"),
 }
 if set(PLACE_FINDERS) | {tensions_data.SEAT_KIND} != set(tensions_data.PLACE_SCALES) or set(PLACE_CONDITIONS) - {None} != set(tensions_data.CONDITIONS):
     raise Unspecified("the draw's place finders or conditions are not the card loader's", "loop/matter.py", needs="one list of each")
@@ -697,6 +696,9 @@ def _places_for(w: "World", card, seen: dict) -> list:
         places = PLACE_FINDERS[card.place_kind](w)
     if any(kind == "garrison_loss" for kind, _ in card.effects):          # only where there are heads to lose (two is the floor)
         places = [p for p in places if any(w.persons[m].weight > 2 for m in _guard_cohorts(w, p))]
+    for kind, args in card.effects:
+        if kind == "site_share":                                          # only where there is a standing fabric of that kind to lose
+            places = [p for p in places if any(s.condition > 0 for s in _sites_of(w, p, args["site"]))]
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 
@@ -711,12 +713,11 @@ def _recently_fallen(w: "World", seasons: int, rest: int) -> tuple:
             break
         if e.kind in tensions_data.CARD_KINDS:
             for o in e.observed:
-                stem, _, cid = str(o.predicate).partition(":")
-                if stem == tensions_data.CARD_PREDICATE:
+                if (card := tensions_data.card_of(o.predicate)) is not None:
                     if ago < seasons:
-                        pairs.add((cid, o.subject))
+                        pairs.add((card.id, o.subject))
                     if ago < rest:
-                        resting.add(cid)
+                        resting.add(card.id)
     return pairs, resting
 
 
@@ -741,6 +742,11 @@ def _card_store_share(w: "World", token: Token, place: str, args: dict, cause: s
     return []
 
 
+def _site_news(w: "World", site, before: int, after: int) -> tuple:
+    """What a wear write reads for the site's holders (`world_q.worn_news` says who), on the road a drained larder's shortfall takes: `()` unless it passed a step."""
+    return (Observation(site.id, world_q.SITE_WORN_PREDICATE, after),) if world_q.site_step_passed(w, site, before, after) else ()
+
+
 def _card_site_share(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
     """The first standing Site of that kind at or beneath the place loses that share of its condition, rounded up (v19 FIELDS, decision B1: a fifth)."""
     floors = w.fixtures.get("band_floors")[args["site"]]
@@ -751,7 +757,7 @@ def _card_site_share(w: "World", token: Token, place: str, args: dict, cause: st
         after = before * (PER_MILLE - args["per_mille"]) // PER_MILLE
         mark = len(w._emitted_by_write)
         w.write("condition", token, lambda s=s, after=after: setattr(s, "condition", after), record_kind="Site", fieldname="condition",
-                driver="Event", emits="condition.worn", subject=s.id, causes=[cause])
+                driver="Event", emits="condition.worn", subject=s.id, causes=[cause], observed=_site_news(w, s, before, after))
         worn = w._emitted_by_write[mark] if len(w._emitted_by_write) > mark else None
         return _crossings(w, s.id, floors, before, s.condition, worn.id if worn else None)
     return []
@@ -766,7 +772,7 @@ def _lower_body(w: "World", token: Token, pid: str, person, after: int, cause: s
 
 
 #: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
-GROUND_HARMS = {"locked_ground": False, "snapped_ground": True, "oscillating_ground": True}
+GROUND_HARMS = world_q.GROUND_HARMS      # owned by `world_q`, whose priest reads it too (v19 PARISH)
 
 
 def _arrival_harm(w: "World", token: Token) -> list:
@@ -838,9 +844,30 @@ def _card_garrison_loss(w: "World", token: Token, place: str, args: dict, cause:
     return []
 
 
-#: `data/tensions.py::PLACE_EFFECTS` (`set_spell` writes nothing: `world_q.season_spell` reads the `card.spell` Event back), each through the gate.
-CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss}
-if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - {"set_spell"}:
+def _card_paper_to(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """v19 SITES (DEC-4): A SEALED INSTRUCTION REACHES THE SEAT'S HOLDER. One `dispensation`, addressed to nobody in the realm, lying with the holder and held by him; its
+    `terms` are one of the card's, drawn. WITNESS deposits what it says to him who came to hold it, as for any paper. No court can judge it and nobody else learns of it."""
+    seat = args["seat"]
+    holder = world_q.hold_force(w, seat).subject          # `_places_for` offered the seat's place only where it has one
+    keyed = draw_factory(w.world_seed, lambda: w.tick)
+    terms = max(args["terms"], key=lambda t: keyed(t, f"paper_terms:{seat}").random())
+    rid = f"rec:{cause}"
+    record = Record(rid, holder, "dispensation", subject_matter={"terms": terms, "to": [], "at": None, "force": None})
+
+    def arrive() -> None:
+        w.records[rid] = record
+        w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", w.tick))
+    # `actor` is he who takes it: the hold is his own edge (`04` §C.2, T-m), so no basis beyond the owner's is asked of the gate.
+    # ⚠ LAYER 1 AMBIGUITY, NAMED AND PICKED: `01_AXIOMS` AX-5 has a drawn card change "only a physical or outside fact, never [...] a tenure". The one edge here is the envoy's
+    # custody of a foreign power's own letter, read as an outside fact: no act is formed, and no seat or bond of the realm moves.
+    w.write("record", token, arrive, record_kind="Record", fieldname="received", driver="Event", emits="record.created", subject=rid, causes=[cause], actor=holder)
+    return []
+
+
+#: `data/tensions.py::PLACE_EFFECTS` (`set_spell` and `landings_short` write nothing: `world_q.season_spell` and `world_q.landings_short` read the card's Event back), each through the gate.
+CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss, "paper_to": _card_paper_to}
+_READ_BACK = {"set_spell", "landings_short", "road_days"}
+if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - _READ_BACK:
     raise Unspecified("the draw's effects are not the card loader's", "loop/matter.py", needs="one list of effects")
 
 
@@ -889,7 +916,8 @@ def draw_cards(w: "World", token: Token) -> list:
                 observed=(Observation(place, f"{tensions_data.CARD_PREDICATE}:{card.id}", True if card.learns == "place" else None),))
         fell = w._emitted_by_write[mark].id
         for effect, args in card.effects:
-            crossings.extend(CARD_EFFECTS[effect](w, token, place, args, fell))
+            if effect not in _READ_BACK:
+                crossings.extend(CARD_EFFECTS[effect](w, token, place, {**args, "seat": card.seat}, fell))
         seen.clear()                                     # a later family's condition reads the world this one left
     return crossings
 
@@ -1157,7 +1185,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # write `Rung.stores`) and the debit (the two writes below are the barrier's only ones before the wear step's spoilage write, B12c.03, which
     # is a rung's last when its rate is nonzero and reports from the stock it leaves). The
     # act-side writers are NOT crossings by this definition and report nothing: `loop/effects_shared.py`'s
-    # debit and credit (every effect calling `_debit`/`_shift`: `transfer`, `exchange`, `requisition`, `found`, `build`
+    # debit and credit (every effect calling `_debit`/`_shift`: `transfer`, `requisition`, `found`, `build`
     # at RESOLVE, `march` at ENCOUNTER) run actor-borne, between barriers (a larder
     # an act drains or fills enters the next MATTER at its new level, so the act's own flip is never reported), and
     # `harness/scarce.py`'s planted treasury is a builder's write before any season.
@@ -1214,9 +1242,15 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
+    # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. EVERY season someone under it goes short, each store
+    # at or above them that holds nothing of the kind and is asked for some is named with what is asked of it, so whoever governs it can levy for it: a town still hungry is heard again.
+    kind, chain_of, home_of_row = w.fixtures.get("default_store_kind"), dict(sub_in.chains), {row.pid: row.home for row in sub.draw.rows}
+    hungry = set(short_seen) | {home_of_row[pid] for pid in short_by_person if pid in home_of_row}
+    draw = world_q._draw_dict(sub.draw) if hungry else None
+    for rid in sorted({a for src in hungry for a in ancestry(w, src)}) if stock_mode != "off" else ():
+        if rid in w.rungs and not (w.rungs[rid].stores or {}).get(kind) and (need := _need(w, rid, kind, larder_after, draw)) > 0:
+            short_seen[rid] = short_seen.get(rid, ()) + (Observation(rid, f"{NEED_PREDICATE}:{kind}", need),)
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
-    chain_of = dict(sub_in.chains)
-    home_of_row = {row.pid: row.home for row in sub.draw.rows}
     if short_by_person:
         # ⚠ A SHORTFALL EMITS NOTHING AND DECIDES NOTHING, on L5's rule: a threshold crossing
         # *"MAY NEVER PRODUCE AN OUTCOME"*. Inventing starvation here would be the outcome L5
@@ -1328,15 +1362,15 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
     # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise, in the harvest season, a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`) and whose town draws on a year's food (`_short_of_a_years_food`), draws each of its heads at
+    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`) and whose town draws on a year's food (`world_q.short_of_a_years_food`), draws each of its heads at
     # `growth_rate`, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
-    # so two cohorts of one town cannot both take its last place.
+    # so two cohorts of one town cannot both take its last place; a village's crowd needs the room in its village and in its town.
     if growth and world_q.harvest_tick(w) == w.tick:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
         homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
         short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in short_by_person} - {None}
-        short_towns |= _short_of_a_years_food(w)
+        short_towns |= world_q.short_of_a_years_food(w)
         fell_pids = {f.pid for f in sub.falls}
         keyed = draw_factory(w.world_seed, lambda: w.tick)
         chance = min(1.0, growth)
@@ -1351,7 +1385,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 continue
             if person.under_way is not None and person.under_way.place is None:       # v17 M.D1: one on a road drew on no larder, and was not fed
                 continue
-            room = world_q.capacity(w, home) - world_q.population(w, home, homes)
+            room = min(world_q.capacity(w, r) - world_q.population(w, r, homes) for r in {home, world_q.land_of(w, home)})
             if room <= 0:
                 continue
             stream = keyed(pid, "growth")
@@ -1427,6 +1461,19 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, hands))
     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
 
+    # v19 PROVINCES: A place's fields are worked by its own people and what they bring in is its town's store's, which the place's people draw from up the ladder (`world_q.land_of`).
+    # `own` is the module's credit for a rung that keeps what it made, `sent` what each town is brought by its places: one write a larder, so the stock report on it states the level it ends with.
+    own: dict = {}
+    sent: dict = {}
+    places = geo_data.place_rungs()
+    for rid, (produced, credited) in sorted(yielded.items()):
+        town = world_q.land_of(w, rid, places)
+        if town == rid:
+            own[rid] = credited
+            continue
+        for k, n in produced.items():
+            sent.setdefault(town, {})[k] = sent.get(town, {}).get(k, 0) + n
+
     for rid in sorted(w.rungs):
         r = w.rungs[rid]
         # The debit is the module's (`SubsistOutcome.larder_after`: changed rungs only, each take
@@ -1439,7 +1486,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             # shipped worlds draw. v10 CR-23: a rung that yields nothing makes this its LAST write,
             # so the stock report rides it, after the shortfall.
             seen = short_seen.get(rid, ())
-            if rid not in yielded:
+            if rid not in own and rid not in sent:
                 seen = seen + _stock_report(w, rid, after, stock_mode,
                                             stocked_before)
             w.write("stores", token,
@@ -1457,24 +1504,27 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         # yield step INERT. `Site.rung` is the maintained side (S12), and reading the side that is
         # actually written is the difference between a step that runs and a step that merely
         # exists (§0.2). (`world_q.produce_input` hands the module `Site.rung`.)
-        if rid not in yielded:
+        if rid in yielded:
+            produced = yielded[rid][0]
+            prior_y = w.last_emission_of("yield.taken", rid)
+            ground = world_q.enclosing_province(w, rid)
+            # A harvest a drought made poorer says so: the card is a cause of the grown yield (`world_q.drought_on`).
+            dry = world_q.drought_on(w, ground, w.tick) if ground and world_q.GROWN_KINDS & produced.keys() else None
+            w.write("yield", token,
+                    lambda r=r, produced=produced: object.__setattr__(r, "yield", dict(produced)),
+                    record_kind="Rung", fieldname="yield", driver="Event",
+                    emits="yield.taken", subject=rid,
+                    causes=[c for c in (prior_y, dry) if c] or [ROOT],
+                    # B12b.25 (A-54, C3-R7): THE YIELD IS A FACT WITH A SIZE -- the produced map, sorted, and the band this territory's season draw
+                    # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
+                    spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)) + (("short of hands",) if rid in short_of_hands else ()))
+        if rid not in own and rid not in sent:
             continue
-        produced, credited = yielded[rid]
-        prior_y = w.last_emission_of("yield.taken", rid)
-        ground = world_q.enclosing_province(w, rid)
-        # A harvest a drought made poorer says so: the card is a cause of the grown yield (`world_q.drought_on`).
-        dry = world_q.drought_on(w, ground, w.tick) if ground and world_q.GROWN_KINDS & produced.keys() else None
-        w.write("yield", token,
-                lambda r=r, produced=produced: object.__setattr__(r, "yield", dict(produced)),
-                record_kind="Rung", fieldname="yield", driver="Event",
-                emits="yield.taken", subject=rid,
-                causes=[c for c in (prior_y, dry) if c] or [ROOT],
-                # B12b.25 (A-54, C3-R7): THE YIELD IS A FACT WITH A SIZE -- the produced map, sorted, and the band this territory's season draw
-                # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
-                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)) + (("short of hands",) if rid in short_of_hands else ()))
+        credited = dict(own.get(rid, ()))
+        for k, n in sent.get(rid, {}).items():
+            credited[k] = credited.get(k, (r.stores or {}).get(k, 0)) + n       # `r.stores` already holds the debit above (the gate applies a write in the call)
         prior_s = w.last_emission_of("stores.changed", rid)
         # v10 CR-23: the credit is this rung's last write of the LARDER MOTION, so the stock report rides it (the spoilage write after it attaches a second, net of spoilage like this one).
-        # `r.stores` already holds the debit above (the gate applies a write in the call).
         w.write("stores", token,
                 lambda r=r, credited=credited: r.stores.update(credited),
                 record_kind="Rung", fieldname="stores", driver="Event",
@@ -1486,11 +1536,11 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")
     # v9 IN-35: the lattice coupling, read off every Site's opening condition BEFORE the parallel map
-    # writes one (`_lattice_strain`). `{}` at the shipped weight 0, so `wear` below is today's.
+    # writes one (`_lattice_strain`). `{}` at weight 0.
     pull = _lattice_strain(w, scale)
     w._in_parallel_map = True
     floors_all = w.fixtures.get("band_floors")
-    # B12a.64: `{}` at the shipped weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.
+    # B12a.64: `{}` at weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.
     rupture = _rupture_rows(w, floors_all)
     for s in w.sites.values():
         before = s.condition
@@ -1514,7 +1564,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 lambda s=s, wear=wear: setattr(s, "condition", max(0, s.condition - wear)),
                 record_kind="Site", fieldname="condition", driver="Event",
                 emits="condition.worn", subject=s.id,
-                causes=[prior_wear] if prior_wear else [ROOT])
+                causes=[prior_wear] if prior_wear else [ROOT],
+                observed=_site_news(w, s, before, max(0, before - wear)))
         # ⚠ THE TAIL SINCE THIS WRITE, NOT THE WHOLE BUFFER: clearing it before each site would throw
         # away every earlier emission of the barrier, and the barrier's emissions are what MATTER
         # must return so they can be witnessed. Marking the position keeps both.
@@ -1558,6 +1609,11 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # emissions are not MATTER's output.
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
+    # -- THE SEASON'S COIN (v19 MONEY): earnings, the tithe and the house's share, food paid for, armies kept; off what the draw gave.
+    unpaid = money(w, token, sub)
+    emitted.extend(w._emitted_by_write)
+    w._emitted_by_write.clear()
+    emitted.extend(unpaid)
     # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
     _hardship_crossings(w)
     TRACE.step("MATTER", "leave")

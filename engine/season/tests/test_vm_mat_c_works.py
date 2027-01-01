@@ -88,6 +88,7 @@ def test_control_planned_works_empty_forms_no_found_or_build(monkeypatch):
     from ..boot import realm as boot_realm
     real = boot_realm._load
     monkeypatch.setattr(boot_realm, "_load", lambda rel: {**real(rel), "planned_works": []} if rel == boot_realm.VENUES else real(rel))
+    monkeypatch.setattr(world_q, "PLANNABLE", ())             # v19 PLANS: and nobody draws one up in play
     classes, plans, executed = _reading(0, 1, monkeypatch)
     assert not classes and not plans and not executed, (dict(classes), dict(executed))
 

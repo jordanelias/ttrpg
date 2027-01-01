@@ -49,7 +49,7 @@ def _visible_enemy_cells(sub, enemy_cells):
     # flip (e.g. validators.py) stays consistent.
     if not (_u.MB_FACING_MODEL and _u.MB_FACING_FOV_GATE):
         return enemy_cells
-    facing = getattr(sub, '_node_facing', None) or (sub.advance_dir, 0)
+    facing = sub.front()
     my = sub.centroid()
     out = []
     for e in enemy_cells:
@@ -265,9 +265,8 @@ def check_orders(unit, t, enemy_cells, lull=False):
     once THIS order's own trigger condition fires, NAME is added to the issuing Army's
     fired_signals, the one real order-writable path to release a 'signal:NAME' trigger from inside
     a battle. behavior may also set 'feign_retreat': bool (C4, ED-MB-0067 Part C / ED-MB-0071) --
-    another pseudo-field: sets the issuing Army's `.feigned` (PP-256), pre-declaring a Feigned
-    Retreat before the unit's normal rout check runs -- the order-writable path that mechanic (fully
-    built in orchestration.py) was missing.
+    another pseudo-field: sets the issuing Army's `.feigned` (PP-256), declaring a Feigned
+    Retreat, which `orchestration.resolve_feigned_retreat` settles the same tick: the bait has turned.
 
     [27A-4, B19.05] An order whose trigger holds is then DRAWN (`obey`) when `ORDER_OBEY['arm']` is 'on': obeyed -> applied now; late
     -> held `1 +` distance steps ticks (`Unit._order_due`), or, for an order on a signal while the unit holds another pending order on a
@@ -490,9 +489,11 @@ def _apply_order(unit, sub, order, t):
             unit.feigned = bool(v)     # [B20.09] `feign` is the same pseudo-field under its plain name
             sub._feigner = bool(v)     # [B20.10] the unit that feigns is the one whose own draw the feint's resolution makes first (`orchestration._feint_baits`)
             continue
-        if k in ('pursue', 'reform'):
-            # [B20.09] `pursue` is read at the chase site (`chase_order`) and the order that carries it is consumed unapplied, so it is never applied here; `reform`
-            # has no reader until B31 (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 4): applied as no change of shape. Neither is a Unit attribute.
+        if k == 'pursue':
+            sub.called_back = not v   # a standing order for `enemy_broken` is read where the chase begins (`chase_order`) and never comes here: this is a commander's word given meanwhile
+            continue
+        if k == 'reform':
+            # [B20.09] no reader until B31 (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 4): applied as no change of shape.
             continue
         if k == 'relieve':
             _exchange_lines(unit, sub, v)
@@ -501,7 +502,11 @@ def _apply_order(unit, sub, order, t):
             sub.rearm(v)
             continue
         if k == 'stance':
+            if v == 'retreat' and any(i in _u._FEINT_KEYWORDS for i in sub.instructions):
+                unit.feigned = sub._feigner = True   # a unit told to lure feigns when it is told to turn back
             sub._stance_explicit = True   # [MB-04] an Order's stance (even 'balanced') beats a role keyword
+        if k == 'yielding':
+            sub._yield_ordered = bool(v)   # [ED-MB-0168] giving ground because told to, not because it was driven (`orchestration.stand_draw`)
         setattr(sub, k, v)
     # [A1, ED-MB-0067 Part A] Clamp a freshly-assigned route to Jordan's ruled path-length
     # budget (0.5*speed*max-ticks) THE MOMENT it is assigned, using the sub-unit's position
@@ -545,6 +550,8 @@ def assign_targets(unit_a, unit_b):
     Priority: delay countdown > order_target_idx (direct by index) > target_condition.
     Conditions: 'nearest'(default) | 'weakest'(fewest remaining troops) | 'in_range:N'(hold until within N).
     Delay: target_delay_ticks=N holds the subunit N ticks before first activation (one-shot countdown)."""
+    at = {id(u): u.centroid() for army in (unit_a, unit_b) for u in army.units}   # nobody moves while the picks are made
+
     def _pick(atom, enemies):
         if STAND['arm'] == 'on':
             enemies = [e for e in enemies if not e.routed]       # [B19.59] a broken enemy is dropped before the pick: its victor takes its next target
@@ -554,21 +561,21 @@ def assign_targets(unit_a, unit_b):
             return None                                          # subunit holds this tick
         if atom.order_target_idx is not None and atom.order_target_idx < len(enemies):
             return enemies[atom.order_target_idx]               # direct: fixed index
-        cond = atom.target_condition or 'nearest'
+        cond, my = atom.target_condition or 'nearest', at[id(atom)]
+
+        def away(e):   # to a millionth: float drift picks no enemy
+            return round(fmath.hypot(my[0] - at[id(e)][0], my[1] - at[id(e)][1]), 6)   # [JUSTIFIED: a numerical guard, not a game value: decimals kept, `geometry.TIE`]
         if cond == 'nearest':
-            my = atom.centroid()
-            return min(enemies, key=lambda e: fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]))
+            return min(enemies, key=away)
         elif cond == 'weakest':
             return min(enemies, key=lambda e: sum(e.cell_troops.values()) if e.cell_troops else 0)
         elif cond.startswith('in_range:'):
             R = float(cond.split(':', 1)[1])
-            my = atom.centroid()
-            nearest = min(enemies, key=lambda e: fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]))
-            d = fmath.hypot(my[0]-nearest.centroid()[0], my[1]-nearest.centroid()[1])
+            nearest = min(enemies, key=away)
+            d = fmath.hypot(my[0] - at[id(nearest)][0], my[1] - at[id(nearest)][1])
             return nearest if d <= R else None                   # hold until in range
         else:
-            my = atom.centroid()
-            return min(enemies, key=lambda e: fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]))
+            return min(enemies, key=away)
     for atom in unit_a.units: atom.target_atom = _pick(atom, unit_b.units)
     for atom in unit_b.units: atom.target_atom = _pick(atom, unit_a.units)
 
@@ -714,11 +721,12 @@ def _find_contacts_standoff(unit_a, unit_b):
         op = _oriented(atom)
         floats = atom.cells_float(op)
         return [(o_r, o_c) for o_r, o_c, _x, _y in op], floats, _u.cell_bodies_for(atom, _u.reach_for(atom.troop_type, atom.in_hand), floats)
-    af = {id(a): side(a) for a in unit_a.units}
-    bf = {id(b): side(b) for b in unit_b.units}
-    for atom_a in unit_a.units:
+    here_a, here_b = ([u for u in army.units if u.present] for army in (unit_a, unit_b))   # a unit with no men left is no body
+    af = {id(a): side(a) for a in here_a}
+    bf = {id(b): side(b) for b in here_b}
+    for atom_a in here_a:
         ids_a, fa, bodies_a = af[id(atom_a)]
-        for atom_b in unit_b.units:
+        for atom_b in here_b:
             ids_b, fb, bodies_b = bf[id(atom_b)]
             # [v2 Stage D, ED-MB-0013] The ENGAGED cell bodies (index-deduped) feed engaged_frontage(): a CONTINUOUS
             # front-overlap width per side, the contact's frontage magnitude.
@@ -739,8 +747,7 @@ def _find_contacts_standoff(unit_a, unit_b):
             if eng_a:
                 # Representative frontage axis per side = perpendicular to the atom's live facing
                 # (matches _cell_heading's fallback chain: node facing, else advance_dir).
-                head_a = getattr(atom_a, '_node_facing', None) or (atom_a.advance_dir, 0)
-                head_b = getattr(atom_b, '_node_facing', None) or (atom_b.advance_dir, 0)
+                head_a, head_b = atom_a.front(), atom_b.front()
                 bodies_ea, bodies_eb = list(eng_a.values()), list(eng_b.values())
                 a_front = engaged_frontage(bodies_ea, bodies_eb, head_a)
                 b_front = engaged_frontage(bodies_eb, bodies_ea, head_b)
@@ -749,20 +756,14 @@ def _find_contacts_standoff(unit_a, unit_b):
                                "a_front": a_front, "b_front": b_front,
                                "a_links": {ids_a[i]: sorted(ids_b[j] for j in v) for i, v in link_a.items()},
                                "b_links": {ids_b[j]: sorted(ids_a[i] for i in v) for j, v in link_b.items()},
-                               "a_widths": _cell_widths(ids_a, eng_a, link_a, eng_b, head_a, a_front),
-                               "b_widths": _cell_widths(ids_b, eng_b, link_b, eng_a, head_b, b_front)})
+                               "a_widths": _cell_widths(atom_a, ids_a, eng_a, link_a, eng_b),
+                               "b_widths": _cell_widths(atom_b, ids_b, eng_b, link_b, eng_a)})
     return pairs
 
 
-def _cell_widths(ids, bodies, links, enemy_bodies, heading, side_width):
-    """`{cell id: width}`: how much of `side_width`, the side's engaged front, is each engaged cell's own -- its meeting width with the
-    enemy cells it touches (`engaged_frontage`), scaled so the cells' widths sum to the side's front. Two ranks that meet the same enemy
-    cells share that stretch of front instead of counting it twice."""
-    own = {i: engaged_frontage([bodies[i]], [enemy_bodies[j] for j in links[i]], heading) for i in bodies}
-    total = sum(own.values())
-    scale = side_width / total if total > 0 else 0.0
-    return {ids[i]: w * scale for i, w in own.items()}
-
+def _cell_widths(atom, ids, bodies, links, enemy_bodies):
+    """`{cell id: width}`: how much of each engaged cell's own front, across the way it looks, meets the enemy cells it touches."""
+    return {ids[i]: round(engaged_frontage([bodies[i]], [enemy_bodies[j] for j in links[i]], atom.cell_heading(ids[i])), 9) for i in bodies}   # [JUSTIFIED: a numerical guard, not a game value: decimals kept, for float drift is no width]
 
 def count_engagements_per_atom(pairs):
     counts = {}

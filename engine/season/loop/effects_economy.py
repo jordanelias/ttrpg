@@ -1,5 +1,5 @@
 """`season.loop.effects_economy` -- labour, repair, damage, material transfer: work, restore,
-sabotage, transfer, exchange (v9 IN-33, restored at v10 REM-2B: `transfer`'s two-sided move, both ways).
+sabotage, transfer.
 
 Holds the fabric-raising pair
 (`work`/`restore`, both routed through the shared `_rise` formula, which stays local -- nothing
@@ -12,10 +12,11 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 
 from __future__ import annotations
 
+from ..data.days import FIRST_DAY, day_after
+from ..queries import world_q
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from ..queries.world_q import ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
+from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, share, upkeep_of, walls_between, works_for, is_broken
 from ..state.carriers import Term
-from ..state.containment import descendants          # R01.motion/1 close: a riot at a seat wears a Site AT OR BENEATH its place (the built realm's seats sit on territories, its Sites on hearths and settlements)
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 
@@ -186,33 +187,19 @@ def _eff_sabotage(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
 @effect_for("riot")
 def _eff_riot(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v16 B38.84 (the design B38.51 §1) -- A RIOT WEARS A SITE OF THE PLACE, OR ITS PUTTING DOWN WEARS THE RIOTERS. Which cell the band writes is read off the row
-    (`VerbRow.writes_at(res.degree)`, `effects_information`'s precedent), never a band named here; the fold runs this only for a band that writes (Partial writes nothing).
-      * `Site.condition` (Overwhelming, Success): ONE Site at the subject rung or beneath it in the containment tree (a seat governs the places under it) -- the highest condition, ties broken by id, never a draw [ASSUMPTION] -- lowered by
-        `_fall`, `sabotage`'s accumulator (the footroom shared among those standing at the fabric, the band's `task_fraction` share), staged and clamped once by `resolve()`.
-      * `Person.body` (Failure): the rioter's own body lowered to the next `band_floors.body` floor beneath it (the ladder the hunger pass's crossings read)
-        [ASSUMPTION; CALIBRATE].
-    DECLINES (B38.51 STOPS-IF, reported and not special-cased): a subject rung with no Site at or beneath it, or whose every Site stands at 0, stages nothing and is `riot.refused` at its
-    write (`NoOpReceipt`); so is a Failure by a body at or under the lowest floor (no floor lies beneath it), and an actor who is no person."""
-    rung = _operand(a, "subject")
-    if "Person.body" in VERB_TABLE[a.verb].writes_at(None if res is None else res.degree):
-        p = w.persons.get(a.actor)
-        below = [int(f) for f in (w.fixtures.get("band_floors") or {}).get("body", {}).values() if int(f) < (p.body if p is not None else 0)]
-        if p is None or not below:
-            return NO_CHANGE
-        after = max(below)
-
-        def perform() -> None:
-            p.hurt(after, w.tick)
-        return Change((Subject.entity("persons", p.id, fields=("body",)),), perform)
-    at = {rung, *descendants(w, rung)}
-    sites = sorted((s for s in w.sites.values() if s.rung in at), key=lambda s: (-s.condition, s.id))
-    if not sites:
+    """v19 RISING (was v16 B38.84, which wore a building): A RIOT WON CHANGES NOTHING IN THE FABRIC -- the town has risen, which `world_q.risen` reads off `riot.made`. ONE PUT DOWN HURTS THE
+    RIOTER ONLY WHERE SOLDIERS STOOD: their body falls to the next `band_floors.body` floor beneath it. With no soldiers there, or a body already at the lowest floor, nothing is written."""
+    p = w.persons.get(a.actor)
+    if "Person.body" not in VERB_TABLE[a.verb].writes_at(None if res is None else res.degree):
         return NO_CHANGE
-    site = sites[0]
-    delta = -_fall(w, site, res, ceil=True)
-    cell = Subject.staged("Site", site.id, "condition")
-    return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
+    below = [int(f) for f in (w.fixtures.get("band_floors") or {}).get("body", {}).values() if int(f) < (p.body if p is not None else 0)]
+    if p is None or not below or not soldiers_in(w, _operand(a, "subject")):
+        return NO_CHANGE
+    after = max(below)
+
+    def perform() -> None:
+        p.hurt(after, w.tick)
+    return Change((Subject.entity("persons", p.id, fields=("body",)),), perform)
 
 
 @effect_for("restore")
@@ -238,23 +225,28 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     finish what somebody else began"* (r2 §A.6.7) with no special case anywhere.
 
     DECLINES: a site that does not exist (a hand-built act that skipped the precondition) is
-    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `loop/matter.py::_broken_near`'s
+    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `queries/world_q.py::broken_near`'s
     reading) while `lattice_coupling` is non-zero -- a hole in the fabric is not repaired with mortar
     (B12a.65; the Mend that will answer it is B35's). At weight 0 the decline is unreached."""
     sid = _operand(a, "site")
     site = w.sites.get(sid)
     if site is None:
         return NO_CHANGE
-    if site.condition <= 0 and w.fixtures.get("lattice_coupling"):
+    if w.fixtures.get("lattice_coupling") and is_broken(w, site):
         TRACE.decision(f"restore at a broken Site (condition 0) while the lattice coupling runs -> {a.actor} at {sid!r}", "B12a.65",
                        chose="change nothing, so the fold emits the refusal",
                        alternatives=["raise the broken Site by `_rise` (the mortar the calamity's hole is not repaired with)"])
-        return NO_CHANGE
+        return short_of(a, "it is broken past mending")
     delta = _rise(w, site, res, ceil=True)
     if not delta:                   # at its ceiling: declined here, so long work is not begun for it (v17 M.D8); the fold's refusal is the one an empty stage drew
         return NO_CHANGE
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
+
+
+def carriage_days(w: "World", frm: str, to: str, tick=None):
+    """THE DAYS GOODS TAKE FROM RUNG `frm` TO RUNG `to`: the road's (`world_q.road_days`), `None` where it is shut."""
+    return world_q.road_days(w, frm, to, tick=tick)
 
 
 @effect_for("transfer")
@@ -267,10 +259,13 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     giver would still pass: a run can be right about the thing it looks at and wrong about the
     world.
 
-    G4 -- WHAT IT NAMES: BOTH RUNGS, giver first, each whole -- the two `(Rung, stores)` writes.
+    G4 -- WHAT IT NAMES: inside one town, BOTH RUNGS, giver first, each whole -- the two `(Rung, stores)` writes, `transfer.made`. Between towns the
+    sending names the giving rung alone (`transfer.sent`) and the arrival emits `transfer.made` (`deliveries`, v19 TRANSFER).
     Two no-ops are visible to the gate: a transfer of `amount` 0, and a transfer from a rung TO
     ITSELF (the decrement and the increment land on one store and cancel). Each moves nothing and
     is `transfer.refused`."""
+    if shut_to(w, _operand(a, "from"), seat_faction(w, a.via)):      # v19 RISING: nothing is taken from a risen town
+        return NO_CHANGE
     # `from`/`to`/`kind`/`amount` are `_operand` reads: defaulting them (`""`, `""`, `"grain"`, `1`)
     # would make an operand-less `transfer` a WELL-FORMED act about a granary nobody named (§0.05's
     # literal-in-a-body). Their two open values are fixtures with a register row and a sweep (`H-94`).
@@ -294,97 +289,55 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         return NO_CHANGE
     if not whole_amount(amount):
         return _decline_amount("transfer", amount)
-    # B12c.12 (`14_VERBS_MATERIAL_B` §2): WHAT ARRIVES IS THE BAND'S SHARE OF WHAT WAS ASKED (`task_fraction` through `_scaled`, FLOORED: whole at Overwhelming and Success, half at
-    # Partial, none at Failure; no `res`, or a full band, is the whole). What does not arrive never left: `_shift` moves `moved` and `_renewals` pays for `moved`. A share that floors to 0 is declined.
-    moved = _scaled(amount, res)
-    if not whole_amount(moved):
-        return _decline_amount("transfer", moved)
-
-    renewed = _renewals(w, a, src.id, dst.id, moved)
+    # v19 TRANSFER: WHAT MAY BE SENT ARRIVES, WHOLE, AFTER THE ROAD'S DAYS. No roll. Beyond one settlement the goods leave `from` today and `deliveries` sets them down.
+    days = carriage_days(w, src.id, dst.id)
+    if days is None:
+        return short_of(a, "the road between the two stores is shut")
+    renewed = _renewals(w, a, src.id, dst.id, amount)
 
     def perform() -> None:
-        _shift(src, dst, kind, moved)
+        if days:
+            _debit(src, kind, amount)
+        else:
+            _shift(src, dst, kind, amount)
         for t, term in renewed:
             t.term = term
-    # BOTH SIDES, because §E3 says `transfer` writes `(Rung, stores)` twice -- one per side -- and
-    # a one-sided report would make the Event name half of what it did.
-    # ⚠ PLAN POSITION `17b`: EACH SUBJECT NOW NAMES THE KIND IT EARNS. The row declares
-    # `term.renewed` beside `transfer.made`, and a subject earning `None` earns EVERY declared kind
-    # (`loop/resolve.py::_fold`) -- so left as they were, the two rungs would publish a renewal on
-    # every transfer that renewed nothing, and one renewed edge would earn `term.renewed` ALONE and
-    # silently drop `transfer.made`. Named per kind, an ordinary transfer emits exactly what it
-    # always did. The renewed edges ride as `edge` subjects, judged by G3's diff (`renewal`).
-    # ⚠ THEIR RECEIPTS CARRY THE FIRST PAIR'S FIELD, `stores`, not `term` -- the fold mints every
-    # subject's receipt against the write pair the effect ran on (`_eff_confer`'s docstring has the
-    # history; `establish`'s re-stamped holds carry `exists` the same way). A known limit of the
-    # one-effect-per-act fold, not a claim that a Tenure's stores moved.
-    return Change((Subject.entity("rungs", src.id, "transfer.made"),
-                   Subject.entity("rungs", dst.id, "transfer.made"))
-                  + tuple(Subject.edge(t, "term.renewed") for t, _ in renewed), perform)
+    # EACH SUBJECT NAMES THE KIND IT EARNS (plan position `17b`): a subject earning `None` earns EVERY declared kind (`loop/resolve.py::_fold`). Goods on a road name the giving rung alone.
+    ends = (Subject.entity("rungs", src.id, "transfer.sent"),) if days else (Subject.entity("rungs", src.id, "transfer.made"), Subject.entity("rungs", dst.id, "transfer.made"))
+    return Change(ends + tuple(Subject.edge(t, "term.renewed") for t, _ in renewed), perform)
 
 
-@effect_for("exchange")
-def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v9 IN-33 (H-58), restored at v10 REM-2B: BOTH SIDES' STORES MOVE, EACH ONE WAY -- `_shift` twice,
-    `transfer`'s one body. The actor's side gives `amount` of `kind` from `from` to `to`; the other side
-    gives `a2` of `return_kind` from `to` back to `from` -- `a2` what its prices give (`world_q.price_of`, B12c.16), scaled by the band's terms (B12c.14). Matter is conserved per kind.
+def on_the_road(w: "World") -> list:
+    """v19 TRANSFER: `[(the `transfer.sent` Event, its Act, the day it is due)]` for goods not yet set down, oldest first; the day is `None` while the road is shut. Nothing is stored
+    for goods on a road: they are a `transfer.sent` Event that no later one names as its first cause (a delivery's first cause is the sending, any other act's is the act)."""
+    out, landed = [], {e.causes[0] for _, e in w.log.of_kinds(("transfer.made", "transfer.taken", "transfer.returned"))}
+    for _, sent in w.log.of_kinds(("transfer.sent",)):
+        if sent.id in landed:
+            continue
+        a = world_q.causing_act(w, sent)
+        days = carriage_days(w, _operand(a, "from"), _operand(a, "to"), tick=sent.emitted_at)
+        out.append((sent, a, None if days is None else day_after(w.fixtures, (sent.emitted_at, sent.day or FIRST_DAY), days)))
+    return out
 
-    WHAT IT NAMES: both rungs, giver first, each earning `exchange.made` (`_eff_transfer`'s G4
-    contract). A rung trading with ITSELF moves nothing (each shift lands on the one store and
-    cancels), so the gate's no-op receipt refuses it as `exchange.refused`, exactly as a
-    self-transfer is refused -- no clause here.
 
-    DECLINES (`NO_CHANGE` -> `exchange.refused`): a side that is no rung (`_eff_transfer`'s reason:
-    an unperformable exchange refuses, it does not half-happen), and A KIND TRADED FOR ITSELF -- at
-    equal amounts it moves nothing, and at unequal ones it is a `transfer` of the difference
-    wearing an exchange's name; and (B12c.16) a priced return that is 0 or that the other side cannot cover, and a band `exchange_terms` names no terms for. Whether each side's store
-    covers its side is the precondition's (the row's two `scalar_threshold` conjuncts); `price_of` raises for a kind with no `price_base` row, which the load now refuses (every matter kind has one)."""
-    if walls_between(w, _operand(a, "from"), _operand(a, "to")):
-        return short_of(a, "a siege's walls stand between the two stores")
-    src = w.rungs.get(_operand(a, "from"))
-    dst = w.rungs.get(_operand(a, "to"))
-    kind, amount = _operand(a, "kind"), _operand(a, "amount")
-    back, back_amount = _operand(a, "return_kind"), _operand(a, "return_amount")
-    if src is None or dst is None or kind == back:
-        TRACE.decision(f"exchange of {kind!r} for {back!r} between {_operand(a, 'from')!r} and "
-                       f"{_operand(a, 'to')!r}: a side is no rung, or a kind is traded for itself",
-                       "E3/S27.1", chose="change nothing, so the fold emits the refusal",
-                       alternatives=["move one side anyway (matter leaves the world)"])
-        return NO_CHANGE
-    for what, n in (("amount", amount), ("return_amount", back_amount)):
-        if not whole_amount(n):
-            return _decline_amount(f"exchange's {what}", n)
-    # B12c.16 (CP-T08-05 item 3, AM-E-16): PAR IS THE OTHER SIDE'S PRICES, NOT THE OPERAND. For an offer of `amount` of `kind` for `return_kind`, the counterparty (`dst`) gives
-    # `a2 = amount x price_of(dst, kind) // price_of(dst, return_kind)`, at least 1; a kind it prices at 0, a return kind it prices at 0 (a glut: no ratio) or an `a2` it cannot cover is declined, and nothing moves. `return_amount`
-    # is the ask the row's second `scalar_threshold` conjunct checks the other side can meet; it is no longer what comes back. The band's terms below scale THIS `a2`, never a second rate.
-    price_given, price_asked = price_of(w, dst.id, kind), price_of(w, dst.id, back)
-    # REFUSE/4: GOODS WORTH LESS THAN ONE UNIT OF WHAT IS ASKED ARE AN UNFAIR OFFER, NOT AN IMPOSSIBLE ONE: the holder opposite has been asked and rolled against it (`unfair`), so where he agrees he
-    # parts with one unit. Goods the place prices at nothing, or a kind it is glutted with, still settle nothing. [ASSUMPTION; medium; Jordan to correct; revert: the bare floor, 0 declined]
-    par = max(1, amount * price_given // price_asked) if price_given and price_asked else 0
-    if par == 0 or par > (dst.stores or {}).get(back, 0):
-        TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0 or more than it holds",
-                       "B12c.16", chose="change nothing, so the fold emits the refusal", alternatives=["return `return_amount` regardless of the place's prices"])
-        return NO_CHANGE
-    back_amount = par
-    # B12c.14 (`14_VERBS_MATERIAL_B` §3): WHAT COMES BACK IS THE BAND'S TERMS OF PAR -- `Fixtures exchange_terms[band]` per-mille of `a2`, rounded UP, at least 1, and never more
-    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (a hand-built call) is par, `a2` whole. A
-    # band the table names no terms for moves nothing (declined). Nothing else about the exchange scales, so what the other side gives up is what the actor receives: conserved at every band.
-    if res is not None:
-        terms = w.fixtures.get("exchange_terms").get(res.degree)
-        if terms is None:
-            TRACE.decision(f"exchange at band {res.degree!r}: `exchange_terms` names none", "B12c.14",
-                           chose="change nothing, so the fold emits the refusal", alternatives=["treat the band as par"])
-            return NO_CHANGE
-        # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- 1000 is the per-mille unit `exchange_terms` is stated in (a unit, not a tuned value)]
-        back_amount = min((dst.stores or {}).get(back, 0), max(1, -((-back_amount * terms) // 1000)))
-        if not whole_amount(back_amount):
-            return _decline_amount("exchange's return_amount at the band's terms", back_amount)
+def deliveries(w: "World", now: tuple) -> list:
+    """`[(the `transfer.sent` Event, its Act, the Change)]` for goods due by `now` (`(season, day)`). They are held while a wall stands around where they are going or the road is shut; an enemy
+    holding a town the road goes through keeps them (`world_q.enemy_on_road`, the letters' rule without its draw); goods for a place that is gone go back to the store they left."""
+    out = []
+    for sent, a, due in on_the_road(w):
+        frm, to, kind, amount = (_operand(a, k) for k in ("from", "to", "kind", "amount"))
+        if due is None or due > now or carriage_days(w, frm, to, tick=sent.emitted_at) is None or walls_between(w, None, to):      # a wall around where they are going; one behind them holds nothing
+            continue
+        path = (world_q.route(w, frm, to) or ((), 0.0))[0][1:-1]
+        taker = world_q.enemy_on_road(w, a.actor, path, (a.actor,), world_q.holder_faction_of(w, frm))
+        end, earns = (next(r for r in path if (h := world_q.governing_hold(w, r)) is not None and h.subject == taker), "transfer.taken") if taker else (to, "transfer.made") if to in w.rungs else (frm, "transfer.returned")
+        if end in w.rungs:
+            out.append((sent, a, Change((Subject.entity("rungs", end, earns),), lambda end=end, kind=kind, amount=amount: _land(w.rungs[end], kind, amount))))
+    return out
 
-    def perform() -> None:
-        _shift(src, dst, kind, amount)
-        _shift(dst, src, back, back_amount)
-    return Change((Subject.entity("rungs", src.id, "exchange.made"),
-                   Subject.entity("rungs", dst.id, "exchange.made")), perform)
+
+def _land(rung, kind: str, amount) -> None:
+    rung.stores = {**(rung.stores or {}), kind: (rung.stores or {}).get(kind, 0) + amount}
 
 
 def _renewals(w: "World", a: "Act", src: str, dst: str, amount) -> list:

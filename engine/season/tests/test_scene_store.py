@@ -150,12 +150,13 @@ def test_the_realm_stores_scenes_and_folds_each_whole_in_its_choosers_order():
 
 def test_an_act_records_what_spoke_for_it():
     """v19 WORDS: the stamp on an act is what spoke for it on its OWN score (`choose.spoke` over `choose.score_terms`), not what parted it from the next-best. The terms
-    are reckoned again here, on the chooser's own candidates, draw and believed-odds query, and the two must name the same."""
+    are reckoned again here, on the chooser's own candidates for each person's own first questions, draw and believed-odds query, and the two must name the same."""
     from collections import Counter
 
     from ..boot.realm import build_realm
     from ..decision import assemble, choose as CH
     from ..harness import decision_spread as DS
+    from ..queries import world_q
     from ..seam.wrappers.sigma import believed_odds_query
     from ..state.ids import draw_factory
 
@@ -169,23 +170,20 @@ def test_an_act_records_what_spoke_for_it():
     real_opening_set = CH.opening_set
     CH.opening_set = lambda p, view, q, fx_: list(held[p.id])
     try:
-        for _label, ref in DS.common_referents(w):
-            q = DS.decision_question(ref)
-            for stratum in DS.STRATA:                        # the common set is taken per stratum, as `--decisions` takes it
-                _handed, keyed, order = DS.common_set(w, ref, foldable, stratum, DS.COMMON_QUORUM)
-                for pid in keyed:
-                    held[pid] = [keyed[pid][k] for k in order if k in keyed[pid]]
-                    p = w.persons[pid]
-                    view = assemble(p, q, fx.get("view_k"), odds=believed_odds_query(w, p))
-                    scenes = chooser(p, view, None, lambda: 99)
-                    if not scenes:
-                        continue
-                    act = scenes[0].acts[0]
-                    c = next(c for c in held[pid] if (c.verb, c.subject) == (act.verb, (act.payload or {}).get("subject", c.subject)))
-                    said = tuple(x.partition(":")[0] for x in act.decided.split("+") if x)
-                    want = tuple(CH.spoke(CH.score_terms(p, c, fx, CH.deliberation_memo(p, fx), view.odds, view.question)))
-                    stamped[said] += 1
-                    other += said != want
+        for pid in sorted(w.persons):                        # each person on the first questions of their own: a bare question about a person offers nothing they feel for or against (ED-IN-0606)
+            p = w.persons[pid]
+            for q in world_q.questions_for(w, p)[:4]:
+                view = assemble(p, q, fx.get("view_k"), odds=believed_odds_query(w, p))
+                held[pid] = [c for c in real_opening_set(p, view, q, fx) if c.verb in foldable]
+                scenes = chooser(p, view, None, lambda: 99)
+                if not scenes:
+                    continue
+                act = scenes[0].acts[0]
+                same = [c for c in held[pid] if (c.verb, c.subject) == (act.verb, (act.payload or {}).get("subject", c.subject))]
+                said = tuple({"house": "aim"}.get(x, x.partition(":")[0]) for x in act.decided.split("+") if x)          # an aim of their house's is told as one (ED-IN-0606)
+                want = {tuple(CH.spoke(CH.score_terms(p, c, fx, CH.deliberation_memo(p, fx), view.odds, view.question))) for c in same}
+                stamped[said] += 1
+                other += said not in want
     finally:
         CH.opening_set = real_opening_set
     assert sum(stamped.values()) >= 100, f"only {sum(stamped.values())} acts: the claim is vacuous"

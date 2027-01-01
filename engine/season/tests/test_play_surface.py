@@ -31,6 +31,7 @@ import pytest
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..boot.realm import build_realm
 from ..data.requires import OWN_STATE_STEMS
+from ..data.rosters import NEWCOMER_PREFIX
 from ..data.verbs import VERB_TABLE
 from ..decision import options as O
 from ..decision.choose import _writing_bands
@@ -548,20 +549,21 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     from ..queries.person_q import HAND_PREDICATE, HOLD_OPEN_KINDS, SEEN_PREDICATE
     from ..data.rosters import PERSON_DIED
     from ..queries import world_q
-    r = SC.run("life", 1, 1, person=SEATED)    # seed 1: the season must leave a sighting to alter, which seed 0 no longer does (workplan v17 CHOOSE/1)
+    r = SC.run("life", 3, 1, person=SEATED)    # the season must leave a sighting to alter: seed 0 stopped (workplan v17 CHOOSE/1), and 1 and 2 with the small offices; 3 is the first after (seeds 2-6 run once)
     w, ending = r["world"], r["ending"]
     assert ending is not None
     # a person with a doer row, whose sighting is the pairing of it, and none of whose claims the season has already left stale (v17 DEC-2: the control below needs every
     # one of his seeded claims to agree, and a season's acts may move a holding he has not heard of, which the reveal then rightly shows). Nor one who holds who struck a man
     # (`struck_by`): that names the hand too, so altering his sighting leaves him two names and no doer row.
+    def sightings(p, row):
+        deed = next(c for c in w.persons[p].ledger if c.id == row.claim)
+        return [x for x in w.persons[p].ledger if x.predicate == SEEN_PREDICATE and not x.chain and x.subject == deed.subject and (x.when, x.lap) == (deed.when, deed.lap)
+                and getattr(x.value, "who", None) == row.believed]
     who, row = next((p, h) for p in sorted(w.persons) if not any(c.predicate == HAND_PREDICATE for c in w.persons[p].ledger)
                     for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
-                    for h in rows if h.kind == "doer")
+                    for h in rows if h.kind == "doer" and h.about != h.believed and sightings(p, h))
     ledger = w.persons[who].ledger
-    deed = next(c for c in ledger if c.id == row.claim)
-    seen = [s for s in ledger if s.predicate == SEEN_PREDICATE and not s.chain and s.subject == deed.subject and (s.when, s.lap) == (deed.when, deed.lap)
-            and getattr(s.value, "who", None) == row.believed]
-    assert seen
+    deed, seen = next(c for c in ledger if c.id == row.claim), sightings(who, row)
     wrong = next(p for p in sorted(w.persons) if p not in (who, row.believed, row.so, deed.subject))
     before_rows = PS.reveal(w, who, ending).held_against_true
     assert row.agrees and all(h.agrees for h in before_rows), [h for h in before_rows if not h.agrees]
@@ -610,7 +612,7 @@ def _openings(w, pid, plan, seasons=1):
         p = w.persons[pid]
         before = book[0]
         kept = PS.noted(w, p, off, before or PS.Kept(), (w.tick, *stretch_days(w.fixtures, d.lap)))
-        out.append((d.day, PS.calendar_rows(p, kept), PS.sent_rows(p, kept), PS.stop_reasons(p, kept, before)))
+        out.append((d.day, PS.calendar_rows(w, p, kept), PS.sent_rows(p, kept), PS.stop_reasons(p, kept, before)))
         book[0] = kept
     real = SeasonDriver.deliberate
 
@@ -664,7 +666,7 @@ def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
     blank = type("Off", (), {"rows": ()})()
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
     assert PS.stop_reasons(p, early, early) == ()
-    assert PS.calendar_rows(p, early) == ({"mark": "firm", "what": "tie", "subject": DUKE, "with": WHO, "from": (0, 40), "until": (0, 41)},)
+    assert PS.calendar_rows(w, p, early) == ({"mark": "firm", "what": "tie", "subject": DUKE, "with": WHO, "from": (0, 40), "until": (0, 41)},)
     p.ledger.append(Claim("lost", DUKE, WHO, "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31, doer=DUKE))     # as WITNESS stamps it for the one who asked
     p.ledger.append(Claim("not_his", DUKE, "p_low", "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31))
     due = PS.noted(w, p, blank, early, (0, 37, 54))
@@ -688,12 +690,12 @@ def test_a_pick_stays_until_it_begins_or_he_hears_it_cannot_happen():
     p.ledger.append(Claim("dead", DUKE, WHO, "exists:Person", 0, 0, "told_by", 90, "own", 40))
     gone = PS.noted(w, p, offered(b), kept, (0, 37, 54))
     assert PS.stop_reasons(p, gone, kept) == ((PS.BROKEN, key(a)),)
-    assert [(r["what"], r["possible"]) for r in PS.calendar_rows(p, gone)] == [("tie", False), ("survey", True)]
+    assert [(r["what"], r["possible"]) for r in PS.calendar_rows(w, p, gone)] == [("tie", False), ("survey", True)]
     # What he is in the middle of is a plan no longer: it has begun, and the calendar says it is firm.
     from ..state.carriers import Underway
     p.under_way = Underway(Act("s", DUKE, "survey", payload={"subject": "x_1"}, form="work"), "S", "S", (0, 20), (0, 60))
     begun = PS.noted(w, p, offered(b), kept, (0, 37, 54))
-    assert begun.picks == (key(a),) and [(r["mark"], r["what"]) for r in PS.calendar_rows(p, begun)] == [("firm", "survey"), ("own", "tie")]
+    assert begun.picks == (key(a),) and [(r["mark"], r["what"]) for r in PS.calendar_rows(w, p, begun)] == [("firm", "survey"), ("own", "tie")]
 
 
 def _piped(monkeypatch, w, seat, replies, seasons=1):
@@ -717,7 +719,7 @@ def test_the_days_run_on_until_he_halts_them(monkeypatch):
             halting.append(m)
             return {"halt": True}
         return {"pick": []} if "deliberation" in m else {"answer": "no"} if "approach" in m else {}
-    said = _piped(monkeypatch, _world(), DUKE, reply)
+    said = _piped(monkeypatch, _world(news=False), DUKE, reply)
     where = [(next(iter(m)), (m.get("runs_on") or m.get("stretch") or {}).get("stretch"), [x[0] for x in m.get("why", ())]) for m in said if "approach" not in m]
     # He has heard nothing when the first stretch opens, so nobody asks him anything there, and the season's own stop waits for the second.
     assert where == [("deliberation", 2, ["a season opens"]), ("runs_on", 3, []), ("deliberation", 3, []), ("runs_on", 4, []), ("runs_on", 5, []), ("end", None, [])], where
@@ -766,8 +768,8 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 # -- v17 SEAT/1: what became of what he chose --------------------------------------------------------------------
 
 KING = "p_npc_020"
-#: One done at a meeting, one the rules turn away, one long work: the three picks of the scripted seat.
-CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "p_npc_052"), ("research", "works_hearth_auerheim"))
+#: One done at a meeting, one turned away, one long work: the three picks of the scripted seat.
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "p_npc_050"), ("research", "works_hearth_auerheim"))
 
 
 class _Seat:
@@ -788,7 +790,8 @@ class _Seat:
         elif "deliberation" in msg:
             self.reply = {"halt": True}
             if msg["deliberation"] == 1:
-                at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])}
+                at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])
+                      if not str(r["candidate"]["operands"].get("to")).startswith(NEWCOMER_PREFIX)}      # v19 JOINING: a named person, not someone of the place (who is sent for first)
                 self.reply["pick"] = [at[k] for k in CHOSEN]
 
     def flush(self):
@@ -818,6 +821,8 @@ def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
     assert first["fates"] == []
     fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
     ran, refused, waits = (fates[k] for k in CHOSEN)
+    if ran["fate"] == "waited":      # a day set with the other party: told the stretch it is held
+        ran = next(f for f in seat_run.deliberations()[2]["fates"] if (f["verb"], f["about"][0]) == CHOSEN[0])
     assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
     assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "tie.refused", refused
     assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits

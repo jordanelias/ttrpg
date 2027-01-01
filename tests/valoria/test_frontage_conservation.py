@@ -166,7 +166,7 @@ def test_field_pairs_carry_continuous_frontage(field_path):
         a = build_unit('Line', 3, 'A', 'A', 9)
         b = build_unit('Line', 3, 'B', 'B', 9)
         seen_front, seen_fractional = False, False
-        real = _orch.resolve_engagements_cascading
+        real = _orch.resolve_engagements
 
         def _spy(unit_a, unit_b, pairs, *args, **kwargs):
             nonlocal seen_front, seen_fractional
@@ -179,11 +179,11 @@ def test_field_pairs_carry_continuous_frontage(field_path):
                             seen_fractional = True
             return real(unit_a, unit_b, pairs, *args, **kwargs)
 
-        _orch.resolve_engagements_cascading = _spy
+        _orch.resolve_engagements = _spy
         try:
             _orch.run_battle(a, b, max_ticks=18)
         finally:
-            _orch.resolve_engagements_cascading = real
+            _orch.resolve_engagements = real
         assert seen_front, "field pairs did not carry a_front/b_front -> Stage D not wired"
         # not asserting seen_fractional strictly (a perfectly aligned mirror can stay integer), but for an
         # asymmetric seed we expect some fractional meeting; keep it informative if it ever regresses.

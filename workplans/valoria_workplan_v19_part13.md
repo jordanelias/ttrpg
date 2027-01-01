@@ -88,9 +88,29 @@ source lands:
 | the Church's reach; creed | their readings in part 8; *The disputation* is DISPUTATION's (part 10), not this card's |
 
 GATHERINGS stays a landing of its own, its five kinds first, built by the same session just before STRIFE DECK: it is what
-the deck falls back to. LAWS and TROUBLES wait for it as they do now. RETELLING needs from STRAWS only the narrowing of one
-stamp; that line moves to TROUBLES' session, and RETELLING's holders' and sides' arms, on the first kinds, gate the first landing
+the deck falls back to. LAWS and TROUBLES wait for it as they do now. RETELLING needs nothing from STRAWS, the stamp being
+deleted (`ED-WR-0124`), and RETELLING's holders' and sides' arms, on the first kinds, gate the first landing
 under the rule STRIFE DECK already has.
+
+### DECKS · track: strife, after STRIFE DECK's first landing · M (`ED-WR-0128`; the lines of other cards it changes: that file, section 2)
+
+- **Notice.** A trouble is told as one of nine kinds of strife: what it is over, which seat must answer, what that seat stands to lose and by
+  when, what would help, and who gains. For hunger and for pleas left unanswered, a place shows what is likely there before anything opens. A
+  province lord or an officer who leaves a strife alone past its deadline has their duke asked about them.
+- **Owns, first landing.** Nine rows naming the decks, each with the seat's right, the acts that help and their step, its signs, its warning
+  card and its road. The two gauges that work. The hand-over of `proposals/2026-12-30-strife-decks/31_framework.md`, section 2, with a person's own reading of troubles and the
+  reading of which way a hungry town is cut off. The superior's question. The strife's entry on the page.
+- **Owns, after, each only if it passes its test.** Two answer rows: those near; the lord of a town that has risen or turned. The mark on a
+  seat's existing matter. Last, and only if the events test asks for it, the narrowed stamp of fields for a pressed holder.
+- **Not built.** A gauge for the seven other decks: each shows a sign in words or its warning card and nothing more. A hand-over or an act for
+  those who gain: they are named on the card.
+- **Waits for.** PRIVATE CARDS; TROUBLES; STRIFE DECK's first kinds; WORDS. For anything that prices: the feeling design's changes A and E.
+- **Wrong if.** Section 4 or 5 of `proposals/2026-12-30-strife-decks/33_build_order.md` kills it. Or: a likelihood is shown for a deck whose count does not support one; a card prints a threat no road
+  carries (a post at stake for a duke, the King or the Confessor); urgency is shown where no deadline runs; somebody who has not heard
+  is handed anything; the superior's question is counted from anything but the superior's own news; a lord is asked about for a remedy their
+  seat does not hold; an office is offered something it could not do yesterday; an act that ends a strife is closed; a season takes a tenth longer.
+- **Moves:** yes: the superior's question; later the near row, the mark and the closing. The deck, the readings and *over* move nothing, and
+  must leave every world's fingerprint as it was.
 
 ### REACH · the reader session · M
 - **What it is.** One script and one reading, no guard. Eight worlds, eight seasons; two of them carried to fourteen, since
@@ -108,7 +128,7 @@ under the rule STRIFE DECK already has.
 4. **Then:** the rest of the strife kinds, DENSITY, the later rows, REACH again.
 
 **Landing order where sessions share `occasion_answers` and `questions_for`:** PLEA, PRIVATE CARDS, TORN GROUND, RISING, OFFICE
-CARDS, STRAWS, GATHERINGS, STRIFE DECK, ANSWERS. Each merges `main` before its last run.
+CARDS, STRAWS, GATHERINGS, STRIFE DECK, DECKS, ANSWERS. Each merges `main` before its last run.
 
 WANTS and REASONS stay ahead of the strife deck: a card calls people who have something to answer with.
 

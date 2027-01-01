@@ -17,8 +17,10 @@ from typing import NamedTuple, Optional
 
 from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
-from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
+from ..data.rosters import (is_stand_in, BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
+from ..data.days import FIRST_DAY, due_day
+from ..queries import world_q
 from ..gaps import Forbidden, Refusal, Unowned, Unspecified, refusal_of
 from ..queries.person_q import ABOUT_KEYS
 from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
@@ -28,9 +30,11 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
 # `loop/`); asked here by `_req_confer` and `_req_revoke`.
 from ..queries.world_q import confirming_resolutions
+from ..queries.world_q import of_the_parish
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
+from ..queries.world_q import sits_for_a_rival, stands_over, order_stands      # ED-FA-0117 on an appointment; no oath downward
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -42,7 +46,7 @@ from ..trace_log import TRACE
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
     CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
-    may_claim, may_fill, may_revoke, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
+    may_claim, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
 
 
 # A `requires:` predicate. The table states preconditions in PROSE, which the fold cannot read --
@@ -171,7 +175,9 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}",
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
-        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who is a cohort, not an individual")
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who may hold no seat: a cohort, or a stand-in")
+    if not of_the_parish(w, conferee, off):      # v19 PARISH: a priest is a local
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a priest's post on somebody who does not live in that territory")
     if restrained(w, conferee, BAN_KIND, at=off.rung):
         # S-R04.c2.04: A MAN BARRED FROM THE SEAT IS NOT RE-CONFERRED -- the ban `_eff_confer` declines on, asked here as `_req_succeed` asks
         # it, so the refusal names its clause (`confer.banned`) where the fold's own decline left `confer.refused` with nothing observed.
@@ -188,9 +194,11 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     # B21.61 (`16_PESSIMIST_FA_B` edit 2, A-105): NO SELF-CONFERRAL ACROSS CHAINS OF SEATS. A conferrer seating HIMSELF on a seat of another
     # faction than the seat he exercises is refused (`Office.faction`, the resolved faction); inside one chain it is admitted as before, and a
     # conferral on another person across chains is priced, not refused (`rosters.yaml: obstacle_terms`' `cross_chain`).
-    if conferee == a.actor and across_chains(w, a.via, obj):
+    if sits_for_a_rival(w, conferee, off) or (conferee == a.actor and across_chains(w, a.via, obj)):      # ED-FA-0117 holds for an appointment as for a joining
         return _refuse_at("self_across_chains", f"{a.actor} via {a.via!r} on {obj!r}",
                           "a confer on himself of a seat of another chain of seats")
+    if waits_on_claim(w, off):
+        return _refuse_at("basis", f"{a.actor} on {obj!r}", "a confer of a dead duke's own seat before the duchy is taken")
     tenures = w.tenures                    # one view for the three scans below
     if not any(t.kind == "hold" and t.object == obj and t.live for t in tenures):
         return ADMITTED                    # 1-per-object satisfied
@@ -209,20 +217,46 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     # H-133 (B21b.23): EVERY live holder of the seat, the set `_eff_confer` closes (a seat has one live `hold` in every built world, so for one holder this reads
     # as before; the refusal names the holder it refused on).
     holders = [t.subject for t in tenures if t.kind == "hold" and t.object == obj and t.live]
+    if a.actor in holders and conferee != a.actor and lord_seat(w, off) and holds_a_town(w, conferee):
+        return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a hand-over to one who already sits as lord of a town")      # v19 DEPUTIES
     if not holders or conferee in holders:
         # B-I close, Phase 3 F1: conferring a seat on its own holder changes nothing but closes and
         # reopens his edge
         return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a seat on its own holder")
     for holder in holders:
-        if any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):
+        if not (holder == a.actor and lord_seat(w, off)) and not is_stand_in(holder) and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a town they hold themselves
             return _refuse_at("held", f"{a.actor} displacing {holder!r} on {obj!r}",
                               "a confer displacing a holder who carries a live commit")
     # G3: displacing the holder CLOSES HIS EDGE -- T-o, through the seat exercised.
-    others = [h for h in holders if h != a.actor]
+    others = [h for h in holders if h != a.actor and not is_stand_in(h)]      # ED-FA-0126: a stand-in gives way to whoever is appointed
     if others and not may_revoke(w, a.actor, a.via, off):
         return _refuse_at("displacement", f"{a.actor} via {a.via!r} displacing {others[0]!r} on {obj!r}",
                           "a confer displacing a holder the seat exercised has no revocation authority over")
     return ADMITTED
+
+
+@requires_predicate("motion")
+def _req_motion(w: "World", a: "Act") -> bool:
+    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named, or `leave_open` on the land named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on
+    the day), the Date is about that man or land and falls today, and the actor is its mover, or for Parliament's whoever presides."""
+    p, subject = w.persons.get(a.actor), subject_of(a)
+    if p is None:
+        return _refuse("motion", f"{a.actor} is no person")
+    did, now = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None, (w.tick, a.day or FIRST_DAY)
+    if did is not None:
+        d = w.dates.get(did)
+        if not d or d.get("against") != subject or (d["due_at"], due_day(d)) != (w.tick, a.day):
+            counts = False
+        elif world_q.for_parliament(w, d):
+            counts = world_q.question_stands(w, d) and world_q.presiding(w, did) == (a.actor, a.via)
+        else:
+            counts = d.get("caller") == a.actor and world_q.motion_record(w, d["seat"], subject) is not None
+        return counts or _refuse("motion", f"{did} is no motion for {a.actor} to count today")
+    if world_q.needs_count(w, subject):
+        return world_q.leave_open(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may ask no leave on {subject!r}")
+    if subject not in w.persons or world_q.motion_open(w, p, subject, now) is None:
+        return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
+    return True
 
 
 @requires_predicate("succeed", clauses=("operand", "banned", "claim"))
@@ -601,8 +635,8 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
         # 2. ARCH F.17: the seat's `binds` admits the joiner
         return _refuse_at("binds", f"{a.actor} on {seat!r}")
     mine = [t for t in w.tenures if t.subject == a.actor and t.object == seat and t.live]
-    if any(t.kind == "hold" for t in mine):
-        # 3. the occupant is not his own seat's obligee
+    if any(t.kind == "hold" for t in mine) or stands_over(w, a.actor, off):
+        # 3. the occupant is not his own seat's obligee, nor is one whose own seat already stands over it (a great lord swears to none of his underlings)
         return _refuse_at("own_seat", f"{a.actor} on {seat!r}")
     if any(t.sworn for t in mine):
         # 4. one oath per (person, seat). B28.03: an obedience to the seat's writ (`Tenure.obeyed`) is no oath and does not bar his swearing one. v19 SENTENCE (CRT-113): NOR IS A SENTENCE A JOB: an edge a
@@ -742,9 +776,9 @@ def _req_revoke(w: "World", a: "Act") -> Answer:
     # v11 CR-37 (B21c.05) step 4: THE RECORD CONJUNCT -- a seat whose revocation basis needs a carried motion (`CONCURRED_BASES`) is
     # stripped only by an actor holding a live `resolution` naming it and its current holder, made through another seat
     # (`confirming_resolutions`); `revoke.no_resolution` otherwise (asked again in `_eff_revoke`).
-    if off.revocation in CONCURRED_BASES and not any(confirming_resolutions(w, a.actor, a.via, obj, h) for h in holders):
+    if off.revocation in CONCURRED_BASES and not world_q.motion_carried(w, obj) and not any(confirming_resolutions(w, a.actor, a.via, obj, h) for h in holders):
         return _refuse_at("concurrence", f"{a.actor} via {a.via!r} on {obj!r}",
-                          "a revoke of a seat needing a carried motion, with no resolution held naming it and its holder made through another seat")
+                          "a revoke of a seat needing a carried motion, with no resolution held naming it and its holder made through another seat, and no motion carried")
     return ADMITTED
 
 
@@ -758,20 +792,29 @@ def _req_dispatch(w: "World", a: "Act") -> bool:
     sender's man by living where the sender's purview reaches. The basis reads the seat the act exercises (`a.via`); a
     dispatch naming none commands nobody (`commands` is False for a `via` that is no office).
 
-    B21.57 (`IS-B3-FA-05`, CP-T09-08): THE OPTIONAL DESTINATION. An order that names one (`dest`, the key `_eff_dispatch` reads)
-    names a Rung the seat's purview reaches (`purview_reaches`, the gate's one walk): a seat orders a man only to ground it
-    holds. An order naming none is the order it was, unchanged [ASSUMPTION; medium; Jordan to correct; revert: drop this
-    clause and `dest` is any rung the world holds]."""
+    AN ORDER IS OF A KIND OR IT IS NOT GIVEN (Jordan: *"either it has a kind or it is not formed"*): it names its `deed`.
+
+    B21.57 (`IS-B3-FA-05`, CP-T09-08): THE DESTINATION. An order that names one (`dest`, the key `_eff_dispatch` reads; a
+    muster names none) names a Rung the seat's purview reaches (`purview_reaches`, the gate's one walk): a seat orders a man
+    only to ground it holds [ASSUMPTION; medium; Jordan to correct; revert: drop this clause and `dest` is any rung the
+    world holds].
+
+    AND IT ASKS ITS CAUSE AGAIN (`world_q.order_stands`): chosen when the stretch opened, it is given only if the errand still stands on the day."""
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     if subject not in w.persons:
         return _refuse("a dispatch names no person the world holds", f"{a.actor} to {subject!r}")
     if not commands(w, a.actor, a.via, subject):
         return _refuse("not commanded", f"{a.actor} via {a.via!r} to {subject!r}")
-    dest = a.payload.get("dest") if isinstance(a.payload, dict) else None
+    d = a.payload if isinstance(a.payload, dict) else {}
+    if not d.get("deed"):
+        return _refuse("a dispatch that orders no deed", f"{a.actor} to {subject!r}")
+    dest = d.get("dest")
     if dest is not None:
         # `commands` held above, so `a.via` is a seat the world holds
         if not isinstance(dest, str) or dest not in w.rungs or not purview_reaches(w, w.offices[a.via], dest):
             return _refuse("a dispatch to a place outside the seat's purview", f"{a.actor} via {a.via!r} to {dest!r}")
+    if not order_stands(w, a):
+        return _refuse("an order whose errand no longer stands", f"{a.actor} via {a.via!r} to {subject!r}")
     return True
 
 

@@ -47,7 +47,8 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import CHALLENGE_WRONGS
+from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -58,16 +59,17 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
-from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
+from ..data.rosters import clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data import goals as _goals
+from ..data.geography import on_ground
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
 from .clock import clock_fold                # B21d.02: the one fold of a clock
-from .clock import sittings_failed_of        # B21d.03: the breaking point's count
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
@@ -142,19 +144,34 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
-def held_longer(p: Person, cited, tick: int) -> "Callable":
+def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
-    sighting of each person, which `heritage_regard` reads. [ASSUMPTION; Jordan to correct: these three ranks.]"""
+    sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
+    known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
+    could not offer terms. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
-        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited
+        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited or (c.subject, c.predicate) in cited
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
+    seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
+    last: dict = {}                       # `{head seat: when its newest change of hands was heard of}`
+    for c in p.ledger:
+        if c.subject in HEAD_SEATS and c.predicate in seating:
+            last[c.subject] = max(last.get(c.subject, (c.when, c.lap)), (c.when, c.lap))
+    changed = set(last.values())
+    held = {id(c): c.value for s in HEAD_SEATS if (c := believed_holder_claim(p, s)) is not None}
+    leaders = {c.subject for c in p.ledger if c.predicate in seating and (c.when, c.lap) in changed} | set(held.values())
+    past = {(c.when, c.lap, c.chain) for c in p.ledger if c.predicate == WAR_DECLARED_KIND and c.subject in over}
 
     def rank(c) -> int:
+        if c.predicate == WAR_DECLARED_KIND and (c.when, c.lap, c.chain) not in past:
+            return 2
+        if id(c) in held or (c.predicate in seating and (c.when, c.lap) in changed) or (c.subject in leaders and c.predicate in (KNOWN_PERSON_CLAIM.get("predicate"), PERSON_DIED)):
+            return 2
         if is_cited(c) or (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap) in moments):
             return 2
         if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
@@ -168,14 +185,20 @@ def opinions_resting_on(p: Person, going) -> list:
     everyone he saw at that moment (a sighting pairs a deed to its hand by `(when, lap)`), and the holder a leaving `held_by` claim names. Sorted, never
     himself."""
     when = {(c.when, c.lap) for c in going}
-    seen = _seen_index(p.ledger)
+    filed = _filed(p.ledger)
+    seen = filed.seen
     out: set = set()
+    # ED-IN-0606: to forget who sat in a seat is to forget whom a deed was done to, and so whether it was for one's house or against it
+    posts = any(c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS for c in going)
     for c in p.ledger:
+        if posts and c.predicate in AMBITION_KINDS and is_deed(c):
+            out |= {c.subject, deed_doer(c, seen)}
         if (c.when, c.lap) not in when:
             continue
         if is_deed(c):
             out.add(c.subject)
             out.add(deed_doer(c, seen))
+            out.add(order_refuser(c, filed))
         elif c.predicate == SEEN_PREDICATE:
             out.add(getattr(c.value, "who", None))
         elif c.predicate == BESTED:                  # v19 OWN DEED: the mark a forgotten defeat left is kept too
@@ -183,6 +206,8 @@ def opinions_resting_on(p: Person, going) -> list:
     for c in going:
         if c.predicate == HELD_BY_PREDICATE:
             out.add(c.value)
+        else:        # a paper forgotten un-names whoever refused it
+            out.add(sole_addressee(c))
     return sorted(r for r in out if isinstance(r, str) and r != p.id)
 
 
@@ -212,7 +237,7 @@ def held_against(p: Person, referent: str) -> tuple:
     in order (v9 IN-12 step 13, #453 §9.4 `forgive`). A stance row is `(referent, valence, weight)` and
     carries no kind (K-49), so a field's grudge, a lost field's morale row toward one's own faction and a
     seeded disloyalty are alike here. One owner for two readers: `forgive`'s effect
-    (`loop/effects_combat.py::_eff_forgive`, which removes these rows, or at Partial keeps them at half their weight) and its person-side
+    (`loop/effects_combat.py::_eff_forgive`, which removes these rows) and its person-side
     decline (`decision/options.py::opening_set`, `rosters.yaml: own_stance_declines`, which forms the verb
     where this is non-empty or `holds_dispute` holds)."""
     return tuple(row for row in p.stance
@@ -246,7 +271,7 @@ def _is_mark(row) -> bool:
 def forgiven_since(p: Person, referent: str) -> tuple:
     """THE FORGIVENESS MARKS `p` HOLDS TOWARD `referent` (B28.05, S1-D §2), oldest first, as a tuple of `((when, lap), factor)` (empty where he has forgiven him nothing).
 
-    The mark is the stance row a drawn `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is
+    The mark is the stance row a `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is
     the landing order (`Claim.when`, `Claim.lap`) of the newest deed of the referent he held when he forgave, so a wrong that lands after it, in a later lap of the
     same season, is no wrong forgiven. `stance_toward` and `held_against` read a row's valence and weight, 0 x 0, and move nothing; `care` skips it (`_is_mark`);
     this function alone reads its tail. [ASSUMPTION; convention: a row read by its length; the alternative, a `Person.forgiven` field, would add a field to `04`
@@ -303,7 +328,22 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     by remove and confidence, so the two readers cannot disagree on either at the shipped `sworn_bond` 0.0
     (`deed_term` itself reads the control: `reception` and this sum part when it is non-zero).
     `kin_bond` is `Fixtures kin_bond` (B42.12, H-942; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, hold, mass, kin_bond, impeach_gain)
+    axis_w = None
+    judged = told = 0.0
+    marks = forgiven_since(p, referent)      # B28.05: each claim's worth is multiplied by its forgiveness factor
+    for c, factor in attributed_deeds(p.ledger, referent, marks):
+        if axis_w is None:
+            axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
+        v = deed_term(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
+        # FIRSTHAND only is judged (`dissents`' and `record`'s precedent, `decision/options.py`):
+        # a `told_by` claim whose chain is empty is still hearsay, and lands in `told`.
+        if c.firsthand:
+            judged += v
+        else:
+            told += v
+    for c in _filed(p.ledger).bested.get(referent, ()):       # v19 OWN DEED: a contest lost to `referent` leaves its mark (`rosters.yaml: contest_marks`), forgiven as any wrong is
+        judged += CONTEST_MARK * _mark_factor(c, marks)
+    return judged, told
 
 
 def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float:
@@ -312,10 +352,11 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     where the claim's `seen.who` pairing names the judge (`deed_doer`: never `referent` himself, so no case is skipped for the doer being the party), and `1` where it names none (a told copy
     carries no sighting unless `Fixtures.told_pairing` is on). The judge's STORED half is used, so nothing recurses through `regard`. Rule: Δ regard(p, x) = 0 - sentence_gain x relation(p, judge).
     Person-side (AX-2). `regard_parts` is the one reader (B27.04, SC_C edit 3): a sentence is not a deed OF `referent` (`attributed_deeds` never reads it) but the judge's word about him, and `regard` adds `sentence_gain x sentenced`. `regard_gain` is `Fixtures regard_gain` (H-179); the default `0.0` is the control (every relation 1)."""
+    filed = _filed(p.ledger)      # filed once a ledger: a chooser asks this of every person it weighs
     seen = functools.cache(lambda: _seen_index(p.ledger))
     total = 0.0
-    for c in p.ledger:
-        if c.subject != referent or c.predicate not in COUNTERPARTY_KINDS or not is_deed(c):
+    for c in filed.sentences.get(referent, ()):
+        if c.predicate == DETERMINED_KIND and (c.when, c.lap, c.chain) in filed.given_seats.get(referent, ()):      # a seat a bench GAVE him is no sentence
             continue
         if any((c.subject, st) in seen()[1].get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
             continue                # `referent` was seen DOING it (the judge's or arrester's own claim, deposited on the act's anchor): a sentence is held of the one it was done TO
@@ -325,37 +366,294 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     return total
 
 
-def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float, worth,
-                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> tuple:
-    """`(judged, told)` OF `attributed_deeds(p.ledger, referent)`, each claim worth `worth(p, axis_w, c, sworn_bond, kin_bond=kin_bond)` and split by
-    `firsthand`: the one walk `deeds_judged` (`worth` = `deed_term`, the raw sum) and `regard_steps` (`worth` = `deed_steps`, stance steps) share.
-    B28.05: each claim's worth is multiplied by its forgiveness factor (`attributed_deeds`' `mark`, `p`'s own marks toward `referent`), so a deed he
-    forgave at an ending band counts 0 and one forgiven at Partial half."""
-    axis_w = None
-    judged = told = 0.0
-    for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
-        if axis_w is None:
-            axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
-        v = worth(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
-        # FIRSTHAND only is judged (`dissents`' and `record`'s precedent, `decision/options.py`):
-        # a `told_by` claim whose chain is empty is still hearsay, and lands in `told`.
-        if c.firsthand:
-            judged += v
+def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> tuple:
+    """`(what makes `x` `p`'s own, how much)` (ED-IN-0606; `rosters.yaml: own_worth`): the largest of kin, home (their house, quarter, town and its crowd), a place in their charge (one they hold, or that
+    a seat they hold governs) and a friend, or `("", 0.0)`. `then` is a season: the ties that stood in it are read, and none made since; `gone` reads every tie there ever was to it, for one dead or razed is mourned
+    whenever the news comes, a friend once given up among them. `p`'s own edges, and kin their ledger names (AX-2)."""
+    if x == p.id:
+        return "", 0.0
+    by = {"kin"} if x in _filed(p.ledger).kin_and_sworn[0] else set()
+    for t in p.tenures:
+        if (t.live or gone or then is not None and t.until >= then) and (then is None or t.since <= then):
+            if t.kind == "reside" and (x == t.object or x in t.places or any(crowd_of(r, x) for r in (t.object, *t.places))):
+                by.add("home")
+            elif t.kind == "hold" and x in t.places:
+                by.add("charge")
+            elif t.kind == "kin" and x == t.object:
+                by.add("kin")
+            elif t.kind == TIE_KIND and x == t.object:
+                by.add("friend")
+    return max(((k, OWN_WORTH[k]) for k in sorted(by)), key=lambda kv: kv[1], default=("", 0.0))
+
+
+def own_worth(p: Person, x: str) -> float:
+    """What being `p`'s own adds to what `p` feels for `x`, in stance steps: a floor under a written liking, not an addition to it. A written dislike is set against it by the sum it joins."""
+    return _over(stance_toward(p, x), own_by(p, x)[1])
+
+
+def _over(liking: float, worth: float) -> float:
+    """How far `worth` stands above a written `liking`."""
+    return worth - max(0.0, min(liking, worth))
+
+
+def _done_to(c) -> Optional[str]:
+    """Whom the claim `c` itself says its deed was done to: the one it touched, or a paired deed's patient; `None` where it names nobody."""
+    return c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None
+
+
+def _duel_hurt(c, filed) -> bool:
+    """v19 DUELS: is the claim `c` a wound or death taken in a duel the hurt person accepted? It is no wrong, and starts no next one."""
+    return c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in filed.duels
+
+
+def _harms(p: Person, referent: str) -> tuple:
+    """`(seen, told)`: WHAT `referent`'S HARMS TO `p` AND THEIRS COST THEM IN `p`'S EYES (ED-IN-0606), in stance steps at or below 0: for each kind of deed and each one it was done to, once, at its gravest,
+    the kind's grade (`rosters.yaml: harm_grades`) by how dear that one was to `p` when it was done: 5 for `p` themself, else how much `p`'s own they were and how far liked (the written liking, never `regard`,
+    which reads this). Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
+    if referent == p.id:          # nobody holds a wrong against themself
+        return 0.0, 0.0
+    filed, marks = _filed(p.ledger), forgiven_since(p, referent)
+    deeds = [(c.predicate, _done_to(c), c, factor)
+             for c, factor in attributed_deeds(p.ledger, referent, marks) if not _duel_hurt(c, filed)]
+    deeds += [("rung.seized", c.subject, c, _mark_factor(c, marks)) for c in filed.taken.get(referent, ())]       # word to whoever a town is owed to names the taker in its own claim
+    worst: dict = {}
+    fellows = None
+    for kind, x, c, factor in deeds:
+        if x in (None, referent) or not factor or kind not in HARM_GRADES:
+            continue
+        if x == p.id:
+            dear = OWN_WORTH["self"]
         else:
-            told += v
-    lost = _filed(p.ledger).bested.get(referent)
-    if lost:                    # v19 OWN DEED: a contest lost to `referent` leaves its mark (`rosters.yaml: contest_marks`), forgiven as any wrong is
-        marks = forgiven_since(p, referent)
-        for c in lost:
-            judged += CONTEST_MARK * _mark_factor(c, marks)
-    return judged, told
+            by, worth = own_by(p, x, c.when, kind in ENDING_KINDS)
+            if by == "charge":            # what an officer of their own house does to a place they only govern is their own side's business
+                fellows = officers_named(p, _houses(p)) if fellows is None else fellows
+                if referent in fellows:
+                    continue
+            liking = stance_toward(p, x)
+            dear = max(0.0, liking + _over(liking, worth))
+        cost = HARM_GRADES[kind] * dear * factor
+        if cost > worst.get((kind, x), (0.0, True))[0]:
+            worst[kind, x] = (cost, bool(c.firsthand))
+    return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
+
+
+def beset(p: Person, place: str, window: int) -> bool:
+    """DOES `p` KNOW OF `place` THAT ANOTHER POWER LAST TOOK OR BESIEGED IT (ED-IN-0606): the newest of their claims within `window` (`recent_claims`) of a siege pressed, a seizure or a fall, on it or on the
+    land by which they hold it (a siege of a land shuts in its towns, and the claim names the land), names somebody who is neither `p` nor an officer of a house of theirs. Their own ledger and holds alone (AX-2)."""
+    ground = {place, *(t.places[0] for t in p.tenures if t.kind == "hold" and t.live and place in t.places)}
+    news = [c for c in recent_claims(p.ledger, window) if c.predicate in WAR_ON_PLACES and not ground.isdisjoint((c.subject, c.touched))]
+    by = None
+    for c in sorted(news, key=lambda c: (c.when, c.lap)):
+        by = (c.value if c.predicate == TOWN_TAKEN else c.subject if c.subject not in ground else deed_doer(c, _filed(p.ledger).seen)) or by
+    return by is not None and by not in {p.id, *officers_named(p, _houses(p))}
+
+
+def _member_of(p: Person) -> frozenset:
+    """THE FACTIONS WHOSE AMBITIONS ARE `p`'S TOO: whose cause they are committed to or whose post they hold. Not one they are only sworn to: a duke owes the King, and wants the crown for himself."""
+    return office_factions(p) | {FACTION_BY_PROP[t.object] for t in p.tenures if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP}
+
+
+def _sat(p: Person, seat: str, before=None) -> tuple:
+    """WHO SAT IN `seat` WHEN A DEED WAS DONE, AS `p`'S LEDGER HAS IT: whoever last came to hold it by `before` (a claim's `(when, lap)`; `None`, now) and had not left it or died sooner. Where `p` had not yet
+    heard who, whoever they have heard of since. The one who gave the post is not its holder (`holders_named` names both)."""
+    filed = _filed(p.ledger)
+    out: list = []
+    for key, names in reversed(filed.seated.get(seat, ())):
+        if before is not None and key > before:
+            continue
+        if not any(key < end and (before is None or end < before) for end in filed.emptied.get(seat, ())):
+            out += [x for x in names if not any(key < end and (before is None or end < before) for end in filed.died.get(x, ()))]
+        if key != before:             # a post given at that very moment: whoever lost it held it too
+            break
+    return tuple(dict.fromkeys(out)) if out or before is None else _sat(p, seat)
+
+
+def _houses_of(p: Person, x: str, before=None) -> frozenset:
+    """THE FACTIONS `x` ACTED FOR, AS `p` KNOWS IT: a faction itself, a seat's, their own where `x` is `p`, else those whose seat `p`'s ledger names `x` in when the deed was done (`_sat`)."""
+    if x in FACTION_BY_PROP:
+        return frozenset({FACTION_BY_PROP[x]})
+    if x in SEAT_ROW_BY_ID:
+        return frozenset({org_faction("seat", x)} - {None})
+    if x == p.id:
+        return _member_of(p)
+    kept = _filed(p.ledger).officers
+    if before not in kept:
+        kept[before] = {}
+        for house, seats in SEATS_OF_FACTION.items():
+            for h in {h for seat in seats for h in _sat(p, seat, before)}:
+                kept[before].setdefault(h, set()).add(house)
+    return frozenset(kept[before].get(x, ()))
+
+
+def _about(p: Person, goal, fx, before=None, asked: frozenset = frozenset()) -> frozenset:
+    """WHOM OR WHAT A GOAL IS ABOUT, AS `p`'S LEDGER HAS IT when the deed was done: `world_q.goal_referents`' answer without a World, for the one weighing a deed, with the seat itself beside whoever sat in it."""
+    kept = _filed(p.ledger).about
+    if (goal.id, before) not in kept:
+        obj, kind = goal.object, goal.object["kind"]
+        out = ()
+        if kind == "seat_holders":
+            out = (*obj["seats"], *(h for s in obj["seats"] for h in _sat(p, s, before)))
+        elif kind == "person":
+            out = (f"p_{slug(obj['case'])}",)
+        elif kind == "rung":
+            out = (obj["rung"],)
+        elif kind == "deed_doers":
+            target = _goals.goal(obj["against"], fx) if "against" in obj and goal.id not in asked else None
+            out = deed_doers(p.ledger, obj, p.id, () if target is None else _about(p, target, fx, before, asked | {goal.id}))
+        kept[goal.id, before] = frozenset(out)
+    return kept[goal.id, before]
+
+
+def _bears_on(p: Person, goal, house: str, doer: str, x: str, fx, before=None) -> bool:
+    """DOES A DEED OF `doer`'S TO `x` TOUCH WHAT THE GOAL IS ABOUT, as far as `p` knows (`rosters.yaml: goal_deeds`)?"""
+    where = GOAL_DEEDS[goal.deeds].get("any")
+    if where == "own":                # the house, one of its post-holders, or a holy place
+        return house in _houses_of(p, x, before) or x.startswith("s_") and x.rpartition("_")[2] in _HOLY
+    if where == "realm":              # two lords of different houses, or one of them and the King
+        crown = HEAD_SEAT[house]
+        kings, ours, theirs = {crown, *_sat(p, crown, before)}, _houses_of(p, doer, before) & REALM_HOUSES, _houses_of(p, x, before) & REALM_HOUSES
+        return bool(ours) and bool(theirs) and doer != x and (ours.isdisjoint(theirs) or not kings.isdisjoint((doer, x)))
+    if goal.object["kind"] == "rung":
+        return on_ground(goal.object["rung"], x)
+    return x in _about(p, goal, fx, before)
+
+
+def _broke_first(p: Person, goal, house: str, x: str, fx, before) -> bool:
+    """HAD `x`, OR WHOEVER HEADS THEM, HURT THIS SAME AMBITION BEFORE (`before`, a `(when, lap)`; `None`, ever)? To answer a breach is no breach, nor is an answer one, nor what `p` has wholly forgiven."""
+    seat = HEAD_SEAT.get(FACTION_BY_PROP[x]) if x in FACTION_BY_PROP else x if x in SEAT_ROW_BY_ID else None
+    for who in (x,) if seat is None else _sat(p, seat, before):
+        for c, left in attributed_deeds(p.ledger, who, forgiven_since(p, who)):
+            at = c.when, c.lap
+            if left and c.predicate in GOAL_DEEDS[goal.deeds]["hurts"] and (before is None or at < before) and (to := _touched_by(p, c)) is not None \
+                    and _bears_on(p, goal, house, who, to, fx, at) and not _broke_first(p, goal, house, to, fx, at):
+                return True
+    return False
+
+
+def _touched_by(p: Person, c) -> Optional[str]:
+    """Whom a deed was done to: what its claim says (`_done_to`), or `p` themself for one done to its holder. A post closed counts only as the oath given up that names its lord: a dismissal is told by its own kind."""
+    if done_to_holder(c):
+        return p.id
+    return c.touched if c.predicate == TENURE_CLOSED else _done_to(c)
+
+
+def ambition_side(p: Person, goal, kinds: frozenset, doer: str, x: str, fx, before=None) -> int:
+    """ED-IN-0606: DOES A DEED OF `kinds`, DONE BY `doer` TO `x`, SERVE THE GOAL (1), HURT IT (-1) OR NEITHER (0), AS FAR AS `p` KNOWS whom it touches. The kinds are the goal's `deeds:` row's
+    (`rosters.yaml: goal_deeds`, whose note is the rule). `before` is when it was done, `None` for one being weighed. Their own ledger, tenures and the map; no World."""
+    row = GOAL_DEEDS[goal.deeds]
+    arms, serves, hurts = (not kinds.isdisjoint(row.get(at, ())) for at in ("arms", "serves", "hurts"))
+    house = org_faction(goal.org_kind, goal.org)
+    if not (arms or serves or hurts) or not _bears_on(p, goal, house, doer, x, fx, before):
+        return 0
+    if not kinds.isdisjoint(row.get("to_head", ())) and x not in (HEAD_SEAT[house], *_sat(p, HEAD_SEAT[house], before)):
+        return 0
+    if arms:
+        if house in _houses_of(p, doer, before):
+            return 1 if row.get("ends") else 0
+        if row.get("ends"):          # two others fighting over it is no blow to whoever would have it
+            return 0
+        if doer == p.id:          # to march on a place another holds or besieges is to relieve it
+            return 0 if beset(p, x, fx.get("estimate_window_seasons")) else -1
+        return 0 if any(c.predicate in WAR_ON_PLACES and x in (c.subject, c.touched) and doer not in (c.subject, c.value) and before is not None and (c.when, c.lap) < before
+                        for c in p.ledger) else -1
+    if serves:
+        return 1
+    return 0 if "any" in row and _broke_first(p, goal, house, x, fx, before) else -1
+
+
+def ambition_pull(p: Person, kinds: frozenset, about, fx) -> float:
+    """WHAT THE AMBITIONS OF `p`'S OWN HOUSES ADD TO A DEED THEY WEIGH, in stance steps: the most that any gains by it less the most that any loses, at `Fixtures ambition_steps` for a post-holder of the house
+    and `ambition_steps_member` for anybody else in it. A body's or a seat's goal is felt by whoever holds that post alone. What would serve the other side of a quarrel their house has a side in counts
+    against it too, by how strong that side is; what would hurt that side is no aim of theirs, and adds nothing. A house chooses nothing: its aim weighs, and a head may act against it."""
+    houses, posts = _member_of(p), office_factions(p)
+    if not houses:
+        return 0.0
+    gain = loss = 0.0
+    mild = fx.get("side_mild") / fx.get("side_strong") if fx.get("side_strong") else 0.0
+    for goal in _goals.world_rows(fx):
+        house = org_faction(goal.org_kind, goal.org)
+        if goal.deeds is not None and house not in houses:          # what would serve the other side of a quarrel their house has a side in
+            sign, strength = _stake(houses, goal)[0]
+            if sign < 0 and any(ambition_side(p, goal, kinds, p.id, x, fx) > 0 for x in about):
+                loss = min(loss, -fx.get("ambition_steps" if posts else "ambition_steps_member") * (1.0 if strength == "strong" else mild))
+            continue
+        if goal.deeds is None or goal.org_kind != "faction" and not any(
+                t.kind == "hold" and t.live and goal.org in (t.object, (SEAT_ROW_BY_ID.get(t.object) or {}).get("body")) for t in p.tenures):
+            continue
+        for x in about:
+            if side := ambition_side(p, goal, kinds, p.id, x, fx):
+                worth = side * fx.get("ambition_steps" if house in posts else "ambition_steps_member")
+                gain, loss = max(gain, worth), min(loss, worth)
+    return gain + loss
+
+
+def _stake(houses: frozenset, goal) -> tuple:
+    """`(what it is to one of `houses` that the goal is served, that it is hurt)`, as `(sign, strength)` pairs: their own ambition strongly; another's by the side their body takes on its axis
+    (`rosters.yaml: political_axes`). On `throne` what hurts one house is no help to the others, and `nobody` is against whoever is raised."""
+    if org_faction(goal.org_kind, goal.org) in houses:
+        return (1, "strong"), (-1, "strong")
+    best = (0, "mild"), (0, "mild")
+    if goal.axis is not None:
+        axis, side = goal.axis
+        for body in sorted(houses):
+            for mine, strength in AXIS_SIDES.get(body, {}).get(axis, {}).items():
+                here = (1, -1) if mine == side else (-1, 0) if axis == "throne" and mine != "nobody" else (-1, 1)
+                if not best[0][0] or strength == "strong":
+                    best = tuple((s, strength) for s in here)
+    return best
+
+
+def _cause(p: Person, referent: str, fx) -> float:
+    """WHAT `referent`'S DEEDS DID FOR OR AGAINST WHAT `p`'S HOUSE HAS A SIDE IN (ED-IN-0606, ED-IN-0611), in stance steps: each deed `p` holds a claim of, once for its kind and each one it touched, by every ambition
+    it served or hurt; of several on one axis, the one that says most. A strong side counts `Fixtures side_strong`, a mild one `side_mild`. Forgiveness lessens it as it does any wrong."""
+    if referent == p.id:
+        return 0.0
+    done: dict = {}
+    for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
+        if c.predicate in AMBITION_KINDS and (x := _touched_by(p, c)) is not None and factor > done.get((c.predicate, x), (0.0, None))[0]:
+            done[c.predicate, x] = factor, (c.when, c.lap)
+    houses = _member_of(p) if done else ()
+    if not houses:
+        return 0.0
+    worth = {"strong": fx.get("side_strong"), "mild": fx.get("side_mild")}
+    most: dict = {}
+    for goal in _goals.world_rows(fx):
+        if goal.deeds is None:
+            continue
+        served, hurt = _stake(houses, goal)
+        if not (served[0] or hurt[0]):
+            continue
+        for (kind, x), (factor, when) in done.items():
+            if side := ambition_side(p, goal, frozenset({kind}), referent, x, fx, when):
+                sign, strength = served if side > 0 else hurt
+                felt, at = sign * worth[strength] * factor, (kind, x, goal.axis[0] if goal.axis else goal.id)
+                if abs(felt) > abs(most.get(at, 0.0)):
+                    most[at] = felt
+    return ltr_sum(most[k] for k in sorted(most))
 
 
 def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0,
                        hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> tuple:
-    """`deeds_judged`' `(judged, told)` IN STANCE STEPS (`deed_steps` for `deed_term`; B10.09, `Fixtures regard_unit` `stance`): the same
-    claims, the same `firsthand` split, each deed worth a cosine. `regard`'s `stance` arm is the one reader; `deeds_judged` is unchanged."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_steps, hold, mass, kin_bond, impeach_gain)
+    """`(judged, told)`: WHAT `p`'S PURSUITS MAKE OF `referent`'S DEEDS, in stance steps (`deed_steps`; `Fixtures regard_unit` `stance`), split by `firsthand` as `deeds_judged` splits them.
+    ED-IN-0606 (change C): a deed counts once for its kind and each one it touched, at its furthest from 0, and one that touched nobody once for its kind: a hundred letters are not a hundred wrongs.
+    A lost contest leaves one mark, however many were lost. What a deed HARMED is `_harms`'."""
+    axis_w = None
+    best: dict = {}
+    marks = forgiven_since(p, referent)
+    for c, factor in attributed_deeds(p.ledger, referent, marks):
+        if axis_w is None:
+            axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
+        key = c.predicate, _done_to(c)
+        if key[1] == p.id and c.predicate in HARM_GRADES:
+            continue                # a harm to `p` themself is weighed as the harm it was (`_harms`), and not again as the kind of deed it is
+        v = deed_steps(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
+        if key not in best or abs(v) > abs(best[key][0]):
+            best[key] = v, bool(c.firsthand)
+    judged, told = (ltr_sum(v for v, seen in best.values() if seen is half) for half in (True, False))
+    lost = _filed(p.ledger).bested.get(referent)
+    if lost:
+        judged += CONTEST_MARK * max(_mark_factor(c, marks) for c in lost)
+    return judged, told
 
 
 def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0,
@@ -396,6 +694,7 @@ def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
     return round(worst, 6) >= fx.get("serious_wrong")
 
 
+TENURE_CLOSED = "tenure.closed"             # a hold, an oath or a commitment ended
 RELEASE_KIND = "commitment.ended"           # `release`'s kind: a commitment let go (`data/verbs.py` holds its row)
 GIVEN_UP_KINDS = frozenset(("commit", "oblige", "hold", "tie", "knot", "succeed"))     # the edges `release` closes, by kind
 
@@ -524,8 +823,8 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
         row = DEED_TOUCHES.get(c.predicate, {}) if c.touched is not None else {}
         if row.get("weigh") == "kindness" or not row.get("wrong", True):
             continue            # a kindness, a yield, a pardon or a failed nursing moves regard and is no wrong done
-        if c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in (filed := filed or _filed(p.ledger)).duels:
-            continue        # v19 DUELS: a wound or death taken in a duel the hurt person accepted is no wrong, and starts no next one
+        if _duel_hurt(c, filed := filed or _filed(p.ledger)):
+            continue
         if c.predicate == MARCH_ARRIVED and (c.subject, c.when) in (filed := filed or _filed(p.ledger)).fields:
             continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
         if only is not None and not only(c):
@@ -585,6 +884,18 @@ def grievance_fade(fx, tick: int) -> tuple:
     `Fixtures.claim_decay()` while `Fixtures grievance_fades` is on, else `(0, 0)` (a claim reads as deposited, the control and the revert).
     `fx` `None` reads the control."""
     return (tick, fx.claim_decay()) if fx is not None and fx.get("grievance_fades") else (0, 0)
+
+
+def wrong_size(p: Person, referent: str, fx, tick: int) -> float:
+    """HOW LARGE A WRONG `p` HOLDS AGAINST `referent`, in stance steps (B28.05, S1-D §2; v19 ROLLS: read by the choice of an act whose row `weighs_wrong`): the larger of the
+    grudge he keeps (`held_against`: `-valence x weight`) and the wrongs his own ledger holds (`_deed_grievance` and `kept_grudge`; each deed counts once however often it was
+    told, one he approves lessens none, a deed forgiven weighs at its factor). A GRUDGE AND THE DEEDS THAT MADE IT ARE ONE WRONG, never a sum. Where his scars sharpen it
+    (`Fixtures.scar_weight_shift`) the sharper reading stands."""
+    rest = (*(fx.get(k) for k in ("sworn_bond", "scar_hold", "scar_primary_mass", "confidence_default", "kin_bond")), *grievance_fade(fx, tick))
+    felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
+    size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest) + kept_grudge(p, referent))
+    plain, shift = size(0.0), fx.get("scar_weight_shift")
+    return max(plain, size(shift)) if shift else plain
 
 
 def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) -> GrievanceParts:
@@ -681,8 +992,11 @@ def own_station(p: Person) -> int:
 
 def named_station(ledger, x: str) -> int:
     """HOW HIGH `x`'s OFFICE STANDS, AS THE HOLDER'S OWN LEDGER NAMES IT: the greatest `seat_rank` of the rostered seats `holders_named` says `x`
-    holds, 0 for none (B21d.05). World-free."""
-    return max((seat_rank(s) for s in SEAT_ROW_BY_ID if x in holders_named(ledger, s)), default=0)
+    holds, 0 for none (B21d.05). World-free. Filed with the ledger (`_Filed`): a maker of offers weighs many names, and his claims do not change while he does."""
+    filed = _filed(ledger)
+    if x not in filed.stations:
+        filed.stations[x] = max((seat_rank(s) for s in SEAT_ROW_BY_ID if x in holders_named(ledger, s)), default=0)
+    return filed.stations[x]
 
 
 def house_named(ledger, who: str) -> Optional[str]:
@@ -733,6 +1047,11 @@ def officers_named(p: Person, factions) -> dict:
 _UNMARKED = object()
 
 
+def first_deed_on(ledger, subject: str) -> Optional[str]:
+    """THE FIRST DEED KIND THE HOLDER KNOWS OF `subject` -- of a paper, how it was made -- that is not a covert one (one only an inquiry uncovers); `None` where none."""
+    return next((k for k in _filed(ledger).deeds_of.get(subject, ()) if k not in COVERT_KINDS), None)
+
+
 def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     """THE DEED CLAIMS IN `ledger` THAT RECORD AN ACT OF `referent`'s, in ledger order -- the one owner
     of *which of a holder's claims are about what this person did* (v9 SC-02 `22a`). An unpaired kind's claim is `referent`'s when its subject is
@@ -743,7 +1062,7 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     names a doer only where the telling carried the hand (`Fixtures.told_pairing` `on`). Person-side (AX-2).
     B28.05 (S1-D §2): `mark`, where the caller passes it, is the holder's FORGIVENESS MARKS toward `referent` (`forgiven_since(p, referent)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose `(when, lap)` is at or after the claim's
     (a deed HELD before he forgave it; a claim that lands later, in a later lap of the same season too, is 1.0). Its readers are the sums of a judge's own valuation
-    of the deeds -- `deeds_judged` and `deeds_judged_steps` (regard's stance arm: both through `_split_deeds`), `holds_dispute` and `grievance_against` (the duty
+    of the deeds -- `deeds_judged` and `deeds_judged_steps` (regard's stance arm), `holds_dispute` and `grievance_against` (the duty
     decline) through `_deed_grievance`, `world_q.reception`'s own term and `explain` -- each multiplying a claim's term by its factor. `legitimacy` (`regard`'s two halves over a window) and
     `world_q.proofs` read the bare claims: forgiving a seat-holder moves `regard`, not his `legitimacy` [ASSUMPTION; plan step 4 names two summing readers; revert: pass the mark there too]. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
@@ -887,7 +1206,11 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 # `who` shows `stratum` (`rosters.yaml: observation_terms.supplied_by`), so the test never drops a
 # pairing that `who` alone would have made; it refuses a third party's DIFFERENT act on the patient in
 # the same lap being read as the deed's doer.
+_HOLY = frozenset(roster_list("goal_deeds", "holy"))
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
+if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
+    raise ValueError(f"rosters.yaml: harm_grades names kinds whose claims say nobody was harmed: {sorted(unsaid)}; each needs a `deed_touches` row (ED-IN-0606)")
+WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}
 CONTEST_MARK = float(roster_map("contest_marks", "mark")["steps"])   # what one lost contest costs the winner in the loser's eyes, on a deed's unit
 BESTED = "bested"                       # the predicate of the loser's claim that names who beat him (`rosters.yaml: contest_marks`)
 WAR_DECLARED_KIND = "war.declared"      # `declare`'s kind, read off `war_claims`
@@ -923,6 +1246,27 @@ class _Filed:
         self.recent: dict = {}             # `recent_claims`' answers, by the window
         self.houses: dict = {}             # `house_named`'s answers, by the person asked
         self.seat_holders = None           # the `SeatHolders` those share
+        self.stations: dict = {}           # `named_station`'s answers, by the person asked
+        self.about: dict = {}              # `_about`'s answers, by the goal and the moment asked of
+        self.officers: dict = {}           # `_houses_of`'s officers, by the moment asked of: `{person: the factions whose seat they sat in}`
+
+    @functools.cached_property
+    def sentences(self) -> dict:
+        """`{subject: the deed claims of a `COUNTERPARTY_KINDS` kind about them}`: what `sentenced_deeds` weighs."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate in COUNTERPARTY_KINDS and is_deed(c):
+                out.setdefault(c.subject, []).append(c)
+        return out
+
+    @functools.cached_property
+    def given_seats(self) -> dict:
+        """`{person: the (when, lap, chain) of each claim that they were given a seat}`."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate == HELD_BY_PREDICATE and isinstance(c.value, str):
+                out.setdefault(c.value, set()).add((c.when, c.lap, c.chain))
+        return out
 
     @functools.cached_property
     def releases(self) -> dict:
@@ -948,6 +1292,15 @@ class _Filed:
         return {(c.subject, c.when) for c in self.claims if c.predicate == MARCH_ARRIVED and c.value is True}
 
     @functools.cached_property
+    def deeds_of(self) -> dict:
+        """`{subject: the deed kinds claimed about it, in ledger order}`."""
+        out: dict = {}
+        for c in self.claims:
+            if is_deed(c):
+                out.setdefault(c.subject, []).append(c.predicate)
+        return out
+
+    @functools.cached_property
     def duels(self) -> set:
         """`(person, season, lap, telling)` of each claim that they fought a duel they accepted: the wound or death of that moment, and no other of that season."""
         return {(c.subject, c.when, c.lap, c.chain) for c in self.claims if c.predicate == DUEL_FOUGHT and c.value is True}
@@ -956,6 +1309,25 @@ class _Filed:
     def fields(self) -> set:
         """`(marcher, season)` of each claim of the field a march came to."""
         return {(c.subject, c.when) for c in self.claims if c.predicate in MARCH_FIELDS and c.value is True}
+
+    @functools.cached_property
+    def stores(self) -> dict:
+        """`{rung: {stock kind: ((when, lap, position), value)}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
+        newest: dict = {}
+        for i, c in enumerate(self.claims):
+            stem, sep, kind = str(c.predicate).partition(":")
+            if sep and kind and stem == _requires.STOCK_PREDICATE:
+                kinds = newest.setdefault(c.subject, {})
+                key = (c.when, c.lap, i)
+                if kind not in kinds or key > kinds[kind][0]:
+                    kinds[kind] = (key, c.value)
+        return newest
+
+    @functools.cached_property
+    def offers_made(self) -> frozenset:
+        """`(form, terms, addressee)` of every paper these claims say their holder drew up themselves (a content claim of their own doing)."""
+        return frozenset((said.get(FORM_KEY), said.get("terms"), a) for c in self.claims if c.doer == c.holder
+                         for said in (content_said(c),) if said is not None for a in addressees_of(said))
 
     @functools.cached_property
     def kin_and_sworn(self) -> tuple:
@@ -988,6 +1360,10 @@ class _Filed:
         for c in self.claims:
             if not is_deed(c):
                 continue
+            # A REFUSED ORDER IS THE REFUSER'S DEED (the claim's subject is the paper): filed for the one addressee of a paper whose content the holder has; a paper to several names nobody.
+            if (who := order_refuser(c, self)) is not None:
+                out.setdefault(who, []).append(c)
+                continue
             # v19 OWN DEED: A CLAIM THAT RECORDS WHOM THE DEED TOUCHED (`Claim.touched`) SAYS WHOSE IT IS ITSELF: done TO its subject, it is nobody's deed of his; done by
             # its subject, it is filed for him -- his own to the one it was done to too (a friendship refused him), which the rule below would drop.
             if c.touched is not None:
@@ -1017,6 +1393,15 @@ class _Filed:
         return out
 
     @functools.cached_property
+    def taken(self) -> dict:
+        """`{who took it: the holder's own claims that a town of theirs was taken}` (`TOWN_TAKEN`)."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate == TOWN_TAKEN:
+                out.setdefault(c.value, []).append(c)
+        return out
+
+    @functools.cached_property
     def war_props(self) -> dict:
         """`{(when, lap, chain): the Propositions of the wars declared then}`: a declaration's claim about the war itself, beside the one about its declarer."""
         out: dict = {}
@@ -1041,6 +1426,36 @@ class _Filed:
             named = next((m for m in (getattr(c.value, "marks", None) or ()) if m in HERITAGES), None)
             if named is not None and (who not in out or key >= out[who][0]):
                 out[who] = key, named
+        return out
+
+    @functools.cached_property
+    def seated(self) -> dict:
+        """`{what is held: [((when, lap), those who came to hold it then)]}`, oldest first: the persons named beside it by an opening of that moment, but not whoever gave it them."""
+        with_it: dict = {}
+        for c in self.holding:
+            if c.predicate in HOLD_OPEN_KINDS and c.touched in (None, c.subject):
+                with_it.setdefault((c.predicate, c.when, c.lap), []).append(c.subject)
+        out: dict = {}
+        for (_kind, when, lap), subjects in with_it.items():
+            for x in subjects:
+                out.setdefault(x, []).append(((when, lap), tuple(y for y in subjects if y != x)))
+        return {x: sorted(rows) for x, rows in out.items()}
+
+    @functools.cached_property
+    def emptied(self) -> dict:
+        """`{what is held: when it was left}`."""
+        return self._ends(HOLD_CLOSE_KINDS | {PERSON_DIED})
+
+    @functools.cached_property
+    def died(self) -> dict:
+        """`{who: when they died}`."""
+        return self._ends({PERSON_DIED})
+
+    def _ends(self, kinds) -> dict:
+        out: dict = {}
+        for c in self.holding:
+            if c.predicate in kinds:
+                out.setdefault(c.subject, []).append((c.when, c.lap))
         return out
 
     @functools.cached_property
@@ -1073,6 +1488,24 @@ def _filed(ledger) -> _Filed:
         kept = _Filed(ledger)
     _SEEN_KEPT[id(ledger)] = kept                           # asked last
     return kept
+
+
+def stores_said(p: "Person", rung, since: Optional[tuple] = None) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`, of what is no older than `since` `(when, lap)`. World-free."""
+    return {k: v for k, (key, v) in _filed(p.ledger).stores.get(rung, {}).items() if since is None or key[:2] >= since}
+
+
+def offers_made(p: "Person") -> frozenset:
+    """THE OFFERS `p` KNOWS THEY HAVE MADE, as `(form, terms, addressee)`. Their own ledger, filed once: no scan per candidate. World-free."""
+    return _filed(p.ledger).offers_made
+
+
+def turned_down(p: "Person", kinds) -> frozenset:
+    """WHO `p` REMEMBERS SAYING NO TO THEIR PRESENT PLOT: those their own claims of their own doing name as touched by a deed of `kinds` (a verb's `Failure` kinds), since the plot they have open began, or since
+    their last one ended where none is open. A no to one plot is no answer to another; `Tenure` keeps seasons and no day, so a no of the very season one ended still counts."""
+    mine = [t for t in p.tenures if t.kind == "commit" and t.object.startswith(f"{PLOT_PREDICATE}:{p.id}:")]
+    since = max([t.since for t in mine if t.live] or [t.until for t in mine] or [0])
+    return frozenset(c.touched for c in p.ledger if c.doer == p.id and c.predicate in kinds and c.touched is not None and c.when >= since)
 
 
 def claims_by_id(ledger) -> dict:
@@ -1238,7 +1671,7 @@ def deed_subjects(ledger) -> dict:
 
 #: `BND-018`: THE KINDS OF AN ACT THAT CAME TO NOTHING -- emitted on a refusal, or only on a Failure (an oath declined, a friendship refused). Turning a thing down is no joining.
 _FAILED_KINDS = frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.emits_on_refusal) | (
-    frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.emits_by_degree.get("Failure", ()))
+    frozenset(k for r in _verbs.VERB_TABLE.values() for k in r.failed_kinds())
     - frozenset(k for r in _verbs.VERB_TABLE.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks))
 
 
@@ -1329,8 +1762,8 @@ def _named_deeds(ledger, spec: dict, holder: str, against=()):
 def _deed_hands(ledger, holder: str, hit=None):
     """`(claim, doer or None)` FOR EACH DEED CLAIM OF THE HOLDER'S THAT RECORDS NO ACT OF HIS OWN (`Claim.doer`) and that `hit` selects (every one where `hit` is `None`), in ledger
     order: the one reading of WHO DID A HELD DEED that `_named_deeds` (a doer named) and `leads_held` (none named) split between them (v12 B26.18). A `PAIRED_KINDS` claim's doer is
-    `deed_doer`'s pairing, `None` where it names nobody; any other deed kind's is its subject (H-192). Own ledger only, World-free (AX-2)."""
-    seen = None
+    `deed_doer`'s pairing, `None` where it names nobody; any other deed kind's is its subject (H-192), or for a refused order its paper's one addressee. Own ledger only, World-free (AX-2)."""
+    filed = _filed(ledger)
     for c in ledger:
         if not is_deed(c) or c.doer == holder or (hit is not None and not hit(c)):
             continue
@@ -1339,11 +1772,9 @@ def _deed_hands(ledger, holder: str, hit=None):
                 yield c, c.subject
             continue
         if c.predicate in PAIRED_KINDS:
-            if seen is None:
-                seen = _seen_index(ledger)
-            yield c, deed_doer(c, seen)
+            yield c, deed_doer(c, filed.seen)
         else:
-            yield c, c.subject
+            yield c, order_refuser(c, filed) or c.subject
 
 
 def leads_held(ledger, holder: str) -> tuple:
@@ -1538,11 +1969,11 @@ def charge_offence(ledger, matter: str, said) -> tuple:
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
     A `PERSON_SUBJECT_KINDS` deed an offence lists (`person.captured`) is claimed about both its ends too, the captive as well as the captor, and is charged on the same terms: only where the holder saw
     `matter` do it (`_seen_doing`).
-    NOT ASKED HERE: wounding not in an accepted challenge, which the fold asks of the World (`world_q.excused_harms`). NOT ASKED YET: laying waste only outside a declared war, unlawful holding only without a warrant. TWO ROWS COMPUTED PLAY CAN HARDLY
-    CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
+    NOT ASKED HERE: wounding not in an accepted challenge, which the fold asks of the World (`world_q.excused_harms`). NOT ASKED YET: laying waste only outside a declared war, unlawful holding only without a warrant. ONE ROW COMPUTED PLAY CAN HARDLY
+    CHARGE: a wounding in which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None
-    if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
+    if said.predicate in BY_HAND_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
         return False, None
     row = next((o for o in offences() if said.predicate in o.events), None)
     if row is None or (said.predicate in PERSON_SUBJECT_KINDS and not _seen_doing(ledger, matter, said.predicate)):
@@ -1596,8 +2027,8 @@ def held_cites(ledger, subject) -> tuple:
     a withheld confession) is never formed on. World-free; whether the matter's row admits the KIND is the fold's pre-draw refusal (`world_q.filings`), as it is for any act.
     ⚠ CARRIED (B25, H-666's neighbour): `cited_said` still builds the `Said` from the STORED confidence with no pairing, where `said_of` tells `reader.present(c)` and the pairing."""
     proven = [c for c in ledger if proof_kind(c) is not None and (c.touched is None or c.touched != c.subject)]     # what was done TO him is no testimony against him
-    paired = {id(c) for c in attributed_deeds(ledger, subject)} if any(c.predicate in PAIRED_KINDS for c in proven) else ()      # the doer test only where a paired kind stands to be asked
-    return tuple(c for c in proven if (id(c) in paired if c.predicate in PAIRED_KINDS else c.subject == subject))
+    theirs = {id(c) for c in attributed_deeds(ledger, subject)} if any(c.predicate in BY_HAND_KINDS for c in proven) else ()      # the doer test only where one stands to be asked
+    return tuple(c for c in proven if (id(c) in theirs if c.predicate in BY_HAND_KINDS else c.subject == subject))
 
 
 def deed_valence(axis_w: dict, c) -> float:
@@ -1646,16 +2077,31 @@ def terms_worth(p: Person, content, predicate) -> float:
     return given - asked - against
 
 
+def word_against(p: Person, predicate, offer) -> float:
+    """HOW FAR `p` LEANS AGAINST THE PROPOSITION HE WOULD GIVE HIS WORD TO (B28.08, S1-D §4; v19 ROLLS: read by the choice of an act whose row `weighs_lean`): the hostile half
+    of `_lean` on its `predicate` read as a deed kind, by his own projected pursuits; `0.0` for a predicate that is no deed kind or one he leans toward. `offer` is the
+    candidate's `ISSUER_SEAT_KEY` operand: where he holds the paper's content and its form is known, `terms_worth` has already counted this lean in the stance term, so it
+    is `0.0` here."""
+    if isinstance(offer, tuple) and len(offer) == 3:
+        said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
+        if INSTRUMENTS.get((said or {}).get(FORM_KEY)) is not None:
+            return 0.0
+    return max(0.0, -_lean(projected_axes(p), predicate)) if isinstance(predicate, str) else 0.0
+
+
 class RegardParts(NamedTuple):
-    """THE ADDENDS OF `regard`, in its addition order (six): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
+    """THE ADDENDS OF `regard`, in its addition order (nine): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
     at its own gain), `sentenced` (its third, B27.04, at `sentence_gain`: the sentences he holds of the referent) and `heritage` (the caste estimate).
-    `regard` is their sum, `((((stored + judged) + told) + sentenced) + dues) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` and `dues` follow in the tuple so a four-addend reader is unmoved."""
+    `regard` is their sum, `(((((((stored + judged) + told) + sentenced) + dues) + harmed) + own) + cause) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` and `dues` follow in the tuple so a four-addend reader is unmoved."""
     stored: float
     judged: float
     told: float
     heritage: float
     sentenced: float = 0.0     # B27.04: `sentence_gain x sentenced_deeds`, added after `told` where non-zero (the control reads 0.0 and adds nothing)
     dues: float = 0.0          # B38.07: `-dues_valence x dues_unmet`, added after `sentenced` where non-zero (the control reads 0.0 and adds nothing)
+    harmed: float = 0.0        # ED-IN-0606: what the referent's harms to `p` and theirs cost them (`_harms`)
+    own: float = 0.0           # ED-IN-0606: how much the referent is `p`'s own (`own_worth`)
+    cause: float = 0.0         # ED-IN-0606: what the referent did for or against what `p`'s house wants (`_cause`)
 
 
 def dues_unmet(p: Person, x: str, window: int) -> int:
@@ -1692,7 +2138,7 @@ def dues_unmet(p: Person, x: str, window: int) -> int:
 
 def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     """THE ADDENDS OF `regard`, which is their sum (`regard`'s docstring has the formula and the controls; this is its one owner, `CLAUDE.md` §8).
-    With no `fx`, or with the gains at 0, the `judged` and `told` addends are `0.0` and no ledger is read; a `heritage_gain` of 0 makes `heritage`
+    With no `fx` every addend but `stored` is `0.0`; with the gains at 0, `judged`, `told` and `harmed` are; a `heritage_gain` of 0 makes `heritage`
     `0.0` and reads none."""
     stored = stance_toward(p, referent) + kept_opinion(p, referent)
     if fx is None:
@@ -1704,7 +2150,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     sg = float(fx.get("sentence_gain"))
     if sg < 0:
         raise ValueError(f"sentence_gain {sg} must be >= 0 (H-694)")
-    judged = told = sentenced = 0.0
+    judged = told = sentenced = harmed = cause = 0.0
     if jg or tg or sg:
         unit = fx.get("regard_unit")
         if unit not in REGARD_UNITS:
@@ -1713,6 +2159,9 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
         if jg or tg:
             raw_judged, raw_told = (deeds_judged_steps if unit == "stance" else deeds_judged)(*args)
             judged, told = jg * raw_judged, tg * raw_told
+            seen, heard = _harms(p, referent)
+            harmed = (seen if jg else 0.0) + (heard if tg else 0.0)
+            cause = _cause(p, referent, fx)
         if sg:
             sentenced = sg * sentenced_deeds(p, referent, fx.get("regard_gain"))
     dv = float(fx.get("dues_valence"))
@@ -1721,7 +2170,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     dues = 0.0 - dv * dues_unmet(p, referent, fx.get("estimate_window_seasons")) if dv else 0.0     # `0.0 -`, not `-`: no lapse reads 0.0, never -0.0
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
-    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues)
+    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues, harmed, own_worth(p, referent), cause)
 
 
 def regard(p: Person, referent: str, fx=None) -> float:
@@ -1730,11 +2179,13 @@ def regard(p: Person, referent: str, fx=None) -> float:
 
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
                  + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
+                 + harms (`_harms`: what x's deeds did to p and theirs) + own_worth(p, x)
+                 + cause (`_cause`: what x's deeds did for or against the ambitions p's house has a side in)
 
     the stored half (`stance_toward`, the person's own stance rows, plus `kept_opinion`, what forgotten deeds still give) plus `deeds_judged`'s two
     halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,
     `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
-    `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT
+    `H-192`/`H-193`) -- it is the stored half and, with `fx`, `own_worth`, and weighs no deed. ⚠ `judged_gain` IS NOT
     `regard_gain`: the shape row spells `regard_gain · judged`, but `regard_gain` is `teller_weight`'s
     relation gain (`H-179`, shipped 0.5), and zeroing it for G1's control would move every told
     claim's weight -- two decisions on one fixture, `H-121`'s defect. A second name for one sum is
@@ -1742,10 +2193,13 @@ def regard(p: Person, referent: str, fx=None) -> float:
     reader does not.
     THE SUM OF `regard_parts`, left to right (B10.55): the addends live there once, so the split a player's surface or the chronicle reads
     cannot disagree with the number a choice scores."""
-    stored, judged, told, h, sentenced, dues = regard_parts(p, referent, fx)
+    stored, judged, told, h, sentenced, dues, harmed, own, cause = regard_parts(p, referent, fx)
     total = stored + judged + told
     total += sentenced
     total += dues
+    total += harmed
+    total += own
+    total += cause
     return total + h if h else total
 
 
@@ -1838,35 +2292,6 @@ def believed_clock(p: Person, name: str, of_claim: dict) -> float:
         if ce is not None and c.predicate == ce.kind:
             seen[ce.event] = ce
     return clock_fold(seen.values(), clocks()[name])
-
-
-def believed_sittings_failed(p: Person, arrangement: str, window: int, of_claim: dict) -> int:
-    """v12 B21d.03 (CR-89 commit (2)): OF THE LAST `window` SITTINGS OF `arrangement` THAT `p` KNOWS OF, HOW MANY HE KNOWS DISPOSED OF NOTHING -- the one
-    count (`queries/clock.py::sittings_failed_of`) over the sittings' Events he holds a claim of, each Event once (`believed_clock`'s reading). `of_claim` is
-    `world_q.sitting_events_by_claim(w)`; a claim of his counts where it reports that Event's kind (`believed_clock`'s rule). A sitting he knows of only by
-    an Event that is not its determination reads to him as one that decided nothing. His sittings are ordered by tick, within a tick by his ledger's order.
-    Computed when asked, stored nowhere."""
-    seen = {}
-    for c in p.ledger:
-        se = of_claim.get(c.id)
-        if se is not None and c.predicate == se.kind:
-            seen.setdefault(se.event, se)
-    return sittings_failed_of(sorted(seen.values(), key=lambda se: se.tick), arrangement, window)
-
-
-#: v12 B21d.03: THE BAND BREAKDOWN READS -- the clock and the band of `rosters.yaml: tables.clocks` (B21d.02's roster) at or above which believed
-#: Turmoil is in crisis; the threshold is that band's Fixture (`turmoil_crisis`, H-633).
-BREAKDOWN_BAND = ("turmoil", "crisis")
-
-
-def believed_breakdown(p: Person, arrangement: str, of_clock: dict, of_sitting: dict, fx) -> bool:
-    """v12 B21d.03 (CR-89 commit (2); ED-IN-0341): DOES `p` BELIEVE THE REALM'S ORDER HAS BROKEN -- his believed Turmoil (`believed_clock`) at or above
-    the crisis band (`BREAKDOWN_BAND`) AND, of the last `fx breakdown_window` sittings of `arrangement` he knows of, at least `fx breakdown_sittings`
-    disposed of nothing (`believed_sittings_failed`) [ASSUMPTION; medium; Jordan to correct; revert: Turmoil alone]. `of_clock` and `of_sitting` are
-    `world_q.clock_events_by_claim(w)` and `world_q.sitting_events_by_claim(w)`. A conjunction read where used: nothing stores "broken"."""
-    name, band = BREAKDOWN_BAND
-    return (band_reached(believed_clock(p, name, of_clock), name, band, fx)
-            and believed_sittings_failed(p, arrangement, fx.get("breakdown_window"), of_sitting) >= fx.get("breakdown_sittings"))
 
 
 def refused_before(p: Person, kinds: tuple, subject: str, tick: int = 0, decay: int = 0) -> int:
@@ -2450,30 +2875,25 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
     return out
 
 
-def projected_axes(p: Person, shift: float = 0.0, manner: bool = True, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
+def projected_axes(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
     """`p`'s pursuits projected to the axes, `to_axes(crisis_weights(p, shift))`, plus his own stored manner offset on each axis he holds one
     (B10.58, A-108; `Person.manner_offset`): person-side (AX-2). THE ONE READER OF THE OFFSET. An axis he holds none on is exactly his pursuits'
     projection (nothing is added, so a person with no offset projects as he did before the offset existed).
 
-    ⚠ `manner=False` IS THE PROJECTION FROM HIS PURSUITS ALONE, AND THE REFUSAL GATE'S ONE ASK (`decision/options.py::refusal_tolerance`): M37 --
-    no manner axis feeds the gate (`proposals/2026-10-24-character-layers-v2.md` section 11.5), and the armed axis, `deontological_instrumental`, is one
-    of the three the offset sits on. Every other reader takes the default and gets the offset.
-
     `hold` and `mass` are `Fixtures.scar_hold` and `scar_primary_mass` (B10.07): a reader that holds the fixtures passes both, so the weights it reads are shifted among the
     elements the writer (`loop/resolve.py::_scar_witnesses`) scars; a hand-built read with none gets the fixtures' control."""
     axes = to_axes(crisis_weights(p, shift, hold, mass))
-    if manner:
-        for axis, offset in p.manner_offset.items():
-            axes[axis] += offset
+    for axis, offset in p.manner_offset.items():
+        axes[axis] += offset
     return axes
 
 
-def decisiveness(p: PersonInterior, shift: float = 0.0, manner: bool = True, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
-    """HOW FIRMLY `p`'s PURSUITS POINT ONE WAY: the length of `projected_axes(p, shift, manner)`. The draw in
+def decisiveness(p: PersonInterior, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
+    """HOW FIRMLY `p`'s PURSUITS POINT ONE WAY: the length of `projected_axes(p, shift)`. The draw in
     `decision/choose.py::_sample_order` is read against score margins, which scale with this, so it is
     the person's decisiveness at a given `choice_temperature`. Person-side (AX-2); stores nothing.
     Summed in `_AXES` order by `ltr_sum`, the order of `pursuit_cosine_axes`'s norm."""
-    v = projected_axes(p, shift, manner, hold, mass)
+    v = projected_axes(p, shift, hold, mass)
     return math.sqrt(ltr_sum(v[a] ** 2 for a in _AXES))
 
 
@@ -2984,7 +3404,7 @@ def _load_never_news(spec: dict, verb_table) -> tuple:
     predicates = set(spec["kinds"])
     if spec["refused"]:
         predicates.update(k for r in verb_table.values() for k in r.emits_on_refusal)
-    failed = {k for r in verb_table.values() for k in r.emits_by_degree.get("Failure", ())} if spec["own_failed"] else set()
+    failed = {k for r in verb_table.values() for k in r.failed_kinds()} if spec["own_failed"] else set()
     failed -= {k for r in verb_table.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks}
     return frozenset(predicates), frozenset(spec["stems"]), frozenset(failed)
 
@@ -3251,6 +3671,24 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
                for c in claims)
 
 
+def forgery_spent(p: Person) -> "Callable":
+    """`(paper, to) -> bool`: HAS `p` ALREADY MADE THIS LIE -- does a paper they themselves forged say what `paper` says with `to` in the forged key (`rosters.yaml: forged_key`), by their
+    own ledger alone (AX-2)? A paper they know to be forged is not asked here: it is never stamped `Paper` (`doubted`, `world_q.questions_for`). What they have forgotten binds them no longer."""
+    mine = doubted([c for c in p.ledger if c.doer == p.id])
+    papers = {c.subject: (content_kind(c), content_said(c)) for c in p.ledger if content_kind(c) and c.value is not None}
+
+    def lie(kind, said, to=None):
+        key = FORGED_KEY.get(kind)
+        named = said.get(key) if to is None else to
+        return (kind, tuple(sorted((k, v) for k, v in said.items() if k != key)), tuple(named) if isinstance(named, (list, tuple)) else (named,))
+    made = {lie(*papers[r]) for r in mine if r in papers}
+
+    def spent(paper: str, to) -> bool:
+        held = papers.get(paper) if made else None
+        return held is not None and lie(*held, to) in made
+    return spent
+
+
 def content_said(c) -> "dict | None":
     """WHAT A HELD DOCUMENT'S CONTENT CLAIM SAYS: the value of a `content:<kind>` claim (or `Said`)
     as a key -> value dict (`rosters.yaml: record_kinds.content`), `None` for any other predicate or
@@ -3300,11 +3738,17 @@ def addressees_of(said) -> tuple:
     return tuple(v) if isinstance(v, (list, tuple)) else ()
 
 
-def peace_letters(p: "Person") -> frozenset:
-    """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17): the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
-    never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""
-    said = (content_said(c) for c in p.ledger)
-    return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id))
+def peace_answered(p: "Person") -> frozenset:
+    """THE WARS WHOSE PEACE `p` HAS HEARD ACCEPTED, by the paper it was made on (v19 WAR AND PEACE): the `terms` of each paper his ledger both reads and says was accepted. His own ledger, no World."""
+    done = {c.subject for c in p.ledger if c.predicate == "peace.accepted"}
+    return frozenset(s.get("terms") for c in p.ledger if c.subject in done and isinstance(s := content_said(c), dict))
+
+
+def peace_letters(p: "Person") -> dict:
+    """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17), each to the letter: the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
+    never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_peace_held`) and the chooser (`decision/options.py::opening_set`) both ask here."""
+    said = ((c.subject, content_said(c)) for c in p.ledger)
+    return {s.get("terms"): rid for rid, s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id)}
 
 
 def paper_read(p: "Person", rid: str) -> bool:
@@ -3332,6 +3776,8 @@ def addressed_to(said, pid) -> bool:
 #: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
 #: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
+DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`)
+BY_HAND_KINDS = PAIRED_KINDS | {COMPLIANCE_WITHHELD}      # a paired deed and a refused order name their doer elsewhere than in their subject
 #: v19 DECLINE: a no to an offer of terms. Not a refusal of an order: it reaches those there and the maker by post, opens no strife story, is charged as nothing and judged by nobody
 #: (`rosters.yaml: tables.alignment`'s `deed:terms.declined` cells).
 TERMS_DECLINED = "terms.declined"
@@ -3350,6 +3796,21 @@ def answered_writs(p: "Person") -> set:
     return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
 
 
+def sole_addressee(c) -> Optional[str]:
+    """THE ONE PERSON A HELD CONTENT CLAIM NAMES AS ITS PAPER'S ADDRESSEE, or `None` (no content claim, nobody, or several: a pairing never guesses). What pairs an answer about a paper to a person."""
+    to = addressees_of(content_said(c))
+    return to[0] if len(to) == 1 else None
+
+
+def order_refuser(c, filed: "_Filed") -> Optional[str]:
+    """WHO REFUSED, where `c` is a claim that an order was refused: the one addressee of the paper it is about, as the content claims the holder has of it (`filed.papers`) name them. `None` for any other
+    claim, for a paper they hold no content of, and where their readings of it disagree."""
+    if c.predicate != COMPLIANCE_WITHHELD:
+        return None
+    named = {to for held in filed.papers.get(c.subject, ()) if (to := sole_addressee(held)) is not None}
+    return named.pop() if len(named) == 1 else None
+
+
 def suspicions(p: Person, admit=None) -> dict:
     """SUSPICION AS A FOLD (B21.23, `06_FA_decree_binds` edit 4; D5 ED-IN-0046, D6 ED-IN-0047, E11; ED-IN-0343 to ED-IN-0345 --
     a quantity that accumulates from events is a fold of them, not a stored value): `{other: suspicion}` for every person whose
@@ -3364,15 +3825,13 @@ def suspicions(p: Person, admit=None) -> dict:
     ONE ANSWER IS ONE EVENT, WHOEVER REPEATS IT (ED-IN-0322, *"one origin repeating itself doesn't carry more weight"*, read at the
     count): claims of one writ's one answer from several origins (his own sighting, a told copy) are one answer, at the earliest
     season he holds it [ASSUMPTION; medium; Jordan to correct; revert: count each origin's claim, `chain[0]` or the holder].
-    `admit(other, writ_id) -> bool`, when given, drops an answer it refuses: `world_q.recalls` passes the command basis, so a writ to
+    `admit(other, writ_id, kind) -> bool`, when given, drops an answer it refuses: `world_q.recalls` passes the command basis (and, for amends, whether the deed bears the answer out), so a writ to
     someone the issuing seat does not command enters no count (A-22; the Reconciled line of `06_FA_decree_binds`). Person-side
     and World-free (AX-2), so the caller that holds a World supplies it; omitted, every answer counts."""
     made = {}
     for c in p.ledger:
-        if c.doer == p.id:
-            to = addressees_of(content_said(c))
-            if len(to) == 1:
-                made[c.subject] = to[0]
+        if c.doer == p.id and (to := sole_addressee(c)) is not None:
+            made[c.subject] = to
     if not made:
         return {}
     answered: dict = {}          # (writ, kind) -> the earliest season he holds the answer from
@@ -3384,7 +3843,7 @@ def suspicions(p: Person, admit=None) -> dict:
     withheld: dict = {}
     for (writ, kind), when in answered.items():
         other = made[writ]
-        if admit is None or admit(other, writ):
+        if admit is None or admit(other, writ, kind):
             (withheld if kind == COMPLIANCE_WITHHELD else given).setdefault(other, set()).add(when)
     return {o: max(0, len(withheld.get(o, ())) - len(given.get(o, set()) - withheld.get(o, set())))
             for o in sorted(set(given) | set(withheld))}
@@ -3396,21 +3855,22 @@ def instrument_parties(content, maker) -> dict:
     return {"grantor": (maker,) if maker else (), "grantee": addressees_of(content)}
 
 
-def instrument_ground(over: str, content, maker=None) -> frozenset:
-    """THE IDS A CLAUSE'S PLACE NAMES (v12 B32.04; `instruments.yaml`'s header): `grant_ground` the place the content's `at` names, `grantee` each grantee, and
-    `grantor_rung` nothing here (it is the Record's rung, read world-side by `world_q.dues`). Empty where the content names none: such a clause is owed nowhere."""
+def instrument_ground(over: str, content, maker=None, lands=None) -> frozenset:
+    """THE IDS A CLAUSE'S PLACE NAMES (v12 B32.04; `instruments.yaml`'s header): `grant_ground` the place the content's `at` names, `grantee` each grantee and `grantor` the maker, each with
+    the land that is theirs (`lands`, `{party: rungs}` as the caller reads it; a promise not to march on somebody is broken on their ground, v19 WAR AND PEACE), and `grantor_rung` nothing here (it is the Record's rung, read world-side by `world_q.dues`). Empty where the content names none: such a clause is owed nowhere."""
     if over == "grant_ground":
         at = content.get("at") if isinstance(content, dict) else None
         return frozenset({at}) if isinstance(at, str) else frozenset()
-    if over == "grantee":
-        return frozenset(addressees_of(content))
+    if over in ("grantee", "grantor"):
+        whose = addressees_of(content) if over == "grantee" else (maker,)
+        return frozenset(whose).union(*(lands(x) for x in whose if lands is not None and x is not None)) - {None}
     return frozenset()
 
 
-def kept(p: Person, content, maker, made, now: int) -> int:
+def kept(p: Person, content, maker, made, now: int, lands=None) -> int:
     """HOW WELL AN INSTRUMENT HAS BEEN KEPT, AS `p` READS IT (v12 B32.04; COL_A edit 6, `suspicions`' shape: a fold of his own claims, computed when read,
     nothing written). `content` is the instrument's content as he holds it (his content claim's value, `content_said`, carrying the `form` it names); `maker`
-    and `made` (the tick of its making) are the World-side facts of its making, passed by the caller as `suspicions`' `admit` is.
+    and `made` (the tick of its making) are the World-side facts of its making, and `lands` whose land is whose, passed by the caller as `suspicions`' `admit` is.
 
       * a `due` clause, for each party it binds and each period of `every` seasons that has ELAPSED since `made`: +1 where `p` holds a claim of that deed by
         that party inside the period, -1 where he holds none. A `once` clause has one period that never elapses: +1 once he holds the deed, else 0;
@@ -3438,7 +3898,7 @@ def kept(p: Person, content, maker, made, now: int) -> int:
     if form.forbears:
         acted_on = _seen_index(p.ledger)[3]
         for clause in form.forbears:
-            ground = instrument_ground(clause.over, content, maker)
+            ground = instrument_ground(clause.over, content, maker, lands)
             for party in sides[clause.by]:
                 score -= len({(c.when, c.lap) for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made
                               and ground & {s for s, _ in acted_on.get((party, c.when, c.lap), ())}})
@@ -3658,6 +4118,21 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
     return None if best is None else best.value
 
 
+def thought_to_hold(p: Person, seat: str) -> Optional[str]:
+    """Whom `p` takes to sit in `seat`: who they believe holds it (`believed_holder`), else the newest their ledger names (`holders_named`), else `None`."""
+    return believed_holder(p, seat) or next(iter(holders_named(p.ledger, seat)), None)
+
+
+#: The kinds that say somebody was taken.
+TAKING_NEWS = frozenset(("arrest.made", "person.captured", "person.taken"))
+
+
+def heard_captive(ledger, who: str) -> bool:
+    """DOES `ledger` HOLD NEWS OF A TAKING THAT NAMES `who`? Each of these is claimed about the taker as well as the taken, so this says only that `who` may be held; whether they
+    are is the caller's to ask (`world_q.governors_named`, of the World). World-free."""
+    return any(c.subject == who and c.predicate in TAKING_NEWS for c in ledger)
+
+
 def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
     """DOES `ledger` SAY `who` DIED, at `since` (a `(when, lap)`) or after: an `exists:Person` claim on him that reads false, or a `person.died` claim about him. A killing is claimed about the
     KILLER too (`deed_doer`), so the `person.died` claim alone does not say he is the one who died where the holder saw `who` strike in that pass, or where the same pass says somebody else is no more
@@ -3670,6 +4145,25 @@ def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
         at = (c.when, c.lap)
         return any(a == who and st in _KIND_STRATA[PERSON_DIED] for a, st in acting.get(at, ())) or any(g[:2] == at and g[2] != who for g in gone)
     return any(c.subject == who and (c.when, c.lap) >= since and ((c.predicate == exists and not c.value) or (c.predicate == PERSON_DIED and not killer(c))) for c in ledger)
+
+
+def believed_dead(p: Person, who: str) -> bool:
+    """WHETHER `p` HAS HEARD THAT `who` IS DEAD (`heard_dead`), asked through the filed ledger first, so a person nobody has been said to have lost
+    costs two look-ups and no walk. World-free."""
+    filed = _filed(p.ledger)
+    if all(c.value for c in filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))) and not filed.cell(who, PERSON_DIED):
+        return False
+    if not heard_dead(p.ledger, who, (0, 0)):
+        return False
+    said = filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))      # newest word wins: heard since, and only since, that they live
+    alive = max(((c.when, c.lap) for c in said if c.value), default=None)
+    return alive is None or any((c.when, c.lap) >= alive for c in (*(c for c in said if not c.value), *filed.cell(who, PERSON_DIED)))
+
+
+def gave_up(p: Person, seat: str, since: int) -> bool:
+    """WHETHER `p` BELIEVES THEY CLOSED THEIR OWN HOLD ON `seat` THEMSELVES: a claim of theirs, from `since` (the tick that hold ended) or later, that a hold on it
+    closed, with them as its doer. An earlier one is another hold's close, such as the one by which they took the seat from whoever held it before."""
+    return any(c.doer == p.id and c.when >= since for k in HOLD_CLOSE_KINDS for c in _filed(p.ledger).cell(seat, k))
 
 
 def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
@@ -3698,8 +4192,9 @@ def _era_conditions_known(open_kinds: tuple) -> tuple:
 
 
 def _emitted_by(verbs) -> frozenset:
-    """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt."""
-    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits)
+    """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt. A kind a row `borrows:` from another says of a tie
+    only what its owner's row says, so a second emitter adds nothing."""
+    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].deeds if k not in _verbs.VERB_TABLE[v].borrows)
 
 
 def _kinds_of_tenure(kind: str) -> tuple:
@@ -3787,7 +4282,7 @@ def holders_named(ledger, obj) -> tuple:
 
 
 #: THE KINDS A CLAIM CARRIES WHEN SOMEBODY CAME TO COMMIT: what the `commit` openers emit (`_kinds_of_tenure`, derived, never spelt).
-_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0]
+_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0] - HOLD_CLOSE_KINDS     # v19 JOINING: a tie closing, which a joining emits for a post laid down, gives nobody a house
 
 
 def _factions_named(ledger, who, held) -> frozenset:
@@ -3849,8 +4344,6 @@ def vacant_named(ledger, obj) -> bool:
     return not any(p in HOLD_OPEN_KINDS for w, l, p in news if (w, l) == newest)
 
 
-#: THE ARMS OF `Fixtures.telling_hearers` (`rosters.yaml: telling_hearer_arms`): who a teller offers a telling to.
-TELLING_HEARER_ARMS = roster("telling_hearer_arms")
 
 
 def _last_moved(claims, actor):
@@ -3910,15 +4403,6 @@ def present_persons(claims, actor) -> tuple:
     seen = _sightings(claims, moved)
     gone = _absent_since(claims, moved, seen)
     return tuple(x for x in known_persons(claims, actor) if x in seen and x not in gone)
-
-
-def telling_hearers(claims, actor, fx) -> tuple:
-    """THE PERSONS A TELLER OFFERS A TELLING TO, by `Fixtures.telling_hearers` (held to `rosters.yaml: telling_hearer_arms`; an unknown
-    arm raises, `_slant`'s rule): `seen_since_move` (SHIPPED, B49.04) is `present_persons`, `known` (the control) is `known_persons`."""
-    arm = fx.get("telling_hearers")
-    if arm not in TELLING_HEARER_ARMS:
-        raise ValueError(f"telling_hearers {arm!r} is not in rosters.yaml: telling_hearer_arms {sorted(TELLING_HEARER_ARMS)}")
-    return present_persons(claims, actor) if arm == "seen_since_move" else known_persons(claims, actor)
 
 
 
@@ -4500,7 +4984,7 @@ def _debt(p, q: str, edges) -> float:
 def tie(p, q: Optional[str], *, edges=(), shared_faction: bool = False, fx=None) -> float:
     """HOW ANOTHER PERSON BEARS ON HIM, `-1..1`: `clip(regard of q + debt[q] + 0.3 [a shared faction])` (V2 p2 §A.2). The regard
     is `regard(p, q, fx)` over the row type's own bound (`STANCE_MAX`, as `regard_step` and `teller_weight` read it), so a relationship is
-    on `-1..1` as the sum is. Kin and patron or client are `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q`
+    on `-1..1` as the sum is. Kin reaches it through `regard` (`own_worth`); patron or client is `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q`
     serves a faction he serves (a man cannot read another's faction, V2 p4 §K C-faction). Himself, and nobody, are 0.
     B28.35 (B28.34's row for Jordan's *opinion of the teller*; ED-SC-0067; H-267): the regard is `regard`, the one owner of how he regards
     `q` -- its stored half is `stance_toward`, which this read alone until here, and its computed addends (the deeds he judged and was told,
