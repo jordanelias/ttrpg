@@ -37,7 +37,7 @@ from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, C
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
 from ..data.verbs import VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, ASKED_KIND, KIND_VERB, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -1104,7 +1104,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             if e.kind in APPROACH_KINDS:
                 other = self._asked.pop(e.id)      # v19 MOTION: a lapsed motion is one Event a person told, the mover's own among them, so each hears it once
-                both = (other,) if e.kind in (MOTION_LAPSED, VOTE_UNCAST) else (self.act_of[e.id].actor, other)
+                both = (other,) if e.kind in (MOTION_LAPSED, VOTE_UNCAST, SITTING_PUT_OFF, SITTING_UNKEPT) else (self.act_of[e.id].actor, other)
                 fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in dict.fromkeys(both) if pid in w.persons]
     # v19 DELIVERED: AN ANSWER TO A PAPER OF TERMS REACHES THE MAN WHO DREW IT, as an answer to a writ does (B28.03, above): his word given or his no, or the draw of either lost (`world_q.offers_answered`).
     # Appended before the post, which holds back what is written. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
