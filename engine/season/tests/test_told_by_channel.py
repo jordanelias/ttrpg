@@ -1915,8 +1915,8 @@ def test_g6_a_retelling_outside_the_circle_emits_confidence_broken():
     heard = [c for pid in ("p_low", "p_other") for c in w.persons[pid].ledger
              if c.predicate == "confidence.broken"]
     assert heard, "the broken confidence reached nobody's ledger at WITNESS"
-    # The betrayal lands on the TELLING'S TOPIC (`H-197` (d), `epistemic.py`'s claim subjects).
-    assert {c.subject for c in heard} == {_G6_SUBJECT}, [(c.subject, c.predicate) for c in heard]
+    # The betrayal lands on whoever broke it, and names whose confidence it was (`H-197` (d)).
+    assert {(c.subject, c.touched) for c in heard} == {("p_mid", "p_low")}, [(c.subject, c.predicate) for c in heard]
 
 
 def test_g6_limit_the_production_said_pick_shadows_the_confided_copy():
