@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: LETTERS THAT TELL (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          news and lies go by letter, are read when they come and are held from their writer, with no sight of them; an argument with somebody who is not here is not offered
       - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
         added: 3
         behaviour: >-

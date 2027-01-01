@@ -581,7 +581,7 @@ def test_news_goes_by_letter_and_an_argument_does_not():
     about = lambda verb, to: reach(verb, {"subject": HOME, "to": to}).shut
     assert about("argue", WHO) and not about("argue", STAYS) and not about("tell", WHO) and not about("lie", WHO)
     say = lambda verb, k, v, n: Act(f"{verb}{n}", DUKE, verb, payload={"subject": HOME, "to": WHO, "said": Said(HOME, f"stores:{k}", v, 90, ())})
-    _drive(w, [(DUKE, 10, say(*what, n)) for n in range(4) for what in (("tell", "salt", 7), ("lie", "iron", 9))])      # each is drawn for, as any telling is: one of four gets through
+    _drive(w, [(DUKE, 10, say("lie", "iron", 9, 1)), *((DUKE, 10, say("tell", "salt", 7, n)) for n in range(1, 5))])      # all five he may write; each is drawn for, as any telling is
     got = {(c.predicate, c.value, c.chain, c.lap) for c in w.persons[WHO].ledger if c.subject == HOME and c.predicate in ("stores:salt", "stores:iron") and c.chain}
     assert got == {("stores:salt", 7, (DUKE,), 16), ("stores:iron", 9, (DUKE,), 16)}, [(e.kind, e.day) for e in w.log]
     assert not any(c.predicate == "seen" and getattr(c.value, "who", None) == DUKE for c in w.persons[WHO].ledger)
