@@ -60,11 +60,11 @@ def last_seen(p) -> dict:
     return {c.value.who: c for c in sorted(p.ledger, key=lambda c: (c.when, c.lap)) if c.predicate == SEEN_PREDICATE and c.teller is None and getattr(c.value, "who", None)}
 
 
-def thought_dead(p) -> dict:
+def thought_dead(p, fx) -> dict:
     """`{person: the newest claim that they are dead}` of those `p` holds to be dead (`person_q.heard_dead`) and has not seen since."""
     met, said = last_seen(p), {}
     for c in sorted(p.ledger, key=lambda c: (c.when, c.lap)):
-        if c.subject != p.id and ((c.predicate == GONE and not c.value) or c.predicate == PERSON_DIED) and heard_dead([x for x in p.ledger if (x.when, x.lap) == (c.when, c.lap)], c.subject, (c.when, c.lap)):
+        if c.subject != p.id and ((c.predicate == GONE and not c.value) or c.predicate == PERSON_DIED) and heard_dead(p, c.subject, (c.when, c.lap), fx):
             said[c.subject] = c
     return {x: c for x, c in said.items() if x not in met or (met[x].when, met[x].lap) <= (c.when, c.lap)}
 
@@ -79,7 +79,7 @@ def known(w, pid: str, words: Words) -> dict:
     p, me = w.persons[pid], words.name(pid)
     decay, link, seen = w.fixtures.claim_decay(), world_q.events_by_claim(w), _seen_index(p.ledger)
     entries, at, stands, did, ways = [], {}, {}, {}, {}
-    met, dead = last_seen(p), thought_dead(p)
+    met, dead = last_seen(p), thought_dead(p, w.fixtures)
     for row in sorted(account(p, (-1, 0)), key=lambda r: (r.claim.when, r.claim.lap)):
         c = row.claim
         if present_confidence(c.confidence, c.when, w.tick, decay) <= 0 or (said := say(w, p, row, words, link, seen)) is None:
@@ -99,7 +99,7 @@ def known(w, pid: str, words: Words) -> dict:
         if (c.predicate == GONE and not c.value) or (c.predicate == PERSON_DIED and c.teller is not None):
             if c.subject == pid:
                 entries[i]["but"] = {"text": "They live.", "by": None}
-            elif c.subject in met and c.subject not in dead:
+            elif c.subject in met and c.subject not in dead and (met[c.subject].when, met[c.subject].lap) > (c.when, c.lap):
                 entries[i]["but"] = {"text": f"They have seen {words.name(c.subject)} since.", "by": None}
         elif is_deed(c):
             if (who := deed_doer(c, seen)) is not None:
@@ -130,7 +130,7 @@ def beside(w, line: tuple, ending: Optional[str], words: Words) -> list:
         return f"{words.name(h.about)} is held by {words.name(value) if value else 'no one'}"
     claims = {c.id: c for i in line if i in w.persons for c in w.persons[i].ledger}
     rows = [(words.name(h.holder), _sentence(told(h, h.believed)), _sentence(told(h, h.so)), h.agrees) for h in reveal(w, line, ending).held_against_true if h.kind in ("doer", "held_by")]
-    rows += [(words.name(i), f"{words.name(x)} is dead.", f"{words.name(x)} {'lives' if x in w.persons else 'is dead'}.", x not in w.persons) for i in line if i in w.persons for x in thought_dead(w.persons[i])]
+    rows += [(words.name(i), f"{words.name(x)} is dead.", f"{words.name(x)} {'lives' if x in w.persons else 'is dead'}.", x not in w.persons) for i in line if i in w.persons for x in thought_dead(w.persons[i], w.fixtures)]
     return [list(r) for r in dict.fromkeys(rows)]
 
 
