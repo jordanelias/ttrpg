@@ -213,8 +213,8 @@ def test_a_head_counts_their_own_house_when_asked_to_leave_it():
 
 
 def test_a_believer_is_held_back_from_an_enemy_creed_and_one_who_has_turned_is_drawn_to_it():
-    """One measure both ways: what a joining costs is their own faith's distance from the house joined less that from the house left. The record says faith where it was faith.
-    FALSIFIERS: the old faith's believer and the same person with no faith at all pay alike; one whose faith has gone over is not drawn by it."""
+    """One measure both ways: what a joining costs is how much further the house joined stands from their faith than the house left. The record says faith where it was faith.
+    FALSIFIERS: the old faith's believer and the same person with no faith at all pay alike; one whose faith has turned from their house is not drawn away by it; a lord who only shares a creed is."""
     from ..decision.choose import felt_for, leaving_steps
     w = build_realm(0)
     church, old = "fac_church_of_solmund", "fac_restoration_movement"
@@ -231,3 +231,25 @@ def test_a_believer_is_held_back_from_an_enemy_creed_and_one_who_has_turned_is_d
         assert steps(p, other)["faith"] > 0 and felt_for(p, joins(other), w.fixtures, {}) == "faith", (house, steps(p, other))
     p.conviction = {"solmund_orthodoxy": 5}      # a churchman still: a house of no creed is a step away from what he believes, and no more than that
     assert steps(p, old)["faith"] <= steps(p, "fac_guilds")["faith"] < 0
+    duke = w.persons[world_q.hold_force(w, "off_duke_varfell").subject]
+    assert steps(duke, old)["faith"] == 0, "a lord left their own house for a movement because they share its faith"
+
+
+def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeypatch):
+    """`joinable`'s rule by the other road: a Cardinal's offer of the Church, put in the hand of a leader of the Restoration, asks him for an answer (he may refuse it) and its terms ask only where he thinks
+    better of the Church than of his own. FALSIFIER: the terms ask one who favours his own house, as they did in season 2 of every world."""
+    from .test_in10_record_operands import _resolve
+    church, who, cardinal = "fac_church_of_solmund", "p_npc_041", "p_npc_013"
+    w = build_realm(1)
+    w.step, w.frozen = Step.RESOLVE, False
+    d, p = SeasonDriver(w), w.persons[who]
+    offer = Act(id="letter", actor=cardinal, verb="covenant", via="off_cardinal_prudence", payload={"subject": church, "to": who, "form": "homage"}, form=WROTE)
+    assert "covenant.offered" in [e.kind for e in _resolve(w, d, offer)]
+    held = next(t for t in w.tenures if t.kind == "hold" and t.object == "rec:letter" and t.live)
+    held.until = w.tick
+    w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
+    w.discard_caches()
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
+    assert world_q.terms_in_hand(w, p) == ("rec:letter",), "a yes was asked of him"
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
+    assert set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}, "control: nobody could ever be won over by letter"

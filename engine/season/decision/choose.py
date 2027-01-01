@@ -568,8 +568,8 @@ def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bo
 def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
     """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, AND FOR IT, in steps of feeling by its name in `rosters.yaml: theirs_worth`: on a `commit` to another house than the one they are sworn to, and on a
     `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. Empty for everybody sworn to
-    no house and for a house the two may both hold (`factions_compatible`), but for `faith`, which whoever joins a house weighs: their own faith's stand with it, less its stand with what they
-    leave. A head's own house counts whether or not they are sworn to it; a head taking up a cause gives up the oath alone. Own tenures, faith and ledger only (AX-2)."""
+    no house and for a house the two may both hold (`factions_compatible`), but for `faith`, which whoever joins a house weighs: how far it stands from their own faith, further than the one they
+    leave, against; and for, how far they share its faith, where the one they leave stands for a creed they no longer hold. A head's own house counts whether or not they are sworn to it; a head taking up a cause gives up the oath alone. Own tenures, faith and ledger only (AX-2)."""
     to = c.subject
     if c.verb not in ("commit", "release") or not to or not is_faction_proposition(to) or memo.get(_ANSWERING):
         return {}
@@ -592,7 +592,10 @@ def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
     if left and c.verb == "commit" and any(house_named(p.ledger, t.object) == to for t in p.tenures if t.kind == "kin" and t.live):
         steps["kin"] += THEIRS_WORTH["kin"]
     if c.verb == "commit" and to not in sworn:
-        steps["faith"] += THEIRS_WORTH["faith"] * (faith_in(p, FACTION_BY_PROP.get(to), fx) - max((faith_in(p, FACTION_BY_PROP[h], fx) for h in left), default=0.0))
+        theirs, old = faith_in(p, FACTION_BY_PROP.get(to), fx), max((faith_in(p, FACTION_BY_PROP[h], fx) for h in left), default=0.0)
+        steps["faith"] += THEIRS_WORTH["faith"] * min(0.0, theirs - max(0.0, old))
+        if theirs > 0 >= old and any(goals_data.engaged_poles(FACTION_BY_PROP[h], fx) for h in left):      # to share a house's faith is no reason to leave one's own, but where one's own stood for another
+            steps["faith"] += THEIRS_WORTH["faith"] * theirs
     return steps
 
 
