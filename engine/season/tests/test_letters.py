@@ -301,9 +301,11 @@ def _receipt(edge):
     return StateChange(edge, "until", "Act")
 
 
-def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it():
+def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it(monkeypatch):
     """NEWS (v19): a judge who read a petition hears by rider that it was docketed; that he holds its words is no word of that."""
     from ..loop.post import deliver, send
+    from .. import epistemic
+    monkeypatch.setitem(epistemic.EVENT_REACH, "matter.docketed", "realm")      # since ED-IN-0637 a docketing is served on its judge by name; what is read here is the riders' rule for any news of the realm
     w = _world()
     d = SeasonDriver(w)
     w.records["rec_pet"] = Record("rec_pet", HOME, kind="petition", subject_matter={"terms": STAYS, "to": [WHO], "from": DUKE})

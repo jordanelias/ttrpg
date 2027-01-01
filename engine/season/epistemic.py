@@ -51,7 +51,7 @@ from .data.rosters import (
     WITNESS_CHANNELS, require_member, roster, shown_post)
 
 AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
-from .data.verbs import WISH_STEM, DOCKETING_KINDS, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import WISH_STEM, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -1169,11 +1169,11 @@ def _for_parliament(w: "World", e: "Event") -> bool:
 
 
 #: ED-IN-0637: the kinds served by name on those they concern, whatever else the town hears.
-COURT_KINDS = frozenset(DOCKETING_KINDS) | {"matter.dismissed", "matter.undetermined", "matter.voided", SCHEDULED_KIND}
+COURT_KINDS = frozenset(("matter.docketed", "matter.dismissed", "matter.undetermined", "matter.voided", SCHEDULED_KIND))
 
 
 def _served(w: "World", e: "Event") -> set:
-    """ON WHOM `e` IS SERVED BY NAME: a warrant, on whoever it is addressed to, never on the one it is for; a court's business, on the one whose matter it is, whoever brought it and the judges of that court; a term
+    """ON WHOM `e` IS SERVED BY NAME: a warrant, on whoever it is addressed to, never on the one it is for; a court's business, on the one whose matter it is, whoever brought it, the judge it was addressed to and the judges who are at that court; a term
     of service run out, on the one sworn and the holder of the seat they served."""
     act = causing_act(w, e)
     if e.kind == "warrant.issued":
@@ -1187,10 +1187,10 @@ def _served(w: "World", e: "Event") -> set:
     dates = {c.subject for c in e.changes if c.subject in w.dates}
     named = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else anchor_of(w, e)
     matters = {d["matter"] for d in w.docket if d.get("date") in dates} | {world_q.carried_matter(w, named) if named in w.records else named}
-    out = set()
+    out = set(addressees_of(w.records[named].subject_matter)) if named in w.records and isinstance(w.records[named].subject_matter, dict) else set()
     for m in matters - {None}:
         court = world_q.court_of(w, m)
-        out |= {m, world_q.bringer_of(w, m)} | (set(world_q.judging_set(w, court, m)) if court is not None else set())
+        out |= {m, world_q.bringer_of(w, m)} | (set(world_q.bench_present(w, world_q.judging_set(w, court, m), m)) if court is not None else set())
     return out
 
 

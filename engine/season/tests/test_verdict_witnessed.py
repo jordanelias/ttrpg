@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..queries import world_q
 from ..data import verbs as V
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
@@ -115,7 +116,9 @@ def test_failed_determination_publishes_no_accused_after_sc_p6():
     _witnessed(w, d, out)
     named = [(pid, c.predicate) for pid, p in w.persons.items() for c in p.ledger if c.subject == PARTY and c.predicate.startswith("matter.")]
     assert named == [], named
-    assert all(_claims_naming(w, pid, case, out[0].kind) for pid in w.persons), out[0].kind
+    # ED-IN-0637: a dismissal is news of the court's town, and is served on the judge
+    town = [pid for pid in w.persons if world_q.settlement_at(w, world_q.place_of(w, pid)) == world_q.settlement_at(w, world_q.place_of(w, DUKE))]
+    assert len(town) >= 2 and all(_claims_naming(w, pid, case, out[0].kind) for pid in town), out[0].kind
 
 
 def _hearers_of_a_sentence(**fx):
