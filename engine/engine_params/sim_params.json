@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 639,
-    "uncited": 517,
+    "total": 642,
+    "uncited": 520,
     "of_which_assumption_grade": 7
   },
-  "count": 639,
+  "count": 642,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 76,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 334,
+    "engine.season.settings": 337,
     "engine.season.realm": 11
   },
   "params": [
@@ -300,6 +300,17 @@
       "module": "engine.season",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-06`'s value, named once so `wound_step` is derived from the fixture's own scale and not typed beside it",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._DEED_DOERS_SIDE",
+      "name": "_DEED_DOERS_SIDE",
+      "value": -1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/data/goals.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -1044,17 +1055,6 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, \"two seasons standing\") [ASSUMPTION; Jordan to correct]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season._DEED_DOERS_SIDE",
-      "name": "_DEED_DOERS_SIDE",
-      "value": -1,
-      "kind": "scalar",
-      "module": "engine.season",
-      "file": "engine/season/queries/world_q.py",
-      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -4217,6 +4217,39 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ruler_safe_seasons",
+      "name": "ruler_safe_seasons",
+      "value": 8,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, eight seasons]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ruler_plot_seasons",
+      "name": "ruler_plot_seasons",
+      "value": 4,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, a plot laid four seasons before]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ruler_mortal_share",
+      "name": "ruler_mortal_share",
+      "value": 0.01,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, \"all but never kills\"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]",
       "citation": null,
       "citation_grade": null
     },

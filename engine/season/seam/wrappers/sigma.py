@@ -514,7 +514,7 @@ def _wound_levels(fx: Any, operands: dict) -> tuple:
 
 # ---------------------------------------------------------------------------------------------
 # THE `approach` SOURCE (B26.01, `19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10; A-25): HOW HARD A QUESTIONER PRESSES. `Fixtures.press_level`, a `LEVEL_SIGMA` name (shipped `minor`,
-# `None` the control), once FOR a questioner whose act carries `questioning: press`, in the engagement draw of his `interview` or `interrogate` (both single rolls: `contests: a standing` /
+# `None` the control), once FOR a questioner whose act carries `questioning: press`, in the engagement draw of his `interrogate` (a single roll: `contests: a standing` /
 # `a proposition`). A level is a mu-shift on the roll and NEVER an obstacle term (A-25): the terms of a pressed roll are the terms of a calm one. The operand is `(levels for, levels against)`
 # as counts; `(0, 0)` for every other act. THE SOURCE'S AGAINST HALF IS NOT BUILT: the row's text puts one level against the questioned man's answering `lie`, but a `lie` proceeds
 # (`VerbRow.proceeds`, B24p.16) and is never pooled here, so no source of this roster reaches its draw; the against list stays empty. [ASSUMPTION; medium; Jordan to correct; revert: the
@@ -1537,7 +1537,7 @@ def _deed_band_term(fx: Any, facts: dict) -> dict:
 def _witnesses_of(w: Any, actor: str, subject: Optional[str]) -> tuple:
     """THE PERSONS WHO SEE A MAN CALLED OUT (B28.06, S1-D §3; C3-C10): those present where the challenger stands (`world_q.presence` at his `place_of`), less the
     challenger and the challenged -- the one is the target of their reception, the other's regard is the roll's own `regard` term, read once. `()` for a man with no place."""
-    at = place_of(w, actor)
+    at = _world_q.calls_on(w, "challenge", actor, subject) or place_of(w, actor)
     return () if at is None else tuple(dict.fromkeys(x for x in presence(w, at) if x not in (actor, subject) and x in w.persons))
 
 
@@ -2469,7 +2469,17 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
     Attunement (`w.persons[viewer]`); it decides nothing of the outcome and reads nothing of the seat; it writes nothing (`loop/witness.py::_sitting_claims` deposits it in his own ledger).
     [ASSUMPTION; medium; Jordan to correct; basis: the entry's chance `acc` for a two-valued sign; read so, a man below the scale's middle would be wrong more often than right,
     and the gate asks a share above 0.5 at Attunement 2; revert: `d.random() < acc`]"""
-    d = draw_factory(w.world_seed, lambda: w.tick)(viewer, f"bench_read:{sitting}:{seat}")
+    return _reads_sign(w, viewer, f"bench_read:{sitting}:{seat}", sign)
+
+
+def reads_the_lie(w: Any, viewer: str, act: Any) -> bool:
+    """LIES: DOES `viewer`, WHO KNOWS THE WORD IS FALSE, SEE THAT IT IS A LIE and no mistake? A bench's reading of a lean, by the same ladder and one keyed draw of his own."""
+    return _reads_sign(w, viewer, f"lie_read:{act.id}", 1) == 1
+
+
+def _reads_sign(w: Any, viewer: str, key: str, sign: int) -> int:
+    """`sign` as `viewer` takes it: the module's `read_sign` at his own Attunement, on his own stream `key`."""
+    d = draw_factory(w.world_seed, lambda: w.tick)(viewer, key)
     attunement = (w.persons[viewer].attributes or {}).get(descriptors.ATTRIBUTE_NAMES["attunement"])
     return composition.require(BENCH_READ_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if attunement is None else attunement, sign, d)
 
@@ -2525,7 +2535,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         read = _world_q.strife_in_force(w) if knower is None else _world_q.strife_heard(w, knower)      # ED-WR-0124: believed odds read what the knower has heard
     strife = CONTEXT["strife"][read or STRIFE]
     heard = _world_q.sits_at(w, topic) if _heard_on_docket(verb) else None                     # v19 COURT: a matter on a court's list is heard at that court, and its public is whoever stands there, not the accused's own room
-    venue = heard or place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
+    venue = heard or place_of(w, topic) or _world_q.calls_on(w, verb, fid, aid) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     # v19 COURT MENDS: BOTH MUST BE THERE: nothing is said at a court to somebody who is not in its town.
     if verb == "speak" and aid is not None and aid != fid and venue is not None and not _world_q.in_court(w, aid, venue):
         _refuse("absent", f"{aid} is not where {venue} sits to be spoken to")
@@ -2804,18 +2814,22 @@ def _npc_decider(w: Any, inp: Input) -> Any:
     return decide
 
 
-def _played_by(w: Any, host: Any, inp: Input) -> dict:
+def _played_by(w: Any, host: Any, inp: Input, act: Any = None) -> dict:
     """THE DECIDER PASS (B24.10, B24.13; `PlayHost.deciders`, B24.05): the keyword the entry takes for the persons of THIS room who decide their own moves,
     `{"deciders": {person: callback}}`, else `{}` (the sitting is automatic, as it was). A person the host plays takes the host's decider for the role
     (`decide(view) -> choice`; the entry's callback is `(view, person)`, so it is the host's closed over), and none where the host has none for it; any other
     speaker takes the NPC decider (`_npc_decider`) where `Fixtures npc_decider_roles` names this role (`decider.decides_for`), else the automatic policy."""
     npc = None
     mine = {}
+    asks = getattr(host, "asks", None)
     for p in inp.room:
-        if p.id in getattr(host, "persons", frozenset()):
+        if p.id in getattr(host, "persons", frozenset()) and inp.rite.close != "exchange" and (asks is None or asks(p.id, inp, act)):      # an abridged close asks no callback
             decide = played_by(host, PROCEEDING_ROLE, (p.id,))          # B34.15: the party test, once (`_entry.py`); a person the host plays with no decider here is the sitting's own policy
             if decide is not None:
-                mine[p.id] = lambda view, me, d=decide: d(view)
+                own = None                                              # what they do where the player leaves a turn to them: whatever decides for them unplayed
+                if p.side and p.id in w.persons and decides_for(w.fixtures, PROCEEDING_ROLE, False):
+                    own = npc = npc or _npc_decider(w, inp)
+                mine[p.id] = lambda view, me, d=decide, own=own: d(view) or (own(view, me) if own is not None else None)
         elif inp.rite.close != "exchange" and p.side and p.id in w.persons and decides_for(w.fixtures, PROCEEDING_ROLE, False):   # an abridged close asks no callback
             npc = npc or _npc_decider(w, inp)
             mine[p.id] = npc
@@ -2844,7 +2858,7 @@ def _resolve_proceeding(w: Any, claimants: list, rng: Draw, *, verb: str, subjec
             raise                                # a weight that is no whole head count is a data defect, not a room the game refuses
         return dict(status="REFUSED", why=str(refused), module=_PROVIDER, resolver=_RESOLVER, pool=None, terms=())
     entry = composition.require(PROCEEDING_ROLE)
-    out = entry(inp, rng, **_played_by(w, host, inp))
+    out = entry(inp, rng, **_played_by(w, host, inp, act))
     if not isinstance(out, Outcome) or not all(isinstance(v, tuple) and len(v) == 2 and isinstance(v[1], Margin) for v in out.verdicts):
         raise Unspecified(
             f"module entry {PROCEEDING_ROLE!r} ({entry.__module__}.{getattr(entry, '__qualname__', '?')}) returned {type(out).__name__} "

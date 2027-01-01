@@ -15,6 +15,7 @@ from .data.rosters import DIFFICULTY_LEVELS, ENDING_VERDICT, deed_band_operands,
 from .data.verbs import DEED_KINDS, VERB_TABLE, counterparty_of
 from .epistemic import NOTICE_ROLL
 from .queries import cache
+from .queries.person_q import LIE_CALLED
 from .queries.inputs import SocialContestInput
 from .loop.sides import seat_named_by
 from .state.attribution import causing_act, live_cover
@@ -68,6 +69,8 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
     if e.kind not in DEED_KINDS or EP.arrived_paper(e):      # SITES: nobody draws to notice what is put in their own hands
         return None
+    if e.kind == LIE_CALLED:
+        return None                 # LIES: said out loud to everybody there
     if ch == "reach" and EP.realm_news(e.kind):
         return None                 # NEWS (v19): news of the realm is told in every town, and nobody draws to hear it
     act = causing_act(w, e)

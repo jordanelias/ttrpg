@@ -264,7 +264,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # scene's interactions (`Scene.slots`), so one effort-2 act plus one more is 4 against a cap of 3.
         # With every effort 0 (the shipped chooser) `slots` is `len(sc.acts)` and this is the check it was.
         for sc in (chosen if cap is not None else ()):
-            if sc.slots > cap:
+            if sc.slots > cap and not sc.visit:      # ED-FI-0059: a visit holds the town
                 # ⚠ `Ungraded`, NOT `Forbidden`. `Forbidden`'s own docstring is "a law
                 # forbids what the case requires", and this bound is a SWEPT HARNESS
                 # DEFAULT that Jordan explicitly did not rule. Filing it as `Forbidden`
@@ -443,6 +443,13 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     leaves = _departures(scenes, departs)
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
+        if sc.visit:            # ED-FI-0059: each of them is asked, over the first thing that would take a meeting with them; a no, or another day, is theirs alone and the visit goes on
+            first: dict = {}
+            for a in _canonical_order(w, sc.acts) if sc.id in spread else ():
+                who = world_q.approached(w, a)
+                if who in deciders and not w.persons[who].is_cohort and first.setdefault(who, a) is a:
+                    approach[a.id] = sc, a, who
+            continue
         lead = next((a for a in sc.acts if a.form == MET), None)
         forced = any(a.verb in VERB_TABLE and VERB_TABLE[a.verb].how == "force" for a in sc.acts)       # nobody is asked for a day somebody means to take by force
         who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread and sc.day <= leaves.get(sc.actor, sc.day) else None
@@ -470,7 +477,9 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         said = answer(*deciders[who], replace(deepcopy(a), verb=seems(a.verb)))          # a copy: another person's act is not a callback's to write on, and a lie comes as news
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
-        requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort, world_q.callers_heard(w, who)))
+        if sc.visit and said == YES:
+            continue                    # a visitor calls on them where they are, and neither's day is another's [ASSUMPTION; Jordan to correct]
+        requests.append(decision.Request((sc.id, who) if sc.visit else sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort, world_q.callers_heard(w, who)))
     taken = {pid: {(w.tick, day) for day in self._busy.get(pid, ())} | set(promised.get(pid, ()))
              for r in requests for pid in (r.asker, r.asked)}
     sat = {pid: {day for day in self._busy.get(pid, ()) if (w.tick, day) in promised.get(pid, ())} for pid in taken}       # the days of a court that sits in this stretch: his day's work already
@@ -499,7 +508,13 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         booked = {day for day in promised.get(pid, ()) if (pid, day[1]) not in self._heard}        # a day somebody has been given besides is theirs whatever becomes of the promise
         self._busy[pid] = {day for season, day in days - after.get(pid, set()) - booked if season == w.tick} | sat[pid]
     for r in requests:
-        sc, (said, when) = scenes[r.scene], settled[r.scene]
+        said, when = settled[r.scene]
+        if r.scene not in scenes:       # one of those a visitor called on: theirs alone is put off, and the rest of the visit goes on
+            sc = scenes[r.scene[0]]
+            sc.noes[r.asked] = Asked(r.asked, said, when, len(r.days), world_q.gathered(w, world_q.place_of(w, r.asker)),
+                                     tuple(a for a in sc.acts if world_q.other_party(w, a.verb, a.payload) == r.asked) if said == LATER else ())
+            continue
+        sc = scenes[r.scene]
         sc.asked = Asked(r.asked, said, when, len(r.days), world_q.gathered(w, world_q.place_of(w, r.asker)), tuple(sc.acts) if said == LATER else ())
         if said == YES:
             sc.day = when[1]
@@ -531,7 +546,8 @@ def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     A refusal he met in custody (the entry's sixth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so. A person's no is not: only news lifts it."""
     lifted = []
     for k, (subject, other, tick, day, first, held, *no) in (refused or {}).items():
-        ignore = (*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)
+        row = VERB_TABLE[k[0][0]]
+        ignore = (*(row.emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE, *((x for ks in row.emits_by_degree.values() for x in ks) if row.presses else ()))      # FIELDWORK: that a matter was argued is no news of it
         if (news_since(p, subject, tick, day, ignore=ignore, others_only=any(no))       # v19 REFUSALS: being turned away again is no news (`ignore`)
                 or (held and not any(no) and not in_custody(p.tenures))
                 or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):

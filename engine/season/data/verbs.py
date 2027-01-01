@@ -325,6 +325,16 @@ class VerbRow:
         """THE KINDS OF THIS ROW THAT SAY THE ACT CAME TO NOTHING WITHOUT BEING REFUSED: a degree-keyed row's `Failure` kinds, and a flat row's `emits_failed:`."""
         return (*self.emits_by_degree.get("Failure", ()), *self.emits_failed)
 
+    @property
+    def false_word(self) -> bool:
+        """FIELDWORK: IS WHAT IT SAYS ONE OF THE SPEAKER'S OWN FALSE ITEMS (`proceeds`, `item: false`)?"""
+        return any(item == "false" for *_cells, item in self.proceeds)
+
+    @property
+    def presses(self) -> bool:
+        """FIELDWORK (ED-FI-0060): IS IT A POINT PRESSED ON SOMEBODY -- argued in full, and not a word said in passing?"""
+        return any(form == "full" for _when, _row, form, *_rest in self.proceeds)
+
     def dealt_by_sitting(self) -> bool:
         """B24p.19: THE ACT'S DICE ARE ITS SITTING'S -- the row proceeds. Asked by the pool reader (`seam/wrappers/pool.py::governing_score`), the believed odds
         (`seam/wrappers/sigma.py`) and the loader's one-kind rule, which pool and price such a row through its sitting alone. A row that proceeds and names no
@@ -2637,9 +2647,8 @@ NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Person.under_way", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
                   CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists", FORM_KEY: "Record.exists",
-                  # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
-                  # `Record.stages`); `interview.pressed` is no carrier: the Overwhelming band emits it whether the act was calm or pressed
-                  QUESTIONING_KEY: ("Person.stance", "Record.stages")}
+                  # B26.01: a press is carried by what it costs in the questioned man's regard or files on the case (`interrogate`'s `Record.stages`)
+                  QUESTIONING_KEY: "Record.stages"}
 # v12 B11.72 (`08_FI_07` §2 (a)): `SITE_KEY` IS A CHOICE WHOSE RANGE IS THE ACTOR'S OWN LEDGER -- the ids his claims present as a Site
 # (`rosters.yaml: choice_sourced`'s `ledger_ranges`, read by `queries/person_q.py::ledger_range`), so it has no `CHOICE_RANGES` entry (`SAID_KEY`'s
 # shape). The carrier is the kind the look emits (`finding.made`), as a telling's is its deposit.
@@ -3475,8 +3484,8 @@ if MATTER_CLASS not in REFERENT_CLASSES:
                     needs="the docketed-matter class in the closed roster",
                     law="v12 B25.03 -- a class stamped by name must be one the roster declares")
 
-# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these, the `asked` source and its loop in
-# `queries/world_q.py::questions_for`]): A PERSON ASKED A QUESTION ATTENDS TO IT. `ASKED_KIND` is the Event kind whose claim, held by the man it is about, raises his
+# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these and the `asked` source]):
+# A PERSON ASKED A QUESTION ANSWERS IT THERE (FIELDWORK, ED-IN-0615). `ASKED_KIND` is the Event kind of a question put, on which `decision/choose.py::what_they_answer` forms the
 # `asked` question (`ASKED_SOURCE`, a `rosters.yaml: question_sources` member); a row that emits it carries the topic it asks about (`TOPIC_OPERAND`, no
 # `requires_operands` member: `decision/options.py::_derive_operand`); the man who asked rides that question as `ASKER_CLASS` (`Governor`'s shape, no collection),
 # over which a row whose `to` must be with him fans (`decision/options.py::operand_bags`). Each is refused at import if the table or a roster lacks it.
