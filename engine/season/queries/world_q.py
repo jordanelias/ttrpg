@@ -3321,7 +3321,7 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     SAME `LarderInput` the projection built, `subsist`'s own first step, so the depth the draw reads and the loss `subsist` writes cannot disagree.
     Per short eater ONE keyed draw `(world_seed, tick, pid, "hunger_severity")` through `draw_factory` (a Query's draw advances no ordinal:
     `season_factor_of`'s precedent), rolled on the one sampler with the cohort's own body as the pool (`pool_of`, the shared `pool_add` and
-    `pool_floor`, B12a.57 s1) against an obstacle of `hunger_depth_obstacle` times the share of its want the larder fell short (s2), graded on the one
+    `pool_floor`, B12a.57 s1) against an obstacle of `hunger_depth_obstacle` times the share of its bread the larder fell short (s2), graded on the one
     ladder; the band names the multiple, `hunger_band_steps[band]`."""
     if not w.fixtures.get("hunger_severity_draw"):
         return ()
@@ -3329,8 +3329,7 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     scale, pool_add, pool_floor = (w.fixtures.get(name) for name in ("condition_scale", "pool_add", "pool_floor"))
     keyed, body, out = draw_factory(w.world_seed, lambda: w.tick), dict(bodies), []
     for row in _entry(LARDER_DRAW)(larder).rows:
-        want = sum(cell[1] for cell in row.cells)           # the whole meal, so that a want of bread is as deep as it was before salt ceased to be hunger
-        short = sum(cell[1] - cell[2] for cell in row.cells if cell[0] in GROWN_KINDS)
+        want, short = (sum(f(cell) for cell in row.cells if cell[0] in GROWN_KINDS) for f in (lambda c: c[1], lambda c: c[1] - c[2]))      # of bread (ED-SE-0122)
         if short <= 0:
             continue
         pool = _sigma_leverage.pool_of(pool_k * body[row.pid] / scale, 0, pool_add, pool_floor)

@@ -239,7 +239,7 @@ def test_offer6_no_tend_where_his_own_news_says_the_store_is_empty():
     """v17 OFFER/6: a tender whose newest claim about where he stands shows no store is offered no `tend`; CONTROL, with no news or a stocked store he is."""
     from .test_hunger import PLANTED_BODY, _shared_world, place_person
     w = _shared_world({"grain": 8, "salt": 4})
-    place_person(w, "tender", "tender", "S", body=100)
+    place_person(w, "tender", "tender", "S", body=PLANTED_BODY)
     w.persons["tender"].ledger.append(Claim("c_hurt", "tender", "c0", "body", 10, w.tick, "firsthand", 100, "own"))
     q = Question("q_tend", "claim_landed", ("c0",), "c_hurt", classes=(("c0", "Wounded"),))
     tends = lambda: [c for c in _formed(w, "tender", q) if c.verb == "tend" and c.subject == "c0"]

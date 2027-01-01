@@ -396,13 +396,19 @@ def test_in22_the_governors_shortfall_claim_is_refracted_by_the_gain():
 # read `_one_season()` unswept read the season with hunger ON.
 
 
+def _lost(step, recorded) -> int:
+    """ED-SE-0122: what a crowd short of bread loses: the share of its bread it lacks, of its whole meal, and nothing for its salt."""
+    meal = X1.get("subsistence_weight")
+    return int(step * recorded["shortfall:grain"] * sum(meal.values()) / meal["grain"])
+
+
 def _armed(step):
     return _one_season(X1.sweep("body_step", step).sweep("famine_loss", 0))        # ED-SE-0098: the arm at which a crowd dies whole at body 0, so the lethal arm still kills
 
 
 def test_in22_live_arm_the_hunger_bites_and_the_claim_still_reaches_the_governor_in_purview():
     """THE EXIT, with the arm ON: SE-01's `body_step` falls the hungry cohort's body by `step` times
-    the shortfall of bread MATTER recorded (so the test is not passable with the arm off: the body is
+    the shortfall MATTER recorded (so the test is not passable with the arm off: the body is
     asserted to have fallen, to the unit), and the reeve whose seat's purview holds the town holds
     the very claims MATTER recorded, at the recorded units. The far reeve holds none. At `67` the
     cohort dies in the barrier that records its shortfall, and the claim is still deposited: the
@@ -418,7 +424,7 @@ def test_in22_live_arm_the_hunger_bites_and_the_claim_still_reaches_the_governor
         recorded = _recorded(w)
         assert recorded == _recorded(control), "the arm moved what MATTER records; it should move bodies"
         assert recorded, "MATTER recorded no shortfall; nothing below is observed"
-        lost = step * recorded["shortfall:grain"]      # a want of salt harms nobody (ED-SE-0122)
+        lost = _lost(step, recorded)
         cohort = w.persons.get(S.POPULACE)
         if was - lost > 0:
             assert cohort is not None and cohort.body == was - lost, (step, lost)
@@ -494,27 +500,24 @@ def _budget_of(w, pid) -> int:
 
 def test_rem52_the_shipped_arm_narrows_the_short_cohorts_budget_by_the_bands_its_body_crossed():
     """v10 REM-52 (B10-05), THE SHIPPED ARM ON `scarce.governed`, UNSWEPT. The hungry town's cohort is short
-    at the first draw, so its body falls by `SHIPPED_ARM` times the units of bread it is short
+    by its whole recorded shortfall at the first draw, so its body falls by `SHIPPED_ARM` times those units
     (the write), the body stands below at least one `band_floors["body"]` floor (a count made here, off the
     floors, not off `body_band_penalty`), and `decision.budget` reads it: the cohort's budget is the
     control arm's budget less exactly the bands crossed (`budget.py`'s `condition_penalty`, the READ side
     of the write -- the asymmetry `CLAUDE.md` §0.1 pt 1 names; a write on a copy leaves both at the
     control's). CONTROL: the same world swept to `H-125`'s control arm loses no band and no budget.
-    READ at ED-SE-0122: 15 units short of grain x 10 = 150, body 900 -> 750, one floor (800)
+    READ at ED-SE-0122: 15 of its 20 units of grain short, of a meal of 30 x 10 = 225, body 1000 -> 775, one floor (800)
     crossed, budget 5 -> 4 (the units, the body, the floors crossed and the budget are read from the
     world here, not typed). MUTATION, run at REM-52 on a scratch copy: `loop/matter.py`'s body write
     landing on a COPY of the person leaves the body at 1000 and this test reds."""
-    def season(fixtures=X1):      # a crowd already at 900, which one season's want of bread takes past a floor
-        w = S.governed(fixtures=fixtures, steward_holds=False)
-        w.persons[S.POPULACE].body = 900
-        _season(w)
-        return w
-    zero, shipped, scale = season(X1.sweep("body_step", CONTROL_ARM).sweep("famine_loss", 0)), season(), 900
+    zero = _armed(CONTROL_ARM)
+    shipped = _one_season()
+    scale = DEFAULT_FIXTURES.get("condition_scale")
     recorded = _recorded(shipped)
     assert recorded and recorded == _recorded(zero), "MATTER recorded no shortfall, or the arms differ in it"
     assert SHIPPED_ARM in LIVE_ARMS and shipped.fixtures.get("body_step") == SHIPPED_ARM
     body = shipped.persons[S.POPULACE].body
-    assert body == scale - SHIPPED_ARM * recorded["shortfall:grain"] and body > 0, (body, recorded)
+    assert body == scale - _lost(SHIPPED_ARM, recorded) and body > 0, (body, recorded)
     floors = list(shipped.fixtures.get("band_floors")["body"].values())
     crossed = sum(1 for f in floors if body < f)
     assert crossed >= 1, f"the cohort's body {body} crossed no band; the budget cannot narrow ({floors})"

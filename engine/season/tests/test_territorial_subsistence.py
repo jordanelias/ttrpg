@@ -306,7 +306,7 @@ def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort
     office-holder at a rung in dearth keeps their body; a `weight > 1` cohort at the same rung draws
     and its body moves."* On the BUILT realm -- *"a guard that passes only on `probes.py:744` is the
     dead-on-arrival case above, passing"*. v9 SE-01 (`24g`) runs it at EVERY live arm of `H-125`'s
-    sweep (read off the register), and asserts the fall is exactly `arm x shortfall of bread` (ED-SE-0122) -- the live
+    sweep (read off the register), and asserts the fall is exactly `arm x shortfall` -- the live
     arm's whole arithmetic, `modules/settlements/subsist.py`'s `lost = step * sum(short)`.
 
     THE DEARTH IS THE REALM'S OWN, NOT PLANTED. At build every larder is empty and MATTER draws
@@ -336,7 +336,7 @@ def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort
             f"{cohort}, the population of {rung}, is in the same dearth and its body did not move")
         assert w._subsistence_shortfall[cohort] == _want(w.persons[cohort].weight, w.fixtures), (
             "the cohort's shortfall is not its whole weighted want on an empty ladder")
-        lost = int(arm * w._subsistence_shortfall[cohort]["grain"] / w.persons[cohort].weight)    # B98.31: `hunger_loss` ships `per_head`, so the cohort's loss is divided by its weight
+        lost = int(arm * sum(w._subsistence_shortfall[cohort].values()) / w.persons[cohort].weight)    # B98.31: `hunger_loss` ships `per_head`, so the cohort's loss is divided by its weight
         assert w.persons[cohort].body == max(0, before[cohort] - lost), (
             f"{cohort} fell {before[cohort]} -> {w.persons[cohort].body} at arm {arm}; the live "
             f"arm's arithmetic says {max(0, before[cohort] - lost)}")
@@ -372,6 +372,8 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     empty): every cohort the barrier recorded short stands at exactly `scale - step * (its shortfall in
     units)` at the season's end, or, where a `tend` restored it afterwards (`body.tended`, the one path
     that RAISES a body), at `scale` with that Event naming it.
+    READ AT REM-52, seed 0: the lowest cohort body is 940 = 1000 - 10 * 6 (a weight-2 cohort, 3 units an
+    eater, short by its whole want), 36 of the 37 cohorts at 940 and one at 1000 (tended).
     MUTATION, run at REM-52 on a scratch copy: `loop/matter.py`'s body write landing on a COPY of the
     person (`person = copy.copy(w.persons.get(pid))`) leaves every body at 1000 and this test reds -- the
     read/write asymmetry `CLAUDE.md` §0.1 pt 1 names, observed from the reader's side.
@@ -405,7 +407,7 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and c.delta and c.delta[0][1] != c.delta[1][1]}      # a receipt that shows the body unmoved is a crowd that won unhurt (ED-MB-0167). v17 M.D7: nor is that of a crowd a field wounded (day 29): ninety days leave time to march
     checked, fell = 0, 0
     for pid in sorted(short):
-        lost = int(SHIPPED_ARM * w._subsistence_shortfall[pid].get("grain", 0) / w.persons[pid].weight)    # B98.31: `per_head`, divided by the cohort's weight
+        lost = int(SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values()) / w.persons[pid].weight)    # B98.31: `per_head`, divided by the cohort's weight
         body = w.persons[pid].body
         if pid in tended:
             assert body == scale, f"{pid}: tended but at {body}, not whole"
@@ -421,7 +423,7 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     assert checked == len(short) and fell >= 1, (checked, fell)
     lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down | fought | unsaid)
     # the home's falsifier, re-derived at the shipped step: the lowest cohort stands at scale - step * (its want)
-    assert lowest == scale - max(int(SHIPPED_ARM * _want(cohorts[pid].weight, w.fixtures)["grain"] / cohorts[pid].weight) for pid in short), (   # B98.31: `per_head`
+    assert lowest == scale - max(int(SHIPPED_ARM * sum(_want(cohorts[pid].weight, w.fixtures).values()) / cohorts[pid].weight) for pid in short), (   # B98.31: `per_head`
         f"the lowest cohort body is {lowest}")
     assert lowest < scale
 
@@ -531,7 +533,7 @@ def test_se01_a_person_keyed_crossing_is_placed_at_the_person_s_parent():
     scale = w.fixtures.get("condition_scale")
     floor = w.fixtures.get("band_floors")["body"]["full_operations"]
     arm = next((a for a in sorted(LIVE_ARMS)
-                if scale - a * _want(w.persons[cohort].weight)["grain"] < floor), None)
+                if scale - a * sum(_want(w.persons[cohort].weight).values()) < floor), None)
     assert arm is not None, f"no live arm of {LIVE_ARMS} crosses a floor in one season"
     w.fixtures = w.fixtures.sweep("body_step", arm)
 

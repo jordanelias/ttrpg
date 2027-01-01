@@ -141,10 +141,10 @@ def test_a_severity_of_two_doubles_the_fall_and_zero_spares_it():
 # B12a.61 (`16_PESSIMIST_GAME_the_world_draws` edit 3): THE HOST DRAWS THE SEVERITY PER HUNGRY EATER. The world is planted, not read off the realm
 # (B12a.55's `granary_seasons` 4 leaves no cohort short at season 0): COHORTS settlements, each holding one cohort at weight 2 (want 6: grain 4,
 # salt 2) and an empty larder, so every cohort is short its whole want (depth share 1, obstacle `hunger_depth_obstacle`). THE PLANT'S DEPTH
-# [ASSUMPTION; basis: body_step 10 x 4 units of bread short (ED-SE-0122) = 40 a season at the control; Failure's multiple 2 makes 80, Partial's 1 makes 40, Success's 0.5
-# makes 20, Overwhelming's 0]: bodies at 70, so a Failure (80) kills in season 1, the control's fixed 40 kills every cohort together in season 2, and
+# [ASSUMPTION; basis: body_step 10 x 6 units short = 60 a season at the control; Failure's multiple 2 makes 120, Partial's 1 makes 60, Success's 0.5
+# makes 30, Overwhelming's 0]: bodies at 100, so a Failure (120) kills in season 1, the control's fixed 60 kills every cohort together in season 2, and
 # the drawn arm's first deaths fall in season 1 for some cohorts and in season 2 or never for others.
-COHORTS, PLANTED_BODY, BASE_FALL = 36, 70, 10 * 4
+COHORTS, PLANTED_BODY, BASE_FALL = 36, 100, 10 * 6
 
 
 def _planted(fixtures, seed: int = 0) -> World:
@@ -286,14 +286,14 @@ def _matter(w: World, seasons: int = 1) -> list:
 def test_fed_cohort_mends_and_crosses_upward():
     """Fed in full (ration 1) from 495, below the `limited` floor (500): at `body_mend` True the body steps up by `body_step` (10) to 505, the upward
     crossing is emitted and anchored on the cohort. It never passes its ceiling (ceiling 500: it stops at 500, which still reaches the floor). A ration of
-    one half or less writes no rise (a larder that gives 2 of the 4 units of bread wanted)."""
+    one half or less writes no rise (a larder that gives 3 of the 6 units wanted)."""
     w = _mend_world(True)
     (crossed,) = _matter(w)
     assert w.persons["c"].body == 505 and [a for a, _ in crossed] == ["c"], (w.persons["c"].body, crossed)
     capped = _mend_world(True, ceiling=500)
     (crossed,) = _matter(capped)
     assert capped.persons["c"].body == 500 and [a for a, _ in crossed] == ["c"]
-    held = _mend_world(True, stores=(("grain", 2), ("salt", 2)))     # wants grain 4 and salt 2, holds half its bread and all its salt: salt mends nobody (ED-SE-0122)
+    held = _mend_world(True, stores=(("grain", 3),))     # wants grain 4 and salt 2, holds grain 3: takes 3 of 6, a ration of exactly one half
     _matter(held)
     assert held.persons["c"].body <= 495, "a half ration mended a body"
 
@@ -329,14 +329,14 @@ def _shared_world(stores: dict, cohorts: int = 2, seed: int = 0) -> World:
 
 
 def test_short_rung_is_shared_in_proportion_to_want():
-    """Row 1: two cohorts of weight 2 on one rung holding grain 4, salt 2 each take grain 2, salt 1 and each falls 20 (`body_step` 10 x 2 short of bread);
+    """Row 1: two cohorts of weight 2 on one rung holding grain 4, salt 2 each take grain 2, salt 1 and each falls 30 (`body_step` 10 x 3 short);
     `shortfalls` names the rung with the gap (grain 4, salt 2). The control, the rung holding grain 8, salt 4, feeds both and reports nothing."""
     w = _shared_world({"grain": 4, "salt": 2})
     out = composition.require("settlements.subsist")(world_q.subsist_input(w))
     assert {row.pid: {k: take for k, _, take, _, _ in row.cells} for row in out.draw.rows} == {"c0": {"grain": 2, "salt": 1}, "c1": {"grain": 2, "salt": 1}}
     assert out.shortfalls == (("S", (("grain", 4), ("salt", 2))),)
     _matter(w)
-    assert [w.persons[p].body for p in ("c0", "c1")] == [PLANTED_BODY - 20] * 2, "the two cohorts did not fall alike: the rung was not shared"
+    assert [w.persons[p].body for p in ("c0", "c1")] == [PLANTED_BODY - 30] * 2, "the two cohorts did not fall alike: the rung was not shared"
     fed = _shared_world({"grain": 8, "salt": 4})
     assert composition.require("settlements.subsist")(world_q.subsist_input(fed)).shortfalls == (), "the control reports a gap: the plant cannot see the share"
     _matter(fed)
@@ -403,7 +403,7 @@ def test_never_stocked_ladder_reports_once_at_its_first_rung():
 # B12b.41 (`16_PESSIMIST_SE_A` edit 3, R3): HUNGER IS A CAUSE. A hunger fall cites the last `stores.changed` at the rung its cohort was short at; the death cites the fall.
 def test_hunger_death_cites_the_fall_and_the_store():
     """Row 4: two cohorts (want grain 8, salt 4 between them) and a territory rung holding exactly one season's stock. Season 1 feeds them and writes the
-    debit (`stores.changed` at T); seasons 2 and 3 are the dearth (the body falls 40 a season from 70, so each dies in season 3). Every death Event's
+    debit (`stores.changed` at T); seasons 2 and 3 are the dearth (the body falls 60 a season from 100, so each dies in season 3). Every death Event's
     `causes[0]` is a `body.changed` whose `causes[0]` is a `stores.changed` at the granary rung T (not ROOT, not an earlier death); the first fall's too."""
     w = _shared_world({})
     w.rungs["T"].stores = {"grain": 8, "salt": 4}
@@ -435,10 +435,10 @@ def test_tend_refused_on_an_unfed_cohort():
     the larder feeds in full is tended to the scale (the control: the fed arm unchanged); a weight-1 person is no eater, his gap is none, and he is tended."""
     scale = DEFAULT_FIXTURES.get("condition_scale")
     short = _shared_world({"grain": 4, "salt": 2})
-    place_person(short, "tender", "tender", "S", body=100)
+    place_person(short, "tender", "tender", "S", body=PLANTED_BODY)
     assert _tend(short, "c0") == (["tend.refused"], PLANTED_BODY), "an unfed cohort was tended"
     fed = _shared_world({"grain": 8, "salt": 4})
-    place_person(fed, "tender", "tender", "S", body=100)
+    place_person(fed, "tender", "tender", "S", body=PLANTED_BODY)
     assert _tend(fed, "c0") == (["body.tended"], scale), "the fed control was not tended: the plant cannot see the refusal"
     assert _tend(short, "tender") == (["body.tended"], scale), "a weight-1 person was refused for a hunger he does not have"
 
