@@ -31,7 +31,7 @@ from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
 from ..data.rosters import (is_stand_in, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
-    ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
+    ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 from .carriers import Office, Receipt, Tenure, in_custody
@@ -881,8 +881,8 @@ def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Option
     return min(fit)[2] if fit else None
 
 
-def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
-    """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
+def heir_of(w: "World", dead: str, obj: str, order: tuple = ESTATE_HEIR_ORDER) -> Optional[str]:
+    """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `order` (`rosters.yaml: estate_heir_order`, or `seat_heir_order` for a seat), among those who
     OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.
     `None` where `obj` is not in his estate or no such person lives. It reads HEIR-OWNED edges only: the dead man's own left with him, and an edge
     its owner `release`d before the death closed earlier, so he forfeits (AM-F-01, one-sided). The order is read off the edge's payload, what the
@@ -890,7 +890,7 @@ def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
     entry = w.estates.get(dead)
     if entry is None or obj not in entry["objects"]:
         return None
-    rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
+    rank = {role: i for i, role in enumerate(order)}
     kin = sorted((rank[t.payload], p.id) for p in w.persons.values() for t in p.tenures
                  if t.kind == "kin" and t.object == dead and t.until == entry["tick"] and t.payload in rank)
     return kin[0][1] if kin else None
@@ -984,16 +984,17 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
               besides: Optional[Tenure] = None) -> bool:
     """THE CLAIM, AS ONE PREDICATE (v10 IN-61, RS-27): may `actor` take `off`?
 
-    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST, where `successions` authors no list (the King's is a race, A-19): where
-    its last holder died and left a living kin heir (`heir_of`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
+    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST for a seat that descends by blood (`conferral: inheritance`, ED-FA-0161),
+    where `successions` authors no list (the King's is a race, A-19): where its last holder died and left a living kin heir (`heir_of`, `seat_heir_order`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
     holds the title by. Never a child with a living regent, never somebody who has held it and lost or laid it down, and `off` has no live `hold` but
     `besides`. Two readers, `may_fill`'s shape: `_req_succeed` asks it BEFORE the write with the actor's live seat-holds and `besides=None`; the gate asks
     it AFTER the write -- which closed the title in the same act -- with `released` and `besides` the opened edge itself. ⚠ "First valid claim wins" is
     the vacancy conjunct: the first claim opens the seat, and every later one meets a live `hold`."""
     if actor is None or not (off.id in HEAD_SEATS or CLAIM in filled_by(off)):
         return False
-    dead = last_dead_holder(w, off.id, besides) if w.estates and off.id not in SUCCESSIONS else None     # the King's list is a race (A-19)
-    kin = heir_of(w, dead, off.id) if dead is not None else None
+    by_blood = off.conferral == "inheritance" and off.id not in SUCCESSIONS     # the King's list is a race (A-19)
+    dead = last_dead_holder(w, off.id, besides) if w.estates and by_blood else None
+    kin = heir_of(w, dead, off.id, SEAT_HEIR_ORDER) if dead is not None else None
     if kin is not None and not (under_regency(w, kin) or _gave_up(w, kin, off.id) or ban_reaches(w, kin, off.rung)):     # a kin heir who cannot claim shuts nobody out
         if actor != kin:
             return False
