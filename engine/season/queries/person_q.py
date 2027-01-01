@@ -4426,12 +4426,18 @@ def _seat_news(ledger, obj) -> list:
             if c.subject == obj and (c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate in SEAT_FOUNDING_KINDS)]
 
 
+def opening_kinds(obj) -> "tuple | frozenset":
+    """The kinds of claim that say somebody came to hold `obj`. A SEAT is held by what fills one (`SEAT_OPENING_KINDS`): a ruling also opens a hold, on its paper, and names the judge's
+    seat beside whoever it was given on, who holds no seat by it."""
+    return SEAT_OPENING_KINDS if str(obj).startswith(SEAT_PREFIX) else HOLD_OPEN_KINDS
+
+
 def holders_named(ledger, obj) -> tuple:
     """THE PERSONS THE HOLDER'S OWN CLAIMS NAME AS HOLDING `obj` (a seat or a rung), newest first (v12 B11.08, `08_FI_01`
     edit 1; ED-IN-0292's last row: a fact about who holds a seat reaches a person as a claim through the channels, never as a
     world stamp). World-free: it reads `ledger` and the verb table's derived kinds, and nothing else.
 
-    For each claim about `obj` whose predicate is a kind a `hold` opener emits (`HOLD_OPEN_KINDS`), the SUBJECTS of the claims of
+    For each claim about `obj` whose predicate says somebody came to hold it (`opening_kinds`), the SUBJECTS of the claims of
     the same predicate deposited at the same `(when, lap)` -- the pairing key `deed_doer` and `_seen_index` use for a deed
     and its sighting, since WITNESS deposits every claim of one Event in one pass. A holder is dropped when a NEWER claim about
     `obj` carries a closing kind (`HOLD_CLOSE_KINDS`), a NEWER claim about him carries a death (`PERSON_DIED`), or a newer claim about him closes in
@@ -4441,12 +4447,11 @@ def holders_named(ledger, obj) -> tuple:
     ledger alone, so the seat itself is excluded and every other subject of the Event is named -- the conferrer beside the man
     conferred on (`claim_subjects`' `both`), and, when one person witnesses two seat changes in one lap, both holders. The reader
     that needs persons only (`world_q`'s call sites) drops the ids the world knows to be something else; it asks nothing of any
-    person's state. Each holder once.
-    A SEAT is held by what fills one (`SEAT_OPENING_KINDS`): a ruling also opens a hold, on its paper, and names the judge's seat beside whoever it was given on, who holds no seat by it."""
+    person's state. Each holder once."""
     filed = _filed(ledger)
     if obj in filed.holders:
         return filed.holders[obj]
-    opening = SEAT_OPENING_KINDS if str(obj).startswith(SEAT_PREFIX) else HOLD_OPEN_KINDS
+    opening = opening_kinds(obj)
     news = filed.holding
     # A closing claim ends the SEAT's holders at its `(when, lap)` (`seat_end`: the newest closing or death claim about `obj` itself -- the Event's one pass, the pairing key the
     # opener side uses; a witness of K's release of ANOTHER commitment holds `(K, tenure.closed, True)` at a newer key and says nothing of the seat). A holder's own closing claim

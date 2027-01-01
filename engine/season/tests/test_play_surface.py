@@ -534,7 +534,7 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     claims left alone agree: a sighting that names a wrong hand (doer), a wrong holder named for a seat, a `held_by` claim naming a wrong holder (what the marker shows), and a death said of a person who lives; the `held_by` claims the builder seeded agree. CONTROL: `content_hash()` is equal before and
     after the reveal (it writes nothing)."""
     from ..harness import play_surface as PS, scenarios as SC
-    from ..queries.person_q import HAND_PREDICATE, HOLD_OPEN_KINDS, SEEN_PREDICATE
+    from ..queries.person_q import HAND_PREDICATE, SEEN_PREDICATE, TENURE_OPENED
     from ..data.rosters import PERSON_DIED
     from ..queries import world_q
     r = SC.run("life", 3, 1, person=SEATED)    # the season must leave a sighting to alter: seed 0 stopped (workplan v17 CHOOSE/1), and 1 and 2 with the small offices; 3 is the first after (seeds 2-6 run once)
@@ -560,7 +560,7 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     # a wrong holder: a hold opener's claim about a seat he has heard nothing of and one naming `wrong` at the same key
     heard = {c.subject for c in ledger}
     seat = next(o for o in sorted(w.offices) if o not in heard and world_q.hold_force(w, o) is not None and world_q.hold_force(w, o).subject != wrong)
-    kind, key = sorted(HOLD_OPEN_KINDS)[0], (w.tick + 1, 0)
+    kind, key = TENURE_OPENED, (w.tick + 1, 0)
     ledger += [Claim("c_lie_seat", who, seat, kind, True, key[0], "firsthand", 1, "own", key[1]),
                Claim("c_lie_holder", who, wrong, kind, True, key[0], "firsthand", 1, "own", key[1])]
     # what the marker reads: a `held_by` claim naming a wrong holder for a seat he has heard nothing of (the control is the seat whose `held_by` claim names the world's holder, below)
