@@ -27,7 +27,7 @@
 *Secondary to the models above, and used only where they agree. They were written before your recent words.*
 
 - **Almqvist** has managed six pressures at once for 27 years, so his restraint looks like doing nothing from any one side. He privately doubts that the caste is just, and has never decided; his not deciding keeps it standing.
-- **Baralta** believes in Solmund and denies that only the Church may speak for him. Her success is to her a sign of his favour. She has no successor: Hafenmark is hers in person and could split without her. She would put down the Restoration harder than the Church would, and does not see the caste as a wrong.
+- **Baralta** believes in Solmund, and that anyone may commune with him. Her success is to her a sign of his favour. She has no successor: Hafenmark is hers in person and could split without her. She would put down the Restoration harder than the Church would, and does not see the caste as a wrong.
 - **Vaynard** comes of the people who are blamed for the Calamity. His ambition and his wish for reform are one and the same thing to him, and pride is part of both: this is von Lohengramm's share in him.
 
 **How they misread one another.** The King takes the Duke for a grievance to be managed, and does not see that he means to overturn the realm; he suspects the Duchess's ambition but is unsure how far it goes. The Duchess takes the King's doubt for weakness and the Duke for a breaker of rules. The Duke thinks the King competent at the wrong thing, yet needs the calm the King keeps. Duchess and Duke are the furthest apart and may still need each other if the throne weakens.
@@ -36,14 +36,14 @@
 
 ## The Duchess's right
 
-She believes God chose her to rule. She does not argue it as a hope; she behaves as though it were settled, and that is what people respond to. Her court comes to believe it first, then the towns she governs well, and some who have only heard of her.
+The Church teaches that God is spoken with by one person only, the Confessor, and that everyone else hears through him. The Duchess believes she has spoken with God herself, and that he chose her to rule. She does not argue it as a hope; she behaves as though it were settled, and that is what people respond to. Her court comes to believe it first, then the towns she governs well, and some who have only heard of her.
 
 - **It spreads as any belief does**: from person to person, by what she says, what they see, and who repeats it. It is no power of hers, and people who dislike her, or hold hard to the Church, may never take it up. Some of her own court go on doubting, and serve her all the same.
 - **Her successes are her evidence.** So a lost town or a hungry one is evidence too, and her believers must explain it or leave her. Her own belief can be shaken or confirmed in the same way.
 - **They can outrun her.** People who think her chosen ask for things: a blessing, a judgment on a priest, a healing. Each time she must accept or decline, in public.
 - **The rite.** A right of this kind is shown by who performs it. The Almqvists were consecrated by the Church. If the Confessor will not do the same for her, she can go without, have a willing Cardinal do it, or do it herself.
 
-**Where it may lead, in some worlds and not most:** she claims the crown and the headship of the faith together, against the Confessor the Cardinals chose. Two heads, one faith: every priest, town and lord must answer which of them they hold to. It needs the Confessor's refusal, believers of her own in more than one town, and at least one churchman of rank who will go over. She changes nothing in the teaching, only who speaks for it; that is Henry VIII, who kept most of the old doctrine. **It costs her from the first day.** Priests and towns that stay with the Confessor are lost to her, some of them her own. Her oath to the King means less if she is above it. And what she has claimed, others may now claim: if God may choose a ruler without the Church, he may choose somebody else.
+**Where it may lead, in some worlds and not most:** she claims the crown and the headship of the faith together, against the Confessor the Cardinals chose. Two heads, one faith: every priest, town and lord must answer which of them they hold to. It needs the Confessor's refusal, believers of her own in more than one town, and at least one churchman of rank who will go over. She keeps the rest of the Church's teaching, as Henry VIII kept most of the old doctrine, and breaks with it on this one point, where she goes further than he did. **It costs her from the first day.** Priests and towns that stay with the Confessor are lost to her, some of them her own. Her oath to the King means less if she is above it. And her teaching does not stop with her: if she may speak with God without the Confessor, so may a miller, and the miller may be told something different. To keep her claim she must either let that stand or say why she is the exception.
 
 ## What each holds against the others on the first day
 
