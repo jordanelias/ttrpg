@@ -2876,15 +2876,14 @@ def believed_body(p: Person, other: str, tick: int = 0, decay: int = 0):
 
 
 # B20.13 (RES §5 with SCN §F): THE CLAIMS A PERSON HOLDS ABOUT A PLACE'S DEFENCE, the kit claim's own shape (`Claim(subject=<the place's rung id>,
-# predicate=<stem>, value=<what he believes>)`) and, like it, a READING: NOTHING DEPOSITS ONE TODAY, so `believed_strength` and `believed_walls` answer
-# `None` for every person in a built realm until a depositor exists. `STRENGTH_CLAIM` holds the troops he believes the place's defenders field (a whole
-# number, the unit `Person.weight` is); `WALLS_CLAIM` holds the fortification he believes it has, in [0, 1] (`world_q.fortification_of`'s scale).
+# predicate=<stem>, value=<what he believes>)`) and, like it, a READING: whoever sees a town learns about how many men would defend it (`world_q.numbers_shown`, ED-SE-0124) and holds it as `STRENGTH_CLAIM`, a whole number of MEN;
+# nothing deposits the other, so `believed_walls` answers `None` for every person in a built realm until a depositor exists: `WALLS_CLAIM` holds the fortification he believes it has, in [0, 1] (`world_q.fortification_of`'s scale).
 STRENGTH_CLAIM = "strength:defenders"
 WALLS_CLAIM = "walls:fortification"
 
 
 def believed_strength(p: Person, place: str, tick: int = 0, decay: int = 0) -> Optional[int]:
-    """The troops `p` believes the defenders of `place` field, from his OWN ledger alone: his latest `STRENGTH_CLAIM` about it as a whole number, else
+    """The men `p` believes the defenders of `place` field, from his OWN ledger alone: his latest `STRENGTH_CLAIM` about it as a whole number, else
     `None` -- unknown, never the world's figure and never a guess. A value that is not a number (a bool is none) or is below 0 is no figure.
     Person-side (AX-2)."""
     said = _latest_claim(p, place, STRENGTH_CLAIM, tick, decay)

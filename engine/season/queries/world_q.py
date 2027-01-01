@@ -149,7 +149,7 @@ from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, 
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, counterparty_of, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
-from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, is_dearth_claim, opinion
+from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, STRENGTH_CLAIM, is_dearth_claim, opinion
 from ..state.containment import edge_named
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
@@ -5430,6 +5430,19 @@ def defenders(w: World, rung: str, faction: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def numbers_shown(w: World, rung: Optional[str], side: Optional[str] = None) -> tuple:
+    """WHO MARCHES, step 1 (ED-SE-0124): WHAT ANYBODY WHO SEES THE TOWN `rung` STANDS IN LEARNS OF THE MEN WHO WOULD DEFEND IT, as `(Observation(town, strength:defenders, about how many),)`: whoever its holder's side would
+    have on the walls (`defenders`), or its own people where nobody holds it, in men (`host_men`) to one figure (936 is 900, 4,608 is 5,000), and 0 where there is nobody. `side` is whose men they are, where somebody else's stand
+    there against him (`field_defender`). `()` where there is no town."""
+    town = settlement_at(w, rung) if rung in w.rungs else None
+    if town is None:
+        return ()
+    side = side or holder_faction_of(w, town)
+    men = host_men(w, defenders(w, town, side) if side is not None else townsfolk(w, town), side)
+    step = 10 ** (len(str(men)) - 1)
+    return (Observation(town, STRENGTH_CLAIM, (2 * men + step) // (2 * step) * step),)
+
+
 def march_origin(w: World, person: str) -> Optional[str]:
     """CP-T04-02 (lifted out of `loop/sides.py::sides_of`, which now calls it): THE PLACE A PERSON MARCHES FROM -- the
     nearest rung of a `march_target_kinds` kind in his home's ancestry (`ancestry`, the one walk): a settlement for anyone
@@ -9847,8 +9860,11 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
     `rosters.yaml: march_occasions` (B23.12: `war`, `claim`, `grievance`, A-74). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
     never reaches `march`. `()` for a man who holds no seat granting `MUSTER_ACT` and is party to no war."""
-    if not any(may_march(w, f, host) and not at_drill(w, f, host) for f, host in _hosts(w, p)):
+    ready = [at_drill(w, f, host) for f, host in _hosts(w, p) if may_march(w, f, host)]
+    if not ready:
         return ()                                  # WAR/4
+    if all(ready):      # an army at drill leaves it for one thing: a town of its own side shut in (ED-SE-0124)
+        return tuple(sorted(_reliefs(w, p, {seat_faction(w, v) for v in _muster_seats(w, p)})))
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     out.update(field_occasions(w, p, named))
     mine = {seat_faction(w, v) for v in _muster_seats(w, p)}
@@ -14844,6 +14860,8 @@ class WorldReader:
             at = w.sites[subject].rung if subject in w.sites else subject
             r = w.rungs.get(at)
             return () if r is None else tuple(Observation(at, f"stores:{k}", n) for k, n in sorted((r.stores or {}).items()))
+        if read == "strength":
+            return numbers_shown(w, subject)
         if read == "held_by":
             if subject not in w.rungs and subject not in w.records:
                 return ()

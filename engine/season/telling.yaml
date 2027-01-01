@@ -410,6 +410,7 @@ stems:
   kept_well: "{value} kept {whom} well"                            # ED-FA-0158: the season's ordinary work
   kept_badly: "{value} kept {whom} badly: grain rotted and dues went astray"
   stores: "{whom} has {value} in store"
+  strength: "about {value} men would defend {whom}"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
   levied: "{value} men were taken from {whom} for soldiers"
