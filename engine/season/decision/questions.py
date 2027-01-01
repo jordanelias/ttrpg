@@ -84,7 +84,7 @@ def aggregate_questions(qs: list, rule: str):
     # v19 ROLLS: what each Proposition says is merged as the classes are, so a lean still weighs in a choice made on the merged question (`Question.sworn`).
     sworn = tuple(dict(pair for q in qs for pair in q.sworn).items())
     return Question(f"q:agg:{rule}:{qs[0].id}", qs[0].source, refs, qs[0].about, classes, owed=qs[0].owed, works=qs[0].works, plans=qs[0].plans, occasions=occasions,
-                    issuers=qs[0].issuers, hearings=qs[0].hearings, card=qs[0].card, told_to=qs[0].told_to, card_done=qs[0].card_done, backers=qs[0].backers, straws=qs[0].straws, sworn=sworn, peaces=qs[0].peaces)
+                    issuers=qs[0].issuers, hearings=qs[0].hearings, card=qs[0].card, told_to=qs[0].told_to, card_done=qs[0].card_done, pressed=qs[0].pressed, backers=qs[0].backers, words=qs[0].words, straws=qs[0].straws, sworn=sworn, peaces=qs[0].peaces)
 
 
 def view_ids(p: Person, q: Any, k: int, rule: str) -> list:

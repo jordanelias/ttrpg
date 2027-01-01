@@ -461,16 +461,20 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
             approach[lead.id] = sc, lead, who
     # v19 JOINING: A HOUSE ASKED BY LETTER, OR BY ANY ACT NO MEETING WAS MADE FOR (above: a second act of a scene, or a lead nobody is approached over, as in a scene that takes something by force), ANSWERS AS IT DOES FACE TO FACE, with the same reading (`answer_request`), taken on the day of writing; the news goes by the post.
     # One not choosing this stretch is answered for by the same reading. [ASSUMPTION; medium; Jordan to correct: answered the day it is written, not the day it arrives.]
-    for a in _canonical_order(w, [x for sc in scenes.values() for x in sc.acts if x.verb == "commit" and x.id not in approach]):
+    # ED-FA-0141: and so does whoever is offered a post by letter, for a post is taken and not put upon anyone.
+    for a in _canonical_order(w, [x for sc in scenes.values() for x in sc.acts if x.verb in ("commit", "confer") and x.id not in approach]):
         who = a.payload.get("to") if isinstance(a.payload, dict) else None
         prop = a.payload.get("subject") if who in self.w.persons else None
-        if prop not in FACTION_BY_PROP or any(t.kind == "commit" and t.live and t.object == prop for t in self.w.persons[a.actor].tenures):
+        if a.verb == "confer":
+            if prop not in w.offices or who == a.actor or not world_q.may_sit(w, who):
+                continue
+        elif prop not in FACTION_BY_PROP or any(t.kind == "commit" and t.live and t.object == prop for t in self.w.persons[a.actor].tenures):
             continue                        # only a joining is asked of them
         asked = replace(deepcopy(a), verb=seems(a.verb))
         said = (answer(*deciders[who], asked) if who in deciders
                 else decision.answer_request(interior_of(self.w.persons[who], self.w.tick, self.w.fixtures.claim_decay()), None, asked, self.w.fixtures))
         if said not in (YES, NO, LATER):
-            raise InstrumentDefect(f"{who} was asked to take somebody in and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
+            raise InstrumentDefect(f"{who} was written to and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
         if said != YES:
             a.payload[LETTER_ANSWER_KEY] = said        # in place: the log knows a chosen act by this very dict (`harness/interactions.py`)
     if not approach:
