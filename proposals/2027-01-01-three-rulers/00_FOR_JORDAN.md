@@ -38,12 +38,12 @@
 
 She believes God chose her to rule. She does not argue it as a hope; she behaves as though it were settled, and that is what people respond to. Her court comes to believe it first, then the towns she governs well, and some who have only heard of her.
 
-- **It spreads as any belief does**: from person to person, by what she says, what they see, and who repeats it. It is no power of hers, and people who dislike her, or hold hard to the Church, may never take it up.
-- **Her successes are her evidence.** So a lost town or a hungry one is evidence too, and her believers must explain it or leave her.
+- **It spreads as any belief does**: from person to person, by what she says, what they see, and who repeats it. It is no power of hers, and people who dislike her, or hold hard to the Church, may never take it up. Some of her own court go on doubting, and serve her all the same.
+- **Her successes are her evidence.** So a lost town or a hungry one is evidence too, and her believers must explain it or leave her. Her own belief can be shaken or confirmed in the same way.
 - **They can outrun her.** People who think her chosen ask for things: a blessing, a judgment on a priest, a healing. Each time she must accept or decline, in public.
 - **The rite.** A right of this kind is shown by who performs it. The Almqvists were consecrated by the Church. If the Confessor will not do the same for her, she can go without, have a willing Cardinal do it, or do it herself.
 
-**Where it may lead, in some worlds and not most:** she claims the crown and the headship of the faith together, against the Confessor the Cardinals chose. Two heads, one faith: every priest, town and lord must answer which of them they hold to. It needs the Confessor's refusal, believers of her own in more than one town, and at least one churchman of rank who will go over. She changes nothing in the teaching, only who speaks for it; that is Henry VIII, who kept most of the old doctrine. The headship would be hers for life, and she has no heir to either.
+**Where it may lead, in some worlds and not most:** she claims the crown and the headship of the faith together, against the Confessor the Cardinals chose. Two heads, one faith: every priest, town and lord must answer which of them they hold to. It needs the Confessor's refusal, believers of her own in more than one town, and at least one churchman of rank who will go over. She changes nothing in the teaching, only who speaks for it; that is Henry VIII, who kept most of the old doctrine. **It costs her from the first day.** Priests and towns that stay with the Confessor are lost to her, some of them her own. Her oath to the King means less if she is above it. And what she has claimed, others may now claim: if God may choose a ruler without the Church, he may choose somebody else.
 
 ## What each holds against the others on the first day
 

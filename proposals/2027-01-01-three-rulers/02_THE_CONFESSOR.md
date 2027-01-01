@@ -6,6 +6,8 @@
 
 ## Arne Himlensendt
 
+*Jordan's direction on a model, 1 January 2027: "unsure who is best model for him. Innocent III/IV"; and, to the proposal to draw on both, "sure, do it. just be careful and avoid narrative cliche and pattern matching". So the two popes supply what a Church can do to a ruler and how it argues. They are not a plot he must follow.*
+
 MODEL_LINE
 
 He is a man with a full day: hospitals, alms, quarrels to settle. In the game as it runs, people brought him 42 pleas in four years of play and he granted half; the King granted one in six. Nobody made him a judge over lords. He is asked, he answers, and the answers are often good ones. That matters: **his judgments on the Crown should often be right.** A town was left hungry. An oath was broken. He also holds, just as calmly, that the old Einhir ways are a sickness to be cured. He does not feel these as two sides of himself.
