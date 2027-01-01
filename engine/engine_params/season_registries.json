@@ -14242,6 +14242,24 @@
             "stood": 1
           }
         },
+        "faith_contended": {
+          "deck": "faith",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "faith",
+            "within": 4
+          }
+        },
+        "empire_contended": {
+          "deck": "foreign_rule",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "empire",
+            "within": 4
+          }
+        },
         "risen": {
           "deck": "rank",
           "card": "The town in arms",

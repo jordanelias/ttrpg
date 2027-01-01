@@ -10,7 +10,8 @@ from types import SimpleNamespace
 from typing import Callable, Optional
 
 from ..data.requires import SHORTFALL_PREDICATE, STOCK_PREDICATE
-from ..data.rosters import DECLARED, DRAWN, FACTION_BY_PROP, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
+from ..data import goals as _goals
+from ..data.rosters import AXIS_SIDES, DECLARED, DRAWN, FACTION_BY_PROP, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
 from ..data.states import TROUBLE_KINDS
 from ..data.tensions import CARD_KINDS, card_of
 from ..data.verbs import DOCKETING_KINDS, DOCKET_PETITION, SCHEDULED_KIND, VERB_TABLE
@@ -41,6 +42,7 @@ _MARCH_KIND = VERB_TABLE["march"].emits_at(DECLARED)[0]
 _FIGHTING_KINDS = (_FIELD_WON, _FIELD_LOST, _MARCH_KIND, *(VERB_TABLE["march"].emits_at(b)[0] for b in (DRAWN, INVESTED)))
 _LEVY_RESISTED = VERB_TABLE["requisition"].draw_kinds
 _DISMISSED = VERB_TABLE["revoke"].emits[1]
+_ORDER_KIND = VERB_TABLE["issue"].emits[0]
 _BURNED_KIND = VERB_TABLE["destroy_record"].emits[0]
 _CHAIR_EMPTIED = (TENURE_CLOSED, _DISMISSED, PERSON_DIED)
 
@@ -550,6 +552,31 @@ def _sentenced(w, rd, now, line):
         yield from _many("sentenced", town, (court,), hits, line, now)
 
 
+def _contended(kind: str) -> Callable:
+    def read(w, rd, now, line):
+        """The realm at odds over `line["axis"]` (`rosters.yaml: political_axes`): powers on both sides of it gave orders for their own side `within` so many seasons, from the order that made it both until one side has given none for
+        so long. An order for a side its giver's house does not take says nothing of the quarrel and is left out. Its sides: who gave the order that opened it, and whoever last ordered the other way."""
+        last, out, until = {}, [], None
+        for _i, e in w.log.of_kinds((_ORDER_KIND,)):
+            a = causing_act(w, e)
+            goal = _goals.goal(subject_of(a), w.fixtures) if a is not None else None
+            if goal is None or goal.axis is None or goal.axis[0] != line["axis"]:
+                continue
+            side, power = goal.axis[1], seat_faction(w, a.via)
+            if side not in AXIS_SIDES.get(FACTION_BY_PROP.get(power), {}).get(line["axis"], {}):
+                continue
+            last[side] = e, power
+            other = max((x for s, x in last.items() if s != side), key=lambda x: w.log.positions[x[0].id], default=None)
+            if other is None or other[0].emitted_at <= e.emitted_at - line["within"]:
+                continue
+            if until is None or e.emitted_at >= until:
+                out.append(_t(kind, None, (power, other[1]), e))
+            until = other[0].emitted_at + line["within"]
+            out[-1] = out[-1]._replace(closed=e.id, closed_season=until) if now >= until else out[-1]._replace(closed=None, closed_season=None)
+        yield from out
+    return read
+
+
 #: `{kind: its reader}`. The kinds of `ERA_CONDITION_READERS` are read by `troubles`; a kind whose line says `of` is counted over the lands of `over` (`_in_a_land`); `failing_place` over the rest.
 TROUBLE_READERS = {
     "lean_harvest": _lean_harvest, "kept_from_food": _kept_from_food, "fever": _fevers("fever", False), "fever_carried": _fevers("fever_carried", True),
@@ -557,7 +584,7 @@ TROUBLE_READERS = {
     "uneven_levy": _uneven_levy, "dues_refused": _dues_refused, "plea_unanswered": _plea_of("plea_unanswered"), "case_waiting": _case_waiting,
     "seat_unobeyed": _seat_unobeyed, "oath_given_back": _oath_given_back, "blood": _blood, "not_given_up": _takings("not_given_up"), "fields_lost": _fields_lost,
     "war_gone_quiet": _war_gone_quiet, "still_held": _still_held, "church_took": _takings("church_took"), "church_asks": _plea_of("church_asks"),
-    "risen": _risen_town, "lower_plea": _lower_plea, "fed_short_abroad": _fed_short_abroad, "sentenced": _sentenced,
+    "faith_contended": _contended("faith_contended"), "empire_contended": _contended("empire_contended"), "risen": _risen_town, "lower_plea": _lower_plea, "fed_short_abroad": _fed_short_abroad, "sentenced": _sentenced,
 }
 FAILING_PLACE = "failing_place"
 KEPT_FROM_FOOD = "kept_from_food"
