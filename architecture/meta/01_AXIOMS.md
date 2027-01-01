@@ -305,7 +305,7 @@ capability and manufactures exactly that noise.
 ⚠ **IT BINDS THE CHARACTER, NEVER THE PLAYER.** Verbatim: *"their character is an avatar, which
 means that the player gets to retain their own beyond-game understanding even if the availabilities
 in game to act/react may be modified by how externalities have comported their character."* **No
-state is hidden from the player.** What narrows is the OPTION SET. The player may see plainly that
+state is hidden from the player** (⚠ AMENDED 2027-01-01: what their character has not heard is, until they give the world up or it ends; Jordan, A-49; ED-WR-0132 and ED-WR-0137, later than this line)**.** What narrows is the OPTION SET. The player may see plainly that
 their character has been misread and be unable to act as though they had not — and that gap is the
 game, not a confusion to be designed away.
 
@@ -357,7 +357,7 @@ reversibility, in a document whose PART B claimed that clause unnecessary.
 ⚠ **And a second correction: `T-a` says an aggregate cannot be STORED; `ID-1` licenses a cache at a
 barrier, and a cache is storage.** The reconciliation is that a barrier cache is discarded at the
 next barrier and therefore **cannot go stale**, which is what `AX-4`'s ownership rule is protecting
-against. Say *cannot be a field*, never *cannot be stored*.
+against. Say *cannot be a field*, never *cannot be stored*. **And a dated reading of a total, written once at a season's close and never edited, is a record of the past and may be kept; nothing in play reads it (⚠ AMENDED 2027-01-01, Jordan, ED-WR-0132, ED-IN-0631: `World.readings`).**
 
 ### **T-b · A threshold may change what can be chosen; it may never produce an outcome.** *(L5, first half)*
 > **From AX-1.** An outcome is what a decision produces. Only persons decide. A threshold is not a
