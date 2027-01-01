@@ -87,7 +87,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):
         return None
-    from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
+    from .seam.wrappers.pool import pool_pair, skill_score, untrained       # at the call: `seam/` imports this module
     # The officer who withstood a dismissal, whose Event changes no edge; one who lost the seat later in the lap withstood it too, and WITNESS reads the world after both.
     seat = seat_named_by(w, act, row.contests) if row is not None and row.contests else None
     if seat is not None and any(t.kind == "hold" and t.object == seat and (t.live or t.until == e.emitted_at) for t in w.persons[pid].tenures):
@@ -107,9 +107,11 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if effort:
         from .seam.wrappers.sigma import advantage_sigma
         edge = edge + advantage_sigma(fx, {EFFORT: effort})
+    # ED-FA-0158: A DEED DONE IN SECRET IS HIDDEN BY ITS DOER'S `deceit`: their score stands against the watcher, where anyone untrained (and any other deed) opposes with the untrained score.
+    hides = float(skill_score(w, w.persons[act.actor], "deceit")) if act is not None and e.kind in EP.COVERT_KINDS and act.actor in w.persons else None
     operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
     inp = SocialContestInput(
-        pool=pool, opposition=None, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
+        pool=pool, opposition=hides, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
         leverage=edge, difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
         opposition_rate=fx.get("opposition_rate"), forgery_quality=quality, ceiling_per_pool=fx.get("ceiling_per_pool"), ceiling_form=fx.get("ceiling_form"))
     margin = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(pid, f"notice:{e.id}"))

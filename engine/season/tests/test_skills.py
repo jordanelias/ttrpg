@@ -157,8 +157,9 @@ def _season_kept(rank, attribute, seasons=8, seeds=10):
     """For each of `seeds` worlds: how much of the town's grain the seasons spoil, in the thousand a season, and how much of its house's share arrives, per cent, under a lord of that skill and those attributes."""
     from ..boot.realm import build_realm
     from ..loop import keeping as K
+    from ..state.gate import lord_seat
     w, out = build_realm(0, 15), []
-    seat = next(o for o in w.offices.values() if K.lord_seat(w, o) and world_q.hold_force(w, o.id) is not None)
+    seat = next(o for o in w.offices.values() if lord_seat(w, o) and world_q.hold_force(w, o.id) is not None)
     town = next(t for t, g in w.rungs.items() if g.kind == "settlement" and world_q.enclosing_territory(w, t) == seat.rung)
     lord = w.persons[world_q.hold_force(w, seat.id).subject]
     lord.capability, lord.attributes = {"management": rank}, {**lord.attributes, "attr.mind.acuity": attribute, "attr.mind.focus": attribute}
@@ -207,12 +208,13 @@ def test_what_a_poor_lord_lets_go_astray_of_the_dues_is_lost_and_not_the_towns()
     from ..loop import keeping as K, money as M
     from ..loop.driver import mint_token
     from ..boot.realm import build_realm
+    from ..state.gate import lord_seat
 
     def takings(band):
         w = build_realm(0)
         w.fixtures = w.fixtures.sweep("coin_per_mille_eaten", 1000).sweep("keep_per_hundred", 0)
         w.step = Step.MATTER
-        seat = next(o for o in w.offices.values() if K.lord_seat(w, o))
+        seat = next(o for o in w.offices.values() if lord_seat(w, o))
         town = next(t for t, g in w.rungs.items() if g.kind == "settlement" and world_q.enclosing_territory(w, t) == seat.rung)
         places = (town, M.house_rung(w, world_q.holder_faction_of(w, town)))
         before = [(w.rungs[r].stores or {}).get(M.COIN, 0) for r in places]

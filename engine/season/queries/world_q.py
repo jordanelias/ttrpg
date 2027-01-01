@@ -4585,6 +4585,14 @@ def serves_abroad(w: World, pid: str) -> bool:
     return faction_holding(w, pid) in FOREIGN_FACTION_IDS or any(seat_faction(w, t.object) in FOREIGN_FACTION_IDS for t in w.seat_holds(pid))
 
 
+def lord_over(w: World, rung_id: Optional[str]) -> Optional[str]:
+    """ED-FA-0158: WHO KEEPS THE TOWN AND LAND `rung_id` LIES IN: whoever holds the lord's seat of its territory (`gate.lord_seat`), a stand-in among them, or `None` where there is no such seat, or nobody in it."""
+    land = enclosing_territory(w, rung_id)
+    seat = next((o.id for o in w.offices.values() if o.rung == land and lord_seat(w, o)), None)
+    held = hold_force(w, seat) if seat is not None else None
+    return held.subject if held is not None and held.subject in w.persons else None
+
+
 @kept_while_reading
 def town_votes(w: World) -> dict:
     """WHO VOTES FOR EACH TOWN OF THE DUCHIES, `{town: (its holder or None, the voter or None, are they the holder's to name)}`: one vote a town, cast by whoever sits as its lord (`gate.lord_seat`, the nearest above it) for the side that holds

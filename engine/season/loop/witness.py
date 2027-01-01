@@ -803,6 +803,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
     noticed: dict = {}
     notice_trail: dict = {}
     missed_deed: set = set()      # (person, Event id) told of a realm deed they did not notice
+    if notice_arm and mode != "total":
+        # ED-FA-0158: WHOEVER KEEPS A TOWN MAY GET WIND OF WHAT IS DONE IN SECRET THERE, though they were not in the room: the one draw everyone makes, as hard as for anyone who was not there. What they notice they hold as an inference.
+        there = {(pid, e.id) for pid, e, _ch in fan}
+        for e in events:
+            act = self.act_of.get(e.id) if e.kind in COVERT_KINDS else None
+            lord = world_q.lord_over(w, world_q.event_place(w, e)) if act is not None else None
+            if lord is not None and lord != act.actor and (lord, e.id) not in there:
+                fan.append((lord, e, SEAT_CHANNEL))
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:

@@ -17,7 +17,6 @@ from ..queries import world_q
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.pool import pool_pair, skill_score, untrained
 from ..state.carriers import Event
-from ..state.gate import lord_seat
 from ..state.ids import H, draw_factory
 
 KEEPING_SITE = require_use_site("keeping")
@@ -35,12 +34,10 @@ def keeping(w) -> dict:
     fx = w.fixtures
     ob, (add, floor) = fx.get("difficulty_ob")[fx.get("keeping_ob")], pool_pair(fx, KEEPING_SITE)
     skill = next(r.key for r in capability_rows(KEEPING_SITE) if r.role == "dice")
-    seats = {o.rung: o.id for o in w.offices.values() if lord_seat(w, o)}
     draw = draw_factory(w.world_seed, lambda: w.tick)
     out: dict = {}
     for land in sorted({world_q.enclosing_territory(w, t) for t, g in w.rungs.items() if g.kind == world_q.HUNGER_KIND} - {None}):
-        held = world_q.hold_force(w, seats[land]) if land in seats else None
-        p = w.persons.get(held.subject) if held is not None else None
+        p = w.persons.get(world_q.lord_over(w, land))
         score, edge = (untrained(fx), 0.0) if p is None else (skill_score(w, p, skill), site_net_sigma(w, p, KEEPING_SITE))
         pool = pool_of(score, 0, add, floor)
         net = roll_net_continuous(pool, rng=draw(land, KEEPING_SITE)) + net_boost(edge, pool)
