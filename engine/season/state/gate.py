@@ -30,6 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
+from ..data.rosters import RULERS_GROUND, title_domain      # ED-SC-0110
 from ..data.rosters import (is_stand_in, seat_admits, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEAT_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
@@ -1345,12 +1346,18 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    if not seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")):
+    if not seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) or names_it(w, party, w.offices[via]):
         return False
     if sits_over(w, w.offices[via], at or home_of_one(w, party), party):
         return True
     # v19 COURT (CRT-064): a court of this season that listed them may rule them though they have left its ground (a Church seat's reach still asks whose land they stand on); that word of it reached them is the ruling's own precondition (`world_q._room_allows`)
     return at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
+
+
+def names_it(w: "World", who: str, off: Office) -> bool:
+    """ED-SC-0110: IS `who` THE RULER WHOSE JUSTICE SITS IN `off` -- an appointed seat of their own faction that judges over the very ground their title governs? Such a judge has no power over them, as no seat had before there were justices."""
+    return off.conferral == "appointed" and any(
+        title_domain(r.post) in RULERS_GROUND and "confer" in r.remit_acts and r.faction == off.faction and r.scope_rung == off.scope_rung for r in (w.offices[t.object] for t in w.seat_holds(who)) if r.id != off.id)
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

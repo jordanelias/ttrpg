@@ -182,8 +182,6 @@ def _ready(verb, **fx):
         fx = {**JUDGE, **fx}
     w, d = _world(**fx)
     if verb == "determine":
-        _judge_no_ruler(w)
-    if verb == "determine":
         assert _kinds(_fold(w, d, _open("setup"))) == ["case.opened"]
     return w, d
 

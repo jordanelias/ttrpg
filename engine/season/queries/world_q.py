@@ -6877,8 +6877,11 @@ def bringer_of(w: World, matter: Optional[str]) -> Optional[str]:
 
 def own_case(w: World, judge: str, matter: Optional[str]) -> bool:
     """ED-SC-0110 (Jordan): IS `matter` A CASE `judge` BROUGHT, WHO RULES (holds a seat whose title governs a realm or a duchy)? They do not judge it, through that seat or any other of theirs: a justice they named does, or whoever else may
-    sit in that court, and where nobody may it waits as any matter does that has no judge. Anyone else who brought a case still judges it where no other judge stands there (`_room_allows`)."""
-    return judge == bringer_of(w, matter) and any(title_domain(w.offices[t.object].post) in RULERS_GROUND for t in w.seat_holds(judge))
+    sit in that court, and where nobody may it waits as any matter does that has no judge. One who takes up another's petition brings nothing themselves: the accusation is its writer's. Anyone else who brought a case still judges it where
+    no other judge stands there (`_room_allows`)."""
+    if judge != bringer_of(w, matter) or not any(title_domain(w.offices[t.object].post) in RULERS_GROUND for t in w.seat_holds(judge)):
+        return False
+    return all(issuer_of(w, paper) in (None, judge) for paper in (d.get(DOCKET_PETITION) for d in docketed(w, matter)) if paper is not None)
 
 
 def court_over(w: World, did: str, now: Optional[tuple] = None) -> bool:

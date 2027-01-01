@@ -10,6 +10,7 @@ from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Record
+from ..state.gate import may_determine
 from .test_u7_remit import _fold, _judge_no_ruler, _kinds, _knows, DUKE, JUDGE, PARTY, _move, _world
 
 BRINGER = "p_low"
@@ -53,18 +54,20 @@ def test_nobody_is_spoken_to_at_a_court_from_another_town():
         say()
 
 
-RULERS = {"p_npc_020": ("off_king", "off_justice_crown"), "p_npc_050": ("off_duchess_hafenmark", "off_legal_advisor_hm"), "p_npc_052": ("off_duke_varfell", "off_justice_varfell")}
+RULERS = {"p_npc_020": ("off_lord_terr_T1", "off_justice_crown"), "p_npc_050": ("off_lord_terr_T8", "off_legal_advisor_hm"), "p_npc_052": ("off_lord_terr_T12", "off_justice_varfell")}      # the least of their posts: all of them sit over its court
 
 
 @pytest.mark.parametrize("ruler", RULERS)
 def test_a_ruler_does_not_judge_the_case_they_brought_and_the_justice_they_named_does(ruler):
-    """ED-SC-0110 (Jordan). Through no post of theirs; they are offered no ruling on it and are not counted on its bench. CONTROL: the same case brought by somebody else is theirs to judge.
+    """ED-SC-0110 (Jordan). Through no post of theirs; they are offered no ruling on it and are not counted on its bench. CONTROL: the same case brought by somebody else is theirs to judge, through
+    every one of those posts, and so is one they opened on another's petition. And the justice has no power over the ruler who named them, though over others there.
     With the justice's post emptied, and everybody else who may sit there gone, it waits, and nobody is held on it; and the empty post comes before the ruler."""
     w = build_realm(0)
     d = SeasonDriver(w)
     seat, justice_seat = RULERS[ruler]
     justice = world_q.hold_force(w, justice_seat).subject
     here = world_q.place_of(w, ruler)
+    _move(w, justice, here)
     accused = next(p for p in sorted(w.persons) if p not in RULERS and p != justice and not w.persons[p].is_cohort and world_q.settlement_at(w, world_q.place_of(w, p)) == world_q.settlement_at(w, here)
                    and not world_q.bench_seats(w, w.persons[p]))
     _knows(w, ruler, accused)
@@ -88,8 +91,15 @@ def test_a_ruler_does_not_judge_the_case_they_brought_and_the_justice_they_named
     w.discard_caches()
     file.subject_matter["accuser"] = "p_npc_005"                       # CONTROL
     w.discard_caches()
-    assert seat in asked(ruler) and ruler in bench() and called(ruler) == ([accused], [accused])
+    assert asked(ruler) == posts and ruler in bench() and called(ruler) == ([accused], [accused])
     file.subject_matter["accuser"] = ruler
+    writer = next(p for p in sorted(w.persons) if p not in (*RULERS, justice, accused) and not w.persons[p].is_cohort)
+    assert _kinds(_fold(w, d, Act(id="pet", actor=writer, verb="petition", payload={"subject": accused, "to": ruler, "from": world_q.place_of(w, writer)}))) == ["petition.filed"]
+    for paper, theirs in (("rec:pet", False), (None, True)):
+        world_q.docketed(w, accused)[0][world_q.DOCKET_PETITION] = paper
+        w.discard_caches()
+        assert world_q.own_case(w, ruler, accused) is theirs and (ruler in bench()) is not theirs, paper
+    assert not may_determine(w, justice, justice_seat, ruler) and may_determine(w, justice, justice_seat, accused)
     for who in bench():                                               # the post emptied, and nobody else to sit
         for t in w.persons[who].tenures:
             if t.kind == "hold" and t.live and "determine" in t.granted_acts:
