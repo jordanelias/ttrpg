@@ -184,9 +184,20 @@ def record(w, names: Optional[dict] = None) -> dict:
             "places": {r: {"kind": g.kind, "above": above[r]} for r, g in w.rungs.items()}, "people": people, "names": {x: words.name(x) for x in sorted(map(str, shown))}}
 
 
-def page(data: dict) -> str:
+def page(data: dict, shown_by: Path = PAGE) -> str:
     """The page with `data` in it. A `</` inside the data would close the script that holds it."""
-    return PAGE.read_text(encoding="utf-8").replace(DATA_MARK, json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/"))
+    return shown_by.read_text(encoding="utf-8").replace(DATA_MARK, json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/"))
+
+
+def played(seed: int, seasons: int, cap: Optional[int] = None) -> tuple:
+    """A world played with nobody at the seat, and `{person id: name}` of everyone it held at any season's close."""
+    w, names = build_realm(seed, cap), {}
+
+    def seen(world, *_):
+        names.update({pid: p.name for pid, p in world.persons.items() if p.name})
+    seen(w)
+    SB.drive(seed, seasons, "off", on_season=seen, world=w)
+    return w, names
 
 
 def main(argv=None) -> int:
@@ -196,13 +207,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cap", type=int, default=None, help="build_realm's cast cap; omitted, the full realm")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    w = build_realm(args.seed, args.cap)
-    names: dict = {}
-
-    def seen(world, *_):
-        names.update({pid: p.name for pid, p in world.persons.items() if p.name})
-    seen(w)
-    SB.drive(args.seed, args.seasons, "off", on_season=seen, world=w)
+    w, names = played(args.seed, args.seasons, args.cap)
     args.out.write_text(page(record(w, names)), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB")
     return 0

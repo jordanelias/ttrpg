@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What they know</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#161a33,#eceefa);--dim:light-dark(#555b78,#a9afcc);--line:light-dark(#d5d8e6,#31364f);--band:light-dark(#23309a,#1b2468);--link:light-dark(#23309a,#a9b6ff)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:24px max(calc((100vw - 860px)/2),16px) 0}h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.1;margin:0}h1{font-size:clamp(28px,5vw,40px);margin-bottom:14px}h2{font-size:28px;margin-bottom:8px}h3{font-size:20px;margin:26px 0 6px}
+nav{display:flex;gap:2px;overflow-x:auto}nav a{flex:none;color:#fff;text-decoration:none;padding:11px 15px;min-height:44px;border-radius:6px 6px 0 0}nav a[aria-current]{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:892px;margin:0 auto;padding:26px 16px 70px}a{color:var(--link);text-underline-offset:3px}a:focus-visible,input:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.entry{padding:11px 0;border-top:1px solid var(--line)}.entry small{display:block;color:var(--dim);font-size:15px}.entry .but{color:var(--ink);font-style:italic}
+input{font:inherit;width:100%;max-width:520px;padding:10px 12px;border:1.5px solid var(--dim);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+</style></head><body>
+<header><h1 id="who"></h1><nav id="nav" aria-label="Parts of what they know"></nav></header>
+<main id="view"><p>Opening the record. If this stays, the browser is too old to open it; use a current one.</p></main>
+<script id="data" type="text/plain">__DATA__</script>
+<script type="module">
+const packed = Uint8Array.from(atob(document.getElementById('data').textContent), c => c.charCodeAt(0));
+const D = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json(), $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), E = D.entries.map((e, i) => ({...e, i}));
+const season = t => `${D.year[t % D.year.length]}, year ${Math.floor(t / D.year.length)}`, cap = s => s[0].toUpperCase() + s.slice(1);
+const when = c => c.day < 0 ? 'before the first day' : season(c.season);
+const how = c => ({saw: c.by ? `from ${c.by}` : 'at first hand', inferred: 'worked it out', told: c.by ? `told by ${c.by}` : 'heard it'})[c.how];
+const last = e => e.came.at(-1), newest = (a, b) => last(b).season - last(a).season || last(b).day - last(a).day;
+const link = (part, id, text) => `<a href="#${part}/${encodeURIComponent(id)}">${esc(text)}</a>`;
+const entry = e => `<div class="entry">${esc(e.text)}${e.but ? `<small class="but">And yet: ${esc(e.but)}</small>` : ''}<small>${[...new Set(e.came.map(c => e.own && !c.by ? cap(when(c)) : `${cap(how(c))}, ${when(c)}`))].slice(0, 4).map(esc).join('; ')}</small></div>`;
+const bySeason = list => {
+  const out = {};
+  for (const e of [...list].sort(newest)) (out[cap(when(last(e)))] ??= []).push(e);
+  return Object.entries(out).map(([s, es]) => `<h3>${esc(s)}</h3>${es.map(entry).join('')}`).join('');
+};
+const topics = kind => Object.entries(D.topics).filter(([, t]) => t.kind === kind).sort((a, b) => a[1].name.localeCompare(b[1].name));
+const about = id => E.filter(e => e.about.includes(id));
+const index = (title, kind) => `<h2>${title}</h2>${topics(kind).map(([id, t]) => `<div class="entry">${link('about', id, cap(t.name))}<small>${esc([...about(id)].sort(newest)[0].text)}</small></div>`).join('')}`;
+const PARTS = {
+  lately: ['Lately', () => `<h2>What they have heard and done</h2><input id="find" aria-label="Search what they know" placeholder="Search by person, place or deed"><div id="found"></div>`],
+  doubts: ['Two accounts', () => `<h2>Where what they hold does not agree</h2>${bySeason(E.filter(e => e.but))}`, E.some(e => e.but)],
+  quarrels: ['Quarrels', () => `<h2>Quarrels they know of</h2>${D.quarrels.map(q => `<h3>${esc(E[q.moves[0]].text)}</h3>${q.moves.slice(1).map(i => entry(E[i])).join('') || entry(E[q.moves[0]])}${q.over ? '<p>As far as they know, it is over.</p>' : ''}`).join('')}`, D.quarrels.length],
+  people: ['People', () => index('People they know something of', 'person'), topics('person').length],
+  places: ['Places', () => index('Places they know something of', 'place'), topics('place').length],
+  posts: ['Posts', () => index('Posts they know something of', 'post'), topics('post').length],
+  own: ['Their own doing', () => `<h2>What they have done</h2>${bySeason(E.filter(e => e.own))}`, E.some(e => e.own)],
+};
+const OF = {person: 'people', place: 'places', post: 'posts'};
+function go() {
+  const [part, id] = location.hash.slice(1).split('/').map(decodeURIComponent), t = part === 'about' && D.topics[id], top = t ? OF[t.kind] : PARTS[part] ? part : 'lately';
+  $('nav').innerHTML = Object.entries(PARTS).filter(([, [, , has = true]]) => has).map(([k, [n]]) => `<a href="#${k}" ${k === top ? 'aria-current="page"' : ''}>${n}</a>`).join('');
+  $('view').innerHTML = t ? `<h2>${esc(cap(t.name))}</h2>${bySeason(about(id))}` : PARTS[top][1]();
+  if (!t && top === 'lately') {
+    const find = () => { const q = $('find').value.toLowerCase().trim(); $('found').innerHTML = bySeason(E.filter(e => e.text.toLowerCase().includes(q))) || '<p>They know nothing of that.</p>'; };
+    $('find').oninput = find; find();
+  }
+  scrollTo(0, 0);
+}
+$('who').textContent = `What ${D.who} knows`;
+addEventListener('hashchange', go); go();
+</script></body></html>
