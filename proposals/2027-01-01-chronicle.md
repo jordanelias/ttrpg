@@ -164,7 +164,7 @@ STRIFE DECK, DENSITY, GATHERINGS, CLOSINGS, the private and office cards and the
 
 ## 8. Order of building
 
-1. The list, beginning with a sweep for any line it lacks; the season's reading; and two repairs: a post's beginning and end name its holder, and a trouble always records its end.
+1. Two repairs to adopted work: a trouble always records its end, and a post's beginning and end name its holder. Then the list, beginning with a sweep for any line it lacks, and the season's reading.
 2. The whole view, and the two old reports deleted.
 3. The decks' first cards, as already planned. Then drawing together, with its test.
 4. The character's view and the first page.
