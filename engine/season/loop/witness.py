@@ -1207,7 +1207,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
                  for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                  if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
-    sealed = {e.id: got for e in seen_events if (got := _sealed(w, e, self.act_of.get(e.id)))} if mode != "total" else {}      # ED-IN-0638, read before the parallel map
+    sealed = {e.id: got for e in seen_events if (got := _sealed(w, e, causing_act(w, e)))} if mode != "total" else {}      # ED-IN-0638, read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
