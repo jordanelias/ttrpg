@@ -6521,6 +6521,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
+        if verb == "argue" and r.form in LETTERS:      # LETTERS: an argument is two people answering each other, so none is had by letter
+            return r._replace(shut=True)
         if named is not None and strands(verb, payload, r):
             return r._replace(shut=True)
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
@@ -14565,7 +14567,7 @@ class WorldReader:
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
     def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None, reads_it: Optional[str] = None):
-        # `reads_it`: whom the act is a written report to (`word_for`), who need not be with the writer
+        # `reads_it`: whom a telling is written to (`WRITTEN_TELLINGS`), who need not be with the writer
         # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
         # B50.02: `via` is the seat the act is exercised through, the `consent` stem's two-seat clause (`consented`); `None` for an act through no seat and for a reader built with no act
         self._w, self._actor, self._waived, self._via, self._verb, self._plea, self._reads_it = w, actor, waived, via, verb, plea, reads_it
@@ -14695,7 +14697,7 @@ class WorldReader:
             if subject not in w.persons or arg not in w.persons:
                 return UNKNOWN
             if subject == self._reads_it and arg == self._actor:
-                return True            # GO AND SEE: word sent back is read where the giver is, when the post brings it
+                return True            # a letter is read where its reader is, when the post brings it
             here, there = place_of(w, subject), place_of(w, arg)
             if here is not None and here != there and is_townspeople(w, subject) and subject in flock(w, arg):
                 return True            # v19 HOLY PLACES: the church's man speaks to and tends his town's crowds from its church, wherever in the town he stands
@@ -17171,9 +17173,13 @@ _ASKING = frozenset(VERB_TABLE["interview"].emits)
 _NO_FINDING = _ASKING | {k for v in OCCASION_ANSWERS["report"]["answered_by"] for k in VERB_TABLE[v].emits} | {SEEN_PREDICATE, ABSENT_PREDICATE}
 
 
+#: LETTERS: what may be told by letter: something true or a lie. Read by whoever it is sent to when the post brings it (`loop/post.py`), and held as told by its writer.
+WRITTEN_TELLINGS = frozenset(OCCASION_ANSWERS["asked"]["answered_by"])
+
+
 def word_for(w: World, a) -> Optional[str]:
     """GO AND SEE: WHO ASKED FOR THE WORD THE ACT `a` BRINGS: the giver of the order to see that it answers (`WORD_KEY`), where it is said or written to them and the order still runs; else `None`.
-    It is an answer, so nobody rolls for it (ED-IN-0615), and it may be written, as no other telling may: the fold asks that any other hearer be there."""
+    It is an answer, so nobody rolls for it (ED-IN-0615)."""
     pay = a.payload if isinstance(a.payload, dict) else {}
     rid = pay.get(WORD_KEY)
     rec = w.records.get(rid) if isinstance(rid, str) else None
