@@ -143,16 +143,23 @@ def _believed_known(p: Person, hearer: str) -> Callable:
     return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
 
 
-def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool, subject: str) -> tuple:
+def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool, subject: str, fresh_to: Optional[dict] = None) -> tuple:
     """`said` with what `p` does not believe his hearer has put first: where one of `said` is believed known, the picks `again` finds among the rest lead, and `said` fills up to its
-    own length, so a hearer is never offered fewer choices than another. That somebody exists is no news (`person_q.is_news`) and a sighting alone is none either, so neither leads."""
+    own length, so a hearer is never offered fewer choices than another. That somebody exists is no news (`person_q.is_news`) and a sighting alone is none either, so neither leads.
+    `fresh_to` holds, for each hearer this `pool` was read for, the test and what of the pool is news to them: the caller's, for as long as his ledger stands."""
     if hearer is None:
         return said
-    known = _believed_known(p, hearer)
+    fresh_to = {} if fresh_to is None else fresh_to
+    if hearer not in fresh_to:
+        fresh_to[hearer] = _believed_known(p, hearer), None
+    known, news = fresh_to[hearer]
     stale = {c.predicate for c in pool if c.subject == subject and known(c)}
     if not any(x.predicate in stale for x in said):
         return said
-    fresh = tuple(x for x in again([c for c in pool if not known(c) and is_news(c)]) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
+    if news is None:
+        news = [c for c in pool if not known(c) and is_news(c)]
+        fresh_to[hearer] = known, news
+    fresh = tuple(x for x in again(news) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
     taken = {x.predicate for x in fresh}
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
 
@@ -292,6 +299,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
+    told_of: dict = {}                  # what he would say about each entity, and to whom, by how the row says it: one ledger and one weighing, so every row that says it alike shares it
+    fresh_to: dict = {}                 # `_told_first`'s reading of his ledger for each hearer
     thought: dict = {}                  # and how well they think of each person a paper could lie about, read once: the fan asks it of every paper
     spent = None                        # FORGERY: `person_q.forgery_spent`, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `present_persons`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
@@ -683,7 +692,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
-        said_of_entity: dict = {}           # entity -> `said_of` (this row's own-ledger read, per entity)
+        said_of_entity = {} if charges else told_of      # entity -> `said_of`; a row that charges reads the wrongs behind it and no row's else
         held_of_entity: dict = {}           # entity -> `held_cites` (the claims he could cite about it, read once for every seat and conclusion that forms on it)
         concluded = None                    # B11.73: `conclusion_cites` of his own ledger, read once per call for a row that reports a conclusion
         # IN-10 (a) (H-203): a row declaring `referent_named` forms only on a classed referent the
@@ -995,11 +1004,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                 if ledger_of:
                     # `said` depends on the entity, and for a telling on the hearer (`_told_first`), so a subject's
-                    # telling is read once however many hearers it fans to.
+                    # telling is read once however many rows say it and hearers it fans to.
                     entity = ops.get(ledger_of[0])
                     # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A lie, and a row that addresses nobody, choose as before.
                     hearer = ops.get("to") if _hears_by_presence(row) and verb not in LIE_VERBS else None
-                    key = (entity, hearer)
+                    lies, ranges = verb in LIE_VERBS, SAID_KEY in CHOICE_SOURCED.get(verb, ())      # all of the row that what he says turns on
+                    plain, key = (entity, None, lies, ranges), (entity, hearer, lies, ranges)
                     if key not in said_of_entity:
                         # CR-27: a row in `lie_verbs` says the claim FALSELY (`lie_said_of`), every other row
                         # says it as held (`said_of`); both are the actor's own ledger and nothing else.
@@ -1019,10 +1029,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`); a paper's content pairs a refusal of it with its addressee
                             heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)
                                      or (c.subject == newest.subject and content_kind(c) is not None)] if newest else ()
-                        said_of_entity[key] = _told_first(p, hearer, said_set(
-                            heard, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
-                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
-                                pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
+                        if plain not in said_of_entity:
+                            said_of_entity[plain] = said_set(heard, entity, fx, p, pick=lie_said_of if lies else said_of, tick=tick, weigh=weigh, choose=ranges)
+                        said_of_entity[key] = _told_first(p, hearer, said_of_entity[plain], lambda pool: said_set(
+                            pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=ranges), heard, entity, None if charges else fresh_to)
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none

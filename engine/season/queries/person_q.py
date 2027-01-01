@@ -1249,6 +1249,17 @@ class _Filed:
         self.stations: dict = {}           # `named_station`'s answers, by the person asked
         self.about: dict = {}              # `_about`'s answers, by the goal and the moment asked of
         self.officers: dict = {}           # `_houses_of`'s officers, by the moment asked of: `{person: the factions whose seat they sat in}`
+        self.stood, self.judged = None, {}      # `_judgements`' answers, and the state beside this ledger they were given in
+
+    @functools.cached_property
+    def news(self) -> "_Filed":
+        """Those of the claims that may be passed on as news (`is_news`), filed."""
+        return _Filed([c for c in self.claims if is_news(c)])
+
+    @functools.cached_property
+    def truths(self) -> "_Filed":
+        """Those of the claims that say a thing is so or is not, and are no bond and no wish, filed: what `believes` reads."""
+        return _Filed([c for c in self.claims if isinstance(c.value, bool) and not c.predicate.startswith((BOND_STEM, f"{_verbs.WISH_STEM}:"))])
 
     @functools.cached_property
     def sentences(self) -> dict:
@@ -1464,7 +1475,7 @@ class _Filed:
         return [c for c in self.claims if c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate == PERSON_DIED]
 
     @functools.cached_property
-    def _cells(self) -> dict:
+    def cells(self) -> dict:
         out: dict = {}
         for c in self.claims:
             out.setdefault((c.subject, c.predicate), []).append(c)
@@ -1475,19 +1486,33 @@ class _Filed:
         self.asks += 1
         if self.asks <= 4 or not isinstance(subject, str):     # [JUSTIFIED: about how many scans one filing by cell costs; both routes answer alike]
             return [c for c in self.claims if c.subject == subject and c.predicate == predicate]
-        return self._cells.get((subject, predicate), [])
+        return self.cells.get((subject, predicate), [])
 
 
 def _filed(ledger) -> _Filed:
     """`ledger`, FILED: THE ONE POINT WHERE A FILING IS REFRESHED. A kept filing answers only while this same list holds the same claims in the same order, compared
     here at every ask (a claim against itself costs nothing), so one written to, sorted or cut is filed again. The bound: a held claim is never edited, nor swapped for one equal to it."""
+    if isinstance(ledger, _Filed):
+        return ledger               # one already filed (`_Filed.news`, `_Filed.truths`, a pool)
     kept = _SEEN_KEPT.pop(id(ledger), None)
-    if kept is None or kept.claims != ledger:
+    if kept is None or (kept.claims is not ledger and kept.claims != ledger):       # a tuple cannot have changed
         if len(_SEEN_KEPT) >= SEEN_KEPT_MOST:
             del _SEEN_KEPT[next(iter(_SEEN_KEPT))]          # the one longest unasked
         kept = _Filed(ledger)
     _SEEN_KEPT[id(ledger)] = kept                           # asked last
     return kept
+
+
+def _judgements(p) -> dict:
+    """THE ANSWERS `p`'S OWN JUDGEMENT HAS ALREADY GIVEN, kept while nothing it rests on has moved, for a reading of `p` alone (`regard_parts`). It rests on the ledger (this filing, `_filed`'s comparison)
+    and on the rest of the person such a reading may read: who they are, their stance rows, pursuits, convictions, scars, manner, what they remember of the forgotten, and their ties, each tie
+    as it stands (`Tenure._v` counts its edits). Every one is compared here at every ask, so no writer has to say that it wrote. A reading that comes to read another field of the person adds it here."""
+    filed = _filed(p.ledger)
+    stands = (p.id, tuple(p.stance), tuple(p.pursuits.items()), tuple(p.conviction.items()), tuple(p.scar.items()), tuple(p.manner_offset.items()), tuple(p.remembered.items()),
+              tuple(p.tenures), tuple(t._v for t in p.tenures))
+    if filed.stood != stands:
+        filed.stood, filed.judged = stands, {}
+    return filed.judged
 
 
 def stores_said(p: "Person", rung, since: Optional[tuple] = None) -> dict:
@@ -1516,7 +1541,7 @@ def claims_by_id(ledger) -> dict:
 #: THE FILINGS LAST MADE, `{id of the ledger: its filing}`: a person weighing hundreds of acts asks for his own each time, and his ledger does not change while he
 #: weighs. A filing holds its ledger, so no other list can come to its id. A cache: nothing in it is state.
 _SEEN_KEPT: dict = {}
-SEEN_KEPT_MOST = 256      # [JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]
+SEEN_KEPT_MOST = 512      # [JUSTIFIED: a bound on memory, above the realm's hundred persons, each with the copy they choose by and the ordinary man others picture; no result reads it]
 
 
 def _index_sightings(ledger) -> tuple:
@@ -2139,10 +2164,18 @@ def dues_unmet(p: Person, x: str, window: int) -> int:
 def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     """THE ADDENDS OF `regard`, which is their sum (`regard`'s docstring has the formula and the controls; this is its one owner, `CLAUDE.md` §8).
     With no `fx` every addend but `stored` is `0.0`; with the gains at 0, `judged`, `told` and `harmed` are; a `heritage_gain` of 0 makes `heritage`
-    `0.0` and reads none."""
-    stored = stance_toward(p, referent) + kept_opinion(p, referent)
+    `0.0` and reads none. Worked out once for a referent and kept while `p` stands as they did (`_judgements`)."""
     if fx is None:
-        return RegardParts(stored, 0.0, 0.0, 0.0)
+        return RegardParts(stance_toward(p, referent) + kept_opinion(p, referent), 0.0, 0.0, 0.0)
+    kept = _judgements(p)
+    if (referent, fx) not in kept:
+        kept[referent, fx] = _regard_parts(p, referent, fx)
+    return kept[referent, fx]
+
+
+def _regard_parts(p: Person, referent: str, fx) -> RegardParts:
+    """`regard_parts`, worked out."""
+    stored = stance_toward(p, referent) + kept_opinion(p, referent)
     jg = float(fx.get("judged_gain"))
     tg = float(fx.get("told_valence_gain"))
     if not (jg >= 0 and tg >= 0):
@@ -3467,14 +3500,24 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
     # own motives). Only the claim he made himself is skipped (no chain, held by its subject): a `self:` claim he was TOLD (a chain) is deposited as any told claim and is still said.
     # B11.83 (`U5c_VERBS_residue` §3 step 3): AND A MAN'S `absent` CLAIM (what a refused `with` taught HIM, `rosters.yaml: absence_claim`) IS NEVER OFFERED: nobody
     # else learns it, so it is not news he passes on (a hearer holding it would be the second holder the deposit exists to forbid).
-    pool = [c for c in claims if c.subject == subject and c.predicate not in (ABSENT_PREDICATE, BESTED)
-            and not (c.predicate.startswith(_SELF_STEMS) and not c.chain and c.holder == subject)] if claims else []
-    told_on = fx is not None and told_pairing_on(fx)
-    if told_on and claims:
+    filed = _filed(claims or ())
+    return _said(filed, _sayable(filed, subject, fx), fx, teller, tick, weigh, news)
+
+
+def _sayable(filed: _Filed, subject, fx) -> list:
+    """The claims of `filed` a telling about `subject` may pick among, in ledger order (`said_of`, whose notes say why each is in or out)."""
+    pool = [c for c in filed.claims if c.subject == subject and c.predicate not in (ABSENT_PREDICATE, BESTED)
+            and not (c.predicate.startswith(_SELF_STEMS) and not c.chain and c.holder == subject)]
+    if fx is not None and told_pairing_on(fx):
         # B11.22 (`08_FI_06` edit 2): AT `told_pairing` `on` THE POOL ALSO HOLDS THE DEEDS `subject` DID (`attributed_deeds`, the one owner), so a
         # witness asked about K can say the death of V that K's hand did. Ledger order is kept: the comparator's tie goes to the first found.
-        kept = {id(c) for c in pool} | {id(c) for c in attributed_deeds(claims, subject)}
-        pool = [c for c in claims if id(c) in kept]
+        kept = {id(c) for c in pool} | {id(c) for c in attributed_deeds(filed, subject)}
+        pool = [c for c in filed.claims if id(c) in kept]
+    return pool
+
+
+def _said(filed: _Filed, pool: list, fx, teller, tick: int, weigh, news: bool = True) -> "Said | None":
+    """`said_of`'s pick among `pool` (`_sayable`'s), a paired deed's sighting read off `filed`."""
     if news:
         pool = [c for c in pool if is_news(c)] or pool      # with nothing else to say he still says it: a row's `holds` conjunct needs a `said` (`issue`, `create_record`)
         pool = [c for c in pool if _names_a_person(c)] or pool
@@ -3495,14 +3538,14 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
             if hit:
                 pool = hit
                 break
-    reader =LedgerReader(pool, weigh, tick=tick, decay=0 if fx is None else fx.claim_decay())
+    reader = LedgerReader(_Filed(pool), weigh, tick=tick, decay=0 if fx is None else fx.claim_decay())
     # ABSENT: H-198 deception  (an `absent` hole row, read by harness/register.py; nothing reads this marker)
     # The pool holds the subject's claims, and at `told_pairing` `on` the deeds he did: its members are what is asked, so no second subject test is made.
     c = reader._best(lambda c: c.predicate != SEEN_PREDICATE) or reader.belief_among()
     if c is None:
         return None
     # B11.22 (`08_FI_06` edit 2): A PAIRED DEED CARRIES THE SIGHTING THE TELLER PAIRS WITH IT -- his own, or the one his telling carried to him.
-    pairing = paired_sighting(c, _seen_index(claims)) if told_on and c.predicate in PAIRED_KINDS and is_deed(c) else None
+    pairing = paired_sighting(c, filed.seen) if fx is not None and told_pairing_on(fx) and c.predicate in PAIRED_KINDS and is_deed(c) else None
     return Said(c.subject, c.predicate, c.value, reader.present(c), c.chain, pairing, c.touched)
 
 
@@ -3516,16 +3559,15 @@ def said_set(claims, subject, fx, teller: "Person | None" = None, *, pick=None, 
     n = fx.get("said_choices") if choose else 1
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
         raise ValueError(f"said_choices {n!r} is not a whole number of 1 or more (B11.10)")
-    pick = pick or said_of
+    if pick in (None, said_of):
+        return _said_news(_filed(claims or ()), subject, fx, teller, n, tick, weigh)
     def picked(rest) -> tuple:
-        # `said_of` gives the one `Said` or `None`; `lie_said_of` the tuple of every false value of the one claim it picked (v12 B11.54): both read as a tuple
-        got = pick(rest, subject, fx, teller, tick=tick, weigh=weigh)
-        return () if got is None else (got,) if isinstance(got, Said) else tuple(got)
+        # `lie_said_of` gives the tuple of every false value of the one claim it picked (v12 B11.54)
+        return tuple(pick(rest, subject, fx, teller, tick=tick, weigh=weigh) or ())
     first = picked(claims)
     if not first:
         return ()
-    # v17 NEWS/2: only the first pick may be what is never news (`said_of`, with nothing else to say); a further choice beside it must be news. A lie's pool is not narrowed.
-    rest = [c for c in claims if is_news(c)] if pick is said_of else claims
+    rest = claims                          # a lie's pool is not narrowed to news
     out, claims_said = list(first), 1      # `n` counts CLAIMS; a claim may be said more than one way
     while claims_said < n:
         rest = [c for c in rest if not (c.subject == out[-1].subject and c.predicate == out[-1].predicate)]
@@ -3534,6 +3576,34 @@ def said_set(claims, subject, fx, teller: "Person | None" = None, *, pick=None, 
             break
         out.extend(nxt)
         claims_said += 1
+    return tuple(out)
+
+
+def _bears_on_whose(c, subject: str) -> bool:
+    """Whether losing the claim `c` may change which of the other claims are `subject`'s deeds (`_Filed.deeds`): a sighting or a hand pairs a deed, a paper's content pairs a refusal, and a claim
+    that they exist or a word from them makes `subject` a person known (`known_persons`)."""
+    return (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) or content_kind(c) is not None or (c.subject == subject and c.predicate == KNOWN_PERSON_CLAIM.get("predicate"))
+            or bool(c.chain and c.chain[-1] == subject))
+
+
+def _said_news(filed: _Filed, subject, fx, teller, n: int, tick: int, weigh) -> tuple:
+    """`said_set` by `said_of`. v17 NEWS/2: only the first pick may be what is never news (with nothing else to say); a further choice beside it must be news.
+    A pick's claims leave what is read for the next. That leaves the same pool less them, unless one of them bears on whose a deed is (`_bears_on_whose`): then the pool is looked for again."""
+    said = _said(filed, _sayable(filed, subject, fx), fx, teller, tick, weigh)
+    out = [said] if said is not None else []
+    rest, pool, gone = filed.news, None, set()
+    while said is not None and len(out) < n:
+        cell = said.subject, said.predicate
+        gone.add(cell)
+        pool = _sayable(rest, subject, fx) if pool is None else pool
+        if any(_bears_on_whose(c, subject) for c in rest.cells.get(cell, ())):
+            rest = _Filed([c for c in rest.claims if (c.subject, c.predicate) not in gone])
+            pool = _sayable(rest, subject, fx)
+        else:
+            pool = [c for c in pool if (c.subject, c.predicate) != cell]
+        said = _said(rest, pool, fx, teller, tick, weigh)
+        if said is not None:
+            out.append(said)
     return tuple(out)
 
 
@@ -3631,7 +3701,7 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
 
     `weigh` (B09.07) is `said_of`'s: the one comparator the liar reads the cell he lies about by."""
     cells = [c for c in claims if c.subject == subject and is_cell(c)]
-    said = said_of(cells, subject, fx, teller, tick=tick, weigh=weigh, news=False)
+    said = said_of(_Filed(cells), subject, fx, teller, tick=tick, weigh=weigh, news=False)
     if said is None:
         return ()
     held = said.value
@@ -5058,7 +5128,7 @@ def believes(p, matter: str, fx, tick: int) -> float:
     (`present_confidence / Fixtures.confidence_default`: a claim nobody refreshed fades). Only a TRUTH-VALUED claim says which side he holds (the
     pool is the ledger's `bool` claims, as `lie_said_of`'s is its cells): a witnessed sitting about the man (`sitting:*`, a number or a name) is
     not what he believes of him, nor is a bond he holds of him (`bond:<ground>`, `True`: a relationship, `BOND_STEM`), nor a wish he heard about him (`WISH_STEM`: what ought to be is not what is). Nothing held is 0 [ASSUMPTION: the matter's `for` side asserts its claim as held; Jordan to correct]."""
-    said = said_of([c for c in p.ledger if isinstance(c.value, bool) and not c.predicate.startswith((BOND_STEM, f"{_verbs.WISH_STEM}:"))], matter, fx, p, tick=tick, news=False)
+    said = said_of(_filed(p.ledger).truths, matter, fx, p, tick=tick, news=False)
     if said is None:
         return 0.0
     sure =_clip(said.confidence / fx.get("confidence_default"), 0.0, 1.0)
