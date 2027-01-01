@@ -10778,9 +10778,9 @@ def matters_to_have_out(w: World, p: Person) -> dict:
 
 def worth_going_to_see(w: World, p: Person, q: Question) -> dict:
     """FIELDWORK, TRAVELLING TO SOMEBODY: `{whom: what about}`, WHOM `q` GIVES `p` CAUSE TO GO AND SEE (`rosters.yaml: worth_a_ride`): a no to have out, or talk against `p` or a harm done them by nobody knows whom, where `p` has not had it out with them or
-    been turned away by them this season or last. Of `p`'s own mind: somebody dead they have not heard is dead is among them."""
+    been turned away by them this season or last. Of `p`'s own mind: somebody dead they have not heard is dead is among them. Never a crowd, nor one who stands above `p`, on whom they cannot simply call (`about_town`)."""
     told_no, calls = matters_to_have_out(w, p), _calls_answered(w).get(p.id, {})
-    known = known_persons(p.ledger, p.id)
+    known = {x for x in known_persons(p.ledger, p.id) if not x.startswith(COHORT_PREFIX)} - set(officers_heard_of(w, p))
     done = {x for x, (when, on) in calls.items() if on is None and when[0] >= w.tick - 1}
     return {i: told_no.get(i, i) for i, name in q.occasions if name in WORTH_A_RIDE and i in known and (i in told_no or i not in done)}
 
