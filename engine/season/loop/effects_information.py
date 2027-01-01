@@ -44,7 +44,7 @@ from ..data.rosters import (
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
+from ..data.verbs import CONDEMNS_KEY, CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
 from ..queries import faction_q, world_q
 from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
@@ -2194,7 +2194,7 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if _held_cites(w, a.actor, d.get(CITES_KEY)) is None:
         return NO_CHANGE                  # a cite he does not hold: refused whole, before any write
     prop, held = _mint_utterance(w, a.actor, pid, mood or "OUGHT",
-                                 d.get("subject") or (said.subject if said is not None else None) or a.actor,
+                                 (said.subject if said is not None and d.get(CONDEMNS_KEY) else None) or d.get("subject") or (said.subject if said is not None else None) or a.actor,      # a judgment on a killing says who was killed
                                  d.get("predicate") or (said.predicate if said is not None else ""),
                                  d.get("value") if "value" in d or said is None else said.value)
 

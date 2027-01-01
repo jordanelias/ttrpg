@@ -491,6 +491,7 @@ rosters:
       matter.docketed: realm
       town.kept_well: settlement      # ED-FA-0158: whoever lives there knows how their lord kept it; the seats over it read it as they read its stores
       town.kept_badly: settlement
+      deed.condemned: realm        # ED-FA-0144: a judgment of the Church's is given out in its churches
 
   town_news:
     source: "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]"
@@ -783,7 +784,7 @@ rosters:
       (`data/rosters.py::check_told_on_kinds`, called by `loop/witness.py` with `data/verbs.py::EVENT_KINDS`). [ASSUMPTION; medium; Jordan to correct; revert:
       `values: []`, and an utterance passes its `said` on to nobody.]
       v17 NEWS/1 (W5): `interview.disclosed` left the roster -- the person interviewed is not handed the asker's own claim as news.
-    values: [proposition.believed, argument.won]     # v17 NEWS/4: a won argument leaves the point argued (`loop/witness.py::_told_items`)
+    values: [proposition.believed, argument.won, deed.condemned]     # v17 NEWS/4: a won argument leaves the point argued (`loop/witness.py::_told_items`)
 
   referent_classes:
     source: "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)"
@@ -3322,7 +3323,7 @@ rosters:
       sacked, damaged or raised (each names its town and not the building).
     values: [rule, against, use, safe, shelter, keep, mend, take, unity, orthodoxy]
     rows:
-      rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked]}
+      rule:       {serves: [duty.taken, detention.ended, rung.ceded, succession.claimed], hurts: [person.died, person.captured, arrest.made, case.opened, challenge.issued, plot.laid, tenure.revoked, deed.condemned]}
       against:    {serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # no blow struck at them: to curb a rival is not to kill one
       use:        {follows: true, serves: [person.captured, arrest.made, case.opened, plot.laid, tenure.revoked], hurts: [duty.taken, detention.ended]}      # `against`, but it pulls the house's own only by what was last done to them
       safe:       {serves: [detention.ended], hurts: [person.died, body.changed, person.captured, arrest.made, case.opened, plot.laid]}
@@ -5431,7 +5432,7 @@ rosters:
       his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
       A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row.
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
-    values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
+    values: [deed.condemned, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
              confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled, record.forged]
@@ -5456,6 +5457,7 @@ rosters:
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
       matter.dismissed:    {by: determine, doer: actor, touched: accused, weigh: none, patient: false, wrong: false}      # ED-FA-0144: a judge who throws out a case has helped the accused
+      deed.condemned:      {by: utter, doer: actor, touched: subject, weigh: none}      # ED-FA-0144: what one's house wants, and who was using the Church, weigh it (`goal_deeds`, `last_use`)
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
       tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}
@@ -5944,6 +5946,8 @@ rosters:
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     # ED-FA-0144: an offer of theirs would be taken with one more promise (`world_q.asked_back`): sending it again with that promise answers it. `steps: 0`: being asked is no reason of its own to
     # agree, so they do where they think enough of the one asking to bear what the promise costs (`person_q.promise_cost`). [ASSUMPTION; Jordan to correct; revert: delete the row]
+    # ED-FA-0144, A JUDGMENT ON A DEED: a wrong done by somebody in office that the head of the Church has heard of and not yet judged (`world_q.deeds_to_judge`). [ASSUMPTION; Jordan to correct: at the common worth]
+    deed_to_judge: {answered_by: [utter], slot: condemns}
     asked_back:  {answered_by: [covenant], slot: answers, asking: true, steps: 0}
     terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed

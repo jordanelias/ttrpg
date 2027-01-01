@@ -177,6 +177,10 @@ lanes:
         added: 19
         behaviour: >-
           a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
+      - batch: the Church judges a deed (ED-FA-0144)
+        added: 5
+        behaviour: >-
+          the head of the Church declares one deed of somebody in office wrong and whose it was, once; everyone hears both; the like done again after that is judged as such; the one judged turns on the Church; a killing is laid at the right hand; and to speak of somebody is no judgment
       - batch: being gained on (`ED-FA-0144`, 2027-01-01)
         added: 4
         behaviour: >-
