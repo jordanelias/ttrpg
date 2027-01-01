@@ -229,8 +229,7 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
         return NO_CHANGE
     if not _payload(a, "cohort", "troop_type", "count"):
         facts, base = _step_facts(w, a, rec, res), world_q.army_read(w, rec)[0]
-        left = world_q.army_men(composition.require(world_q.ARMY)(ArmyCommand(base, "discharge", facts)))
-        if 0 < left < world_q.army_floor() <= world_q.army_men(base):       # a peace target under the least an army holds does not cut it below that [ASSUMPTION; Jordan to correct]
+        if world_q.cut_too_small(base, facts):
             return short_of(a, "the army would be left too small to be one")
         return _apply(w, a, "discharge", facts, "army.discharged", res)
     if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"], raising=False):
