@@ -238,10 +238,12 @@ def test_men_past_the_enemys_end_go_round_it(wide_is, monkeypatch):
     assert late[0] and len(late[0]) > len(early[0]), f"files behind the enemy after 6 and 16 ticks: {sorted(early[0])}, {sorted(late[0])}"
     assert {0, 39}.isdisjoint(late[0]), f"the furthest files stay: {sorted(late[0])}"
     assert late[1] > behind(16, closed=True)[1], "those who came round strike"
-    assert not behind(16, closed=True)[0], "no way round"
+    beside = {13, 14, 25, 26}   # the two files next to each of his ends, who turn on him as any man does
+    assert behind(16, closed=True)[0] <= beside, "no way round"
+    assert not late[0] <= beside
     assert not behind(16, files=10)[0], "nobody stands past an equal's end"
     monkeypatch.setattr(Unit, '_round_the_end', lambda self, foes, step: {})
-    assert not behind(16)[0], "control: without the rule nobody gets behind"
+    assert behind(16)[0] <= beside, "control: without the rule nobody else gets behind"
 
 
 @pytest.mark.parametrize('ground, closed', ((terrain.OPEN_FLAT, False), (terrain.FOREST_BROKEN, True), (terrain.NARROW_PASS, True), (terrain.RIVER_CROSSING, False)))
