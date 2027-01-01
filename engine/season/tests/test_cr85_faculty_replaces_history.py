@@ -126,7 +126,7 @@ def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authore
     revert_b11a_scores(monkeypatch)
     w0 = build_realm(seed)
     authored = {p.capability[_ARMS] for p in w0.persons.values() if _ARMS in (p.capability or {})}
-    assert authored == {3, 5}, authored                       # the BA1.01 `arms` scores, read off the build (setup: the world has holders)
+    assert authored == {3, 4, 5}, authored                       # the BA1.01 `arms` scores, read off the build (setup: the world has holders)
     pool_add, pool_floor = pool_pair(w0.fixtures, FIGHT_DICE_SITE)
     scores = {untrained(w0.fixtures)} | authored | {v + 1 for v in authored}
     allowed = {(pool_of(a, 0, pool_add, pool_floor), opposed_ob(b, MU_PER_DIE)) for a in scores for b in scores}    # the module's own rate (A-71, B15.03)

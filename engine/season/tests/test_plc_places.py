@@ -48,8 +48,11 @@ def test_every_settlement_gains_its_own_buildings_and_nobody_moves(built):
             if "site" in b:
                 assert any(s.rung == bid and s.kind == b["site"]["kind"] for s in shipped.sites.values()), bid
     homes = lambda w: {p: sorted(t.object for t in w.tenures if t.subject == p and t.kind == "reside") for p in w.persons}
-    # The duke of Varfell and his guard are the two the control cannot house: his `npcs.yaml` home is the jarls' hall, which only the fragment builds.
-    duke = {"p_npc_052", "cohort_guard_off_duke_varfell"}
+    # The duke of Varfell, his guard and the people of the four cities (ED-WR-0130) are those the control cannot house where they live: each one's `npcs.yaml` home is a building only the fragment builds.
+    written = {f"p_{realm._slug(r['case'])}": r["home"] for r in realm.npcs()}
+    new = {p for p, home in written.items() if home in shipped.rungs and home not in control.rungs}
+    assert "p_npc_052" in new and all(homes(shipped)[p] == [written[p]] for p in new), "a person does not live where their row says"
+    duke = new | {"cohort_guard_off_duke_varfell"}
     assert homes(shipped)["p_npc_052"] == [f"b_{realm._slug('S-031')}_jarls_hall"]
     assert homes(shipped)["cohort_guard_off_duke_varfell"] == [realm.settlement_rung_id("S-031")]
     assert {p: r for p, r in homes(shipped).items() if p not in duke} == {p: r for p, r in homes(control).items() if p not in duke}

@@ -140,7 +140,8 @@ def test_the_lands_follow_the_seat_past_a_claim_that_lapsed():
 def test_a_kin_heir_is_offered_the_land_a_dead_person_left():
     """CRT-002: the act forms in play, not only when built by hand. CONTROL: somebody who is no heir forms none."""
     w = build_realm(0)
-    dead, heir, stranger = [p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)][:3]
+    tied = {t.subject for t in w.tenures if t.kind == "kin" and t.live}            # a widow would come before the child planted here (`estate_heir_order`), so the three have no family
+    dead, heir, stranger = [p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p) and p not in tied][:3]
     held = next(t for t in w.tenures if t.kind == "hold" and t.live and t.subject == _holder(w, VARFELL) and t.object in w.rungs)
     land, held.until = held.object, w.tick        # a person with no seat holds the province, for this world
     w.persons[dead].tenures.append(Tenure("hold_land", dead, land, "hold", w.tick))

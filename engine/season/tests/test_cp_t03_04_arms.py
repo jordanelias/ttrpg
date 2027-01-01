@@ -69,7 +69,7 @@ def test_only_the_authored_capabilities_hold_arms_at_landing_not_the_overlay():
     from ..harness.corpus_run import cast_overlay
     authored = {f"p_{cid.lower().replace('-', '_')}": cast.capabilities_of(r)[KEY]
                 for cid, r in cast.load().items() if KEY in cast.capabilities_of(r)}
-    assert len(authored) == 11, authored
+    assert len(authored) == 16, authored        # ED-WR-0130: five more
     seen = 0
     for seed in (0, 1, 2):
         got = {}
@@ -188,7 +188,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
-    assert len(authored) == 11 and set(authored.values()) == {3, 5}, authored
+    assert len(authored) == 16 and set(authored.values()) == {3, 4, 5}, authored        # ED-WR-0130: five more, at 3, 4 and 5
     assert _a_season_of_fights(w, skip=authored, rounds=2) == 6          # two rounds, so whoever the first mints a rank rolls again while he holds it
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);

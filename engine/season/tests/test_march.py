@@ -78,6 +78,9 @@ from ._before_walls import before_the_walls, give_army, give_men, rest_away  # n
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 
+_CATHEDRAL = 9       # the Church's named people who live at `set_s_036`, Himmelenger: six, and since ED-WR-0130 its almoner, keeper of the spring and Templar commander
+
+
 def _march_act(actor: str, target: str, via: str, act_id: str = "m1") -> Act:
     return Act(id=act_id, actor=actor, verb="march", payload={"subject": target}, via=via)
 
@@ -111,8 +114,8 @@ def _weigh(w, pids, weight):
 
 
 def _contested(w, attacker_weight=3, defender_weight=10):
-    """The realm's Crown pair on `set_s_014` (two persons) marching on the Church's six at `set_s_036`, made a FIGHT the attacker
-    loses: each marcher 3,000 troops against six of 10,000. (B17.16: at the shipped weights of 1 and 2 a field is a thousand or
+    """The realm's Crown pair on `set_s_014` (two persons) marching on the Church's nine at `set_s_036`, made a FIGHT the attacker
+    loses: each marcher 3,000 troops against nine of 10,000. (B17.16: at the shipped weights of 1 and 2 a field is a thousand or
     two thousand troops a side and is fought, not routed on contact.)"""
     _weigh(w, world_q.mustered(w, "set_s_014", "fac_valorsmark"), attacker_weight)
     return _weigh(w, world_q.mustered(w, "set_s_036", "fac_church_of_solmund"), defender_weight)
@@ -129,8 +132,8 @@ def _new_rows(w, pid, before: dict) -> set:
 
 
 def test_a_lost_field_writes_casualties_and_stance_on_the_attacker_only(monkeypatch):
-    """`p_npc_033`/`p_npc_035` (Crown, 2) march on `set_s_036` (Church of Solmund, 6 defenders)
-    and lose. The attacker's own army takes the casualties; the six defenders are untouched --
+    """`p_npc_033`/`p_npc_035` (Crown, 2) march on `set_s_036` (Church of Solmund, 9 defenders)
+    and lose. The attacker's own army takes the casualties; the nine defenders are untouched --
     the falsifying check for claim 2 above, on a real fight rather than a hand-built degree.
 
     ⚠ `field_grudge_weight` AND `field_morale_weight` ARE SWEPT TO DIFFERENT VALUES HERE,
@@ -149,8 +152,8 @@ def test_a_lost_field_writes_casualties_and_stance_on_the_attacker_only(monkeypa
     w.fixtures = w.fixtures.sweep("field_grudge_weight", 3)
     attackers = world_q.mustered(w, "set_s_014", "fac_valorsmark")
     defenders = world_q.mustered(w, "set_s_036", "fac_church_of_solmund")
-    assert len(attackers) == 2 and len(defenders) == 6, (
-        f"the fixture no longer gives a 2-v-6 mismatch here ({attackers}, {defenders}); "
+    assert len(attackers) == 2 and len(defenders) == _CATHEDRAL, (
+        f"the fixture no longer gives a 2-v-9 mismatch here ({attackers}, {defenders}); "
         "pick an origin/target pair that still does")
     before_a = {pid: w.persons[pid].body for pid in attackers}
     before_d = {pid: w.persons[pid].body for pid in defenders}
@@ -479,15 +482,15 @@ def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle
     # the sibling test cannot is that a chooser-formed act reaches a real fight at all.
     attackers = world_q.mustered(w, "set_s_014", "fac_valorsmark")
     defenders = world_q.mustered(w, "set_s_036", "fac_church_of_solmund")
-    assert len(attackers) == 2 and len(defenders) == 6, (
-        f"the fixture no longer gives a 2-v-6 mismatch here ({attackers}, {defenders}); "
+    assert len(attackers) == 2 and len(defenders) == _CATHEDRAL, (
+        f"the fixture no longer gives a 2-v-9 mismatch here ({attackers}, {defenders}); "
         "pick an origin/target pair that still does")
 
     events = _fold_one(w, act, contest_max_depth=2)
     kinds = [(e.kind, e.degree) for e in events]
     assert ("march.declared", "Declared") in kinds
     # THE FALSIFIER: a REAL field battle, not merely a formed-and-declared attempt. `Lost` is the
-    # ATTACKER's own outcome (`seam/ladder.py::field_degree`) at this fixture's 2-v-6 mismatch.
+    # ATTACKER's own outcome (`seam/ladder.py::field_degree`) at this fixture's 2-v-9 mismatch.
     assert ("field.lost", "Lost") in kinds, (
         f"expected a real field battle (`field.lost`), got {kinds} -- the chooser-formed act "
         "never reached a fight")
@@ -729,7 +732,7 @@ def _drawn_fold(w, model=None):
     sides, their bodies and stance rows and `contain` targets before, and the events."""
     attackers = world_q.mustered(w, "set_s_014", CROWN)
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
-    assert len(attackers) == 2 and len(defenders) == 6, f"fixture moved ({attackers}, {defenders}): re-read it"
+    assert len(attackers) == 2 and len(defenders) == _CATHEDRAL, f"fixture moved ({attackers}, {defenders}): re-read it"
     _weigh(w, attackers + defenders, 2)      # WOUNDS: a field cuts crowds by their share; a person of name it never does (`test_wounds.py`)
     snap = {pid: (w.persons[pid].body, list(w.persons[pid].stance or []), [t.id for t in w.tenures if t.subject == pid and t.kind == "contain"],
                   world_q.home_of(w).get(pid)) for pid in attackers + defenders}
@@ -1280,12 +1283,12 @@ def test_in13_exit_vii_an_opposed_won_removes_no_defender_and_the_seizure_is_adm
 def test_in13_h212_a_lone_resident_no_longer_takes_the_church_seat_at_seed_0_with_no_field_fought():
     """H-212's cite, EXECUTED rather than inspected, RE-RECORDED at B21b.04 (CP-T09-04 (b): 'one resident suffices' is replaced by the
     plurality, Pax Pamir's rule): on an UNMODIFIED `build_realm(0)` (no `_no_resident_crown` edit) the Crown is `mustered` at the Church's
-    `set_s_036` through its resident `p_npc_037` alone, against the Church's six, so the Crown seat granted `issue` whose purview
+    `set_s_036` through its resident `p_npc_037` alone, against the Church's nine, so the Crown seat granted `issue` whose purview
     reaches the town (`off_king`, the realm) no longer seizes it with no march and no field: it was `rung.seized` before this
-    arm was re-recorded (one Crown resident against the Church's six, `occupying_faction` licenses nobody)."""
+    arm was re-recorded (one Crown resident against the Church's own, `occupying_faction` licenses nobody)."""
     w = build_realm(0)
     assert world_q.mustered(w, "set_s_036", CROWN) == ["p_npc_037"]
-    assert (len(world_q.mustered(w, "set_s_036", CROWN)), len(world_q.mustered(w, "set_s_036", CHURCH))) == (1, 6)
+    assert (len(world_q.mustered(w, "set_s_036", CROWN)), len(world_q.mustered(w, "set_s_036", CHURCH))) == (1, _CATHEDRAL)
     assert world_q.holder_faction_of(w, "set_s_036") == CHURCH
     assert occupying_faction(w, "off_king", "set_s_036") is None
     assert _seize_kinds(w, "set_s_036") == ["seize.refused"]
@@ -1321,24 +1324,25 @@ def _station(w, pids, town, tid):
 
 
 def test_a_town_is_taken_when_the_seat_faction_outnumbers_the_holder():
-    """CP-T09-04 (b)'s other half, no field fought, FALSIFIER (2): eight Crown soldiers against the Church's six and the town's two weights of
-    townsfolk -- a tie, which is not 'strictly more' -- and the seizure is refused; one more (nine against eight) is `rung.seized`
-    and the Crown holds the town. The Church's six are untouched throughout, so the one change is the Crown's count."""
+    """CP-T09-04 (b)'s other half, no field fought, FALSIFIER (2): eleven Crown soldiers against the Church's nine and the town's two weights of
+    townsfolk -- a tie, which is not 'strictly more' -- and the seizure is refused; one more (twelve against eleven) is `rung.seized`
+    and the Crown holds the town. The Church's nine are untouched throughout, so the one change is the Crown's count."""
     w = build_realm(0)
     church = world_q.mustered(w, "set_s_036", CHURCH)
     crown_elsewhere = [p for p in world_q.members(w, CROWN) if p not in world_q.mustered(w, "set_s_036", CROWN)]
-    assert len(crown_elsewhere) >= 8, "fixture moved: the Crown has fewer than eight more members"
-    _brought(w, world_q.mustered(w, "set_s_036", CROWN) + crown_elsewhere[:7], "set_s_036", "t_b21b04_tie")
-    assert len(world_q.mustered(w, "set_s_036", CROWN)) == len(church) + _TOWNSFOLK == 8
+    tie = _CATHEDRAL + _TOWNSFOLK                # the resident Crown member and `tie - 1` more make the tie
+    assert len(crown_elsewhere) >= tie, "fixture moved: the Crown has too few members elsewhere to outnumber the town"
+    _brought(w, world_q.mustered(w, "set_s_036", CROWN) + crown_elsewhere[:tie - 1], "set_s_036", "t_b21b04_tie")
+    assert len(world_q.mustered(w, "set_s_036", CROWN)) == len(church) + _TOWNSFOLK == tie
     assert _seize_kinds(w, "set_s_036") == ["seize.refused"]
-    _brought(w, crown_elsewhere[7:8], "set_s_036", "t_b21b04_more")
-    assert len(world_q.mustered(w, "set_s_036", CROWN)) == 9 and world_q.mustered(w, "set_s_036", CHURCH) == church
+    _brought(w, crown_elsewhere[tie - 1:tie], "set_s_036", "t_b21b04_more")
+    assert len(world_q.mustered(w, "set_s_036", CROWN)) == tie + 1 and world_q.mustered(w, "set_s_036", CHURCH) == church
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
     assert world_q.holder_faction_of(w, "set_s_036") == CROWN
 
 
 def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
-    """WAR/2 (W6), the held town: the Crown's one soldier against the Church's six and the town's two takes it when he stands for nine heads and the six for one each."""
+    """WAR/2 (W6), the held town: the Crown's one soldier against the Church's nine and the town's two takes it when he stands for twelve heads and the nine for one each."""
     w = build_realm(0)
     assert len(world_q.mustered(w, "set_s_036", CROWN)) == 1 and _seize_kinds(w, "set_s_036") == ["seize.refused"]
     _brought(w, world_q.mustered(w, "set_s_036", CROWN), "set_s_036", "t_war2_in")      # he is there as a soldier
@@ -1350,9 +1354,9 @@ def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
         w.acts.append(_march_act(actor, "set_s_036", via, act_id=f"m_{via}"))        # its own win licenses; an ally's after it leaves that be; the holder's ends it
         w.log.append(Event(f"ev_{via}", "field.won", [], [f"m_{via}"], w.tick))
         assert occupying_faction(w, "off_king", "set_s_036") == licensed, via
-    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 8)
-    assert _seize_kinds(w, "set_s_036", act_id="z1c") == ["seize.refused"]      # eight against eight
-    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 9)
+    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), _CATHEDRAL + _TOWNSFOLK)
+    assert _seize_kinds(w, "set_s_036", act_id="z1c") == ["seize.refused"]      # eleven against eleven
+    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), _CATHEDRAL + _TOWNSFOLK + 1)
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
 
 
@@ -1476,14 +1480,14 @@ def test_a_seats_obligee_at_home_marches_in_its_army():
 
 def test_a_seats_obligee_standing_in_a_town_is_its_occupation():
     """`occupying_faction` reads the same people (RE-RECORDED at B21b.04, CP-T09-04 (b)'s plurality, AM-F-13's obligee-only arm): the
-    Crown has nobody mustered at the Church's cathedral `set_s_036` (the resident Crown member is re-housed) and the Church's six
+    Crown has nobody mustered at the Church's cathedral `set_s_036` (the resident Crown member is re-housed) and the Church's nine
     are re-housed away but one, so the licence fails for want of presence; the Spymaster's obligee `p_npc_006`, standing at that
     settlement, is the presence that makes it the Crown's to take -- one man against none, the obligee counting toward the plurality.
     CONTROLS: the same man unsworn licenses nothing, and one Church member left against the one obligee is a tie, which is not 'strictly
     more'."""
     w = _no_resident_crown(build_realm(0))
     church = world_q.mustered(w, "set_s_036", CHURCH)
-    assert len(church) == 6
+    assert len(church) == _CATHEDRAL
     _station(w, church[1:], "b_s_014_barracks", "t_b21b04_church_away")
     _brought(w, ["p_npc_006"], "set_s_036", "t_b2179_006_at", "off_spymaster")
     assert world_q.mustered(w, "set_s_036", CHURCH) == church[:1]
@@ -1503,7 +1507,7 @@ _BELIEVER, _SEAT, _TARGET = "p_npc_033", "off_spymaster", "set_s_036"
 
 
 def _small_field(seed, samples=None):
-    """The shipped realm at `seed` with the Church's six at `set_s_036` cut to two of weight 2 (the other four stand at the Crown's barracks,
+    """The shipped realm at `seed` with the Church's people at `set_s_036` cut to two of weight 2 (the others stand at the Crown's barracks,
     outside the muster) against the Crown's two at `set_s_014`: a field the marchers lose, at a cost of a fraction of a second a sample (six of
     weight 1 costs half a second, and a field this small is the swingiest the model deals: two of weight 1 are won on some seeds).
     `samples` sweeps `believed_field_samples` for a test that asks many times."""
@@ -1604,7 +1608,7 @@ def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not
 # B20.14 (SCN §G; A-80): AFTER A WON FIELD, THE ROUTED RE-HOMED AND A GRUDGE EASED.
 # ---------------------------------------------------------------------------------------------------------------------
 def _won_planted(w, defender_parts=()):
-    """A constructed `Won` (the defenders routed, the marchers whole) over the Crown's pair and the Church's six, folded through the real driver; the
+    """A constructed `Won` (the defenders routed, the marchers whole) over the Crown's pair and the Church's nine, folded through the real driver; the
     marchers' arrival, the casualties and the aftermath are the effect's own. `defender_parts` are `(id, fraction, routed)` triples. Returns the Events."""
     attackers = world_q.mustered(w, "set_s_014", CROWN)
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
@@ -1616,7 +1620,7 @@ def test_won_rehomes_a_routed_defender():
     """SCN gate 6, first half (B20.14): after a folded `field.won` with a routed defender the gate's `muster` basis admits (`may_muster`: sworn to the
     Spymaster's seat, the seat the act exercises) whose faction holds another rung, `mustered(target, loser)` is empty -- he stands under the rung his faction
     holds above the field (`terr_T9`) and no longer under the town, alive, with the journey written. Falsifier: a routed defender left on the lost field.
-    CONTROLS, one change each: `field_aftermath: off` leaves all six where the field beat them; a defender whose own part held stays (the write follows the
+    CONTROLS, one change each: `field_aftermath: off` leaves all nine where the field beat them; a defender whose own part held stays (the write follows the
     part, not the side); a `Lost` band re-homes nobody; and the SHIPPED realm's defenders, sworn to nobody of the aggressor's, stay mustered and the march
     is not refused -- the gate's muster basis is the seat's own people's law (K-33, K-52), so a beaten rival's flight is not this act's to write (the
     remainder is `hole_register.yaml`'s B20 row). Game state: the `contain` edges the real fold writes. Lane: season_loop; suite: mb."""
@@ -1627,7 +1631,7 @@ def test_won_rehomes_a_routed_defender():
     w = build_realm(0)
     assert w.fixtures.get("field_aftermath") == "withdraw"
     defenders = sworn(w)
-    assert len(defenders) == 6
+    assert len(defenders) == _CATHEDRAL
     events = _won_planted(w)
     assert ("field.won", "Won") in [(e.kind, e.degree) for e in events], [(e.kind, e.degree) for e in events]
     assert world_q.mustered(w, "set_s_036", CHURCH) == [], "a routed defender was left on the field he lost"

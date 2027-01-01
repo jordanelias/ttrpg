@@ -47,8 +47,8 @@ from ..queries.person_q import KNOWN_PERSON_CLAIM, known_persons
 from ..queries.world_q import faction_holding
 
 SEEDS = (0, 1, 2)
-PERSONS_AT_BUILD = 100           # B11F1.04: 51 authored cohort rows (the guard cohorts make 54 cohorts), 86 -> 100 persons; the 14 added cohorts know no one
-KNOW_NONE_AT_BUILD = 56          # of 100, every seed (read, see the docstring; 44 + the 14 cohorts B11F1.04 adds, less the two Wardens, who know each other since they are a body (ED-IN-0611): a cohort, like the 37, knows no one)
+PERSONS_AT_BUILD = 131           # ED-WR-0130: 31 more named people, 100 -> 131; B11F1.04: 51 authored cohort rows (the guard cohorts make 54 cohorts), 86 -> 100 persons; the 14 added cohorts know no one
+KNOW_NONE_AT_BUILD = 57          # of 131, every seed (ED-WR-0130: of the 31 more, only NPC-121, the pilgrim of no faction, knows no one; read, see the docstring; 44 + the 14 cohorts B11F1.04 adds, less the two Wardens, who know each other since they are a body (ED-IN-0611): a cohort, like the 37, knows no one)
 JORDANS_EXAMPLE = frozenset({"King", "Queen", "Duke", "Duchess"})   # his words, an independent pin on the floor
 
 
@@ -119,7 +119,7 @@ def test_the_realm_starts_with_acquaintances_on_every_seed(worlds):
         assert _know_none(off) == PERSONS_AT_BUILD - len(knowers), (_know_none(off), sorted(knowers))
         checked += _assert_acquainted(on)
         assert sorted(on._acquaintances) == sorted(f"c_acq_{a}_{b}" for a, b in _expected_pairs(on))
-    assert checked == 3 * 238, checked          # ED-IN-0611: the two Wardens know each other
+    assert checked == 3 * 698, checked          # ED-WR-0130: 238 -> 698, each new person knowing and known by their own faction; ED-IN-0611: the two Wardens know each other
 
 
 def test_the_high_status_set_is_the_throne_its_consort_and_the_duchy_seats(worlds):
@@ -146,7 +146,7 @@ def test_tell_forms_for_persons_it_formed_for_none():
     # v19 small offices: the Riskbreakers are sworn to the Grand Master, who is told of them, 5 -> 6
     # ED-IN-0611: Orm is sworn to the Warden-Chief, who is told of him, 6 -> 7
     assert _tell_formers(off) == len(_oath_knowers(off)) == 7, (_tell_formers(off), sorted(_oath_knowers(off)))
-    assert _tell_formers(on) == 44          # ED-IN-0611: the two Wardens, a body now, have each other to tell of
+    assert _tell_formers(on) == 74          # ED-WR-0130: thirty of the 31 have somebody to tell; ED-IN-0611: the two Wardens, a body now, have each other to tell of
 
 
 def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_out(worlds):

@@ -5149,6 +5149,22 @@
           "note": "[LIVE]. draft row DOUBLY superseded (r2 03 \u00a7A.13.2 ***): its own note records an unresolved cross-document conflict, and Peder Almstedt is one of five names the 2026-09-13 NPC-behaviour ruling drops from Hafenmark's council -- the live `Ministries`/Crown seating wins, not the draft's `Senior Parliamentary Chair`/Hafenmark reading."
         },
         {
+          "id": "off_clerk_of_accounts",
+          "post": "Clerk of Accounts",
+          "rung": {
+            "territory": "T1"
+          },
+          "body": "Ministries",
+          "faction": null,
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-093",
+          "obligees": [],
+          "source": "references/npc_registry.yaml NPC-093 (`Crown (Ministry)`, `Clerk of Accounts`)",
+          "note": "[LIVE], `proposed` status. ED-WR-0130."
+        },
+        {
           "id": "off_guard_captain",
           "post": "Royal Guard Captain",
           "rung": {
@@ -5491,6 +5507,25 @@
           "obligees": [],
           "source": "harness/populated.py -- no draft row",
           "note": "[LIVE], `proposed` status. Same marginal call as `off_commune_rep_hm`."
+        },
+        {
+          "id": "off_jarl_southern_farms",
+          "post": "Jarl of the southern farms",
+          "rung": {
+            "territory": "T12"
+          },
+          "body": "Jarl Council",
+          "faction": null,
+          "remit_acts": [
+            "determine"
+          ],
+          "modifier": "minor",
+          "conferral": "elected",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-110",
+          "obligees": [],
+          "source": "references/npc_registry.yaml NPC-110 (`Varfell (Jarl Council)`, `Jarl of the southern farms`)",
+          "note": "[LIVE], `proposed` status. ED-WR-0130."
         },
         {
           "id": "off_grand_master",

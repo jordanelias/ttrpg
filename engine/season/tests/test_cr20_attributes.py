@@ -202,7 +202,7 @@ def test_no_row_and_no_stats_are_absent_and_the_shipped_cast_parses():
     assert cast.attributes_of({}) == {} and cast.attributes_of({"id": "X"}) == {}
     assert cast.attributes_of({"id": "X", "stats": None}) == {}
     every = {cid: cast.attributes_of(r) for cid, r in cast.load().items()}
-    assert len(every) == 46 and sum(bool(v) for v in every.values()) >= 1, "the registry read no value at all"
+    assert len(every) == 77 and sum(bool(v) for v in every.values()) >= 1, "the registry read no value at all"
     assert every["NPC-001"] == {"attr.mind.acuity": 5, "attr.mind.focus": 5, "attr.body.endurance": 4,
                                 "attr.social.attunement": 3, "attr.social.charisma": 3, "attr.social.grace": 3}
     assert all(set(v) <= set(descriptors.ATTRIBUTES) for v in every.values())
@@ -259,7 +259,7 @@ def test_the_realm_reads_the_cast_stats_only_on_the_arm_that_is_switched_on():
         authored += bool(stated)
         checked += 1
     assert checked == len(on.persons) and checked > 1
-    assert authored == 43, authored           # NPC-001 (before the batch) and the 42 BA1.01 states (NPC-001 not among them)
+    assert authored == 74, authored           # the 31 of ED-WR-0130, each with `stats:`, and the 43 before them: NPC-001 (before the batch) and the 42 BA1.01 states (NPC-001 not among them)
 
 
 # ======================================================================================

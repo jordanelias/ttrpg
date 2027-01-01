@@ -577,6 +577,21 @@ seats:
     source:     "cases/exercises/NPC-008.yaml (authored office overlay)"
     note:       "[LIVE]. draft row DOUBLY superseded (r2 03 §A.13.2 ***): its own note records an unresolved cross-document conflict, and Peder Almstedt is one of five names the 2026-09-13 NPC-behaviour ruling drops from Hafenmark's council -- the live `Ministries`/Crown seating wins, not the draft's `Senior Parliamentary Chair`/Hafenmark reading."
 
+  # ED-WR-0130: the clerk who adds up the palace's accounts. No remit act, as `off_guild_comptroller` (an accounts post) has none: he reckons, and others act on it.
+  # [ASSUMPTION; medium; Jordan to correct; revert: `faction: "Crown"` on NPC-093 and no row]
+  - id:         off_clerk_of_accounts
+    post:       "Clerk of Accounts"
+    rung:       {territory: "T1"}
+    body:       "Ministries"
+    faction:    null
+    remit_acts: []
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-093"
+    obligees:   []
+    source:     "references/npc_registry.yaml NPC-093 (`Crown (Ministry)`, `Clerk of Accounts`)"
+    note:       "[LIVE], `proposed` status. ED-WR-0130."
+
   - id:         off_guard_captain
     post:       "Royal Guard Captain"
     rung:       {territory: "T1"}
@@ -829,6 +844,22 @@ seats:
     obligees:   []
     source:     "harness/populated.py -- no draft row"
     note:       "[LIVE], `proposed` status. Same marginal call as `off_commune_rep_hm`."
+
+  # ED-WR-0130: the jarl among the four cities' people, seated as his fellow jarls are (T12, the ducal seat; `determine`, so he is an elector of the duke).
+  # [ASSUMPTION; medium; Jordan to correct; revert: `faction: "Varfell"` on NPC-110 and no row, which leaves him a landholder with no seat on the council]
+  - id:         off_jarl_southern_farms
+    post:       "Jarl of the southern farms"
+    rung:       {territory: "T12"}
+    body:       "Jarl Council"
+    faction:    null
+    remit_acts: [determine]
+    modifier:   minor   # a bench seat, as `off_senior_jarl_west`
+    conferral:  elected
+    revocation: rung_above_same_faction
+    holder:     "NPC-110"
+    obligees:   []
+    source:     "references/npc_registry.yaml NPC-110 (`Varfell (Jarl Council)`, `Jarl of the southern farms`)"
+    note:       "[LIVE], `proposed` status. ED-WR-0130."
 
   - id:         off_grand_master
     post:       "Grand Master"

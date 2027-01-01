@@ -201,7 +201,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     exactly old enough that the hazard is 1, one FULL season runs on the built realm.
       * MATTER writes `person.died` for him alone, chained to ROOT (no prior), placed where he stood;
       * the persons at his place hold claims `person.died` naming him (floor >= 1 such persons);
-      * no person elsewhere holds any claim naming him (floor >= 1 such persons checked);
+      * of the persons elsewhere, his kin alone hold a claim of his death, being told of it (v19 AFTERMATH: `epistemic.py`; floor >= 1 kinless person checked);
       * whoever may fill a seat he left has heard that it closed (v19 JOINING).
     The step-0 reading is `test_in34_control_at_the_shipped_rates_nobody_dies_however_old`. NOT CLAIMED: vacancy claims about his OFFICE or the closed
     HOLD -- H-206's NOT DONE, a different fan-out. The holder is the first seat-holder with company,
@@ -221,7 +221,8 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     here = {p for p in w.persons if p != holder and home.get(p) == place}
     away = {p for p in w.persons if p != holder and home.get(p) != place}
-    assert len(here) >= 1 and len(away) >= 1
+    kin = {t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == holder} & away      # ED-FA-0162 gave the holder a brother or sister in another town
+    assert len(here) >= 1 and len(away - kin) >= 1
     assert world_q.body_hazard(w, holder) == 1.0
     others_hazard = [world_q.body_hazard(w, p) for p in w.persons if p != holder]
     assert not any(others_hazard), "someone else is old enough to die; the arm is not about one holder"
@@ -242,7 +243,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     # `c.doer != p` (B11 lane A): an away man who tried an act on the dead holder reads `exists:Person` 0 off his OWN refusal, which is no news of the death reaching him; dropping the filter reds arm 0.25 (re-run at the B01 close).
     on_away = {p: [c for c in cs if c.id not in at_build and c.doer != p] for p, cs in named(w, holder, away, "person.died").items()}
     on_away = {p: cs for p, cs in on_away.items() if cs}
-    assert not on_away, f"{len(on_away)} persons out of reach hold a claim naming him: {sorted(on_away)}"
+    assert set(on_away) == kin, f"out of reach, {sorted(on_away)} hold a claim naming him and his kin are {sorted(kin)}"
     may_appoint = {(t.subject, seat) for seat in seats for t in w.tenures
                    if t.kind == "hold" and t.live and ADMIT_ACT in t.granted_acts and t.subject in w.persons and world_q.may_fill(w, t.subject, t.object, w.offices[seat])}
     assert any(c.subject == seat and c.predicate == "tenure.closed" for p, seat in may_appoint for c in w.persons[p].ledger), "nobody who may fill a seat he left has heard it closed"
