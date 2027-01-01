@@ -6657,7 +6657,7 @@
         },
         "soft_means": {
           "source": "ED-FA-0144 (three rulers, where the ladder ends)",
-          "note": "THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]",
+          "note": "THE MEANS SHORT OF WAR: two different ones not yet tried on a house weigh heavily against a war on it, and forbid none (`world_q.means_untried`, `choose.haste_term`; ED-FA-0174). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]",
           "values": {
             "petition": [
               "subject",

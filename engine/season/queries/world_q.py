@@ -7844,7 +7844,7 @@ def unsettled(w: World, p: Person) -> tuple:
 # WAR BUILDS UP, THEN TIPS (Jordan, 2026-12-31, ED-FA-0127: "War is something that needs to occur after building up over time then there's a tipping point"). No number is kept: both are read from what the head remembers.
 WAR_BUILD = len(SEASONS_OF_YEAR)      # the seasons since the first harm before a quarrel has built up: a year. [Jordan, 2027-01-01: "with the build-up and last straw", put as at least a year]
 WAR_HARM_SEASONS = 2   # and the different seasons harm must have come in, so that one bad season is no build-up [ASSUMPTION; Jordan to correct]
-WAR_MEANS = 2          # the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]
+WAR_MEANS = 2          # the different soft means a head has tried before nothing of that kind weighs against a war (`means_untried`) [ASSUMPTION; Jordan to correct: how many]
 WAR_STRAW_GRADE = 1    # the least grave harm that can be the last straw in the first year a demand stands (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]
 
 
@@ -7985,7 +7985,7 @@ def last_straw(w: World, p: Person, harms: tuple, asked: Proposition) -> Optiona
     return None if fresh is None or fresh == harms[0][2] else (fresh, harms[0][2])
 
 
-WAR_ASK, WAR_APPEAL, WAR_MEANS_OWED, WAR_OPEN = "ask", "appeal", "means", "open"
+WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
 WAR_WEARY = state_line("war_standing", "weary")          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
 
 
@@ -8004,19 +8004,21 @@ def means_tried(w: World, p: Person, target: str, since: int) -> frozenset:
 
 
 def _struck_first(p: Person, harms: tuple) -> bool:
-    """IS ONE OF `harms` A TOWN OR LAND OF THEIRS BESIEGED OR TAKEN: the two soft means bind whoever opens a war, and not a head answering force."""
+    """IS ONE OF `harms` A TOWN OR LAND OF THEIRS BESIEGED OR TAKEN: the soft means not yet tried weigh on whoever opens a war, and not on a head answering force."""
     ids = {i for _when, _grade, i in harms}
     return any(c.id in ids and c.predicate in WAR_ON_PLACES for c in p.ledger)
 
 
-def means_owed(w: World, p: Person) -> tuple:
-    """WHOSE HOUSE `p` COULD GO TO WAR WITH BUT FOR SOFT MEANS NOT YET TRIED (`WAR_MEANS_OWED`), by their heads: the occasion `war_means`, which says so to whoever plays them."""
-    return tuple(h for own in declares_for(w, p) for target in sorted(FACTION_BY_PROP) if war_stage(w, p, own, target) == WAR_MEANS_OWED and (h := head(w, target)) is not None)
+def means_untried(w: World, p: Person, targets) -> tuple:
+    """`((power, its head), ...)`: OF `targets`, THE POWERS `p` MAY NOW DECLARE WAR ON WITHOUT HAVING TRIED `WAR_MEANS` SOFT MEANS ON THEM SINCE THE FIRST HARM (`means_tried`). It is a strong reason against the war and no ban (Jordan, 2027-01-01, ED-FA-0174; `choose.haste_term`), and an occasion to try
+    them (`war_means`). None of it where that power has besieged or taken ground of theirs (`_struck_first`)."""
+    return tuple((t, head(w, t)) for own in declares_for(w, p) for t in targets if war_stage(w, p, own, t) == WAR_OPEN and (harms := harms_between(w, p, own, t))
+                 and not _struck_first(p, harms) and len(means_tried(w, p, t, harms[0][0])) < WAR_MEANS)
 
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
     """HOW FAR THE QUARREL OF `own` WITH `target` HAS COME, for its head `p`: `ask`, a demand may be made; `appeal`, it is made and the King is to be asked; `open`, both have stood a season
-    unmet, they have tried two soft means on that house since the first harm (`means_tried`), or it has besieged or taken ground of theirs, and a last straw has fallen: war may be declared; `means`, all but the two means; `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
+    unmet and a last straw has fallen: war may be declared, whatever else they have tried (`means_untried`); `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
     nor with or by one from outside the realm (ED-FA-0112, 0113)."""
     if own == target or head(w, target) == p.id or {own, target} & FOREIGN_FACTION_IDS or at_war(w, own, target) or not any(
             holder_faction_of(w, r) == target for r in w.rungs if w.rungs[r].kind in MARCH_TARGET_KINDS):
@@ -8031,7 +8033,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
         return None if _king_asked(w, asked.id, w.tick + 1) else WAR_APPEAL
     if asked.when >= w.tick or last_straw(w, p, harms, asked) is None:
         return None
-    return WAR_OPEN if _struck_first(p, harms) or len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else WAR_MEANS_OWED
+    return WAR_OPEN
 
 
 def war_straws(w: World, p: Person, targets) -> tuple:
@@ -13693,7 +13695,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
-    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "terms_held", "terms_to_hand", "field", "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "war_foe", "untried", "terms_held", "terms_to_hand", "field", "camp", "way_home", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -14738,7 +14740,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + tuple((ERRAND_SEP.join(row), "tithe_over") for row in refusers)     # v19 PARISH: whom a refused tithe is carried to, a seat over the refuser
                            + tuple((ERRAND_SEP.join(row), "war_foe") for row in (*war_foes(w, p), *(u[:2] for u in between)))      # v19 WAR AND PEACE: with whom each war is to be ended, and each demand settled
-                           + tuple((h, "war_means") for h in means_owed(w, p))      # ED-FA-0144: the soft means a war still waits on
+                           + tuple(pair for t, h in means_untried(w, p, quarrel[0]) for pair in ((t, "untried"), (h, "war_means")) if pair[0])      # ED-FA-0144: the soft means not yet tried on a house they may go to war with, which weigh against the war and are an occasion to try them
                            # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
                            + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)
                            + tuple((ERRAND_SEP.join((m, x)), "pardon_at") for x, _s, o in straws if x in w.persons and o in w.records and pleads_for(w, p, m := _petition_terms(w.records[o].subject_matter)))      # a friend's plea raised again goes to the same holder

@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: a refused demand presses, and the last straw (ED-FA-0127, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a demand refused gives both heads growing reason to act on the other's house by the means they have, and a town's holder to yield it for harm done and not for waiting; once it has stood a year a small fresh wrong tips the quarrel into war, and a motion carried never does
       - batch: a demand may be settled (ED-FA-0127, 2027-01-01)
         added: 1
         behaviour: >-

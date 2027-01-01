@@ -664,6 +664,15 @@ def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
     return (1.0 + g) * share * VALENCE_STEP * min(0.0, stood - THEIRS_WORTH["town"])
 
 
+def haste_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
+    """ED-FA-0174 (Jordan, 2027-01-01): WHAT WEIGHS AGAINST A WAR ON A HOUSE ON WHICH TWO SOFT MEANS HAVE NOT BEEN TRIED (`world_q.means_untried`): as much as the quarrel itself is a reason for it (`occasion_answers: war_aim`), so that only what
+    else drives them, their feeling and their ambitions, can carry it. `0.0` once two have been, and no bar. [ASSUMPTION; Jordan to correct: how much]"""
+    if q is None or c.verb not in OCCASION_ANSWERS["war_aim"]["answered_by"] or (c.subject, "untried") not in q.occasions:
+        return 0.0
+    steps = OCCASION_ANSWERS["war_aim"]["steps"]
+    return -occasion_worth(fx, fx.get("occasion_steps") if steps is None else steps)
+
+
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
     """THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED (B10.30; `H-477`): `aim_gain * Σ_axis to_axes(goal.pursuits)[axis] *
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
@@ -951,7 +960,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q) + haste_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])

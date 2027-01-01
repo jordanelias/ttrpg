@@ -779,26 +779,46 @@ def test_ground_lost_quietly_is_laid_to_whoever_brought_it_and_is_no_last_straw(
         assert {x: Q.regard(duke, x, w.fixtures) for x in felt} == felt
 
 
-def test_war_is_open_only_to_a_head_who_has_tried_two_soft_means(monkeypatch):
-    """ED-FA-0144, where the ladder ends. The quarrel built up, the demand stood and the straw fallen: still no war until the Duke has himself tried two different means on the Duchess's house. CONTROLS: three tried on the King are none on her, a motion refused is none, and one means twice is one. Until then the want of them is said (`means_owed`)."""
+def test_two_soft_means_untried_weigh_against_a_war_and_forbid_none(monkeypatch):
+    """ED-FA-0174. The quarrel built up, the demand stood and the straw fallen: the Duke may go to war, and until he has himself tried two different means on the Duchess's house it weighs against it as much as the quarrel weighs for it, which enough ill will overcomes.
+    CONTROLS: three tried on the King are none on her, a motion refused is none, and one means twice is one; nothing weighs against asking for what he wants, nor on a head whose town was besieged first."""
     w = build_realm(0)
     duke = w.persons[DUKE]
-    monkeypatch.setattr(Q, "harms_between", lambda *a: ((0, 1, "c_first"),))
-    monkeypatch.setattr(Q, "built_up", lambda *a: True)
+    monkeypatch.setattr(Q, "harms_between", lambda w, p, own, target: ((0, 1, "c_first"),) if target == HAF else ())
+    monkeypatch.setattr(Q, "built_up", lambda w, harms: bool(harms))
     monkeypatch.setattr(Q, "war_aim", lambda *a: "a_town")
-    monkeypatch.setattr(Q, "demand_standing", lambda *a: SimpleNamespace(id="prop_d", when=w.tick - 1))
+    monkeypatch.setattr(Q, "demand_standing", lambda w, own, target: SimpleNamespace(id="prop_d", when=w.tick - 1, scope=HAF, value="a_town", subject=VAR) if (own, target) == (VAR, HAF) else None)
     monkeypatch.setattr(Q, "_king_apart", lambda *a: None)
     monkeypatch.setattr(Q, "last_straw", lambda *a: ("c_straw", "c_first"))
+    monkeypatch.setattr(Q, "unsettled", lambda *a: ())
+
+    def weighs():
+        q = next(q for q in Q.questions_for(w, duke) if (HAF, "war_aim") in q.occasions)
+        war = next(c for c in _formed(w, DUKE, q) if c.verb == "declare" and c.subject == HAF)
+        assert ((DUCHESS, "war_means") in q.occasions) == ((HAF, "untried") in q.occasions)
+        return choose.haste_term(war, w.fixtures, q), sum(choose.score_terms(duke, war, w.fixtures, choose.deliberation_memo(duke, w.fixtures), None, q)), choose.haste_term(replace(war, verb="petition"), w.fixtures, q)
     _tried(w, DUKE, KING, "petition", "argue", "open_case")
     _tried(w, DUKE, DUCHESS, "motion", kind="motion.refused")
-    for verb, stage in (("petition", Q.WAR_MEANS_OWED), ("petition", Q.WAR_MEANS_OWED), ("argue", Q.WAR_OPEN)):
+    full = -choose.occasion_worth(w.fixtures, w.fixtures.get("occasion_steps"))
+    scores = []
+    for verb, untried in (("petition", True), ("petition", True), ("argue", False)):
         _tried(w, DUKE, DUCHESS, verb)
-        assert Q.war_stage(w, duke, VAR, HAF) == stage, verb
-        assert (DUCHESS in Q.means_owed(w, duke)) == (stage == Q.WAR_MEANS_OWED)
-    for kind, stage in (("requisition.taken", Q.WAR_MEANS_OWED), ("siege.pressed", Q.WAR_OPEN)):      # whoever is attacked first may answer
+        assert Q.war_stage(w, duke, VAR, HAF) == Q.WAR_OPEN
+        cost, score, other = weighs()
+        assert (cost, other) == (full if untried else 0.0, 0.0), verb
+        scores.append(score)
+    assert scores[1] < scores[2], "it never reached the choice"
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    calm = weighs()[1]
+    _hates(w, DUKE, DUCHESS), w.discard_caches()
+    assert weighs()[1] > calm, "untried, and no ill will could ever outweigh it"
+    for kind, untried in (("requisition.taken", ((HAF, DUCHESS),)), ("siege.pressed", ())):      # whoever is attacked first may answer
         w = build_realm(0)
         w.persons[DUKE].ledger.append(Claim("c_first", DUKE, DUCHESS, kind, True, 0, "told_by", 100, "own", touched=DUKE))
-        assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == stage, kind
+        assert Q.means_untried(w, w.persons[DUKE], (HAF,)) == untried, kind
+    monkeypatch.setattr(Q, "demand_standing", lambda *a: None)
+    assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == Q.WAR_ASK and Q.means_untried(w, w.persons[DUKE], (HAF,)) == ()
 
 
 def test_a_judgment_is_laid_to_who_brought_it_and_a_lord_won_away_to_the_seat_he_swore_to():

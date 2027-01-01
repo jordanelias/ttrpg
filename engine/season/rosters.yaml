@@ -566,7 +566,7 @@ rosters:
   soft_means:
     source: "ED-FA-0144 (three rulers, where the ladder ends)"
     note: >-
-      THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]
+      THE MEANS SHORT OF WAR: two different ones not yet tried on a house weigh heavily against a war on it, and forbid none (`world_q.means_untried`, `choose.haste_term`; ED-FA-0174). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]
     values:      # each act, and which of its operands says at whom it is aimed
       petition: [subject, to]
       motion: [subject]
@@ -6044,7 +6044,7 @@ rosters:
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
-    # ED-FA-0144: the quarrel would allow war but that two soft means have not been tried on that house (`world_q.means_owed`, by its head). [ASSUMPTION; Jordan to correct: at the common worth]
+    # ED-FA-0144: war may be declared on that house and two soft means have not been tried on it (`world_q.means_untried`, by its head). [ASSUMPTION; Jordan to correct: at the common worth]
     war_means:   {answered_by: [petition, motion, open_case]}
     # `unsettled` (`world_q.unsettled`): a demand between their house and another, either's: an agreement on it answers it. What it costs whoever made the demand is `choose.settling_term`'s. [ASSUMPTION; Jordan to correct: at the common worth]
     unsettled:   {answered_by: [covenant]}
