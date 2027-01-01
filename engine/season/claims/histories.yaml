@@ -53,3 +53,5 @@ claims:
   - {id: past_s_033_fjord_mouth_toll_set, holders: [NPC-082], subject: set_s_033, predicate: fjord_mouth_toll_set, value: 224, source: "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-033 description; infill. [ASSUMPTION; Jordan to correct]"}
   - {id: past_s_036_tax_exemption_confirmed, holders: [NPC-004, NPC-013, NPC-034, NPC-037, NPC-038, NPC-039, NPC-040, NPC-041], subject: set_s_036, predicate: tax_exemption_confirmed, value: 201, source: "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-036 description; infill. [ASSUMPTION; Jordan to correct]"}
   - {id: past_s_036_seminary_fire, holders: [NPC-004, NPC-013, NPC-034, NPC-037, NPC-038, NPC-039, NPC-040, NPC-041], subject: set_s_036, predicate: seminary_fire, value: 222, source: "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-036 description; infill. [ASSUMPTION; Jordan to correct]"}
+  # what one of the cast knows of another
+  - {id: proof_olafsson, holders: [NPC-050], subject: p_npc_038, predicate: is_compromised, value: partial_proof, source: "npc_behavior_v30 §2.3, moved from her beliefs (ED-FA-0144). [ASSUMPTION; Jordan to correct: the wording]"}
