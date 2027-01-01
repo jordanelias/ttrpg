@@ -1116,8 +1116,7 @@ def accused_before(w: World, p: Person) -> tuple:
     live = (d["matter"] for d in w.docket if d.get("matter") is not None)
     head = realm_head_seat(w)
     crowned = None if head is None else hold_force(w, head)
-    after = hunted(p, w.tick)      # one officer at a time: nobody else is sent for whom they already have somebody out to take, until they hear how it went or a season has gone by
-    return tuple(m for m in dict.fromkeys(live) if m in found and m not in after and m != p.id and m in w.persons
+    return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons
                  and (crowned is None or m != crowned.subject) and not restrained(w, m, DETAIN_KIND)
                  and any(sits_over(w, seat, place_of(w, m), m) for seat in benches))
 
@@ -14407,7 +14406,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("pulpit", tuple((q, "Proposition") for q, _ids, spoken in occasions if spoken and q != TORN_PROP)))
     held_terms.append(("torn", tuple((q, "Proposition") for q, _ids, _s in occasions if q == TORN_PROP)))
     held_terms.append(("tithe", tuple((q, "Proposition") for q, _ids, spoken in occasions if not spoken)))
-    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
+    out_after = hunted(p, w.tick)
+    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p) if m not in out_after)))        # one officer at a time: a warrant is offered for nobody they already have somebody out to take (`hunted`). S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
         # v12 B26.09 (`14_VERBS_MATERIAL_D` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `forge`'s `referent_class` to `Record`]): AND THE PAPERS OF A FORGEABLE KIND HE HOLDS (`papers_held`), as `Paper`, which `forge`

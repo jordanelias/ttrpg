@@ -78,6 +78,8 @@ def test_no_second_officer_is_sent_after_somebody_until_word_comes_of_the_first(
     assert person_q.hunted(king, 1) == person_q.hunted(king, 2) == {x} and not person_q.hunted(king, 3)
     king.ledger.append(tried(0, 5))
     assert person_q.hunted(king, 1) == {x}, "CONTROL: tried before"
+    king.ledger.append(Claim("c_by", KING, x, "arrest.made", True, 1, "told_by", 100, "own", lap=paper.lap + 1, touched="z"))
+    assert person_q.hunted(king, 1) == {x}, "CONTROL: an arrest the wanted one made"
     king.ledger.append(tried(1, paper.lap + 1))
     assert not person_q.hunted(king, 1)
     _charged(king, 2, DUKE, "compliance.withheld", when=2)

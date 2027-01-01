@@ -165,11 +165,11 @@ def answers_had(p: Person) -> dict:
 
 def hunted(p: Person, tick: int) -> frozenset:
     """THE PEOPLE `p` HAS SOMEBODY OUT TO ARREST, as `p` remembers: named by a warrant of `p`'s own, of this season or the last, that `p` has not heard was refused, nor heard since of any arrest of them tried."""
-    out = {c.subject: (said.get("terms"), (c.when, c.lap)) for c in p.ledger if tick - c.when <= 1 and (said := content_said(c)) and said.get("by") == p.id and said.get("warrant")}
+    out = {c.subject: (said.get("terms"), (c.when, c.lap)) for c in p.ledger if tick - c.when <= 1 and (said := content_said(c)) and said.get("by") == p.id and said.get("warrant") and addressees_of(said)}
     over = {c.subject for c in p.ledger if c.subject in out and c.predicate == COMPLIANCE_WITHHELD}
     last = {}
     for c in p.ledger:
-        if c.predicate.startswith("arrest."):
+        if c.predicate.startswith("arrest.") and c.touched in (None, c.subject):        # an arrest of them, and none they made
             last[c.subject] = max((c.when, c.lap), last.get(c.subject, (c.when, c.lap)))
     return frozenset(x for rid, (x, since) in out.items() if rid not in over and not last.get(x, (-1, 0)) > since)
 

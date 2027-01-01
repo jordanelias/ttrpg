@@ -49,6 +49,10 @@ def test_a_warrant_is_offered_only_to_someone_who_can_arrest():
         warrants = [c for c in _offers(w, JUDGE) if c.verb == "warrant"]
     assert warrants, "the Duke was offered no warrant at all"
     assert {c.operands["to"] for c in warrants} == {OFFICER}, [(c.subject, c.operands["to"]) for c in warrants]
+    w.persons[JUDGE].ledger.append(Claim("kw", JUDGE, "wr0", "content:dispensation", {"terms": WANTED, "to": [OFFICER], "warrant": True, "by": JUDGE}, w.tick, "firsthand", 100, "own"))
+    with mock.patch.object(world_q, "_docketed_in_ledger", lambda _w, _p: [(Claim("kd", JUDGE, WANTED, "case.opened", True, 0, "firsthand", 100, "own"), (WANTED,))]):
+        assert not [c for c in _offers(w, JUDGE) if c.verb == "warrant"], "a second officer was sent after somebody the first is still out for"
+        assert world_q.accused_before(w, w.persons[JUDGE]) == (WANTED,), "CONTROL: they stand accused before the Duke all the same"
 
 
 def test_nobody_is_wanted_who_is_the_sovereign_or_already_held():
