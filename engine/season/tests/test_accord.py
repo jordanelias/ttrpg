@@ -279,7 +279,7 @@ def test_the_leave_covers_the_acceptors_territories_and_only_what_they_hold_ther
 
 
 def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates():
-    """FORMS (v19): a tribute and a ward are never offered, no decree is blank, and over no serious wrong a duel is fought only until one yields (ED-SC-0106)."""
+    """FORMS (v19): a tribute, a ward and a lease are never offered, no decree is blank, and over no serious wrong a duel is fought only until one yields (ED-SC-0106)."""
     w = build_realm(0)
     SeasonDriver(w)
     office = HEAD_SEAT["Valorsmark"]
@@ -287,8 +287,8 @@ def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the
     for t in me.tenures:
         if t.kind == "hold" and t.object == office:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
-    got = lambda verb: {b.get("form") for b in options._form_fan(me, VERB_TABLE[verb], [{"subject": "prop_x", "to": "p_nobody"}], office)}
-    assert got("covenant") and not got("covenant") & {"tribute", "capitulation", "wardship", "peace", "peace_letter"}
+    got = lambda verb, on="prop_x": {b.get("form") for b in options._form_fan(me, VERB_TABLE[verb], [{"subject": on, "to": "p_nobody"}], office)}
+    assert got("covenant", CROWN) and not (got("covenant", CROWN) | got("covenant")) & {"tribute", "farm", "capitulation", "wardship", "peace", "peace_letter"}
     assert got("issue") and None not in got("issue"), "a blank decree was offered"
     bags = [{"subject": "p_nobody", "stakes": term} for term in ("yield", "blood", "death")]
     assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["yield"]
