@@ -15,7 +15,7 @@ THE ROW (`Scenario`, frozen):
   * `seat(w) -> str`          -- the default seated person (`--person` overrides it). `None` is a row with NO default seat (`life`): `run` refuses
                                  a call with no `person`, and the command line prints the creation sheet and exits.
   * `ending(w, pid, seasons_left) -> str | None` -- a reader of the world: the ending's name, or `None` while the run goes on.
-                                 `pid` is the seated person now bound (`None` once `carry_on` found his line extinct) and
+                                 `pid` is the seated person now bound (`None` only once no named adult lives to be taken up) and
                                  `seasons_left` the seasons `run` has yet to play.
   * `kinds`                   -- from each name `ending` can return to a member of `ENDING_KINDS`: whether it is a win, a
                                  loss or a draw for the seated person. The row refuses a value outside the tuple at
@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable, Mapping, Optional
 
 from ...substrate import composition
@@ -104,7 +104,7 @@ class Scenario:
 
 def realm_ending(w: World, pid: Optional[str]) -> Optional[str]:
     """THE REALM ENDING'S NAME: `realm_ended` when `world_q.endings_reached` holds a row with `victory` (read between seasons, so at the last season played), else `None` (a reached `theocracy` is
-    nobody's win and stops nothing). v17 S8 (R28): a reached victory ends the run for every seat, with a continuation or without, and nothing says
+    nobody's win and stops nothing). v17 S8 (R28): a reached victory ends the run for every seat, and nothing says
     who won or lost until 11_time J5 is answered. `pid` is the seated person, unread. Reads `w`, writes nothing."""
     return "realm_ended" if any(e.victory for e in world_q.endings_reached(w, w.tick - 1)) else None
 
@@ -133,9 +133,8 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     """Play `SCENARIOS[name]` at `seed` for at most `seasons` seasons and stop at the first season whose end `ending`
     names one. `pick(sheet) -> indices` decides for the seated person (`person`, else the row's `seat`); `None` takes the
     shipped ranking whole. `ask(situation) -> int` is his pick of one of the questions asked of him (`development_space`'s, B34.16); `None` is the first.
-    `tie(offer) -> Continuation` decides, between seasons, whom the seat passes to when he is dead and
-    `play_surface.carry_on` offers his living ties (B11.79, `IS-B2-CHAR-01` (3)); `None` takes the first, `carry_on`'s own
-    recorded revert. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
+    `tie(offer) -> Continuation` is whom the player takes up, between seasons, when their character has died
+    (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
     the built world before any season: a client that prints beside `pick` (the command line's board) keeps it; it is handed the
     world itself and is a reader by agreement, as `pick` is.
 
@@ -143,7 +142,7 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     `kind` its member of `ENDING_KINDS` (both `None` while the run goes on), `entries` CI-11's per-role entry counts
     (`harness/aperture.py::engines_entered`; `None` where it cannot count), `seasons` the number played, `seat_deliberations` how many
     times the seated space was asked, `premise` the ids of the acts the build folded (the run's own are the others), `seat` the person
-    bound at the end (`None` once his line is extinct) and `passed` the persons the seat has been, in order (the first is the one he
+    bound at the end (`None` once no named adult is left) and `passed` the persons the seat has been, in order (the first is the one he
     began as). An ending whose name the row's `kinds` does not hold is REFUSED, not labelled. A row with no `seat` and no `person`
     is REFUSED before it is built."""
     row = SCENARIOS[name]
@@ -209,17 +208,26 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
     passed = [pid]
     take = (lambda offer: offer[0]) if tie is None else tie
 
+    sits = {"host": host}
+    already: dict = {}      # a person taken up mid-run -> the ambitions they had met by then, which are none of the player's winning (ED-WR-0137)
+
     def loop() -> Optional[str]:
         bound, last = carry_on(w, overrides, pid, (), take)
         ended = row.ending(w, bound, seasons)
         while ended is None and played["n"] < seasons:
-            d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"), host=host)
+            d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"), host=sits["host"])
             played["n"] += 1
-            if bound is not None:
-                bound, last = carry_on(w, overrides, bound, last, take)
-                if bound is not None and bound != passed[-1]:
+            if bound is not None and (bound in w.persons or played["n"] < seasons):      # nobody is asked for a successor when no season is left to play them
+                was, (bound, last) = bound, carry_on(w, overrides, bound, last, take)
+                if bound is not None and bound != was:
                     passed.append(bound)
-            ended = row.ending(w, bound, seasons - played["n"])
+                    already[bound] = set(met_ambitions(w, bound))
+                    if sits["host"] is not None and was in sits["host"].persons:
+                        sits["host"] = replace(sits["host"], persons=frozenset(sits["host"].persons) - {was} | {bound})
+            left = seasons - played["n"]
+            ended = row.ending(w, bound, left)
+            if ended == "fulfilled" and bound in already and set(met_ambitions(w, bound)) <= already[bound]:
+                ended = realm_ending(w, bound) or ("unfinished" if left <= 0 else None)
         played["seat"] = bound
         return ended
 
@@ -464,7 +472,7 @@ def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
                         the runner takes (it reads an ending between seasons, once the season's budget is gone), so no budget is read here; its
                         alternative, *"a petition of his on the docket"* stands only *before FI_03 §3 lands*, and B11.73 has landed it;
       * `cold`       -- `COLD_SEASONS` seasons have passed since the case opened (`CASE_OPENS`).
-    A dead investigator with no continuation (`investigator` is `None`, or no longer in the world) leaves `fled` and `rests` unread, and `cold`
+    A dead investigator with nobody to take up (`investigator` is `None`, or no longer in the world) leaves `fled` and `rests` unread, and `cold`
     still reads, so the run ends rather than running to the cap seatless."""
     if disposed(w):
         return "determined"
@@ -554,7 +562,7 @@ def met_ambitions(w: World, pid: Optional[str]) -> list:
 
 def life_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:
     """THE LIFE'S ENDING, the first true of (`IS-B2-CHAR-01` (2); computed, stored nowhere, read by no chooser), or `None`:
-      * `line_extinct` -- `pid` is `None`: `carry_on` found no living tie to carry the seat on (read first, since no ambition can be read of nobody);
+      * `line_extinct` -- `pid` is `None`: `carry_on` found no named adult left to take up (read first, since no ambition can be read of nobody);
       * `fulfilled`    -- one of his ambitions reads `met` (`met_ambitions`);
       * `realm_ended` -- `realm_ending(w, pid)`'s: a victory ending is reached (v17 S8);
       * `unfinished`   -- no season is left."""
@@ -709,7 +717,7 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
     """The command line's `pick`. `world()` returns the built world (`run`'s `on_build`): with it each stretch prints, for a player (`--play` without `--developer`), the seated person's page in
     words (`pick.pages`, a `play_surface.Pages` `main` hands it as the world is built), and otherwise the instrument's lines, `board_lines` between the header and the offered acts; without it no board is printed (a caller that has no world).
     A reply that is no choice is said to be none and ASKED AGAIN under `--play`; a script's is an error in the script and stops the run. `pick.tie` is the `tie` for `run` (B11.79): when the seat is dead
-    and `carry_on` offers his living ties, it prints them and takes the index the script's next line (or stdin, under `--play`) gives, blank the first."""
+    and `carry_on` offers whoever may be taken up, it prints them and takes the index the script's next line (or stdin, under `--play`) gives, blank the first."""
     lines = open(a.script).read().splitlines() if a.script else []
     state = {"stretch": 0, "read": 0}
     player = a.play and not a.developer and world is not None
@@ -738,12 +746,13 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
 
     def tie(offer: tuple):
         if player:
-            print("Another must carry the line on:")
+            print("\nTheir character is dead. The world goes on, and another may be taken up:")
         else:
-            print(f"-- the seat is dead; {len(offer)} tie(s) carry his line on")
+            print(f"-- your character is dead; the world goes on, and there are {len(offer)} you may take up")
         for line in pick.pages.heirs(offer) if player else [f"   [{i}] {c.person} · {c.tie}" for i, c in enumerate(offer)]:
             print(line)
-        while (chosen := reply("carry on as (number, blank = the first): ", len(offer))) is not None and len(chosen) != 1:
+        while (chosen := reply("Take up (a number; blank, the first" + ("; or more" if player else "") + "): ", len(offer),
+                                 lambda word: pick.pages.heirs(offer, everyone=True) if player and word.strip().casefold() == "more" else None)) is not None and len(chosen) != 1:
             if not a.play:
                 raise SystemExit(f"line {state['read']} of the script: one must be chosen")
             print("One must be chosen.")
@@ -800,7 +809,7 @@ def main(argv=None) -> int:
 
     def on_build(w: World) -> None:
         built.append(w)
-        pick.pages = Pages(w) if playing else None
+        pick.pages = Pages(w, person_called(w, a.person) if a.person is not None else row.seat(w)) if playing else None
     try:
         r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie)
     except NobodyCalled as e:

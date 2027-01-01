@@ -1,21 +1,15 @@
-"""v10 CP-T02-06 (B10-10; M7 taken (b), `continuation_ties: [heir_title, sworn]`): THE SEATED PERSON'S LINE
-CONTINUES, OR ENDS. Player half only (R-WORLD is IN-61's).
+"""v10 CP-T02-06 as ED-WR-0137 amends it: A DEATH ENDS NOTHING. When the player's character dies the world goes on, and the player takes up another living named person of age: kin, heirs,
+followers and friends of the dead shown first, then anyone.
 
-  * `rosters.yaml: continuation_ties` is a closed ORDERED roster, read by `world_q.continuations` (the Query on
-    the living) and by nothing in the client; `harness/play_surface.py::carry_on` is the client's re-bind on the
-    existing `overrides` seam: when the seated person dies it OFFERS the living members of his last reading, in
-    roster order, and binds the callback to the one the PLAYER chose (scripted here, as the play surface's other
-    choices are). None alive: the line is extinct, exactly as for an empty reading.
+  * `rosters.yaml: continuation_ties` is the closed ORDERED roster of that showing, read by `world_q.continuations` (on the living) and `world_q.offer_at_death`; `harness/play_surface.py::carry_on`
+    is the client's re-bind on the `overrides` seam.
 
-FALSIFIER (the entry's): a seated person dies in the same season as his one sworn retainer, a second tie alive:
-the client offers the second; none alive, the run ends. Also: the offer is in `continuation_ties` order
-(`heir_title` before `sworn`); an unrostered tie kind is REFUSED. PLANTED FAILURE (run at build, reverted): the
-Query iterating `_TIE_READERS` (declared sworn-first) instead of the roster reddens
-`test_the_reading_is_in_continuation_ties_order` and the three tests that read heir_title before sworn, and
-`test_the_roster_not_the_reader_table_fixes_the_order` (its table is declared heir-first, the roster sworn-first).
-The realm hash is `_realm_goldens.py`'s; a no-death control that pinned the pre-build hash is not kept here.
+FALSIFIERS (`proposals/2026-12-30-named-deaths.md`): choosing one person or another changes anything in the world before that person acts; a game ends at a death while a named adult lives; the
+player is offered someone who is no adult, or a population row.
 """
 from __future__ import annotations
+
+from dataclasses import replace
 
 import pytest
 
@@ -26,7 +20,7 @@ from ..harness.heir_hears import HEIR_SEAT, THRONE
 from ..harness.heir_hears import holder as _holder
 from ..harness.play_surface import carry_on, dispatching_chooser
 from ..boot.realm import build_realm
-from ..data.rosters import SUCCESSIONS
+from ..data.rosters import STAND_IN_PREFIX, SUCCESSIONS
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.matter import _die
 from ..queries import world_q
@@ -40,13 +34,15 @@ def _realm(retainers=2):
     w = build_realm(0)
     king, heir = _holder(w, THRONE), _holder(w, HEIR_SEAT)
     assert king and heir and king != heir, "fixture: no distinct throne-holder and heir"
+    assert heir not in world_q.playable(w), "fixture: the shipped heir is a child, and no player takes up a child"
+    w.persons[heir].born -= 100      # of age, for the arms below
     for t in w.tenures:                  # the realm ships three sworn retainers: end them, so each arm sets its own
         if t.kind == "oblige" and t.live and any(t.object == h.object for h in w.seat_holds(king)):
             t.until = w.tick
     for t in w.tenures:                  # B21.16: the throne lists five titles; every one but the heir's is ended, so the arms below keep one heir
         if t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE] and t.object != HEIR_SEAT:
             t.until = w.tick
-    others = [pid for pid in sorted(w.persons) if pid not in (king, heir)][:retainers]
+    others = [pid for pid in world_q.playable(w) if pid not in (king, heir)][:retainers]
     assert len(others) == retainers
     for i, pid in enumerate(others):
         w.add_tenure(Tenure(f"t_cp0206_sworn_{i}", pid, THRONE, "oblige", w.tick))
@@ -69,79 +65,70 @@ def _ties(reading):
     return [c.tie for c in reading]
 
 
-def _in_roster_order(**counts):
-    """The tie kinds a reading of `counts` (kind -> how many) must show: each ROSTER member that many times,
-    in `world_q.CONTINUATION_TIES` order as bound NOW (a test may patch it). No second list of kinds here."""
-    assert set(counts) <= set(world_q.CONTINUATION_TIES)
-    return [t for t in world_q.CONTINUATION_TIES for _ in range(counts.get(t, 0))]
-
-
 # --- THE QUERY -----------------------------------------------------------------------------------
 
-def test_the_reading_is_in_continuation_ties_order():
-    """The heir (`heir_title`) is read BEFORE both retainers (`sworn`), though `_TIE_READERS` is declared
-    sworn-first and the retainers' edges were added before anything else: the roster fixes the order."""
+def _tied(reading):
+    return [c for c in reading if c.tie != "anyone"]
+
+
+def test_the_reading_is_in_continuation_ties_order_and_holds_everyone_of_age():
+    """The tied come first, in the roster's order, though the retainers' edges were added before anything else; then everyone else who may be played. Each once."""
     w, king, heir, sworn = _realm()
     reading = world_q.continuations(w, w.persons[king])
-    assert _ties(reading) == _in_roster_order(heir_title=1, sworn=2), reading
-    assert _ties(reading)[0] == "heir_title", "the roster puts heir_title first"
-    assert reading[0].person == heir and {c.person for c in reading[1:]} == set(sworn)
-
-
-def test_the_shipped_realm_reads_the_heir_then_its_sworn():
-    """Unmodified `build_realm(0)`: the King's heir first, then the retainers already sworn to his seats."""
-    w = build_realm(0)
-    king = _holder(w, THRONE)
-    reading = world_q.continuations(w, w.persons[king])
-    ties = _ties(reading)
-    heirs = len(SUCCESSIONS[THRONE])      # B21.16: the holders of every title the throne lists, each read once at `heir_title`
-    assert ties[0] == "heir_title" and ties == _in_roster_order(heir_title=heirs, sworn=len(ties) - heirs), reading
-    assert reading[0].person == _holder(w, HEIR_SEAT) and len(ties) > heirs, reading
+    order = [world_q.CONTINUATION_TIES.index(c.tie) for c in reading]
+    assert order == sorted(order), reading
+    assert {c.person for c in reading} == set(world_q.playable(w)) - {king} and len(reading) == len({c.person for c in reading})
+    tie = {c.person: c.tie for c in reading}
+    assert tie[heir] in ("kin", "heir_title") and all(tie[x] in ("kin", "sworn") for x in sworn), tie
+    assert any(c.tie == "anyone" for c in reading)
 
 
 def test_the_roster_not_the_reader_table_fixes_the_order(monkeypatch):
-    """The reader table declared heir-first and the roster sworn-first: the read is sworn first, so
-    `continuation_ties` is the order's owner and the table's own order is not."""
     w, king, heir, sworn = _realm()
-    monkeypatch.setattr(world_q, "_TIE_READERS", {"heir_title": world_q._heir_title_holders,
-                                                  "sworn": world_q._sworn_retainers})
-    monkeypatch.setattr(world_q, "CONTINUATION_TIES", ("sworn", "heir_title"))
-    assert _ties(world_q.continuations(w, w.persons[king])) == _in_roster_order(heir_title=1, sworn=2)
-    assert world_q.CONTINUATION_TIES[0] == "sworn"
+    monkeypatch.setattr(world_q, "CONTINUATION_TIES", ("anyone", "kin", "heir_title", "sworn", "friend"))
+    assert _ties(world_q.continuations(w, w.persons[king])) == ["anyone"] * (len(world_q.playable(w)) - 1)
 
 
 def test_a_person_who_is_both_heir_and_sworn_is_read_once_at_the_earlier_tie():
     w, king, heir, sworn = _realm(retainers=1)
     w.add_tenure(Tenure("t_cp0206_heir_sworn", heir, THRONE, "oblige", w.tick))
-    reading = world_q.continuations(w, w.persons[king])
-    assert [(c.tie, c.person) for c in reading] == [("heir_title", heir), ("sworn", sworn[0])], reading
+    mine = [c for c in world_q.continuations(w, w.persons[king]) if c.person == heir]
+    assert [c.tie for c in mine] in (["kin"], ["heir_title"]), mine
 
 
-def test_the_query_reads_the_living_only_and_writes_nothing():
+def test_a_friend_of_the_dead_is_shown_before_strangers():
+    """CONTROL: the same person is `anyone` until the dead was tied to them. A stand-in is never offered."""
+    w, king, heir, sworn = _realm(retainers=0)
+    who = next(x for x in world_q.playable(w) if {c.person: c.tie for c in world_q.continuations(w, w.persons[king])}.get(x) == "anyone")
+    w.add_tenure(Tenure("t_cp0206_friend", king, who, "tie", w.tick))
+    assert {c.person: c.tie for c in world_q.continuations(w, w.persons[king])}[who] == "friend"
+    stand_in = replace(w.persons[who], id=f"{STAND_IN_PREFIX}off_x#1")
+    w.persons[stand_in.id] = stand_in
+    assert stand_in.id not in world_q.playable(w)
+
+
+def test_only_a_living_named_adult_is_offered():
+    """CONTROL: the same person counts until made a child, and again at the age of majority."""
+    w, king, heir, sworn = _realm(retainers=1)
+    who = sworn[0]
+    assert who in world_q.playable(w)
+    w.persons[who].born = w.tick
+    assert who not in world_q.playable(w) and who not in [c.person for c in world_q.continuations(w, w.persons[king])]
+    assert all(not w.persons[x].is_cohort for x in world_q.playable(w)) and any(p.is_cohort for p in w.persons.values())
+
+
+def test_the_query_writes_nothing():
     w, king, heir, sworn = _realm()
     before = w.content_hash()
-    p = w.persons[king]
-    assert world_q.continuations(w, p)
+    assert world_q.continuations(w, w.persons[king]) and world_q.playable(w)
     assert w.content_hash() == before, "the Query wrote"
-    _kill(w, heir)
-    assert [c.person for c in world_q.continuations(w, p)] == sworn or \
-        {c.person for c in world_q.continuations(w, p)} == set(sworn)
-    assert heir not in {c.person for c in world_q.continuations(w, p)}
-    _kill(w, king)
-    assert world_q.continuations(w, p) == (), "a dead person's own edges leave the view: the client keeps its last reading"
-
-
-def test_a_person_with_no_ties_reads_nothing():
-    w, king, heir, sworn = _realm(retainers=0)
-    _kill(w, heir)
-    assert world_q.continuations(w, w.persons[king]) == ()
 
 
 # --- THE ROSTER IS CLOSED ------------------------------------------------------------------------
 
 def test_a_roster_member_with_no_reader_and_a_reader_with_no_member_are_refused(monkeypatch):
     world_q.check_continuation_ties()
-    monkeypatch.setattr(world_q, "CONTINUATION_TIES", ("heir_title", "sworn", "follower"))
+    monkeypatch.setattr(world_q, "CONTINUATION_TIES", (*world_q.CONTINUATION_TIES, "follower"))
     with pytest.raises(Unspecified):
         world_q.check_continuation_ties()
     monkeypatch.setattr(world_q, "CONTINUATION_TIES", ("heir_title",))
@@ -151,49 +138,38 @@ def test_a_roster_member_with_no_reader_and_a_reader_with_no_member_are_refused(
 
 # --- THE RE-BIND (the entry's falsifier) ---------------------------------------------------------
 
-def test_the_seated_person_dies_with_his_one_sworn_retainer_and_the_client_offers_the_second_tie():
-    """The king dies in the same season as his one sworn retainer; the heir is alive: the offer is the heir,
-    the retainer is not in it, and the callback moves to the heir."""
+def test_the_player_takes_up_another_and_the_tied_of_the_dead_are_shown_first():
+    """The king dies with one retainer; the heir is offered first, a stranger is offered too, and the callback moves to whoever was chosen. Choosing changes nothing in the world."""
     w, king, heir, sworn = _realm(retainers=1)
     overrides = {king: _cb}
     now, last = carry_on(w, overrides, king, (), None)
-    assert now == king and len(last) == 2
+    assert now == king
     _kill(w, king, sworn[0])
+    before = w.content_hash()
     offered = []
-    now, reading = carry_on(w, overrides, king, last, lambda offer: offered.append(offer) or offer[0])
-    assert [(c.tie, c.person) for c in offered[0]] == [("heir_title", heir)], offered
-    assert now == heir and overrides == {heir: _cb}, overrides
-    assert reading == world_q.continuations(w, w.persons[heir])
+    stranger = lambda offer: offered.append(offer) or next(c for c in offer if c.tie == "anyone")
+    now, reading = carry_on(w, overrides, king, last, stranger)
+    offer = offered[0]
+    assert offer[0].tie == "kin" and heir in [c.person for c in _tied(offer)] and sworn[0] not in [c.person for c in offer] and king not in [c.person for c in offer], offer[:3]
+    assert {c.person for c in offer} == set(world_q.playable(w))
+    assert overrides == {now: _cb} and now != heir and w.content_hash() == before
+    assert reading == world_q.continuations(w, w.persons[now])
 
 
-def test_the_choice_is_the_players_not_the_first_tie():
-    """Two ties alive: the pick scripted to take the LAST binds to it, and the offer was whole and ordered."""
-    w, king, heir, sworn = _realm(retainers=2)
-    overrides = {king: _cb}
-    _, last = carry_on(w, overrides, king, (), None)
-    _kill(w, king)
-    seen = []
-    now, _ = carry_on(w, overrides, king, last, lambda offer: seen.append(_ties(offer)) or offer[-1])
-    assert seen == [_in_roster_order(heir_title=1, sworn=2)]
-    assert now == last[-1].person and list(overrides) == [now]
-
-
-def test_with_no_tie_alive_the_line_is_extinct_and_the_callback_is_dropped():
-    w, king, heir, sworn = _realm(retainers=1)
-    overrides = {king: _cb}
-    _, last = carry_on(w, overrides, king, (), None)
-    assert last
-    _kill(w, king, heir, sworn[0])
-    now, reading = carry_on(w, overrides, king, last, lambda offer: pytest.fail("offered a dead tie"))
-    assert (now, reading) == (None, ()) and overrides == {}
-
-
-def test_an_empty_last_reading_is_extinct_exactly_the_same():
+def test_with_no_tie_alive_anyone_may_still_be_taken_up():
     w, king, heir, sworn = _realm(retainers=0)
-    _kill(w, heir)
     overrides = {king: _cb}
     _, last = carry_on(w, overrides, king, (), None)
-    assert last == ()
+    _kill(w, king, *[c.person for c in _tied(last)])
+    now, _ = carry_on(w, overrides, king, last, lambda offer: offer[-1])
+    assert now in w.persons and overrides == {now: _cb}
+
+
+def test_only_a_world_with_no_named_adult_left_offers_nobody():
+    w, king, heir, sworn = _realm(retainers=0)
+    overrides = {king: _cb}
+    _, last = carry_on(w, overrides, king, (), None)
+    w.fixtures = w.fixtures.sweep("majority_years", 1000)      # nobody is of age
     _kill(w, king)
     assert carry_on(w, overrides, king, last, lambda offer: pytest.fail("offered")) == (None, ())
     assert overrides == {}
@@ -206,12 +182,7 @@ def test_a_choice_outside_the_offer_is_refused():
     _kill(w, king)
     with pytest.raises(Forbidden):
         carry_on(w, overrides, king, last, lambda offer: world_q.Continuation("sworn", "p_nobody"))
-    # REFUSED, not coerced and not half-applied (the Phase 1 close): the player's binding is still there to move, so
-    # a caller that catches the refusal and asks again binds the callback to the one it then chooses
-    assert overrides == {king: _cb}
-    seen = []
-    now, _ = carry_on(w, overrides, king, last, lambda offer: seen.append(offer) or offer[0])
-    assert now == seen[0][0].person and overrides == {now: _cb}
+    assert overrides == {king: _cb}      # refused, not half-applied: the player's binding is still there to move
 
 
 def test_an_imposed_oblige_is_a_sentence_and_is_not_offered_as_a_sworn_continuation():
@@ -221,10 +192,10 @@ def test_an_imposed_oblige_is_a_sentence_and_is_not_offered_as_a_sworn_continuat
     edge = next(t for t in w.tenures if t.id == "t_cp0206_sworn_0")
     edge.payload = {DETERMINED_BY: "act_sentence"}                  # the one retainer was sentenced, not sworn
     assert edge.subject == sworn[0] and edge.imposed
-    reading = world_q.continuations(w, w.persons[king])
-    assert [(c.tie, c.person) for c in reading] == [("heir_title", heir)], reading
-    edge.payload = None                                              # the control: sworn, he is offered again
-    assert [c.tie for c in world_q.continuations(w, w.persons[king])] == ["heir_title", "sworn"]
+    tie = lambda: {c.person: c.tie for c in world_q.continuations(w, w.persons[king])}[sworn[0]]
+    assert tie() == "anyone", "fixture: the retainer is no kin of the king"      # sentenced: no sworn follower
+    edge.payload = None                                              # the control: sworn, they are shown as one
+    assert tie() == "sworn"
 
 
 def test_the_rebound_callback_plays_the_successor_through_a_real_season():
@@ -239,7 +210,7 @@ def test_the_rebound_callback_plays_the_successor_through_a_real_season():
     overrides = {king: cb}
     _, last = carry_on(w, overrides, king, (), None)
     _kill(w, king)
-    now, _ = carry_on(w, overrides, king, last, lambda offer: offer[0])
+    now, _ = carry_on(w, overrides, king, last, lambda offer: next(c for c in offer if c.person == heir))
     assert now == heir
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     auto = make_chooser(w.fixtures, mint, verbs=resolvable_verbs(), draw=draw_factory(w.world_seed, lambda: w.tick))

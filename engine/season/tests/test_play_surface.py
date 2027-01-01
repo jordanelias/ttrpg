@@ -346,7 +346,7 @@ def _seats():
     """A person of the realm with no continuation and one with (the realm as `life` builds it), read by the Query."""
     from ..queries import world_q
     w = build_realm(0)
-    by = {p: len(world_q.continuations(w, w.persons[p])) for p in sorted(w.persons)}
+    by = {p: sum(c.tie != "anyone" for c in world_q.continuations(w, w.persons[p])) for p in sorted(w.persons)}
     return next(p for p, n in by.items() if n == 0), next(p for p, n in by.items() if n >= 1)
 
 
@@ -484,40 +484,37 @@ def test_a_reached_victory_ends_the_run_for_every_seat_and_names_nobody_the_winn
     assert SC.season_ending(w, "p_other", 1) is None and SC.life_ending(w, "p_other", 1) is None
 
 
-def test_line_extinct_is_lost_and_a_victory_ends_it_for_a_seat_with_a_continuation_too(monkeypatch):
-    """On the built realm: with nothing reached and nobody seated the season row names `line_extinct`, `lost`. With a victory reached, a seat that has a living
-    continuation and one that has none both read `realm_ended` (R28)."""
+def test_line_extinct_is_lost_and_a_victory_ends_it_for_any_seat(monkeypatch):
+    """On the built realm: with nothing reached and nobody seated the season row names `line_extinct`, `lost`. With a victory reached, a seated
+    person reads `realm_ended` (R28)."""
     from ..harness import scenarios as SC
     from ..queries import world_q as Q
     w = build_realm(0)
-    by = {p: len(Q.continuations(w, w.persons[p])) for p in sorted(w.persons)}
-    alone, heir = next(p for p, n in by.items() if n == 0), next(p for p, n in by.items() if n >= 1)
+    seated = sorted(w.persons)[:2]
     assert SC.season_ending(w, None, 3) == "line_extinct" and SC.SCENARIOS["season"].kinds["line_extinct"] == "lost"
     assert SC.life_ending(w, None, 3) == "line_extinct" and SC.SCENARIOS["life"].kinds["line_extinct"] == "lost"
     monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: [Q.EndingReached("planted_end", True, (), (), ())])
-    for pid in (heir, alone):
+    for pid in seated:
         assert SC.season_ending(w, pid, 3) == "realm_ended" and SC.life_ending(w, pid, 3) == "realm_ended", pid
 
 
 # -- B38.77: the end reveal, gated on the run's ending (`IS-B3-GO-04`, A-49) ------------------------------------------------------------------------
-# GAME-STATE, lane season_loop. The refusal is observed on the built realm (no season played): the same call with the ending named (or the line dead) is the control that it can pass.
+# GAME-STATE, lane season_loop. The refusal is observed on the built realm (no season played): the same call with the ending named (or nobody left to play) is the control that it can pass.
 
-def test_reveal_is_refused_while_a_person_of_the_line_lives():
-    """A-49: no ending and a person of the line alive is REFUSED, and so is a line that is empty or names an id the world never held. The controls: the same world and line with an ending named is
-    shown, and so is a line whose one person really died (planted: a `person.died` write that removes him), which has no one left to refuse on."""
+def test_reveal_opens_at_the_end_of_the_game_and_never_at_a_death():
+    """A-49 as ED-WR-0137 amends it: with no ending it is REFUSED while anyone is left to play, a death of the whole line included; so is a line that is empty or names an id the world never held.
+    CONTROLS: the same world and line with an ending named is shown, and so is a world in which no named adult is left."""
     from ..data.matrix import Step, WriteClass
     from ..gaps import Forbidden
     from ..harness import play_surface as PS
     from ..loop.driver import mint_token
+    from ..queries import world_q
     from ..state.ids import ROOT
     w = build_realm(0)
-    with pytest.raises(Forbidden):
-        PS.reveal(w, SEATED, None)
-    with pytest.raises(Forbidden):
-        PS.reveal(w, (SEATED, "p_npc_002"), None)
-    for bad in ((), ("p_nobody",), (SEATED, "p_nobody")):
+    for bad in (SEATED, (SEATED, "p_npc_002"), (), ("p_nobody",), (SEATED, "p_nobody")):
         with pytest.raises(Forbidden):
             PS.reveal(w, bad, None)
+    for bad in ((), ("p_nobody",), (SEATED, "p_nobody")):
         with pytest.raises(Forbidden):
             PS.reveal(w, bad, "unfinished")
     assert PS.reveal(w, SEATED, "unfinished").held_against_true
@@ -526,20 +523,10 @@ def test_reveal_is_refused_while_a_person_of_the_line_lives():
     w.write("exists", mint_token(w, WriteClass.MATTER), lambda: w.remove_person(gone), record_kind="Person", fieldname="exists", driver="Event",
             emits="person.died", subject=gone, causes=[ROOT])
     assert gone not in w.persons and PS.is_person(w, gone) and not PS.is_person(w, "p_nobody")
-    assert PS.reveal(w, (gone,), None).held_against_true == ()
-
-
-def test_reveal_is_refused_when_a_continuation_is_taken():
-    """A-49: the line has ended (an ending named) but the host reports a continuation taken: REFUSED, whatever the ending. The control is the same call with `continuation=False`."""
-    from ..gaps import Forbidden
-    from ..harness import play_surface as PS
-    w = build_realm(0)
-    for ending in ("unfinished", "realm_ended"):
-        with pytest.raises(Forbidden):
-            PS.reveal(w, SEATED, ending, continuation=True)
     with pytest.raises(Forbidden):
-        PS.reveal(w, ("p_nobody",), None, continuation=True)
-    assert PS.reveal(w, SEATED, "realm_ended", continuation=False).eras
+        PS.reveal(w, (gone,), None)              # their death ends nothing
+    w.fixtures = w.fixtures.sweep("majority_years", 1000)      # nobody is of age
+    assert PS.reveal(w, (gone,), None).held_against_true == ()
 
 
 def test_reveal_returns_what_the_line_believed_beside_what_was_so():
@@ -956,6 +943,67 @@ def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
     assert PS.asked_of((held,), paper) == (("terms_held", "the_terms"),)
 
 
+@pytest.mark.stretches(1)
+def test_the_pipe_offers_a_dead_players_friend_first_and_plays_whoever_is_taken(monkeypatch):
+    """ED-WR-0137 on the loop a client plays: the seat dies after the first season (planted as the matter step would kill them), the pipe says so with the season it happened in, offers their friend
+    first and no dead person, and the second season is the taken one's. CONTROL: an id not offered is refused."""
+    import json
+
+    from ..data.matrix import Step, WriteClass
+    from ..harness import play_surface as PS
+    from ..loop.driver import SeasonDriver, mint_token
+    from ..loop.matter import _die
+    from ..queries import world_q
+    from ..state.carriers import Tenure
+    probe = build_realm(0)
+    dead, friend = next((p, q) for p in world_q.playable(probe) if not [c for c in world_q.continuations(probe, probe.persons[p]) if c.tie != "anyone"]
+                        for q in world_q.playable(probe) if q != p)
+    real_build, real_season = PS.build_realm, SeasonDriver.season
+
+    def build(seed):
+        w = real_build(seed)
+        w.add_tenure(Tenure("t_pipe_friend", dead, friend, "tie", 0))
+        return w
+    monkeypatch.setattr(PS, "build_realm", build)
+
+    def play(take):
+        played = []
+
+        def season(self, *a, **k):
+            out = real_season(self, *a, **k)
+            played.append(self.w.tick)
+            if len(played) == 1:
+                self.w.step, self.w._emitted_by_write = Step.MATTER, []
+                _die(self.w, mint_token(self.w, WriteClass.MATTER), dead)
+            return out
+        monkeypatch.setattr(SeasonDriver, "season", season)
+        said: list = []
+
+        class Wire:
+            def write(self, s):
+                said.append(json.loads(s))
+
+            def flush(self):
+                pass
+
+            def readline(self):
+                m = said[-1]
+                if "died" in m:
+                    return json.dumps({"take": take(m["offer"])}) + "\n"
+                return '{"answer": null}\n' if "approach" in m else '{"halt": true}\n' if "runs_on" in m else '{"pick": []}\n'
+        wire = Wire()
+        PS.serve(0, 2, [dead], wire, wire)
+        return said
+
+    said = play(lambda offer: offer[0]["person"])
+    (died,) = [m for m in said if "died" in m]
+    assert died["died"] == {"person": dead, "season": 0}, died["died"]
+    assert died["offer"][0] == {"person": friend, "name": probe.persons[friend].name, "tie": "friend"} and dead not in [c["person"] for c in died["offer"]]
+    after = said[said.index(died) + 1:]
+    assert any(m.get("sheet", {}) and m.get("stretch", {}).get("season") == 1 for m in after) and said[-1].get("end"), said[-1].keys()
+    assert "refused" in play(lambda offer: "p_nobody")[-1]
+
+
 # -- the page in words ------------------------------------------------------------------------------------------------------------------------------------
 # GAME-STATE, lane season_loop: one season of the valley and two stretches of the realm are played from the seat, and the page is read as a player has it.
 
@@ -997,6 +1045,38 @@ def test_a_mistyped_choice_asks_again_and_ends_nothing(monkeypatch, capsys):
     said = capsys.readouterr().out
     assert said.count("is not a choice.") == 2 and "There is no choice 99999." in said and "Each choice can be named once." in said
     assert "They let the days go by." in said and said.rstrip().endswith("The seasons asked for have been played.")
+
+
+@pytest.mark.stretches(2)
+def test_a_death_is_read_in_words_and_another_taken_up_by_name(monkeypatch, capsys):
+    """The seat dies after a season of the valley: the player is told so, offered the living by name, asked again after a slip, and reads the other's page, where what they knew is remembered
+    and not heard. No line holds a code."""
+    from ..data.matrix import Step, WriteClass
+    from ..harness import scenarios as SC
+    from ..loop.driver import mint_token
+    from ..loop.matter import _die
+    row = SC.SCENARIOS["valley"]
+
+    def ending(w, who, left):
+        if w.tick == 1 and "p_steward" in w.persons:
+            w.step, w._emitted_by_write = Step.MATTER, []
+            _die(w, mint_token(w, WriteClass.MATTER), "p_steward")
+        return "time" if left <= 0 else None
+    real = SC.carry_on
+
+    def carry_on(w, overrides, pid, last, take, **more):
+        ending(w, pid, 1)                                  # dead before the seat is looked at between the seasons
+        return real(w, overrides, pid, last, take, **more)
+    monkeypatch.setattr(SC, "carry_on", carry_on)
+    monkeypatch.setitem(SC.SCENARIOS, "valley", SC.Scenario(build=row.build, seat=row.seat, ending=ending, kinds=row.kinds))
+    replies = iter(["none"] * 4 + ["nobody", "0 1", "0"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": print(prompt) or next(replies, ""))
+    assert SC.main(["valley", "--play", "--seasons", "2"]) == 0
+    said = capsys.readouterr().out
+    after = said.partition("Their character is dead.")[2]
+    assert "   [0] the " in after and "'nobody' is not a choice." in after and "One must be chosen." in after
+    assert "The steward is dead. The world goes on, and is played now as the " in after and "They remember: " in after
+    assert not [x for x in said.splitlines() if CODE.search(x)]
 
 
 def test_a_page_names_nothing_the_reader_could_not():

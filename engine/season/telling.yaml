@@ -874,15 +874,17 @@ page:
   refused: "They were turned away when they went to {what}"
   gone: "They can no longer {what}"
   lapsed: "Nothing came of it when they went to {what}"
-  sworn: "sworn to them"                       # by which tie another carries the line on (`rosters.yaml: continuation_ties`)
+  kin: "of their family"                       # how whoever may be taken up after a death stood to the dead (`rosters.yaml: continuation_ties`; `anyone` stood in no such way)
   heir_title: "heir to what they held"
+  sworn: "sworn to them"
+  friend: "a friend of theirs"
 
 # How a played run ended, by the name its scenario gives the ending (`harness/scenarios.py`), and by what that was for the one played where the name has no row.
 endings:
   won: "It has ended well for them"
   lost: "It has ended badly for them"
   drawn: "It has ended, with nothing settled"
-  line_extinct: "They are gone, and nobody is left to carry the line on"
+  line_extinct: "They are gone, and there is nobody left to take up"
   realm_ended: "Who rules the realm is settled"
   time: "The seasons asked for have been played"
   unfinished: "The seasons asked for have been played, and what they wanted is not yet done"

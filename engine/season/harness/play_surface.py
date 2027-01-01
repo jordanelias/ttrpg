@@ -24,7 +24,7 @@ whose actor is not the person deciding (L1). Re-checking here would be a second 
 rules. Nor does it build the delegate: the caller constructs `auto` exactly as it would have passed
 it to `season` (`headless.run`, `populated.run`), so with no overrides the run is the shipped run.
 
-**THE LINE CONTINUES, OR ENDS (v10 CP-T02-06)** is `carry_on`, the client's re-bind on this same seam, below.
+**A DEATH ENDS NOTHING (v10 CP-T02-06; ED-WR-0137)**: taking up another person is `carry_on`, the client's re-bind on this same seam, below.
 
 The control (no file of that name exists; the seam is covered by `test_g2_token.py`, `test_rem30_character_sheet.py` and
 `test_rem31_grid_suspension.py`): a callback that returns `auto`'s own pick leaves
@@ -48,15 +48,15 @@ THE STDIO ENTRY POINT (GO.07e, `FORK:bab31c2c7:evidence/2026-12-14-state-of-the-
 
 is `serve`: JSON lines on stdout, one line back on stdin for each, `surface_trace`'s loop with the player on the pipe. A line is a deliberation (`deliberation_message`: the `Situation` and `Offer` as `wire` of
 the dataclasses, each row with its `index`, and `canonical`'s digest of both; with his calendar, what he sent and why the days stopped, v17 M.D10), a stretch they run on through, or somebody come to ask him for a
-day; `serve` says what each is answered with. The last line out is `{"end": true, "content_hash": ...}`.
+day; or that their character has died (`{"died", "offer"}`, answered `{"take": id}`); `serve` says what each is answered with. The last line out is `{"end": true, "content_hash": ...}`.
 
 THE SEAT'S IMPACT (v16 S-R04.c1.01) is `storybar.seat_impact(base, seat, control)`: two pick policies at one seat, the other persons' later acts compared on
 `storybar`'s `--remove` multiset, against a same-policy arm (must read 0) and a seatless arm (the same two policies at a person who holds no Office);
 `storybar.seat_pair` names the two persons. B34's two unmet gate arms (S-R04.c1.02) are `storybar.outside_closure` (gate 1) and `storybar.holder_news` (gate 3's 'learns later'); they live there because they compose on `storybar`'s `--remove` reading (`_removal_run`, one owner of the act-multiset key), and this file is a client-side module that the runner cycle (aperture, scenarios, governance_spine) imports: it does not import the instrument layer. The seat's `take_reversed` and `seat_space` live in `boot/chooser.py`, the leaf `corpus_run` and `storybar` can both import.
 Readers over runs of forks; none is wired into a gate.
 
-THE END REVEAL (B38.77, A-49; `IS-B3-GO-04`): `reveal(w, line, ending, continuation=False)`, below, is the one host-side reading of the world's truth beside what the seated line believed. It is refused
-(`Forbidden`) while the run has no ending and a person of the line lives, whenever the host reports a continuation taken, and for a line that is empty or names an id the world never held. `chronicle`'s omniscient render belongs to the reveal and nothing
+THE END REVEAL (B38.77, A-49; `IS-B3-GO-04`; ED-WR-0137): `reveal(w, line, ending)`, below, is the one host-side reading of the world's truth beside what the seated line believed. It is refused
+(`Forbidden`) while the run has no ending and a named adult lives (a death ends nothing), and for a line that is empty or names an id the world never held. `chronicle`'s omniscient render belongs to the reveal and nothing
 else in this file: it is not imported here, and `Reveal` carries the world's answers, not a render.
 
 ⚠ **A PLAYER-FACING PRESENTATION IS TRIGGERED BY AN `AccountRow` OF THE SEATED PERSON, NEVER BY A LOG EVENT.** The log is the whole world; his
@@ -95,7 +95,7 @@ from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer, deed_doer_claims, deed_doers, dossier, holders_named, is_deed, present_persons
-from ..queries.world_q import continuations
+from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
 from ..state.containment import lives_in
@@ -103,36 +103,26 @@ from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
 
 def carry_on(w: Any, overrides: MutableMapping[str, Callback], pid: str, last: Sequence,
-             pick: Callable[[Sequence], Any]) -> tuple:
-    """CP-T02-06, THE RE-BIND: called by the client BETWEEN SEASONS for the seated person `pid`, with `last`
-    the reading it took the season before (`()` at the first call). Returns `(pid_now, reading)`: the person
-    the callback is bound to (`None` once the line is extinct) and `world_q.continuations`' reading of him.
+             pick: Callable[[Sequence], Any], taken: frozenset = frozenset()) -> tuple:
+    """CP-T02-06, ED-WR-0137, THE RE-BIND: called by the client BETWEEN SEASONS for the seated person `pid`, with `last` the reading it took the season before (`()` at the first call). Returns
+    `(pid_now, reading)`: the person the callback is bound to (`None` only where no named adult lives) and `world_q.continuations`' reading of them.
 
-      * `pid` lives: the reading is refreshed and nothing is rebound. A season with no death is the shipped
-        run (`overrides` is not touched).
-      * `pid` is dead: the OFFER is `last` filtered to those still in `w.persons`, in the order the Query gave
-        it, which is `rosters.yaml: continuation_ties` order. `pick(offer)` is the PLAYER's choice (a
-        `Continuation` of the offer); `overrides[pid]` is moved to him. An empty offer is the line extinct,
-        exactly as an empty last reading: the callback is dropped and `(None, ())` returned.
+      * `pid` lives: the reading is refreshed and nothing is rebound.
+      * `pid` is dead: the world goes on as it is and the player takes up another. The OFFER is `world_q.offer_at_death(w, last)`: kin, heirs, followers and friends of the dead first, then anyone.
+        `pick(offer)` is the PLAYER's choice (a `Continuation` of the offer); `overrides[pid]` is moved to them. A choice outside the offer is REFUSED. `taken` are those other players hold:
+        they are not offered.
 
-    ⚠ THE CLIENT HOLDS NO ROSTER: which persons may be chosen, and in what order, is `world_q.continuations`'
-    answer (a game fact); this only filters it to the living and binds. A choice outside the offer is
-    REFUSED, not coerced. [ASSUMPTION; medium; Jordan to correct; revert: bind to `offer[0]` without calling
-    `pick`.] Writes nothing to the world; `overrides` is read at each call by `dispatching_chooser`, so the
-    rebind is seen by the next season's DELIBERATE."""
+    Writes nothing to the world: choosing one person or another changes nothing until that person next acts. The new character is shown their own memory and nothing of the dead's."""
     if pid in w.persons:
         return pid, continuations(w, w.persons[pid])
-    offer = tuple(c for c in last if c.person in w.persons)
+    offer = tuple(c for c in offer_at_death(w, last) if c.person not in taken)
     if not offer:
         overrides.pop(pid, None)
         return None, ()
     chosen = pick(offer)
     if chosen not in offer:
-        # REFUSED before anything moves: the callback stays bound to `pid`, so a caller that catches this and asks again
-        # still has the player's binding to move
-        raise Forbidden(f"{chosen!r} is not in the offer {list(offer)!r}", "harness/play_surface.py::carry_on",
-                        needs="a member of the offer, in `continuation_ties` order",
-                        law="CP-T02-06 -- the client binds to one of the living ties the Query offered, no other")
+        # REFUSED before anything moves: the callback stays bound to `pid`, so a caller that catches this and asks again still has the player's binding to move
+        raise Forbidden(f"{chosen!r} is not in the offer", "harness/play_surface.py::carry_on", needs="a member of the offer", law="ED-WR-0137 -- a living named person of age")
     callback = overrides.pop(pid, None)
     if callback is not None:
         overrides[chosen.person] = callback
@@ -251,24 +241,21 @@ def held_against_true(w: Any, p: Any, link: Mapping) -> list:
     return out
 
 
-def reveal(w: Any, line: "str | Sequence[str]", ending: Optional[str], continuation: bool = False) -> Reveal:
-    """THE END REVEAL (A-49: *shown only after the line ends and no continuation is taken*): the world's eras and strands, and for each claim in the ledgers of `line`'s living persons that names a
+def reveal(w: Any, line: "str | Sequence[str]", ending: Optional[str]) -> Reveal:
+    """THE END REVEAL (A-49, as ED-WR-0137 amends it: *shown only at the end of the game*, and a death ends none): the world's eras and strands, and for each claim in the ledgers of `line`'s living persons that names a
     doer, a holder or a death, the world's answer beside it (`held_against_true`). `line` is the seated person or the persons the seat has been (`scenarios.run`'s `passed`); `ending` is the run's
-    ending as `scenarios.run` returned it (`None` while it goes on). REFUSED (`Forbidden`) when the host reports `continuation` -- he carried on, so the line has not ended -- when `line` is empty or names an id the world never held (neither alive nor dead), and unless `ending` is
-    not `None` or no person of `line` is alive. A person who has died is not in `w.persons` and his ledger went with him: it is read for the living of the line only. Reads `w`, writes nothing.
+    ending as `scenarios.run` returned it (`None` while it goes on). REFUSED (`Forbidden`) when `line` is empty or names an id the world never held (neither alive nor dead), and unless `ending` is
+    not `None` or no named adult lives (`world_q.playable`). A person who has died is not in `w.persons` and his ledger went with him: it is read for the living of the line only. Reads `w`, writes nothing.
     `harness/chronicle.py`'s omniscient render belongs to the reveal and nothing else in a played run: it is not imported here, the host that shows the reveal calls it (`chronicle.main` drives a run of its own)."""
     ids = (line,) if isinstance(line, str) else tuple(line)
-    if continuation:
-        raise Forbidden("the line took a continuation, so it has not ended", "harness/play_surface.py::reveal",
-                        needs="`continuation=False`: the host reports no continuation taken", law="A-49 -- shown only after the line ends and no continuation is taken")
     unknown = [i for i in ids if not is_person(w, i)]
     if not ids or unknown:
         raise Forbidden(f"the line {list(ids)!r} names {'no one' if not ids else repr(unknown) + ', who is no person this world held'}", "harness/play_surface.py::reveal",
                         needs="the seated person, or the persons the seat has been, each one the world held (living or dead)", law="A-49 -- the reveal is of the line a player lived")
     living = [i for i in ids if i in w.persons]
-    if ending is None and living:
-        raise Forbidden(f"the run has no ending and {living!r} of the line live", "harness/play_surface.py::reveal",
-                        needs="an ending the run returned, or no person of the line alive", law="A-49 -- shown only after the line ends and no continuation is taken")
+    if ending is None and playable(w):
+        raise Forbidden("the run has no ending and there is someone left to play", "harness/play_surface.py::reveal",
+                        needs="an ending the run returned, or no named adult alive", law="ED-WR-0137 -- a death ends neither the game nor the world")
     flows = world_q.flows_in(w)
     link = world_q.events_by_claim(w)
     return Reveal(flows.eras, flows.strands, tuple(h for i in living for h in held_against_true(w, w.persons[i], link)))
@@ -348,7 +335,8 @@ class SurfaceRow:
 
 def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
                   on_build: Optional[Callable[[Any], None]] = None, on_drive: Optional[Callable[[SeasonDriver], None]] = None,
-                  answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True) -> tuple:
+                  answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True,
+                  take_up: Optional[Callable[[Any, str, Sequence], Any]] = None) -> tuple:
     """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
     nothing: the rows are the `Offer` and `Situation` `seen_at` reads (`decision/sheet.py`'s readers) and the encoder is `state/world.py::canonical`, the one the world hash uses.
@@ -356,7 +344,8 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
     digest; it is also what the seat means to do, packed as such, so the run may move with it. `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
     `w.content_hash()` afterwards, and `on_drive(d)` its driver, for the one that reads the day. `answer(p, v, act)` is what a seated person says to whoever comes to them to do `act`
     (v17 M.D3), `None` where it is left to what they would say of themselves. A seat the world does not hold is refused (`Forbidden`). `record=False` makes no rows: they are a second
-    reading of the offer, after the pick, which a player would wait on (v19 MEANWHILE; `serve` returns none of them)."""
+    reading of the offer, after the pick, which a player would wait on (v19 MEANWHILE; `serve` returns none of them). `take_up(w, was, offer) -> Continuation` is asked between seasons for a
+    seat whose person has died (`carry_on`, ED-WR-0137); without it a dead seat is not refilled."""
     w = build_realm(seed)
     if on_build is not None:
         on_build(w)
@@ -387,9 +376,20 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
         space.answer = lambda p, v, act: answer(p, v, act) or auto.answer(p, v, act)
     if on_drive is not None:
         on_drive(d)
-    choose = dispatching_chooser(auto, {pid: space for pid in seats})
-    for _ in range(seasons):
+    overrides = {pid: space for pid in seats}
+    choose = dispatching_chooser(auto, overrides)
+    held = {pid: continuations(w, w.persons[pid]) for pid in seats}
+    for n in range(seasons):
         d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        if take_up is None or n + 1 == seasons:
+            continue
+        for was in tuple(held):
+            # one seat a person: whoever another player holds is not offered
+            now, reading = carry_on(w, overrides, was, held[was], lambda offer: take_up(w, was, offer), taken=frozenset(held) - {was})
+            del held[was]
+            if now is not None:
+                held[now] = reading
+        d.seats = frozenset(held)
     return tuple(rows)
 
 
@@ -731,6 +731,8 @@ def stop_reasons(p: Any, kept: Kept, since: Optional[Kept]) -> tuple:
 #: How many lines the page gives to what is so (what is asked, what is ahead and, with the lines left, the news), to what is asked alone, and to what they may do; the rest is a
 #: word away (`PAGE_MORE`). About a dozen lines a page with its head.
 MATTERS_SHOWN, ASKS_SHOWN, CHOICES_SHOWN = 4, 2, 5
+#: How many of those who may be taken up after a death are shown before `more`.
+HEIRS_SHOWN = 10
 #: What a player may ask for beyond the page, and what answers it.
 PAGE_MORE = {"more": "choices", "news": "all_news", "known": "all_known", "calendar": "calendar", "towns": "towns", "self": "self_lines"}
 #: The stems of claims that say nothing a reader can follow by themselves: who was seen stands beside the deed, and what a paper says is told where the paper is named.
@@ -763,12 +765,13 @@ class Pages:
     was built, before a season is played (`scenarios.run`'s `on_build`). It reads the world through
     the same readers `serve` does and writes nothing."""
 
-    def __init__(self, w: Any) -> None:
+    def __init__(self, w: Any, seat: Optional[str] = None) -> None:
         from .chronicle import telling                 # lazy: the loader's module reads the whole instrument layer
-        self.w, self.t = w, telling()
+        self.w, self.t, self.seat = w, telling(), seat        # `seat`: who is played, so a page can say that another now is
         self.names: dict = {}                          # everyone seen alive, so the dead keep their names
         self.books: dict = {}                          # person -> their `Kept`
         self.told = {pid: {c.id for c in p.ledger} for pid, p in w.persons.items()}        # the ids of the claims they have been told of: what they knew when the run began is no news
+        self.taken_up: set = set()                     # who was taken up when another died: what they know by then is their memory, and no news
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
 
     def words_for(self, p: Any) -> Any:
@@ -893,7 +896,9 @@ class Pages:
     # -- the page, and what a word more brings ---------------------------------------------------
 
     def open(self, sheet: Any) -> list:
-        """The short page of this stop."""
+        """The short page of this stop, and before it, where another had to be taken up, that it is so."""
+        before = [] if self.seat in (None, sheet.person_id) else self.passed(self.seat, sheet.person_id)
+        self.seat = sheet.person_id
         self._read(sheet)
         w, name = self.w, self.words.name
         rung = containing_rung_of(self.p)
@@ -910,7 +915,7 @@ class Pages:
         asked += [f"Ahead: {x}" for x in self.calendar(FIRM)[:1]]      # what is under way, or the next day that is set
         shown = self.shown_news(MATTERS_SHOWN - len(asked))
         rest = len(self.fresh) - len(shown)
-        lines += [f"Heard: {x}" for x in shown]
+        lines += [f"{'They remember' if self.first and self.pid in self.taken_up else 'Heard'}: {x}" for x in shown]
         if shown and rest > 0:
             lines[-1] += f" ({rest} more under news)"
         lines += asked
@@ -921,7 +926,7 @@ class Pages:
         lines += [self.row(i) for i in first]
         if left > 0 and first:
             lines[-1] += f"  ({left} more under more)"
-        return lines
+        return before + lines
 
     def ask(self, word: str) -> Optional[list]:
         reader = PAGE_MORE.get(word.strip().casefold())
@@ -1013,12 +1018,17 @@ class Pages:
 
     def passed(self, was: str, now: str) -> list:
         self.words = self.words_for(None)
-        return [f"{self.words.name(was)} is dead, and the line goes on with {self.words.name(now)}."]
+        self.taken_up.add(now)
+        return [f"{_sentence(self.words.name(was) + ' is dead')} The world goes on, and is played now as {self.words.name(now)}."]
 
-    def heirs(self, offer: Sequence) -> list:
-        """Who may carry the line on, for the player to choose among (`carry_on`'s offer)."""
-        words = self.words_for(None)
-        return [f"   [{i}] {words.name(c.person)}, {self.t.page[c.tie]}" for i, c in enumerate(offer)]
+    def heirs(self, offer: Sequence, everyone: bool = False) -> list:
+        """Who may be taken up when their character has died (`carry_on`'s offer: kin, heirs, followers and friends of the dead first), by name and by how they stood to the dead, and nothing else of
+        them. The first few, unless `everyone`."""
+        words, shown = self.words_for(None), offer if everyone else offer[:HEIRS_SHOWN]
+        lines = [f"   [{i}] {words.name(c.person)}" + (f", {tie}" if (tie := self.t.page.get(c.tie)) else "") for i, c in enumerate(shown)]
+        if len(shown) < len(offer):
+            lines[-1] += f"  ({len(offer) - len(shown)} more under more)"
+        return lines
 
     def close(self, pid: Optional[str], ending: Optional[str], kind: Optional[str]) -> list:
         """The last page: what has come since the last stop, and how it ended."""
@@ -1103,6 +1113,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
     He is not stopped on a road, nor where nothing at all is asked of him (`View.question` is `None`): there he chooses nothing, and what would have stopped him does at the next opening.
     WHERE THEY RUN ON: `{"runs_on": {...}}`, and his kept picks are taken, or nothing where there are none. The reply is `{}`, or `{"halt": true}`: he is stopped here and asked.
+    WHERE HIS CHARACTER HAS DIED (ED-WR-0137), between seasons: `{"died": {"person", "season"}, "offer": [{"person", "name", "tie"}, ...]}`, the dead one's kin, heirs, followers and friends first, then
+    anyone else who may be taken up; the reply is `{"take": person id}`, one of those offered. Anything else ends the run refused.
     WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
@@ -1198,8 +1210,17 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             raise refused(said, "no such answer", '`{"answer": "yes" | "no" | "later" | null}`')
         return said
 
+    def take_up(w: Any, was: str, offer: Sequence) -> Any:
+        need = '`{"take": person id}` of one offered'
+        # names and how each stood to the dead, and nothing else of them: what they hold and want is theirs to learn once taken up
+        said = ask({"died": {"person": was, "season": w.tick - 1}, "offer": [{"person": c.person, "name": w.persons[c.person].name, "tie": c.tie} for c in offer]}, need).get("take")
+        chosen = next((c for c in offer if c.person == said), None)
+        if chosen is None:
+            raise refused(said, "not one of those offered", need)
+        return chosen
+
     try:
-        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, record=False)
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, record=False, take_up=take_up)
     except Forbidden as e:
         if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
             raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick
@@ -1242,8 +1263,7 @@ def transcript(name: str, seed: int, seasons: int, person: Optional[str] = None,
     (`development_space`'s), the first where `None`. Prints `content_hash` and, last, `ENDING <name> <kind>` where the run ended on one (B34.20, `IS-B3-GO-02`: the kind is the row's `kinds`, from the seat's side; before it,
     his `chronicle` and his whole `account`, and nothing of the antecedents `endings_reached` computes, which stay host-side until `reveal`, B38).
     THE STOPS (B34.19, `U5a_CORE_owed_edits` §F): the run's own, read through `scenarios.run`'s `ending`: a reached victory stops it for every seat
-    (v17 S8; any other ending is recorded, printed as `realm ending reached`, and the run plays on); a dead seat with no continuation stops it (`line_extinct`),
-    with one the line says `re-seated`; and `seasons` stops it. No reveal is printed (B38). Returns `scenarios.run`'s dict, with `recorded`, the realm endings reached. Nothing here writes the world: the readers are `decision/sheet.py`'s."""
+    (v17 S8; any other ending is recorded, printed as `realm ending reached`, and the run plays on); a dead seat says `re-seated`, and only a world with no named adult left stops it (`line_extinct`); and `seasons` stops it. No reveal is printed (B38). Returns `scenarios.run`'s dict, with `recorded`, the realm endings reached. Nothing here writes the world: the readers are `decision/sheet.py`'s."""
     from . import scenarios as SC                      # lazy: scenarios imports this module
     row = SC.SCENARIOS[name]
     built: list = []
@@ -1272,12 +1292,9 @@ def transcript(name: str, seed: int, seasons: int, person: Optional[str] = None,
             for line in rows:
                 out(line)
 
-    def page(sheet, was: str) -> list:
+    def page(sheet) -> list:
         """One stop as the player has it."""
         pages = shown[0]
-        if sheet.person_id != was:
-            for line in pages.passed(was, sheet.person_id):
-                show(line)
         show("")
         for line in pages.open(sheet):
             show(line)
@@ -1294,9 +1311,9 @@ def transcript(name: str, seed: int, seasons: int, person: Optional[str] = None,
         if not developer:
             note_endings(w, pid)
             state["seat"] = pid
-            return page(sheet, was)
+            return page(sheet)
         if pid != was:
-            out(f"-- re-seated: {was} is dead, the line continues under {pid}")
+            out(f"-- re-seated: {was} is dead; the world goes on, and you take up {pid}")
         out(f"-- deliberation {state['n']} · tick {w.tick} · {pid}")
         learned(pid)
         if state["tick"] != w.tick:
@@ -1317,7 +1334,7 @@ def transcript(name: str, seed: int, seasons: int, person: Optional[str] = None,
         built.append(w)
         state["seat"] = person_called(w, person) if person is not None else row.seat(w)
         if not developer:
-            shown.append(Pages(w))
+            shown.append(Pages(w, state["seat"]))
     r = SC.run(name, seed, seasons, pick=pick, person=person, on_build=on_build, ask=ask)
     w = built[0]
     if not developer:
