@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (HARM_GRADES, 
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -466,10 +466,14 @@ require_member(HAND_TERM, OBSERVATION_TERMS,
 def _skill_shown(w, a, degree, kind=None):
     """WHAT AN ACT SHOWS OF ITS DOER'S SKILL (ED-FA-0158): `(skill, 1)` where it was done very well, `(skill, -1)` where it was done badly, else `None`. A lesson shows its teacher's. A verdict shows none: its
     band says whether the matter carried, not how well it was judged; nor does a hearer's own crisis (`conviction.moved`), which names the act that moved him."""
+    step = {"Overwhelming": 1, "Failure": -1}.get(degree)
+    if step is None or w.fixtures.get("skill_seen") is None:
+        return None
+    if kind in KEPT_KINDS:
+        return next(r.key for r in capability_rows("keeping") if r.role == "dice"), step      # a season's keeping shows the lord's, who did no single act (`loop/keeping.py`)
     if a is None or kind == CONVICTION_MOVED or a.verb in VERDICT_VERBS:
         return None
-    step = {"Overwhelming": 1, "Failure": -1}.get(degree)
-    key = None if step is None or w.fixtures.get("skill_seen") is None else VERB_CAPABILITY.get(a.verb) or (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))
+    key = VERB_CAPABILITY.get(a.verb) or (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))
     return (key, step) if key else None
 
 
@@ -822,10 +826,21 @@ def witness(self, token: Token, events: list[Event]) -> int:
     noticed: dict = {}
     notice_trail: dict = {}
     missed_deed: set = set()      # (person, Event id) told of a realm deed they did not notice
+    wind: set = set()             # `(lord, Event id)`: what they may get wind of from afar
+    if notice_arm and mode != "total" and SEAT_CHANNEL in live_channels(mode):
+        # ED-FA-0158: WHOEVER KEEPS A TOWN MAY GET WIND OF WHAT IS DONE IN SECRET THERE, though they were not in the room: the one draw everyone makes, as hard as for anyone who was not there. What they notice they hold as an inference.
+        there = {(pid, e.id): ch for pid, e, ch in fan}
+        for e in events:
+            act = self.act_of.get(e.id) if e.kind in COVERT_KINDS else None
+            lord = world_q.lord_over(w, world_q.event_place(w, e)) if act is not None else None
+            if lord is not None and lord != act.actor and there.get((lord, e.id), "reach") == "reach":      # the talk of the town, which names no hand, is no better than their own people's word
+                wind.add((lord, e.id))
+                fan.append((lord, e, SEAT_CHANNEL))
+        fan = [x for x in fan if x[2] != "reach" or (x[0], x[1].id) not in wind]
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
-            band = None if e.kind in TOLD_KINDS and e.kind != ARGUED_KIND else notice(w, pid, e, ch, notice_trail)     # B25.06: a believed word is a telling, no deed SEEN; a won argument is a deed, drawn as a lost one is
+            band = None if e.kind in TOLD_KINDS and e.kind != ARGUED_KIND else notice(w, pid, e, ch, notice_trail, absent=(pid, e.id) in wind)     # B25.06: a believed word is a telling, no deed SEEN; a won argument is a deed, drawn as a lost one is
             if band is not None:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
@@ -1266,7 +1281,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if prior_act is not None:
                 prior_weigh = ledger_weigh(p, w.fixtures, w.tick)
         # v9 IN-22: a governor reached by purview (above) receives only the reads about the rungs
-        # his seat contains, and none of the other deposits. `None` for every fan witness.
+        # his seat contains, and none of the other deposits, but for what a season's keeping says of its lord's skill (`KEPT_KINDS`, ED-FA-0158). `None` for every fan witness.
         only = reported.get((pid, e.id)) if channel == SEAT_CHANNEL else None
         # S28: A KNOT DEPOSIT REUSES THE EVENT ID, keyed on the knot SOURCE, i.e. on `witness_key`
         # being the strongest channel, as `rosters.yaml: witness_channel_predicates` defines it.
@@ -1288,7 +1303,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not realm_news(e.kind)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
         masked = masked or (channel == "reach" and e.kind in STRIFE_REACH and e.kind in COVERT_KINDS)      # v19 STRAWS (BND-039): a town hears of covert damage (`sabotage`'s), not whose hand
         hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
-        subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS else
+        subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS or e.kind in KEPT_KINDS else      # ED-FA-0158: how a town was kept is its read alone, which names its lord
                     claim_subjects(w, e, claim_rule, act_refs(self.act_of.get(e.id)), deposit_anchor(w, e, hand_seen)))
         if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
@@ -1358,15 +1373,17 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     hc = _refract(hc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, hc, e)
         # ED-FA-0158: WHOEVER SEES WORK DONE VERY WELL OR BADLY THINKS THE MORE OR THE LESS OF ITS DOER'S SKILL: one claim an act, `capability:<skill>`, one from what they thought before.
-        shown = _skill_shown(w, self.act_of.get(e.id), e.degree, e.kind) if only is None and hand_seen and actor is not None and actor != pid and not p.is_cohort else None
-        if shown is not None and (pid, actor, self.act_of[e.id].id) not in judged:
-            judged.add((pid, actor, self.act_of[e.id].id))
+        kept = e.kind in KEPT_KINDS
+        who, work = (e.observed[0].value, e.id) if kept else (actor, getattr(self.act_of.get(e.id), "id", None))
+        shown = _skill_shown(w, self.act_of.get(e.id), e.degree, e.kind) if (kept or only is None and hand_seen) and who is not None and who != pid and not p.is_cohort else None
+        if shown is not None and (pid, who, work) not in judged:
+            judged.add((pid, who, work))
             skill, step = shown
-            before = believed_capability(p, actor, skill, w.tick, w.fixtures.claim_decay())
+            before = believed_capability(p, who, skill, w.tick, w.fixtures.claim_decay())
             badly, well = w.fixtures.get("skill_seen")
             after = (well if step > 0 else badly) if before is None else min(max(before + step, 0), capability(skill).ceiling)
             if after != before:
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"skill:{self.act_of[e.id].id}"), pid, actor, CAPABILITY_CLAIM + skill, after, w.tick, src, conf, "own", e.day), e)
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"skill:{work}"), pid, who, CAPABILITY_CLAIM + skill, after, w.tick, src, conf, "own", e.day), e)
         # B11.60 (`16_PESSIMIST_FI_C` edit 3, R-02): A WITNESS OF AN ENDING HOLDS IT IN THE WORDS A REQUIREMENT READS. For each entity
         # this Event ended (`_ended_entities`, keyed on the receipt the gate minted, never on an event kind or a verb) the witness
         # holds `(entity, exists:<Kind>, 0)` beside the event-kind claim -- one fact, so a belief that a man is dead declines the

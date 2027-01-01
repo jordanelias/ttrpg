@@ -4586,6 +4586,141 @@
           }
         }
       },
+      "post_kinds": {
+        "town_lord": {
+          "main": "management",
+          "also": [
+            "law",
+            "command",
+            "argue",
+            "inquiry"
+          ],
+          "posts": [
+            "Lord"
+          ]
+        },
+        "ruler": {
+          "main": "argue",
+          "also": [
+            "management",
+            "law",
+            "command"
+          ],
+          "posts": [
+            "King",
+            "Duke",
+            "Duchess",
+            "Confessor"
+          ]
+        },
+        "keeper": {
+          "main": "management",
+          "also": [
+            "law"
+          ],
+          "posts": [
+            "Lord Treasurer",
+            "Lord Steward",
+            "Guild Comptroller",
+            "Kommerkiarios",
+            "Cardinal of Prudence"
+          ]
+        },
+        "commander": {
+          "main": "command",
+          "also": [
+            "management"
+          ],
+          "posts": [
+            "Royal Marshal",
+            "Grand Master",
+            "Military Jarl",
+            "Military Commander",
+            "Cardinal of Fortitude",
+            "Katepano"
+          ]
+        },
+        "judge": {
+          "main": "law",
+          "also": [
+            "copying"
+          ],
+          "posts": [
+            "Cardinal of Justice",
+            "Chief Parliamentary Clerk",
+            "Legal Advisor to Baralta",
+            "Senior Jarl of the Western Highlands",
+            "Skald-Chief",
+            "Knight of the Peace"
+          ]
+        },
+        "finder": {
+          "main": "inquiry",
+          "also": [
+            "deceit",
+            "law"
+          ],
+          "posts": [
+            "Crown's Spymaster",
+            "Senior Inquisitor",
+            "Royal Investigator"
+          ]
+        },
+        "agent": {
+          "main": "deceit",
+          "also": [
+            "arms",
+            "inquiry"
+          ],
+          "posts": [
+            "Riskbreaker",
+            "Riskbreaker Commander"
+          ]
+        },
+        "spokesman": {
+          "main": "argue",
+          "also": [],
+          "posts": [
+            "Archbishop's Representative",
+            "Guild Leader",
+            "Commune Representative (Banneret)",
+            "Leader"
+          ]
+        },
+        "priest": {
+          "main": "argue",
+          "also": [
+            "healing"
+          ],
+          "posts": [
+            "Parish Priest"
+          ]
+        },
+        "guard": {
+          "main": "arms",
+          "also": [
+            "command"
+          ],
+          "posts": [
+            "Royal Guard Captain"
+          ]
+        },
+        "archivist": {
+          "main": "copying",
+          "also": [
+            "law"
+          ],
+          "posts": [
+            "Cardinal of Temperance"
+          ]
+        }
+      },
+      "unasked": [
+        "Queen",
+        "Prince (Heir Apparent)",
+        "Princess",
+        "Warden-Chief"
+      ],
       "meta": {
         "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
@@ -6362,7 +6497,9 @@
             "site.built": "settlement",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
-            "matter.docketed": "realm"
+            "matter.docketed": "realm",
+            "town.kept_well": "settlement",
+            "town.kept_badly": "settlement"
           }
         },
         "town_news": {
@@ -7485,7 +7622,9 @@
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
             "dearth_ended": "dearth.ended",
-            "army_unpaid": "army.unpaid"
+            "army_unpaid": "army.unpaid",
+            "kept_well": "town.kept_well",
+            "kept_badly": "town.kept_badly"
           }
         },
         "capabilities": {
@@ -7570,6 +7709,7 @@
           "crisis": "loop/resolve.py::_crisis_net_sigma",
           "notice": "notice.py::notice",
           "mortal": "seam/wrappers/combat.py::_mortal_operands",
+          "keeping": "loop/keeping.py::keeping",
           "field": "seam/wrappers/mass_battle.py::command_record"
         },
         "capability_site_reads": {
@@ -7595,6 +7735,12 @@
             },
             "edge": {
               "key": "attr.mind.perception",
+              "side": "actor"
+            }
+          },
+          "keeping": {
+            "dice": {
+              "key": "management",
               "side": "actor"
             }
           },
@@ -8013,7 +8159,7 @@
         "store_spoil": {
           "source": "B12c.03 (CP-T08-03, AM-E-14): STORES SPOIL.",
           "row": "H-553",
-          "note": "PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)` (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so `effects_economy.py`'s conservation check is not asked of it. GRAIN SHIPS AT 50, THE REST AT 0 `[ASSUMPTION; JQ-6's family; Jordan to correct]`: the card sets no magnitude; 50 per-mille is the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0 to 2 and at most 80 % of the rungs that held grain at build are empty (B98.33; the earlier 5 was the mildest rate measured by the premise check, `populated.run`, seed 0); revert: every rate 0.",
+          "note": "PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)`, the rate first scaled by how well its lord kept the place this season (`keeping_bands`, ED-FA-0158) (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so `effects_economy.py`'s conservation check is not asked of it. GRAIN SHIPS AT 50, THE REST AT 0 `[ASSUMPTION; JQ-6's family; Jordan to correct]`: the card sets no magnitude; 50 per-mille is the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0 to 2 and at most 80 % of the rungs that held grain at build are empty (B98.33; the earlier 5 was the mildest rate measured by the premise check, `populated.run`, seed 0); revert: every rate 0.",
           "rates": {
             "grain": 50,
             "salt": 0,
@@ -8297,6 +8443,29 @@
               "want": 1.0,
               "illness": 1.0,
               "hardship": 0
+            }
+          }
+        },
+        "keeping_bands": {
+          "source": "ED-FA-0158 (Jordan approved the page; the figures are the builder's, `proposals/2027-01-01-skills/02_for_the_builder.md` 5.1).",
+          "open": false,
+          "note": "WHAT A SEASON'S KEEPING IS WORTH, BY BAND, PER CENT (`loop/keeping.py`). `rot`: of the usual spoiling (`store_spoil`), so of grain's 50 in the thousand 10, 35, 65 or 100 is lost. `dues`: of the ruling house's share of the town's coin, how much arrives; the rest is lost and nobody has it. At the shipped difficulty an ordinary lord loses 48 in the thousand, so the realm is no hungrier for an average lord. `[ASSUMPTION; Jordan to correct]` for every figure. All at 100 is the control.",
+          "values": {
+            "Overwhelming": {
+              "rot": 20,
+              "dues": 100
+            },
+            "Success": {
+              "rot": 70,
+              "dues": 100
+            },
+            "Partial": {
+              "rot": 130,
+              "dues": 90
+            },
+            "Failure": {
+              "rot": 200,
+              "dues": 75
             }
           }
         },
@@ -12039,6 +12208,30 @@
               "side": "tender",
               "level": "minor",
               "per": "rank"
+            },
+            {
+              "use": "keeping",
+              "role": "dice",
+              "key": "management",
+              "side": "actor",
+              "add": "pool_add",
+              "floor": "pool_floor"
+            },
+            {
+              "use": "keeping",
+              "role": "edge",
+              "key": "attr.mind.acuity",
+              "side": "actor",
+              "level": "minor",
+              "per": "mid"
+            },
+            {
+              "use": "keeping",
+              "role": "edge",
+              "key": "attr.mind.focus",
+              "side": "actor",
+              "level": "minor",
+              "per": "mid"
             },
             {
               "use": "field",
