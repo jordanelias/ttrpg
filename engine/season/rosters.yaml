@@ -583,6 +583,43 @@ rosters:
       argue: [to]
       transfer: [to]
 
+  fear_and_respect:
+    source: "ED-FA-0144 to 0149, 0172 (Jordan: people like, fear and respect one another, and fear gets less, and later); `proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 1"
+    note: >-
+      WHAT FEAR AND RESPECT ARE READ FROM (`person_q.fear`, `person_q.respect`), beside liking; nothing of either is stored. Steps of feeling throughout. [ASSUMPTION; Jordan to correct: every number and every kind; revert: delete the kind.]
+      `proofs`: for each thing somebody can take from one (a post, one's freedom, a town one rules, one's own body), the deeds that show they do take it and the ones that show it came to nothing.
+      `shows`: what a deed shows of whoever did it: `good`, `bad`, or `bold`, which those who look to results think the better of and those who look to the rule think the worse of. `owed`: bad only where it was owed to somebody.
+      `worth`: how often a threat is carried out before anything is known is `guess_done` in `guess_of`; `marks_of` is how many marks knowing nothing counts for; `shown_most`, the most that deeds can show; `rung_step`, what each
+      rung of a seat above a town is due; `manner_step`, what the best and the worst manners add and take away; `bearing_gain`, how far the strongest and the slightest presence turn fear; `equal_gain` and `results_gain`, how far the two
+      scales turn what is due to place and what a bold deed shows; `liking_most`, the most liking counts in an answer to an order; `half_step`, how far against an order one must be to put it off; `trouble`, what any errand costs.
+      `owed_for`: what one owes whoever gives an order, the largest of which counts: to hold a post they may take away, to live on their land, and the most that thinking well of one's own house adds.
+    values: [post, freedom, town, hand]
+    proofs:
+      post:    {done: [tenure.revoked], naught: [revocation.resisted]}
+      freedom: {done: [arrest.made, person.captured], naught: [arrest.resisted, warrant.ignored]}
+      town:    {done: [rung.seized, siege.pressed, rung.razed], naught: [field.lost]}
+      hand:    {done: [person.died, body.changed, person.captured], naught: []}
+    takes: {post: tenure.revoked, freedom: arrest.made}          # the harm that taking each is, priced by `harm_grades`; a town by `theirs_worth`, and the hand by what was done
+    shows:
+      good: [argument.won, motion.carried, field.won, duel.fought, site.built, site.restored, finding.made, determine.declared, plea.granted, compliance.given, body.tended, peace.accepted]
+      bad:  [challenge.declined, conceal.failed, record.forged, confidence.broken, petition.ignored, requisition.taken, commitment.ended]
+      bold: [tenure.revoked, person.died, rung.seized, riot.put_down]
+      owed: [commitment.ended]
+    worth: {guess_done: 1, guess_of: 4, marks_of: 2, shown_most: 4, rung_step: 0.75, manner_step: 1, bearing_gain: 0.75, equal_gain: 2, results_gain: 4, liking_most: 5, half_step: 0.5, trouble: 1}
+    owed_for: {post: 2, land: 1, house: 3}
+    orders_by: [issue, dispatch]          # a seat that may do neither gives no orders, and is due half its rungs
+
+  seen_words:
+    source: "ED-FA-0149 (Jordan: presence and grace shape what others feel); `proposals/2027-01-01-liking-fear-respect/01_FOR_THE_BUILDER.md` section 5"
+    note: >-
+      WHAT SOMEBODY'S PRESENCE AND GRACE LOOK LIKE TO WHOEVER SEES THEM: one word for each point of the attribute's scale, lowest first. WITNESS marks a sighting with them (`epistemic._term_marks`), and hearsay carries neither.
+      [ASSUMPTION; Jordan to correct: the words]
+    values: [bearing, manners]
+    of: {bearing: attr.social.charisma, manners: attr.social.grace}
+    words:
+      bearing: [overlooked, unassuming, quiet, steady, striking, commanding, formidable]
+      manners: [boorish, rough, blunt, civil, courteous, polished, exquisite]
+
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
     note: >-
@@ -2177,6 +2214,7 @@ rosters:
     fight: "seam/wrappers/combat.py::combat_input -> PersonalCombatInput (applied by the module: the fight's attribute input is the six attributes on `PersonalCombatInput.attributes`, sigma-assembled in `modules/combat`, so the site carries no host-side `edge` row and `advantage_sigma` adds no second attribute term to a fight)"
     kit: "combat_systems.act_cost's caller -- no reader of this row on this tree; B05 (CAP B1, B7) builds it"
     choice_temper: decision/choose.py::temper
+    fear: queries/person_q.py::fear   # ED-FA-0149: what a person fears, turned by their own will
     own_state_gate: queries/person_q.py::OwnStateReader
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
     notice: notice.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
@@ -6172,6 +6210,7 @@ tables:
       - {use: fight,             role: resource,  key: attr.body.endurance, side: each}
       - {use: kit,               role: threshold, key: attr.body.strength,  side: each}
       - {use: choice_temper,     role: judgement, key: attr.mind.focus,         side: actor, gain: temper_gain}
+      - {use: fear,              role: judgement, key: attr.spirit.will,        side: actor, gain: dread_gain}      # ED-FA-0149: a strong will fears less (`person_q.fear`)
       - {use: own_state_gate,    role: gate,      key: prac.thread_sensitivity, side: actor, gain: thread_sensitivity_gate}
       # B10.15 (`16_PESSIMIST_CHAR_A` "The resolution, decided" 2, A-7): the attribute that governs a crisis of faith, read by `loop/resolve.py::_crisis_net_sigma`
       # through the one `edge` reader (`sigma.ADVANTAGE_SOURCES["capability"]`) and only at `Fixtures.crisis_arm: drawn`. The source's `side: roller` is not a member of

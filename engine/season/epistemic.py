@@ -43,7 +43,8 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import HARM_GRADES, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from engine.substrate import descriptors
+from .data.rosters import HARM_GRADES, SEEN_OF, SEEN_WORDS, SHOWN_KEY, UNSENT_HARMS, GAVE_AWAY_KEY, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -1522,7 +1523,12 @@ def _term_marks(w: "World", e: "Event", act, pid: str) -> Optional[tuple]:
     if actor is None:
         return None
     posts = sorted({t.post for t in actor.tenures if t.live and t.kind == "hold" and shown_post(t.post)})
-    return ((actor.heritage,) if actor.heritage is not None else ()) + tuple(posts)
+    return ((actor.heritage,) if actor.heritage is not None else ()) + tuple(posts) + _looks(actor)
+
+
+def _looks(actor) -> tuple:
+    """ED-FA-0149: HOW SOMEBODY STRIKES WHOEVER SEES THEM: a word for their presence and one for their manners (`rosters.yaml: seen_words`), of each they have a score in."""
+    return tuple(words[round(held - descriptors.scale_of(SEEN_OF[what])[0])] for what, words in SEEN_WORDS.items() if (held := (actor.attributes or {}).get(SEEN_OF[what])) is not None)
 
 
 def _term_who(w: "World", e: "Event", act, pid: str) -> Optional[str]:

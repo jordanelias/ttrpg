@@ -53,13 +53,13 @@ from ..data.verbs import (
     LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import ERRAND_SEP, RELIEF_ACTS, SHOWN_KEY
+from ..data.rosters import ERRAND_SEP, FEELING_WORTH, OWED_FOR, RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (telling_costs, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (fear, respect, is_order, own_place, place_due, seats_thought_of, _houses, officers_named, telling_costs, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_joined, house_named,                      # v19 OWN DEED: `house_standing`
@@ -73,7 +73,7 @@ from ..data.states import state_line
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, SERVES, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
-from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
+from ..state.carriers import EFFORT, GRUDGED, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
 from ..trace_log import TRACE
 # `project` is DEFINED in `options.py` (see this module's docstring) and imported here because
 # `make_chooser`'s score calls it; `options` never imports this module.
@@ -880,7 +880,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
 def score_total(terms: tuple) -> float:
     """A candidate's score from its `score_terms`, the one sum (`make_chooser`, `harness/interactions.py` and
     `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `duty` or an `occasion` of `0.0` -- `aim` where the person has no live commit to the goal of the question, `fit` off a seating row, `duty` off a seated
-    officer's (B21d.05), `occasion` off an occasion-bearing row or at `occasion_steps` 0 -- adds nothing, not even a sign of zero, so the score is then the two-term sum exactly."""
+    officer's (B21d.05), `occasion` off an occasion-bearing row or at `occasion_steps` 0, `fear` and `respect` off an answer to an order -- adds nothing, not even a sign of zero, so the score is then the two-term sum exactly."""
     s = terms[0] + terms[1]
     if terms[2]:
         s = s + terms[2]
@@ -888,7 +888,9 @@ def score_total(terms: tuple) -> float:
         s = s + terms[3]
     if terms[4]:
         s = s + terms[4]
-    return s + terms[5] if terms[5] else s
+    if terms[5]:
+        s = s + terms[5]
+    return s + (terms[6] + terms[7]) if terms[6] or terms[7] else s
 
 
 def chosen_values(c) -> tuple:
@@ -902,6 +904,59 @@ def choice_lean(key: str, value, axis: str) -> float:
     """THE LEAN OF ONE CHOICE VALUE ON AN AXIS: a claim a telling passes on (`said`) leans as the deed it is (`person_q.deed_align`, so the teller's weights over it are
     `deed_valence`); every other value is its `choice:<key>=<value>` cell (`data/verbs.py::align_choice`). The one reader, for `score_terms`."""
     return deed_align(value, axis) if key == SAID_KEY else align_choice(key, value, axis)
+
+
+def order_weighed(p: Person, paper: str, sent_by: str, fx: "Fixtures", memo: dict, over: tuple = ()) -> dict:
+    """WHAT SPEAKS FOR AND AGAINST DOING WHAT THE ORDER `paper` ASKS, `{reason: steps of feeling}` (ED-IN-0620, ED-FA-0172): the `trouble` it is; `liking` for whoever gave it, held to what one is worth to oneself; what is `owed`,
+    the largest of an oath to them, one's own house where it thinks well of it and they speak for it, a post held under them, living on their land, and what is due to their place where it is above one's own;
+    what their deeds and manners have won of `respect` (place among it, where place was the largest owed); and `fear` of them, what refusing would cost. `over` is `Question.over`. Worked out once a deliberation."""
+    if ("order", paper) not in memo:
+        who = stance_referent(p, Candidate(OBEYING, paper, {ISSUER_SEAT_KEY: sent_by}), fx, memo)
+        most, seats = FEELING_WORTH["liking_most"], set(seats_thought_of(p, who))
+        theirs = {what for seat, what in over if seat in seats}
+        held = respect(p, who)
+        house = max((regard(p, faction_prop_id(f), fx) for f in officers_named(p, _houses(p)).get(who, ())), default=0.0)
+        owed = max(THEIRS_WORTH["sworn_lord"] if any(t.live and t.sworn and t.object in seats for t in p.tenures) else 0.0,
+                   max(0.0, min(OWED_FOR["house"], house)), OWED_FOR["post"] if "post" in theirs else 0.0, OWED_FOR["land"] if "freedom" in theirs else 0.0)
+        place = held.place if max(map(place_due, seats), default=0.0) > own_place(p) else 0.0
+        dread = fear(p, who, fx, over)
+        memo["order", paper] = {"trouble": 0.0 - FEELING_WORTH["trouble"], "liking": max(-most, min(most, regard(p, who, fx))), "owed": owed if owed >= place else 0.0,
+                                "respect": held.shown + held.manner + (place if place > owed else 0.0), "fear": dread.worth, "of": dread.of}
+    return memo["order", paper]
+
+
+def _against(weighed: dict) -> float:
+    """What an order weighs with somebody before fear is counted: below 0, they are against it."""
+    return ltr_sum(v for reason, v in weighed.items() if reason not in ("fear", "of"))
+
+
+def order_terms(c: Candidate, weighed: dict, fx: "Fixtures", admitted: float, occasion: float) -> tuple:
+    """`score_terms`' tuple FOR AN ANSWER TO AN ORDER (ED-FA-0172): does it = everything + fear; puts it off = half of everything but fear, + fear; refuses = 0, the best of the three. A reason against is moved to the other side with its sign
+    turned, which changes no choice and lets the log say why somebody refused (`spoke`). Fear is never lessened by a remembered refusal."""
+    refuses = c.verb in REFUSING_ANSWERS
+    half = put_off(c.operands)
+    def side(v: float) -> float:
+        return abs(v) / 2.0 if half else max(0.0, 0.0 - v if refuses else v)
+    worth = lambda steps: occasion_worth(fx, steps)
+    return (0.0, worth(side(weighed["trouble"]) + side(weighed["liking"])) * admitted, 0.0, 0.0, worth(side(weighed["owed"])) * admitted, occasion,
+            0.0 if refuses else worth(weighed["fear"]), worth(side(weighed["respect"])) * admitted)
+
+
+def may_put_off(p: Person, cands: list, fx: "Fixtures", memo: dict, q: Question) -> list:
+    """THE THIRD ANSWER TO AN ORDER (ED-FA-0172): word that it must wait, for each order in `cands` that somebody is against and is afraid to refuse, and has not put off before."""
+    out = []
+    for c in cands:
+        if c.verb in REFUSING_ANSWERS or not _orders(p, c) or COMPLIANCE_DEFERRED not in VERB_TABLE[c.verb].emits:
+            continue
+        weighed = order_weighed(p, c.subject, c.operands[ISSUER_SEAT_KEY], fx, memo, q.over)
+        if weighed["fear"] > 0 and _against(weighed) <= 0.0 - FEELING_WORTH["half_step"] and not any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger):
+            out.append(Candidate(c.verb, c.subject, {**c.operands, PUT_OFF: GRUDGED}))
+    return out
+
+
+def _orders(p: Person, c: Candidate) -> bool:
+    """Does `c` answer an order, sent through a seat, and not an offer or a grant?"""
+    return c.verb in ANSWER_VERBS and bool(c.subject) and isinstance((c.operands or {}).get(ISSUER_SEAT_KEY), str) and is_order(p.ledger, c.subject)
 
 
 def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable] = None,
@@ -946,6 +1001,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             chance.append(odds(act, bands))
         return chance[0]
     ask = None if odds is None else once
+    if q is not None and _orders(p, c):
+        return order_terms(c, order_weighed(p, c.subject, c.operands[ISSUER_SEAT_KEY], fx, memo, q.over), fx, admission_weight(p, c, fx, memo), occasion_term(p, c, fx, memo, ask, q))
     leaning = leans_as(c.verb, c.operands)
     pursuit = ltr_sum(axis_w[ax] * align(leaning, ax) for ax in _AXES)
     # B10.56: the candidate's CHOICE VALUES (`choice_sourced` keys its operands carry), scored by their own alignment cells through the same
@@ -993,7 +1050,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     fit *= admitted
     aim *= admitted
     duty *= admitted
-    return (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, ask, q))
+    return (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, ask, q), 0.0, 0.0)
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:
@@ -1056,6 +1113,7 @@ WAY_KEYS = (FORM_KEY, *CHOICE_RANGES)      # every closed choice a row is fanned
 
 #: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
 ANSWER_VERBS = CHOSEN_ANSWERS        # ORDERS/3: obeying and refusing; a reading (`construe`, contested) is no answer the packer counts
+OBEYING = next(v for v in sorted(ANSWER_VERBS) if COMPLIANCE_DEFERRED in VERB_TABLE[v].emits)      # the one that may also be put off: to obey
 
 
 def settle_answers(ranked: list) -> list:
@@ -1597,7 +1655,7 @@ def score_order(cands: list, scores: dict) -> list:
 
 # [JUSTIFIED: a float-tie tolerance for the attribution (two scores within it are a tie), an instrument constant and not a game number]
 ATTRIBUTION_EPS = 1e-9
-TERM_NAMES = ("pursuit", "stance", "fit", "aim", "duty", "occasion")      # `score_terms`' tuple, in order: what `deciding_term` names
+TERM_NAMES = ("pursuit", "stance", "fit", "aim", "duty", "occasion", "fear", "respect")      # `score_terms`' tuple, in order: what `deciding_term` names
 
 
 #: v19 WORDS: a second term is named beside the largest where it spoke nearly as loudly. [ASSUMPTION; Jordan to correct]
@@ -1665,6 +1723,10 @@ def spoken_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], f
     """WHAT SPOKE FOR `c`, each term of `spoke` by its own name where it has one (`pursuit:justice`, `stance:harmed`, `occasion:vacancy`, `house`): the labels `Act.decided` is
     stamped with, and the hint a player is shown beside a choice (`harness/play_surface.py::Pages`). `terms` is `c`'s own `score_terms` tuple on the question `q`."""
     memo = {} if memo is None else memo
+    if q is not None and _orders(p, c):      # ED-FA-0172: that it was an order goes without saying for either answer; what moved them is said first
+        said = spoke(tuple(0.0 if name == "occasion" else v for name, v in zip(TERM_NAMES, terms)))
+        weighed = order_weighed(p, c.subject, c.operands[ISSUER_SEAT_KEY], fx, memo, q.over)
+        return [f"fear:{weighed['of']}" if name == "fear" else name for name in said] + ["occasion:" + hit[1] for hit in (occasion_of(p, c, q, fx, memo),) if hit]
     said = spoke(terms)
     if "pursuit" in said and (name := cared_for(p, c, fx)):
         said[said.index("pursuit")] = f"pursuit:{name}"
@@ -1878,6 +1940,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             # IN-62: the terms have ONE owner, `score_terms`; the score is `score_total` of them.
             _terms[id(c)] = t = score_terms(p, c, fx, memo, odds, q)
             return score_total(t)
+        cands = [*cands, *may_put_off(p, cands, fx, memo, q)]
         # ⚠ SCORED ONCE, NOT TWICE. `score` is pure in `c` given the closure, so each candidate is
         # scored once here and `_sample_order` reads it back from `_scores`.
         _scores = {id(c): score(c) for c in cands}
@@ -2112,7 +2175,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away
                 or any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger)):
             return
-        later = Candidate(c.verb, c.subject, {**(c.operands or {}), PUT_OFF: True})
+        later = c if put_off(c.operands) else Candidate(c.verb, c.subject, {**(c.operands or {}), PUT_OFF: True})
         at = scenes.index(gone) if gone is not None else len(scenes)
         scenes.insert(at, _Packed([act(later, OWN, None)], [later], 0, c, day if gone is None else gone.at, False))
         packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
@@ -2160,6 +2223,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         season = "army's season" if leans is not None and (c.verb == "march" or drills) else None
         keys = {chance, errand, ("town", town) if town else None, season} - {None}
         if keys & packed or allow.done(c.verb, payload, seat):
+            continue
+        if put_off(c.operands):      # ED-FA-0172: what he chose is to send word
+            wait(c)
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)

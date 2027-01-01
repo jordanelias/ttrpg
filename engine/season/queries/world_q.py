@@ -87,7 +87,7 @@ from ..data.rosters import REALM_HOUSES
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
-from .person_q import own_station
+from .person_q import COMPLIANCE_DEFERRED, own_place, own_station, place_due, posts_of
 from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
 from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
@@ -154,7 +154,7 @@ from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, STRENGTH_CLAIM, is_deart
 from ..state.containment import edge_named
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import is_clock_stage, Act, Claim, Event, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
+from ..state.carriers import is_clock_stage, Act, Claim, Event, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, PUT_OFF, GRUDGED, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -2276,6 +2276,17 @@ def condemned(w: World, doer: str) -> list:
 
 #: ED-FA-0144: the harms that are a lord's or a person's own affair, whoever is hurt by them: the Church judges no one for these
 UNJUDGED = frozenset({"tenure.revoked", "bond.refused", "men.levied"})
+
+
+def seats_over_person(w: World, p: Person) -> tuple:
+    """ED-FA-0172: THE SEATS THAT MAY TAKE SOMETHING FROM `p`, `((seat, "post" | "freedom"), ...)`: each whose holder may dismiss them from a post they sit in (`gate.may_dismiss`), and the one nearest over their home, of
+    those that stand above them, whose holder may have them taken (`gate.may_warrant`). Who sits there is for `p` to believe; that the seat is over them everybody knows. Read by `person_q.fear`."""
+    held = [(t.subject, t.object) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons and t.subject != p.id]
+    mine = [w.offices[s] for s in posts_of(p) if s in w.offices]
+    out = [(seat, "post") for who, seat in held if any(may_dismiss(w, who, seat, off) for off in mine)]
+    home = ancestry(w, home_of(w).get(p.id)) if home_of(w).get(p.id) in w.rungs else []
+    near = [(home.index(w.offices[seat].rung), -place_due(seat), seat) for who, seat in held if w.offices[seat].rung in home and place_due(seat) > own_place(p) and may_warrant(w, who, seat, p.id)]
+    return tuple(dict.fromkeys((*sorted(out), *((seat, "freedom") for _far, _due, seat in sorted(near)[:1]))))
 
 
 def deeds_to_judge(w: World, p: Person) -> tuple:
@@ -8965,6 +8976,12 @@ def _answered_already(w: World, pid: str, rid: str) -> bool:
     return False
 
 
+def _put_off_still(w: World, p: Person) -> frozenset:
+    """ED-FA-0172: THE ORDERS `p` PUT OFF THIS SEASON AGAINST THEIR WILL, which they are not asked again until the next: then they do it, late, or refuse."""
+    grudged = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_DEFERRED and c.doer == p.id and c.when >= w.tick}
+    return frozenset(subject_of(a) for _i, e in w.log.of_kinds((COMPLIANCE_DEFERRED,)) if e.emitted_at == w.tick and (a := causing_act(w, e)) is not None and a.actor == p.id and a.payload.get(PUT_OFF) == GRUDGED) if grudged else frozenset()
+
+
 def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
     """THE WRITS ADDRESSED TO `p` THAT ARE HIS TO ANSWER (B21.22, `06_FA_decree_binds` edit 3, rulings A-21, A-22;
     was `writs_held`, v9 IN-09, H-203), sorted by id: the Records of a `RECORD_REFERENT_KINDS` kind
@@ -9024,7 +9041,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         if seat is not None and not carried_out(w, p.id, rec) and (not _made_amends(w, p.id, rec) if is_amends(rec) else may_order(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id, rec)):
             out.add(rec.id)
     # ED-FA-0059: nor a lapsed writ -- `comply` and `evade / defy` ask `stage_open`, so it could never be answered and would be offered for ever. A challenge closes by its own read.
-    return tuple(sorted(rid for rid in out - answered_writs(p) if (challenge_open(w, w.records[rid], p.id) if w.records[rid].kind == CHALLENGE_KIND else
+    return tuple(sorted(rid for rid in out - answered_writs(p) - _put_off_still(w, p) if (challenge_open(w, w.records[rid], p.id) if w.records[rid].kind == CHALLENGE_KIND else
                                                                   not is_spent(w.records[rid]) and (not w.records[rid].stages or a_stage_unmatured(w, w.records[rid])))))
 
 
@@ -14743,7 +14760,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     makers = tuple((i, (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None), *((True,) if could_order(w, maker, p.id) else ()))) for rid in sorted((r for r in {*terms_asking, *(x for x in writs if x in w.records and w.records[x].subject_matter.get(FORM_KEY) not in PEACE_FORMS)} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
-        out[:1] = [replace(out[0], issuers=issuers)]
+        out[:1] = [replace(out[0], issuers=issuers, over=seats_over_person(w, p) if writs else ())]
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
     if out and (plot := plot_held(w, p)) is not None:
         out[:1] = [replace(out[0], backers=tuple(plot_members(w, plot.id)))]

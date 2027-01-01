@@ -51,6 +51,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, HOMAGE_PREDICATE
 from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, BROKEN_OATH
+from ..data.rosters import DEED_SHOWS, ORDERING_ACTS, FEAR_PROOFS, FEAR_TAKES, FEELING_WORTH, SEEN_OF, SEEN_WORDS, THEIRS_WORTH      # ED-FA-0172: fear and respect
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -1294,6 +1295,13 @@ def giver_named(ledger, order: str) -> Optional[str]:
     return (content_said(max(read, key=lambda c: (c.when, c.lap))) or {}).get("by") if read else None
 
 
+def is_order(ledger, paper: str) -> bool:
+    """IS `paper` AN ORDER TO DO SOMETHING, by what the holder knows of it: they saw or heard it given as one, or its text says what is to be done. A grant, a charter or an offer is none, though it is answered with the same words."""
+    filed = _filed(ledger)
+    read = filed.papers.get(paper, ())
+    return bool(filed.cell(paper, "order.given")) or bool(read and (content_said(max(read, key=lambda c: (c.when, c.lap))) or {}).get("order"))
+
+
 def done_to_holder(c) -> bool:
     """IS THE CLAIM `c` A DEED DONE TO ITS HOLDER (v12 B25.23): an UNTOLD claim (no chain) of a `rosters.yaml: done_to_holder` kind -- an unpaired kind whose untold
     copy WITNESS deposits to the one it was done to alone (`petition.ignored`: the petition's holder), so the holder is the deed's counterparty and `_bond`'s self rule
@@ -1884,6 +1892,11 @@ class _Filed:
             if who not in out or key >= out[who][0]:
                 out[who] = key, named
         return out
+
+    @_part(lambda c: c.predicate == SEEN_PREDICATE and not c.chain and getattr(c.value, "who", None) is not None and c.value.marks)
+    def met(self, claims) -> dict:
+        """`{who: the newest of the holder's own sightings of them that shows what they look like}`, a later deposit winning a tie."""
+        return _newest_sighting(claims, {})
 
     @_part(_HOLDING)
     def seated(self, claims) -> dict:
@@ -2839,6 +2852,116 @@ def regard(p: Person, referent: str, fx=None) -> float:
     total += own
     total += cause
     return total + h if h else total
+
+
+# ---------------------------------------------------------------------------
+# ED-FA-0144 to 0149, 0172: FEAR AND RESPECT, beside liking (`regard`). Worked out when asked, from `p`'s own memory and beliefs (AX-2); nothing of them is stored.
+# ---------------------------------------------------------------------------
+if unheard := {k for row in (*FEAR_PROOFS.values(), DEED_SHOWS) for kinds in row.values() for k in kinds} - _verbs.EVENT_KINDS:
+    raise Unspecified(f"`rosters.yaml: fear_and_respect` names {sorted(unheard)!r}, which no act brings about", "rosters.yaml -- fear_and_respect", needs="event kinds", law="ED-FA-0172 -- a feeling read off a deed nobody can do is never felt")
+
+
+class Fear(NamedTuple):
+    """`worth`, in steps of feeling, never below 0; and `of`, what would be lost: `post`, `freedom`, `town`, `hand`, or `""`."""
+    worth: float
+    of: str
+
+
+class Respect(NamedTuple):
+    """What is due to their `place`, what their deeds have `shown`, and their `manner`, in steps of feeling. Their sum may be below 0: contempt."""
+    place: float
+    shown: float
+    manner: float
+
+
+def _looks(p: Person, x: str, what: str) -> Optional[float]:
+    """HOW FAR `x`'S PRESENCE OR MANNERS (`what`) STRUCK `p` ABOVE OR BELOW THE MIDDLING, -1 to 1, by the newest `p` saw of them, or `None`: never met."""
+    seen = _filed(p.ledger).met.get(x)
+    at = None if seen is None else next((SEEN_WORDS[what].index(m) for m in seen.value.marks if m in SEEN_WORDS[what]), None)
+    return None if at is None else 2.0 * at / (len(SEEN_WORDS[what]) - 1) - 1.0
+
+
+def _each_deed(p: Person, x: str) -> set:
+    """`{(kind, whom it was done to)}`: what `p` knows `x` did, each once; a wound taken in a duel accepted shows nothing."""
+    filed = _filed(p.ledger)
+    return {(c.predicate, _done_to(c)) for c in attributed_deeds(p.ledger, x) if not _duel_hurt(c, filed)}
+
+
+def place_due(seat: str) -> float:
+    """WHAT IS DUE TO WHOEVER SITS IN `seat`, in steps: so much for each rung it stands above a town. A seat that gives no orders counts half its rungs, and the head of a power whose reach is the realm stands with the realm."""
+    row = SEAT_ROW_BY_ID.get(seat)
+    if row is None:
+        return 0.0
+    above = (len(RUNG_KINDS) - 1 if seat in HEAD_SEATS and "realm" in (row.get("scope") or {}) else seat_rank(seat)) - RUNG_KINDS.index("settlement")
+    if not ORDERING_ACTS & set(row["remit_acts"]):
+        above = max(1, above // 2)
+    return FEELING_WORTH["rung_step"] * max(0, above)
+
+
+def posts_of(p: Person) -> tuple:
+    """The seats `p` sits in."""
+    return tuple(t.object for t in p.tenures if t.live and t.kind == "hold" and t.object in SEAT_ROW_BY_ID)
+
+
+def own_place(p: Person) -> float:
+    """What is due to the highest seat `p` sits in."""
+    return max(map(place_due, posts_of(p)), default=0.0)
+
+
+def seats_thought_of(p: Person, x: str) -> tuple:
+    """THE SEATS `p` TAKES `x` TO SIT IN (`thought_to_hold`); `x` may be a seat itself, whose holder `p` does not know: then that seat alone."""
+    if x in SEAT_ROW_BY_ID:
+        return (x,)
+    held = once_as_they_stand(p, "seats thought of", lambda: {s: thought_to_hold(p, s) for s in SEAT_ROW_BY_ID})
+    return tuple(s for s, h in held.items() if h == x)
+
+
+def _let_go(p: Person, x: str) -> int:
+    """HOW MANY REFUSALS OF AN ORDER OF `x`'S `p` KNOWS WERE LET GO: nothing `x` did to the one who refused has come to `p`'s ears since, and a season has gone by. An offer turned down is none."""
+    filed = _filed(p.ledger)
+    now = max((c.when for c in p.ledger), default=0)
+    struck = [(_done_to(c), (c.when, c.lap)) for c in attributed_deeds(p.ledger, x) if any(c.predicate in row["done"] for row in FEAR_PROOFS.values())]
+    gone = {(c.subject, c.doer) for c in filed.refusals if c.when < now and c.doer not in (None, x) and x in (giver_seen(p.ledger, c.subject), giver_named(p.ledger, c.subject))
+            and not any(who == c.doer and at >= (c.when, c.lap) for who, at in struck)}
+    return len(gone)
+
+
+def fear(p: Person, x: str, fx, over: tuple = ()) -> Fear:
+    """WHAT IT WOULD COST `p` TO CROSS `x`: the worst `x` could do to them x how likely `x` seems to do it x `p`'s own will x `x`'s presence, once `p` has met them.
+    The worst is the dearest of: `p`'s post or freedom, where `x` sits, as `p` believes, in a seat that may take it (`over`: `((seat, "post" | "freedom"), ...)`, `world_q.seats_over_person`); a town `p` rules, where `x` leads another power; and `p`'s body, where `x`
+    is known to have hurt somebody by their own hand. Priced as harms are (`harm_grades` x `own_worth`), a town by `theirs_worth`.
+    How likely is how often `x` is known to have done such a thing, to anybody, of the times they did it or it came to nothing (a refusal let go among these), beside a first guess. Somebody `p` truly believes dead is not feared."""
+    if x == p.id or believed_dead(p, x, fx):
+        return Fear(0.0, "")
+    deeds, seats, own = _each_deed(p, x), set(seats_thought_of(p, x)), OWN_WORTH["self"]
+    worst = [(HARM_GRADES[FEAR_TAKES[what]] * own, what) for seat, what in over if seat in seats]
+    if not worst and any(s in HEAD_SEATS or SEAT_ROW_BY_ID[s]["post"] == "Lord" for s in posts_of(p)) and any(s in HEAD_SEATS and org_faction("seat", s) not in office_factions(p) for s in seats):
+        worst.append((THEIRS_WORTH["town"], "town"))
+    worst += [(HARM_GRADES[kind] * own, "hand") for kind, _ in deeds if kind in FEAR_PROOFS["hand"]["done"]]
+    if not worst:
+        return Fear(0.0, "")
+    cost, of = max(worst, key=lambda w: (w[0], w[1] == "post", w[1]))
+    did, naught = (sum(kind in FEAR_PROOFS[of][side] for kind, _ in deeds) for side in ("done", "naught"))
+    likely = (FEELING_WORTH["guess_done"] + did) / (FEELING_WORTH["guess_of"] + did + naught + _let_go(p, x))
+    will = _judgement_factor(p, _judgement_rows("fear"), fx)
+    bearing = _looks(p, x, "bearing")
+    return Fear(cost * likely * (1.0 if will is None else max(0.0, will)) * (1.0 if bearing is None else 1.0 + FEELING_WORTH["bearing_gain"] * bearing), of)
+
+
+def respect(p: Person, x: str) -> Respect:
+    """WHAT `p` HOLDS `x` IN: what is due to the highest seat `p` believes them to sit in, what the deeds `p` knows of have shown of them, and their manners, once `p` has met them.
+    A deed is one mark for its kind and each one it touched, whoever it was done for; a harm to `p` themself is weighed in liking and not again here. Whoever believes people equal gives less to place and more to deeds."""
+    axes = projected_axes(p)
+    equal = max(-1.0, min(1.0, FEELING_WORTH["equal_gain"] * axes.get("hierarchical_equal", 0.0)))
+    results = max(-1.0, min(1.0, FEELING_WORTH["results_gain"] * axes.get("deontological_instrumental", 0.0)))
+    good = bad = 0.0
+    for kind, whom in sorted(_each_deed(p, x), key=str):
+        if kind in DEED_SHOWS["owed"] and whom is None or whom == p.id and kind in HARM_GRADES:
+            continue
+        mark = 1.0 if kind in DEED_SHOWS["good"] else -1.0 if kind in DEED_SHOWS["bad"] else results if kind in DEED_SHOWS["bold"] else 0.0
+        good, bad = good + max(0.0, mark), bad + max(0.0, -mark)
+    shown = FEELING_WORTH["shown_most"] * (good - bad) / (good + bad + FEELING_WORTH["marks_of"])
+    return Respect(max(map(place_due, seats_thought_of(p, x)), default=0.0) * (1.0 - equal), shown * (1.0 + equal), FEELING_WORTH["manner_step"] * (_looks(p, x, "manners") or 0.0))
 
 
 # B10.55: THE CLAIMS A PERSON HOLDS OF A PERSON'S BOND TO HIM, `Claim(subject=<that person>, predicate=BOND_STEM + <ground>, value=True)`: his own
