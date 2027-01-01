@@ -775,7 +775,7 @@ class Pages:
         self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
         self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
         self.left = False                              # whether the player has left the rest of this talk to them (`played_host`)
-        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved)`
+        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved, whether it is argued)`
         self.sheet: Any = None                         # the stop that is open, `None` before the first
         self.cares: dict = {}                          # person -> the three things they cared for most at their last stop
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
@@ -810,14 +810,16 @@ class Pages:
         newest = {(c.subject, str(c.predicate).partition(":")[0] if c.predicate.startswith(HELD_BY_PREDICATE) else c.predicate): c.id for c in sorted(p.ledger, key=lambda c: (c.when, c.lap))}
         first_hand = {(c.subject, c.predicate) for c in p.ledger if c.teller is None}
         link, seen, out = world_q.events_by_claim(self.w), _seen_index(p.ledger), {}
-        there = {c.subject for c in p.ledger if c.subject == p.id and c.predicate == "travel.moved" and c.id not in known}
-        beaten = {(c.subject, c.predicate, c.when, c.lap) for c in p.ledger if c.predicate in ("argument.lost", "commitment.ended")}
+        there = max(((c.when, c.lap) for c in p.ledger if c.subject == p.id and c.predicate == "travel.moved" and c.id not in known), default=(-1, 0))
+        of = lambda c: None if (e := link.get(c.id)) is None else e.id
+        beaten = {of(c) for c in p.ledger if c.subject == p.id and c.predicate == "argument.lost"} - {None}
+        ended = {(c.subject, c.when, c.lap) for c in p.ledger if c.predicate == "commitment.ended"}
         whose = self._whose(p)
         for r in account(p, ()):
             c, stem = r.claim, str(r.claim.predicate).partition(":")[0]
             if c.id in known or (c.subject == p.id and c.predicate == "pursuit.moved"):          # what they care for now is said as it is (`_read`)
                 continue
-            if c.predicate == BESTED and (p.id, "argument.lost", c.when, c.lap) in beaten or (c.predicate == "travel.set_out" and c.subject in there) or (c.predicate == "tenure.closed" and (c.subject, "commitment.ended", c.when, c.lap) in beaten):
+            if (c.predicate == BESTED and of(c) in beaten) or (c.predicate == "travel.set_out" and c.subject == p.id and (c.when, c.lap) <= there) or (c.predicate == "tenure.closed" and (c.subject, c.when, c.lap) in ended):
                 continue                               # the same thing, told by its other claim
             if p.id in (c.subject, str(c.predicate).partition(":")[2], c.value) and ((c.subject, c.predicate) in first_hand if c.teller is not None else c.predicate not in self.t.sentences):
                 continue                               # how things stand with them, and what they are told of themselves and knew at first hand
@@ -876,13 +878,13 @@ class Pages:
             of = next((x for r in self.off.rows if what[0] in (r.candidate.subject, r.candidate.operands.get("plea"))
                        and (x := r.candidate.operands.get(PLEADER_KEY) or r.candidate.operands.get(ISSUER_SEAT_KEY))), None)
             of = of[0] if isinstance(of, tuple) else of
-            paper = next((words for rid, (kind_, m) in self.words.read.items() if kind == "terms_held" and m.get("terms") == what[0] and self.pid in (m.get("to") or ()) for words in [self.words.record(rid)]), None)
-            if paper and of:
-                out.append(self.t.page["offered"].format(who=name(of), what=paper, whom=name(what[0])))
+            offers = [x for r in self.off.rows if kind == "terms_held" and r.candidate.subject == what[0] and isinstance(x := r.candidate.operands.get(ISSUER_SEAT_KEY), tuple) and x[1] in self.words.read]
+            if offers:                                 # the row names who made the offer and the paper it is in
+                out += [self.t.page["offered"].format(who=name(maker), what=name(paper), whom=name(what[0])) for maker, paper, *_ in offers]
                 continue
             thing = f"an offer resting on {name(what[0])}" if what[0] in self.w.propositions else name(what[0])
             out.append(f"{thing} waits for their answer" + (f", from {name(of)}" if of else ""))
-        return list(dict.fromkeys(map(_sentence, out)))
+        return list(dict.fromkeys(_sentence(as_they(x, name(self.pid))) for x in out))
 
     def aims(self) -> list:
         return [self.words.proposition(a.question.about) for a in self.s.asked if a.question.source == "need"]
@@ -1081,20 +1083,21 @@ class Pages:
         mine = lambda kind: {t.object for t in p.tenures if t.kind == kind and t.live}
         kin = mine("kin") | {t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == pid}
         key = None if act is None or act.actor != pid else plan_key(act.verb, subject_of(act), act.payload)
+        argued = "@cause" if act is not None and act.verb == "argue" else ""          # whoever argues speaks for the matter; whoever tells of it does not
         why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
                else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if {x for x in mine("hold") if x in w.offices or x in w.rungs} & named else "kin" if kin & (named | set(others))
                else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "long" if inp.rite.turns > 1 else "all" if self.every_talk else None)
         # whose mind `View.mood` is: those who only listen, else those who decide, else the other side's (`modules/social_contest/proceeding.py::mood`)
         mind = "" if any(x.side is None for x in inp.room) else "own." if any(x.decides and x.id == pid for x in inp.room) else "talk."
-        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind)
+        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind, argued)
         return why is not None
 
     def _opening(self, v: Any, words: Any) -> list:
         """How a turn is announced: a talk of their own by whom it is with and why it was put to them, a sitting by the side they speak for and what is in issue."""
         t, name = self.t.sitting, words.name
-        if self.now is not None and self.now[0] == v.mover and (row := (t.get(f"talk.{self.now[3]}.{v.side}@cause") if self.now[2] in self.w.propositions else None) or t.get(f"talk.{self.now[3]}.{v.side}")) is not None:
-            _pid, other, matter, _rite, why, _mind = self.now
-            return [_sentence(row.format(who=name(other) if other else "those present", what=name(matter))), t[f"matters.{why}"] + f". Turns left to them: {v.turns_left}."]
+        if self.now is not None and self.now[0] == v.mover and (row := t.get(f"talk.{self.now[3]}.{v.side}{self.now[6]}") or t.get(f"talk.{self.now[3]}.{v.side}")) is not None:
+            _pid, other, matter, _rite, why, _mind, _argued = self.now
+            return [_sentence(as_they(row.format(who=name(other) if other else "those present", what=name(matter)), name(v.mover))), t[f"matters.{why}"] + f". Turns left to them: {v.turns_left}."]
         return [_sentence(f"{name(v.mover)} speaks {t[v.side]}"), f"In issue: {t.get(f'issue.{v.issue}') or name(v.issue)}. Turns left to them: {v.turns_left}."]
 
     def sitting(self, v: Any, everything: bool = False) -> list:

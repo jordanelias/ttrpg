@@ -1125,6 +1125,7 @@ def test_what_a_cause_an_answer_and_two_claims_of_one_deed_say():
     """Whoever begins an argument speaks for its matter, and the choice says so; a plot names whom it is to unseat. What they were told to their face is told back where no claim of theirs holds it, and that it
     was a lie is not. A deed that reached them as two claims is one line with its doer. CONTROL: with a second deed of that kind that day, nobody is named for either."""
     from ..harness import play_surface as PS
+    from ..epistemic import Seen
     from ..queries.person_q import Said
     from ..state.carriers import Event, Proposition
     w = build_realm(0)
@@ -1148,8 +1149,12 @@ def test_what_a_cause_an_answer_and_two_claims_of_one_deed_say():
     w.acts.append(Act(id="lied", actor=b.id, verb="lie", payload={"subject": a.id, "to": SEATED, "said": Said(a.id, "person.died", True, 90, ())}))
     w.log.append(Event("ev_lied", "news.told", [], ["lied"], w.tick))
     me.ledger.append(Claim("c_lied", SEATED, a.id, "news.told", True, w.tick, "firsthand", 100, "own", 4))
+    assert not any(" told them that " in x for x in page.news(me))                       # they do not hold who it was that spoke
+    me.ledger.append(Claim("c_spoke", SEATED, "r_here", "seen", Seen("social", (), b.id, None), w.tick, "firsthand", 100, "own", 4))
     w.log.append(Event("ev_lied_dep", PS.DEPOSITED, [P.apparatus_receipt(w, "c_lied", "append", "Claim")], ["ev_lied"], w.tick))
     told = [x for x in page.news(me) if " told them that " in x]
+    assert words.choice("argue", plot, {"to": b.id}, a.id) == f"try to win {B} over to a plot to unseat them from {words.office(seats[0])}"
+    assert words.vague(f"{B} told {words.name(SEATED)} that someone tried to go unrecognised and failed", me) and not words.vague(f"{B} told {words.name(SEATED)} that {A} died", me)
     assert len(told) == 1 and told[0].startswith(f"{B} told them that ") and "fals" not in told[0], page.news(me)
 
 
