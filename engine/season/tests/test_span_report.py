@@ -54,4 +54,10 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
     assert len(theirs.of("strife")) == len(world_q.flows_known(w, w.persons[pid]))
     assert all(s.people == {pid} for s in theirs.of("arc") if s.place is None)
     assert all(s.acts <= set(theirs.acts) for s in theirs.spans)
-    assert all(doer is None or any(c.subject == doer for c in w.persons[pid].ledger) or doer == pid for doer, _said in theirs.heard_as.values())
+    # a doer is named only where that person's own claims of THAT act name them: who the claim is about, what it says, or whom a sighting saw
+    held, named = {c.id: c for c in w.persons[pid].ledger}, {}
+    for cid, a in SPANS.CH._deposited_from(w.log, act_of, held):
+        named.setdefault(a.id, set()).update(x for x in (held[cid].subject, held[cid].value, getattr(held[cid].value, "who", None)) if isinstance(x, str))
+    actor = {a.id: a.actor for a in act_of.values()}
+    assert {d for d, _said in theirs.heard_as.values()} > {None}
+    assert all(doer == (actor[a] if actor[a] == pid or actor[a] in named[a] else None) for a, (doer, _said) in theirs.heard_as.items())
