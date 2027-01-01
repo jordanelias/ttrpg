@@ -84,3 +84,49 @@ def test_every_stock_report_on_a_spoiling_rung_reads_the_level_it_ends_the_seaso
     assert [before[0].value, after[0].value] == [180, 180], (before, after)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
     assert matter._stock_report(w, LARDER, {"grain": 200}, "season", {})[0].value == 200       # the control: no spoilage, the level the write leaves
+
+
+TOWN = "set_s_012"
+
+
+def _shut_in(monkeypatch, grain: int, salt: int):
+    """`build_realm(0)` with one town nothing reaches from outside (`_beyond_towns`), its own stores set to `grain` and `salt` and those above it bare."""
+    from ..boot.realm import build_realm
+    from ..queries import world_q as q
+    real = q._beyond_towns
+    monkeypatch.setattr(q, "_beyond_towns", lambda w_: {**real(w_), TOWN: None})
+    w = build_realm(0)
+    near = {r for r in q._subtree(w, TOWN) if r in w.rungs} | set(q.common_stores(w, q.home_of(w)).get(TOWN, ()))
+    for rid in near | {r for r in q.ancestry(w, TOWN) if r in w.rungs}:
+        w.rungs[rid].stores = {"grain": 0, "salt": 0}
+    w.rungs[TOWN].stores = {"grain": grain, "salt": salt}
+    w.discard_caches()
+    return w
+
+
+def test_a_town_without_salt_is_not_hungry_and_its_bread_keeps_badly(monkeypatch):
+    """ED-SE-0122. Bread and no salt: nobody is harmed, the town reads fed, no cause of hunger is found, and its bread spoils at twice the rate; at half its salt, one and a half times; with salt enough, as ever.
+    Salt and no bread: hungry still. What is reported of the store is what the season leaves in it."""
+    from ..queries import world_q as q
+    want = q.demanded(_shut_in(monkeypatch, 5000, 0), TOWN)["salt"]
+    assert want > 1 and want % 2 == 0, want
+
+    def season(grain, salt, rate):
+        monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", rate)
+        w = _shut_in(monkeypatch, grain, salt)
+        folk = {p: w.persons[p].body for p in q.townsfolk(w, TOWN)}
+        w.tick += 1
+        emitted = SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+        told = {o.value for e in emitted if e.kind == "stores.changed" for o in e.observed if o.subject == TOWN and o.predicate == "stores:grain"}
+        return w, folk, w.rungs[TOWN].stores["grain"], told
+
+    for salt, times in ((0, 2), (want // 2, 1.5), (want, 1)):
+        kept = season(5000, salt, 0)[2]
+        w, folk, left, told = season(5000, salt, 100)
+        assert kept - left == -(-kept * int(100 * times) // 1000), (salt, kept, left)
+        assert told == {left}, (salt, told, left)
+        assert folk and all(w.persons[p].body == body for p, body in folk.items()), salt
+        assert q.hunger(w, TOWN)[0] == "fed" and q.hunger_cause(w, TOWN, q.subsistence_draw(w)) is None
+        assert any("salt" in w._subsistence_shortfall.get(p, ()) for p in folk) == (salt < want), "it is still known who went without salt"
+    w, folk, _, _ = season(0, 5000, 100)
+    assert q.hunger(w, TOWN)[0] == "starving" and any(w.persons[p].body < body for p, body in folk.items() if p in w.persons)

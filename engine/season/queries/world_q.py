@@ -148,7 +148,7 @@ from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, 
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
-from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
+from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, is_dearth_claim, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
 from ..state.carriers import is_clock_stage, Act, Claim, Event, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
@@ -3036,7 +3036,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
     it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
     `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`; v19 SITES adds `SHIP_MISSING` (where what a late ship did not land would), after the harvest; v19 PLEA adds `HARBOUR_BROKEN` (asked before the harvest) and `SHORT_OF_HANDS` (before too many mouths). `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
-    short = {k for k in want if want[k] > got.get(k, 0)}
+    short = {k for k in want if k in GROWN_KINDS and want[k] > got.get(k, 0)}
     if not short:
         return None
     reach = _beyond_towns(w) if reach is None else reach
@@ -3127,7 +3127,7 @@ def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sen
         town = settlement_at(w, terms) if terms in w.rungs else None
         if town is None:
             return None, ()
-        cause = sent or _recorded_cause(w, town) or hunger_cause(w, town, subsistence_draw(w)) or (TOO_MANY_MOUTHS if filer.is_cohort and filer.id in w._subsistence_shortfall else None)
+        cause = sent or _recorded_cause(w, town) or hunger_cause(w, town, subsistence_draw(w)) or (TOO_MANY_MOUTHS if filer.is_cohort and went_hungry(w, filer.id) else None)
         if cause is None:
             return None, ()
     pleading = person and pleads_for(w, filer, terms)      # v19 STRAWS: one who cares for a held man asks his release, and only that
@@ -3215,7 +3215,7 @@ def grant_failed(w: World, rid: str) -> bool:
     town = plea_town(w, rid)
     began = _standing_hunger(w, town)
     if began is None:
-        if asker_of(w, rid) not in w._subsistence_shortfall:
+        if not went_hungry(w, asker_of(w, rid)):
             return False
     elif began.emitted_at > at[0]:       # a hunger that began after the grant is its own matter
         return False
@@ -3261,7 +3261,7 @@ def _fed_since(w: World, rid: str, rec) -> bool:
         return False
     made = made_at(w, rid)
     return (made is not None and made < w.tick and _standing_hunger(w, settlement_at(w, _petition_terms(rec.subject_matter))) is None
-            and asker_of(w, rid) not in w._subsistence_shortfall)
+            and not went_hungry(w, asker_of(w, rid)))
 
 
 def _larder_order(w: World, cohort_pids: list) -> tuple:
@@ -3290,7 +3290,13 @@ def subsist_input(w: World) -> SubsistInput:
     short_before = tuple(sorted((pid, tuple(sorted(kinds))) for pid, kinds in w._subsistence_shortfall.items()))
     once_held = tuple(sorted((rid, tuple(sorted(k for k, _ in items))) for rid, items in larder.stores if items))
     return SubsistInput(larder, chains, w.fixtures.get("body_step"), bodies, _hunger_severity(w, larder, bodies),
-                        w.fixtures.get("hunger_loss") == "per_head", short_before, once_held)
+                        w.fixtures.get("hunger_loss") == "per_head", short_before, once_held, tuple(sorted(GROWN_KINDS)))
+
+
+def went_hungry(w: World, pid: Optional[str]) -> bool:
+    """DID `pid` GO SHORT OF BREAD AT THE LAST MATTER (`World._subsistence_shortfall`, which holds every kind short)? HUNGER IS A WANT OF BREAD (ED-SE-0122): a want of salt is asked for by name and makes grain keep
+    badly (`loop/matter.py::_keeps_worse`), and is nobody's hunger."""
+    return any(k in GROWN_KINDS for k in w._subsistence_shortfall.get(pid, ()))
 
 
 def _hunger_rows(w: World) -> tuple:
@@ -3323,8 +3329,8 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     scale, pool_add, pool_floor = (w.fixtures.get(name) for name in ("condition_scale", "pool_add", "pool_floor"))
     keyed, body, out = draw_factory(w.world_seed, lambda: w.tick), dict(bodies), []
     for row in _entry(LARDER_DRAW)(larder).rows:
-        want = sum(cell[1] for cell in row.cells)
-        short = sum(cell[1] - cell[2] for cell in row.cells)
+        want = sum(cell[1] for cell in row.cells)           # the whole meal, so that a want of bread is as deep as it was before salt ceased to be hunger
+        short = sum(cell[1] - cell[2] for cell in row.cells if cell[0] in GROWN_KINDS)
         if short <= 0:
             continue
         pool = _sigma_leverage.pool_of(pool_k * body[row.pid] / scale, 0, pool_add, pool_floor)
@@ -3934,7 +3940,7 @@ def _cohort_resides_under(w: World, rung_id: str) -> bool:
 
 
 def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
-    """`(band, cover, unmet)`: HOW WELL FED THE PEOPLE UNDER A SETTLEMENT ARE. S is `rung_id`, which must be a
+    """`(band, cover, unmet)`: HOW WELL FED WITH BREAD THE PEOPLE UNDER A SETTLEMENT ARE (ED-SE-0122: the grown kinds alone; a want of salt is no hunger). S is `rung_id`, which must be a
     `settlement` rung (`HUNGER_KIND`); any other id or kind RAISES `InstrumentDefect` (`restrained`'s
     precedent). Plan REM-50, as repaired by AM-A-04.
 
@@ -3971,9 +3977,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
         ladder is counted though never drawn, and one ABOVE S, which a draw does reach, is not counted.
         `unmet` (the draw itself) is exact; `cover` inherits the mismatch.
       * A and D sum UNLIKE kinds, as the plan's `Σ_k` does, while the draw substitutes none
-        (`settlements.larder_draw` walks kind by kind). A surplus of one eaten kind can lift `cover` over a
-        floor another kind sits under: grain 20 and salt 1000 against a want of grain 20 and salt 10 read
-        `fed` at cover 34; `unmet` is per kind, so it never hides `starving`.
+        (`settlements.larder_draw` walks kind by kind). Salt is in neither sum (ED-SE-0122).
     A settlement with no cohort residing under it reads `empty`, not `fed` (B12b.37); D = 0 with a cohort residing there still reads `fed`. (`demanded` walks `contain`,
     the band's `empty` test walks `reside`: a cohort standing in a town it does not live in feeds there and does not populate it.)"""
     TRACE.query("hunger", "resolver")
@@ -3984,8 +3988,8 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
             f"a {rung.kind!r} rung, not a {HUNGER_KIND!r} (defined for that kind only)"))
     if draw is None:        # one walk of the ladder, not one in `demanded` and another in `delivered`
         draw = subsistence_draw(w)
-    need = demanded(w, rung_id, draw)
-    D, G = sum(need.values()), sum(delivered(w, rung_id, draw).values())
+    need = {k: n for k, n in demanded(w, rung_id, draw).items() if k in GROWN_KINDS}        # bread alone (ED-SE-0122)
+    D, G = sum(need.values()), sum(n for k, n in delivered(w, rung_id, draw).items() if k in need)
     A = sum(v for rid in _subtree(w, rung_id) if rid in w.rungs
             for kind, v in (w.rungs[rid].stores or {}).items() if kind in need)
     unmet = D - G
@@ -11755,9 +11759,9 @@ def short_here(w: World, p: Person) -> Optional[str]:
     if here is None:
         return None
     if p.is_cohort:
-        went_short = p.id in w._subsistence_shortfall and not any(t.kind in (RESIDE_KIND, "contain") and t.until == w.tick for t in p.tenures)
+        went_short = went_hungry(w, p.id) and not any(t.kind in (RESIDE_KIND, "contain") and t.until == w.tick for t in p.tenures)
         return here if went_short else None
-    short = any(c.subject == here and str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE
+    short = any(c.subject == here and is_dearth_claim(c)
                 for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
     return here if short else None
 

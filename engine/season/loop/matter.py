@@ -16,6 +16,9 @@ licensed in DELIBERATE.
 
 from __future__ import annotations
 
+import math
+from fractions import Fraction
+
 from collections import defaultdict
 from typing import NamedTuple, Optional
 from engine.dice_engine.dice_engine import Degree, degree_from_net
@@ -79,7 +82,7 @@ def _step_call(role: str):
 STOCK_REPORTS = roster("stock_reports")
 
 
-def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict, spoiled: bool = False) -> tuple:
+def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict, spoiled: bool = False, worse: Fraction = Fraction(1)) -> tuple:
     """THE STOCK REPORT ON A RUNG'S LAST MATTER WRITE (v10 CR-23, M17 taken (a), [ASSUMPTION; medium;
     Jordan to correct; revert: `stock_report = off`]): `(Observation(rid, "stores:<kind>", units),)` or
     `()`. `kind` is the fixtures' `default_store_kind` and `units` what the write leaves (the rung's stores
@@ -107,11 +110,16 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
         # either report that is kept is the level the rung ends the season with.
         rate = 0 if spoiled else _spoilage().get(kind, 0)
         if rate and units:
-            units -= -(-units * rate // PER_MILLE)
+            units -= _lost(units, rate, worse)
         out += (Observation(rid, f"stores:{kind}", units),)
         if last:
             out += (Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)),)
     return out
+
+
+def _lost(units: int, rate: int, worse: Fraction) -> int:
+    """What a stock of `units` loses to spoiling in a season, at `rate` per mille and `worse` times that (`_keeps_worse`), rounded up and never more than there is."""
+    return min(units, math.ceil(units * rate * worse / PER_MILLE))
 
 
 def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: Optional[dict] = None) -> int:
@@ -152,6 +160,18 @@ def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: O
     if units:
         need += units * world_q.field_ration(w).get(kind, 0)
     return need
+
+
+def _keeps_worse(w: "World", draw: dict) -> dict:
+    """ED-SE-0122: `{rung: how many times what it ordinarily loses to spoiling a store there loses this season}`, for the rungs of each town short of a kind `rosters.yaml: store_spoil` `want_of` names (salt: twice),
+    in proportion to how short of it its people went under `draw`: half short, one and a half times. A rung not named loses what it ordinarily does."""
+    out: dict = {}
+    for kind, times in roster_map("store_spoil", "want_of").items():
+        for town in (r for r, g in w.rungs.items() if g.kind == world_q.HUNGER_KIND):
+            want = world_q.demanded(w, town, draw).get(kind, 0)
+            if want and (gap := want - world_q.delivered(w, town, draw).get(kind, 0)) > 0:
+                out.update(dict.fromkeys(world_q._subtree(w, town), 1 + (times - 1) * Fraction(gap, want)))
+    return out
 
 
 def _spoilage() -> dict:
@@ -1235,6 +1255,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # (the falls loop below, `observed=`). `unridden` is those, rung -> Observations. With `body_step` 0 there is no fall and so no such write: the crossing is then
     # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
+    keeps = _keeps_worse(w, world_q._draw_dict(sub.draw))      # read at this season's meal, before anybody falls or moves
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
     # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. EVERY season someone under it goes short, each store
     # at or above them that holds nothing of the kind and is asked for some is named with what is asked of it, so whoever governs it can levy for it: a town still hungry is heard again.
@@ -1363,7 +1384,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # so two cohorts of one town cannot both take its last place; a village's crowd needs the room in its village and in its town.
     if growth and world_q.harvest_tick(w) == w.tick:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
         homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
-        short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in short_by_person} - {None}
+        hungry_pids = {pid for pid in short_by_person if world_q.went_hungry(w, pid)}
+        short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in hungry_pids} - {None}
         short_towns |= world_q.short_of_a_years_food(w)
         fell_pids = {f.pid for f in sub.falls}
         keyed = draw_factory(w.world_seed, lambda: w.tick)
@@ -1373,7 +1395,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             home = homes.get(pid)
             if not person.is_cohort or home is None or person.body < scale_:
                 continue
-            if pid in short_by_person or pid in fell_pids:
+            if pid in hungry_pids or pid in fell_pids:
                 continue
             if world_q.settlement_at(w, home) in short_towns:
                 continue
@@ -1482,7 +1504,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             seen = short_seen.get(rid, ())
             if rid not in own and rid not in sent:
                 seen = seen + _stock_report(w, rid, after, stock_mode,
-                                            stocked_before)
+                                            stocked_before, worse=keeps.get(rid, Fraction(1)))
             w.write("stores", token,
                     lambda r=r, after=after: r.stores.update(after),
                     record_kind="Rung", fieldname="stores", driver="Event",
@@ -1525,7 +1547,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 emits="stores.changed", subject=rid,
                 causes=[prior_s] if prior_s else [ROOT],
                 observed=_stock_report(w, rid, credited, stock_mode,
-                                       stocked_before))
+                                       stocked_before, worse=keeps.get(rid, Fraction(1))))
 
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")
@@ -1580,7 +1602,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     if spoil:
         for rid in sorted(w.rungs):
             r = w.rungs[rid]
-            lost = {kind: -(-(r.stores or {}).get(kind, 0) * rate // PER_MILLE) for kind, rate in spoil.items()}
+            lost = {kind: _lost((r.stores or {}).get(kind, 0), rate, keeps.get(rid, Fraction(1))) for kind, rate in spoil.items()}
             left = {kind: r.stores[kind] - gone for kind, gone in sorted(lost.items()) if gone}
             if not left:
                 continue

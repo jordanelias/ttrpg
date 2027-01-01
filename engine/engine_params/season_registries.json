@@ -7887,6 +7887,9 @@
             "grain": 50,
             "salt": 0,
             "coin": 0
+          },
+          "want_of": {
+            "salt": 2
           }
         },
         "capacity_floor": {
