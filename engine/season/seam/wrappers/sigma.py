@@ -2898,8 +2898,7 @@ class _Believed:
                     held[name] = mid + self.acc * (float(said) - mid)
             shell = _ordinary(self.w, pid)
             if held:
-                shell = copy.copy(shell)
-                shell.attributes = held
+                shell = replace(shell, attributes=held)
             self.shells[pid] = shell
         return self.shells[pid]
 
