@@ -1,5 +1,5 @@
 """PROBE for "liking, fear and respect" (proposals/2027-01-01-liking-fear-respect), SECOND version, mended after one critic (the first is in v1/).
-   python3 probe_design.py            yearly report      |  python3 probe_design.py drop=<dead|will|rank|bold|presence|grace|deeds|place>   with one part left out
+   python3 probe_design.py            yearly report      |  python3 probe_design.py drop=<dead|skill|will|rank|bold|presence|grace|deeds|place>   with one part left out
 Reads saved worlds only. Who may dismiss whom comes from the game's own gate (`ask_game.py` -> ask_game.pkl). EVERY NUMBER IS AN ASSUMPTION."""
 import sys, pickle, statistics as st
 from collections import Counter, defaultdict
@@ -96,7 +96,7 @@ class Mind:
 
     def fear_parts(self, x):
         cost, by = self.worst(x)
-        if 'dead' not in DROP and Q.believed_dead(self.p, x): return 0.0, '', 0.0      # one truly believed dead is not feared, until seen again
+        if 'dead' not in DROP and Q.believed_dead(self.p, x, self.fx): return 0.0, '', 0.0      # one truly believed dead is not feared, until seen again
         if not cost: return 0.0, '', 0.0
         did_, came_ = SAME[by]
         did, came = sum(k in did_ for k, _ in self.deeds(x)), sum(k in came_ for k, _ in self.deeds(x)) + self.let_go.get(x, 0)
@@ -114,7 +114,7 @@ class Mind:
             if k in OWED and whom is None or whom == self.p.id and k in HARM: continue      # a harm to myself is weighed in liking, and not again here
             v = 1.0 if k in GOOD else -1.0 if k in BAD else self.results if k in BOLD else 0.0
             up, down = up + max(0, v), down - min(0, v)
-        for c in self.p.ledger:                                             # a skill believed at 5 or more, where the skills session has written one: none in these worlds
+        for c in self.p.ledger if "skill" not in DROP else ():                 # a skill believed at 5 or more, where the skills session has written one
             if c.subject == x and c.predicate.startswith(Q.CAPABILITY_CLAIM) and isinstance(c.value, (int, float)) and c.value >= 5: up += 1
         return up, down
 
@@ -140,6 +140,7 @@ def survey(seed, k):
     w = world(seed, k); terr = {**territories(world(seed, 0)), **territories(w)}
     people = [i for i in w.persons if i.startswith('p_npc')]
     minds = {i: Mind(w.persons[i], terr, set(w.persons)) for i in people}
+    for m in minds.values(): m.fx = w.fixtures
     return w, minds, [(i, x, Q.regard(m.p, x, w.fixtures), m.fear(x, w), m.respect(x, w), bool(m.deeds(x))) for i, m in minds.items() for x in people if x != i]
 
 def yearly(seeds=(0, 1, 2), seasons=(0, 1, 2, 3, 4)):
