@@ -82,6 +82,23 @@ def test_one_is_sent_asks_and_sends_word():
     assert world_q.sees_due(w, lord) == (), "word has come: nobody else is sent over the same complaint"
 
 
+def test_whoever_is_sent_asks_them_and_any_answer_is_word():
+    """In the town they are prompted to ask, and whatever they are told, or that nothing was said, is theirs to send back. CONTROL: one nobody sent has no such prompt."""
+    w, d, accused, man, town = _sent()
+    _read(w, man)
+    _stand(w, man, town)
+    prompted = lambda pid: {n for q in world_q.questions_for(w, w.persons[pid]) for i, n in q.occasions if i == accused}
+    assert "sent" in prompted(man)
+    ask = next(c for c in _offered(w, man, "interview") if c.subject == accused)
+    got = _run(w, d, Act(id="ask", actor=man, verb="interview", payload=dict(ask.operands), day=5))
+    ((*_, asked, found),) = world_q.sent_to_see(w, w.persons[man])
+    assert found and asked, got
+    assert "sent" not in prompted(man) and _offered(w, man, "tell", "q:word:"), "asked once, and now there is word to send"
+    other = next(x for x in sorted(w.persons) if x not in (man, accused, LORD) and not w.persons[x].is_cohort)
+    _stand(w, other, town)
+    assert "sent" not in prompted(other)
+
+
 def test_who_is_not_sent():
     """One who refused is not asked again and another may be; nobody is sent to ask after one who could order her, nor where she stands herself."""
     w, d, accused, man, town = _sent()
