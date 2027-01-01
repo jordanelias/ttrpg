@@ -2055,7 +2055,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     replied: set = set()      # v19 PLEA: the petitions answered in writing in this stretch
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
-    begun: set = set()                   # what the long work he chose is on (`after_work_on`)
+    begun: set = set()                   # what the long work he chose is on, begun or waiting its turn (`after_work_on`)
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
     spoken: dict = {}                    # whom of the town he would speak to -> how much of a meeting it fills
@@ -2112,6 +2112,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if away and not (r.form == SITTING and not r.days):
             wait(c)
             continue
+        if r.form == WORK:
+            begun.add(c.subject)         # before it may wait itself: what rests on it waits behind it
         if (r.days or r.walks) and not r.beside and held >= day and n < len(ranked):
             waiting.append(c)
             continue
@@ -2187,8 +2189,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         packed |= keys
         if r.form == REPLY:
             answered.add((r.other, c.subject))
-        if r.form == WORK:
-            begun.add(c.subject)
         if spend in left:
             left[spend] -= 1
         if r.calls:

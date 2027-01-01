@@ -364,3 +364,9 @@ def test_a_paper_still_being_read_from_the_stretch_before_is_not_carried_out_bes
     w.discard_caches()
     reach = world_q.reach_query(w, w.persons[SMITH], {})
     assert [reach("comply", {"subject": r}).beside for r in ("rec:read", "rec:other")] == [False, True]
+
+
+def test_a_paper_whose_reading_waits_behind_other_work_is_carried_out_after_it():
+    order = [Candidate("research", "rec:first"), Candidate("research", "rec:read"), Candidate("comply", "rec:read")]
+    got = pack_scenes(Person("p_a"), order, Allowance(5, wrote=5, day=1, last=90, end=90), DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    assert [(sc.acts[0].verb, sc.acts[0].payload["subject"], put_off(sc.acts[0].payload)) for sc in got] == [(c.verb, c.subject, False) for c in order]
