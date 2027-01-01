@@ -1413,7 +1413,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if obs_mode != "none" and only is None and asking is not None and asking.actor == pid and asking.verb == KIND_VERB[ASKED_KIND] and e.degree is not None:      # asked, or pressed
             about = asking.payload.get(TOPIC_OPERAND) or asking.payload["subject"]
             for hint in asking.payload.get(HINT_KEY, ()):
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"{hint}:{asking.id}"), pid, about, hint, asking.payload["subject"], w.tick, src, conf, "own", e.day), e)
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"{hint}:{asking.id}"), pid, about, hint, asking.payload["subject"], w.tick, src, conf, "own", e.day, doer=pid), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote
