@@ -60,7 +60,7 @@ Not a clock: nobody turns because a number is reached, but because of what each 
 | a creed can be founded in play, and a member's allegiance moves by `commit` (`is_faction_proposition`) | a founding that says it is a second headship of an existing faith: same teaching, other head. Everyone of the old allegiance who hears of it is asked which they hold to. General: anyone with the believers could do it |
 | the consecration of a ruler | does not exist in play: one rite, by a churchman with the right to it, or by the claimant, and who did it is remembered |
 
-`ED-IN-0611` holds: Hafenmark stays strong in Solmund's faith. Check with the Chronicle: era `schism` is drafted in v19 part 10 and nothing opens it; this could.
+`ED-IN-0611` holds: Hafenmark stays strong in Solmund's faith. From the Chronicle session: nothing for a schism is waiting in the game (v19 part 10 lists the old rows for deletion), so this needs one new row among the troubles, in the faith deck. And two heads of one teaching do not show in the faith figures, which count crowds by creed (`creed_shares`). **To be added:** which head each crowd holds to, kept as people's allegiance is, and a reading of it.
 
 **Wrong if:** the belief reaches everyone who meets her; it never falls after her failures; a second headship arises in most worlds, or in none of twenty; or nobody of rank in the Church ever goes over, or all do.
 
