@@ -8,12 +8,16 @@ fold over any set of Events; its reader is `queries/world_q.py::clock`, over eve
 
 THE FOLD: from `row.start`, season by season in order of `ClockEvent.tick`, add `sign * weight` for every feeder each Event
 matches (its `kind`; its `actor_faction` unless the feeder's is `None`, "any"; a faction in its `against` unless the feeder's is
-`None`), cap that season's sum at `row.season_cap` either way (`None`: uncapped), then clamp the running total to
+`None`; `other` for whoever is not of the faction the other cell names), cap that season's sum at `row.season_cap` either way (`None`: uncapped), then clamp the running total to
 `[row.lo, row.hi]`. An Event counts once per feeder it matches; the caller passes each Event once.
 """
 from __future__ import annotations
 
 from typing import Iterable, NamedTuple, Optional
+
+
+#: A feeder's `other` (`rosters.yaml: tables.clocks`), and the side of a person of none, in `ClockEvent.against`.
+OTHER, NOBODYS = "other", "nobody's"
 
 
 class ClockEvent(NamedTuple):
@@ -28,9 +32,10 @@ class ClockEvent(NamedTuple):
 
 
 def _matches(f, e: ClockEvent) -> bool:
+    """`other` is whoever is not of the faction the feeder's other cell names: a deed inside one house is its own business."""
     return (f.kind == e.kind
-            and (f.actor_faction is None or f.actor_faction == e.actor_faction)
-            and (f.against is None or f.against in e.against))
+            and (f.actor_faction is None or (e.actor_faction != f.against if f.actor_faction == OTHER else f.actor_faction == e.actor_faction))
+            and (f.against is None or (any(x != f.actor_faction for x in e.against) if f.against == OTHER else f.against in e.against)))
 
 
 def clock_fold(events: Iterable[ClockEvent], row) -> float:

@@ -1,0 +1,112 @@
+"""ORDERS THAT MOVE PEOPLE: who may be ordered, by whom, and the order to drill. game-state. Lane: season_loop."""
+from __future__ import annotations
+
+from ..boot.realm import build_realm
+from ..data.matrix import WriteClass
+from ..decision import opening_set
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import person_q, world_q
+from ..state.carriers import Act, Claim, View
+from ..state.gate import is_sworn_to
+from ._dispatch_realm import undrawn
+from .test_in10_record_operands import _resolve
+from .test_order_faults import _reached
+from .test_vm_mil_d_order_of_battle import DUKE, _ready_to_drill, _rec
+
+import pytest
+
+pytestmark = pytest.mark.notice_off
+KING, KING_SEAT, TOWN = "p_npc_020", "off_king", "set_s_026"
+
+
+def _do(w, d, act):
+    """`act`, folded and witnessed; the kinds it emitted."""
+    with undrawn(w):
+        out = _resolve(w, d, act)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return [e.kind for e in out]
+
+
+def _told(monkeypatch):
+    """The King, whose duke commands raw men; the King fears nobody. The duke's men and the duke are in `TOWN`."""
+    w, rid, _base = _ready_to_drill(monkeypatch)
+    monkeypatch.setattr(world_q, "unfriendly_near", lambda *_a: False)
+    w.persons[KING].ledger[:] = [c for c in w.persons[KING].ledger if c.predicate not in ("hold", *person_q.DUTY_OATHS)]      # his memory has filled: who sits where is gone
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    return w, rid, d
+
+
+def test_a_lord_orders_a_commander_to_drill_and_learns_that_it_was_done(monkeypatch):
+    """The order is formed for raw men with nobody feared, by a giver who no longer remembers the seat; it gives the one told a reason to drill; the drill done answers it and reaches the giver.
+    CONTROLS: no order beside one that stands."""
+    w, rid, d = _told(monkeypatch)
+    king, duke = w.persons[KING], w.persons[DUKE]
+    assert DUKE not in person_q.commanded_read(king, KING_SEAT) and (DUKE, TOWN, KING_SEAT) in world_q.drills_due(w, king)
+    formed = [c for q in world_q.questions_for(w, king) for c in opening_set(king, View(KING, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "dispatch" and c.subject == DUKE]
+    assert {(c.operands["deed"], c.operands["dest"]) for c in formed} == {("drill", TOWN)}, "and he can choose to give it"
+    assert world_q.armies_to_drill(w, duke) == (), "CONTROL: of his own accord he drills nobody"
+    assert _do(w, d, Act(id="o1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "dest": TOWN, "deed": "drill"})) == ["order.given"]
+    order = w.records["rec:o1"]
+    assert DUKE not in {m for m, *_ in world_q.drills_due(w, king)}, "told once"
+    king.ledger.append(Claim("c_yes", KING, order.id, "compliance.given", True, w.tick, "firsthand", 100, "own", doer=DUKE))
+    assert DUKE not in {m for m, *_ in world_q.drills_due(w, king)}, "nor again when he has said yes and not yet done it"
+    _reached(w, DUKE, order.id)      # the post brings it
+    assert world_q.armies_to_drill(w, duke) == (rid,) and not world_q.deed_seen(w, DUKE, order)
+    heard = len(king.ledger)
+    assert _do(w, d, Act(id="u1", actor=DUKE, verb="order_unit", payload={"subject": rid})) == ["army.drilled"]
+    assert _rec(w, rid)["units"][0].get("drill", 0) == 0 and world_q.deed_seen(w, DUKE, order)
+    assert any(c.predicate == "army.drilled" for c in king.ledger[heard:]), "the giver learns of the deed"
+    assert order.id not in world_q.writs_addressed(w, duke), "what is done is not still to be answered"
+    assert _do(w, d, Act(id="n1", actor=DUKE, verb="evade / defy", payload={"subject": order.id})) != ["compliance.withheld"], "nor refused"
+
+
+def test_who_is_not_told_to_drill(monkeypatch):
+    """Each alone stops the order: nobody is raw and nobody feared (and fear alone brings it back), the commander has left the army's house, is held, or his home has risen against the King's."""
+    w, rid, _d = _told(monkeypatch)
+    king = w.persons[KING]
+    due = lambda: DUKE in {m for m, *_ in world_q.drills_due(w, king)}
+    assert due(), "CONTROL"
+    base = _rec(w, rid)
+    w.records[rid].subject_matter = {**base, "units": [{k: v for k, v in u.items() if k != "drill"} for u in base["units"]]}
+    assert not due(), "as raised, and nobody feared"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "unfriendly_near", lambda *_a: True)
+        assert due()
+    w.records[rid].subject_matter = base
+    for name, answer in (("faction_holding", lambda *_a: None), ("held_in_place", lambda *_a: True), ("commands", lambda *_a, **_k: False)):
+        with monkeypatch.context() as m:
+            m.setattr(world_q, name, answer)
+            assert not due(), name
+
+
+def test_one_who_refused_to_drill_is_given_no_reason_by_the_order(monkeypatch):
+    w, rid, d = _told(monkeypatch)
+    _do(w, d, Act(id="o1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "dest": TOWN, "deed": "drill"}))
+    _reached(w, DUKE, "rec:o1")
+    assert world_q.armies_to_drill(w, w.persons[DUKE]) == (rid,), "CONTROL"
+    assert _do(w, d, Act(id="n1", actor=DUKE, verb="evade / defy", payload={"subject": "rec:o1"})) == ["compliance.withheld"]
+    assert world_q.armies_to_drill(w, w.persons[DUKE]) == ()
+
+
+def test_a_towns_lord_orders_who_lives_there_and_the_crown_does_not():
+    """`ED-IN-0622`, `ED-IN-0627` (1). In the shipped realm every lord of a town whose seat may write may also order, and somebody with no post who lives on a lord's land is his to order once he knows of them, and not the King's."""
+    w = build_realm(0)
+    lords = {o.id: h.subject for o in w.offices.values() if world_q.lord_seat(w, o) and "issue" in o.remit_acts and (h := world_q.hold_force(w, o.id))}
+    assert lords and all(s in world_q._dispatch_seats(w, w.persons[p]) for s, p in lords.items())
+    lord, seat, man = next((p, s, x) for s, p in sorted(lords.items()) for x in sorted(w.persons)
+                           if not w.persons[x].is_cohort and not w.seat_holds(x) and world_q.commands(w, p, s, x) and not is_sworn_to(w, x, s))
+    for pid, via, his in ((lord, seat, True), (KING, KING_SEAT, False)):
+        assert world_q.commands(w, pid, via, man), "CONTROL: either seat's ground reaches him"
+        assert pid != lord or man not in world_q.men_to_order(w, w.persons[pid], via), "CONTROL: a stranger"
+        w.persons[pid].ledger.append(Claim(f"c_met_{pid}", pid, man, "met", True, 0, "told_by", 100, "own", chain=(man,)))
+        assert (man in world_q.men_to_order(w, w.persons[pid], via)) is his
+
+
+def test_the_empire_is_feared_where_its_passes_open(monkeypatch):
+    """A power beyond the border is beside the lands its passes open on and no others. CONTROL: the same lord with nothing against it."""
+    w = build_realm(0)
+    duchess = w.persons["p_npc_050"]
+    for bar, feared in ((-1.0, True), (1.0, False)):
+        monkeypatch.setattr(world_q, "opinion_of", lambda _w, _p, f: bar if f == "fac_altonia" else 1.0)
+        assert world_q.unfriendly_near(w, duchess, "fac_hafenmark") is feared
