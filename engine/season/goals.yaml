@@ -356,6 +356,14 @@ goals:
       Intent only: `faction_state_authoring_v30` §4 (parliamentary and procedural acts; the most rigid,
       procedural culture of the six); `faction_canon_v30` §7 axis 3 (constitutional monarchy against
       theocratic governance). [ASSUMPTION; medium; Jordan to correct -- the weights.]
+  - id: goal_hafenmark_keeps_halvardshelm
+    org: {faction: Hafenmark}
+    text: Hafenmark keeps Halvardshelm, which Varfell says is wrongly held
+    object: {kind: rung, rung: set_s_028}
+    deeds: keep
+    pursuits: {stewardship: 0.4, honour: 0.3, stability: 0.3}
+    source: >-
+      `ED-SE-0119` (Jordan, 2027-01-01): a town of Hafenmark's whose ownership is disputed. [ASSUMPTION; Jordan to correct: the weights]
   - id: goal_hafenmark_church_influence_suppressed
     org: {faction: Hafenmark}
     text: the Church serves Hafenmark's claim and does not judge it
@@ -402,6 +410,14 @@ goals:
       Intent only: `valoria_geography_v30.yaml` T13 Oastad ("Varfell southern gate to Askeheim"), the foot of
       the Southernmost dominion. `influences`: the dominion goal still binds the persons who hold the gate.
       [ASSUMPTION; medium; Jordan to correct -- the second referent; the weights.]
+  - id: goal_varfell_halvardshelm_back
+    org: {faction: Varfell}
+    text: Varfell has Halvardshelm back, and with it the whole of Sigurdshelm province
+    object: {kind: rung, rung: terr_T11}
+    deeds: take
+    pursuits: {justice: 0.4, honour: 0.4, stewardship: 0.2}
+    source: >-
+      `ED-SE-0119` (Jordan, 2027-01-01): the dispute over the town, over which there could be war. [ASSUMPTION; Jordan to correct: the weights]
   - id: goal_varfell_takes_the_crown
     org: {faction: Varfell}
     text: Varfell takes the Crown
@@ -588,8 +604,8 @@ goals:
 # [ASSUMPTION; status: seed; Jordan to correct -- EVERY value below. THE GRAMMAR CANNOT ASK THE CASE'S THREE
 # CLAIMS: a stage is read with `subject` bound to the goal's referent (the king, `world_q.current_stage`) and
 # `actor` to the holder, so the heir and a territory have no operand; and a seizure or a lost territory reaches
-# a ledger as an event-kind claim (`tenure.closed` ...), which is no requirement stem. They collapse here to the
-# one claim kind the grammar can ask that bears on the throne: a matter docketed naming the king. The row binds
+# a ledger as an event-kind claim (`tenure.closed` ...), which says nobody it was done to. They collapse here to the
+# one thing heard that bears on the throne itself: a motion moved against the king (ED-IN-0638). The row binds
 # every Loewenritter committed to the goal, not Ehrenwall alone (the goal is the faction's). Revert: delete the
 # row; the realm hash returns to B10.72's.]
 goal_stages:
@@ -597,10 +613,12 @@ goal_stages:
     for: [goal_lowenritter_throne_security]
     opens: mandatory
     stages:
-      # The default lean (the goal's own pursuits); passed when her ledger holds a docketed matter naming the king.
+      # The default lean (the goal's own pursuits); passed when she hears that a motion has been moved against the king. It asked for a case
+      # naming him until no court could hear one against a king who holds the throne (#805); Parliament calls him to account (ED-FA-0119).
+      # A member's own motion does not wake them. They stay awake while they remember it, whether it carried or failed, and the step is asked afresh of whoever holds the seat next.
       - id: watch
         term: short
-        predicate: {form: existence, of: subject, kind: DocketItem}
+        predicate: {form: existence, of: subject, kind: date.scheduled}
         pursuits: {honour: 0.5, stability: 0.5}
       # The last stage (`opens: mandatory`): the lean shifts toward honour, the pursuit on the hierarchical axis that
       # `issue` and `petition` align with. Passed (the want believed met) when her ledger holds the king in her keeping

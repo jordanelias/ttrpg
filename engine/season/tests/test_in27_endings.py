@@ -98,12 +98,12 @@ def test_in27_the_king_converts_and_the_realm_reaches_theocracy_by_his_act():
     w = build_realm(0)
     d = SeasonDriver(w)
     off, king = _king(w)
-    assert Q.faction_holding(w, king) == CROWN and CHURCH in w.propositions, "fixture"
+    assert Q.sworn_faction(w, king) == CROWN and CHURCH in w.propositions, "fixture"
     assert Q.endings_reached(w) == [], "the built realm reached an ending with no act"
     to = _admit(w, king, CHURCH, "church")
     kinds = _fold(w, d, Act(id="in27_commit", actor=king, verb="commit", payload={"subject": CHURCH, "to": to}))
     assert "commitment.made" in kinds and not _membership(w, king, CROWN), kinds
-    assert Q.faction_holding(w, king) == CHURCH, "the conversion did not move his faction"
+    assert Q.sworn_faction(w, king) == CHURCH, "the conversion did not move his faction"
     assert Q.endings_reached(w) == [], "reached the season of the act"
     w.tick += 2
     got = {r.ending: r for r in Q.endings_reached(w)}
@@ -262,11 +262,11 @@ def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction
         if t.kind == "commit" and t.live and t.object in R.FACTION_BY_PROP:
             t.until = w.tick
     w.add_tenure(Tenure("t_in27_other_church", other, CHURCH, "commit", 0))
-    assert Q.faction_holding(w, other) == CHURCH, "fixture"
+    assert Q.sworn_faction(w, other) == CHURCH, "fixture"
     to = _admit(w, last, CROWN, "crown9b")
     _fold(w, SeasonDriver(w), Act(id="in27_swear9b", actor=last, verb="commit", payload={"subject": CROWN, "to": to}))
     w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
-    assert Q.endings_reached(w) == [], "a Church man's territory was read as one faction's"
+    assert Q.endings_reached(w) == [], "land held by one sworn to the Church was read as the Crown's"
     for t in w.persons[other].tenures:
         if t.kind == "commit" and t.live and t.object == CHURCH:
             t.until = w.tick
@@ -304,7 +304,7 @@ def test_in27_a_redundant_commit_by_act_is_not_credited():
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_again", actor=king, verb="commit",
                                           payload={"subject": CHURCH}))
     assert kinds == ["commitment.refused"] and len(_membership(w, king, CHURCH)) == 1, kinds      # BONDS/2: a second live word opens nothing
-    assert Q.faction_holding(w, king) == CHURCH, "a refused second commit leaves the faction"
+    assert Q.sworn_faction(w, king) == CHURCH, "a refused second commit leaves the faction"
     assert Q._ending_edges(w, _row("theocracy")), "the condition still holds"
     w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "an act that changed nothing the condition reads was credited"

@@ -4995,7 +4995,7 @@ rows:
 
   - id:        H-304
     tier:      1
-    hole:      "A STARVING COHORT RESTORES ITS BODY WHOLE BY RESTING, WITH NO FOOD EATEN (premise-check, larder). After a season in which every home larder is empty, `tend` on the cohort raises its body back to 1000. In build_realm seasons 37 of 37 cohorts were short at season 0 and 37 and 38 `body.tended` events followed in two seeds at 4 seasons; the empty-larder cohort in the scarce fixture tends itself in 6 of 8 seasons and is alive at 8, where the no-act control dies at tick 4. Hunger therefore costs nothing durable. The reading is pinned by a named test (`test_rem52s_fall_is_tended_by_30_of_37_while_the_seat_news_floods_oblige`)."
+    hole:      "CLOSED 2027-01-01: a crowd is tended only where the stores can give it its whole ration (B12b.42), and a town's crowd never by itself, only by a churchman where a church stands (v19 HOLY PLACES, #1107); none of 54 who went short is mended in their first season, at seeds 0, 1 and 2 (`test_cp_t03_08_tend_on_the_wounded.py::test_hunger_is_mended_by_food_and_not_by_care`). AS IT STOOD: A STARVING COHORT RESTORES ITS BODY WHOLE BY RESTING, WITH NO FOOD EATEN (premise-check, larder). After a season in which every home larder is empty, `tend` on the cohort raises its body back to 1000. In build_realm seasons 37 of 37 cohorts were short at season 0 and 37 and 38 `body.tended` events followed in two seeds at 4 seasons; the empty-larder cohort in the scarce fixture tends itself in 6 of 8 seasons and is alive at 8, where the no-act control dies at tick 4. Hunger therefore costs nothing durable. The reading is pinned by a named test (`test_rem52s_fall_is_tended_by_30_of_37_while_the_seat_news_floods_oblige`)."
     kind:      "MECHANISM"
     owner:     "`engine/season/loop/effects_combat.py` (`_eff_tend`); `modules/settlements/subsist.py` (`subsist`); `engine/season/harness/scarce.py`"
     grade:     "measured"
@@ -8758,7 +8758,7 @@ rows:
 
   - id:        H-1150
     tier:      1
-    hole:      "WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
+    hole:      "WHAT THE SOLDIERS OF A PLACE WEIGH AGAINST A RIOT IN IT (since v19 RISING the term reads `world_q.soldiers_in`, and walls count nothing). AS IT STOOD: WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.garrison_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_garrison_term`, the `garrison` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
@@ -8974,6 +8974,19 @@ rows:
     cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 5, *A stranger gives you about six turns for the whole day (A)*. FALSIFIER: `engine/season/tests/test_fieldwork_follow_up.py`, where the one asked stops taking questions"
     source:    "ED-IN-0631 (the design's approval)"
 
+  - id:        H-2425
+    tier:      1
+    hole:      "WHAT BEING BROUGHT ROUND WEIGHS -- `press_weighs`, in steps of regard: how strong a reason to answer a pressing is at its full, beside what the one pressed feels and wants."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.press_weighs` the one home. READER: `decision/choose.py::what_they_answer`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED with pressing [ASSUMPTION; Jordan to correct]. Moves a world only where somebody has been pressed"
+    site:      "Fixtures press_weighs, read by `decision/choose.py::what_they_answer`"
+    sweep:     [0.0, 1.0, 3.0]
+    unblocks:  "a refusal that may be changed by argument and is not settled by it"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 6, *What lands is weighed with everything else, and then they choose*. MEASURED over 304 refusals had out between people of one town as worlds 0 and 1 open, at 0.25, 1 and 3: whoever was brought round answered and whoever was pushed away (but 4 of 101 at 0.25) did not, because nobody there yet has feelings or a secret for it to weigh against. CONTROL: 0.0. FALSIFIER: `engine/season/tests/test_fieldwork_pressing.py`"
+    source:    "ED-IN-0631 (the design's approval)"
+
   - id:        H-1362
     tier:      1
     hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."
@@ -9093,14 +9106,14 @@ rows:
 
   - id:        H-1482
     tier:      1
-    hole:      "NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on the first-slate reader; on the common set (the test's own instrument, whose figures `attribute_top`'s effort settling leaves unmoved: re-read on the merged tree) it is 1.0, 1.0 and 0.5 at seeds 0, 1 and 2, so no single value is green at all three seeds."
+    hole:      "CLOSED 2027-01-01: the count took a person offered one option as decided, at every temperature. Over the readings that have a strict leader, 0.1 reads 156 of 250, 151 of 252 and 158 of 253 at seeds 0, 1 and 2, and 0.25 reads 111, 115 and 104, so H-96's rule, read over the readings the temperature can decide, picks 0.1, the value that ships (no two options tied in any of them). AS IT STOOD: NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on the first-slate reader; on the common set (the test's own instrument, whose figures `attribute_top`'s effort settling leaves unmoved: re-read on the merged tree) it is 1.0, 1.0 and 0.5 at seeds 0, 1 and 2, so no single value is green at all three seeds."
     kind:      "MECHANISM"
-    owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax` (red on the base; unchanged by this PR)"
+    owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax`"
     grade:     "measured"
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "a ruling on H-96's rule (on the first-slate reader it picks 0.0, the argmax whose alphabetical tie-break is the defect it remedies; on the common set it picks 1.0, 1.0 and 0.5 at seeds 0, 1 and 2); until then 0.1 ships and the `test_cr17` clause stays on the named-reds list"
+    unblocks:  "closed: nothing"
     cite:      "MEASURED 2026-12-16 on this branch's tree and on 74607db: the 9-value grid at seeds 0 1 2 through `decision_spread.read_decisions` (the test's own instrument) and, as a one-off, over each person's first slate. The tie and outvoted split of `Scene.decided` is not read here (no season was played for it)."
     source:    "workplan v16 R08.in/1 (open 74607db); S-R08.04's own rule: if no grid value reads green the temperature stays 0.1 and the grid reading goes to section 11"
 
@@ -9197,7 +9210,7 @@ rows:
 
   - id:        H-1204
     tier:      1
-    hole:      "ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
+    hole:      "PARTLY CLOSED 2027-01-01 (ED-IN-0638): her goal's first step waited on a court case naming the king, which no court may hear while he holds the throne (#805); it now waits on news of a motion against him, which reaches her in play. She petitions him and the lords now, with the news or without it, so nothing shows she acts because of it. AS IT STOOD: ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
     kind:      "MECHANISM"
     owner:     "`engine/season/data/verbs.py` and the seat rows' `remit_acts` (`issue` needs `remit:issue`); the `petition` referent class (`Complaint` only); `boot/realm.py::seed_seat_news`; the case runner's `harness/corpus_run.py::fold_prehistory` and `PREHISTORY_KEYS`"
     grade:     "measured"

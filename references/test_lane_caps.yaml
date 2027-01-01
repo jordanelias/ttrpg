@@ -9,6 +9,18 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: whoever leads a house openly is known for it (2027-01-01)
+        added: 2
+        behaviour: >-
+          a house's open leaders are known for it on the first day by those who would know, and its other people by nobody; word of a joining names the house, and the newest of it stands
+      - batch: FIELDWORK, pressing (`ED-FI-0060`, `ED-IN-0631`, 2027-01-01)
+        added: 13
+        behaviour: >-
+          what somebody would not answer is had out with them once in a visit, in a sitting of up to eight turns a side, and they choose again, with how far it brought them as one reason; a player argues their own side; once a season on one matter; not in an ordinary meeting, nor beside an argument, nor with one who is gone; whoever nobody plays does so where it is worth it to them
+      - batch: a burned plea is not forgotten (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a town's plea whose paper its lord burns keeps its opening and ends with the burning
       - batch: v19 A TOWN CAN FALL (`ED-SE-0121`, 2027-01-01)
         added: 3
         behaviour: >-
@@ -112,19 +124,26 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: the disputed town (`ED-SE-0120`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          Halvardshelm is held, governed and voted for by Hafenmark with its people and priest as ruled, and the Duke's first province is whole only with it
       - batch: v19 ORDERS THAT MOVE PEOPLE, the order to drill (`ED-IN-0622`, `ED-IN-0627`, 2027-01-01)
         added: 5
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 14
+        added: 15
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they; a choice to argue says which side it takes, and an answer given to their face is told back
       - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: the news of a sentence says on whom it was passed (`ED-SC-0109`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          whoever only hears of a sentence or an arrest holds it of the one it was done to and not of the judge or the officer; many sentences of one person count as one; one judgment is one deed of the judge; an arrest by nobody known is a lead; three condemned are three wrongs
       - batch: FIELDWORK, the same day's follow-up (`ED-IN-0631`, 2027-01-01)
         added: 7
         behaviour: >-
@@ -133,6 +152,10 @@ lanes:
         added: 19
         behaviour: >-
           a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
+      - batch: being gained on (`ED-FA-0144`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
   engine:
     base: 1017
     warrants: []

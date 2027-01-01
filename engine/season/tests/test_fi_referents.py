@@ -164,7 +164,7 @@ def test_a_witnessed_change_does_move_the_candidates():
     assert _released_through_the_fold(heard, SEAT) == {"tenure.closed"}
     k = heard.persons[KING]
     assert vacant_named(k.ledger, SEAT) and not vacant_named(base.persons[KING].ledger, SEAT)
-    ORDER_EMPTY = ("off_investigator", "off_knight_of_the_peace", "off_riskbreaker_commander")   # SEA-3: built vacant, so the King hears of them at build
+    ORDER_EMPTY = ("off_investigator", "off_knight_of_the_peace", "off_lord_terr_T11", "off_riskbreaker_commander")   # SEA-3: built vacant, so the King hears of them at build; ED-SE-0119: and Halvardshelm's lord
     assert world_q.vacancies(base, base.persons[KING]) == ORDER_EMPTY
     assert world_q.vacancies(heard, k) == tuple(sorted((*ORDER_EMPTY, SEAT)))
     assert _candidates(heard, KING) != _candidates(base, KING)

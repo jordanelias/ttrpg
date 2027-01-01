@@ -1146,6 +1146,8 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
             return False
     if is_parish(off):
         return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
+    if is_parish(w.offices[via]):      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing
+        return False
     return purview_reaches(w, w.offices[via], off.rung)
 
 
