@@ -48,7 +48,7 @@ optional argument) and `CombatRoundView` (what its per-round decider reads, hand
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
-from typing import Any, Callable, Mapping, NamedTuple, Optional
+from typing import Any, Callable, Mapping, NamedTuple, Optional, Sequence
 
 # THE MATTER'S TWO SIDES, signed toward `for` (the sign every `stake` and `believes` is read in), and the flip to the other: the one owner
 # the proceeding module, its host adapter, the person reads and the rite loader share.
@@ -1023,6 +1023,8 @@ class PlayHost:
     persons: frozenset
     deciders: Mapping[str, Callable] = field(default_factory=dict)
     asks: Optional[Callable[[str, Any, Any], bool]] = None      # `(person, Input, act) -> bool`: whether this talk is put to the player at all; where it is not, the person speaks for themselves, as with no host. `None`: always
+
+    ended: Optional[Callable[[Any, Sequence], None]] = None      # `(act, its Events)`: told what came of every act as it is folded, so a client can say how a talk went; a reader, and nothing is done with what it returns
 
     def decider_for(self, role: str) -> Optional[Callable]:
         """The host's decider for `role`, or `None` (the role is AUTOMATED for this host)."""

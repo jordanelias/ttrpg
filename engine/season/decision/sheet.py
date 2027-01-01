@@ -227,7 +227,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         watched.clear()
         declined.clear()
         ruled.clear()
-        ranked = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
+        ranked = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None), p, n, fx)
         # `ED-IN-0606` D: what the person's own lines struck from their order is offered all the same, last, and may be chosen
         held = ranked.held
         cands = [*ranked, *(c for c, _ in held)]

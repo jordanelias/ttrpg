@@ -4,10 +4,10 @@
 counts an act realised when none of its Events is on the row's `emits_on_refusal` (`loop/driver.py`), and
 `loop/deliberate.py::_drop_what_was_already_done` drops a realised opportunity until the next season. So a LOST
 telling (the contest ran and went against the teller) stops re-forming within the season, as a lost `argue` does,
-and a REFUSED one (an absent hearer) stays closed until news (S-R03.01): `_refused`, `loop/deliberate.py::_closed_by_refusal`.
+and a REFUSED one (a prisoner's, to an absent hearer: LETTERS) stays closed until news (S-R03.01): `_refused`, `loop/deliberate.py::_closed_by_refusal`.
 
   * FALSIFIER: one teller, one claim, one present hearer, the roll forced to Failure: the telling is attempted once
-    in the season. CONTROL: an absent hearer is refused as `tell.refused`, the same Candidate is offered again every round, and the closure holds it to one refusal.
+    in the season. CONTROL: a prisoner's, to an absent hearer, is refused as `tell.refused`, the same Candidate is offered again every round, and the closure holds it to one refusal.
   * PLANTED FAILURE (run 2026-11-08, reverted): the row's refusal kind put back to `news.untold` (`revert_cp_t05_03`)
     -- the lost telling re-forms every round and the first test reds on its own count. That arm is also run in the
     suite, as the control that the count can see a re-formation.
@@ -25,7 +25,7 @@ from ..harness.play_surface import dispatching_chooser
 from ..loop.driver import SeasonDriver
 from ..queries import person_q as PQ
 from ..queries.person_q import said_of
-from ..state.carriers import Act, Claim, Scene
+from ..state.carriers import Act, Claim, Scene, Tenure
 from ..state.ids import H
 from .test_cr27_lie import force_sitting
 
@@ -33,11 +33,13 @@ TELLER, SUBJECT = "p_low", "Hh"
 PRESENT, ABSENT = "p_mid", "p_king"          # `p_mid` stands in `Hh` with the teller; `p_king` in `R`
 
 
-def _season(monkeypatch, hearer, degree_net):
+def _season(monkeypatch, hearer, degree_net, jailed=False):
     """One season in which the teller is handed the SAME `tell` of his one claim to `hearer` every time he is
     asked, and nobody else chooses anything; the sitting's verdicts are forced to `degree_net` against obstacle 2. Returns
     the world and the `tell` Events in log order."""
     w = P.tiny_world()
+    if jailed:
+        w.add_tenure(Tenure("t_held", TELLER, "off_duke", "detain", since=0))
     d = SeasonDriver(w)                  # constructed first: the registrar fills the module table
     w.persons[TELLER].ledger.append(
         Claim("c_held", TELLER, SUBJECT, "stores:grain", 8, 0, "firsthand", 80, "own"))
@@ -64,7 +66,8 @@ def test_a_lost_telling_is_not_formed_again_in_the_season(monkeypatch):
 
 def test_a_refused_telling_to_an_absent_hearer_is_refused_once_and_stays_closed_until_news(monkeypatch):
     # S-R03.01: a precondition refusal (no degree) closes the opportunity for the season; the `absent` claim the refusal leaves is its reason, not news.
-    w, evs = _season(monkeypatch, ABSENT, 0)
+    # LETTERS: whoever is free writes to one who is not there, and that goes; a prisoner sends no letter, so theirs is still refused.
+    w, evs = _season(monkeypatch, ABSENT, 0, jailed=True)
     assert [(e.kind, e.degree) for e in evs] == [("tell.refused", None)], [(e.kind, e.degree) for e in evs]
 
 

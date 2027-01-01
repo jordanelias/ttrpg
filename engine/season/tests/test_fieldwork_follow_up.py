@@ -240,17 +240,18 @@ def test_one_of_theirs_hears_whoever_set_out_to_see_them(visit):
 
 
 @pytest.mark.stretches(5)
-@pytest.mark.parametrize("says, sees", [("no", False), ("yes", True), ("", False)])
-def test_whoever_is_played_says_whether_a_caller_is_seen(monkeypatch, capsys, says, sees):
-    """`--play`: who has come and for what, in words; what is no answer is asked again; a blank leaves it to them, who would not see this one."""
+@pytest.mark.parametrize("says", ["no", "yes", ""])
+def test_whoever_is_played_says_whether_a_caller_is_seen(monkeypatch, capsys, says):
+    """`--play`: who has come and for what, in words; what is no answer is asked again; every caller told no is turned away and none told yes; a blank leaves it to them, as with no player."""
     from ..harness import scenarios as SC
     built, run = [], SC.run
     monkeypatch.setattr(SC, "run", lambda *a, **k: built.append(run(*a, **k)) or built[0])
-    replies = iter(["perhaps", says])
-    monkeypatch.setattr("builtins.input", lambda prompt="": next(replies, "") if "later, another day" in prompt else "")
+    replies = iter(["perhaps"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(replies, says) if "later, another day" in prompt else "")
     assert SC.main(["season", "--play", "--person", "p_bailiff"]) == 0
     said = capsys.readouterr().out
-    assert "has come to see them, wishing to give " in said and "'perhaps' is not an answer." in said
+    callers = said.count("has come to see them, wishing to ")
+    assert callers >= 1 and "'perhaps' is not an answer." in said
+    turned_away = lambda w: [a.verb for e in w.log if e.kind == "approach.refused" and "p_bailiff" in (a := w.acts.get(e.causes[0])).payload.values()]
     w = built[0]["world"]
-    turned_away = [a for e in w.log if e.kind == "approach.refused" and (a := w.acts.get(e.causes[0])).payload.get("to") == "p_bailiff"]
-    assert [a.verb for a in turned_away] == ([] if sees else ["give"])
+    assert len(turned_away(w)) == {"no": callers, "yes": 0}.get(says, len(turned_away(run("season", 0, 1, person="p_bailiff")["world"])))

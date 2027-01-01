@@ -81,6 +81,8 @@ def test_emptying_a_post_weighs_more_where_nobody_is_known_for_it():
         return CH.score_terms(p, Candidate("revoke", _OFFICE, {}), fx, CH.deliberation_memo(p, fx))[1]
     none = w.fixtures.sweep("gap_cost_steps", 0.0)
     assert stance(w.fixtures) < stance(none), "knowing of nobody cost nothing"
+    p.pursuits = {"honour": 1.0}      # whose nature leans to such an act
+    assert CH.align("revoke", "hierarchical_equal") and CH.score_terms(p, Candidate("revoke", _OFFICE, {}), w.fixtures, CH.deliberation_memo(p, w.fixtures))[0] <= 0.0, "emptied for its own sake"
     _hears(p, f"p_of_{_OFFICE}", "exists:Person", 0)
     assert stance(w.fixtures) == stance(none), "somebody is known for it, and it still cost"
 
@@ -151,7 +153,7 @@ def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for(monkey
     _hears(p, "p_low", "exists:Person", 0)
     monkeypatch.setattr(CH, "present_persons", lambda claims, actor: ("p_low",))
     assert asked() == ["p_low"], "one of their own, in the room, was not asked first"
-    monkeypatch.setattr(CH, "house_standing", lambda p, to, memo=None: CH.STRANGER_STANDING)
+    monkeypatch.setattr(CH, "house_standing", lambda p, to, fx, memo=None: CH.STRANGER_STANDING)
     assert asked() == [f"p_of_{_OFFICE}"], "somebody of another house, in the room, kept anybody from being sent for"
     p.stance = [*p.stance, ("p_low", 5, 5)]
     assert asked() == ["p_low"], "somebody of another house whom they like well was not asked first"

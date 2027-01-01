@@ -46,7 +46,7 @@ from ..trace_log import TRACE
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
     CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
-    may_claim, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
+    may_claim, is_parish, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
 
 
 # A `requires:` predicate. The table states preconditions in PROSE, which the fold cannot read --
@@ -233,7 +233,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
                               "a confer displacing a holder who carries a live commit")
     # G3: displacing the holder CLOSES HIS EDGE -- T-o, through the seat exercised.
     others = [h for h in holders if h != a.actor and not is_stand_in(h)]      # ED-FA-0126: a stand-in gives way to whoever is appointed
-    if others and not may_revoke(w, a.actor, a.via, off):
+    if others and (is_parish(off) or not may_revoke(w, a.actor, a.via, off)):      # a priest is dismissed, a deed of its own, and never merely replaced
         return _refuse_at("displacement", f"{a.actor} via {a.via!r} displacing {others[0]!r} on {obj!r}",
                           "a confer displacing a holder the seat exercised has no revocation authority over")
     return ADMITTED

@@ -27,6 +27,11 @@ Skill decides how well a thing goes, never whether it may be attempted. Four eli
 **your own standing to act · a seat's warrant · custody of a thing · presence at a place.** Rank
 supplies dice and gates nothing.
 
+⚠ **AMENDED 2027-01-01 (`ED-FA-0168`): one exception, for teaching alone.** Nobody offers to teach a skill they know they have no
+rank in, nor one they believe the pupil already has as well as they do. It is a person's knowledge of themselves and of the pupil,
+and not a test of skill: any rank at all lets them offer. A lesson from someone who knows nothing was no clumsy attempt, since a
+lesson needs a better teacher (`ED-FA-0158`) and it was refused every time. Every other act stays open to the unskilled.
+
 ⚠ **`if skill < N: return []` inside an option set re-implements the gate the design deleted**, and
 it deletes the best thing about the option set: **a person who tries something they are bad at is the
 engine working.** An incompetent attempt is a story; an unavailable option is a menu.

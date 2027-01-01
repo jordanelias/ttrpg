@@ -50,7 +50,7 @@ def _harmed(w, who, whom, kind, when, touched=None, by=None):
 
 def _wronged(w, who, whom):
     """A quarrel that has built up: small harms heard in two seasons, the first a year ago."""
-    first = [_harmed(w, who, whom, "bond.refused", w.tick + n) for n in range(2)][0]
+    first = [_harmed(w, who, whom, "commitment.ended", w.tick + n) for n in range(2)][0]
     w.tick += Q.WAR_BUILD
     _tried(w, who, whom)
     return first
@@ -89,11 +89,13 @@ def test_nobody_goes_to_war_at_the_start_for_a_dislike_alone():
     assert _declare(w, DUKE, VAR, HAF) == ["declare.refused"] and not _wars(w)
     duke = w.persons[DUKE]
     _hates(w, DUKE, DUCHESS)
+    for n in range(Q.WAR_BUILD):
+        _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick + n)
     w.tick += Q.WAR_BUILD
-    assert Q.quarrels(w, duke) == ((), (), ()), "ill will alone"
-    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick)
+    assert Q.quarrels(w, duke) == ((), (), ()) and Q.harms_between(w, duke, VAR, HAF) == (), "ill will alone, or friendship refused every season of a year"
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick)
     w.tick += Q.WAR_BUILD - 1
-    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick - Q.WAR_BUILD + 1)
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick - Q.WAR_BUILD + 1)
     assert Q.quarrels(w, duke)[0] == (), "not a year old"
     w.tick += 1
     assert Q.quarrels(w, duke)[0] == (HAF,), "the King's harms all came in one season"
@@ -130,7 +132,7 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
     assert any(c.verb == "evade / defy" and c.subject == plea for q in Q.questions_for(w, w.persons[KING]) for c in _formed(w, KING, q)), "the King cannot say no"
     assert _declare(w, DUKE, VAR, HAF, 1) == ["declare.refused"], "the King was given no season to answer"
     w.tick += 1
-    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick)
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick)
     assert _declare(w, DUKE, VAR, HAF, 2) == ["declare.refused"] and Q.quarrels(w, duke)[0] == (), "a slight tipped it, or the refusals did"
     straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
     w.tick += 2
@@ -504,7 +506,7 @@ def test_a_town_taken_and_lost_again_was_never_the_takers():
 
 @pytest.mark.parametrize("kind, verb", [("body.changed", "fight"), ("arrest.made", "arrest"), ("bond.refused", "tie"), ("tenure.revoked", "revoke")])
 def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, verb):
-    """ED-FA-0127: one of the King's men harms one of the Duchess's, far from her. Word comes to her, and it is a harm of the Crown's in her quarrel with it. CONTROLS: the same between two of her own; done under a cover, which
+    """ED-FA-0127: one of the King's men harms one of the Duchess's, far from her. Word comes to her, and it is a harm of the Crown's in her quarrel with it, all but friendship refused, which is no wrong. CONTROLS: the same between two of her own; done under a cover, which
     she hears of and can lay to nobody."""
     for case in ("other house", "own house", "covered", "her own town"):
         w = build_realm(0)
@@ -540,7 +542,7 @@ def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, ver
             d.witness(mint_token(w, WriteClass.INTERIOR), [])
         heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == (by if kind in ("bond.refused", "tenure.revoked") or kind == "arrest.made" and case != "covered" else hurt)]      # the doer's own claim, where it names whom they did it to
         assert bool(heard) == (case != "own house") or (case, kind) == ("own house", "tenure.revoked"), (case, "the head was not told")      # a post emptied is told to whoever may fill it
-        assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case in ("other house", "her own town") else []), case
+        assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case in ("other house", "her own town") and kind != "bond.refused" else []), case
 
 
 def test_a_head_remembers_what_a_quarrel_is_built_on():
