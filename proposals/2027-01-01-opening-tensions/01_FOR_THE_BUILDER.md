@@ -16,9 +16,11 @@ The four standing issues have a page and a session of their own; what was measur
 
 **What changes:** the draw deals four and not one, under the rules in `00`; strife's `touched` and `seasons_ago` on a seeded fact (`c953e8be1`, branch `claude/strife-decks`). An `aim` in each of these cards carries **no** `stance:`, since `stance: -1` writes a strong dislike, which `ED-FA-0144` rules out.
 
-**Two wait** on the four-issues session: 5 (Doukas resident at Löwenskyst) and 13 (`shut` reaching a school). The other thirteen still meet the rules of the deal: two of them, 2 and 9, are close to breaking between rulers and 7 with the Church.
+**Two wait** on the four-issues session: 5 (Doukas resident at Löwenskyst) and 13 (`shut` reaching a school). The other thirteen still meet the rules of the deal.
 
-**What makes a card weigh towards a demand** is strife's rule, unchanged: a wrong done to one of the house, in two seasons, the first at least a year before. Only cards 2 and 9 carry that. Card 11 carries one old wrong. The others are a memory on both sides and an aim of each seat.
+**One aim a card, held by whoever was wronged.** The first trial gave both sides an aim. The same people then pledged to both, as they do today with any two opposed aims, and the King's side drew nearly all the pledges. The other side answers what is asked of them.
+
+**What makes a card weigh towards a demand** is strife's rule, unchanged: a wrong done to the house, in two seasons, the first at least a year before. Cards 2, 9 and 15 carry that, **at different ages**, so that not every quarrel is ripe on the first day: 9 at four and two seasons before (a demand may be made in the first season), 15 at three and two (from the second), 2 at three and one (from the second). Card 11 carries one old wrong. Card 7 is close to a court, and not to a demand, since the Church holds no house's quarrel. The others are a memory on both sides and one aim.
 
 **To stand as a trouble on the first day** a card needs a dated event in the log, which the card's form cannot lay down; `harness/corpus_run.py::fold_prehistory` can, and puts the acts through the real rules. Cards that would then meet a strife card's conditions: 6 and 10 (a plea unanswered: *The plea of those held lower*), 9 (a holder dismissed who still lives: *Two claimants*), 11 (*the oath given back*), 12 and 7 (*the Church asks*). The Chronicle session asks for the same event, so that the record has a true "since when". **Recommended:** build the deck first with memories, wrongs and aims; lay down the events when the strife cards can be played.
 

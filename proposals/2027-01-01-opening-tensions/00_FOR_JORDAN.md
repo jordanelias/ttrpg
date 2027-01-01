@@ -17,20 +17,20 @@ Her oath to the King. Halvardshelm, between the Duchess and the Duke (designed e
 | | between | what happened | what each holds | how near |
 |---|---|---|---|---|
 | **1. The grain count** | Duchess, Duke | last autumn the Duke's people counted more grain leaving by the southern harbours than her guild friends had reported. *After your scene* | He: the count was lowered to keep the duty low. She: a Varfell count is worth nothing until someone else checks it | letters sent |
-| **2. Feldmark's granary** | King, Duchess | twice, a year ago and last spring, the King's officers held back grain that Hafenmark's towns had paid for | He: the realm's store fed the realm first. She: he means to hold her towns by their bread | **close** |
+| **2. Feldmark's granary** | King, Duchess | twice, last spring and last winter, the King's officers took back grain that Rendstad had paid for and stored | He: the realm's store fed the realm first. She: he means to hold her towns by their bread | **close** |
 | **3. The ford's toll** | King, Duke | nine years ago the King borrowed from the Duke to pay the garrison at Löwenskyst, and pledged him the toll at Goldenfurt. Two years ago he stopped the payments | He: the toll has repaid the loan twice over. The Duke: the toll was for the use of the money, and the loan stands | letters sent |
 | **4. By what right** | King, Duchess | the King's judges asked by what right she holds her own courts. She showed an Altonian charter, older than the Crown | He: the Empire's gifts ended with the Empire. She: then so did everyone's | letters sent |
 | **5. The judge at the pass** | King, Duke | the King let the Empire's traders at Löwenskyst be tried by their own judge, who took a Varfell carter's goods for a debt | He: that was the price of the trade. The Duke: a foreign court sits in the realm | cold |
 | **6. One farmer, two courts** | King, Duke | a family left Stillhelm owing dues. The Duke's court said they owed none; the King's officers want them back | He: they fled a debt. The Duke: they fled their birth | letters sent |
 | **7. The priest of Rendstad** | Duchess, Church | her court sentenced a priest for theft. The Confessor says only the Church may judge a priest | She: a thief is a thief. He: the first priest judged by a duke will not be the last | **close** |
 | **8. The books from Grauwald** | Duke, Church, King | four years ago the Church carried off old Einhir books from Grauwald under the King's seal | He: they were stolen and the King signed for it. The Church: they are kept from doing harm. The King: he sealed a search, not a seizure | cold |
-| **9. Maret Uln's post** | King, Duke | the King named Maret Uln, from Varfell, to a post in Stillhelm, and took it back a year later. Last winter he turned away the Duke's second choice | He: the Duke's agents, not officers. The Duke: refused for their birth | **close** |
+| **9. Maret Uln's post** | King, Duke | the King named Maret Uln, from Varfell, to a post in Stillhelm, and a year ago took it back. Half a year later he did the same to Njal Torberg, who followed | He: the Duke's agents, not officers. The Duke: refused for their birth | **close** |
 | **10. Struck from the roll** | Duchess, Duke | two years ago Gransol struck several southern families from its roll of townspeople and kept their goods. They live in Varfell now | She: they had not met the rule. He: the rule was made for them | letters sent |
 | **11. Sworn twice** | King, Duchess | Uta Falkenrath's commune swore to the King for its freedoms, and three years later to the Duchess | He: an oath is not a coat. She: he had not kept his side | cold |
 | **12. The crowning promise** | King, Church | the Confessor says that the King swore at his crowning never to levy the Church's ground. He has levied it twice | He: he swore to protect it, which costs money. The Church: a crown given for a promise hangs on it | letters sent |
 | **13. The teacher at Spartfell** | Duchess, Church | she licensed a teacher who tells people that anyone may speak with Solmund. The Church forbade the school; it is still open | She: she licenses teachers on her own land. The Church: not in matters of God | letters sent |
 | **14. Bread for the north** | King, Duke | in the dearth four winters ago, the King's relief went to the northern towns and none to Stillhelm. The Duke fed it, and wants it known and paid | He: the carts went where the roads were open. The Duke: where the right people lived | cold |
-| **15. Salt on credit** | Duchess, Duke | Sundfjord's fishers owe Saltbrück for three years' salt. When they began to buy from Schoenland, she called in the whole debt | She: a debt is a debt. He: she would rather ruin them than lose them | letters sent |
+| **15. Salt on credit** | Duchess, Duke | Sundfjord's fishers owe Saltbrück for three years' salt. When they began to buy from Schoenland, she called in the whole debt, and has twice had their stores taken for it | She: a debt is a debt. He: she would rather ruin them than lose them | **close** |
 
 **Who is caught in them:** mostly those beneath. The towns of Hafenmark in 2, Goldenfurt's ferrymen and guilds in 3, the family in 6, Carin Vedel the copyist in 8, Maret Uln in 9, the families in 10, Sundfjord's fishers in 15.
 
@@ -40,7 +40,7 @@ Her oath to the King. Halvardshelm, between the Duchess and the Duke (designed e
 
 **Two cards wait** for something the other page brings: 5, for an Altonian to live at the pass, and 13, for a school to be something that can be shut. Until then thirteen are in the deck.
 
-**The deal.** Four cards, chosen by the world's own chance, so that each ruler is in at least one, at least one is close to breaking, and the four are not all between the same two. Cards 7 and 13 are never dealt together: both set the same two against each other over the same thing.
+**The deal.** Four cards, chosen by the world's own chance, so that each ruler is in at least one, the four are not all between the same two, and one or two are close to breaking. Two pairs are never dealt together: 2 and 9, which would set the Duchess and the Duke on the King at once, and 7 and 13, which are one quarrel twice.
 
 | | caste | heritage | Altonian influence | Church | who rules by right | trade | land | grant or oath | money | a court's reach |
 |---|---|---|---|---|---|---|---|---|---|---|
