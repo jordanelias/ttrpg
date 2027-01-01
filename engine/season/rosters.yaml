@@ -2058,8 +2058,8 @@ rosters:
       declares (`data/verbs.py` refuses one that is not, so a misspelling cannot skip nothing).
       B25.14: `interview.refused`, the refusal kind `interview` took in place of `inquiry.refused` when it became contested (S2C §3), so a
       refused interview still makes no event-kind claim.
-    # `strife.told`: a strife's card says which trouble it is of in what it shows; a second claim that the place had a card would say nothing and take room
-    values: ["finding.none", "inquiry.refused", "interview.refused", "strife.told"]
+    # `strife.told`: a strife's card says which trouble it is of in what it shows; a second claim that the place had a card would say nothing and take room; `strife.confided`, the same told in private
+    values: ["finding.none", "inquiry.refused", "interview.refused", "strife.told", "strife.confided"]
 
   finding_none_deposit_arms:
     source: >-

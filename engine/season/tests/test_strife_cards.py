@@ -4,18 +4,21 @@ from __future__ import annotations
 from dataclasses import replace
 
 from ..data.days import stretch_days
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
+from ..data.requires import Observation
 from ..data.states import TROUBLE_KINDS
 from ..harness.act_render import Words
 from ..harness.chronicle import telling
+from ..epistemic import observers_for, told_of
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.matter import _die, _write_body
 from ..loop.strife_cards import tell_strife
 from ..queries import trouble_q as Q
 from ..queries import world_q as W
 from ..queries.person_q import held_longer
-from ..state.carriers import Claim
+from ..state.carriers import Claim, Tenure
 from ..state.world import decode, encode
-from .test_drawing_together import HAFENMARK, STRANGER, UNTOLD, VARFELL, two_strifes
+from .test_drawing_together import HAFENMARK, KINSMAN, STRANGER, UNTOLD, VARFELL, two_strifes
 
 
 def _told(w, d) -> list:
@@ -115,9 +118,54 @@ def test_every_card_says_its_trouble_in_words():
         if row.says is None:
             continue
         for sides in ((), (HAFENMARK,), ("fac_hafenmark", VARFELL)):
-            text = words.strife("set_s_001", f"strife:{kind}:{'+'.join(sides)}", Q.StrifeTold(Q.STANDS, 1, VARFELL, 3, (1, 1)))
+            text = words.strife(VARFELL if row.private else "set_s_001", f"strife:{kind}:{'+'.join(sides)}", Q.StrifeTold(Q.STANDS, 1, VARFELL, 3, (1, 1)))
             assert "_" not in text and "{" not in text and "something" not in text and "|" not in text, text
             assert sides or "someone" not in text or "answer" in text, text
             checked += 1
     assert checked >= 72
-    assert TROUBLE_KINDS["failing_holder"].says is None, "a holder's failing health is told in private"
+    assert [k for k, row in TROUBLE_KINDS.items() if row.private] == ["failing_holder"]
+
+
+def test_a_holder_failing_in_health_is_told_to_their_kin_and_sworn_alone():
+    """game-state. A lord's health falls below half: word goes by name to their kin and those sworn to a seat of theirs, and to nobody for standing in the place or living in the realm. Mended, the same are told;
+    a post gained is no news of it, and every post lost, or a death, is not told as a mending."""
+    w = two_strifes()
+    d = SeasonDriver(w)
+    sworn = W._sworn_retainers(w, w.persons[HAFENMARK])
+    near = {KINSMAN, *W._kin_of(w, w.persons[HAFENMARK]), *sworn} - {HAFENMARK}
+    assert sworn and KINSMAN in near
+    _told(w, d)
+
+    def hurt_to(body):
+        _write_body(w, mint_token(w, WriteClass.MATTER), HAFENMARK, w.persons[HAFENMARK], body, observed=(Observation(HAFENMARK, "body", body),))
+        w.discard_caches()
+        return [e for e in tell_strife(d, mint_token(w, WriteClass.CALENDAR)) if e.observed[0].subject == HAFENMARK]
+    w.step = Step.MATTER
+    (told,) = hurt_to(400)
+    assert told.kind == Q.STRIFE_CONFIDED and told.observed[0].value.state == Q.STANDS
+    people = sorted(w.persons)
+    assert observers_for(w, told, w.fixtures.get("fan_out_mode"), people) == [] and told_of(w, told) == {p for p in near if not w.persons[p].is_cohort}
+    d.witness(mint_token(w, WriteClass.INTERIOR), [told])
+    hold = {p for p in people if any(c.subject == HAFENMARK and c.predicate == told.observed[0].predicate for c in w.persons[p].ledger)} | {x.to for x in w.under_way if x.event == told.id}
+    assert hold == set(told_of(w, told))
+    w.step = Step.MATTER
+    (over,) = hurt_to(900)
+    assert over.observed[0].value.state == Q.OVER and told_of(w, over) == told_of(w, told)
+    w.step = Step.MATTER
+    hurt_to(300)
+    seats = [h.object for h in w.seat_holds(HAFENMARK)]
+    spare = next(o for o in w.offices if W.hold_force(w, o) is None)
+    w.add_tenure(Tenure("t_second", HAFENMARK, spare, "hold", since=w.tick))
+    w.discard_caches()
+    assert not [x for x in _told(w, d) if x[0] == HAFENMARK], "a post gained is no news of their health"
+    held = [t for t in w.tenures if t.kind == "hold" and t.subject == HAFENMARK and t.object in (*seats, spare)]
+    for t in held:
+        t.until = w.tick
+    w.discard_caches()
+    assert not w.seat_holds(HAFENMARK) and not [x for x in _told(w, d) if x[0] == HAFENMARK], "every post lost while still ill was told as a mending"
+    for t in held:
+        t.until = None
+    w.discard_caches()
+    w.step = Step.MATTER
+    _die(w, mint_token(w, WriteClass.MATTER), HAFENMARK)
+    assert not [x for x in _told(w, d) if x[0] == HAFENMARK]
