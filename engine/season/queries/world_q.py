@@ -12313,7 +12313,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
 #: ORDERS: the deeds an order is judged by, and its kind.
 ORDER_DEEDS = {"site.restored": "mend", "army.recruited": "muster", "army.drilled": "drill"}
 #: GO AND SEE: done when word of the one asked after is sent to the giver, who is told it and needs no news of the deed beside it.
-SEE_ORDER, WORD_SENT = "see", ("news.told", "news.untold")      # a word not taken in was sent all the same (`WORD_KEY` names the order it answers)
+SEE_ORDER, WORD_SENT = "see", "news.told"      # `WORD_KEY` names the order a telling answers
 
 
 def deed_seen(w: World, man: str, rec) -> bool:
@@ -12324,7 +12324,7 @@ def deed_seen(w: World, man: str, rec) -> bool:
         return _made_amends(w, man, rec)
     since = made_at(w, rec.id)
     by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick + 1)
-    for _, e in w.log.of_kinds(WORD_SENT if order == SEE_ORDER else tuple(k for k, o in ORDER_DEEDS.items() if o == order)):
+    for _, e in w.log.of_kinds((WORD_SENT,) if order == SEE_ORDER else tuple(k for k, o in ORDER_DEEDS.items() if o == order)):
         act = next((a for c in e.causes if (a := w.acts.get(c)) is not None), None)
         if act is None or act.actor != man or not since <= e.emitted_at < by:
             continue
@@ -14365,7 +14365,7 @@ class WorldReader:
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
     def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None, plea: Optional[str] = None, reads_it: Optional[str] = None):
-        # `reads_it`: whom the act is a written report to (`reports_to`), who need not be with the writer
+        # `reads_it`: whom the act is a written report to (`word_for`), who need not be with the writer
         # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
         # B50.02: `via` is the seat the act is exercised through, the `consent` stem's two-seat clause (`consented`); `None` for an act through no seat and for a reader built with no act
         self._w, self._actor, self._waived, self._via, self._verb, self._plea, self._reads_it = w, actor, waived, via, verb, plea, reads_it
@@ -16952,7 +16952,7 @@ def sent_to_see(w: World, p: Person) -> tuple:
     here, out = settlement_at(w, place_of(w, p.id)) if said else None, []
     for rid, read in sorted(said.items()):
         rec = w.records.get(rid)
-        if rec is None or not addressed_to(rec.subject_matter, p.id) or _lapsed(w, rec) or _word_gone(w, p, rec) or (giver := issuer_of(w, rid)) not in w.persons:
+        if rec is None or not addressed_to(rec.subject_matter, p.id) or _lapsed(w, rec) or deed_seen(w, p.id, rec) or (giver := issuer_of(w, rid)) not in w.persons:
             continue
         if any(c.subject == rid and c.doer == p.id and c.predicate == COMPLIANCE_WITHHELD for c in p.ledger):
             continue
@@ -16971,23 +16971,16 @@ _ASKING = frozenset(VERB_TABLE["interview"].emits)
 _NO_FINDING = _ASKING | {k for v in OCCASION_ANSWERS["report"]["answered_by"] for k in VERB_TABLE[v].emits} | {SEEN_PREDICATE, ABSENT_PREDICATE}
 
 
-def _word_gone(w: World, p: Person, rec) -> bool:
-    """Has `p` sent word on `rec`, as far as he knows: he wrote or told it, and has not heard that it was not taken in."""
-    tried = [e for _, e in w.log.of_kinds(WORD_SENT) if (act := causing_act(w, e)) is not None and act.actor == p.id and act.payload.get(WORD_KEY) == rec.id]
-    if not tried:
-        return False
-    last = tried[-1]
-    return not (last.kind == WORD_SENT[1] and any(c.predicate == last.kind and c.doer == p.id and c.subject == rec.subject_matter["about"] and (c.when, c.lap) >= (last.emitted_at, last.day or 0) for c in p.ledger))
-
-
-def reports_to(w: World, a) -> Optional[str]:
-    """GO AND SEE: WHOM THE WRITTEN ACT `a` BRINGS WORD TO: the giver of the order to see that it answers (`WORD_KEY`), while that runs; else `None`.
-    No other telling goes by letter: the fold asks that the hearer be there."""
-    rid = a.payload.get(WORD_KEY) if a.form in LETTERS and isinstance(a.payload, dict) else None
+def word_for(w: World, a) -> Optional[str]:
+    """GO AND SEE: WHO ASKED FOR THE WORD THE ACT `a` BRINGS: the giver of the order to see that it answers (`WORD_KEY`), where it is said or written to them and the order still runs; else `None`.
+    It is an answer, so nobody rolls for it (ED-IN-0615), and it may be written, as no other telling may: the fold asks that any other hearer be there."""
+    pay = a.payload if isinstance(a.payload, dict) else {}
+    rid = pay.get(WORD_KEY)
     rec = w.records.get(rid) if isinstance(rid, str) else None
-    if rec is None or rec.kind != "dispensation" or rec.subject_matter.get("order") != SEE_ORDER or rec.subject_matter.get("about") != subject_of(a):
+    if rec is None or rec.kind != "dispensation" or rec.subject_matter.get("order") != SEE_ORDER or rec.subject_matter.get("about") != subject_of(a) or _lapsed(w, rec):
         return None
-    return a.sent_to if addressed_to(rec.subject_matter, a.actor) and not _lapsed(w, rec) and issuer_of(w, rid) == a.sent_to else None
+    giver = issuer_of(w, rid)
+    return giver if giver == pay.get("to") and addressed_to(rec.subject_matter, a.actor) else None
 
 
 def told_to_drill(w: World, p: Person) -> bool:

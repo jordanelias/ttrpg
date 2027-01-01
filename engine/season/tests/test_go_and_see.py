@@ -98,15 +98,9 @@ def test_one_is_sent_asks_and_sends_word():
     assert write("t0", KING) == ["tell.refused"] == write("t00", LORD, word=None), "CONTROL: he writes of it to nobody else, and no gossip to her"
     _run(w, d, Act(id="g1", actor=man, verb="tell", payload={**words[0].operands, "word": None}))
     assert not world_q.deed_seen(w, man, rec), "CONTROL: a telling that answers no order is no word of it"
-    for n in range(1, 12):
-        got = write(f"t{n}", LORD)
-        assert world_q.deed_seen(w, man, rec), "sent, whether or not it was taken in: that is not silence"
-        if "news.told" in got:
-            break
-        assert world_q.sent_to_see(w, sent), "he has heard that it was not, and owes it still"
-    assert "news.told" in got
+    assert all("news.told" in write(f"w{n}", LORD) for n in range(8)), "an answer to who asked for it is not rolled for"
     assert world_q.deed_seen(w, man, rec) and world_q.sent_to_see(w, sent) == ()
-    assert [c.chain for c in lord.ledger if c.subject == accused and c.predicate == "duty.declined"] == [(accused, man)], "she has it from him, and knows from whom he had it"
+    assert {c.chain for c in lord.ledger if c.subject == accused and c.predicate == "duty.declined"} == {(accused, man)}, "she has it from him, and knows from whom he had it"
     _read(w, LORD)      # her own paper, which she holds from the day she gave it
     word = next(c for c in lord.ledger if c.chain == (accused, man) and c.predicate == "duty.declined")
     lord.ledger.append(other := replace(word, id="c_else", chain=(accused, KING)))

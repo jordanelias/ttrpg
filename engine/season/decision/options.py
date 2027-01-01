@@ -880,7 +880,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
             if fanned is not None:      # v19 HOLY PLACES, PARISH: at his pulpit the crowds, and for a tithe the lords, are whom he may address
-                if verb in _REPORTS:      # GO AND SEE: whoever sent him, by letter where they are not here (`world_q.reports_to`)
+                if verb in _REPORTS:      # GO AND SEE: whoever sent him, by letter where they are not here (`world_q.word_for`)
                     fanned = tuple(dict.fromkeys((*fanned, *(giver for x, giver, *_ in q.words if x == subject))))
                 for asked, whom, spoken in q.flock:
                     if subject == asked and spoken == _hears_by_presence(row):
