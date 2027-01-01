@@ -730,6 +730,7 @@ def stop_reasons(p: Any, kept: Kept, since: Optional[Kept]) -> tuple:
 
 #: How many lines the page gives to what is so (what is asked, what is ahead and, with the lines left, the news), to what is asked alone, and to what they may do; the rest is a
 #: word away (`PAGE_MORE`). About a dozen lines a page with its head.
+# [JUSTIFIED: how much one printed page shows, a matter of reading and not of the game; nothing in play reads it]
 MATTERS_SHOWN, ASKS_SHOWN, CHOICES_SHOWN = 4, 2, 5
 #: How many of those who may be taken up after a death are shown before `more`.
 HEIRS_SHOWN = 10
