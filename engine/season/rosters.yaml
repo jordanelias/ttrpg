@@ -452,7 +452,8 @@ rosters:
     #     `succession.claimed`, `place.surrendered`, `dispensation.issued` ...). Where the event's place lies in no realm
     #     (Altonia, a territory) the outermost rung above it is the reach (`_ch_reach`). ⚠ WHAT THIS DOES NOT CARRY, because
     #     the Event has no place: an act of an unplaced actor exercised through no seat (`release`'s `tenure.closed` and
-    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). The kinds
+    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). ED-IN-0635: nor does
+    #     somebody's giving up an aim or a belief of their own go to the realm (`epistemic.py::aims_given_up`). The kinds
     #     `unannounced_kinds` names are left out of it (NEWS, v19: `pursuit.moved` was H-333's leak).
     #   the unrest kinds -> settlement: the signs of coercion (a wound, a field won, a seizure, a requisition) are deposited
     #     at the settlement they happened in, to the persons who stand in it. ⚠ NO READER YET: `person_q.stability` counts
@@ -568,7 +569,15 @@ rosters:
       (`dispensation.ignored`) is not announced before anyone has read it; land changing hands (`rung.ceded`) is a private gift as often as a house taking back its own (v19 JOINING,
       which put it on `release`; the leaving itself is still announced). Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
-    values: [pursuit.moved, dispensation.ignored, rung.ceded]
+    values: [pursuit.moved, dispensation.ignored, rung.ceded, warrant.ignored, tenure.payload_set]
+    # ED-IN-0635: `warrant.ignored` is a writer's failed writ, as `dispensation.ignored` is; `tenure.payload_set` is the seat's holders' grants written again at its founding, which `office.established` already tells.
+
+  aim_told_kinds:
+    source: "ED-IN-0635 (the coordinating session's ruling, 2027-01-01): an aim given up is known to whoever near had been told of it by them"
+    note: >-
+      THE KINDS BY WHICH SOMEBODY HEARS ANOTHER'S AIM FROM THE ONE WHOSE IT IS, beside a telling that began with them: an utterance of it, and a plot laid or joined in their hearing. Read by
+      `epistemic.py::_told_of_aim`. [ASSUMPTION; medium; Jordan to correct]
+    values: [proposition.uttered, plot.laid, plot.joined]
 
   seat_founding_kinds:
     source: "v12 B11 close, the merge with B21 (A-32's `vacant_named` against `establish`: a founded seat is empty from the moment it exists)"

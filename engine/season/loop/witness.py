@@ -58,7 +58,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import RELEASE_KIND, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said, subject_of
@@ -1176,6 +1176,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     twin = {r.id: c.id for r in seen_events if r.kind == REVOKED_KIND for c in seen_events if c.kind == TENURE_CLOSED and c.causes == r.causes}
     reached = {(pid, e.id) for pid, e, _c in fan}
     doubled = {(pid, eid) for pid, eid in reached if eid in twin and (pid, twin[eid]) in reached}
+    # ED-IN-0635: A COMMITMENT LET GO is two Events over one write (`tenure.closed`, `commitment.ended`); whoever both reach hears of it once, as the second. Where the first also ends something else (a post left with a house) it is its own news.
+    let_go = {(e.causes[:1] and e.causes[0]): (e.id, {c.subject for c in e.changes}) for e in seen_events if e.kind == RELEASE_KIND}
+    once = {c.id: let_go[c.causes[0]][0] for c in seen_events if c.kind == TENURE_CLOSED and c.causes and c.causes[0] in let_go and {x.subject for x in c.changes} <= let_go[c.causes[0]][1]}
+    fan = [(pid, e, ch) for pid, e, ch in fan if e.id not in once or (pid, once[e.id]) not in reached]
     taken_up = {e.id: got for e in {e.id: e for _p, e, _c in fan}.values() if (got := quarrel_heir(w, e))}      # AFTERMATH (v19): read before the parallel map
     # ORDERS `mend`: WHAT THE GIVER KNOWS IS WORN AT THE PLACE, per order newly read -- `{Record id: (giver, his claims)}`, read here, before the parallel map, since it reads his ledger.
     mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))

@@ -49,6 +49,8 @@ from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, CAPTIVE_KINDS, DETAIN_KIND, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
+
+AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
 from .data.verbs import GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
@@ -820,6 +822,10 @@ def _ch_reach(w: "World", e, pid) -> bool:
     reach = _reach_of(w, e.kind)
     if reach is None:
         return False
+    if (aims := aims_given_up(w, e)):           # ED-IN-0635: no news of the realm
+        if not _told_of_aim(w, pid, aims):
+            return False
+        reach = world_q.SETTLEMENT_KIND
     homes = w.places_on(e) or cache.home_index(w)
     at, here = _town_news_place(w, e) or world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
     if here is None:
@@ -1114,6 +1120,32 @@ def town_news(w: "World", e: "Event", pid: str) -> bool:
 def realm_news(kind: str) -> bool:
     """NEWS (v19): IS AN EVENT OF `kind` ANNOUNCED TO THE REALM? Such news goes by rider to every town (`loop/post.py`) and nobody draws to notice it (`notice.py`)."""
     return EVENT_REACH.get(kind) == world_q.REALM_KIND
+
+
+def aims_given_up(w: "World", e: "Event") -> tuple:
+    """ED-IN-0635: `((who, the Proposition), ...)` WHERE ALL THAT `e` ENDED IS SOMEBODY'S OWN AIM OR BELIEF, else `()`. An aim is a Proposition of what ought to be, or is, that is no faction's and on no paper: leaving a
+    faction, an oath, a seat, a war and a word given on terms all end in the open. Such an ending is known to them, to whoever was there, and to whoever near had been told of the aim by them (`_ch_reach`)."""
+    if e.kind not in (TENURE_CLOSED, RELEASE_KIND) or not e.changes:
+        return ()
+    out = []
+    for c in e.changes:
+        t = edge_named(w, c.subject) if c.subject else None
+        prop = w.propositions.get(t.object) if t is not None and t.kind in ("commit", "hold") else None
+        if prop is None or prop.mood not in (world_q.OUGHT_MOOD, world_q.HOLDS_MOOD) or is_faction_proposition(prop.id, prop):
+            return ()
+        out.append((t.subject, prop.id))
+    on_paper = {r.subject_matter.get("terms") for r in w.records.values() if isinstance(r.subject_matter, dict)}
+    return () if any(aim in on_paper for _who, aim in out) else tuple(out)
+
+
+def _told_of_aim(w: "World", pid: str, aims: tuple) -> bool:
+    """Does `pid` hold word of one of `aims` from the person whose it was: a telling that began with them, or their own saying or plotting of it, heard?"""
+    return any(c.subject == aim and ((c.chain and c.chain[0] == who) or c.predicate in AIM_TOLD_KINDS) for who, aim in aims for c in w.persons[pid].ledger)
+
+
+def announced(w: "World", e: "Event") -> bool:
+    """IS `e` ITSELF ANNOUNCED TO THE REALM: of a kind that is (`realm_news`), and not the giving up of an aim of one's own (`aims_given_up`)."""
+    return realm_news(e.kind) and not aims_given_up(w, e)
 
 
 def _event_reach(rows: dict) -> dict:

@@ -6359,7 +6359,18 @@
           "values": [
             "pursuit.moved",
             "dispensation.ignored",
-            "rung.ceded"
+            "rung.ceded",
+            "warrant.ignored",
+            "tenure.payload_set"
+          ]
+        },
+        "aim_told_kinds": {
+          "source": "ED-IN-0635 (the coordinating session's ruling, 2027-01-01): an aim given up is known to whoever near had been told of it by them",
+          "note": "THE KINDS BY WHICH SOMEBODY HEARS ANOTHER'S AIM FROM THE ONE WHOSE IT IS, beside a telling that began with them: an utterance of it, and a plot laid or joined in their hearing. Read by `epistemic.py::_told_of_aim`. [ASSUMPTION; medium; Jordan to correct]",
+          "values": [
+            "proposition.uttered",
+            "plot.laid",
+            "plot.joined"
           ]
         },
         "seat_founding_kinds": {
