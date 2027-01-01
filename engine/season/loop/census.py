@@ -171,6 +171,8 @@ def _keep_posts(w, token: Token) -> None:
         def come(pid=pid, name=name, at=at, oid=oid):
             _individuate(w, pid, at)
             w.persons[pid].name = name
+            near = world_q.neighbours(w, pid)          # whoever keeps a post is known to the town at once, and knows it; anybody else once they have lived there a season (`witness.settled_in`)
+            seed_acquaintances(w, [*((pid, x) for x in near), *((x, pid) for x in near)])
             w.add_tenure(Tenure(H(w.world_seed, w.tick, pid, f"hold:{oid}"), pid, oid, "hold", w.tick))
         w.write("exists", token, come, record_kind="Person", fieldname="exists", driver="Event",
                 emits="person.individuated", subject=pid, causes=[ROOT])
@@ -191,7 +193,7 @@ def seed_acquaintances(w, pairs) -> list:
     three sources, the carrier CR-03's arm used (observed by `test_cr81_realm_acquaintances.py`):
     no new carrier, no new Claim field, no roster of acquaintances (AX-2). The season it is written in (0 at build), source `firsthand`, at
     `confidence_default`. Returns the claim ids written, in pair order.
-    Also of whoever comes to a town in play and of those who live there (`_individuate`).
+    Also of a stand-in for a post and of those who live in its town (`_keep_posts`).
     ⚠ A CLAIM AT `when` 0 RANKS LOWEST UNDER `state/ledgers.py::eviction_key` (`confidence * (when + 1)`), so
     when a ledger reaches `ledger_cap` these are the first claims evicted, and `claim_decay_per_season` wears
     them like any other. Written at build into empty ledgers, they evict nothing then.
@@ -232,6 +234,3 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
                                                             w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
-    # They are somebody of the place: its people of name know them, and they know those (`world_q.neighbours`). [ASSUMPTION; Jordan to correct]
-    near = world_q.neighbours(w, pid)
-    seed_acquaintances(w, [*((pid, x) for x in near), *((x, pid) for x in near)])

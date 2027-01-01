@@ -695,6 +695,7 @@ class SeasonDriver:
             pending_matter = []
             n_events += len(happened)
         _mark = len(w.log)
+        settled_in(w, mint_token(w, WriteClass.INTERIOR))
         self.census(mint_token(w, WriteClass.MATTER))
         self.stamp_day(_mark, season_days(w.fixtures))
         # v9 IN-27 (H-176; #457 D6): THE ENDING STEP IS A READ THE SEASON REPORTS -- never an actor. No
@@ -739,7 +740,7 @@ from .encounter import encounter                                         # noqa:
 from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa: E402
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
-from .witness import keep_holders, witness                                              # noqa: E402
+from .witness import keep_holders, settled_in, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
 SeasonDriver.arrivals, SeasonDriver.fall_due = arrivals, fall_due

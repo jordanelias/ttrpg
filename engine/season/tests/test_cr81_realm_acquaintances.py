@@ -37,11 +37,14 @@ from __future__ import annotations
 import pytest
 
 from ._gov_fixtures import see
+from ..data.matrix import Step, WriteClass
 from ..data.rosters import OFFICES_SEATS
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..boot.realm import _first_holder
 from ..boot.realm import build_realm
+from ..loop.driver import mint_token
+from ..loop.witness import settled_in
 from ..queries import world_q
 from ..queries.person_q import KNOWN_PERSON_CLAIM, known_persons
 from ..queries.world_q import faction_holding
@@ -182,16 +185,27 @@ def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_ou
     assert persons == 3 * PERSONS_AT_BUILD
 
 
+def _interior(w):
+    w.step = Step.WITNESS
+    return mint_token(w, WriteClass.INTERIOR)
+
+
 def test_neighbours_know_one_another_and_whoever_comes_later():
-    """FIELDWORK. Gransol's clerk knows the other person of name who lives there, so a day in town has somebody in it; and somebody brought into play there knows the town's people of name
-    and is known to them. CONTROL: with no acquaintances seeded he can call on nobody."""
+    """FIELDWORK. Gransol's clerk knows the other person of name who lives there, so a day in town has somebody in it; and somebody brought into play there is known to the town's people of name, and
+    knows them, once they have lived there a season. CONTROL: with no acquaintances seeded he can call on nobody."""
     from ..loop import census
     clerk, adviser = "p_npc_008", "p_npc_071"
     w = build_realm(0)
     assert adviser in world_q.about_town(w, clerk)
     assert not world_q.about_town(build_realm(0, acquaintances=False), clerk)
     census._individuate(w, "p_newcomer", world_q.place_of(w, clerk))
-    near = world_q.neighbours(w, "p_newcomer")
-    assert {clerk, adviser} <= set(near) and not any(w.persons[x].is_cohort for x in near)
-    assert set(near) <= set(known_persons(w.persons["p_newcomer"].ledger, "p_newcomer"))
-    assert all("p_newcomer" in known_persons(w.persons[x].ledger, x) for x in near)
+    knows = lambda a, b: b in known_persons(w.persons[a].ledger, a)
+    both = lambda: (knows(clerk, "p_newcomer"), knows("p_newcomer", adviser))
+    settled_in(w, _interior(w))
+    assert both() == (False, False), "nobody is known for having just come"
+    w.tick += 1
+    settled_in(w, _interior(w))
+    assert both() == (True, True), "and after a season they are"
+    held = len(w.persons[clerk].ledger)
+    settled_in(w, _interior(w))
+    assert len(w.persons[clerk].ledger) == held, "who is known is not learned again"
