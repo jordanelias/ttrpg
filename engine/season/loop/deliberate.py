@@ -356,12 +356,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         for p in others:
             ask_one(p)
 
-    self.meanwhile = ask_others
-    for p in order:
-        if p.id in self.seats:
-            ask_one(p)
-    self.meanwhile = None
-    ask_others()
+    with w.reading():                   # everyone asks the same places, seats, ties and public rooms of a world nobody writes in
+        self.meanwhile = ask_others
+        for p in order:
+            if p.id in self.seats:
+                ask_one(p)
+        self.meanwhile = None
+        ask_others()
     nth = {p.id: n for n, p in enumerate(order)}
     released_scenes = dict(sorted(released_scenes.items(), key=lambda kv: nth[kv[1].actor]))
     w._in_parallel_map = False

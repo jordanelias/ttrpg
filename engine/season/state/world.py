@@ -1952,12 +1952,13 @@ class World:
     @contextmanager
     def reading(self):
         """v19 PAGE: a stretch in which the caller only reads. Repeated readings are answered once (`containment.kept_while_reading`) and ties are read from the
-        barrier's view; both end with it, so nothing kept here can outlive a write."""
-        self.kept = {}
+        barrier's view; both end with it, so nothing kept here can outlive a write. A reading opened inside another is part of it."""
+        outer = self.kept
+        self.kept = {} if outer is None else outer
         try:
             yield
         finally:
-            self.kept = None
+            self.kept = outer
 
     # -- S4: a Query MAY be cached. Built AT a barrier, read-only until the next, DISCARDED there.
     def cache_at_barrier(self, key: str, build: Callable[[], Any]) -> Any:

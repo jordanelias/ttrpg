@@ -100,6 +100,7 @@ from ...queries.person_q import (BEARING_PARTS, grievance_fade, OPINION_MAX, bel
 from ...queries.person_q import care as person_care
 from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
 from ...data.rosters import SUCCESSIONS, roster_map                                # B32.14: the claim's first listed title; the prize rows' `opposed_by:`
+from ...state.containment import kept_while_reading
 from ...state.gate import seat_on_parent_of                                        # B32.14: the rungs directly beneath a claimed seat's (the gate's one owner of the test)
 from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
@@ -2871,6 +2872,15 @@ class _NoNoise:
         return mu
 
 
+@kept_while_reading
+def _ordinary(w: Any, pid: str) -> Any:
+    """`pid` as somebody sees them who knows nothing of them but what is public: an ordinary man (`_Believed`). Read, and never written into."""
+    shell = copy.copy(w.persons[pid])
+    shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = {}, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
+    shell.remembered = {}
+    return shell
+
+
 class _Believed:
     """The persons as a chooser sees them (`proceeding_input`'s `seen`): himself at his own true values, every other person an ordinary man
     (B05.62): the scale's middle in each of the six attributes, no pursuit, conviction, stance or ledger of his own, drawn from the middle by
@@ -2879,6 +2889,10 @@ class _Believed:
 
     def __init__(self, w: Any, believer: Any, acc: float):
         self.w, self.believer, self.acc, self.shells = w, believer, acc, {}
+
+    def pictured(self) -> bool:
+        """Whether he holds a claim of an attribute of anyone he was asked to picture: all that `acc` moves."""
+        return any(shell.attributes for shell in self.shells.values())
 
     def get(self, pid: str, default: Any = None) -> Any:
         if pid == self.believer.id:
@@ -2891,9 +2905,10 @@ class _Believed:
                 said = believed_capability(self.believer, pid, name, self.w.tick, decay)
                 if said is not None:
                     held[name] = mid + self.acc * (float(said) - mid)
-            shell = copy.copy(self.w.persons[pid])
-            shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = held, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
-            shell.remembered = {}
+            shell = _ordinary(self.w, pid)
+            if held:
+                shell = copy.copy(shell)
+                shell.attributes = held
             self.shells[pid] = shell
         return self.shells[pid]
 
@@ -2934,14 +2949,16 @@ def believed_proceeding(w: Any, believer: Any, claimants: list, *, verb: str, su
     topic = subject if topic is None else topic
     filed = _filed_exhibits(w, verb, topic, believer)      # the case file as he knows it (B24.43's `_knows`), read once for the two passes below
 
-    def read(acc: float) -> tuple:
+    def read(seen: _Believed) -> tuple:
         inp, card_ = proceeding_input(w, [c for c in claimants if c in w.persons], verb=verb, subject=subject, topic=topic,
-                                      effort=effort, row=row, form=form, arranger=arranger, rig=rig, seen=_Believed(w, believer, acc), first_heard=first_heard,
+                                      effort=effort, row=row, form=form, arranger=arranger, rig=rig, seen=seen, first_heard=first_heard,
                                       cited=cited, answered_over=answered_over, knower=believer, exhibits=filed, act=act)
         return inp, card_, mod.view(inp, mod.start(inp), who if (who := mod.who(inp, believer.id)).side else mod.lead(inp, "for"), _NoNoise())      # a man who only judges reads the mover's chance
     try:
-        inp, _, first = read(1.0)
-        inp, card_, seen = read(first.acc)
+        sure = _Believed(w, believer, 1.0)
+        inp, card_, seen = read(sure)
+        if sure.pictured():                  # his accuracy reaches the room only through what he holds of somebody's attributes: where he holds nothing it is the same room
+            inp, card_, seen = read(_Believed(w, believer, seen.acc))
     except ValueError as refused:
         if not str(refused).startswith("refused[") or str(refused).startswith(_DATA_DEFECTS):
             raise                                # the fold's own reading (`_resolve_proceeding`): a data defect is raised, a room the game refuses has no odds
