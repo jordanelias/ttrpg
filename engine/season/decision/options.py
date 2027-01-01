@@ -62,6 +62,7 @@ from ..state.containment import lives_in      # reads the person's own edges; `p
 from ..queries.person_q import paper_word, stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
+    believed_capability,
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
@@ -651,14 +652,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             refs = tuple(r for r in refs if r in stamped and (works_plan_read(p, r, kinds_asked or frozenset(), tick, decay) or stamped[r]) in family)
         # v9 IN-12 step 9 (`rosters.yaml: vocation_sourced`): A VERB THAT CARRIES A VOCATION forms one
         # Candidate per vocation in the RANGE -- `verb_capability`'s values (`data/verbs.py::VOCATIONS`,
-        # #453 K-20) -- the key riding on the roster's operand. ⚠ NEVER THE ACTOR'S OWN `capability`:
-        # capability GATES NOTHING (#353 §9.2, probe P11, which zeroes it and asks that the option set not
-        # move), so whether a training lands is decided by the act's draw at the fold (B22.13: `contests: a task`,
-        # the teacher's pool on the skill carried), never by which Candidates form. A row the roster does not name is untouched.
+        # #453 K-20) -- the key riding on the roster's operand -- THAT THE ACTOR HAS SOME RANK IN, and below, on no pupil
+        # they believe has as much, or as much as lessons teach. ⚠ THE ONE EXCEPTION TO *capability gates nothing* (#353 §9.2, probe P11; ED-FA-0168):
+        # people know what they can do, and nobody offers to teach what they do not know. It is knowledge of oneself and no
+        # test of skill: whether the lesson lands is still the draw's (B22.13). A row the roster does not name is untouched.
         voc_operand = VOCATION_SOURCED.get(verb)
         vocations = ()
         if voc_operand is not None:
-            vocations = tuple(sorted(VOCATIONS))
+            vocations = tuple(sorted(k for k in VOCATIONS if ((p.capability or {}).get(k) or 0) > 0))
             if not vocations:
                 continue
         # v9 IN-12 step 6 (`rosters.yaml: warrant_sourced`): A VERB WHOSE SUBJECT COMES FROM A WARRANT
@@ -915,8 +916,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in arresters and ops.get("to") != subject]
             if words and verb in _REPORTS:      # GO AND SEE: the telling says which order it answers, and no other telling is word of it
                 bagged = [(st, {**ops, WORD_KEY: order} if (order := next((o for x, g, _f, o in q.words if (x, g) == (subject, ops.get("to"))), None)) else ops) for st, ops in bagged]
-            if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
-                bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
+            if vocations:                   # IN-12 step 9: one bag per vocation carried (above), and none on a pupil believed to have no more to learn of them
+                taught = [k for k in vocations if (has := believed_capability(p, subject, k, tick, decay)) is None or has < min(p.capability[k], fx.get("lesson_ceiling"))]
+                bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in taught]
             tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one
             for st, ops in bagged:
                 # ⚠ AND A TWO-SIDED ACT NEEDS A SECOND SIDE (plan position `15`, `ED-IN-0210` ruling

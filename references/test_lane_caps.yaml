@@ -205,6 +205,10 @@ lanes:
         added: 1
         behaviour: >-
           an army at the least it may hold is offered no discharge, and a great one over its target still is
+      - batch: who offers to teach what (`ED-FA-0168`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          nobody offers a skill they have no rank in, nor to a pupil they believe has as much, and whoever knows nothing of the pupil still offers; and the probe that capability gates no other act fails where one does
   engine:
     base: 1017
     warrants: []
