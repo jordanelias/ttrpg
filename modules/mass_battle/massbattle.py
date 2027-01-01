@@ -863,7 +863,7 @@ def _report(trace, unit_a, unit_b, scale, bouts=1):
             continue
         else:
             continue
-        phase = (t - 1) // TICKS_PER_PHASE
+        phase = min((t - 1) // TICKS_PER_PHASE, 2)   # [canonical: mass_battle_v30.md §A.7 — a bout is 3 phases x 6 ticks]: who falls in the run after a bout's last tick falls in its last phase
         last = max(last, phase)
         if cat == 'casualty':
             lost[phase, side] = lost.get((phase, side), 0.0) + ev['delta']
