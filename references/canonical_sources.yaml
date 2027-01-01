@@ -87,9 +87,9 @@ systems:
     archived: ".designs/ — design doc quarantined 2026-09-16; see references/restructure_ledger.md. Canon for this system is the code (CLAUDE.md §0.05)."
   territories:
     geographic_data: systems/settlements/valoria_geography_v30.yaml
-    canonical_sha__systems__settlements__valoria_geography_v30_yaml: "6d98813d8e0decb240b0e82a0c7927cc07df2cfd"
+    canonical_sha__systems__settlements__valoria_geography_v30_yaml: "1d37086f0fb5d90d8b3ec366f63e4a74a0cdc22b"
     geographic_map: systems/settlements/valoria_map_v30.svg
-    canonical_sha__systems__settlements__valoria_map_v30_svg: "570bde5ccfb7cd0cada8f326cbb79360b47e6b0b"
+    canonical_sha__systems__settlements__valoria_map_v30_svg: "789082749f54c138e015a8ce7cf7bdd28a644d2a"
   mass_combat:
     archived: ".designs/ — design doc quarantined 2026-09-16; see references/restructure_ledger.md. Canon for this system is the code (CLAUDE.md §0.05)."
   # Pins are git blob OIDs (LF-normalized, as committed), computed via `git hash-object <file>` — identical to what freshness_gate.py --update produces. NOT raw-CRLF-disk-byte SHAs.

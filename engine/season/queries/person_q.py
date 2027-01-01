@@ -315,7 +315,7 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     recurse through `teller_weight`.
 
     ⚠ A KIND SEVERAL ROWS EMIT (`PAIRED_KINDS`: no `KIND_VERB`) IS NEVER JUDGED BY ITS CLAIM'S
-    SUBJECT: `person.died`, `body.changed`, `contest.undecided` among them. Those are exactly the
+    SUBJECT, unless the claim says whom its subject did it to (`Claim.touched`; a judgment, an arrest): `person.died`, `body.changed`, `contest.undecided` among them. Those are exactly the
     kinds whose claim subject may be the PATIENT (WITNESS's `both` rule deposits one claim per changed
     subject), so a victim is not judged for dying. v9 IN-58 (RS-23, RS-24) judges such a deed ONCE,
     FOR ITS DOER, through the `seen.who` pairing (`deed_doer`): a deed claim `(s, kind, True)` whose
@@ -365,23 +365,22 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
 
 
 def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float:
-    """THE SENTENCES `p` HOLDS OF `referent`, each worth `0 - relation`, summed. A sentence is a deed claim `(referent, k, True)` with `k` in
+    """THE SENTENCES `p` HOLDS OF `referent`, each worth `0 - relation`, once for its kind (ED-IN-0606: ten sentences are not ten wrongs), at its furthest from 0. A sentence is a deed claim `(referent, k, True)` with `k` in
     `counterparty_kinds` (`matter.determined`, `arrest.made`: `referent` is the one it was done TO, B27.03). `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)`
     where the claim's `seen.who` pairing names the judge (`deed_doer`: never `referent` himself, so no case is skipped for the doer being the party), and `1` where it names none (a told copy
     carries no sighting unless `Fixtures.told_pairing` is on). The judge's STORED half is used, so nothing recurses through `regard`. Rule: Δ regard(p, x) = 0 - sentence_gain x relation(p, judge).
     Person-side (AX-2). `regard_parts` is the one reader (B27.04, SC_C edit 3): a sentence is not a deed OF `referent` (`attributed_deeds` never reads it) but the judge's word about him, and `regard` adds `sentence_gain x sentenced`. `regard_gain` is `Fixtures regard_gain` (H-179); the default `0.0` is the control (every relation 1)."""
     filed = _filed(p.ledger)      # filed once a ledger: a chooser asks this of every person it weighs
-    seen = functools.cache(lambda: _seen_index(p.ledger))
-    total = 0.0
+    seen, worst = functools.cache(lambda: _seen_index(p.ledger)), {}
     for c in filed.sentences.get(referent, ()):
         if _given(filed, c, referent):      # a seat a bench GAVE him is no sentence
             continue
-        if any((c.subject, st) in seen()[1].get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
-            continue                # `referent` was seen DOING it (the judge's or arrester's own claim, deposited on the act's anchor): a sentence is held of the one it was done TO
+        if _done_to(c) != referent:
+            continue                # `referent` passed it, or made the arrest: a sentence is held of the one it was done TO, whom the claim names
         judge = deed_doer(c, seen())
         relation = 1.0 if judge is None else 1.0 + regard_gain * max(-1.0, min(1.0, stance_toward(p, judge) / STANCE_MAX))
-        total -= relation
-    return total
+        worst[c.predicate] = max(worst.get(c.predicate, 0.0), relation)
+    return 0.0 - ltr_sum(worst.values())
 
 
 def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> tuple:
@@ -923,7 +922,7 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
             continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
         if only is not None and not only(c):
             continue
-        groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
+        groups.setdefault((_done_to(c) if c.predicate in PAIRED_KINDS else c.subject, c.predicate, c.value), []).append(c)      # three of theirs condemned by one judge are three wrongs
         factors[id(c)] = factor
     if not groups:
         return
@@ -1151,7 +1150,8 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     of *which of a holder's claims are about what this person did* (v9 SC-02 `22a`). An unpaired kind's claim is `referent`'s when its subject is
     ([ASSUMPTION, H-192]), told or not, except the holder's own act on a person he knows (v19: that is his deed, not the other's); a `PAIRED_KINDS` claim is `referent`'s when its
     `seen.who` pairing names him (`deed_doer`, IN-58) -- the paired kinds are the ones whose subject
-    may be the PATIENT, so the doer is read off the sighting's `who`, never the subject. A told paired claim
+    may be the PATIENT, so the doer is read off the sighting's `who`, never the subject, unless the claim itself names whom its
+    subject touched (a judgment, an arrest: ED-SC-0109): then it is its subject's, and the deed's other claims are nobody's (`paired_hand`). A told paired claim
     is paired with the sighting told on its own chain at its own deposit (B11.22), so a deed heard second-hand
     names a doer only where the telling carried the hand (`Fixtures.told_pairing` `on`). Person-side (AX-2).
     B28.05 (S1-D §2): `mark`, where the caller passes it, is the holder's FORGIVENESS MARKS toward `referent` (`forgiven_since(p, referent)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose `(when, lap)` is at or after the claim's
@@ -1266,6 +1266,16 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, *,
     if done_to_holder(c):
         return cos * _bond(p, p.id, cos)
     return cos
+
+
+def paired_hand(c, filed, sightings: Optional[tuple] = None) -> tuple:
+    """`(said, doer)` OF A PAIRED DEED'S CLAIM THAT IS NOT ITS DOER'S: about the one it was done to, or the seat or paper it changed. `said` is True where the doer's own claim of the same deed
+    stands beside it (`Claim.touched`; `rosters.yaml: deed_touches`), which is the one that counts; otherwise `doer` is whoever the sighting or the word sent names (`deed_doer`), `None` where the hand is unknown."""
+    day = (c.predicate, c.when, c.lap, c.chain)
+    if (*day, c.subject) in filed.hands:
+        return True, None
+    doer = deed_doer(c, filed.seen if sightings is None else sightings)
+    return (doer is not None or c.touched is None) and (*day, doer) in filed.hands, doer      # a seat or a paper with no hand of its own belongs to the day's deed of its kind
 
 
 def suffered_deeds(ledger, patient: str):
@@ -1401,13 +1411,15 @@ def _add_deeds(filed: "_Filed", claims, deeds: dict) -> None:
             continue
         # v19 OWN DEED: A CLAIM THAT RECORDS WHOM THE DEED TOUCHED (`Claim.touched`) SAYS WHOSE IT IS ITSELF: done TO its subject, it is nobody's deed of his; done by
         # its subject, it is filed for him -- his own to the one it was done to too (a friendship refused him), which the rule below would drop.
+        if _is_paired(c):
+            said, doer = paired_hand(c, filed, sightings)
+            if not said:
+                deeds.setdefault(doer, []).append(c)
+            continue
         if c.touched is not None:
             mine = c.doer is None or c.doer == c.subject or c.touched == c.holder
             if c.touched != c.subject and mine:
                 deeds.setdefault(c.subject, []).append(c)
-            continue
-        if c.predicate in PAIRED_KINDS:
-            deeds.setdefault(deed_doer(c, sightings), []).append(c)
             continue
         # v19 (H-192 narrowed): the holder's OWN act on a person he knows is not that person's deed -- his failed survey of a man is no wrong the man did him. Nobody is filed for it (nobody judges himself
         # by this); a thing's own row stays, since what a man thinks of a paper or a creed is read off his own acts on it. A claim with no doer (what a third party saw) is as H-192 has it.
@@ -1418,7 +1430,10 @@ def _add_deeds(filed: "_Filed", claims, deeds: dict) -> None:
 
 def _add_hands(filed: "_Filed", claims, hands: list) -> None:
     sightings = filed.sightings_by(claims)
-    hands.extend((c, c.subject if c.touched is not None else deed_doer(c, sightings) if c.predicate in PAIRED_KINDS else order_refuser(c, filed) or c.subject) for c in claims)
+    for c in claims:
+        said, doer = paired_hand(c, filed, sightings) if _is_paired(c) else (False, c.subject if c.touched is not None else order_refuser(c, filed) or c.subject)
+        if not said:
+            hands.append((c, doer))
 
 
 def _add_alive(claims, alive: dict) -> None:
@@ -1429,8 +1444,17 @@ def _add_alive(claims, alive: dict) -> None:
 
 
 def _is_paired(c) -> bool:
-    """A deed whose doer only a sighting names (`deed_doer`)."""
-    return c.predicate in PAIRED_KINDS and c.touched is None and is_deed(c)
+    """A paired deed's claim that is not its doer's own (`paired_hand`)."""
+    return c.predicate in PAIRED_KINDS and c.touched in (None, c.subject) and is_deed(c)
+
+
+def _names_hand(c) -> bool:
+    """A paired deed's claim that is its doer's own: it names whom they touched."""
+    return c.predicate in PAIRED_KINDS and c.touched not in (None, c.subject)
+
+
+def _hands_named(claims) -> set:
+    return {(c.predicate, c.when, c.lap, c.chain, x) for c in claims for x in (c.subject, c.touched, None)}
 
 
 class _Filed:
@@ -1501,7 +1525,7 @@ class _Filed:
         for name, add in self._ADDED.items():
             if name in self.__dict__:
                 self.__dict__[name] = add(self.__dict__[name], landed) or self.__dict__[name]
-        for part in held:
+        for part in sorted(held, key=lambda part: part.attrname in self._WHOSE):
             if part.add is not None and come[part.of] and not (repaired and part.attrname in self._WHOSE):
                 part.add(self, come[part.of], self.__dict__[part.attrname])      # once what it reads has grown
         if turned := [(c, was, now) for c, was, now in zip(turning, doers, self._doers_of(turning)) if was != now]:
@@ -1514,28 +1538,30 @@ class _Filed:
                 or "persons" in self.__dict__ and not self.persons.issuperset(known_persons(landed, None)))
 
     def _paired_on(self, landed: list) -> list:
-        """The paired deeds filed here of each moment `landed` brings a sighting or a hand of: those whose doer it may change (`deed_doer` looks at no other moment)."""
-        moments = {(c.when, c.lap) for c in landed if c.predicate in (SEEN_PREDICATE, HAND_PREDICATE)} & self.paired_days
+        """The paired deeds filed here of each moment `landed` brings a sighting, a hand or a doer's own claim of: those whose doer it may change (`paired_hand` looks at no other moment)."""
+        moments = {(c.when, c.lap) for c in landed if c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) or _names_hand(c)} & self.paired_days
         return [c for c in self._picked[_is_paired] if (c.when, c.lap) in moments] if moments else []
 
     def _doers_of(self, paired: list) -> list:
         sightings = self.sightings_by(paired) if paired else ()
-        return [deed_doer(c, sightings) for c in paired]
+        return [paired_hand(c, self, sightings) for c in paired]
 
     def _turn(self, turned: list) -> None:
-        """Each `(deed, whose it was, whose it is)` filed as it now is, in its place in the ledger."""
+        """Each `(deed, what `paired_hand` said of it, what it says now)` filed as it now is, in its place in the ledger."""
+        place = {id(c): i for i, c in enumerate(self.claims)}
         if "deeds" in self.__dict__:
-            place = {id(c): i for i, c in enumerate(self.claims)}
-            for c, was, now in turned:
-                left = [x for x in self.deeds.pop(was) if x is not c]
-                if left:
-                    self.deeds[was] = left
-                self.deeds[now] = sorted([*self.deeds.get(now, ()), c], key=lambda x: place[id(x)])
-        if "hands" in self.__dict__:
-            whose = {id(c): now for c, _, now in turned}
-            self.hands = [(c, whose.get(id(c), who)) for c, who in self.hands]
+            for c, (said, was), (says, now) in turned:
+                if not said:
+                    left = [x for x in self.deeds.pop(was) if x is not c]
+                    if left:
+                        self.deeds[was] = left
+                if not says:
+                    self.deeds[now] = sorted([*self.deeds.get(now, ()), c], key=lambda x: place[id(x)])
+        if "deed_hands" in self.__dict__:
+            moved = {id(c) for c, _, _ in turned}
+            self.deed_hands = sorted([*(row for row in self.deed_hands if id(row[0]) not in moved), *((c, now) for c, _, (says, now) in turned if not says)], key=lambda row: place[id(row[0])])
 
-    _WHOSE = frozenset({"deeds", "hands"})      # the parts that say whose deed a claim is
+    _WHOSE = frozenset({"deeds", "deed_hands"})      # the parts that say whose deed a claim is
     _ADDED = {"news": lambda news, landed: news.grow(list(filter(is_news, landed))), "truths": lambda truths, landed: truths.grow(list(filter(_is_truth, landed))),
               "seen": lambda seen, landed: _index_sightings(landed, seen), "cells": lambda cells, landed: _by(_CELL, landed, cells),
               "subjects": lambda subjects, landed: _by(_SUBJECT, landed, subjects), "persons": lambda persons, landed: persons.update(known_persons(landed, None)),
@@ -1588,8 +1614,13 @@ class _Filed:
             out.setdefault(c.subject, set()).update(d.subject for d in at[c.when, c.lap, c.predicate] if d.subject != c.subject and is_faction_proposition(d.subject))
         return out
 
-    @_part(lambda c: is_deed(c) and c.touched != c.subject, add=_add_hands)
-    def hands(self, claims) -> list:
+    @_part(_names_hand, add=lambda filed, claims, hands: hands.update(_hands_named(claims)))
+    def hands(self, claims) -> set:
+        """`{(kind, when, lap, chain, x)}` for each deed of a `PAIRED_KINDS` kind whose own claim names its doer and whom it touched, `x` either of them, or `None` (`paired_hand`)."""
+        return _hands_named(claims)
+
+    @_part(lambda c: is_deed(c) and (c.touched != c.subject or c.predicate in PAIRED_KINDS), add=_add_hands)
+    def deed_hands(self, claims) -> list:
         """`[(deed claim, whose deed it is, or None where nothing names them)]` (`_deed_hands`, whose rule this is)."""
         out: list = []
         _add_hands(self, claims, out)
@@ -2147,7 +2178,7 @@ def deed_doers(ledger, spec: dict, holder: str, against=()) -> tuple:
 
     `is_deed` is the one owner of what a deed claim is. ⚠ THE DOER IS NEVER READ OFF A PAIRED CLAIM'S
     SUBJECT: a `PAIRED_KINDS` claim's subject may be the PATIENT (`person.died` of a victim), so in
-    EVERY form such a claim is routed through `deed_doer` (the `seen.who` pairing, IN-58) and a claim
+    EVERY form such a claim, unless it names whom its subject touched, is routed through `deed_doer` (the `seen.who` pairing, IN-58) and a claim
     the pairing cannot resolve names no doer -- `kinds: [person.died]` names the killer, never the
     victim. Any other deed kind reads its subject as its doer ([ASSUMPTION; H-192], `deeds_judged`'s).
     NEVER THE HOLDER HIMSELF: a claim recording his own act (`Claim.doer == holder`, ED-IN-0294, the
@@ -2180,7 +2211,7 @@ def _named_deeds(ledger, spec: dict, holder: str, against=()):
             if c.predicate not in engages:
                 engages[c.predicate] = _kind_engages(c.predicate, spec["engaging"])
             return engages[c.predicate]
-        return c.predicate in PAIRED_KINDS and c.subject in against
+        return c.predicate in PAIRED_KINDS and _done_to(c) in against
     for c, doer in _deed_hands(ledger, holder, hit):
         if doer is not None and doer != holder:
             yield c, doer
@@ -2190,7 +2221,7 @@ def _deed_hands(ledger, holder: str, hit=None):
     """`(claim, doer or None)` FOR EACH DEED CLAIM OF THE HOLDER'S THAT RECORDS NO ACT OF HIS OWN (`Claim.doer`) and that `hit` selects (every one where `hit` is `None`), in ledger
     order: the one reading of WHO DID A HELD DEED that `_named_deeds` (a doer named) and `leads_held` (none named) split between them (v12 B26.18). A `PAIRED_KINDS` claim's doer is
     `deed_doer`'s pairing, `None` where it names nobody; any other deed kind's is its subject (H-192), or for a refused order its paper's one addressee. Own ledger only, World-free (AX-2)."""
-    for c, whose in _filed(ledger).hands:
+    for c, whose in _filed(ledger).deed_hands:
         if c.doer != holder and (hit is None or hit(c)):
             yield c, whose
 
@@ -2216,7 +2247,7 @@ def _concluded(ledger, holder: str, kinds):
     seen = deeds = None
     for c, doer in _named_deeds(ledger, {"kinds": kinds}, holder):
         if c.predicate in PAIRED_KINDS:
-            to = c.subject
+            to = _done_to(c)
         else:
             seen = _seen_index(ledger) if seen is None else seen
             if c.predicate not in PERSON_SUBJECT_KINDS and deeds is None:
@@ -4048,9 +4079,9 @@ def said_set(claims, subject, fx, teller: "Person | None" = None, *, pick=None, 
 
 
 def _bears_on_whose(c, subject: str) -> bool:
-    """Whether losing the claim `c` may change which of the other claims are `subject`'s deeds (`_Filed.deeds`): a sighting or a hand pairs a deed, a paper's content pairs a refusal, and a claim
+    """Whether losing the claim `c` may change which of the other claims are `subject`'s deeds (`_Filed.deeds`): a sighting, a hand or a doer's own claim says whose a paired deed is, a paper's content pairs a refusal, and a claim
     that they exist or a word from them makes `subject` a person known (`known_persons`)."""
-    return (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) or content_kind(c) is not None or (c.subject == subject and c.predicate == KNOWN_PERSON_CLAIM.get("predicate"))
+    return (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) or _names_hand(c) or content_kind(c) is not None or (c.subject == subject and c.predicate == KNOWN_PERSON_CLAIM.get("predicate"))
             or bool(c.chain and c.chain[-1] == subject))
 
 

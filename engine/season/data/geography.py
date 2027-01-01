@@ -103,20 +103,26 @@ def town_lands() -> dict:
 
 
 def provinces() -> dict:
-    """`{province code: (name, (territory code, ...))}`, the fixed list. A province naming a place, a ruin or a town already in another, or towns of two factions, is refused."""
+    """`{province code: (name, (territory code, ...))}`, the fixed list, the chief town first. A province naming a place, a ruin or a town already in another is refused. Its towns may be held by
+    two powers when the game begins (ED-SE-0119): it is then broken, as one is that loses a town in play."""
     geo = geography()
-    rows, areas = geo["settlements"], geo.get("areas") or {}
-    area = {sid: a for a, row in areas.items() for sid in row["settlements"]}
+    rows = geo["settlements"]
+    mapped = {sid for row in (geo.get("areas") or {}).values() for sid in row["settlements"]}
     out, seen = {}, set()
     for pid, row in (geo.get("provinces") or {}).items():
         towns = row["towns"]
-        bad = [t for t in towns if t not in area or rows[t].get("place_of") or rows[t].get("unpeopled") or t in seen]
-        if bad or len({areas[area[t]]["faction"] for t in towns}) != 1:
-            raise Unspecified(f"province {pid} lists {towns}", "valoria_geography_v30.yaml -- provinces",
-                              needs="towns of one faction, each a peopled town in no other province", law="ED-SE-0112")
+        bad = [t for t in towns if t not in mapped or rows[t].get("place_of") or rows[t].get("unpeopled") or t in seen]
+        if bad:
+            raise Unspecified(f"province {pid} lists {bad}", "valoria_geography_v30.yaml -- provinces",
+                              needs="peopled towns, each in no other province", law="ED-SE-0112")
         seen.update(towns)
         out[pid] = (row["name"], tuple(rows[t]["territory"] for t in towns))
     return out
+
+
+def province_lands() -> dict:
+    """`{province rung id: frozenset of the territory rung ids on its list}`: what must be held for it to be whole, wherever on the ladder each town's land hangs."""
+    return {province_rung_id(p): frozenset(map(territory_rung_id, codes)) for p, (_name, codes) in provinces().items()}
 
 
 def load() -> dict:

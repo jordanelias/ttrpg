@@ -428,12 +428,12 @@ seats:
     post:       "Lord"
     rung:       {territory: "T11"}
     body:       null
-    faction:    "Varfell"
+    faction:    "Hafenmark"
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-082"
+    holder:     null      # ED-SE-0119: the Duchess governs it herself until she gives it to somebody (after a season an acting lord keeps the post, as any empty one's); Njal Torberg held it while it was Varfell's
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
     note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
@@ -792,7 +792,7 @@ seats:
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  elected
     revocation: rung_above_same_faction
-    scope:      {duchy: "Varfell"}   # B24a.04: Jordan's ruling (2026-12-17, H-1601): one jarl may prosecute across the whole of the Western Highlands. [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- the Highlands read as Varfell, the duchy the jarls' territories (T4, T11, T12, T13) hang off]
+    scope:      {duchy: "Varfell"}   # B24a.04: Jordan's ruling (2026-12-17, H-1601): one jarl may prosecute across the whole of the Western Highlands. [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- the Highlands read as Varfell, the duchy the jarls' territories (T4, T12, T13) hang off; T11 is Hafenmark's (ED-SE-0119)]
     holder:     "NPC-073"
     obligees:   []
     source:     "faction_politics_v30.md; ED-637 rename to Björn Holdar"
@@ -892,7 +892,8 @@ seats:
     source:     "systems/world/reference/worldbuilding_v30.md §8 (\"informal\")"
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
-# v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised. The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
+# v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised, save where a row's
+# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
 # area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). No `revocation:` -- the head's
 # power to strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
   - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
@@ -905,7 +906,7 @@ seats:
   - {id: off_priest_terr_T8, post: "Parish Priest", rung: {territory: "T8"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T9, post: "Parish Priest", rung: {territory: "T9"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T10, post: "Parish Priest", rung: {territory: "T10"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T11, post: "Parish Priest", rung: {territory: "T11"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T11, post: "Parish Priest", rung: {territory: "T11"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, raised_by: "NPC-050", obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH. ED-SE-0119: the Duchess had the Church installed here."}
   - {id: off_priest_terr_T12, post: "Parish Priest", rung: {territory: "T12"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T13, post: "Parish Priest", rung: {territory: "T13"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T14, post: "Parish Priest", rung: {territory: "T14"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
