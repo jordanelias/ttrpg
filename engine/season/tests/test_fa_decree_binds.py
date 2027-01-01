@@ -509,7 +509,9 @@ def test_an_order_is_weighed_by_who_he_believes_holds_the_seat_now():
     assert checked == 11
     # whoever he saw give this order gave it, though he has been told that they are dead
     given = Seen(stratum="binding_decision", who="p_a")
-    p.ledger[:] = [news(i, *c) for i, c in enumerate([(SEAT, held, "p_a", 0), ("p_a", "exists:Person", 0, 1), ("rec:x", "dispensation.issued", True, 2), ("rec:x", "seen", given, 2)])]
+    handed = Seen(stratum="social", who="p_c")      # whoever only handed the paper on is not its giver
+    p.ledger[:] = [news(i, *c) for i, c in enumerate([(SEAT, held, "p_a", 0), ("p_a", "exists:Person", 0, 1), ("rec:x", "record.given", True, 1), ("rec:x", "seen", handed, 1),
+                                                      ("rec:x", "dispensation.issued", True, 2), ("rec:x", "seen", given, 2)])]
     assert stance_referent(p, Candidate("comply", "rec:x", {ISSUER_SEAT_KEY: SEAT}), w.fixtures) == "p_a"
 
 
