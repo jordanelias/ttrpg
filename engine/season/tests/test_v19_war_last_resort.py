@@ -507,3 +507,10 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
         assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None
         straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
         assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
+    w = build_realm(0)      # a town lost before the first day, which no seizure in the log records: the Duke's own word that it was taken says it was his
+    duke, kept = w.persons[DUKE], len(Q.harms_between(w, w.persons[DUKE], VAR, HAF))
+    assert Q.holder_faction_of(w, TOWN) == HAF and kept == 0
+    duke.ledger.append(Claim("c_lost", DUKE, TOWN, "town.taken", DUCHESS, -Q.WAR_BUILD, "told_by", 100, "own"))
+    duke.ledger.append(Claim("c_later", DUKE, TOWN, "town.taken", DUCHESS, 0, "told_by", 100, "own"))      # CONTROL: in play the log says whose it was, and this was never his
+    w.propositions["claim:t"] = Proposition("claim:t", Q.CLAIM_MOOD, VAR, "claims", TOWN, 0)
+    assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == ["c_lost"] and Q.war_ground(w, duke, VAR, HAF) == (TOWN, "claim")

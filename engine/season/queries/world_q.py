@@ -7401,10 +7401,12 @@ def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
     since = _last_peace(w, own, target)
     since = -math.inf if since < 0 else since
 
-    def ours(x, when) -> bool:
+    def ours(x, when, kind) -> bool:
         place = w.sites[x].rung if x in w.sites else x
+        if kind == SEIZED_KIND and when < 0:      # before the first season no log says whose it was: the head's own word that it was taken does
+            return True
         return house_then(w, x, when) == own or place in w.rungs and _seized_from_faction(w, "", own, place)
-    out = {(c.when, HARM_GRADES[kind], c.id): (c.when, c.lap) for doer, kind, to, c in harms_known(p) if c.when > since and house_then(w, doer, c.when) == target and ours(to, c.when)}
+    out = {(c.when, HARM_GRADES[kind], c.id): (c.when, c.lap) for doer, kind, to, c in harms_known(p) if c.when > since and house_then(w, doer, c.when) == target and ours(to, c.when, kind)}
     return tuple(sorted(out, key=lambda k: (out[k], k)))
 
 
