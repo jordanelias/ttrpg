@@ -5403,9 +5403,10 @@ def believed_defenders(w: World, p: Person, town: str) -> float:
 
 def march_hope(w: World, p: Person, via: Optional[str], target: str) -> Optional[float]:
     """ED-SE-0125: WHAT SHARE OF THE REASONS FOR A MARCH ON `target` IS LEFT, by the men `p` would set out with against those they believe would defend it (`rosters.yaml: march_hope`). `None` where nothing is to be weighed: nobody
-    would meet it, or it relieves a town of their own side, where the enemy is the army outside and not the town."""
+    would meet it, or whoever would is an army and not the town whose place it is (a relief, or a town of their own side or of nobody's that an enemy stands in): no number of theirs is known."""
     mine = seat_faction(w, via) if via else None
-    if mine is None or field_defender(w, via, target) is None or relief_of(w, mine, target) is not None:
+    foe = field_defender(w, via, target) if mine is not None else None
+    if foe is None or foe != holder_faction_of(w, target):
         return None
     men, foes = host_men(w, marching_host(w, p.id, via), mine), sum(believed_defenders(w, p, town) for town in towns_shut_by(w, target))
     at, hope = roster_map("march_hope", "at"), roster_map("march_hope", "hope")

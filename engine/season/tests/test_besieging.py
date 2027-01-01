@@ -427,3 +427,13 @@ def test_a_commander_marches_by_what_they_believe_of_the_enemys_numbers(monkeypa
     w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000
     assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
     assert world_q.march_hope(w, king, DUKE_SEAT, CROWN_TOWN) is None
+    with monkeypatch.context() as m:      # the Duchess stands in a town of his that she won and has not kept: who is there is her army, whose number nobody has told him
+        m.setattr(world_q, "relief_of", lambda *_a: None)
+        m.setattr(world_q, "field_defender", lambda *_a: HAFENMARK)
+        assert world_q.march_hope(w, king, DUKE_SEAT, CROWN_TOWN) is None
+    from ..seam.wrappers.sigma import believed_chance
+    told(men // 3)
+    ask = lambda: believed_chance(w, king, _march(KING, DUKE_SEAT, HAF_TOWN), ("Won", "Invested"))
+    assert ask() == 0.95
+    monkeypatch.setattr("engine.season.loop.sides.may_march", lambda *_a: False)
+    assert ask() == 0.05, "through a seat with no men to send, a march is a hopeless one"
