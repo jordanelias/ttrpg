@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 633,
-    "uncited": 511,
+    "total": 634,
+    "uncited": 512,
     "of_which_assumption_grade": 7
   },
-  "count": 633,
+  "count": 634,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 75,
+    "engine.season": 76,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
@@ -641,6 +641,17 @@
       "note": "[canonical: engine/season/harness/pairs.py §ROOMS -- the onlookers the instrument seats (none, two, one cohort of weight 30); an instrument choice, no game meaning]",
       "citation": "engine/season/harness/pairs.py §ROOMS -- the onlookers the instrument seats (none, two, one cohort of weight 30); an instrument choice, no game meaning",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season.HEIRS_SHOWN",
+      "name": "HEIRS_SHOWN",
+      "value": 10,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/play_surface.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.SEASONS",
