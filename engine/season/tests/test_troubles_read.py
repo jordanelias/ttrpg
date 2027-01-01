@@ -123,7 +123,14 @@ def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
         assert not (moved := [k for k, end in ends.items() if (rows[k].closed, rows[k].closed_season) != end]), f"season {now}: the end of {moved} moved"
         stood.update({k: now for k, t in rows.items() if t.closed_season is None})
         ends.update({k: (rows[k].closed, rows[k].closed_season) for k in stood if rows[k].closed_season is not None})
-    populated.run(4, 0, cap=15, on_season=after)
+        # ONE ENDING BROUGHT ABOUT, NOT WAITED FOR (ED-IN-0635; by chance one came in 1 of 16 such worlds): a lord is badly hurt as the second season opens, and is whole as the third does
+        if now < 2:
+            step, w.step = w.step, Step.MATTER
+            who = next(h.subject for o in sorted(w.offices) if o.startswith("off_lord_terr_") and (h := W.hold_force(w, o)) is not None)
+            body = w.persons[who].body_ceiling * (1 if now == 0 else 10) // 10
+            _write_body(w, mint_token(w, WriteClass.MATTER), who, w.persons[who], body, observed=(Observation(who, "body", body),))
+            w.step = step
+    populated.run(3, 0, cap=15, on_season=after)
     assert ends, "nothing that stood at a season's close ended in the run, so it shows nothing"
 
 

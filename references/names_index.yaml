@@ -518,6 +518,7 @@ entries:
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
   event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
   event.card.spell: {canonical: "the year turned poor", category: event_kind, enforce: warn}
+  event.strife.confided: {canonical: "a strife was told in private", category: event_kind, enforce: warn}
   event.strife.told: {canonical: "a strife was made known", category: event_kind, enforce: warn}
   event.card.spread: {canonical: "an event befell a territory", category: event_kind, enforce: warn}
   event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}
@@ -678,6 +679,7 @@ entries:
   event.recruit.unauthorized: {canonical: "recruiting without authority", category: event_kind, enforce: warn}
   event.levy.shirked: {canonical: "levy shirked", category: event_kind, enforce: warn}
   event.warning.given: {canonical: "warning given", category: event_kind, enforce: warn}
+  event.wrong.told: {canonical: "wrong told of", category: event_kind, enforce: warn}
   event.lie.called: {canonical: "lie called out", category: event_kind, enforce: warn}
   event.release.refused: {canonical: "release refused", category: event_kind, enforce: warn}
   event.remit.changed: {canonical: "office remit changed", category: event_kind, enforce: warn}

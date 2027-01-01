@@ -114,9 +114,9 @@ def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
 def test_whoever_is_known_to_have_warned_somebody_is_held_to_it_by_whoever_laid_the_plot(band, kind):
     """Believed or not, a warning is the teller's deed, told to whoever hears of it, and the plotter who does thinks the worse of them for it; the one warned does not.
     CONTROLS: ordinary news of the plotter, and word of the plot to somebody it is not against and who could not stop it, are no such deed."""
-    def after(said, to):
+    def after(said, to, circle="own"):
         w = _world(news=False, **{STAYS: HOME, WHO: HOME, OTHER: HOME})
-        w.persons[DUKE].ledger.append(Claim("c_plot", DUKE, STAYS, LAID, True, 0, "firsthand", 100, "own", 1, touched=WHO))
+        w.persons[DUKE].ledger.append(Claim("c_plot", DUKE, STAYS, LAID, True, 0, "firsthand", 100, circle, 1, touched=WHO))
         d = SeasonDriver(w)
         act = Act("a_say", DUKE, "tell", payload={"subject": STAYS, "to": to, "said": said})
         out = _fold_at(w, d, band, act)
@@ -136,3 +136,5 @@ def test_whoever_is_known_to_have_warned_somebody_is_held_to_it_by_whoever_laid_
     assert not {c.id for c in told} & set(dispute_grounds(warned, DUKE)) and align_kind(WARNING_GIVEN, "grandiose_humble") == 0      # the one warned, and whoever it is nothing to, hold nothing against them
     for said, to in ((news, WHO), (WARNING, OTHER)):
         assert WARNING_GIVEN not in after(said, to)[1], (said, to)
+    confided = after(WARNING, WHO, (STAYS, DUKE))[1]      # told them in confidence by the plotter: the breach of it is the wrong, and the warning is not a second where it was heard
+    assert ("confidence.broken" in confided) is (band == "Success") is (WARNING_GIVEN not in confided), confided

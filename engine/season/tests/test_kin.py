@@ -1,6 +1,6 @@
 """B37p.01 -- `kin`, a releasable Tenure kind and its authored edges (CP-T10-06, AM-F-01).
 
-Each test observes game state: the realm's authored edges (the Princess and Doux's marriage, the royal family's), the cast loader's refusal of a `kin:` row naming an absent
+Each test observes game state: the realm's authored edges (the Princess and Doux's marriage, the royal family's, every tie mirrored), the cast loader's refusal of a `kin:` row naming an absent
 id, and the one-sidedness of `release` on a spouse edge (`loop/effects_governance.py::_eff_release` closes only the actor's own edge).
 """
 import pytest
@@ -30,7 +30,11 @@ def test_princess_doux_two_kin_edges_at_build():
     assert "kin" in RELEASABLE_KINDS
     married = [(DOUX, PRINCESS, "spouse"), (PRINCESS, DOUX, "spouse")]
     assert sorted(e for e in _kin(w) if {e[0], e[1]} == {DOUX, PRINCESS}) == married
-    assert sorted(_kin(w)) == sorted(married + ROYAL)                      # and no other edge
+    ours = {KING, QUEEN, PRINCESS, PRINCE, DOUX}
+    assert sorted(e for e in _kin(w) if ours & {e[0], e[1]}) == sorted(married + ROYAL)     # no invented tie reaches the royal house or the Doux
+    edges = set(_kin(w))
+    back = {"spouse": "spouse", "sibling": "sibling", "parent": "child", "child": "parent"}
+    assert edges == {(o, s, back[r]) for s, o, r in edges}, "a tie is authored on one side only"
 
 
 def test_kin_row_naming_an_absent_id_raises(monkeypatch):
