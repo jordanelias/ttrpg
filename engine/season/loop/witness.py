@@ -58,9 +58,10 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
+from ..state.containment import edge_named
 from ..state.carriers import Claim, Event, Said, subject_of
 from ..state import ledgers
 from ..state.ids import H, draw_factory
@@ -1825,6 +1826,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _deposit(p, dc, e)
             if kind == world_q.CHALLENGE_DECLINED_KIND:     # v19 DUELS (DUEL-009): and WHICH call-out is over, so another to the same man still stands
                 _deposit(p, replace(dc, id=H(w.world_seed, w.tick, pid, f"over:{e.id}:{rec.id}"), subject=rec.id, predicate=CHALLENGE_OVER), e)
+    # AN OATH IS KNOWN TO WHOEVER IT IS SWORN TO, wherever they stand, and by the person who swore it: it is how a lord knows whom he may order (`person_q.commanded_read`). A claim in the seat-holder's ledger
+    # alone, where he saw nothing of it himself. [ASSUMPTION; Jordan to correct: it reaches him in the same stretch, face to face or by letter]
+    for e in (x for x in events if x.kind in DUTY_OATHS):
+        for t in (edge_named(w, c.subject) for c in e.changes):
+            p = w.persons.get(h.subject) if t is not None and t.kind == "oblige" and (h := hold_force(w, t.object)) is not None else None
+            for about in (t.subject, t.id) if p is not None and p.id != t.subject else ():      # the two claims an oath is: who swore, and the oath
+                if not any(c.subject == about and c.predicate == e.kind and not c.chain and (c.when, c.lap) == (w.tick, e.day) for c in p.ledger):
+                    _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"sworn:{e.id}:{about}"), p.id, about, e.kind, True, w.tick, CHANNEL_CLAIM_SOURCE[SEAT_CHANNEL], conf, "own", e.day), e)
     # ED-FA-0059: AN ORDER RUN OUT UNANSWERED IS WITHHELD IN THE EYES OF WHO GAVE IT (`world_q.order_ignored_by`) -- a claim in his ledger alone, so `person_q.suspicions` counts silence as it
     # counts an open refusal, and nobody else learns of it. Once per writ: he holds no such claim already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     for e in (x for x in events if x.kind == world_q.STAGE_MATURED_KIND):
