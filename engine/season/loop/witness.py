@@ -60,16 +60,17 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
 from ..data.instruments import UNLESS_KEY
-from ..queries.person_q import _filed, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, RELEASE_KIND   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import _filed, known_persons, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, RELEASE_KIND   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
-from ..state.containment import edge_named
+from ..state.containment import ancestry, edge_named
 from ..state.carriers import Claim, Event, Said, subject_of
 from ..state.containment import file_edges
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .post import BY_NEWS, Post, deliver, road_of, send
+from .census import acquaintance
 from .resolve import _milli
 from ..seam.wrappers.sigma import bench_reading, topic_of
 from .effects_migration import LATE_STEM
@@ -746,6 +747,27 @@ def forget(w, token, p, cap: int, cited) -> None:
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
+def settled_in(w: "World", token: Token, season_over: bool = True) -> None:
+    """FIELDWORK: WHO LIVES SOMEWHERE COMES TO BE KNOWN THERE, as a stretch ends: of two people of name who live in one town, whichever does not know the other does now, at once where either keeps a post over the
+    place, else as the season ends (`season_over`) and both have been there since an earlier one. By name and face, which is no liking (`census.acquaintance`). [ASSUMPTION; Jordan to correct: a season]"""
+    towns: dict = {}
+    for pid in sorted(w.persons):
+        p, town = w.persons[pid], None if w.persons[pid].is_cohort else world_q.home_town(w, pid)
+        if town is None or world_q.settlement_at(w, world_q.place_of(w, pid)) != town:
+            continue                # the crowd, one of no town, or one away from home
+        over = {town, *ancestry(w, town)}         # a lord's or a clerk's post is of the land the town is on
+        posted = any(t.kind == "hold" and t.live and (off := w.offices.get(t.object)) is not None and off.rung is not None and off.rung in over for t in p.tenures)
+        stayed = any(t.kind in (world_q.RESIDE_KIND, "contain") and t.since < w.tick and t.until in (None, w.tick) and world_q.settlement_at(w, t.object) == town for t in p.tenures)     # a walk across the town is no leaving it
+        towns.setdefault(town, []).append((pid, posted, stayed))
+    for here in towns.values():
+        for pid, posted, stayed in here:
+            known = set(known_persons(w.persons[pid].ledger, pid))
+            for x, x_posted, x_stayed in here:
+                if x != pid and x not in known and (posted or stayed) and (x_posted or x_stayed) and (season_over or posted or x_posted):
+                    w.write("claim_ledger", token, lambda c=acquaintance(w, pid, x), p=w.persons[pid]: p.ledger.append(c),
+                            record_kind="Person", fieldname="claim_ledger", driver="Event")          # no Event: nothing happened but time
+
+
 def witness(self, token: Token, events: list[Event]) -> int:
     w = self.w
     w.step = Step.WITNESS
