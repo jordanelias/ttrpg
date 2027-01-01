@@ -208,7 +208,7 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
     passed = [pid]
     take = (lambda offer: offer[0]) if tie is None else tie
 
-    sits = {"host": host}
+    sits = {"host": host(pid) if callable(host) else host}        # a host made for whoever is played, once that is known
     already: dict = {}      # a person taken up mid-run -> the ambitions they had met by then, which are none of the player's winning (ED-WR-0137)
 
     def loop() -> Optional[str]:
@@ -634,15 +634,38 @@ SCENARIOS["valley"] = Scenario(build=valley.build, seat=lambda w: valley.STEWARD
                                kinds=valley.KINDS, unreached=valley.UNREACHED)
 
 
-def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print):
+def _typed(prompt: str, read: Optional[Callable[[str], str]] = None) -> str:
+    """One line from a player; the input's end is the run's, said in one line."""
+    try:
+        return (input if read is None else read)(prompt)
+    except EOFError:
+        raise SystemExit("the input ended, and the run with it") from None
+
+
+def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print, pages: Optional[Callable[[], Pages]] = None):
     """THE HOST THAT PLAYS `person` IN A SITTING (`headless --world hearing --play <id>`; `queries/inputs.py::PlayHost`, B24.05): his exchanges are read from `read` -- one line
     each, the index of the `Option` he makes (blank: the first) -- after the board, his hand and his options are printed through `out`. The rest of the world, the season's
     own acts included, is the shipped chooser's: the played form of the sitting is the automatic form with one decider swapped (REM-31's shape: no Event, carrier or id records
-    which). The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
+    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a blank is what they think best, and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
     from ..queries.inputs import Choice, PlayHost
     from ..seam.wrappers.sigma import PROCEEDING_ROLE
 
     def decide(view) -> Choice:
+        if pages is not None:
+            for line in pages().sitting(view):
+                out(line)
+            best = max(range(len(view.options)), key=lambda i: view.options[i].ev)
+            while True:
+                text = _typed("They say (a number; blank, what they think best; or more): ", read)
+                if text.strip().casefold() == "more":
+                    for line in pages().sitting(view, everything=True):
+                        out(line)
+                    continue
+                chosen = picked(text, len(view.options))
+                if chosen is None or (not isinstance(chosen, str) and len(chosen) == 1):
+                    o = view.options[best if chosen is None else chosen[0]]
+                    return Choice(o.move, o.ground, o.item, o.relation)
+                out(chosen if isinstance(chosen, str) else "One thing is said at a time.")
         out(f"-- exchange {view.n} · {view.mover} · {view.side} · issue {view.issue} · turns left {view.turns_left}")
         for item, state in view.board:
             out(f"   board · {state} · {item.id} · {item.kind} · weight {item.weight:g} · side {item.side}")
@@ -728,10 +751,7 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         """One reply that is a choice (`picked`) among `n`; a word `more` answers is answered, and asked past."""
         while True:
             if a.play:
-                try:
-                    text = input(prompt)
-                except EOFError:
-                    raise SystemExit("the input ended, and the run with it") from None
+                text = _typed(prompt)
             else:
                 state["read"] += 1
                 text = lines[state["read"] - 1] if state["read"] <= len(lines) else ""
@@ -813,7 +833,8 @@ def main(argv=None) -> int:
         built.append(w)
         pick.pages = Pages(w, person_called(w, a.person) if a.person is not None else row.seat(w)) if playing else None
     try:
-        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie)
+        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie,
+                host=(lambda pid: played_host(pid, pages=lambda: pick.pages)) if playing else None)      # and speaks for themselves in a sitting
     except NobodyCalled as e:
         raise SystemExit(str(e)) from None
     w, seat = r["world"], r["seat"]

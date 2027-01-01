@@ -819,11 +819,9 @@ DEFAULT_FIXTURES = Fixtures(
     # v19 SUCCESSION: THE AGE OF MAJORITY, in years. Under it a child with a living regent claims no seat, and the regent's claim runs to that day
     # (`state/gate.py::regency_ends`). [ASSUMPTION; Jordan to correct]
     # ED-FA-0129, ED-FA-0144. HOW LONG THE THREE RULERS ARE LARGELY IMMUNE, HOW OFTEN A DEATH STILL TAKES ONE WHILE THEY ARE, AND HOW OLD A PLOT MUST BE LATER (`queries/world_q.py::ruler_spared`).
-    # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4: eight seasons, a plot laid four seasons before; Jordan: "largely immune"]
-    ruler_safe_seasons=8,
-    ruler_plot_seasons=4,
-    # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, "all but never kills"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]
-    ruler_mortal_share=0.01,
+    ruler_safe_seasons=8,              # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, eight seasons]
+    ruler_plot_seasons=4,              # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, a plot laid four seasons before]
+    ruler_mortal_share=0.01,           # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, "all but never kills"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]
     majority_years=state_line("age", "of_age"),                 # [JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]
     newcomers_max=94,                  # [JUSTIFIED: evidence/2026-12-27-v19-basis/decisions/decisions_c.md section 4, A-44's "about 94 generated persons"]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at

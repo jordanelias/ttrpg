@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 635,
-    "uncited": 513,
+    "total": 637,
+    "uncited": 515,
     "of_which_assumption_grade": 7
   },
-  "count": 635,
+  "count": 637,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 74,
+    "engine.season": 76,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
@@ -1011,6 +1011,28 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "[JUSTIFIED: the study's window for a windowed link, inherited, not fitted]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.WAR_HARM_SEASONS",
+      "name": "WAR_HARM_SEASONS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "and the different seasons harm must have come in, so that one bad season is no build-up [ASSUMPTION; Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.WAR_STRAW_GRADE",
+      "name": "WAR_STRAW_GRADE",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "the least grave harm that can be the last straw (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },
@@ -4205,7 +4227,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, eight seasons]",
       "citation": null,
       "citation_grade": null
     },
@@ -4216,7 +4238,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, a plot laid four seasons before]",
       "citation": null,
       "citation_grade": null
     },
@@ -4227,7 +4249,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, \"all but never kills\"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]",
       "citation": null,
       "citation_grade": null
     },

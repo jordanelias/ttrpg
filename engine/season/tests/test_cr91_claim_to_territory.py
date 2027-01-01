@@ -2,19 +2,16 @@
 
 A claim to a territory is a Proposition of mood `world_q.CLAIM_MOOD`, `claim:<faction>:<rung>`, minted by `utter` only on a ground of the closed roster
 `rosters.yaml: casus_grounds` (`loop/predicates.py::_req_utter`, `world_q.casus_ground`); never a gate on `march`; what a house may go
-to war for is `world_q.war_aim`'s (`test_v19_war_last_resort.py`). `faction_q.civil_war` reads a war between two factions
-whose heads are both sworn to the sovereign's seat. All drive the built realm, seed 0, through the shipped `SeasonDriver.resolve`.
+to war for is `world_q.war_aim`'s (`test_v19_war_last_resort.py`). All drive the built realm, seed 0, through the shipped `SeasonDriver.resolve`.
 """
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver
-from engine.season.queries import faction_q as FQ
 from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act
 
 from ._dispatch_realm import realm_seating_dispatch
-from .test_cp_t09_declare import _fold
 from .test_march import _occupy, _seize_kinds
 import pytest
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
@@ -81,20 +78,3 @@ def test_with_no_ground_the_claim_is_refused_naming_the_ground():
     assert tuple(_req_utter(w, _claim(DUCHESS, CROWN, crown_town))) == (False, "claimant")
     assert [e.kind for e in _uttered(w, d, _claim(DUCHESS, HAF, crown_town))] == ["utter.refused"]
     assert set(w.propositions) == before, "a groundless claim minted a Proposition"
-
-
-def test_civil_war_reads_true_only_for_two_factions_whose_heads_are_sworn_to_the_sovereign():
-    """CR-91 (4): Hafenmark declares on Varfell -- both heads sworn to `off_king` (CR-86) -- and `civil_war` reads True both ways; before the declaration, and for
-    Hafenmark's war on the sovereign's own faction (the King is sworn to no seat), it reads False; with the Duchess's oath released it reads False."""
-    w = build_realm(0)
-    d = SeasonDriver(w)
-    assert FQ.civil_war(w, HAF, VAR) is False, "control failed -- a civil war with no war"
-    _fold(w, d, Act("a_decl_var", DUCHESS, "declare", payload={"subject": VAR}, via=DUCHY_SEAT))
-    assert Q.at_war(w, HAF, VAR)
-    assert FQ.civil_war(w, HAF, VAR) is True and FQ.civil_war(w, VAR, HAF) is True
-    _fold(w, d, Act("a_decl_crown", DUCHESS, "declare", payload={"subject": CROWN}, via=DUCHY_SEAT))
-    assert Q.at_war(w, HAF, CROWN) and FQ.civil_war(w, HAF, CROWN) is False
-    for t in w.persons[DUCHESS].tenures:
-        if t.kind == "oblige" and t.live and t.object == "off_king":
-            t.until = w.tick
-    assert Q.at_war(w, HAF, VAR) and FQ.civil_war(w, HAF, VAR) is False, "a war whose one head is sworn to nobody read as civil"

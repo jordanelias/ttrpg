@@ -9,6 +9,8 @@ closed to a player in play (A-49). What happened is read off the log and the act
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -139,6 +141,7 @@ def _acts(w, words: Words) -> tuple:
 
 def _troubles(w, words: Words, item_of: dict) -> list:
     """Every trouble the record holds, each with the one it grew from (`root`), and any that stood at a season's close and that the record no longer shows, marked `lost` with the last season it stood."""
+    why = {e.id: o.value for e in w.log for o in e.observed if o.predicate == world_q.HUNGER_CAUSE}
     rows = world_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
     key = lambda t: (t.kind, t.place, t.sides, t.opened)
     at = {key(t): i for i, t in enumerate(rows)}
@@ -146,7 +149,7 @@ def _troubles(w, words: Words, item_of: dict) -> list:
     for t in rows:
         row, over = TROUBLE_KINDS[t.kind], world_q.trouble_over(w, t, rows)
         out.append({"kind": t.kind, "deck": row.deck, "card": row.card, "place": t.place, "sides": list(t.sides), "opened": t.opened_season, "closed": t.closed_season,
-                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "past": world_q.past_line(t, w.tick - 1), "line_season": world_q.line_season(t),
+                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": world_q.past_line(t, w.tick - 1), "line_season": world_q.line_season(t),
                     "deadline": world_q.deadline_of(w, t), "root": at[key(world_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
     last: dict = {}
     for r in w.readings:
@@ -155,7 +158,7 @@ def _troubles(w, words: Words, item_of: dict) -> list:
                 last[kind, place, sides, opened] = season, r["season"]
     for (kind, place, sides, opened), (began, stood) in last.items():
         out.append({"kind": kind, "deck": TROUBLE_KINDS[kind].deck, "card": TROUBLE_KINDS[kind].card, "place": place, "sides": list(sides), "opened": began, "closed": stood, "opener": item_of.get(opened),
-                    "closer": None, "past": None, "line_season": None, "deadline": None, "root": len(out), "over": None, "lost": True})
+                    "closer": None, "why": why.get(opened), "past": None, "line_season": None, "deadline": None, "root": len(out), "over": None, "lost": True})
     return out
 
 
@@ -183,9 +186,21 @@ def record(w, names: Optional[dict] = None) -> dict:
             "places": {r: {"kind": g.kind, "above": above[r]} for r, g in w.rungs.items()}, "people": people, "names": {x: words.name(x) for x in sorted(map(str, shown))}}
 
 
-def page(data: dict) -> str:
-    """The page with `data` in it. A `</` inside the data would close the script that holds it."""
-    return PAGE.read_text(encoding="utf-8").replace(DATA_MARK, json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/"))
+def page(data: dict, shown_by: Path = PAGE) -> str:
+    """The page `shown_by` with `data` packed in it, which the page unpacks as it opens: a record says the same names and reasons thousands of times over, so packed it is about a sixth of the size."""
+    packed = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).encode(), mtime=0)
+    return shown_by.read_text(encoding="utf-8").replace(DATA_MARK, base64.b64encode(packed).decode())
+
+
+def played(seed: int, seasons: int, cap: Optional[int] = None) -> tuple:
+    """A world played with nobody at the seat, and `{person id: name}` of everyone it held at any season's close."""
+    w, names = build_realm(seed, cap), {}
+
+    def seen(world, *_):
+        names.update({pid: p.name for pid, p in world.persons.items() if p.name})
+    seen(w)
+    SB.drive(seed, seasons, "off", on_season=seen, world=w)
+    return w, names
 
 
 def main(argv=None) -> int:
@@ -193,16 +208,15 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--seasons", type=int, required=True)
     ap.add_argument("--cap", type=int, default=None, help="build_realm's cast cap; omitted, the full realm")
+    ap.add_argument("--lived", nargs="+", metavar="PERSON", help="whom a player has been in it: the world is taken as given up, and what they believed is set beside what was so")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    w = build_realm(args.seed, args.cap)
-    names: dict = {}
-
-    def seen(world, *_):
-        names.update({pid: p.name for pid, p in world.persons.items() if p.name})
-    seen(w)
-    SB.drive(args.seed, args.seasons, "off", on_season=seen, world=w)
-    args.out.write_text(page(record(w, names)), encoding="utf-8")
+    w, names = played(args.seed, args.seasons, args.cap)
+    data = record(w, names)
+    if args.lived:
+        from .known import beside                 # lazy: `known` reads this module's page
+        data["believed"] = beside(w, tuple(args.lived), "given up", Words(w, CH.telling(), names))
+    args.out.write_text(page(data), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB")
     return 0
 
