@@ -196,7 +196,7 @@ def test_a_word_against_his_own_lean_is_chosen_the_less():
 
 def test_nobody_signs_as_readily_for_the_other_side_s_cause(monkeypatch):
     """A pledge, an order and an offer are each weighed by what they are for, by one reading (`person_q.cause_against`): the Confessor's for the Restoration's revival score below the same for the Church's own aim. The order
-    stays there to give. CONTROL: with the causes weighing nothing the two score alike but for who they are about."""
+    stays there to give. CONTROLS: with the causes weighing nothing, the other side's scores higher and their own the same; joining the other side's house is `leaving_term`'s, and is not weighed here too."""
     w = build_realm(0)
     confessor = w.persons["p_npc_021"]
     theirs, own = "goal_restoration_einhir_revival", "goal_church_suppress_restoration"
@@ -205,8 +205,9 @@ def test_nobody_signs_as_readily_for_the_other_side_s_cause(monkeypatch):
     assert against(w.persons["p_npc_003"], own, w.fixtures) > 1.0 and against(confessor, "set_s_001", w.fixtures) == 0.0
     king = w.persons["p_npc_020"]
     assert king.undecided == ("caste",) and against(king, "goal_restoration_caste_ended", w.fixtures) == 0.0 < against(king, theirs, w.fixtures), "he has never decided on the caste, and his house's side is not his"
+    assert against(king, "goal_varfell_caste_overturned", w.fixtures) == 0.0, "nor does whose aim it is, a rival's for the throne, bring his house's side back"
     king.undecided = ()
-    assert against(king, "goal_restoration_caste_ended", w.fixtures) > 0.0
+    assert against(king, "goal_restoration_caste_ended", w.fixtures) > 0.0 and against(king, "goal_varfell_caste_overturned", w.fixtures) > 0.0
     q = Question("q:x", "need", (theirs, own), theirs)
 
     def stances(verb):
@@ -216,6 +217,10 @@ def test_nobody_signs_as_readily_for_the_other_side_s_cause(monkeypatch):
     for verb, (other, mine) in weighed.items():
         plain = stances(verb)
         assert other < plain[0] and mine == plain[1], verb
+    joining = lambda: CH.score_terms(confessor, Candidate("commit", "fac_restoration_movement", {"subject": "fac_restoration_movement"}), w.fixtures, CH.deliberation_memo(confessor, w.fixtures), None, q)[1]
+    weightless = joining()
+    monkeypatch.setattr(CH, "cause_against", against)
+    assert joining() == weightless
 
 
 def test_a_call_out_laughed_off_is_no_news_of_his_own():

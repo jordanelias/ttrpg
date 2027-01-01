@@ -2286,7 +2286,7 @@ def word_against(p: Person, predicate, offer) -> float:
 
 def cause_against(p: Person, terms: Optional[str], fx) -> float:
     """HOW FAR THE CAUSE `terms` GOES AGAINST `p`'S OWN HOUSE AND FAITH, in stance steps: read by every act that puts their name to one, a pledge, an order or an offer (rows that `weighs_lean`), beside `word_against`. An ambition of another
-    house weighs by the side `p`'s own takes in its quarrel (`_stake`) and by how far `p` shares that house's faith (`faith_in`); where `p`'s takes no side in that quarrel, or they are `undecided` in it themselves, mildly by the worst that house's ambitions are to it, and the house's own creed by that worst itself. Half as much for one who holds no post. `0.0` for
+    house weighs by the side `p`'s own takes in its quarrel (`_stake`) and by how far `p` shares that house's faith (`faith_in`); where `p`'s takes no side in that quarrel, mildly by the worst that house's ambitions are to it, and the house's own creed by that worst itself. A quarrel `p` is `undecided` in gives no side at all, and leaves their faith. Half as much for one who holds no post. `0.0` for
     what they lean to, for their own house's, and for terms that are no cause. A weight: somebody with reason enough still signs. [ASSUMPTION; Jordan to correct: faith counts as much as a strong side]"""
     goal = _goals.goal(terms, fx) if isinstance(terms, str) else None
     house = org_faction(goal.org_kind, goal.org) if goal is not None else FACTION_BY_PROP.get(terms)
@@ -2294,9 +2294,12 @@ def cause_against(p: Person, terms: Optional[str], fx) -> float:
     if house is None or house in mine:
         return 0.0
     sides = {s: fx.get(f"side_{s}") for s in ("strong", "mild")}
-    theirs = min((sign * sides[strength] for g in _goals.world_rows(fx) if org_faction(g.org_kind, g.org) == house for sign, strength in (_stake(mine, g)[0],)), default=0.0)
-    sign, strength = (0, "mild") if goal is None or goal.axis is not None and goal.axis[0] in p.undecided else _stake(mine, goal)[0]
-    side = sign * sides[strength] if sign else theirs if goal is None else min(0.0, theirs) * sides["mild"]
+
+    def open_(g) -> bool:
+        return g.axis is not None and g.axis[0] in p.undecided
+    theirs = min((sign * sides[strength] for g in _goals.world_rows(fx) if org_faction(g.org_kind, g.org) == house and not open_(g) for sign, strength in (_stake(mine, g)[0],)), default=0.0)
+    sign, strength = (0, "mild") if goal is None else _stake(mine, goal)[0]
+    side = 0.0 if goal is not None and open_(goal) else sign * sides[strength] if sign else theirs if goal is None else min(0.0, theirs) * sides["mild"]
     return max(0.0, -(side + faith_in(p, house, fx))) * fx.get("ambition_steps" if office_factions(p) else "ambition_steps_member")
 
 

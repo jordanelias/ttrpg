@@ -2158,7 +2158,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures wrong_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.05 / 0.1 (SHIPPED)]
     wrong_cost_step=0.1,              # `H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)
     # v19 ROLLS (ED-IN-0615; was B28.08's `violated` obstacle term on a pledge). HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT, in score per unit of
-    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
+    # hostile lean (`person_q.word_against`), for a row that `weighs_lean` (`commit`, `issue`, `covenant`). `0` is the CONTROL. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures lean_cost_step, graded `assumption`; no document gives a value, swept 0 (control) / 0.1 (SHIPPED) / 0.2]
     lean_cost_step=0.1,               # `H-1265`, swept 0 (control) / 0.1 (SHIPPED) / 0.2
     # B28.04 (S1-D §1, "Exact edits" 3; OBS §2 member 23's fixture). HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION, in obstacle: the term `backlog` is `backlog_step x` the count of matters already before the room the petition

@@ -9028,7 +9028,7 @@ rows:
 
   - id:        H-1265
     tier:      1
-    hole:      "HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT. `Fixtures.lean_cost_step`, the score one unit of hostile lean on the Proposition's predicate takes off an act whose verb row `weighs_lean` (`commit`). No document gives a value. v19 ROLLS (ED-IN-0615) removed the draw on which the lean raised the obstacle."
+    hole:      "HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT. `Fixtures.lean_cost_step`, the score one unit of hostile lean on the Proposition's predicate takes off an act whose verb row `weighs_lean` (`commit`, `issue`, `covenant`). No document gives a value. v19 ROLLS (ED-IN-0615) removed the draw on which the lean raised the obstacle."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.lean_cost_step` the one home. READER: `engine/season/decision/choose.py::score_terms`, the lean read by `queries/person_q.py::word_against`"
     grade:     "assumption"
