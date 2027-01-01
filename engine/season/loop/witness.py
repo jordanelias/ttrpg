@@ -61,7 +61,7 @@ from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..data.verbs import CONDEMNED_KIND
-from ..queries.person_q import _filed, oaths_kept, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
