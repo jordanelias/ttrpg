@@ -58,6 +58,10 @@ lanes:
         added: 2
         behaviour: >-
           a post-holder of a house that uses somebody favours or opposes them by the last thing they did to it, and turns within a season; whoever was tried knows who sentenced them and who let them off
+      - batch: canvassing (`ED-FA-0144`, 2027-01-01, #1204)
+        added: 1
+        behaviour: >-
+          whoever brought a question to Parliament, and whoever it is about once they have heard, tells those who will vote of the people it is between, and nobody else is gone to
   engine:
     base: 1017
     warrants: []
