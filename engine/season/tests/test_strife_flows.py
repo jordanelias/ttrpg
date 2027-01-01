@@ -1886,17 +1886,15 @@ def test_an_occupation_ends_when_the_last_of_those_who_came_is_gone():
     assert _occupied(w) == [("e_arr", "e_raze")]
 
 
-def test_the_span_report_reads_each_war_off_troubles_with_its_own_opening_and_closing():
+def test_each_war_is_a_trouble_with_its_own_opening_and_closing():
     from engine.season.data.rosters import faction_prop_id
-    from engine.season.harness import spans as SPANS
     foe = faction_prop_id("Hafenmark")
     w = _crowned()
     first = _war(w, "war_1", "fac_valorsmark", foe, tick=1)
     _release(w, "e_end_1", first, 3)
     _war(w, "war_2", "fac_valorsmark", foe, tick=4)
     w.tick = 6
-    wars = [(s.opened, s.closed, len(s.acts)) for s in SPANS.report(w).of("strife") if s.name.startswith("civil war")]
-    assert wars == [(1, 3, 1), (4, None, 1)]
+    assert [(t.opened_season, t.closed_season) for t in W.troubles(w) if t.kind == "civil_war"] == [(1, 3), (4, None)]
 
 
 def test_one_seizure_ending_two_occupations_leaves_no_occupation_standing():

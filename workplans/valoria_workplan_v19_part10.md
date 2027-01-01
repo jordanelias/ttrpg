@@ -42,7 +42,7 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
 - **Run.** World 0 as built. Today nothing prints it. By a count of `cohorts.yaml`, 10 of 37 towns with crowds are
   divided: three each in Feldmark, Halvardshelm and Sigurdshelm, one in Grauwald. Control: creeds shuffled.
 - **Owns.** One row in `rosters.yaml` naming the faith's two creeds; one reading in `queries/world_q.py`, by weight
-  over a town's crowds, using `queries/person_q.py::stands_for` at its `stands` reading; a line in `harness/spans.py`.
+  over a town's crowds, using `queries/person_q.py::stands_for` at its `stands` reading; shown in `harness/whole_view.py`.
   The figure is eight times one share times the other: 2 for an even split, 0 where all agree.
 - **Waits for.** Nothing. **Changes.** None; read by DISPUTATION, HELD SHUT and ERA TURNS.
 - **Wrong if.** "Against" is read as a stored 0 (no crowd stores one, so every town reads 0); a named person's private
@@ -183,8 +183,8 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
 - **Run.** By hand: the ruling side changes and holds, one turn; a war of three seasons under an unchanged law, none.
   Today the war cuts one. Control: the old cut on the same worlds.
 - **Owns.** Deleted: `queries/world_q.py::_peace_cuts`, `ERA_WAR`, `ERA_PEACE`, `ERA_CHANGE`, `::regimes`; the three
-  names in `telling.yaml: era_names`; `era_war_seasons` in `data/fixtures.py`; the regime column of
-  `harness/spans.py`; their tests. Edited: `::_eras`; `::presented`, which reads the open era and gets the unfinished matters directly; `harness/chronicle.py`. Kept:
+  names in `telling.yaml: era_names`; `era_war_seasons` in `data/fixtures.py`;
+  their tests. Edited: `::_eras`; `::presented`, which reads the open era and gets the unfinished matters directly; `harness/chronicle.py`. Kept:
   `era_quiet_seasons`, which GATHERINGS uses, and the replay of who rules.
 - **Waits for.** DIVIDED TOWNS, LAWS, SWITCHES (or a changed creed leaves no event), RETELLING.
   **Changes.** Part 8 section 4; TROUBLES, whose list of an era's conditions stays.

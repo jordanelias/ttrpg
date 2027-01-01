@@ -34,10 +34,10 @@ def _plant(monkeypatch, edit) -> None:
     monkeypatch.setattr(ed.ci_common, "load_yaml", planted)
 
 
-def test_the_shipped_block_loads_the_seven_skills():
-    """The control: the shipped `[skill]` roster exports, and the leaf reads its seven rows (the four B04.02 moved, B04.18's `law`, B15.07's `healing` and B19.70's `command`)."""
+def test_the_shipped_block_loads_its_skills():
+    """The control: the shipped `[skill]` roster exports, and the leaf reads its rows."""
     out = ed.build()["capabilities"]
-    assert len(out["rows"]) == 7 and {"arms", "inquiry", "healing", "command"} <= set(out["rows"])
+    assert {"arms", "inquiry", "healing", "command", "management", "deceit"} <= set(out["rows"])
     assert out["kinds"] == ["skill"]
     assert set(descriptors.CAPABILITIES) == set(out["rows"])
     row = descriptors.capability("arms")
@@ -904,7 +904,7 @@ def test_an_authored_capability_wins_over_the_lifepath(monkeypatch):
     from engine.season.data.rosters import LIFEPATH_TEMPLATES
     rows = {cid: dict(r) for cid, r in cast.load().items()}
     lifepath = next(k for k, v in LIFEPATH_TEMPLATES.items() if "inquiry" in v)
-    both, only_path, neither = "NPC-030", "NPC-031", "NPC-040"       # BA1.99: re-picked from NPC-087, NPC-084, NPC-086, which BA1.01 authors `capabilities:` on
+    both, only_path, neither = "NPC-030", "NPC-031", "NPC-075"       # three rows that author no `capabilities:`
     assert not any(rows[c].get("lifepath") or rows[c].get("capabilities") for c in (both, only_path, neither))
     rows[both].update(lifepath=lifepath, capabilities={"inquiry": 5, "arms": 4})
     rows[only_path]["lifepath"] = lifepath
@@ -914,7 +914,7 @@ def test_an_authored_capability_wins_over_the_lifepath(monkeypatch):
     assert default != 5
     assert w.persons["p_npc_030"].capability == {"inquiry": 5, "arms": 4}
     assert w.persons["p_npc_031"].capability == {"inquiry": default}
-    assert w.persons["p_npc_040"].capability == {}
+    assert w.persons["p_npc_075"].capability == {}
 
 
 # ---------------------------------------------------------------------------------------------------------------------

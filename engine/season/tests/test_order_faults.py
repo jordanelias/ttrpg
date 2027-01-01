@@ -90,8 +90,7 @@ def test_a_war_is_asked_of_each_seats_house(monkeypatch):
     w.add_tenure(Tenure("t_second", KING, other, "hold", 0, payload={"remit_acts": ("dispatch",), "seat_rung": w.offices[other].rung}))
     w.discard_caches()
     monkeypatch.setattr(world_q, "_war_waged", lambda _w, x: {x.subject, x.value} == {CROWN, HAFENMARK})
-    monkeypatch.setattr(world_q, "commands", lambda *a, **k: True)          # either seat may order him: only the war tells them apart
-    monkeypatch.setattr(world_q, "commanded_read", lambda p, s: frozenset({MARSHAL}))
+    monkeypatch.setattr(world_q, "men_to_order", lambda _w, _p, _s: (MARSHAL,))          # either seat may order him: only the war tells them apart
     w.propositions["war_t"] = SimpleNamespace(id="war_t", mood=world_q.WAR_MOOD, subject=CROWN, value=HAFENMARK)
     assert world_q._muster_rows(w, king, [KING_SEAT]) == [], "a war he has heard nothing of calls no muster (ED-WR-0124)"
     king.ledger.append(Claim("c_war_t", KING, "war_t", "war.declared", True, 0, "firsthand", 100, "own"))
