@@ -4015,7 +4015,7 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     grown_kinds`), the stores at and beneath it hold fewer than `Fixtures dearth_store_seasons` seasons of that need. Exactly that many seasons is enough, and a place with nobody to feed has
     none. Any rung that is not a settlement raises, `hunger`'s rule.
 
-    GROWN KINDS ONLY, KIND BY KIND, unlike `hunger`'s pooled `cover`: the draw substitutes none, so a town out of grain is short however much salt
+    GROWN KINDS ONLY, KIND BY KIND, where `hunger`'s `cover` pools them: the draw substitutes none, so a town out of grain is short however much salt
     it holds; and a failed season scales no other kind, so salt it lacks is not the harvest's doing. [ASSUMPTION; Jordan to correct] The harvest
     is the territory's: a town with no field of its own still counts.
 
