@@ -1,6 +1,6 @@
 # The play before landing 1
 
-## Status: working files for a PROPOSED and HELD design. Delete this folder when landing 1 merges.
+## Status: working files for an approved design. Delete this folder when landing 1 merges.
 
 Tells whether fear and respect, worked out on worlds the game has played, still behave as `../01_FOR_THE_BUILDER.md` says. It reads; it changes nothing in the game. Three worlds take about 12 minutes of play, and the readings under a minute.
 

@@ -1,6 +1,6 @@
 # Liking, fear and respect
 
-## Status: PROPOSED and HELD, 2027-01-01 (merging does not approve it). Nothing here is built. It answers your words in `ED-FA-0144` to `0149`. Evidence: `01_FOR_THE_BUILDER.md`.
+## Status: APPROVED by Jordan, 2027-01-01 ("yes to your recommendations", `ED-FA-0172`). Not built yet. It answers your words in `ED-FA-0144` to `0149`. Evidence: `01_FOR_THE_BUILDER.md`.
 
 Today people in the game only like or dislike. They would also fear and respect.
 
@@ -48,11 +48,11 @@ People demand more readily of those who, they believe, fear and respect them.
 - Most plain errands are done anyway, because people are sworn. On the newest version, fear and respect changed 13 of 58 real orders. They would change 16 if the order hurt a friend, but orders do not yet say whom they hurt.
 - A liked lord and an equally respected one get the same yes or no.
 
-## One choice that is yours
+## The choice that was yours: answered yes
 
 **Should fear get you less, and later, than liking or respect?** Under the rule you approved, equally feared, loved and respected lords all get the same obedience. I would change that. Someone moved *only* by fear sends word that the order must wait, then does it at the last moment or not at all. *Recommended: yes.* The price is that a feared lord waits.
 
-**Taken unless you say otherwise**
+**Taken with it**
 - The player is shown what their character believes others feel, not the truth.
 - Someone truly believed dead is not feared, until they are seen again.
 - Smaller changes to the rule you approved: a lord who has dismissed others is feared more, and a strong will fears less.

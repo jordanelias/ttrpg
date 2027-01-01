@@ -1,6 +1,6 @@
 # Liking, fear and respect: for the builder
 
-## Status: PROPOSED and HELD, 2027-01-01 (merging does not approve it). Lane FA (reaches every lane in which a person chooses). Nothing here is built. Reference under `CLAUDE.md` §0.05. Answers `ED-FA-0144` to `0149`; carries out `ED-IN-0620` (`../2026-12-30-character-feeling/08_to_obey.md`, "08" here). Mended once after one critic (section 10). **The mended figures have had no second reader.**
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0172`: fear gets less, and later, than liking or respect, which changes 08's rule). Lane FA (reaches every lane in which a person chooses). Nothing here is built. Reference under `CLAUDE.md` §0.05. Answers `ED-FA-0144` to `0149`; carries out `ED-IN-0620` (`../2026-12-30-character-feeling/08_to_obey.md`, "08" here). Mended once after one critic (section 10). **The mended figures have had no second reader.**
 
 **Every number is an assumption for Jordan to correct.** Paths are under `engine/season/` unless they say otherwise. `pq` is `queries/person_q.py`, `choose` is `decision/choose.py`, `wq` is `queries/world_q.py`, `gate` is `state/gate.py`. "W1 s3" is world 1 after three seasons.
 
