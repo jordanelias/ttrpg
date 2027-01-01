@@ -10,13 +10,25 @@ lanes:
     base: 4197
     warrants:
       - batch: WHERE THEY WENT (after `ED-IN-0622`, 2027-01-01)
-        added: 2
+        added: 3
         behaviour: >-
-          whoever sees somebody set out or arrive knows where to, and a lord keeps the newest word of whoever they hunt
+          whoever sees somebody set out or arrive knows where to, a lord keeps the newest word of whoever they hunt, and hears from their officer where that person is said to have gone
       - batch: ONE AT A TIME (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-
           a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
+      - batch: WHOM AN ORDER IS AGAINST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever is ordered to do something to somebody weighs what that person is to them beside what they feel for the giver; their own lord weighs most
+      - batch: WHAT WAS PUT OFF COMES FIRST (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          whoever put an order off answers it, one way or the other, before any new business when they next choose
+      - batch: NO RIDING TO AND FRO (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          an officer who looked for somebody and found nobody does not ride there again until they hear more
       - batch: THE COURT'S REACH (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-

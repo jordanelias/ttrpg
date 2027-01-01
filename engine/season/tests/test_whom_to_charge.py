@@ -90,3 +90,33 @@ def test_no_second_officer_is_sent_after_somebody_until_word_comes_of_the_first(
     assert not hunted(2), "he refused"
     king.ledger.append(Claim("c_o", KING, "rec:o", "content:dispensation", {"terms": "y", "to": [DUKE], "warrant": True, "by": VOSS}, 2, "told_by", 100, "own"))
     assert not hunted(2), "CONTROL: another's warrant"
+
+
+def test_whoever_is_told_to_take_somebody_weighs_what_that_person_is_to_them(monkeypatch):
+    """A friend weighs against obeying and for refusing, somebody disliked the other way, a stranger nothing; their own lord weighs most of all, and a fellow officer of their house less. A weight, never a bar.
+    CONTROLS: an order that names nobody it is done to; their own lord's order against a fellow officer, which is the house's own business."""
+    from ..decision import choose
+    from ..decision.choose import against_term
+    w = build_realm(0)
+    fx, lord = w.fixtures, "p_npc_052"
+    jarl, = [w.persons[t.subject] for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_military_jarl"]
+    fellow, = [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_skald_chief"]
+    friend = next(x for x in person_q.known_persons(jarl.ledger, jarl.id) if x not in (lord, fellow, KING) and not person_q.officers_named(jarl, person_q.office_factions(jarl)).get(x))
+    feels = {}
+    monkeypatch.setattr(choose, "feeling_toward", lambda _p, who, _fx: feels.get(who, 0.0))
+
+    def weighs(whom, by=KING, verb="comply"):
+        jarl.ledger.append(Claim("c_w", jarl.id, "rec:w", "content:dispensation", {"terms": whom, "to": [jarl.id], "warrant": True, "by": by, "touches": [whom] if whom else []}, 0, "told_by", 100, "own"))
+        try:
+            return against_term(jarl, Candidate(verb, "rec:w", {"subject": "rec:w", "issuer_seat": "off_king"}), fx, deliberation_memo(jarl, fx))
+        finally:
+            jarl.ledger.pop()
+    assert weighs(friend) == 0 and weighs(None) == 0, "a stranger, and nobody"
+    feels[friend] = 4.0
+    assert (weighs(friend), weighs(friend, verb="evade / defy")) == (-4.0, 4.0)
+    feels[friend] = -4.0
+    assert weighs(friend) == 4.0
+    assert weighs(lord) < weighs(fellow) < 0
+    assert weighs(fellow, by=lord) == 0, "CONTROL"
+    monkeypatch.setattr(choose, "known_persons", lambda *_a: ())
+    assert weighs(lord) < 0, "a lord they have only heard of is their lord"

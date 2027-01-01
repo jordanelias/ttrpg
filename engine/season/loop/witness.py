@@ -24,7 +24,7 @@ from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
+from ..data.rosters import AT_STEM, DETAIN_KIND, CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (HARM_GRADES, 
     ABSENT_PREDICATE, WRITTEN_TELLINGS, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     KEPT_KINDS, capability_rows, BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -1483,7 +1483,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
         reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED, world_q.MEN_LEVIED)      # ORDERS: and a town how many were taken; v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
-        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
+        report = channel == DELIVERY_CHANNEL and getattr(self.act_of.get(e.id), "verb", None) == "arrest"      # WHERE THEY WENT: an officer who did not take them reports where they were told the person went, and who holds them
+        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all or report and o.predicate in (AT_STEM, DETAIN_KIND))] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
         if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
@@ -1926,7 +1927,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for e in events:
         act = causing_act(w, e)
         if act is not None and act.verb in WRITTEN_TELLINGS and act.form in LETTERS and act.actor in w.persons and act.sent_to in present_persons(w.persons[act.actor].ledger, act.actor) and (here := world_q.event_place(w, e)) is not None:
-            _deposit(w.persons[act.actor], Claim(H(w.world_seed, w.tick, act.actor, f"absent:{e.id}:{act.sent_to}"), act.actor, act.sent_to, ABSENT_PREDICATE, here, w.tick, CHANNEL_CLAIM_SOURCE[WITNESS_CHANNELS[0]], conf, "own", e.day), e)
+            _deposit(w.persons[act.actor], Claim(H(w.world_seed, w.tick, act.actor, f"absent:{e.id}:{act.sent_to}"), act.actor, act.sent_to, ABSENT_PREDICATE, here, w.tick, CHANNEL_CLAIM_SOURCE[WITNESS_CHANNELS[0]], conf, "own", e.day, doer=act.actor), e)
     # AN OATH IS KNOWN TO WHOEVER IT IS SWORN TO, wherever they stand, and by who swore it: it is how a lord knows whom he may order (`person_q.commanded_read`). He takes the two claims an oath is, who swore and
     # the oath itself, where the fan left him without: one sworn in writing when the letter reaches him, any other in the stretch it was sworn in. [ASSUMPTION; Jordan to correct: that he is there, or hears of it at once]
     sworn = [(h.subject, e, t) for e in events if e.kind in DUTY_OATHS for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == "oblige" and (h := hold_force(w, t.object)) is not None]

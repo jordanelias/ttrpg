@@ -124,7 +124,7 @@ from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
-from .person_q import _last_moved, is_news, place_told, sent_after      # ORDERS: what one sent to see has learned since he came
+from .person_q import _last_moved, is_news, own_worth, place_told, sent_after      # ORDERS: what one sent to see has learned since he came
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
@@ -3795,13 +3795,13 @@ def residence_of(w: World) -> dict:
 
 def whereabouts_told(w: World, officer: str, wanted: str, town: str) -> Optional[str]:
     """v19 ARREST: WHAT AN OFFICER WHO DOES NOT FIND THEM CAN LEARN IN `town`: the place the newest `at` claim about `wanted` gives, held by somebody standing there who does not favour
-    them (a friend keeps quiet), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
+    them (a friend keeps quiet, and so do kin who do not think ill of them), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
     def newest(pid):
         held = [(c.when, c.lap, at) for c in w.persons[pid].ledger if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
         return max(held, default=None)
     best = newest(officer)
     for pid in sorted(w.persons):
-        if pid in (officer, wanted) or settlement_at(w, ground_of(w, pid)) != town or stance_toward(w.persons[pid], wanted) > 0:
+        if pid in (officer, wanted) or settlement_at(w, ground_of(w, pid)) != town or stance_toward(w.persons[pid], wanted) + own_worth(w.persons[pid], wanted) > 0:
             continue
         said = newest(pid)
         if said is not None and settlement_at(w, said[2]) not in (None, town) and (best is None or said[:2] > best[:2]):
@@ -17254,11 +17254,24 @@ def drills_due(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def _words_of_place(w: "World", holder: str, wanted: str) -> list:
+    """`[(season, day, its place in the ledger, where), ...]`: every word of where `wanted` is in `holder`'s own ledger."""
+    p = w.persons.get(holder)
+    return [(c.when, c.lap, i, at) for i, c in enumerate(p.ledger if p is not None else ()) if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
+
+
+def looked_in_vain(w: "World", officer: str, wanted: str) -> bool:
+    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING OF WHERE THEY ARE SINCE: there is nowhere better to look. Their own tries alone, and not one that failed because somebody else held them."""
+    about = [c for c in w.persons[officer].ledger if c.subject == wanted]
+    held = {(c.when, c.lap) for c in about if c.predicate == DETAIN_KIND}
+    tried = max(((c.when, c.lap) for c in about if c.predicate in VERB_TABLE["arrest"].emits_on_refusal and c.doer == officer and (c.when, c.lap) not in held), default=None)
+    return tried is not None and max((h[:2] for h in _words_of_place(w, officer, wanted)), default=(-1, 0)) < tried
+
+
 def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
     """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
     leaves), else their home."""
-    p = w.persons.get(issuer)
-    held = [(c.when, c.lap, i, at) for i, c in enumerate(p.ledger if p is not None else ()) if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
+    held = _words_of_place(w, issuer, wanted)
     at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
     town = settlement_at(w, at) if at is not None else None
     if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home

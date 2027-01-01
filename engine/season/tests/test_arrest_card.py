@@ -3,6 +3,8 @@ Hand-built worlds (`probes.tiny_world`), the real formation path and the real ow
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -190,9 +192,13 @@ def _gone_world():
 
 def test_an_officer_learns_where_the_person_went_only_from_somebody_who_knows_and_does_not_favour_them():
     w = _gone_world()
+    w.persons[OTHER].tenures[:] = [t for t in w.persons[OTHER].tenures if t.kind != "tie"]      # a stranger to them
     assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") == "S2"
     w.persons[OTHER].stance.append((WANTED, 1.0, 1))
     assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") is None, "a friend told the officer where they went"
+    w.persons[OTHER].stance.clear()
+    w.persons[OTHER].tenures.append(Tenure("t_kin", OTHER, WANTED, "kin", since=0))
+    assert world_q.whereabouts_told(w, OFFICER, WANTED, "S") is None, "kin told the officer where they went"
 
 
 def test_an_officer_follows_the_person_to_where_they_hear_they_are_and_not_before():
@@ -220,7 +226,7 @@ def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contest
     from ..decision.choose import answer_request
     from ..state.carriers import Act
     w = _gone_world()
-    act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "outnumbered": False})
+    act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "company": (0, 0)})
     me = w.persons[WANTED]
     view = assemble(me, None, w.fixtures.get("view_k"))
     me.stance.append((JUDGE, 5.0, 5))
@@ -232,6 +238,31 @@ def test_whoever_is_wanted_chooses_to_go_or_resist_and_only_resisting_is_contest
     assert not d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
     d._answer = lambda p, v, a: "yes"
     assert d._goes_quietly(OFFICER, WANTED, {"subject": WANTED, "serving": "wr"})
+
+
+def test_the_head_of_a_house_weighs_the_loss_of_their_rule_most_among_their_own():
+    """THE HEAD OF A HOUSE does not go for a small matter as anybody else would, and less among their own people; it is a weight, so one who would far sooner obey still goes. CONTROL: the same person ruling nothing goes."""
+    from ..data.rosters import HEAD_SEAT
+    from ..decision.choose import answer_request
+    from ..state.carriers import Act
+    w = _gone_world()
+    me = w.persons[WANTED]
+
+    def says(regard, company):
+        me.stance[:] = [(JUDGE, regard, 1)]
+        act = Act("x", OFFICER, "arrest", payload={"subject": WANTED, "serving": "wr", "issuer": JUDGE, "company": company})
+        return answer_request(me, assemble(me, None, w.fixtures.get("view_k")), act, w.fixtures)
+
+    steps = range(0, 41)
+    least = {}
+    for lab, company in (("nobody", (0, 0)), ("theirs", (0, 9))):
+        assert says(1.0, company) == "yes", "control: whoever rules nothing goes"
+    seat = next(iter(HEAD_SEAT.values()))
+    me.tenures.append(Tenure("t_rule", WANTED, seat, "hold", since=0))
+    for lab, company in (("nobody", (0, 0)), ("theirs", (0, 9))):
+        least[lab] = next((n for n in steps if says(float(n), company) == "yes"), None)
+    assert None not in least.values() and 1 < least["nobody"] < least["theirs"], least
+    assert says(1.0, (9, 1)) == "yes", "outnumbered, and with no ill will to whoever issued it, they do not fight"
 
 
 def test_a_telling_is_said_before_its_hearer_goes():
@@ -289,3 +320,21 @@ def test_the_kings_officer_takes_the_wanted_in_another_duchy_and_a_dukes_does_no
     for court, held in (("off_king", 1), ("off_duke_varfell", 0)):
         monkeypatch.setattr(world_q, "issuing_seat", lambda _w, _rid, court=court: court)
         assert len(EI._eff_arrest(w, act).subjects) == held, court
+
+
+def test_an_officer_who_looked_and_found_nobody_waits_to_hear_before_riding_there_again():
+    """With two people to find they rode to and fro between the two homes for season after season, and answered nothing else. CONTROLS: before they have looked; and once somebody tells them more."""
+    from ..loop.driver import SeasonDriver
+
+    def rides(*claims):
+        w = _gone_world()
+        w.persons[OFFICER].ledger += [Claim("heard", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", lap=1, chain=(OTHER,)), *(c(w) for c in claims)]
+        d = SeasonDriver(w)
+        d.day = 0
+        return any(e.kind.startswith("travel.") for e in d.pursue_warrants(1))
+    looked = lambda w: Claim("looked", OFFICER, WANTED, "arrest.refused", True, w.tick, "firsthand", 100, "own", lap=2, doer=OFFICER)
+    assert rides(), "CONTROL: they have not looked there"
+    assert not rides(looked)
+    assert rides(lambda w: replace(looked(w), doer=OTHER)), "CONTROL: somebody else looked, where they have not"
+    assert rides(looked, lambda w: Claim("kept", OFFICER, WANTED, "detain", "off_duke", w.tick, "firsthand", 100, "own", lap=2)), "CONTROL: it failed because somebody else held them"
+    assert rides(looked, lambda w: Claim("more", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", lap=3, chain=(OTHER,))), "CONTROL: they have heard since"

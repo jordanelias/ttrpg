@@ -4,7 +4,7 @@ from __future__ import annotations
 from ..boot.realm import build_realm
 from ..loop.driver import SeasonDriver
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Claim
+from ..state.carriers import Act, Claim, Record
 from . import test_sentence as T
 
 KOLBRUN, KING, VOSS = "p_npc_033", "p_npc_020", "p_npc_036"
@@ -37,3 +37,30 @@ def test_a_lord_keeps_the_newest_word_of_whoever_they_hunt():
                     went("old", KOLBRUN, 0, "set_s_031"), went("new", KOLBRUN, 1, "set_s_033"), went("other", "p_npc_050", 1, "set_s_028")]
     rank = person_q.held_longer(king, frozenset(), 2)
     assert {c.id: rank(c) for c in king.ledger if c.id in ("old", "new", "other")} == {"old": 0, "new": 2, "other": 1}, "older word of anybody goes first"
+
+
+def test_whoever_sent_the_officer_hears_in_their_report_where_the_wanted_went(monkeypatch):
+    """The officer does not find them, is told at their home where they went, and the King learns it from the report he is owed, by no other letter. CONTROL: until it comes he thinks they are at home."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    home, town = world_q.settlement_at(w, world_q.place_of(w, KOLBRUN)), world_q.settlement_at(w, world_q.place_of(w, KING))
+    w.records["wr"] = Record("wr", "off_king", "dispensation", subject_matter={"terms": KOLBRUN, "to": [VOSS], "by": "off_king", "at": home, "force": "Success", "warrant": True})
+    w.persons[VOSS].ledger.append(Claim("did", VOSS, "wr", "compliance.given", True, w.tick, "firsthand", 100, "own", doer=VOSS))
+    monkeypatch.setattr(world_q, "issuer_of", lambda _w, rid: KING if rid == "wr" else None)       # no act made this paper
+    d.lap = 0
+
+    def day(n, act):
+        d.day = n
+        events = d.resolve(T.mint_token(w, T.WriteClass.ACTS), [act], w.fixtures.get("contest_max_depth"), scenes=None) if act else d._serve(VOSS, "wr", None, w.fixtures.get("contest_max_depth"), arriving=True)
+        happened = d.happen(events)
+        d.keep_day(n)
+        d.keep_holders(events)
+        d.witness(T.mint_token(w, T.WriteClass.INTERIOR), happened)
+        return events
+    barracks = world_q.place_of(w, KOLBRUN)
+    day(1, Act("go", KOLBRUN, "move", payload={"to": town}, day=1))
+    next(t for t in w.tenures if t.kind == "contain" and t.live and t.subject == VOSS).object = barracks      # the officer comes there after they left
+    w.discard_caches()
+    assert world_q.last_known(w, KING, KOLBRUN) == home, "CONTROL"
+    assert [e.kind for e in day(2, None)][:1] == ["arrest.refused"] and world_q.last_known(w, VOSS, KOLBRUN) == town, "told by those who saw them go"
+    assert world_q.last_known(w, KING, KOLBRUN) == town, "and his report says so"
