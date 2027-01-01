@@ -243,7 +243,7 @@ def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Ch
     footing = world_q.footing_wanted(w, a.actor, rec.subject_matter["faction"])
     settled = rec.subject_matter.get("footing", "peace") == footing           # a war is made ready for, and an army stood down after one, before anybody is drilled
     if not args and settled and (unit := world_q.unit_to_drill(w, w.persons[a.actor], rec.id)) is not None:       # `ED-IN-0627`: a season's drill
-        return _apply(w, a, "drill", {"name": unit, "tick": w.tick}, "army.ordered", res)
+        return _apply(w, a, "drill", {"name": unit, "tick": w.tick}, "army.drilled", res)
     if not args:
         args = {"footing_wanted": footing}
     if "officer" in args:

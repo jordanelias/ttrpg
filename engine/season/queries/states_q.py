@@ -10,7 +10,7 @@ from ..data.states import FIGURES
 from ..decision.options import hostility, standing_gap
 from ..gaps import Unspecified
 from ..state.world import World
-from . import person_q, world_q
+from . import person_q, trouble_q, world_q
 
 COIN = "coin"
 
@@ -33,13 +33,14 @@ def _named(w: World) -> list:
     return [p for _pid, p in sorted(w.persons.items()) if not p.is_cohort]
 
 
-def _faith_divide_realm(w: World) -> dict:
-    """`creed_divide`'s figure over every townsperson of the realm, each town's shares weighed by its heads."""
+def realm_creed_shares(w: World) -> dict:
+    """`world_q.creed_shares` over every townsperson of the realm, each town's shares weighed by its heads; `{}` where nobody is counted."""
     heads = {t: sum(p.weight for p in world_q.townspeople(w, t)) for t in _towns(w)}
-    shares = [world_q.creed_shares(w, t) for t in heads]
-    total = sum(heads.values())
-    creeds = {c for s in shares for c in s}
-    return {_realm(w): world_q.divide_of({c: sum(s.get(c, 0.0) * n for s, n in zip(shares, heads.values())) / total for c in creeds})} if total and creeds else {}
+    total, out = sum(heads.values()), {}
+    for t, n in heads.items():
+        for creed, share in world_q.creed_shares(w, t).items():
+            out[creed] = out.get(creed, 0.0) + share * n
+    return {creed: n / total for creed, n in out.items()}
 
 
 def _hunger(w: World) -> dict:
@@ -131,7 +132,7 @@ def _ill_will(w: World) -> dict:
 
 #: each figure of `states.yaml` and its reader, `w -> {whose: value}`; what stands at its ordinary value (a whole building, nobody's wrong) is left out of the answer where the row is long
 READERS = {
-    "faith_divide_realm": _faith_divide_realm,
+    "faith_divide_realm": lambda w: {_realm(w): world_q.divide_of(shares)} if (shares := realm_creed_shares(w)) else {},
     "church_influence": _of_realm(lambda w: world_q.clock(w, "church_influence", w.tick)),
     "towns_hungry": _towns_hungry,
     "quiet_seasons": _of_realm(_quiet_seasons),
@@ -168,4 +169,4 @@ if (_odd := set(READERS) ^ set(FIGURES)):
 def season_reading(w: World) -> dict:
     """EVERY FIGURE AND EVERY TROUBLE THAT STANDS, as the world is now: `{"season", "figures": {state: {whose: value}}, "troubles": [(kind, place, sides, the Event that opened it, its season)]}`. Reads only."""
     return {"season": w.tick, "figures": {name: read(w) for name, read in READERS.items()},
-            "troubles": [(t.kind, t.place, t.sides, t.opened, t.opened_season) for t in world_q.every_trouble(w) if t.closed_season is None]}
+            "troubles": [(t.kind, t.place, t.sides, t.opened, t.opened_season) for t in trouble_q.every_trouble(w) if t.closed_season is None]}

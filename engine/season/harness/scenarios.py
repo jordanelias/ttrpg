@@ -208,7 +208,7 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
     passed = [pid]
     take = (lambda offer: offer[0]) if tie is None else tie
 
-    sits = {"host": host}
+    sits = {"host": host(pid) if callable(host) else host}        # a host made for whoever is played, once that is known
     already: dict = {}      # a person taken up mid-run -> the ambitions they had met by then, which are none of the player's winning (ED-WR-0137)
 
     def loop() -> Optional[str]:
@@ -444,7 +444,7 @@ COLD_SEASONS = 4        # [canonical: proposals/2026-11-12-subsystem-audit-suite
 #: `08_FI_07` §2.0's Cut A verb set, with `examine` (B11.72) and `reconstruct` (B11.73) added as their items landed. The chooser draws from it for everyone.
 CUT_A_VERBS = frozenset({"research", "surveil", "petition", "carry", "open_case", "tell", "lie", "give", "survey", "create_record", "forge",
                          "conceal", "utter", "commit", "move", "examine", "reconstruct"})
-INQUIRY_KINDS = {"determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
+INQUIRY_KINDS = {"caught": "lost", "determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
 
 
 def disposed(w: World) -> list:
@@ -466,7 +466,8 @@ def concluded(w: World, investigator: Optional[str]) -> list:
 
 def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
     """THE INQUIRY'S ENDING, the first true of (`08_FI_03` §5; computed, stored nowhere), or `None`:
-      * `determined` -- a live disposal edge on the bench's seat names a person (`disposed`);
+      * `caught`     -- a live disposal edge on the bench's seat names the seated person (a successor may be the forger);
+      * `determined` -- such an edge names anyone else (`disposed`);
       * `fled`       -- the forger's place is outside `world_q.reach` of the investigator (the forger has no place at all once he leaves the world);
       * `rests`      -- the investigator holds a `concluded:` claim. The source's second clause, *"and his season budget is spent"*, is true at every reading
                         the runner takes (it reads an ending between seasons, once the season's budget is gone), so no budget is read here; its
@@ -474,8 +475,9 @@ def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
       * `cold`       -- `COLD_SEASONS` seasons have passed since the case opened (`CASE_OPENS`).
     A dead investigator with nobody to take up (`investigator` is `None`, or no longer in the world) leaves `fled` and `rests` unread, and `cold`
     still reads, so the run ends rather than running to the cap seatless."""
-    if disposed(w):
-        return "determined"
+    ruled = disposed(w)
+    if ruled:
+        return "caught" if investigator in ruled else "determined"
     p = w.persons.get(investigator)
     if p is not None:
         if world_q.home_of(w).get(INQUIRY_FORGER) not in world_q.reach(w, p):
@@ -632,15 +634,44 @@ SCENARIOS["valley"] = Scenario(build=valley.build, seat=lambda w: valley.STEWARD
                                kinds=valley.KINDS, unreached=valley.UNREACHED)
 
 
-def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print):
+def _typed(prompt: str, read: Optional[Callable[[str], str]] = None) -> str:
+    """One line from a player; the input's end is the run's, said in one line."""
+    try:
+        return (input if read is None else read)(prompt)
+    except EOFError:
+        raise SystemExit("the input ended, and the run with it") from None
+
+
+def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print, pages: Optional[Callable[[], Pages]] = None):
     """THE HOST THAT PLAYS `person` IN A SITTING (`headless --world hearing --play <id>`; `queries/inputs.py::PlayHost`, B24.05): his exchanges are read from `read` -- one line
     each, the index of the `Option` he makes (blank: the first) -- after the board, his hand and his options are printed through `out`. The rest of the world, the season's
     own acts included, is the shipped chooser's: the played form of the sitting is the automatic form with one decider swapped (REM-31's shape: no Event, carrier or id records
-    which). The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
+    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a blank leaves it to their own judgement (`None`: whatever decides for them unplayed), and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
     from ..queries.inputs import Choice, PlayHost
     from ..seam.wrappers.sigma import PROCEEDING_ROLE
 
-    def decide(view) -> Choice:
+    def decide(view) -> Optional[Choice]:
+        if pages is not None:
+            if pages().left:
+                return None
+            for line in pages().sitting(view):
+                out(line)
+            while True:
+                text = _typed("They say (a number; blank, their own judgement; leave, the rest of it to them; or more): ", read)
+                if text.strip().casefold() == "more":
+                    for line in pages().sitting(view, everything=True):
+                        out(line)
+                    continue
+                if text.strip().casefold() == "leave":
+                    pages().left = True
+                    return None
+                chosen = picked(text, len(view.options))
+                if chosen is None:
+                    return None
+                if not isinstance(chosen, str) and len(chosen) == 1:
+                    o = view.options[chosen[0]]
+                    return Choice(o.move, o.ground, o.item, o.relation)
+                out(chosen if isinstance(chosen, str) else "One thing is said at a time.")
         out(f"-- exchange {view.n} · {view.mover} · {view.side} · issue {view.issue} · turns left {view.turns_left}")
         for item, state in view.board:
             out(f"   board · {state} · {item.id} · {item.kind} · weight {item.weight:g} · side {item.side}")
@@ -654,7 +685,7 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
             raise SystemExit(f"{at} is not in the options 0..{len(view.options) - 1}")
         o = view.options[at]
         return Choice(o.move, o.ground, o.item, o.relation)
-    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide})
+    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide}, asks=None if pages is None else lambda pid, inp, act: pages().talk(pid, inp, act))
 
 
 def board_lines(w: World, pid: str) -> list:
@@ -726,10 +757,7 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         """One reply that is a choice (`picked`) among `n`; a word `more` answers is answered, and asked past."""
         while True:
             if a.play:
-                try:
-                    text = input(prompt)
-                except EOFError:
-                    raise SystemExit("the input ended, and the run with it") from None
+                text = _typed(prompt)
             else:
                 state["read"] += 1
                 text = lines[state["read"] - 1] if state["read"] <= len(lines) else ""
@@ -811,7 +839,8 @@ def main(argv=None) -> int:
         built.append(w)
         pick.pages = Pages(w, person_called(w, a.person) if a.person is not None else row.seat(w)) if playing else None
     try:
-        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie)
+        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie,
+                host=(lambda pid: played_host(pid, pages=lambda: pick.pages)) if playing else None)      # and speaks for themselves in a sitting
     except NobodyCalled as e:
         raise SystemExit(str(e)) from None
     w, seat = r["world"], r["seat"]

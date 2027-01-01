@@ -40,6 +40,7 @@ from ..data.matrix import Step, WriteClass, matrix_row, partition_lookup
 from ..data.requires import UNKNOWN, Observation
 from ..data.verbs import EVENT_KINDS
 from ..data.rosters import (
+    FACTION_BY_PROP, TITHE_PROP,
     COVERT_KINDS, ESTATE_OBJECT_KINDS, HOLD_OBJECT_KINDS, HOLD_SUBJECT_KINDS, RUNG_KINDS, TENURE_KINDS, ladder_stamp)
 from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, Unspecified
 from ..trace_log import TRACE
@@ -1430,8 +1431,10 @@ class World:
         if quarrel is not None:
             heir = _gate.quarrel_heir_of(self, who, quarrel[0], tuple(o for o in estate if o in self.offices))
             quarrel = None if heir is None else (heir, quarrel[1])
-        if (estate or bound or quarrel) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
-            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel}
+        ties = tuple((t.kind, t.object, t.since, t.until, t.id) for t in self.persons[who].tenures      # v19 WAR AND PEACE: and whose they were, season by season (`world_q.house_then`; `_sides` by the edge's id)
+                     if t.kind == "commit" and (t.object in FACTION_BY_PROP or t.object == TITHE_PROP) or t.kind == "hold" and (t.object in self.offices or t.object in self.rungs))
+        if (estate or bound or quarrel or ties) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
+            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel, "ties": ties}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:

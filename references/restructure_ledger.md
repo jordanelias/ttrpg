@@ -3721,3 +3721,7 @@ Their BUILDERS are forked above; re-running `build_key_graph.py` or `build_contr
 | `systems/mass_battle/sim/workbench/rout_cascade_sweep.py` | `FORK:bb2393a1` | FORKED (2026-12-28, workplan v19 UNIT SIZE, `ED-MB-0190`: its subject, `ROUT_CASCADE_FRAC`, is deleted: an army breaks by `Army.derive_rout`) |
 | `systems/mass_battle/sim/workbench/rout_cascade_sweep_results.json` | `FORK:bb2393a1` | FORKED (2026-12-28, workplan v19 UNIT SIZE, `ED-MB-0190`: the results of the sweep above) |
 | `modules/mass_battle/perimeter.py` | `FORK:718770b2b` | FORKED (2026-12-28, workplan v19 ARMS with UNIT SIZE, approved by Jordan: its one reader, the foot's flank order, now reads a side off the enemy unit's own front, `Unit._round_side_goal`) |
+| `engine/season/harness/clocks.py` | `FORK:5c0906184` | FORKED (2027-01-01, the Chronicle, `ED-IN-0631`, `proposals/2027-01-01-chronicle.md` section 5: the whole view, `harness/whole_view.py`, shows each line reached with its season, and wars and land taken as troubles) |
+| `engine/season/tests/test_cr90_clock_marks.py` | `FORK:5c0906184` | FORKED (2027-01-01, the tests of the report above) |
+| `engine/season/harness/spans.py` | `FORK:8c53662f5` | FORKED (2027-01-01, the Chronicle, `ED-IN-0631`, `proposals/2027-01-01-chronicle.md` section 5: `harness/whole_view.py` shows the whole, and `harness/known.py` one person's side) |
+| `engine/season/tests/test_span_report.py` | `FORK:8c53662f5` | FORKED (2027-01-01, the tests of the report above) |

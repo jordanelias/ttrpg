@@ -83,18 +83,19 @@ from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEASONS_OF_YEAR, SEEN_PREDICATE
-from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
 from ..decision.choose import TERM_NAMES, _payload_of, spoken_for
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
+from .act_render import SOMEONE, Words, as_they, sentence as _sentence
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer, deed_doer_claims, deed_doers, dossier, holders_named, is_deed, present_persons
+from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -336,6 +337,7 @@ class SurfaceRow:
 def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
                   on_build: Optional[Callable[[Any], None]] = None, on_drive: Optional[Callable[[SeasonDriver], None]] = None,
                   answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True,
+                  reply: Optional[Callable[[Any, Any, tuple], Any]] = None,
                   take_up: Optional[Callable[[Any, str, Sequence], Any]] = None) -> tuple:
     """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
@@ -374,6 +376,8 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
     auto = chooser(w, verbs=verbs)
     if answer is not None:
         space.answer = lambda p, v, act: answer(p, v, act) or auto.answer(p, v, act)
+    if reply is not None:
+        space.reply = reply
     if on_drive is not None:
         on_drive(d)
     overrides = {pid: space for pid in seats}
@@ -735,15 +739,7 @@ MATTERS_SHOWN, ASKS_SHOWN, CHOICES_SHOWN = 4, 2, 5
 #: How many of those who may be taken up after a death are shown before `more`.
 HEIRS_SHOWN = 10
 #: What a player may ask for beyond the page, and what answers it.
-PAGE_MORE = {"more": "choices", "news": "all_news", "known": "all_known", "calendar": "calendar", "towns": "towns", "self": "self_lines"}
-#: The stems of claims that say nothing a reader can follow by themselves: who was seen stands beside the deed, and what a paper says is told where the paper is named.
-_UNSAID = (SEEN_PREDICATE, "content", "exists", "self", "with", "present_at", "sitting", "stores.changed", "purse.changed")
-
-
-def _sentence(text: str) -> str:
-    return text[:1].upper() + text[1:] + "."
-
-
+PAGE_MORE = {"more": "choices", "news": "all_news", "known": "all_known", "calendar": "calendar", "towns": "towns", "self": "self_lines", "talks": "talks"}
 class NobodyCalled(Forbidden):
     """A name that is nobody's, or more than one person's: the player's slip, which a command line says in one line."""
 
@@ -770,13 +766,17 @@ class Pages:
         from .chronicle import telling                 # lazy: the loader's module reads the whole instrument layer
         self.w, self.t, self.seat = w, telling(), seat        # `seat`: who is played, so a page can say that another now is
         self.names: dict = {}                          # everyone seen alive, so the dead keep their names
+        self.vague: set = set()                        # the lines of news that say too little for the page (`act_render.Words.vague`)
         self.books: dict = {}                          # person -> their `Kept`
         self.told = {pid: {c.id for c in p.ledger} for pid, p in w.persons.items()}        # the ids of the claims they have been told of: what they knew when the run began is no news
         self.taken_up: set = set()                     # who was taken up when another died: what they know by then is their memory, and no news
+        self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
+        self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
+        self.left = False                              # whether the player has left the rest of this talk to them (`played_host`)
+        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved)`
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
 
     def words_for(self, p: Any) -> Any:
-        from .act_render import Words
         self.names.update({x.id: x.name for x in self.w.persons.values() if x.name})
         return Words(self.w, self.t, self.names, p)
 
@@ -800,23 +800,26 @@ class Pages:
         """What `p` has learned and not been told, in sentences, each once: what came of their own doing first, then the weightiest (`telling.yaml: weights`), then the newest."""
         known = set() if everything else self.told.get(p.id, set())
         newest = {(c.subject, str(c.predicate).partition(":")[0] if c.predicate.startswith(HELD_BY_PREDICATE) else c.predicate): c.id for c in sorted(p.ledger, key=lambda c: (c.when, c.lap))}
+        first_hand = {(c.subject, c.predicate) for c in p.ledger if c.teller is None}
         link, seen, out = world_q.events_by_claim(self.w), _seen_index(p.ledger), {}
         for r in account(p, ()):
             c, stem = r.claim, str(r.claim.predicate).partition(":")[0]
-            if c.id in known or (stem in _UNSAID and not (stem == "exists" and not c.value)) or not (c.predicate in self.t.sentences or stem in self.t.stems) or self.words.name(c.subject) in ("something", "someone"):
+            if c.id in known:
                 continue
+            if p.id in (c.subject, str(c.predicate).partition(":")[2], c.value) and ((c.subject, c.predicate) in first_hand if c.teller is not None else c.predicate not in self.t.sentences):
+                continue                               # how things stand with them, and what they are told of themselves and knew at first hand
             if c.predicate not in self.t.sentences and newest[c.subject, stem if stem == HELD_BY_PREDICATE else c.predicate] != c.id:
                 continue                               # how a thing stood, and they have heard since how it stands
-            e = link.get(c.id) if r.own else None
-            act = causing_act(self.w, e) if e is not None and e.kind == c.predicate else None
-            if act is not None and act.actor == p.id:
-                wrote = [x.subject for x in e.changes]      # their own deed's claim is about themselves as often as about whom they did it to
-                hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
-                text = self.words.act(act, e.kind, hurt, (hurt,))
-            else:
-                text = self.words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if r.own else ""), c.touched)
+            text = self.words.say(p, r, link, seen)
+            if text is None:
+                continue
+            vague = self.words.vague(text, p)
             if c.teller is not None and c.teller != p.id:
+                vague = vague or self.words.name(c.teller) == SOMEONE
                 text = f"{self.words.name(c.teller)} says that {text}"
+            text = as_they(text, self.words.name(p.id))
+            if vague:
+                self.vague.add(_sentence(text))
             rank = (not r.own, -self.t.weights.get(c.predicate, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
         fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
@@ -825,9 +828,9 @@ class Pages:
 
     def shown_news(self, room: int = MATTERS_SHOWN) -> list:
         """The page's few: one line of what came of their own doing, and the rest what they have heard."""
-        me = self.words.name(self.pid)
-        mine = [x for x in self.fresh if x.startswith(("They ", me[:1].upper() + me[1:]))]
-        return (mine[:1] + [x for x in self.fresh if x not in mine])[:room]
+        fresh = [x for x in self.fresh if x not in self.vague]
+        mine = [x for x in fresh if x.startswith("They ")]
+        return (mine[:1] + [x for x in fresh if x not in mine])[:room]
 
     # -- what is asked of them ------------------------------------------------------------------
 
@@ -856,7 +859,7 @@ class Pages:
     def choice(self, i: int) -> str:
         c = self.off.rows[i].candidate
         seat = self.w.offices.get(seat_of(self.p, c))
-        return self.words.choice(c.verb, c.subject, c.operands, self.pid) + (f", as {seat.post}" if seat is not None else "")
+        return self.words.choice(c.verb, c.subject, c.operands, self.pid) + (f", as {self.words.post(seat)}" if seat is not None else "")
 
     def hint(self, i: int) -> str:
         """Why it might appeal to them and how it might go: what spoke for it in their own judgement (`choose.spoken_for`), or that nothing does, and their own guess at the chance in
@@ -868,12 +871,15 @@ class Pages:
         elif out:
             out = ["because " + ", and because ".join(out)]
         if r.odds is not None:
-            out.append(page["likely" if 3 * r.odds >= 2 else "even" if 3 * r.odds >= 1 else "unlikely"])
+            out.append(self.chance(r.odds))
         if r.reach.days > 1:
             out.append(f"it takes {r.reach.days} days")
         if r.reach.shut:
             out.append(page["court" if VERB_TABLE[r.candidate.verb].how == "sitting" else "shut"])
         return "; ".join([*out, *([page["line"]] if r.line else [])])
+
+    def chance(self, odds: float) -> str:
+        return self.t.page["likely" if 3 * odds >= 2 else "even" if 3 * odds >= 1 else "unlikely"]
 
     def row(self, i: int) -> str:
         hint = self.hint(i)
@@ -898,7 +904,7 @@ class Pages:
 
     def open(self, sheet: Any) -> list:
         """The short page of this stop, and before it, where another had to be taken up, that it is so."""
-        before = [] if self.seat in (None, sheet.person_id) else self.passed(self.seat, sheet.person_id)
+        before = [] if self.seat is None or self.seat in self.w.persons else self.passed(self.seat, sheet.person_id)
         self.seat = sheet.person_id
         self._read(sheet)
         w, name = self.w, self.words.name
@@ -917,7 +923,8 @@ class Pages:
         shown = self.shown_news(MATTERS_SHOWN - len(asked))
         rest = len(self.fresh) - len(shown)
         lines += [f"{'They remember' if self.first and self.pid in self.taken_up else 'Heard'}: {x}" for x in shown]
-        if shown and rest > 0:
+        if rest > 0:
+            lines += [] if shown else ["Heard: nothing that says much."]
             lines[-1] += f" ({rest} more under news)"
         lines += asked
         self.page = fold_page(w, self.p, self.off, self.asked)
@@ -1008,14 +1015,94 @@ class Pages:
         """What they will do, said back; what was offered is kept, so that what comes of it can be told by its own words."""
         keys = [plan_key(c.verb, c.subject, c.operands) for c in (self.off.rows[i].candidate for i in taken)]
         phrases = [self.choice(i) for i in taken]
+        own = len(taken) > 1 and list(taken) == list(take_ranked(self.sheet))
         self.meant.setdefault(self.pid, {}).update(zip(keys, phrases))
         self.told.setdefault(self.pid, set()).update(c.id for c in self.person.ledger)
         self.books[self.pid] = replace(self.kept, picks=tuple(dict.fromkeys(keys)), gone=(), ended=(), watch=tuple(dict.fromkeys((*keys, *(k for k in self.kept.watch if k not in self.kept.picks)))))
+        self.picked[self.pid] = (self.picked.get(self.pid, set()) & set(self.kept.watch)) | (set() if own else set(keys))      # a meeting put off is still one they chose
         few = list(dict.fromkeys(phrases))
-        own = len(taken) > 1 and list(taken) == list(take_ranked(self.sheet))
         if not few:
             return ["They let the days go by."]
         return [("They follow their own judgement, and mean first to " if own else "They mean to ") + "; then to ".join(few[:3]) + (f"; and {len(few) - 3} things after." if len(few) > 3 else ".")]
+
+    # -- a sitting they speak in ------------------------------------------------------------------
+
+    def talks(self) -> list:
+        """The word that turns it round whether they speak in every talk of theirs or only where it matters."""
+        self.every_talk = not self.every_talk
+        return [_sentence(self.t.sitting["matters.all" if self.every_talk else "matters.few"])]
+
+    def talk(self, pid: str, inp: Any, act: Any) -> bool:
+        """WHETHER A TALK OF THEIRS IS PUT TO THE PLAYER (`PlayHost.asks`): a sitting always, and a talk of more than one turn each; any other where the player chose it by number, or it is about them, or touches an aim, a post or a kinsman
+        of theirs, or they face one who has wronged them; and every talk while they have asked for every one (`talks`). Any other they see to themselves, as with no player. Off what is theirs: their own
+        ties, aims and ledger. [ASSUMPTION; medium; Jordan to correct: what counts as mattering]"""
+        self.left = False
+        w, p = self.w, self.w.persons[pid]
+        others = [x.id for x in inp.room if x.side and x.id != pid]
+        prop = w.propositions.get(inp.matter)
+        named = {x for x in (inp.matter, *((prop.subject, prop.value, str(prop.predicate).partition("plot:")[2]) if prop is not None else ())) if isinstance(x, str) and x}
+        mine = lambda kind: {t.object for t in p.tenures if t.kind == kind and t.live}
+        kin = mine("kin") | {t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == pid}
+        key = None if act is None or act.actor != pid else plan_key(act.verb, subject_of(act), act.payload)
+        why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
+               else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if {x for x in mine("hold") if x in w.offices or x in w.rungs} & named else "kin" if kin & (named | set(others))
+               else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "long" if inp.rite.turns > 1 else "all" if self.every_talk else None)
+        # whose mind `View.mood` is: those who only listen, else those who decide, else the other side's (`modules/social_contest/proceeding.py::mood`)
+        mind = "" if any(x.side is None for x in inp.room) else "own." if any(x.decides and x.id == pid for x in inp.room) else "talk."
+        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind)
+        return why is not None
+
+    def _opening(self, v: Any, words: Any) -> list:
+        """How a turn is announced: a talk of their own by whom it is with and why it was put to them, a sitting by the side they speak for and what is in issue."""
+        t, name = self.t.sitting, words.name
+        if self.now is not None and self.now[0] == v.mover and (row := t.get(f"talk.{self.now[3]}.{v.side}")) is not None:
+            _pid, other, matter, _rite, why, _mind = self.now
+            return [_sentence(row.format(who=name(other) if other else "those present", what=name(matter))), t[f"matters.{why}"] + f". Turns left to them: {v.turns_left}."]
+        return [_sentence(f"{name(v.mover)} speaks {t[v.side]}"), f"In issue: {t.get(f'issue.{v.issue}') or name(v.issue)}. Turns left to them: {v.turns_left}."]
+
+    def sitting(self, v: Any, everything: bool = False) -> list:
+        """One turn of a sitting (`queries/inputs.py::View`), as its speaker reads it: what is in issue, how the room leans, what stands against them and what lies before the court, and then what they
+        may say, the best of each move and ground by their own reading, or `everything`. The numbers are `View.options`' own."""
+        w, t = self.w, self.t.sitting
+        words = self.words_for(w.persons[v.mover])
+
+        def shown(x: Any) -> str:
+            item = next((i for i in (*v.hand, *(i for i, _state in v.board)) if i.id == x), None)
+            a = "" if item is None else f"{'an' if item.kind[0] in 'aeiou' else 'a'} {item.kind}"
+            if item is not None and x in words.tenures:
+                return f"{a} to {words.name(words.tenures[x].object)}"
+            if item is not None and item.cell and x not in w.records:
+                return f"{a} that {words.claim(*item.cell)}"
+            named = words.name(x)
+            return named if item is None or named not in ("a paper", "something", "someone") else a + (" of the other side" if item.side not in (None, v.side) else "")
+
+        def said(o: Any) -> str:
+            frame = o.frame if o.move == "argue" else None
+            key = f"ground.{o.ground}"
+            ground = t.get(f"{key}@own" if o.move == "answer" else f"{key}@frame" if frame else key) or t.get(key, "")
+            item = shown(o.item) if o.item else "what was shown"
+            text = (t.get(f"{o.move}@{o.relation}") or t[o.move]).format(ground=ground.format(item=item, frame=str(frame).replace("_", " ")), item=item)
+            return text + (f" ({self.chance(o.p)})" if o.p is not None else "")
+        rows = list(dict.fromkeys(said(o) for o in v.options))
+        at = {text: [i for i, o in enumerate(v.options) if said(o) == text] for text in rows}
+        if everything:
+            return [f"   [{i[0]}] {text}" + (f" (also {', '.join(map(str, i[1:]))})" if i[1:] else "") for text, i in at.items()]
+        lines = ["", *self._opening(v, words),
+                 _sentence(t[("" if self.now is None else self.now[5]) + ("leans" if 3 * v.mood >= 1 else "doubts" if 3 * v.mood <= -1 else "listens")].format(
+                     who=words.name(self.now[1]) if self.now is not None and self.now[1] else ""))]
+        if v.live_theirs is not None and v.live_theirs[3] > 0:                       # a point that still stands
+            _point, ground, item, _strength = v.live_theirs
+            proof = shown(item) if item else "what was shown"
+            lines.append("Unanswered: the other side has argued from " + (t[f"ground.{ground}"].format(item=proof) if proof not in ("something", "a paper") else t["ground.evidence@own"]) + ".")
+        before = [shown(i.id) for i, state in v.board if state == "stands"]
+        if before:
+            lines.append(_sentence("brought out so far: " + ", ".join(dict.fromkeys(before))))
+        best: dict = {}
+        for i in sorted(range(len(v.options)), key=lambda i: -v.options[i].ev):
+            best.setdefault((v.options[i].move, v.options[i].relation, v.options[i].ground), i)
+        first = list(best.values())[:CHOICES_SHOWN]
+        left = len(rows) - len(first)
+        return [*lines, "They may:", *(f"   [{i}] {said(v.options[i])}" for i in first[:-1]), f"   [{first[-1]}] {said(v.options[first[-1]])}" + (f"  ({left} more under more)" if left > 0 else "")]
 
     def passed(self, was: str, now: str) -> list:
         self.words = self.words_for(None)
@@ -1117,6 +1204,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     WHERE HIS CHARACTER HAS DIED (ED-WR-0137), between seasons: `{"died": {"person", "season"}, "offer": [{"person", "name", "tie"}, ...]}`, the dead one's kin, heirs, followers and friends first, then
     anyone else who may be taken up; the reply is `{"take": person id}`, one of those offered. Anything else ends the run refused.
     WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
+    WHERE SOMEBODY ASKS HIM SOMETHING (FIELDWORK, ED-IN-0615): `{"asked": {..., "says": [...]}}`: what he could tell or lie, and `"refused"`. The reply is `{"say": index}`, or `null` likewise.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
     v19 MEANWHILE: a seated person is asked first, and between a line going out and its reply being read everyone else chooses (`SeasonDriver.meanwhile`), so a client that reads its
@@ -1211,6 +1299,14 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             raise refused(said, "no such answer", '`{"answer": "yes" | "no" | "later" | null}`')
         return said
 
+    def reply(p: Any, act: Any, options: tuple) -> Any:
+        says = [o if isinstance(o, str) else {"verb": o.verb, "subject": o.subject, **o.operands} for o in options]
+        n = ask({"asked": {"person": p.id, "from": act.actor, "about": act.payload.get(TOPIC_OPERAND) or subject_of(act), "season": built[0].tick, "day": act.day, "says": wire(says)}},
+                '`{"say": index | null}`').get("say")
+        if n is not None and not (type(n) is int and 0 <= n < len(options)):
+            raise refused(n, "no such answer", '`{"say": index | null}`')
+        return None if n is None else options[n]
+
     def take_up(w: Any, was: str, offer: Sequence) -> Any:
         need = '`{"take": person id}` of one offered'
         # names and how each stood to the dead, and nothing else of them: what they hold and want is theirs to learn once taken up
@@ -1221,7 +1317,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         return chosen
 
     try:
-        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, record=False, take_up=take_up)
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, reply=reply, record=False, take_up=take_up)
     except Forbidden as e:
         if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
             raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick
