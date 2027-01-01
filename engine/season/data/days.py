@@ -91,6 +91,7 @@ class Reach(NamedTuple):
     calls: bool = False          # it calls a court, which is one of his five meetings (M.D6) though the calling is written
     marches: bool = False       # it is an army's to somewhere else (M.D7): one of his five fights, and a road as well
     shut: bool = False          # v19 COURT: it cannot be done now at all (a matter spoken to or ruled on away from its court), so it is not packed
+    walks: bool = False         # ED-IN-0630: he goes somewhere inside the town he is in, which takes no day; it waits out long work, and one such walk a day is folded
 
     @property
     def leaves(self) -> bool:
@@ -98,12 +99,13 @@ class Reach(NamedTuple):
         return self.marches or self.form == ROAD
 
 
-def take_days(day: int, held: int, days: int, form: str, beside: bool) -> tuple:
+def take_days(day: int, held: int, days: int, form: str, beside: bool, walks: bool = False) -> tuple:
     """`(the day a thing begins, the first day free after it, the last day long work holds him)`, for one who is free from `day` and held by long work until `held` (0: by none).
     The one reckoning of a person's days, asked by the packer and again at the release. Long work takes the day it begins and holds him for the rest; what may be done beside it is done
-    on the next day and makes it that much longer (X4); anything else waits until it ends. What takes no days is done where he stands in them."""
+    on the next day and makes it that much longer (X4); anything else waits until it ends. What takes no days is done where he stands in them, but for a walk (`walks`, ED-IN-0630),
+    which takes him away from the work and so waits for its end, taking no day of its own."""
     if not days:
-        return day, day, held
+        return (max(day, held + 1) if walks else day), day, held
     at = day if beside else max(day, held + 1)
     if form == WORK:
         return at, at + 1, at + days - 1

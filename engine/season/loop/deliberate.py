@@ -292,15 +292,21 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         produced = []
         day, held = b.day, b.held               # counted along `open_days`, whose first is `free`
         away = riding
+        walked: set = set()                     # ED-IN-0630: the days a walk inside a town is already dated on
         for n_kept, sc in enumerate(scenes):
             sitting = next((on for a in sc.acts if a.form == SITTING and not reached[id(a)].days and (on := world_q.court_day(w, _subject_of(a), sits)) is not None), None)
             if away and sitting is None:
                 continue                        # what is at the far end he does not know yet, but for a court he is called to: nothing else follows a journey in the stretch
             leaves = any(reached[id(a)].leaves for a in sc.acts)
             work = any(a.form == WORK for a in sc.acts)
-            at, then, holds = take_days(day, held, sc.days, WORK if work else "", all(reached[id(a)].beside for a in sc.acts))
-            if sc.days and (at > b.last or (not (work or leaves) and at + sc.days - 1 > b.end)):
+            walks = any(reached[id(a)].walks for a in sc.acts)
+            at, then, holds = take_days(day, held, sc.days, WORK if work else "", all(reached[id(a)].beside for a in sc.acts), walks)
+            if (sc.days or walks) and (at > b.last or (not (work or leaves) and at + sc.days - 1 > b.end)):
                 continue
+            if walks:
+                if at in walked:
+                    continue                    # two walks of one day would fold in no order of their own: the later waits to be chosen again
+                walked.add(at)
             day, held, n = then, holds, at - free
             sc.day = open_days[n] if at <= b.last else last
             if sitting is not None:
