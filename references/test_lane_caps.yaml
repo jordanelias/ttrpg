@@ -7,8 +7,33 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4201
+    base: 4197
     warrants:
+      - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
+        added: 10
+        behaviour: >-
+          a forged letter says what turns its reader, is believed or seen through as the work and the reader are good, and is given up with its giver blamed when found out; an honest teller may be called a liar by one who
+          believes otherwise, which who saw it so makes nothing of; no word of a secret deed goes to the head of a house
+      - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
+      - batch: word of a leaving drops a kept house (2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody asked which house another is of, who then hears that the other left it, no longer names that house
+      - batch: FIELDWORK, who is to be met in a town (2027-01-01)
+        added: 9
+        behaviour: >-
+          people of name who live in one town know one another, and whoever comes to live there later knows them and is known, at once with a post there; somebody above whoever goes round a town may be asked for, and sees them, or one of theirs hears the question, or nobody does, guards notwithstanding, and nobody who has been asked enough; whoever is played in the typed game says whether a caller is seen
+      - batch: a lease joins nobody (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          a lease is offered on no house and on no plot, so a yes to one takes nobody out of their own house
+      - batch: a cause is weighed by whoever signs for it (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          nobody orders, offers or pledges for the other side's cause as readily as for their own, and the choice stays there
       - batch: whoever leads a house openly is known for it (2027-01-01)
         added: 2
         behaviour: >-
@@ -45,6 +70,10 @@ lanes:
         added: 8
         behaviour: >-
           a lesson needs a better teacher and ends at trained; past that a rank comes of good work, one a year; seen work shows its doer's skill; people open the game knowing and misjudging one another's; a judge who knows the law makes more of the proof; every skill is drawn on somewhere
+      - batch: what people are good at, the second part (`ED-FA-0167`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          the same town keeps more of its grain under an able lord than a poor one, and what it loses is known there; dues that go astray are lost and not the town's; a deed done in secret is hidden by its doer's deceit and may reach whoever keeps the town; what is reported of a stock is what the season left; no one skill serves every post
       - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
         added: 3
         behaviour: >-
@@ -132,6 +161,10 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: a post emptied is filled (`ED-FA-0141`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          a paper about a post does not say it is filled; whoever turned a post down is not asked again that year, and two refusals of one day are told apart; a post offered by letter may be declined; emptying one weighs more where nobody is known for it; whoever comes forward has a home, leanings and a creed; somebody sent for before is asked before anybody new is sent for
       - batch: the disputed town (`ED-SE-0120`, 2027-01-01)
         added: 1
         behaviour: >-
@@ -160,10 +193,18 @@ lanes:
         added: 19
         behaviour: >-
           a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
+      - batch: the Church judges a deed (ED-FA-0144)
+        added: 5
+        behaviour: >-
+          the head of the Church declares one deed of somebody in office wrong and whose it was, once; everyone hears both; the like done again after that is judged as such; the one judged turns on the Church; a killing is laid at the right hand; and to speak of somebody is no judgment
       - batch: being gained on (`ED-FA-0144`, 2027-01-01)
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: no man sent home from an army at its floor (2027-01-01)
+        added: 1
+        behaviour: >-
+          an army at the least it may hold is offered no discharge, and a great one over its target still is
   engine:
     base: 1017
     warrants: []
@@ -173,6 +214,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: a storm is no open field (`ED-MB-0193`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          horse neither charge nor flank people who hold a wall, and do once it is lost there; 30,312 men storm 6,057 in waves, the foot in front as wide as the town and each body of levy behind, and through a breach in one row
       - batch: storms of towns (`ED-MB-0192`, 2027-01-01)
         added: 1
         behaviour: >-

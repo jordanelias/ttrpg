@@ -2166,6 +2166,11 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         gone = {c[1] for c, men in self.cell_start_troops.items() if men > 0} - {c[1] for c in self.standing_cells()}
         return any(c[1] + d in gone for c in cells for d in (-1, 0, 1))
 
+    def behind_wall(self, foe, cells):
+        """Whether `cells` of this unit stand on a wall that still holds against `foe`, who is storming it. Whoever comes up it comes up before the man there: nobody takes him in the flank or the rear
+        [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL MODIFIERS -- "Walls / fortifications | ... no flanking"]."""
+        return getattr(foe._unit, 'climbing', False) and not self.wall_carried(cells)
+
     def unit_gone(self):
         """A unit is gone when it has no men left, or all its columns are (no cell with men still stands)."""
         if self.troop_total() <= 0:
