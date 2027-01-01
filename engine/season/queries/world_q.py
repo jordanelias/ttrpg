@@ -82,6 +82,7 @@ from .person_q import conviction_stand    # v19 SIDES: how a creed judges what i
 from ..data.verbs import WISH_STEM
 from .person_q import believed_dead, gave_up, heard_captive, heard_dead
 from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
+from ..data.rosters import REALM_HOUSES
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
@@ -11187,8 +11188,27 @@ def wronged_or_unheard(w: World, p: Person, holder: str) -> bool:
 
 
 def may_call_to_account(w: World, p: Person, holder: str) -> bool:
-    """v19 MOTION 3: ONE WITH A VOICE IN PARLIAMENT (`has_voice`), NOT THE HOLDER, WHOM `holder` HAS WRONGED OR NOT HEARD."""
-    return p.id != holder and has_voice(w, p.id) and wronged_or_unheard(w, p, holder)
+    """v19 MOTION 3: ONE WITH A VOICE IN PARLIAMENT (`has_voice`), NOT THE HOLDER, WHOM `holder` HAS WRONGED OR NOT HEARD. The King is first given a season to put it right (`ED-FA-0119`): a wrong of this season moves
+    nobody against the throne yet, and one forgiven since moves nobody at all."""
+    if p.id == holder or not has_voice(w, p.id) or not wronged_or_unheard(w, p, holder):
+        return False
+    if account_seat(w, holder) != realm_head_seat(w) or holder in unheard_petitioners(w).get(p.id, ()):      # a petition is unheard only once a season has passed
+        return True
+    fx = w.fixtures
+    grounds = set(dispute_grounds(p, holder, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))
+    return any(c.id in grounds and c.when < w.tick for c in p.ledger)
+
+
+def throne_held_over(w: World, did: str) -> bool:
+    """ED-FA-0129, 0130: IS THE QUESTION `did` THE FIRST TO ASK THAT THIS KING BE UNSEATED: it is argued and counted, and everyone learns who voted how, but until an earlier one against him has failed no count unseats him.
+    So while the realm's houses are at peace; once two of them are at war, one count may. [ASSUMPTION; Jordan to correct: the first count fails whatever the votes; revert: return `False`]"""
+    d = w.dates[did]
+    if d["leave"] is not None or d["seat"] is None or d["seat"] != realm_head_seat(w):
+        return False
+    houses = sorted(faction_prop_id(f) for f in REALM_HOUSES)
+    if any(war_between(w, a, b) is not None for i, a in enumerate(houses) for b in houses[i + 1:]):
+        return False
+    return not any(x != did and e.get("against") == d["against"] and e.get("seat") == d["seat"] and e.get("failed") is not None for x, e in w.dates.items())
 
 
 def motion_stands(w: World, holder: str, now: tuple) -> bool:

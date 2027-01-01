@@ -16,7 +16,7 @@ from ..state import gate
 from ..state.carriers import Act, Tenure, View
 from ..decision import opening_set
 from .test_cp_t02_06_continuations import _kill
-from .test_motion import _fold, _wronged
+from .test_motion import _failed_once, _fold, _wronged
 
 KING, DUCHESS, DUKE = "p_npc_020", "p_npc_050", "p_npc_052"
 REICHARD, HOLDAR, HELJASON = "p_npc_037", "p_npc_073", "p_npc_071"
@@ -191,6 +191,7 @@ def test_the_day_counts_a_question_without_its_mover_and_only_those_who_heard_an
     for x in (HOLDAR, HELJASON, "p_npc_074", "p_npc_081", "p_npc_082"):
         _wronged(w, x, KING)
     d, did = _moves(w, HOLDAR, KING)
+    _failed_once(w, KING)      # the first count against a king carries nothing
     q = w.dates[did]
     assert (q["due_at"], q["due_day"]) == Q.next_sitting((0, 1)) and set(Q.members_of(w)) | {KING} == set(q["called"])
     _held(w, HOLDAR, "p_npc_083")
