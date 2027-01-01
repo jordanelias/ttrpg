@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED and HELD, 2027-01-01, with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Building is paused. Every number is an assumption, for Jordan to correct.
 
-Rulings answered: `ED-FA-0128` to `0135`, `ED-FA-0127`. **The three models lead** (Bismarck, Henry VIII, Richelieu with von Lohengramm). Jordan's Parliament scene is illustrative and sets no rule of behaviour; the archived papers come second (section 8). Nothing here names a person in code. What differs between the three is their rows.
+Rulings answered: `ED-FA-0127` to `0140`; `0141` and `0142` (filling posts) are decided and built elsewhere. **The three models lead** (Bismarck, Henry VIII, Richelieu with von Lohengramm). Jordan's Parliament scene is illustrative and sets no rule of behaviour; the archived papers come second (section 8). Nothing here names a person in code. What differs between the three is their rows.
 
 ## 1. What was run
 
@@ -10,33 +10,41 @@ Rulings answered: `ED-FA-0128` to `0135`, `ED-FA-0127`. **The three models lead*
 
 **One year, deed by deed** (worlds 0 to 3). `church_influence` at each close: 33, 38, 43, 48 in all four, the season cap every time. Wars, demands, towns seized, battles won: 0. Duchess: `compliance.given` 0, `withheld` 63; terms accepted 0, declined 71. Pleas put to the King 60, granted 10; to the Confessor 42, granted 21. Acts of the three toward an Altonian of the cast, or the reverse: 0. Between the three, nearly all dealing was the King's (225 offers to the dukes; the two dukes made 10 between them). World 1: the Duke's `motion`, carried; the Confessor strips the King; the Queen's `succeed`; the Duke's own refused.
 
-**Season by season** (the same worlds, `main` at `52116c01`, same game code; 5, 5, 6 and 5 seasons). 63 ruler-seasons. Read at each close: towns, votes, posts held by the house, its people, those sworn to the seat, soldiers, mean regard, coin. Weaker means more of these fell than rose, or the seat was lost.
+**Season by season** (the same worlds, `main` at `52116c01`, same game code; 6, 6, 7 and 6 seasons, not yet eight). 75 ruler-seasons. Weaker means more kinds of holding fell than rose.
 
-| | ended weaker |
+| read | ended weaker |
 |---|---|
-| coin counted | 12 of 63 (King 7, Duchess 3, Duke 2) |
-| coin left out, since it rose in all 63 | 23 of 63 |
+| towns, votes, posts, people of the house, people sworn, soldiers | **18 of 75** (King 7, Duchess 6, Duke 5): posts fell in 12, votes 11, sworn 5, people 3, soldiers 3 |
+| the same and mean standing (moves under 0.05 ignored) | 26 of 75 |
+| the holdings and coin, which rises for everyone whatever they do | 9 of 75 |
 
-Votes fell 15 times and rose 8; posts fell 13 and rose 8; towns never moved. Deaths among the three: 0. Regard, first day to last: Duchess to King fell in all four (-3.0 to between -4.2 and -13.6); King to Duke rose to 12.5 and 14.0 in two worlds; King to Duchess eased in three of four. **Not measured:** rights, debts, the Church's favour, which the game does not hold; eight seasons; what killed anybody, since two named officers died in world 0 and nobody of the three.
+In the year read by deeds, the three dismissed their own officers 17 times, 11 of them from dislike alone or in part. No other house's post was emptied by any of them.
+
+**Strain**, as regard, first day to last reading: Duchess to King -3.0 to -9.6, -2.1, -6.7 and -13.6, so it eased in world 1. King to Duke jumped from about -2 to above 12 in the third season of worlds 1 and 2, the season after the Duke's motion in world 1 and as he moved in world 2. **Cause not traced; it looks like a fault, and it contradicts "never any relief".** Find it before building C.
+
+Deaths among the three: 0. Others: Kolbrun Thale, Annalie Reichard, and in world 3 the Confessor, in his sixth season. Demands: 1 in 25 world-seasons, and no war: since `ED-FA-0125` (pull request 1082, 30 December) a war needs a demand first. In world 2 the Church's influence passed 60 (63) and nothing came of it.
+
+**Between the three:** 225 offers from the King to the dukes, 10 from the dukes. The King tried 18 times to revoke a duke's seat, always `revoke.unauthorized`. The Duke brought a motion against him in worlds 1 and 2, challenged him in both, and asked him into plots.
 
 **The trial.** Worlds 1 and 2, two seasons, on a copy of the repository with the three's pursuits, wants and lines rewritten (the Duchess still on Catherine, before `ED-FA-0131`). Control: the same seasons untouched. The Duke's lies fell from 41 and 15 to 4 and 2; the King's rose, and he put both dukes under warrant; the two dukes' mix of acts grew more alike (0.22 to 0.77, where 1 is identical). Rows alone do not do it.
 
-**The blind reading.** One reader, once, was given twelve sheets counting a year's acts, names removed. All twelve were sorted into the right three people. The King was named with fair confidence, by rank; Duke and Duchess were named rightly but at "low" and "very low" confidence. No sheet showed Altonia, the caste, or the Church used for an end.
+**The blind reading.** One reader, once, was given twelve sheets of *counts* of a year's acts, refused acts left out, names removed. So part of what it could not see is the sheet's fault. All twelve were sorted into the right three people. The King was named with fair confidence, by rank; Duke and Duchess were named rightly but at "low" and "very low" confidence. No sheet showed Altonia, the caste, or the Church used for an end.
 
 ## 2. The parts
 
 | | rests on, today | the least to add | cost, and what it touches |
 |---|---|---|---|
-| **A. Steps toward an aim** | `goals.yaml`: both dukes' "takes the Crown" have as object the house's *own* seat, and `goal_deeds: rule` lists only oaths, releases and harms to whoever sits there. `person_q._cause` already turns what someone's deeds did for one's house into regard | on `rule`: a claim made, a vote, a judgment, a blessing, a right granted to the claimant. Unseating the King is no step by itself (`07_axes.md`: hurting one house is no help to another). Check first that each kind records for whom it was done | rows, perhaps one field |
-| **B. Favour that follows use** | A gives `_cause` something to read. In the way: the Duchess's fixed sides (`goal_hafenmark_church_influence_suppressed`, `stance: -1`; a feud with Cardinal Olafsson) | that ambition becomes *the Church serves Hafenmark's claim and does not judge it*, with deeds both ways; a deed done by right of a post is also laid at its house (change H of `05_factions.md`, approved) | H as planned; one goal row |
-| **C. Being gained on** | `rosters.yaml: harm_grades`, which Strife's `harms_between` reads (branch `claude/v19-war`). `tenure.revoked` and `arrest.made` are there at 2 | at a third: a judgment found against you, a motion carried against you, a sworn lord won away. **Never one's own refused demand** (ruled) | each needs a `deed_touches` row. `harm_grades` also feeds how everybody feels, so play it with and without |
+| **A. Steps toward an aim** | `goals.yaml`: both dukes' "takes the Crown" have as object the house's *own* seat, and `goal_deeds: rule` lists only oaths, releases and harms to whoever sits there. `person_q._cause` already turns what someone's deeds did for one's house into regard | on `rule`: a claim made, a vote, a judgment, a blessing, a right granted to the claimant. Unseating the King is no step by itself (`07_axes.md`: hurting one house is no help to another). Check first that each kind records for whom it was done | rows, perhaps one field. Oaths to, and releases of, whoever sits there already count |
+| **B. Favour that follows use** | in the way: her fixed sides (`goal_hafenmark_church_influence_suppressed`, `stance: -1`; a feud with Cardinal Olafsson), **the must-answer stage `curb_the_confessor`** (`goal_stages`), and Hafenmark's strong side against Church power. And `person_q._cause` counts each kind of deed once for each one it touched, without fading, so a second favour adds nothing | delete the stage and the `stance`; reword the ambition, *the Church serves Hafenmark's claim and does not judge it*. Weigh the use **in the choice** (`ambition_pull`: what would this act do for my aim now, given what they last did about it), and not in regard, which cannot turn in a season. Change H, approved, lays a deed by right of a post at its house | the hardest of these to get right; one goal row and one term |
+| **C. Being gained on** | `harm_grades`, which Strife's `harms_between` reads (branch `claude/v19-war`). `tenure.revoked` and `arrest.made` are there at 2 | at a third: a judgment found against you, a motion carried against you, a sworn lord won away. **Never one's own refused demand** (ruled) | `deed_touches` names who did it and to whom, and has no place for **who brought it**. Parliament's count is the act of whoever presides, and a verdict is the judge's: in world 1 the Duke's motion would have been laid to Annalie Reichard and the Confessor. So one more role is needed. `harm_grades` also feeds how everybody feels: play it with and without |
 | **D. Yes, on a condition** | `instruments.yaml` forms already have `due` clauses, something a named person must be seen to do. An offer can be answered only yes, no, or by another offer | one more answer among the others, *yes, on a condition*, which the King's model leans to most: a motion, a plea or an offer is granted with one `due` clause attached. A missed condition is a broken promise, as now | the largest part |
 | **E. Seeing people beforehand** | `argue`, `tell` and `covenant` with a voter; `motion_side` decides each vote by wrongs, oaths and regard | one occasion: an open motion prompts its mover and whoever it touches to see those who will vote | one `occasion_answers` row and its stamp |
 | **F. First-day papers** | open cases, petitions, oaths, refused bonds, papers | rows, once Jordan has corrected the three pairs | content |
-| **G. Staying alive** | `world_q.mortal_terms`, the one place a felled or stricken body is judged | see section 4 | small |
+| **G. Staying alive** | the place where a dealt blow or illness is settled | see section 4 | small |
 | **H. Parliament's grants** | `motion` counts three kinds: unseat, empty a post of the realm, leave to levy or cede. Forms of lasting right exist (charter, farm, staple, immunity) | a fourth kind: the realm as grantor of one of those forms, ended only by another count. Condition by D | **some of the forms do nothing yet**: pull request 1100 holds back charter and staple until trade exists, and its immunity does not stop a levy. Start with a right that already bites |
 | **I. Informants** | see section 5 | | small |
 | **J. A refusal with a whom or a what** | `lines` name acts only (`choose.strike_scruples` compares the verb) | a line may be an act *with* a house, or *binding one* to something | one comparison and the loader's check |
+| **L. Loans and marriage** | no act makes a marriage, and the debt form is not landed (`instruments.yaml`) | nothing here: marriage is PACTS'. The ladder runs without them until then | none |
 | **K. Who they are** | `npc_registry.yaml`, `npcs.yaml` | section 3 | rows |
 
 **A fact said aloud** needs nothing new of its own: what one holds can be told before witnesses and argued in Parliament. What is missing is a *published* figure to be caught out. Left out; the Duke works with what informants bring.
@@ -54,10 +62,10 @@ Votes fell 15 times and rose 8; posts fell 13 and rose 8; towns never moved. Dea
 | `goals.yaml: goal_stages`: an aim's stages, each passed by a claim in the holder's own ledger | the grammar asks only whether one claim exists; a stage here needs *how many* judgments by one's own Church were heard by the one judged and followed by the same wrong. LADDERS (v19) already plans counts a person keeps of what they have heard: use that and no second count |
 | `utter` proclaims something of a person; `determine` needs a case | a judgment that names the deed (the claim it condemns) and its doer |
 | `off_confessor`: `determine` realm-wide; the concurrence in unseating a king | nothing |
-| `church_influence` (from 60, land may be taken: `ED-IN-0343`) | the Chronicle's. It opens step 4's last part and does not decide anyone's mind |
+| `church_influence` (`ED-IN-0343`: a clock "such that a theocratic attempted seizure occurs"; `ED-WR-0104`: the Church ratchets "until it attempts to seize lands and become a theocracy") | the clock is the Chronicle's. **Past its line it brings on the attempt to take land, and makes it likelier as it rises**, as ruled. Who joins the attempt is each churchman's choice |
 | the Cardinals' rows in `npc_registry.yaml`. Klapp has no belief written; Tormann is the only one whose faith in the Church is 3 and not 4 or 5 | rows |
 
-Not a clock: nobody turns because a number is reached, but because of what each has seen ignored. Axis 6 already says the wish to rule is faint at first.
+So two things meet: the clock brings the attempt, and what each has seen ignored decides who is for it. Jarnstal's row sets him against the Confessor in every world (`npcs.yaml: concerns`), so without a change he will always be the one who refuses. Axis 6 already says the wish to rule is faint at first.
 
 ### The Duchess's right, and a second head of the faith (`ED-FA-0137`)
 
@@ -86,15 +94,15 @@ Not a clock: nobody turns because a number is reached, but because of what each 
 ## 4. Staying alive
 
 - **Whom.** Whoever leads one of the realm's three houses when the world begins (`goal_deeds: houses`, less the Löwenritter), for eight seasons. Then whoever leads any house. No name is read. [ASSUMPTION: the Confessor and the other leaders get only the second part]
-- **How.** In `mortal_terms`: the blow lands, wounds, and is exposed as now; it does not kill. Nothing tells the player.
+- **How.** At the end of the fight or illness that is dealt, and only there: the blow lands, wounds and is exposed as now, and all but never kills (*largely* immune). **Not in `mortal_terms`**, which also feeds what an attacker, and the player, believe the odds to be (`seam/wrappers/combat.py`): they would read that the ruler cannot die.
 - **After eight seasons**, killing one takes a cause already on record: a plot laid four seasons before, with a member of the victim's household in it; a guard sworn to the victim's seat in such a plot; or capture in a war and a sentence. Illness and age return.
 - **What stays possible throughout:** wounding, capture, arrest, exposure, disgrace.
-- **Unseating.** World 1 shows a king removed in his second season by one motion. `ED-FA-0130` reads power as held through the soft time, so until the conflict breaks, a motion against the head of a house needs a wrong left unmended for a season (`ED-FA-0119`, decided and to be built) **and** must already have failed once. [ASSUMPTION; Jordan to correct: this is my reading of two rulings together]
+- **Unseating**, which concerns the King only, since Parliament cannot empty a duke's seat. World 1 shows a king removed in his second season by one motion. `ED-FA-0130` reads power as held through the soft time, so until the conflict breaks, a motion against the King needs a wrong left unmended for a season (`ED-FA-0119`, decided and to be built) **and** must already have failed once. [ASSUMPTION; Jordan to correct: this is my reading of two rulings together]
 
 ## 5. Informants
 
 - **Keeping one** is `retain`, the offer of service, made by anyone who leads a house or holds a post that may fill others. It opens an oath to that seat, paid each term (`upkeep_of`), which lapses when nobody pays. Found on `main`: about 150 offers refused and two accepted in four world-years. Why was not traced; it has to work first.
-- **What is added:** the service may be *to listen*: the person stays where they live and sends word of what they have seen or heard there. They tell by the ordinary rules, so they can be wrong, slow, or silent about one they love; what they will not say, the fieldwork design's "what people keep back" decides (pull request 1124), and a visitor learns it by the same rule.
+- **What is added:** the service may be *to listen*: the person stays where they live and sends word of what they have seen or heard there. **What they say when asked is the fieldwork design's rule, and not a second one** (`02_for_the_builder.md`, section 6, pull request 1124; `ED-FI-0060`): tell it and how they know, tell part, lie, refuse, or say they do not know. Pay is one weight in that and no guarantee, and the one who pays is not told that something was kept back.
 - **Like any other investment.** The game has one way of paying for something that lapses, and this is it. No level and no meter: two informants hear more than one; one who has lived in a town for a year has more people who talk to them; an unpaid one is gone.
 - **Risk.** Watching can be noticed (`watcher.seen`). Someone found out can be charged, or offered more to serve the other side, by the same act.
 - **The Spymaster** holds a post that today may only issue papers. Her written needs (`cases/chain/NPC2.yaml`) ask for more; this gives her the first of them and no new kind of post. She keeps informants for the Crown if her post is given the right to retain. This narrows `ED-787`, as `ED-FA-0133` says: the Duke gets no better price, and his rows make him choose it.
@@ -103,7 +111,7 @@ Not a clock: nobody turns because a number is reached, but because of what each 
 
 No total is made. Each close, for each house: towns, votes, posts, people sworn or won, coin and stores, soldiers, lasting rights held, the Church's favour, debts owed to it. **A ruler ends a season weaker when more of these fell than rose.** The reading is for testing and for the Chronicle; no one in the world reads it, and nothing is topped up.
 
-**Can the rules deliver it?** On `main`, no: see section 1. Nothing makes a ruler look for what was lost: change E of `03_design.md` (a seat-holder feels what they stand to lose by sitting still) is the approved remedy, and with A, C and D it should make a good season usual. It cannot make it certain. Certainty would need a thumb on the scale, which is Jordan's choice 1.
+**Can the rules deliver it?** On `main`, no: 18 of 75. The first cause is that they dismiss their own officers and the posts stand empty, which `ED-FA-0141` answers. Beyond that, nothing makes a ruler look for what was lost: change E of `03_design.md` (a seat-holder feels what they stand to lose by sitting still) is the approved remedy, and with A, C and D it should make a good season usual. It cannot make it certain. Certainty would need a thumb on the scale, which is the one choice put to Jordan.
 
 **Does the source run dry?** Land, towns and votes are fixed and posts nearly so. Of 46 named people, 20 belong to the three houses; four are of the Guilds, four of the Restoration, four of the Löwenritter, seven of the Church. That is too few for three rulers to win one each season for two years. Rights, debts and knowledge have no such limit, so **without D, H and I the gains stop**, and the rulers must take from each other, which is war. That may be how the soft time ends of itself.
 
@@ -111,10 +119,10 @@ No total is made. Each close, for each house: towns, votes, posts, people sworn 
 
 Three worlds or more, eight seasons, unless a row says otherwise.
 
-1. **Every season.** In the soft time any of the three ends a season weaker more than once in eight; or the harms standing between any two houses are fewer at a season's close than at the one before.
+1. **Every season.** In the soft time any of the three ends a season weaker more than once in eight, by what they hold; or, over a year, two of the three have done one another no wrong. (Not the harms standing: forgetting lowers those.)
 2. **The climb.** War between houses opens before the fifth season, or in none of the worlds by the twelfth; or opens where fewer than two soft means were used.
-3. **Alive.** Any of the three dies in the first eight seasons, in twenty worlds. Attempts must still happen: none at all is also wrong.
-4. **Who is who.** A reader given a year told in sentences, names and ranks removed, cannot name each ruler *and point to the deed that shows the aim*. Sorting them into three is not enough: today's game passes that.
+3. **Alive.** Any of the three dies in the first eight seasons, in twenty worlds. Attempts must still happen, and an attacker must believe they could succeed.
+4. **Who is who.** First tell today's game the same way, in sentences, as the control. A reader given a year told in sentences, names and ranks removed, cannot name each ruler *and point to the deed that shows the aim*. Sorting them into three is not enough: today's game passes that.
 5. **Swapped aims**, the control. Give the Duke the Duchess's aims and lines and leave his temper: if the reader still calls him the Duke, only habit shows.
 6. **The Duchess and the Church.** Two copies of one world: its court finds for her in one, against her in the other. She treats it the same next season; or she is never seen to do both in any world.
 7. **An empty throne.** Unseat the King by hand. A season later the Duchess has done nothing about it.
@@ -132,6 +140,12 @@ Three worlds or more, eight seasons, unless a row says otherwise.
 | The archived character papers (bare names, intent only: `npc_foils_v30_infill.md`, `npc_character_analyses_v30.md` and its infill, `npc_behavior_v30.md`, `baralta_v30.md`, `baralta_crown_claim_v30_infill.md`) | used at Jordan's word (`ED-FA-0134`), second to the models. They also name Manuel I Komnenos for the King, and Isabella I and Theodora for the Duchess: colour, not models. **Not carried:** the King's "not flinching"; the Duke's and the King's knowledge of the Thread (`ED-IN-0611`); the Duchess as only ever curbing the Church |
 | The King is northern Einhir in the timeline; `ED-IN-0611` gives Valorsmark as central | the later word [ASSUMPTION; Jordan to correct: what is said of the house is true of its King] |
 | `ED-FA-0112` ends a war when its aim is met | untouched; war is Strife's |
+
+**What the archived papers add**, second to the models: the King has managed six pressures for 27 years and doubts the caste without deciding; the Duchess takes her successes as God's favour, would put down the Restoration harder than the Church would, and does not see the caste as a wrong; to the Duke, ambition and reform are one thing. *How they misread one another:* the King takes the Duke for a grievance to be managed, and is unsure how far the Duchess's ambition goes; the Duchess takes the King's doubt for weakness; the Duke thinks the King competent at the wrong thing, yet depends on the calm he keeps. Duchess and Duke might still need each other if the throne weakens.
+
+**Used nowhere yet:** Maret Uln, the Duke's operative, torn toward the Restoration, is the natural first informant to fail him.
+
+**The Church's tests.** Wrong if it wants to rule in the first year, or in the same season in every world; if its judgments are always just or always a pretext; if the same churchman is first, or refuses, in every world; if the attempt never comes while its influence stands high; or if a player cannot name the unmended wrongs behind it.
 
 ## 9. What the history supports
 
@@ -151,4 +165,4 @@ Approach, not biography. Extracts and passages only, gathered by three sessions;
 
 ## Review record
 
-REVIEW
+One critic (Opus, extra effort), once, on all three pages, after which they were mended once and not read again. **It held:** the direction; that the crown goals point at the house's own seat; that no part names a person in code; the absences (war, deaths, Altonia). **Mended:** the Church's clock, which I had softened against two rulings; a choice that Jordan had already ruled on, and another that misquoted "hold on to or increase"; the Duke's backing of the Restoration and the King's "precarious peace", both left out; "nothing climbed", which the runs contradict; the strain and weakness figures; parts B, C and G, which would not have worked as written; stock figures and neat reversals in all three pages; the length of the first, cut by half. **Found by me while mending:** the King's sudden warmth toward the Duke, in two worlds, untraced. **Not checked by it:** the history links, the pull requests, the counts of offers, orders and pleas.
