@@ -151,3 +151,50 @@ def test_every_skill_is_drawn_on_somewhere():
     assert set(CAPABILITIES) == set(VERB_CAPABILITY.values()), set(CAPABILITIES) - set(VERB_CAPABILITY.values())
     rolled = {row.capability for row in VERB_TABLE.values() if row.governing}
     assert {"management", "law", "deceit", "argue", "command"} <= rolled
+
+
+def _season_kept(rank, attribute, seasons=8, seeds=10):
+    """For each of `seeds` worlds: how much of the town's grain the seasons spoil, in the thousand a season, and how much of its house's share arrives, per cent, under a lord of that skill and those attributes."""
+    from ..boot.realm import build_realm
+    from ..loop import keeping as K
+    w, out = build_realm(0, 15), []
+    seat = next(o for o in w.offices.values() if K.lord_seat(w, o) and world_q.hold_force(w, o.id) is not None)
+    town = next(t for t, g in w.rungs.items() if g.kind == "settlement" and world_q.enclosing_territory(w, t) == seat.rung)
+    lord = w.persons[world_q.hold_force(w, seat.id).subject]
+    lord.capability, lord.attributes = {"management": rank}, {**lord.attributes, "attr.mind.acuity": attribute, "attr.mind.focus": attribute}
+    for w.world_seed in range(seeds):
+        rows = []
+        for w.tick in range(seasons):
+            kept = K.keeping(w)
+            assert kept[seat.rung].keeper == lord.id
+            rows.append((K.share(w, kept, town, "rot"), K.share(w, kept, town, "dues")))
+        out.append(tuple(sum(c) / seasons for c in zip(*rows)))
+    return out
+
+
+def test_the_same_town_keeps_more_under_an_able_lord_than_a_poor_one():
+    able, poor = _season_kept(5, 4), _season_kept(0, 2)
+    assert all(a[0] < p[0] and a[1] >= p[1] for a, p in zip(able, poor, strict=True))
+    assert sum(p[0] for p in poor) > 1.5 * sum(a[0] for a in able)
+    ordinary = _season_kept(0, 4)
+    assert sum(o[0] for o in ordinary) / len(ordinary) < 115            # an ordinary lord, about as the flat rate was
+
+
+def test_a_season_badly_kept_costs_grain_and_coin_and_is_known(monkeypatch):
+    from ..boot.realm import build_realm
+    from ..harness import populated
+    from ..loop import keeping as K, matter as M
+
+    def played(band):
+        real = K.keeping
+        monkeypatch.setattr(M, "keeping", lambda w: {land: k._replace(band=band) for land, k in real(w).items()})
+        w = build_realm(0, 15)
+        populated.run(1, 0, w=w)
+        monkeypatch.undo()
+        return w, *(sum((r.stores or {}).get(kind, 0) for r in w.rungs.values()) for kind in ("grain", "coin"))
+    (w, grain, coin), (_w, more, paid), (quiet, _g, _c) = played("Failure"), played("Overwhelming"), played("Success")
+    assert grain < more and coin < paid
+    assert not [e for e in quiet.log if e.kind.startswith("town.kept")]
+    told = [(p, c) for p in w.persons.values() for c in p.ledger if c.predicate == "kept_badly"]
+    assert told and all(c.value in w.persons for _p, c in told)
+    assert any(believed_capability(p, c.value, "management", w.tick, w.fixtures.claim_decay()) is not None for p, c in told if p.id != c.value and not p.is_cohort)

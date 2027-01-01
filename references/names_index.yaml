@@ -466,6 +466,8 @@ entries:
   event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
   event.army.unpaid: {canonical: "army unpaid", category: event_kind, enforce: warn}
   event.purse.changed: {canonical: "purse changed", category: event_kind, enforce: warn}
+  event.town.kept_well: {canonical: "town kept well", category: event_kind, enforce: warn}
+  event.town.kept_badly: {canonical: "town kept badly", category: event_kind, enforce: warn}
   event.hunger.began: {canonical: "hunger began", category: event_kind, enforce: warn}
   event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
   event.motion.carried: {canonical: "motion carried", category: event_kind, enforce: warn}

@@ -6301,7 +6301,9 @@
             "site.built": "settlement",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
-            "matter.docketed": "realm"
+            "matter.docketed": "realm",
+            "town.kept_well": "settlement",
+            "town.kept_badly": "settlement"
           }
         },
         "town_news": {
@@ -7344,7 +7346,9 @@
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
             "dearth_ended": "dearth.ended",
-            "army_unpaid": "army.unpaid"
+            "army_unpaid": "army.unpaid",
+            "kept_well": "town.kept_well",
+            "kept_badly": "town.kept_badly"
           }
         },
         "capabilities": {
@@ -7429,6 +7433,7 @@
           "crisis": "loop/resolve.py::_crisis_net_sigma",
           "notice": "notice.py::notice",
           "mortal": "seam/wrappers/combat.py::_mortal_operands",
+          "keeping": "loop/keeping.py::keeping",
           "field": "seam/wrappers/mass_battle.py::command_record"
         },
         "capability_site_reads": {
@@ -7454,6 +7459,12 @@
             },
             "edge": {
               "key": "attr.mind.perception",
+              "side": "actor"
+            }
+          },
+          "keeping": {
+            "dice": {
+              "key": "management",
               "side": "actor"
             }
           },
@@ -8156,6 +8167,29 @@
               "want": 1.0,
               "illness": 1.0,
               "hardship": 0
+            }
+          }
+        },
+        "keeping_bands": {
+          "source": "ED-FA-0158 (Jordan approved the page; the figures are the builder's, `proposals/2027-01-01-skills/02_for_the_builder.md` 5.1).",
+          "open": false,
+          "note": "WHAT A SEASON'S KEEPING IS WORTH, BY BAND, PER CENT (`loop/keeping.py`). `rot`: of the usual spoiling (`store_spoil`), so of grain's 50 in the thousand 10, 35, 65 or 100 is lost. `dues`: of the ruling house's share of the town's coin, how much arrives; the rest is lost and nobody has it. At the shipped difficulty an ordinary lord loses 48 in the thousand, so the realm is no hungrier for an average lord. `[ASSUMPTION; Jordan to correct]` for every figure. All at 100 is the control.",
+          "values": {
+            "Overwhelming": {
+              "rot": 20,
+              "dues": 100
+            },
+            "Success": {
+              "rot": 70,
+              "dues": 100
+            },
+            "Partial": {
+              "rot": 130,
+              "dues": 90
+            },
+            "Failure": {
+              "rot": 200,
+              "dues": 75
             }
           }
         },
@@ -11761,6 +11795,30 @@
               "side": "tender",
               "level": "minor",
               "per": "rank"
+            },
+            {
+              "use": "keeping",
+              "role": "dice",
+              "key": "management",
+              "side": "actor",
+              "add": "pool_add",
+              "floor": "pool_floor"
+            },
+            {
+              "use": "keeping",
+              "role": "edge",
+              "key": "attr.mind.acuity",
+              "side": "actor",
+              "level": "minor",
+              "per": "mid"
+            },
+            {
+              "use": "keeping",
+              "role": "edge",
+              "key": "attr.mind.focus",
+              "side": "actor",
+              "level": "minor",
+              "per": "mid"
             },
             {
               "use": "field",

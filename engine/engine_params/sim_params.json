@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 638,
-    "uncited": 516,
+    "total": 639,
+    "uncited": 517,
     "of_which_assumption_grade": 7
   },
-  "count": 638,
+  "count": 639,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 76,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 333,
+    "engine.season.settings": 334,
     "engine.season.realm": 11
   },
   "params": [
@@ -5723,6 +5723,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-496`, swept off (control) / on (SHIPPED, R07.fi B98.18)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.keeping_ob",
+      "name": "keeping_ob",
+      "value": "demanding",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2436`, swept plain / routine / demanding (SHIPPED) / hard",
       "citation": null,
       "citation_grade": null
     },

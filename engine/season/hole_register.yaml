@@ -10085,6 +10085,17 @@ rows:
     site:      "Fixtures skill_seen, read by `loop/witness.py::_skill_shown`"
     sweep:     [null, [1, 4], [0, 5]]
     unblocks:  "people better and worse at what they do (ED-FA-0143)"
+
+  - id:        H-2436
+    tier:      1
+    hole:      "HOW HARD A SEASON'S ORDINARY WORK IN A TOWN IS, AND WHAT EACH BAND OF IT IS WORTH. No document gives either; the page Jordan approved (ED-FA-0158) marks the numbers guesses."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.keeping_ob` and `engine/season/rosters.yaml: keeping_bands` the two homes"
+    grade:     "assumption"
+    default:   "demanding -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures keeping_ob, read by `loop/keeping.py::keeping`"
+    sweep:     ["plain", "routine", "demanding", "hard"]
+    unblocks:  "a town kept well or badly by whoever holds it (ED-FA-0143)"
     cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
     source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
 

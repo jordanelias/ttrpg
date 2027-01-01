@@ -488,6 +488,8 @@ rosters:
       # [ASSUMPTION; medium; Jordan to correct; revert: `Fixtures strife_reach` False, or delete this row]
       from_strife: settlement   # H-1143
       matter.docketed: realm
+      town.kept_well: settlement      # ED-FA-0158: whoever lives there knows how their lord kept it; the seats over it read it as they read its stores
+      town.kept_badly: settlement
 
   town_news:
     source: "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]"
@@ -2050,6 +2052,9 @@ rosters:
       dearth_ended: "dearth.ended"
       # v19 MONEY (`loop/money.py`): an army's units its house did not pay this season.
       army_unpaid: "army.unpaid"
+      # ED-FA-0158 (`loop/keeping.py`): a lord kept their town very well, or badly, this season.
+      kept_well: "town.kept_well"
+      kept_badly: "town.kept_badly"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
@@ -2099,6 +2104,7 @@ rosters:
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
     notice: notice.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
     mortal: seam/wrappers/combat.py::_mortal_operands   # B15.07 (PHY_A A3): the mortal-wound draw's levels, carried on `PersonalCombatInput.mortal`
+    keeping: loop/keeping.py::keeping   # ED-FA-0158: how well a lord kept their town this season
     field: seam/wrappers/mass_battle.py::command_record   # B19.70 (27A-6): a commander's and an officer's record on `MassBattleInput.commanders` and `UnitRow.officer`; the dice row's pair rides the input raw
 
   # WHAT A SITE'S READER READS OF A ROW, where it reads the row by ROLE and not by the row's other columns (B04 Phase 3): a row
@@ -2114,6 +2120,8 @@ rosters:
     notice:
       dice: {key: inquiry, side: actor}
       edge: {key: attr.mind.perception, side: actor}
+    keeping:
+      dice: {key: management, side: actor}      # its `edge` rows are every attribute row of the site (`edge.site_net_sigma`)
     field:
       dice: {key: command, side: each}      # the builder reads one skill row; its two `edge` rows are every attribute row of the site (`edge.site_net_sigma`)
 
@@ -2864,6 +2872,18 @@ rosters:
       summer: {yield: 0.0, want: 1.0, illness: 1.0, hardship: 0}
       autumn: {yield: 1.0, want: 1.0, illness: 1.0, hardship: 0}
       winter: {yield: 0.0, want: 1.0, illness: 1.0, hardship: 0}
+  keeping_bands:
+    source: "ED-FA-0158 (Jordan approved the page; the figures are the builder's, `proposals/2027-01-01-skills/02_for_the_builder.md` 5.1)."
+    open: false
+    note: >-
+      WHAT A SEASON'S KEEPING IS WORTH, BY BAND, PER CENT (`loop/keeping.py`). `rot`: of the usual spoiling (`store_spoil`), so of grain's 50 in the thousand 10, 35, 65 or 100 is lost. `dues`: of the ruling
+      house's share of the town's coin, how much arrives; the rest is lost and nobody has it. At the shipped difficulty an ordinary lord loses 48 in the thousand, so the realm is no hungrier for an average lord.
+      `[ASSUMPTION; Jordan to correct]` for every figure. All at 100 is the control.
+    values:
+      Overwhelming: {rot: 20, dues: 100}
+      Success: {rot: 70, dues: 100}
+      Partial: {rot: 130, dues: 90}
+      Failure: {rot: 200, dues: 75}
   season_band_factors:
     source: "ED-SE-0106 (Jordan): a season's weather is good, ordinary or bad. One keyed draw on the one four-band ladder (A-54), read as one of the three (`data/rosters.py::WEATHER_OF_BAND`)."
     open: false
@@ -6058,6 +6078,10 @@ tables:
       # [ASSUMPTION; medium; Jordan to correct: both attributes govern command at one `minor` step a point -- basis: `27_MB_A` §1 ladder step 4 (the level table has no step below `minor`, so the
       # 2026-06-02 directive's 2 : 1 ratio is not reproduced; the Presence row at `moderate` restores it, and the calibration reads both); revert: delete the three rows, and the record reads the
       # untrained score and no level.]
+      # ED-FA-0158: WHAT A LORD BRINGS TO THE SEASON'S ORDINARY WORK: the skill `management`, with Reason and Focus, one `minor` step a point from the scale's mid-point. [ASSUMPTION; Jordan to correct]
+      - {use: keeping,           role: dice,      key: management,           side: actor, add: pool_add, floor: pool_floor}
+      - {use: keeping,           role: edge,      key: attr.mind.acuity,     side: actor, level: minor, per: mid}
+      - {use: keeping,           role: edge,      key: attr.mind.focus,      side: actor, level: minor, per: mid}
       - {use: field,             role: dice,      key: command,              side: each, add: pool_add, floor: pool_floor}
       - {use: field,             role: edge,      key: attr.social.charisma, side: each, level: minor, per: mid}
       - {use: field,             role: edge,      key: attr.mind.acuity,     side: each, level: minor, per: mid}

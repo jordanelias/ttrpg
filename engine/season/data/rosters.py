@@ -1106,7 +1106,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "army_unpaid", "kept_well", "kept_badly"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1121,6 +1121,8 @@ LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
 ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
+KEPT_WELL, KEPT_BADLY = LOGGED_KINDS["kept_well"], LOGGED_KINDS["kept_badly"]      # ED-FA-0158
+KEPT_KINDS = frozenset({KEPT_WELL, KEPT_BADLY})
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
@@ -1190,6 +1192,19 @@ def check_season_band_factors(mapping: dict) -> dict:
 
 
 SEASON_BAND_FACTORS = check_season_band_factors(roster_map("season_band_factors", "values"))
+
+
+def check_keeping_bands(mapping: dict) -> dict:
+    """`rosters.yaml: keeping_bands` has one row for each band of the ladder, each a whole per cent of at least 0 for `rot` and, no more than 100 (nobody mints coin), for `dues`."""
+    labels = {d.name.capitalize() for d in _Degree}
+    bad = sorted(b for b in {*mapping, *labels} if set(row := mapping.get(b) or {}) != {"rot", "dues"} or b not in labels
+                 or any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in row.values()) or row["dues"] > 100)
+    if bad:
+        raise Unspecified(f"`keeping_bands` is wrong at {bad}", "rosters.yaml -- keeping_bands", needs="`{rot, dues}` in whole per cent for each band, `dues` no more than 100", law="ED-FA-0158")
+    return dict(mapping)
+
+
+KEEPING_BANDS = check_keeping_bands(roster_map("keeping_bands", "values"))
 
 
 def _check_scale_of_rung(mapping: dict, kinds) -> None:
