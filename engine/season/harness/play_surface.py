@@ -79,7 +79,7 @@ from typing import Any, Callable, MutableMapping, Mapping, Optional, Sequence
 from ..boot.chooser import Callback, Chooser, chooser, dispatching_chooser, seat_space, take_reversed
 from ..boot.realm import build_realm
 from ..data import goals as goals_data
-from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
+from ..data.days import LATER, LETTERS, MET, NO, NO_END, REPLY, TALK, WROTE, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEASONS_OF_YEAR, SEEN_PREDICATE
@@ -96,7 +96,7 @@ from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-from ..queries.person_q import known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
+from ..queries.person_q import BESTED, known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -741,6 +741,8 @@ def stop_reasons(p: Any, kept: Kept, since: Optional[Kept]) -> tuple:
 MATTERS_SHOWN, ASKS_SHOWN, CHOICES_SHOWN = 4, 2, 5
 #: How many of those who may be taken up after a death are shown before `more`.
 HEIRS_SHOWN = 10
+#: The deeds word of which comes as one claim of whoever did it and one of what they did it with (`Pages._whose`): `telling.yaml` tells each of a person as their own doing.
+TWO_CLAIMS = ("office.established", "covenant.offered", "dispensation.issued", "dispensation.ignored", "proposition.uttered", "proposition.believed", "plot.laid")
 #: What a player may ask for beyond the page, and what answers it.
 PAGE_MORE = {"more": "choices", "news": "all_news", "known": "all_known", "calendar": "calendar", "towns": "towns", "self": "self_lines", "talks": "talks"}
 class NobodyCalled(Forbidden):
@@ -776,7 +778,9 @@ class Pages:
         self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
         self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
         self.left = False                              # whether the player has left the rest of this talk to them (`played_host`)
-        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved)`
+        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved, whether it is argued)`
+        self.sheet: Any = None                         # the stop that is open, `None` before the first
+        self.cares: dict = {}                          # person -> the three things they cared for most at their last stop
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
 
     def words_for(self, p: Any) -> Any:
@@ -796,6 +800,10 @@ class Pages:
         self.asked = asked_of(sheet.view.questions, w.records)
         self.kept = self.books[pid] = noted(w, self.person, self.off, self.books.get(pid) or Kept(), (w.tick, self.day, self.last), self.asked)
         self.fresh = self.news(self.person)
+        cares = _cares(self.sheet.pursuits)
+        if self.cares.get(pid, cares) != cares:
+            self.fresh.append(_sentence(self.t.page["cares"].format(what=", ".join(cares))))
+        self.cares[pid] = cares
 
     # -- what has happened that they know of ---------------------------------------------------
 
@@ -805,15 +813,24 @@ class Pages:
         newest = {(c.subject, str(c.predicate).partition(":")[0] if c.predicate.startswith(HELD_BY_PREDICATE) else c.predicate): c.id for c in sorted(p.ledger, key=lambda c: (c.when, c.lap))}
         first_hand = {(c.subject, c.predicate) for c in p.ledger if c.teller is None}
         link, seen, out = world_q.events_by_claim(self.w), _seen_index(p.ledger), {}
+        there = max(((c.when, c.lap) for c in p.ledger if c.subject == p.id and c.predicate == "travel.moved" and c.id not in known), default=(-1, 0))
+        of = lambda c: None if (e := link.get(c.id)) is None else e.id
+        beaten = {of(c) for c in p.ledger if c.subject == p.id and c.predicate == "argument.lost"} - {None}
+        ended = {(c.subject, c.when, c.lap) for c in p.ledger if c.predicate == "commitment.ended"}
+        whose = self._whose(p)
         for r in account(p, ()):
             c, stem = r.claim, str(r.claim.predicate).partition(":")[0]
-            if c.id in known:
+            if c.id in known or (c.subject == p.id and c.predicate == "pursuit.moved"):          # what they care for now is said as it is (`_read`)
                 continue
+            if (c.predicate == BESTED and of(c) in beaten) or (c.predicate == "travel.set_out" and c.subject == p.id and (c.when, c.lap) <= there) or (c.predicate == "tenure.closed" and (c.subject, c.when, c.lap) in ended):
+                continue                               # the same thing, told by its other claim
             if p.id in (c.subject, str(c.predicate).partition(":")[2], c.value) and ((c.subject, c.predicate) in first_hand if c.teller is not None else c.predicate not in self.t.sentences):
                 continue                               # how things stand with them, and what they are told of themselves and knew at first hand
             if c.predicate not in self.t.sentences and newest[c.subject, stem if stem == HELD_BY_PREDICATE else c.predicate] != c.id:
                 continue                               # how a thing stood, and they have heard since how it stands
-            text = self.words.say(p, r, link, seen)
+            if c.id in whose.values():
+                continue                               # told with what it was done to
+            text = self.words.claim(c.subject, c.predicate, c.value, next(x.subject for x in p.ledger if x.id == whose[c.id])) if c.id in whose else self.words.say(p, r, link, seen)
             if text is None:
                 continue
             vague = self.words.vague(text, p)
@@ -829,11 +846,25 @@ class Pages:
                                         and (what := self.meant.get(p.id, {}).get((f["verb"], f["key"], f["about"])))]
         return [*map(_sentence, dict.fromkeys(fates_)), *map(_sentence, sorted(out, key=out.get))]
 
+    def _whose(self, p: Any) -> dict:
+        """`{the claim of a paper, a post or a thing said: the claim of whoever it was}` for a deed that reached `p` as two claims, one of each: of one day and by one road, where they hold no other of
+        that kind from that day, so that the two can only be one deed. Theirs to work out, and off their own ledger alone."""
+        by: dict = {}
+        for c in p.ledger:
+            if c.predicate in TWO_CLAIMS and c.doer != p.id and c.subject != p.id:
+                by.setdefault((c.predicate, c.when, c.lap), []).append(c)
+        out = {}
+        for both in by.values():
+            who, what = ([c for c in both if (c.subject in self.names) is named] for named in (True, False))
+            if len(who) == len(what) == 1 and (who[0].source, who[0].chain) == (what[0].source, what[0].chain) and self.words.name(what[0].subject) != "something":
+                out[what[0].id] = who[0].id
+        return out
+
     def shown_news(self, room: int = MATTERS_SHOWN) -> list:
-        """The page's few: one line of what came of their own doing, and the rest what they have heard."""
+        """The page's few: two lines at most of what came of their own doing, and the rest what they have heard."""
         fresh = [x for x in self.fresh if x not in self.vague]
         mine = [x for x in fresh if x.startswith("They ")]
-        return (mine[:1] + [x for x in fresh if x not in mine])[:room]
+        return (mine[:2] + [x for x in fresh if x not in mine])[:room]
 
     # -- what is asked of them ------------------------------------------------------------------
 
@@ -850,9 +881,13 @@ class Pages:
             of = next((x for r in self.off.rows if what[0] in (r.candidate.subject, r.candidate.operands.get("plea"))
                        and (x := r.candidate.operands.get(PLEADER_KEY) or r.candidate.operands.get(ISSUER_SEAT_KEY))), None)
             of = of[0] if isinstance(of, tuple) else of
+            offers = [x for r in self.off.rows if kind == "terms_held" and r.candidate.subject == what[0] and isinstance(x := r.candidate.operands.get(ISSUER_SEAT_KEY), tuple) and x[1] in self.words.read]
+            if offers:                                 # the row names who made the offer and the paper it is in
+                out += [self.t.page["offered"].format(who=name(maker), what=name(paper).replace(f"{name(maker)}'s ", "the ", 1), whom=name(what[0])) for maker, paper, *_ in offers]
+                continue
             thing = f"an offer resting on {name(what[0])}" if what[0] in self.w.propositions else name(what[0])
             out.append(f"{thing} waits for their answer" + (f", from {name(of)}" if of else ""))
-        return list(dict.fromkeys(map(_sentence, out)))
+        return list(dict.fromkeys(_sentence(as_they(x, name(self.pid))) for x in out))
 
     def aims(self) -> list:
         return [self.words.proposition(a.question.about) for a in self.s.asked if a.question.source == "need"]
@@ -916,10 +951,12 @@ class Pages:
         posts = [self.words.office(x).removeprefix("the office of ") for kind, x in self.s.holdings if kind == "hold" and x in w.offices]
         state = [f"hold the office of {' and '.join(posts)}"] if posts and not self.first else []
         state += ["are hurt"] if self.s.body < self.person.body_ceiling else []
-        state.append(f"can begin {self.s.budget} more thing{'' if self.s.budget == 1 else 's'} this season" if self.s.budget else "can begin nothing more this season")
+        left = Allowance.of(self.s.budget, w.fixtures).left()
+        some = lambda n, what: f"{n or 'no'} {what}{'' if n == 1 else 's'}"
         lines = [_sentence(f"{self.season(w.tick)}, days {self.day} to {self.last}. {name(self.pid)[:1].upper() + name(self.pid)[1:]}{' is at ' + at if at else '' if rung else ' is on the road'}"),
                  *([_sentence(_describe(self.words, creation_sheet((self.person,))[0]))] if self.first else []),
-                 _sentence("They " + ", ".join(state[:-1]) + (" and " if state[1:] else "") + state[-1])]
+                 *([_sentence("They " + " and ".join(state))] if state else []),
+                 _sentence(self.t.page["left"].format(met=some(left[MET], "long meeting"), talk=some(left[TALK], "short talk"), wrote=some(left[WROTE], "letter")))]
         asks = self.asks()
         asked = [f"Asked: {x}" for x in asks[:ASKS_SHOWN]] or [f"On their mind: {x}." for x in self.aims()[:1]]
         asked += [f"Ahead: {x}" for x in self.calendar(FIRM)[:1]]      # what is under way, or the next day that is set
@@ -941,7 +978,7 @@ class Pages:
 
     def ask(self, word: str) -> Optional[list]:
         reader = PAGE_MORE.get(word.strip().casefold())
-        return None if reader is None else getattr(self, reader)() or ["There is nothing to tell."]
+        return None if reader is None else (getattr(self, reader)() if self.sheet is not None else None) or ["There is nothing to tell."]
 
     def choices(self) -> list:
         """Every row of the offer, under whoever or whatever it is about, and what they might look for and cannot do."""
@@ -962,7 +999,7 @@ class Pages:
 
     def all_known(self) -> list:
         """Everything they hold, with the board's own two kinds of line besides (`board`): whom they suspect, and the papers in their hands; and what is said where they stand."""
-        name, out = self.words.name, [x for x in (world_q.material_map(self.w, self.pid), world_q.town_talk(self.w, self.pid)) if x]
+        name, out = self.words.name, [_sentence(x.replace(" · ", ", ")) for x in (world_q.material_map(self.w, self.pid), world_q.town_talk(self.w, self.pid)) if x]
         for x in board(self.person, self.w.fixtures):
             if x["kind"] == "suspects":
                 out.append(f"They suspect {', '.join(map(name, x['doers'])) or 'nobody yet'}.")
@@ -975,6 +1012,8 @@ class Pages:
         name, out = self.words.name, []
         meant = {(k[0], k[1]): text for k, text in self.meant.get(self.pid, {}).items()}
         for r in calendar_rows(self.w, self.person, self.kept):
+            if r["mark"] == ASKED and r["with"] not in self.names:          # no one is there to send word: a pledge, or goods sent to a place
+                continue
             if only is not None and r["mark"] != only:
                 continue
             vote = f"; they would vote {r['vote']} the motion" if r.get("vote") else ""
@@ -1012,7 +1051,7 @@ class Pages:
     def self_lines(self) -> list:
         """Who they are: whom they stand with, what they care for, most first, and what they are after."""
         row = creation_sheet((self.person,))[0]
-        return [_sentence(_describe(self.words, row)), *(f"They are after {x}." for x in self.aims())]
+        return [_sentence(_describe(self.words, row)), *(f"They are after {x}." if x.startswith("the aim ") else f"They stand by {x}." for x in self.aims())]
 
     def chose(self, taken: Sequence[int]) -> list:
         """What they will do, said back; what was offered is kept, so that what comes of it can be told by its own words."""
@@ -1047,20 +1086,21 @@ class Pages:
         mine = lambda kind: {t.object for t in p.tenures if t.kind == kind and t.live}
         kin = mine("kin") | {t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == pid}
         key = None if act is None or act.actor != pid else plan_key(act.verb, subject_of(act), act.payload)
+        argued = "@cause" if act is not None and act.verb == "argue" else ""          # whoever argues speaks for the matter; whoever tells of it does not
         why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
                else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if {x for x in mine("hold") if x in w.offices or x in w.rungs} & named else "kin" if kin & (named | set(others))
                else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "long" if inp.rite.turns > 1 else "all" if self.every_talk else None)
         # whose mind `View.mood` is: those who only listen, else those who decide, else the other side's (`modules/social_contest/proceeding.py::mood`)
         mind = "" if any(x.side is None for x in inp.room) else "own." if any(x.decides and x.id == pid for x in inp.room) else "talk."
-        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind)
+        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind, argued)
         return why is not None
 
     def _opening(self, v: Any, words: Any) -> list:
         """How a turn is announced: a talk of their own by whom it is with and why it was put to them, a sitting by the side they speak for and what is in issue."""
         t, name = self.t.sitting, words.name
-        if self.now is not None and self.now[0] == v.mover and (row := t.get(f"talk.{self.now[3]}.{v.side}")) is not None:
-            _pid, other, matter, _rite, why, _mind = self.now
-            return [_sentence(row.format(who=name(other) if other else "those present", what=name(matter))), t[f"matters.{why}"] + f". Turns left to them: {v.turns_left}."]
+        if self.now is not None and self.now[0] == v.mover and (row := t.get(f"talk.{self.now[3]}.{v.side}{self.now[6]}") or t.get(f"talk.{self.now[3]}.{v.side}")) is not None:
+            _pid, other, matter, _rite, why, _mind, _argued = self.now
+            return [_sentence(as_they(row.format(who=name(other) if other else "those present", what=name(matter)), name(v.mover))), t[f"matters.{why}"] + f". Turns left to them: {v.turns_left}."]
         return [_sentence(f"{name(v.mover)} speaks {t[v.side]}"), f"In issue: {t.get(f'issue.{v.issue}') or name(v.issue)}. Turns left to them: {v.turns_left}."]
 
     def sitting(self, v: Any, everything: bool = False) -> list:
@@ -1134,6 +1174,11 @@ class Pages:
         return [*out, _sentence(said) if said else "It goes on."]
 
 
+def _cares(pursuits: Mapping) -> list:
+    """The three things cared for most, most first."""
+    return sorted((k for k, v in pursuits.items() if v > 0), key=lambda k: (-pursuits[k], k))[:3]
+
+
 def _describe(words: Any, c: Any) -> str:
     """One person of the creation sheet, by name: the offices they hold, whom they stand with, where they live, and the three things they care for most, in that order."""
     held = lambda kind: [x for k, x in c.holdings if k == kind]
@@ -1141,7 +1186,7 @@ def _describe(words: Any, c: Any) -> str:
     parts = ["holds " + " and ".join(parts)] if parts else []
     parts += [f"stands with {words.proposition(x)}" for x in held("commit") if x.startswith("fac_")]
     parts += [f"lives at {at}" for x in held("reside") if (at := words.place(x))]
-    cares = sorted((k for k, v in c.pursuits.items() if v > 0), key=lambda k: (-c.pursuits[k], k))[:3]
+    cares = _cares(c.pursuits)
     parts += ["cares most for " + ", ".join(cares)] if cares else []
     return f"{words.name(c.id)}: {'; '.join(parts) or 'nothing much is known of them'}"
 
