@@ -1232,6 +1232,7 @@ def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unpla
     """An argument between two is put to the player of either, with no judge and no court. Every talk is asked for, so the season has some: blanks throughout leave the hash of the run nobody plays;
     keeping silent throughout leaves another."""
     from ..harness import play_surface as PS, scenarios as SC
+    from ..harness.play_surface import set_apart
 
     def played(reply):
         made, lines, asked = [], [], []
@@ -1254,6 +1255,9 @@ def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unpla
     silent, _, _ = played(lambda v: str(next(i for i, o in enumerate(v.options) if o.move == "rest")))
     assert asked and left == plain and silent != plain, (len(asked), left, plain, silent)
     assert any(" try to win " in x or " tries to win them over to " in x or " with them about " in x for x in lines), lines[:12]
+    assert any(x.startswith("What told most was ") for x in lines)                        # how it went, as it ends
+    assert set_apart([{"order": 5.0, "justice": 2.0}, {"order": 5.0}, {"order": 5.0, "kin": 0.1}, {"order": 5.0, "justice": 1.0, "honour": 3.0}, {}]) == [["justice"], ["order"], ["order"], ["honour"], []]
+    assert set_apart([{"order": 5.0, "justice": 1.0}] * 2) == [["justice", "order"]] * 2   # two that would say one thing say a second
     assert not [x for x in lines if CODE.search(x) or "court" in x]
 
 

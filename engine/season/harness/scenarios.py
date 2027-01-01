@@ -690,7 +690,8 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
             raise SystemExit(f"{at} is not in the options 0..{len(view.options) - 1}")
         o = view.options[at]
         return Choice(o.move, o.ground, o.item, o.relation)
-    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide}, asks=None if pages is None else lambda pid, inp, act: pages().talk(pid, inp, act))
+    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide}, asks=None if pages is None else lambda pid, inp, act: pages().talk(pid, inp, act),
+                    ended=None if pages is None else lambda act, events: [out(line) for line in pages().ended(act, events)])
 
 
 def asking_hands(pages: Callable[[], Pages], read: Callable[[str], str] = input, out: Callable[[str], None] = print) -> dict:

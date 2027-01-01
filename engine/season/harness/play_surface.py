@@ -86,7 +86,7 @@ from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, O
 from ..data.instruments import ANSWERS_KEY
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
-from ..decision.choose import FollowUp, TERM_NAMES, _payload_of, spoken_for
+from ..decision.choose import FollowUp, TERM_NAMES, _payload_of, reasons_for
 from ..decision.options import seat_of
 from ..decision.sheet import Picks, account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
@@ -777,6 +777,8 @@ class Pages:
         self.taken_up: set = set()                     # who was taken up when another died: what they know by then is their memory, and no news
         self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
         self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
+        self.spoke = False                             # whether the player was asked to speak in the act being folded (`ended`)
+        self.told_of: set = set()                      # the sentences that said how a talk went, as it ended: no news at the next stop
         self.left = False                              # whether the player has left the rest of this talk to them (`played_host`)
         self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved, whether it is argued)`
         self.call: Any = None                          # whom they will call on first, going round the town, and on what, this stop
@@ -796,6 +798,7 @@ class Pages:
         self.pid, self.sheet, self.person, self.first = pid, sheet, w.persons[pid], pid not in self.books
         self.p, self.s, self.off = seen_at(w, sheet)
         self.words = self.words_for(self.person)
+        self.why = self._reasons()
         self.day = world_q.opening(w)[1]
         self.last = next(b for a, b in (stretch_days(w.fixtures, n) for n in range(int(w.fixtures.get("season_laps")))) if b >= self.day)
         self.asked = asked_of(sheet.view.questions, w.records)
@@ -863,7 +866,7 @@ class Pages:
 
     def shown_news(self, room: int = MATTERS_SHOWN) -> list:
         """The page's few: two lines at most of what came of their own doing, and the rest what they have heard."""
-        fresh = [x for x in self.fresh if x not in self.vague]
+        fresh = [x for x in self.fresh if x not in self.vague and x not in self.told_of]
         mine = sorted((x for x in fresh if x.startswith("They ") or " told them that " in x), key=lambda x: x.startswith("They "))      # the last answer of a day's asking comes to no other page
         return (mine[:2] + [x for x in fresh if x not in mine])[:room]
 
@@ -901,10 +904,10 @@ class Pages:
         return self.words.choice(c.verb, c.subject, c.operands, self.pid) + (f", as {self.words.post(seat)}" if seat is not None else "")
 
     def hint(self, i: int) -> str:
-        """Why it might appeal to them and how it might go: what spoke for it in their own judgement (`choose.spoken_for`), or that nothing does, and their own guess at the chance in
+        """Why it might appeal to them and how it might go: what in their own judgement set it apart from what else is offered (`_reasons`), or that nothing does, and their own guess at the chance in
         words. The cuts are thirds, `sheet.firmness`' own [ASSUMPTION; low; Jordan to correct]."""
         r, page = self.off.rows[i], self.t.page
-        out = self.words.because(spoken_for(self.p, r.candidate, r.terms, self.sheet.question, self.w.fixtures))
+        out = self.words.because(self.why[i])
         if not out and sum(r.terms) < 0:
             out = [page["against"]]
         elif out:
@@ -916,6 +919,11 @@ class Pages:
         if r.reach.shut:
             out.append(page["court" if VERB_TABLE[r.candidate.verb].how == "sitting" else "shut"])
         return "; ".join([*out, *([page["line"]] if r.line else [])])
+
+    def _reasons(self) -> list:
+        """What is said for each row of the offer (`set_apart` of all that speaks for it, `choose.reasons_for`)."""
+        memo: dict = {}
+        return set_apart([reasons_for(self.p, r.candidate, r.terms, self.sheet.question, self.w.fixtures, memo) for r in self.off.rows])
 
     def chance(self, odds: float) -> str:
         return self.t.page["likely" if 3 * odds >= 2 else "even" if 3 * odds >= 1 else "unlikely"]
@@ -1166,7 +1174,7 @@ class Pages:
         """One turn of a sitting (`queries/inputs.py::View`), as its speaker reads it: what is in issue, how the room leans, what stands against them and what lies before the court, and then what they
         may say, the best of each move and ground by their own reading, or `everything`. The numbers are `View.options`' own."""
         w, t = self.w, self.t.sitting
-        words = self.words_for(w.persons[v.mover])
+        words, self.spoke = self.words_for(w.persons[v.mover]), True
 
         def shown(x: Any) -> str:
             item = next((i for i in (*v.hand, *(i for i, _state in v.board)) if i.id == x), None)
@@ -1206,6 +1214,25 @@ class Pages:
         left = len(rows) - len(first)
         return [*lines, "They may:", *(f"   [{i}] {said(v.options[i])}" for i in first[:-1]), f"   [{first[-1]}] {said(v.options[first[-1]])}" + (f"  ({left} more under more)" if left > 0 else "")]
 
+    def ended(self, act: Any, events: Sequence) -> list:
+        """How a talk the player was asked to speak in went, as it ends: what came of it, and the argument that moved the others most, with whose it was; `[]` for any other act. Told of what was said aloud."""
+        spoke, self.spoke = self.spoke, False
+        e = next((x for x in events if world_q.ending_beats(x)), None)
+        if not spoke or e is None or self.seat not in self.w.persons:
+            return []
+        words, t, me = self.words_for(self.w.persons[self.seat]), self.t.sitting, self.seat
+        out = [_sentence(as_they(words.act(act, e.kind), words.name(me)))]
+        self.told_of.update(out)
+        beats = [(sum(d for _who, d in b.moved), b) for b in world_q.ending_beats(e) if b.ground]
+        far, b = max(beats, key=lambda x: abs(x[0]), default=(0, None))
+        if far:
+            key = f"ground.{b.ground}"
+            ground = t.get(f"{key}@own") or t[key]
+            out.append(_sentence(t["most" if (far > 0) == (b.side == "for") else "most.ill"].format(who="their own argument" if b.voice == me else f"{words.name(b.voice)}'s argument", ground=ground)))
+        elif beats:
+            out.append(_sentence(t["most.none"]))
+        return out
+
     def passed(self, was: str, now: str) -> list:
         self.words = self.words_for(None)
         self.taken_up.add(now)
@@ -1231,6 +1258,15 @@ class Pages:
             out += [f"Heard: {x}" for x in self.shown_news()]
         said = self.t.endings.get(ending) or self.t.endings.get(kind)
         return [*out, _sentence(said) if said else "It goes on."]
+
+
+def set_apart(spoke: Sequence) -> list:
+    """WHAT SETS EACH CHOICE APART, of `{reason: how much}` a choice: the reason that speaks for it furthest beyond what it says for the lot of them, and where another choice would say that same one first, the
+    next such reason after it. What speaks less than a tenth as loudly as the loudest is no reason [ASSUMPTION; medium; Jordan to correct]."""
+    usual = {x: sum(s.get(x, 0.0) for s in spoke) / len(spoke) for x in sorted({x for s in spoke for x in s})}
+    ranked = [sorted((x for x in s if 10 * s[x] >= max(s.values())), key=lambda x: (usual[x] - s[x], x)) for s in spoke]
+    shared = Counter(x[0] for x in ranked if x)
+    return [x[:2] if x and shared[x[0]] > 1 else x[:1] for x in ranked]
 
 
 def _cares(pursuits: Mapping) -> list:
