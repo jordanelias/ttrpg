@@ -46,7 +46,7 @@ Heeding a judgment slows the climb: a penance done, a law mended. It does not un
 - **He can already be decisive.** In one world he took the crown from the King after Parliament's vote.
 - **The Church's influence rises by the same amount every season** and nothing anyone does is moved by it.
 - **Its courts are busy with itself.** Of its cases, most were churchmen against Cardinals or other churchmen. It barred nobody from anything, in any world.
-- **The chairs:** all four Cardinals sit from the first day. Every parish priest's post begins empty. Without priests there is nobody to carry a judgment to the towns, so step 2 needs them.
+- **The chairs:** all four Cardinals sit from the first day. By the year's end Cardinals had been stripped of their posts in three worlds of four, four times in all. All sixteen parish priests' posts begin empty; a year filled none of them in one world and at most three to five in the others. Without priests there is nobody to carry a judgment to the towns, so step 2 needs them.
 - His written aims are heresy and care. Ruling is in none of the five.
 
 ## What would change
