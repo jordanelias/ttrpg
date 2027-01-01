@@ -1051,7 +1051,11 @@ def _paired(items) -> tuple:
     the matter's exhibits together (`proceeding_input`, B24's close R2), so a sitting's `answer`, agreement and corroboration read the same relation as the case file's. An item
     with no cell (a Record, a seat, an oath, a false word) is paired with nothing."""
     said = [Said(*it.cell, 0) if it.cell else None for it in items]
-    return tuple(replace(it, pairs=tuple((o.id, how) for o, b in zip(items, said) if o.id != it.id and a is not None and b is not None and (how := _relation(a, b)) is not None))
+    alike: dict = {}                     # the items of each cell: two of different cells stand in no relation (`_relation`)
+    for o, b in zip(items, said):
+        if b is not None:
+            alike.setdefault((b.subject, b.predicate), []).append((o.id, b))
+    return tuple(replace(it, pairs=() if a is None else tuple((oid, how) for oid, b in alike[a.subject, a.predicate] if oid != it.id and (how := _relation(a, b)) is not None))
                  for it, a in zip(items, said))
 
 
@@ -2859,19 +2863,6 @@ def _resolve_proceeding(w: Any, claimants: list, rng: Draw, *, verb: str, subjec
                 settled_margin=band["settled_margin"], **held)
 
 
-class _NoNoise:
-    """The generator of a reading made without luck: every normal is its mean, counted as the module counts a normal (two uniforms). What
-    a chooser expects of his own reading; no season draw and nothing keyed."""
-    __slots__ = ("n",)
-
-    def __init__(self):
-        self.n = 0
-
-    def normal(self, mu: float, sigma: float) -> float:
-        self.n += 2
-        return mu
-
-
 @kept_while_reading
 def _ordinary(w: Any, pid: str) -> Any:
     """`pid` as somebody sees them who knows nothing of them but what is public: an ordinary man (`_Believed`). Read, and never written into."""
@@ -2953,17 +2944,17 @@ def believed_proceeding(w: Any, believer: Any, claimants: list, *, verb: str, su
         inp, card_ = proceeding_input(w, [c for c in claimants if c in w.persons], verb=verb, subject=subject, topic=topic,
                                       effort=effort, row=row, form=form, arranger=arranger, rig=rig, seen=seen, first_heard=first_heard,
                                       cited=cited, answered_over=answered_over, knower=believer, exhibits=filed, act=act)
-        return inp, card_, mod.view(inp, mod.start(inp), who if (who := mod.who(inp, believer.id)).side else mod.lead(inp, "for"), _NoNoise())      # a man who only judges reads the mover's chance
+        return inp, card_, *mod.foreseen(inp, who if (who := mod.who(inp, believer.id)).side else mod.lead(inp, "for"))      # a man who only judges reads the mover's chance
     try:
         sure = _Believed(w, believer, 1.0)
-        inp, card_, seen = read(sure)
+        inp, card_, acc, odds = read(sure)
         if sure.pictured():                  # his accuracy reaches the room only through what he holds of somebody's attributes: where he holds nothing it is the same room
-            inp, card_, seen = read(_Believed(w, believer, seen.acc))
+            inp, card_, acc, odds = read(_Believed(w, believer, acc))
     except ValueError as refused:
         if not str(refused).startswith("refused[") or str(refused).startswith(_DATA_DEFECTS):
             raise                                # the fold's own reading (`_resolve_proceeding`): a data defect is raised, a room the game refuses has no odds
         return None
-    return None if inp.rite.close == "consent" else (seen.odds, card_.tilt)
+    return None if inp.rite.close == "consent" else (odds, card_.tilt)
 
 
 def arranged_by(w: Any, act: Any, topic: Optional[str]) -> tuple:
