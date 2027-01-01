@@ -6307,8 +6307,7 @@
             ],
             "tenure.opened": [
               "succession.claimed",
-              "succession.contested",
-              "duty.declined"
+              "succession.contested"
             ],
             "transfer.made": [
               "hunger.began",
@@ -11587,7 +11586,8 @@
               "covenant"
             ],
             "slot": "answers",
-            "asking": true
+            "asking": true,
+            "steps": 0
           },
           "terms_held": {
             "answered_by": [
