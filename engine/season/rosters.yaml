@@ -1897,6 +1897,7 @@ rosters:
       disband_unit:     {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
       discharge_troops: {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
       order_unit:       {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
+      seize_place:      {why: "`brute: seat` -- v19 A TOWN CAN FALL (ED-IN-0615): the field was the trial; keeping what one's army stands in is one's own decision"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `destroy_record` left this class at B26.10 (`14_VERBS_MATERIAL_D` §5): whether a burning is seen is drawn (`contests: "a task"`), and a row is exactly one class.
 
