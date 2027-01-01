@@ -1,6 +1,6 @@
 # Three rulers: for whoever builds it
 
-## Status: PROPOSED and HELD, 2027-01-01, with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Building is paused. Every number is an assumption, for Jordan to correct.
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0144`), with `00_FOR_JORDAN.md`. Reference; resolves nothing at runtime. Not yet built. Every number is an assumption, for Jordan to correct.
 
 Rulings answered: `ED-FA-0127` to `0140`; `0141` and `0142` (filling posts) are decided and built elsewhere. **The three models lead** (Bismarck, Henry VIII, Richelieu with von Lohengramm). Jordan's Parliament scene is illustrative and sets no rule of behaviour; the archived papers come second (section 8). Nothing here names a person in code. What differs between the three is their rows.
 
@@ -20,7 +20,7 @@ Rulings answered: `ED-FA-0127` to `0140`; `0141` and `0142` (filling posts) are 
 
 In the year read by deeds, the three dismissed their own officers 17 times, 11 of them from dislike alone or in part. No other house's post was emptied by any of them.
 
-**Strain**, as regard, first day to last reading: Duchess to King -3.0 to -9.6, -2.1, -6.7 and -13.6, so it eased in world 1. King to Duke jumped from about -2 to above 12 in the third season of worlds 1 and 2, the season after the Duke's motion in world 1 and as he moved in world 2. **Cause not traced; it looks like a fault, and it contradicts "never any relief".** Find it before building C.
+**Strain**, as regard, first day to last reading: Duchess to King -3.0 to -9.6, -2.1, -6.7 and -13.6, so it eased in world 1. King to Duke jumped from about -2 to above 12 in the third season of worlds 1 and 2, the season after the Duke's motion in world 1 and as he moved in world 2. **A fault, traced since:** the King changes faith. A creed wounded three times gives all its strength to another he has any trace of (`person_q._fold_or_destroy`, at `Fixtures held_reading: any`), even one he stands against, so he goes from the Church to the old faith at full strength, and `heritage_regard` of the southern-born Duke turns from -2.5 to +12.5. By hand, 31 of 46 named people would do the same. To be mended before anything here is built.
 
 Deaths among the three: 0. Others: Kolbrun Thale, Annalie Reichard, and in world 3 the Confessor, in his sixth season. Demands: 1 in 25 world-seasons, and no war: since `ED-FA-0125` (pull request 1082, 30 December) a war needs a demand first. In world 2 the Church's influence passed 60 (63) and nothing came of it.
 
@@ -89,6 +89,8 @@ So two things meet: the clock brings the attempt, and what each has seen ignored
 | Duchess | set against the King and the Confessor; stability .50, justice .30; will not conspire or forge | against the King until she holds the throne; the Church as in B. Temper little changed: Henry VIII fits what is written. Lines kept: **law is both what she believes and what she fights with**, so she has people condemned and does not plot |
 | Duke | against one cardinal (for "expel the Church"); for the Queen (for "break the caste") | *take the throne*, then the Church, then the caste; patient and hard to argue round (Richelieu), proud and for merit over birth (von Lohengramm) |
 
+**On the first day** (`ED-FA-0144`) each of the three respects the other two and likes neither. *Dislike:* one mild written stand in each of the six directions, replacing today's: none between King and Duke, -3 from King to Duchess and back, -4 from Duke to Duchess. *Respect* does not exist in the game. It is being designed for everybody with fear (`ED-FA-0145` to `0147`, branch `claude/liking-fear-respect`), and the first day rests on that; nothing is built for it here.
+
 `goal_crown_realm_united` has no object, so nobody is committed to it, though its deeds weigh. Leave it. Queen Lenneth is unchanged.
 
 ## 4. Staying alive
@@ -111,7 +113,7 @@ So two things meet: the clock brings the attempt, and what each has seen ignored
 
 No total is made. Each close, for each house: towns, votes, posts, people sworn or won, coin and stores, soldiers, lasting rights held, the Church's favour, debts owed to it. **A ruler ends a season weaker when more of these fell than rose.** The reading is for testing and for the Chronicle; no one in the world reads it, and nothing is topped up.
 
-**Can the rules deliver it?** On `main`, no: 18 of 75. The first cause is that they dismiss their own officers and the posts stand empty, which `ED-FA-0141` answers. Beyond that, nothing makes a ruler look for what was lost: change E of `03_design.md` (a seat-holder feels what they stand to lose by sitting still) is the approved remedy, and with A, C and D it should make a good season usual. It cannot make it certain. Certainty would need a thumb on the scale, which is the one choice put to Jordan.
+**Can the rules deliver it?** On `main`, no: 18 of 75. The first cause is that they dismiss their own officers and the posts stand empty, which `ED-FA-0141` answers. Beyond that, nothing makes a ruler look for what was lost: change E of `03_design.md` (a seat-holder feels what they stand to lose by sitting still) is the approved remedy, and with A, C and D it should make a good season usual. It cannot make it certain. Certainty would need a thumb on the scale. Jordan chose *usually* (`ED-FA-0144`): at most one ruler-season in eight ending with less, and nothing leaning their way.
 
 **Does the source run dry?** Land, towns and votes are fixed and posts nearly so. Of 46 named people, 20 belong to the three houses; four are of the Guilds, four of the Restoration, four of the Löwenritter, seven of the Church. That is too few for three rulers to win one each season for two years. Rights, debts and knowledge have no such limit, so **without D, H and I the gains stop**, and the rulers must take from each other, which is war. That may be how the soft time ends of itself.
 
@@ -135,7 +137,7 @@ Three worlds or more, eight seasons, unless a row says otherwise.
 
 | | taken here |
 |---|---|
-| **Where Parliament sits**, for the coordinator to settle | the running code holds its yearly sitting "at the realm", in no town (`_eff_motion`). `venues.yaml` gives Parliament's seat as Gransol; `proposals/2026-12-30-parliament.md` says Valorsplatz; `06_house_ambitions.md` row 9 says Gransol |
+| Where Parliament sits | **Gransol** (`ED-IN-0632`): `venues.yaml` and row 9 of `06_house_ambitions.md` have it there. The running code counts "at the realm", in no town (`_eff_motion`), which is to follow |
 | von Lohengramm for Vaynard in the timeline | stands (`ED-FA-0135`), beside Richelieu, who leads; canon to gain Richelieu and Bismarck on approval. Henry VIII and Catherine stand as canon has them |
 | The archived character papers (bare names, intent only: `npc_foils_v30_infill.md`, `npc_character_analyses_v30.md` and its infill, `npc_behavior_v30.md`, `baralta_v30.md`, `baralta_crown_claim_v30_infill.md`) | used at Jordan's word (`ED-FA-0134`), second to the models. They also name Manuel I Komnenos for the King, and Isabella I and Theodora for the Duchess: colour, not models. **Not carried:** the King's "not flinching"; the Duke's and the King's knowledge of the Thread (`ED-IN-0611`); the Duchess as only ever curbing the Church |
 | The King is northern Einhir in the timeline; `ED-IN-0611` gives Valorsmark as central | the later word [ASSUMPTION; Jordan to correct: what is said of the house is true of its King] |

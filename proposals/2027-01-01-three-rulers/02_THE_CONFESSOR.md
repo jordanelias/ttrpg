@@ -1,6 +1,6 @@
 # The Confessor and his Cardinals
 
-## Status: PROPOSED and HELD, 2027-01-01. Nothing here is built. It answers your words in `ED-FA-0136` to `0140`. Costs and tests are in `01_FOR_THE_BUILDER.md`.
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0144`). Not yet built. It answers your words in `ED-FA-0136` to `0140`. Costs and tests are in `01_FOR_THE_BUILDER.md`.
 
 **In short.** The Church wants a larger say in the realm from the start. It judges what the Crown and Parliament do, and judges more harshly when it is ignored. As its influence grows it comes to an attempt to take land and rule, which you have already ruled. What this page adds is the people: Himlensendt and each Cardinal come to think it their duty for reasons of their own, and not all at once.
 

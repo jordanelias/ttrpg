@@ -1,6 +1,6 @@
 # The King, the Duchess and the Duke
 
-## Status: PROPOSED and HELD, 2027-01-01. Nothing here is built. It answers your words in `ED-FA-0127` to `0140`. The Church is in `02_THE_CONFESSOR.md`; evidence, costs and tests are in `01_FOR_THE_BUILDER.md`.
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-FA-0144`): "yes, approve the three rulers pages, usually. note that the three rulers start game off respecting each other but not liking each other." Not yet built. It answers `ED-FA-0127` to `0140`. The Church is in `02_THE_CONFESSOR.md`; evidence, costs and tests are in `01_FOR_THE_BUILDER.md`.
 
 Each ruler behaves after a model: Almqvist after Bismarck, Baralta after Henry VIII, Vaynard after Richelieu with something of von Lohengramm. What they do on a given day follows from that, from what they want, and from what they know. Your Parliament scene is taken as one such day and not as a rule. **Everything in the table is a leaning. Any of them may act against it.**
 
@@ -24,12 +24,14 @@ In some worlds, and not most, she claims the crown and the headship of the faith
 
 ## What lies between them on the first day
 
-*Partly invented, for you to correct.*
+**Each respects the other two and likes neither**, in all three pairs. The dislike is mild, and it is not hatred.
+
+*The rest is partly invented, for you to correct.*
 
 - **King and Duchess:** her claim "by right of deed", and her sworn oath to him.
 - **King and Duke:** the southern Einhir of Stillhelm, a Crown province, and the Duke's oath.
 - **Duchess and the Church:** she holds partial proof that Cardinal Olafsson is compromised, and has not used it.
-- **Duchess and Duke:** nothing on paper. He dislikes her already, and they stand furthest apart on the caste.
+- **Duchess and Duke:** nothing on paper. They stand furthest apart on the caste.
 
 ## How it climbs
 
@@ -45,14 +47,14 @@ Four worlds on `main`, read for a year deed by deed and for six or seven seasons
 
 - **What each wants shows a little.** The Duke moved in Parliament to unseat the King in two worlds, and it succeeded once. The King tried 18 times to strip a duke of a duchy, which the rules never allow. The Duchess ignored or refused all 63 royal orders she answered; when the throne stood empty she did nothing.
 - **They do not hold or gain every season.** In 18 of 75 they ended holding less: fewer posts, votes, sworn people or soldiers. Often they did it themselves, by dismissing their own officers, which your ruling on filling posts already answers.
-- **The strain does not reliably rise.** In two worlds the King grew very fond of the Duke soon after the Duke moved against him. I have not found out why, and it looks like a fault.
+- **The strain does not reliably rise.** In two worlds the King suddenly grew very fond of the Duke. It is a fault, and has been found: a badly shaken faith makes the game turn a person into a full believer in something they stood against. He had changed religion.
 - **Nobody of the three died; no war was declared; no town changed hands; none of them dealt with an Altonian.**
 
 Rewriting the three people's aims and temper alone, which I tried, did not make them more like your description. The main work is that steps toward the throne, and being gained on by a rival, must count for something in how everyone chooses. The parts are in the builder's page.
 
-## One choice that is yours
+## How often they may lose
 
-**You said they hold on to or increase their power *every* season. I can make that usual, but not certain.** If it comes from choosing well, one of them will sometimes end a season with less: I would aim for no more than one season in eight. To make it certain, the game must quietly lean their way, as it already will to keep them alive. *Recommended: usual.* The price of certain is that a player who outplays one of them would see it come to nothing.
+**You chose "usually".** Each holds or gains power because they choose well, and nothing leans their way. No more than one of their seasons in eight should end with one of them holding less, and a player who outplays one of them makes that one pay.
 
 **Taken unless you say otherwise**
 - A player can slow the strain and decide who pays for it, but cannot end it: you said there is never any relief.
