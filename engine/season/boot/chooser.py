@@ -62,6 +62,12 @@ def dispatching_chooser(auto: Chooser, overrides: Mapping[str, Callback]) -> Cho
     def answer(p: Any, v: Any, act: Any) -> str:
         """v17 M.D3: the second entry: what `p` says to whoever comes to them to do `act` (`data/days.py`: `YES`, `NO`, `LATER`). The callback's own `answer(p, v, act)` where it has one."""
         return (getattr(overrides.get(p.id), "answer", None) or auto.answer)(p, v, act)
+    def reply(p: Any, asked: Any, options: tuple) -> Any:
+        """FIELDWORK: what a played `p` says to the question `asked` puts to them, one of `options`; `None`, as for anyone else, leaves it to the computed choice."""
+        own = getattr(overrides.get(p.id), "reply", None)
+        return None if own is None else own(p, asked, options)
+    choose.reply = reply
+    choose.follow = lambda pid: getattr(overrides.get(pid), "follow", None)          # FIELDWORK: what a played person asks next, on what they were just told (`loop/resolve.py::_follow_ups`); nobody else is asked
     if hasattr(auto, "answer"):         # a hand-built `auto` may have none: DELIBERATE then asks the computed one
         choose.answer = answer
     return choose
