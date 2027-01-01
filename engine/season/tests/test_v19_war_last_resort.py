@@ -3,6 +3,7 @@ powers of the realm, after the King was asked too; and a peace between the two h
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -49,7 +50,19 @@ def _wronged(w, who, whom):
     """A quarrel that has built up: small harms heard in two seasons, the first a year ago."""
     first = [_harmed(w, who, whom, "bond.refused", w.tick + n) for n in range(2)][0]
     w.tick += Q.WAR_BUILD
+    _tried(w, who, whom)
     return first
+
+
+def _tried(w, who, whom, *verbs):
+    """`who` has himself used each of `verbs` toward `whom`, and remembers it (`world_q.means_tried`)."""
+    for verb in verbs or ("petition", "argue"):
+        n = len(w.log)
+        w.acts.append(act := Act(f"a_soft{n}", who, verb, payload={"subject": whom, "to": whom}, day=1))
+        w.persons[who].ledger.append(c := Claim(f"c_soft{n}", who, whom, VERB_TABLE[verb].emits[0], True, w.tick, "firsthand", 100, "own", 0, doer=who))
+        w.log.append(Event(f"ev_soft{n}", VERB_TABLE[verb].emits[0], [], [act.id], w.tick, day=1))
+        w.log.append(Event(f"ev_softd{n}", "claim.deposited", [apparatus_receipt(w, c.id, "write", "planted", "body")], [f"ev_soft{n}"], w.tick, day=1))
+    w.discard_caches()
 
 
 def _go_to_war(w, who, own, target):
@@ -538,3 +551,95 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
     assert Q.war_ground(w, duke, VAR, HAF) == (TOWN, "claim"), "the town lost is not the one asked for"
     duke.ledger.append(Claim("c_later", DUKE, TOWN, "town.taken", DUCHESS, 0, "told_by", 100, "own"))      # CONTROL: in play the log says whose it was, and this was never his
     assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == ["c_lost"]
+
+
+def _told_of(w, d, act, kind, changes, who, day=1):
+    """`act` is done and an Event of `kind` follows from it, and `who` holds word of it: the claim on the first thing changed."""
+    w.acts.append(act)
+    e = Event(f"ev_{act.id}", kind, [apparatus_receipt(w, x, "write", "planted", "body") for x in changes], [act.id], w.tick, day=day)
+    w.log.append(e)
+    d.act_of[e.id] = act
+    d.lap = 0
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e])
+    held = [c for c in w.persons[who].ledger if c.predicate == kind and Q._event_behind(w, c) is e]
+    w.discard_caches()
+    return e, held
+
+
+@pytest.mark.parametrize("forgiven", [False, True])
+def test_ground_lost_quietly_is_laid_to_whoever_brought_it_and_is_no_last_straw(forgiven):
+    """ED-FA-0144, being gained on. A motion carried against the Duke, moved by the Duchess and counted by the King's man, builds his quarrel with her and not with the King, at the least grade: it tips no war and lowers what he feels for
+    nobody. CONTROL: wholly forgiven, it builds nothing."""
+    w, d = build_realm(0), None
+    d = SeasonDriver(w)
+    duke, chair = w.persons[DUKE], "p_npc_037"
+    w.dates["d_m"] = {"id": "d_m", "holder": None, "caller": DUCHESS, "motion": "off_lord_treasurer", "seat": "off_lord_treasurer", "leave": None, "against": DUKE, "named_by": "a_x", "convening_attached": True,
+                      "venue": next(r for r, g in w.rungs.items() if g.kind == "realm"), "due_at": w.tick, "due_day": 1, "called": (DUKE, DUCHESS), "votes": {}, "cast": {}, "carried": w.tick}
+    felt = {x: Q.regard(duke, x, w.fixtures) for x in (DUCHESS, chair)}
+    act = Act("a_count", chair, "motion", payload={"subject": DUKE, Q.MOTION_KEY: "d_m"}, day=1)
+    e, _ = _told_of(w, d, act, "motion.carried", ["d_m"], DUKE)
+    duke.ledger[:] = [c for c in duke.ledger if c.predicate != "motion.carried"]
+    duke.ledger.append(claim := Claim("c_carried", DUKE, "d_m", "motion.carried", True, w.tick, "told_by", 100, "own"))
+    w.log.append(Event("ev_dep", "claim.deposited", [apparatus_receipt(w, claim.id, "write", "planted", "body")], [e.id], w.tick, day=1))
+    if forgiven:
+        duke.stance = [*(duke.stance or []), (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
+    w.discard_caches()
+    got = Q.harms_between(w, duke, VAR, HAF)
+    assert [(g, i) for _when, g, i in got] == ([] if forgiven else [(0.33, "c_carried")]) and Q.harms_between(w, duke, VAR, CROWN) == ()
+    assert all(g < Q.WAR_STRAW_GRADE for _when, g, _i in got)
+    if not forgiven:
+        assert {x: Q.regard(duke, x, w.fixtures) for x in felt} == felt
+
+
+def test_war_is_open_only_to_a_head_who_has_tried_two_soft_means(monkeypatch):
+    """ED-FA-0144, where the ladder ends. The quarrel built up, the demand stood and the straw fallen: still no war until the Duke has himself tried two different means on the Duchess's house. CONTROLS: three tried on the King are none on her, and one means twice is one."""
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    monkeypatch.setattr(Q, "harms_between", lambda *a: ((0, 1, "c_first"),))
+    monkeypatch.setattr(Q, "built_up", lambda *a: True)
+    monkeypatch.setattr(Q, "war_aim", lambda *a: "a_town")
+    monkeypatch.setattr(Q, "demand_standing", lambda *a: SimpleNamespace(id="prop_d", when=w.tick - 1))
+    monkeypatch.setattr(Q, "_king_apart", lambda *a: None)
+    monkeypatch.setattr(Q, "last_straw", lambda *a: ("c_straw", "c_first"))
+    _tried(w, DUKE, KING, "petition", "argue", "open_case")
+    for verb, stage in (("petition", None), ("petition", None), ("argue", Q.WAR_OPEN)):
+        _tried(w, DUKE, DUCHESS, verb)
+        assert Q.war_stage(w, duke, VAR, HAF) == stage, verb
+
+
+def _heard(w, who, act, kind, subject, changes, n):
+    """`act` is done, an Event of `kind` comes of it, and `who` is told."""
+    w.acts.append(act)
+    w.log.append(Event(f"ev_{n}", kind, [apparatus_receipt(w, x, "write", "planted", "body") for x in changes], [act.id], w.tick, day=1))
+    w.persons[who].ledger.append(Claim(f"c_{n}", who, subject, kind, True, w.tick, "told_by", 100, "own"))
+    w.log.append(Event(f"ev_d{n}", "claim.deposited", [apparatus_receipt(w, f"c_{n}", "write", "planted", "body")], [f"ev_{n}"], w.tick, day=1))
+    w.discard_caches()
+
+
+def test_a_judgment_is_laid_to_who_opened_the_case_and_a_lord_won_away_to_the_seat_he_swore_to():
+    """ED-FA-0144. CONTROLS: a matter judged that binds nobody; an oath to another house by one who had let none of theirs go."""
+    w = build_realm(0)
+    duke, judge, seat = w.persons[DUKE], "p_npc_021", SEATS[VAR]
+    men = [x for x in sorted(w.persons) if x != DUKE and Q.house_then(w, x, 0) == VAR and not w.persons[x].is_cohort][:2]
+    for n, (man, binds) in enumerate(zip(men, (True, False))):
+        w.acts.append(Act(f"a_open{n}", DUCHESS, "open_case", payload={"subject": man}, day=1))
+        w.log.append(Event(f"ev_open{n}", "case.opened", [], [f"a_open{n}"], w.tick, day=1))
+        if binds:
+            w.add_tenure(Tenure("t_bound", man, "off_confessor", "detain", since=w.tick))
+        _heard(w, DUKE, Act(f"a_judge{n}", judge, "determine", payload={"subject": man}, day=1), "matter.determined", man, ["t_bound"] if binds else [man], f"judged{n}")
+    assert [(by, kind, x) for by, kind, x, _c in Q.gains_known(w, duke)] == [(DUCHESS, "matter.determined", men[0])]
+
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    leaves, never = men
+    w.tick = 2
+    for t in w.persons[leaves].tenures:
+        if t.kind == "oblige" and t.live and Q.seat_faction(w, t.object) == VAR:
+            t.until = 2
+    if not any(t.kind == "oblige" and t.until == 2 for t in w.persons[leaves].tenures):
+        w.add_tenure(Tenure("t_was", leaves, seat, "oblige", since=0, until=2))
+    for n, man in enumerate((leaves, never)):
+        w.add_tenure(Tenure(f"t_new{n}", man, SEATS[HAF], "oblige", since=2))
+        _heard(w, DUKE, Act(f"a_swear{n}", man, "oblige", payload={"subject": SEATS[HAF]}, day=1), "duty.taken", man, [f"t_new{n}"], f"sworn{n}")
+    assert [(by, kind, x) for by, kind, x, _c in Q.gains_known(w, duke)] == [(DUCHESS, "duty.taken", VAR)]
+    assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == ["c_sworn0"]

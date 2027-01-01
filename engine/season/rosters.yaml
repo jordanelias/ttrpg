@@ -537,6 +537,19 @@ rosters:
       THE ACTS OF WAR THAT CAN SAVE A PLACE AS WELL AS TAKE IT. Toward one the actor knows another power holds by force or besieges (`person_q.beset`), what they feel for it pulls toward the act and not away.
     values: [march, seize, seize_place]
 
+  quarrel_gains:
+    source: "ED-FA-0144 (three rulers, part C: being gained on)"
+    note: >-
+      THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which
+      says to whom each is laid). They build a quarrel, are never its last straw (`WAR_STRAW_GRADE`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]
+    values: {matter.determined: 0.33, motion.carried: 0.33, duty.taken: 0.33}
+
+  soft_means:
+    source: "ED-FA-0144 (three rulers, where the ladder ends)"
+    note: >-
+      THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them. [ASSUMPTION; Jordan to correct: the list]
+    values: [petition, motion, open_case, covenant, argue, tell, give, transfer, confer]
+
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
     note: >-
