@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: a lease joins nobody (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          a lease is offered on no house and on no plot, so a yes to one takes nobody out of their own house
       - batch: a cause is weighed by whoever signs for it (ED-FA-0156, 2027-01-01)
         added: 1
         behaviour: >-
