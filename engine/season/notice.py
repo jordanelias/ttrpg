@@ -15,7 +15,7 @@ from .data.rosters import DIFFICULTY_LEVELS, ENDING_VERDICT, deed_band_operands,
 from .data.verbs import DEED_KINDS, VERB_TABLE, counterparty_of
 from .epistemic import NOTICE_ROLL
 from .queries import cache
-from .queries.person_q import LIE_CALLED
+from .queries.person_q import JOURNEY_KINDS, LIE_CALLED
 from .queries.inputs import SocialContestInput
 from .loop.sides import seat_named_by
 from .state.attribution import causing_act, live_cover
@@ -34,6 +34,8 @@ from .state.world import World
 # ---------------------------------------------------------------------------
 NOTICE_ARMS = roster("notice_arms")
 
+
+SET_OUT = VERB_TABLE["move"].emits[0]      # the kind a journey between towns begins by
 
 def notice_on(w: "World") -> bool:
     """IS `Fixtures.notice_arm` `on` (B11.66, `H-496`), held to `rosters.yaml: notice_arms`: an unknown arm raises, as `told_pairing_on` does, so a misspelt arm cannot read as the control."""
@@ -89,6 +91,10 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there
     if head and row is not None and row.public:
+        return None
+    # WHERE THEY WENT: whoever is in the room with somebody who sets out for another town, or comes in from the road, sees them go or come, unless they travel under a cover. Inside one town nobody sets out, and who
+    # comes has come the same day.
+    if head and act is not None and e.kind in JOURNEY_KINDS and (e.kind == SET_OUT or e.day != act.day) and live_cover(w, act.actor) is None:
         return None
     if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):
         return None

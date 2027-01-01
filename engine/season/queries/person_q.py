@@ -232,11 +232,11 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
                                                  or c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
 
     after = {said.get("terms") if said.get("warrant") else said.get("about") for c in given.values() if (said := content_said(c))} | {c.touched for c in p.ledger if c.predicate == VERB_TABLE["open_case"].emits[0] and c.doer == p.id and tick - c.when < len(SEASONS_OF_YEAR)}
-    seen_at = {}                          # WHERE THEY WENT: and of each person they have somebody out after, or have brought a case against, the newest word of where they are
+    seen_at = {}                          # WHERE THEY WENT: the newest word of where each person is. Any older one goes first; this one is kept of whoever they have somebody out after, or have brought a case against
     for c in p.ledger:
-        if c.subject in after - {None} and place_told(c) is not None and (c.subject not in seen_at or (c.when, c.lap) >= (seen_at[c.subject].when, seen_at[c.subject].lap)):
+        if place_told(c) is not None and (c.subject not in seen_at or (c.when, c.lap) >= (seen_at[c.subject].when, seen_at[c.subject].lap)):
             seen_at[c.subject] = c
-    served |= {id(c) for c in seen_at.values()}
+    served |= {id(c) for who, c in seen_at.items() if who in after}
 
     def rank(c) -> int:
         if id(c) in served:
@@ -253,6 +253,8 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
             return 2
         if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
             return 2
+        if place_told(c) is not None and seen_at[c.subject] is not c:
+            return 0
         return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c))
     return rank
 
