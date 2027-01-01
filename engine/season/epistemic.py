@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
+from .data.rosters import HARM_GRADES, ADMIT_ACT, FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .state.gate import TENURE_CLOSED
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
@@ -942,10 +942,30 @@ def _who_fills(w: "World", seats: set) -> set:
             if t.kind == "hold" and t.live and ADMIT_ACT in t.granted_acts and world_q.may_fill(w, t.subject, t.object, w.offices[seat])}
 
 
+def doer_known(w: "World", e) -> Optional[str]:
+    """WHO THE WORD SENT OF A HARM SAYS DID IT: the act's doer, unless they went under a cover when they did it (`anchor_of`). [ASSUMPTION; Jordan to correct: a killing nobody else saw is laid to its doer too]"""
+    act = causing_act(w, e)
+    return act.actor if act is not None and anchor_of(w, e) == act.actor else None
+
+
+def _heads_hurt(w: "World", e, lords: set) -> set:
+    """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A GRAVE HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, a wound or worse): a leader hears what is done to their people, or no quarrel
+    could build between houses. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
+    act = causing_act(w, e)
+    if act is None or (HARM_GRADES.get(e.kind, 0) < world_q.WAR_STRAW_GRADE and e.kind != DUEL_FOUGHT):
+        return set()
+    touched = DEED_TOUCHES.get(e.kind, {}).get("touched")
+    hurt = lords or {subject_of(act), *(c.subject for c in e.changes), *_the_dead(w, e), _named_role(w, e, act, touched) if touched else None}
+    mine = world_q.faction_holding(w, act.actor)
+    houses = {world_q.house_of(w, x) for x in hurt if x is not None and x != act.actor} - {mine, None}
+    return {h for f in houses if (h := world_q.head(w, f)) is not None}
+
+
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed), whoever may fill it; for a town taken, razed, entered or
-    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to. Empty for every other Event."""
+    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a grave harm, the head of the house it was done to (`_heads_hurt`). Empty for every other Event."""
+    lords: set = set()
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})
     elif e.kind == PERSON_DIED:
@@ -966,7 +986,7 @@ def told_of(w: "World", e) -> frozenset:
         side = world_q.seat_faction(w, act.via) if act.via is not None else None
         if e.kind in BESIEGED_KINDS and side is not None and world_q.holder_faction_of(w, place) == side:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
-        out = _lords_of(w, place, e.emitted_at, act.actor, side)
+        out = lords = _lords_of(w, place, e.emitted_at, act.actor, side)
     elif e.kind in world_q.GOODS_LOST_KINDS:      # v19 TRANSFER: the sender hears, wherever they are, that their goods did not arrive
         act = causing_act(w, e)
         out = {act.actor} if act is not None else set()
@@ -975,7 +995,8 @@ def told_of(w: "World", e) -> frozenset:
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
         out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
     else:
-        return frozenset()
+        out = set()
+    out = out | _heads_hurt(w, e, lords)
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
 
 

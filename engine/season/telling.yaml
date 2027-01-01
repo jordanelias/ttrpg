@@ -441,7 +441,7 @@ demands:
   claim: "demanded {what} of {whom}, claiming it as theirs"
   people: "demanded {what} of {whom}, for their own people there"
   grain: "demanded {what} of {whom}, for its grain"
-  near: "demanded {what} of {whom}, the nearest town to their own"
+  redress: "demanded {what} of {whom}, in redress for the harm done to them"
 
 # What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
 reasons:

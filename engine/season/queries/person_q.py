@@ -81,6 +81,7 @@ from ..trace_log import TRACE
 # claim, and `deed_doer` reads it for both kinds. Was `fell_to_hand` (B14.16, for a felled man alone); renamed where it widened,
 # since a wounded man did not fall to anyone (CLAUDE.md §4). The one spelling; the writer imports it from here.
 HAND_PREDICATE = "struck_by"
+HAND_KINDS = ("person.died", "body.changed", "arrest.made")      # the deeds a `struck_by` claim names the doer of
 
 
 # THE READERS' CONTROL for `scar_hold` and `scar_primary_mass`, read off the one owner (`DEFAULT_FIXTURES`), never a literal here. A reader that holds the
@@ -406,21 +407,30 @@ def _duel_hurt(c, filed) -> bool:
     return c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in filed.duels
 
 
+def harm_deeds(p: Person, referent: str):
+    """`(kind, whom it was done to, claim, what forgiveness leaves of it)` for each graded harm (`rosters.yaml: harm_grades`) `p` holds that `referent` did to someone else. What a duel accepted cost is none."""
+    filed, marks = _filed(p.ledger), forgiven_since(p, referent)
+    deeds = [(c.predicate, _done_to(c), c, factor)
+             for c, factor in attributed_deeds(p.ledger, referent, marks) if not _duel_hurt(c, filed)]
+    deeds += [("rung.seized", c.subject, c, _mark_factor(c, marks)) for c in filed.taken.get(referent, ())]       # word to whoever a town is owed to names the taker in its own claim
+    return [d for d in deeds if d[1] not in (None, referent) and d[3] and d[0] in HARM_GRADES]
+
+
+def harms_known(p: Person) -> tuple:
+    """`((doer, kind, whom it was done to, claim), ...)`: every harm `p` has seen or heard of and not forgiven, whoever did it to whomever, `p`'s own deeds aside."""
+    filed = _filed(p.ledger)
+    return tuple((x, kind, to, c) for x in sorted({*filed.deeds, *filed.taken} - {p.id, None}, key=str) for kind, to, c, _left in harm_deeds(p, x))
+
+
 def _harms(p: Person, referent: str) -> tuple:
     """`(seen, told)`: WHAT `referent`'S HARMS TO `p` AND THEIRS COST THEM IN `p`'S EYES (ED-IN-0606), in stance steps at or below 0: for each kind of deed and each one it was done to, once, at its gravest,
     the kind's grade (`rosters.yaml: harm_grades`) by how dear that one was to `p` when it was done: 5 for `p` themself, else how much `p`'s own they were and how far liked (the written liking, never `regard`,
     which reads this). Whom a deed was done to is what the claim itself says (`Claim.touched`), or a paired deed's patient; never the others of its day."""
     if referent == p.id:          # nobody holds a wrong against themself
         return 0.0, 0.0
-    filed, marks = _filed(p.ledger), forgiven_since(p, referent)
-    deeds = [(c.predicate, _done_to(c), c, factor)
-             for c, factor in attributed_deeds(p.ledger, referent, marks) if not _duel_hurt(c, filed)]
-    deeds += [("rung.seized", c.subject, c, _mark_factor(c, marks)) for c in filed.taken.get(referent, ())]       # word to whoever a town is owed to names the taker in its own claim
     worst: dict = {}
     fellows = None
-    for kind, x, c, factor in deeds:
-        if x in (None, referent) or not factor or kind not in HARM_GRADES:
-            continue
+    for kind, x, c, factor in harm_deeds(p, referent):
         if x == p.id:
             dear = OWN_WORTH["self"]
         else:
@@ -1587,7 +1597,7 @@ def deed_doer(c, seen: tuple):
     strata = _KIND_STRATA[c.predicate]
     if c.chain:
         return _named_hand(told.get((c.subject, c.when, c.lap, c.chain), ()), c.subject, strata)
-    if c.predicate in (PERSON_DIED, BODY_KIND) and (c.subject, c.when, c.lap) in hand:
+    if c.predicate in HAND_KINDS and (c.subject, c.when, c.lap) in hand:
         named = hand[(c.subject, c.when, c.lap)]
         # The hand is keyed `(subject, when, lap)`, no Event, and shared by both kinds: a wound's hand would key a later death of the same man in the lap.
         # A claim of the same subject, `when` and `lap` whose own sighting names no one (a hunger wound: MATTER's) or a hand the claim's hand set does not

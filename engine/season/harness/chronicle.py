@@ -129,7 +129,7 @@ from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
 from engine.substrate.descriptors import PURSUITS
 
-from ..data.rosters import OCCASION_ANSWERS, OWN_WORTH
+from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, OWN_WORTH
 from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
 from ..data.geography import capitals
@@ -952,7 +952,7 @@ def _claim_told(words, c, seen) -> str:
 def straw_lines(words, w, p, q, decided: list, ids: tuple, seen_index: Optional[dict] = None) -> list:
     """v19 STRAWS: what an act decided by a last straw is told with -- the last thing heard and what it was piled on, from `Question.straws` and the actor's own ledger. `[]` where no straw decided it, or a claim is no longer held."""
     hit = next((s for s in q.straws if s[0] in ids), None)
-    if p is None or hit is None or not {"occasion:last_straw", "occasion:petition_refused"} & set(decided):
+    if p is None or hit is None or not ({"occasion:last_straw", "occasion:petition_refused"} & set(decided) or hit[0] in FACTION_BY_PROP):      # a war is told with its straw whatever else spoke for it
         return []
     seen = _seen_by({} if seen_index is None else seen_index, p.id, p.ledger)
 
