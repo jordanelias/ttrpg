@@ -10511,8 +10511,7 @@
               "doer": "actor",
               "touched": "subject",
               "weigh": "none",
-              "patient": false,
-              "wrong": false
+              "patient": false
             },
             "detention.ended": {
               "by": "pardon",

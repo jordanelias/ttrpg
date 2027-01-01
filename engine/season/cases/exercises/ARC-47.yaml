@@ -40,14 +40,14 @@ rows:
 # moved against the king (ED-FA-0119). `setup:` is `build_realm(seed)` and no more: a motion is brought by a member of Parliament the king has wronged or left unheard, nobody has been by the
 # first season, and no one act a prehistory can fold makes it so. The three arms (the news, no news, a lie) are built by `tests/test_staged_goals.py`. It folded a petition naming the king,
 # carried to a court, until no court could hear one against a king who holds the throne (#805).
-# THE BEAT, MEASURED 2026-12-16 (hole H-1204, two seasons, seeds 0-2) AND NOT AGAIN SINCE: 0/1 at every seed, because `issue` and `petition` are never offered to her toward the king's seat.
+# THE BEAT: 0/1 at every seed when it was measured (2026-12-16, H-1204). She now petitions the king in the second season, seen in worlds 1 and 2 on 2027-01-01, with the news and without it.
 # [ASSUMPTION; drafted for Jordan's correction -- EVERY value below; revert: restore the span-only `setup:` (`base: template`, `span_seasons: 10`).]
 setup:
   base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the king and the Loewenritter are realm persons
   span_seasons: 10                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source gives a range of 4 to 10 seasons; the upper end is the window its end falls inside
 beats:
-# b1: the Loewenritter act on the king's seat -- an order given, a writ ignored, a petition filed or ignored. The act is not asserted by any test: it never
-# fires on the realm (H-1204).
+# b1: the Loewenritter act on the king's seat -- an order given, a writ ignored, a petition filed or ignored. The act is not asserted by any test, and
+# nothing shows she does it because of what she heard (H-1204).
 - id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
   any_of:                         # status: seed [ASSUMPTION; drafted for Jordan's correction]
   - {kind: dispensation.issued, actor: p_npc_070}

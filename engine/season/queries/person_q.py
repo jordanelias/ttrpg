@@ -3348,8 +3348,8 @@ class LedgerReader:
         stem, _, kind = str(predicate).partition(":")
         if stem in WORLD_ONLY_STEMS:
             return UNKNOWN
-        if stem == "exists" and kind in DEED_TOUCHES:      # a deed of that kind done to `subject`, whoever did it: the claim is about the doer
-            return 1 if any(c.predicate == kind and _done_to(c) == subject for c in self._filed.claims) else UNKNOWN
+        if stem == "exists" and kind in DEED_TOUCHES:      # a deed of that kind done to `subject` by anybody but the holder, while the word of it has not faded: the claim is about the doer
+            return 1 if any(c.predicate == kind and _done_to(c) == subject and c.holder not in (c.subject, c.doer) and self.present(c) > 0 for c in self._filed.claims) else UNKNOWN
         best = self._rank(self._filed.cell(subject, predicate))
         return UNKNOWN if best is None else best.value
 

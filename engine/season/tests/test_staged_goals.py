@@ -96,15 +96,16 @@ def test_the_last_stage_opens_a_mandatory_question_and_decides_nothing():
 def test_arc47_her_duty_to_the_throne_wakes_when_she_hears_of_a_motion_against_the_king():
     """B39.37 -- ARC-47 ON THE REALM (`cases/exercises/ARC-47.yaml`, `goals.yaml: stages_lowenritter_throne_security`). Worlds only: nothing is played but the motion. Per seed 0-2, Ehrenwall:
       * NO NEWS: stands on `watch`, and nothing is marked;
-      * ANOTHER'S: the same, where the motion is against somebody else, and where a day is set for the king's own court (the same kind of news, naming nobody);
+      * NO DANGER TO HIM: the same, where the motion is against somebody else, where it is her own, where the king sets a day for his own court (the same kind of news, naming nobody), and once the word of one has faded;
       * THE NEWS: a member of Parliament the king wronged moves against him, and word of it reaches her: she stands on `resolve`, her `need` question first and the one marked `mandatory`;
       * A LIE: told of a motion nobody moved, she stands where the news puts her -- a step reads a belief, true or not.
     Where she has not heard who holds `off_king` (the `seed_seat_news` draw, H-758) the goal has no referent and nothing is marked on any arm.
     WHAT THIS DOES NOT ASSERT: the act she then takes (H-1204)."""
     armed = 0
     for seed in range(3):
-        def reading(*claims, moved=False):
+        def reading(*claims, moved=False, by=MOVER, ago=0):
             w = build_realm(seed)
+            w.tick += ago
             if moved:
                 mover = next(p for p in world_q.members_of(w) if p not in (KING, EHRENWALL))
                 _wronged(w, mover, KING)
@@ -112,15 +113,16 @@ def test_arc47_her_duty_to_the_throne_wakes_when_she_hears_of_a_motion_against_t
                 assert [e.kind for e in out] == ["date.scheduled"], out
                 assert [c.touched for c in w.persons[EHRENWALL].ledger if c.subject == mover and c.predicate == "date.scheduled"] == [KING], "word of it reaches her and says against whom"
             p = w.persons[EHRENWALL]
-            p.ledger.extend(Claim(f"c_{n}", p.id, MOVER, "date.scheduled", True, w.tick, "told_by", 90, "own", 0, chain=("p_npc_031",), touched=whom) for n, whom in enumerate(claims))
+            p.ledger.extend(Claim(f"c_{n}", p.id, by, "date.scheduled", True, w.tick - ago, "told_by", 90, "own", 0, chain=("p_npc_031",), touched=whom) for n, whom in enumerate(claims))
             qs = world_q.questions_for(w, p)
             return {k: s.id for k, s in (world_q.current_stage(w, p, GOAL47) or {}).items()}, [q for q in qs if q.mandatory], qs
-        quiet, others, moved, lied = reading(), reading("p_npc_050", None), reading(moved=True), reading(KING)
-        if not quiet[0]:
-            assert not any(stages or marked for stages, marked, _ in (quiet, others, moved, lied)), seed
+        quiet, moved, lied = [reading()], reading(moved=True), reading(KING)
+        quiet += [reading("p_npc_050"), reading(KING, by=EHRENWALL), reading(None, by=KING), reading(KING, ago=99)]
+        if not quiet[0][0]:
+            assert not any(stages or marked for stages, marked, _ in (*quiet, moved, lied)), seed
             continue
         armed += 1
-        for stages, marked, qs in (quiet, others):
+        for stages, marked, qs in quiet:
             assert stages == {KING: "watch"} and marked == [], seed
         for stages, marked, qs in (moved, lied):
             assert stages == {KING: "resolve"}, (seed, stages)

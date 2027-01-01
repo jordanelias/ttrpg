@@ -5401,7 +5401,7 @@ rosters:
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
       lie.called:          {doer: actor, touched: to, weigh: harm, patient: false}       # LIES: a liar caught out wronged whoever they lied to
-      date.scheduled:      {by: motion, doer: actor, touched: subject, weigh: none, patient: false, wrong: false}      # ARC-47: the news of a motion says against whom it was moved (a day set for a court names nobody)
+      date.scheduled:      {by: motion, doer: actor, touched: subject, weigh: none, patient: false}      # ARC-47: the news of a motion says against whom it was moved (a day set for a court names nobody)
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
