@@ -18,9 +18,9 @@ from typing import Optional
 
 from ..boot.realm import build_realm
 from ..data import tensions
-from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR, TROUBLE_KINDS
-from ..data.states import FIGURES
-from ..queries import states_q, world_q
+from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR
+from ..data.states import FIGURES, TROUBLE_KINDS
+from ..queries import states_q, trouble_q, world_q
 from ..state.carriers import subject_of
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
@@ -144,15 +144,15 @@ def _acts(w, words: Words) -> tuple:
 def _troubles(w, words: Words, item_of: dict) -> list:
     """Every trouble the record holds, each with the one it grew from (`root`), and any that stood at a season's close and that the record no longer shows, marked `lost` with the last season it stood."""
     why = {e.id: o.value for e in w.log for o in e.observed if o.predicate == world_q.HUNGER_CAUSE}
-    rows = world_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
+    rows = trouble_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
     key = lambda t: (t.kind, t.place, t.sides, t.opened)
     at = {key(t): i for i, t in enumerate(rows)}
     out = []
     for t in rows:
-        row, over = TROUBLE_KINDS[t.kind], world_q.trouble_over(w, t, rows)
+        row, over = TROUBLE_KINDS[t.kind], trouble_q.trouble_over(w, t, rows)
         out.append({"kind": t.kind, "deck": row.deck, "card": row.card, "place": t.place, "sides": list(t.sides), "opened": t.opened_season, "closed": t.closed_season,
-                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": world_q.past_line(t, w.tick - 1), "line_season": world_q.line_season(t),
-                    "deadline": world_q.deadline_of(w, t), "root": at[key(world_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
+                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": trouble_q.past_line(t, w.tick - 1), "line_season": trouble_q.line_season(t),
+                    "deadline": trouble_q.deadline_of(w, t), "root": at[key(trouble_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
     last: dict = {}
     for r in w.readings:
         for kind, place, sides, opened, season in r["troubles"]:

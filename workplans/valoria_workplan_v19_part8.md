@@ -227,10 +227,10 @@ reasons in 1.1.
   season in all three worlds, and the time model counted hunger in 9 of 17 territories by season 3. That count is
   the "not yet", and it is what sets every line in 1.1. Control: the fingerprint of each world is identical with and
   without the new kinds, and so is every era's printed list of conditions.
-- **Owns.** `queries/world_q.py::troubles` and the list of readers beside it (the kinds of 1.1 that can be read: a
+- **Owns.** `queries/world_q.py::troubles` and the list of readers in `queries/trouble_q.py` (the kinds of 1.1 that can be read: a
   town not given up; an empty seat; a disputed seat below the realm's, as its own minor kind; pleas; cases; an order
   or due refused; a grant broken; a rising, from RISING's `risen`; soldiers kept too long; captives; sickness; torn
-  ground; the Church's reach); three readings over it in the same file (a place's row; the share of a place's parts;
+  ground; the Church's reach); three readings over it in `queries/trouble_q.py` (a place's row; the share of a place's parts;
   the kinds standing in one place), worked out once a round and not once a person; in `::_eras`, the one line that
   lists an era's conditions, kept to major troubles; `rosters.yaml: era_conditions` (the new kinds, none major);
   `harness/soak.py` (the count of crossings: a new reading there; today it grades only that a season's cost stays

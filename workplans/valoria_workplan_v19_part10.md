@@ -104,7 +104,7 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
 - **Run.** World 0 by hand in Feldmark: the trouble stands, a law is made and kept, the trouble ends; a new act
   against the law reopens it. Kronmark never has it. Today part 8's reader calls 4,652 of 4,950 pairs opposed, so the
   card is written and not loaded. Control: creeds shuffled.
-- **Owns.** The creed row in TROUBLES' table, with its own reader (`queries/world_q.py`), since `::troubles` opens a
+- **Owns.** The creed row in TROUBLES' table, with its own reader (`queries/trouble_q.py`), since `::troubles` opens a
   trouble only on an event and a division present at the start has none: it is dated from the build. The card's
   loading in `deck/strife.yaml`; two rows of `rosters.yaml: occasion_answers`.
 - **One kind.** Divided, strained or both, it counts one; else one quarrel would summon the duke alone.
