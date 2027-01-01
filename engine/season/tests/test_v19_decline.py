@@ -5,7 +5,7 @@ import pytest
 
 from ..data.days import WROTE
 from ..data.rosters import FORM_KEY
-from ..queries.person_q import asks_back, offer_weighed, regard, terms_worth
+from ..queries.person_q import asks_back, content_value, offer_weighed, promise_cost, regard, terms_worth
 from ..data.instruments import ALSO_KEY, INSTRUMENTS, PROMISES, UNLESS_KEY, forborne
 from ..state.ids import draw_factory
 from ..loop import resolve as resolve_step
@@ -18,7 +18,7 @@ from ..decision.choose import _sample_order, occasion_of, pack_scenes, stance_te
 from ..queries.world_q import questions_for
 from ..queries.world_q import _land_of, covenant_in_force, declines_offer, is_offer, might_promise, reach_query, terms_in_hand
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Proposition, Record
+from ..state.carriers import Act, Candidate, Claim, Proposition, Record
 from ..boot.realm import build_realm
 from ..loop.driver import SeasonDriver
 from ..data.matrix import Step
@@ -162,6 +162,11 @@ def _thinks_of_the_duke(w, much):
     p.stance = [(DUKE, much - offer_weighed(p, DUKE, offer_terms(w), offer, w.fixtures), 1)]
 
 
+def _hears(w, who, kind, doer, touched, subject=None):
+    w.persons[who].ledger.append(Claim(f"c_{kind}_{doer}_{touched}", who, subject or doer, kind, True, w.tick, "firsthand", 100, "own", 0, touched=touched))
+    w.discard_caches()
+
+
 def offer_terms(w):
     return w.records["rec:cv_c"].subject_matter["terms"]
 
@@ -172,6 +177,9 @@ def test_a_no_that_one_more_promise_would_turn_to_a_yes_says_which_and_is_answer
     w, d = _world()      # the one asked lives where the maker rules, so there is something the maker could do to them
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
+    _thinks_of_the_duke(w, -0.5)
+    assert {c.operands.get(UNLESS_KEY) for c in _noes(w)} == {None}, "control: nothing heard, nothing asked for"
+    _hears(w, OTHER, "case.opened", "p_judge", OTHER)
     asked = {}
     for much in (0.5, -0.5, -4.0):
         _thinks_of_the_duke(w, much)
@@ -224,4 +232,32 @@ def test_nobody_is_promised_safety_for_what_they_have_not_got():
         _answers(w, d, Act(id=f"cv{i}", actor=king, verb="covenant", via="off_king", payload={"subject": "prop_x", "to": to, "form": "farm"}, form=WROTE))
         could[to] = {kind for _rid, kind in might_promise(w, w.persons[to], [f"rec:cv{i}"])}
     assert "march.declared" in could[duke], could
-    assert not could[poor] - {"case.opened"}, could
+    assert not could[poor] - {"case.opened", "transfer.made"}, could      # safety for their person, and bread
+
+
+def test_each_asks_for_what_they_have_reason_to_want_now():
+    """ED-FA-0144. The same offer, a little short of worth taking, to the same person in the realm, with one piece of news between them: accused, hungry at home, dismissed from a post, marched on, claiming a seat. CONTROL:
+    the news befalling a stranger at a stranger's hand asks for nothing."""
+    w = build_realm(0)
+    duke = w.persons["p_npc_052"]
+    home = next(t.object for t in duke.tenures if t.kind == "reside" and t.live)
+    offer = ("p_npc_020", "rec:x", "")
+    duke.ledger.append(Claim("c_paper", duke.id, "rec:x", "content:dispensation", content_value({"form": "farm", "terms": "prop_x", "to": [duke.id]}), w.tick, "told_by", 100, "own"))
+    duke.stance = []
+    duke.stance = [("p_npc_020", -0.5 - offer_weighed(duke, "p_npc_020", "prop_x", offer, w.fixtures), 1)]
+    before, asked = list(duke.ledger), {}
+    for what, kind, subject, touched in (("nothing", "case.opened", "p_judge", "p_stranger"), ("accused", "case.opened", "p_judge", duke.id), ("hungry", "hunger.began", home, None),
+                                         ("dismissed", "tenure.revoked", "p_judge", duke.id), ("marched on", "army.arrived", "p_marcher", home), ("claiming", "succession.claimed", duke.id, duke.id)):
+        duke.ledger = [*before, Claim("c_news", duke.id, subject, kind, True, w.tick, "firsthand", 100, "own", 0, touched=touched)]
+        asked[what] = asks_back(duke, offer, PROMISES, w.fixtures)
+    assert asked == {"nothing": None, "accused": "case.opened", "hungry": "transfer.made", "dismissed": "tenure.closed", "marched on": "march.declared", "claiming": "tenure.opened"}
+
+
+def test_one_more_promise_costs_whoever_makes_it():
+    """ED-FA-0144. Sending the paper again with a promise in it is worth less to its maker than sending it bare."""
+    w = build_realm(0)
+    king, duke = w.persons["p_npc_020"], "p_npc_052"
+    bare = Candidate("covenant", "prop_x", {"subject": "prop_x", "to": duke, "form": "farm"})
+    worth = {kind: stance_term(king, Candidate("covenant", "prop_x", {**bare.operands, ALSO_KEY: kind}), w.fixtures) for kind in PROMISES}
+    assert all(x < stance_term(king, bare, w.fixtures) for x in worth.values()), worth
+    assert promise_cost(king, "case.opened", duke, w.fixtures) > 0

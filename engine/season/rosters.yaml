@@ -537,6 +537,20 @@ rosters:
       THE ACTS OF WAR THAT CAN SAVE A PLACE AS WELL AS TAKE IT. Toward one the actor knows another power holds by force or besieges (`person_q.beset`), what they feel for it pulls toward the act and not away.
     values: [march, seize, seize_place]
 
+  promise_signs:
+    source: "ED-FA-0144 (three rulers, part D: yes, on a condition); the coordinating session's word, 2027-01-01: ask for what this person most lacks or fears now"
+    note: >-
+      WHAT MAKES EACH PROMISE WORTH ASKING OF WHOEVER OFFERS ONE TERMS (`person_q.reasons_to_ask`): news, still fresh, of any of these kinds befalling the one asking or theirs, or done by the maker to anybody.
+      With no such news nothing is asked. A claimant (`succession.claimed`, their own) fears another set over what they claim. `deed:` kinds and stems alike are claim predicates. [ASSUMPTION; Jordan to correct: every line]
+    values:
+      case.opened: [case.opened, arrest.made, warrant.issued]
+      march.declared: [march.declared, war.declared, demand.made, army.arrived, siege.pressed]
+      requisition.taken: [requisition.taken, requisition.resisted]
+      rung.seized: [rung.seized, rung.razed, siege.pressed]
+      tenure.closed: [tenure.revoked, motion.carried, motion.failed]
+      tenure.opened: [succession.claimed, succession.contested, duty.declined]
+      transfer.made: [hunger.began, dearth.began, shortfall, army.unpaid]
+
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
     note: >-

@@ -6275,6 +6275,49 @@
             "seize_place"
           ]
         },
+        "promise_signs": {
+          "source": "ED-FA-0144 (three rulers, part D: yes, on a condition); the coordinating session's word, 2027-01-01: ask for what this person most lacks or fears now",
+          "note": "WHAT MAKES EACH PROMISE WORTH ASKING OF WHOEVER OFFERS ONE TERMS (`person_q.reasons_to_ask`): news, still fresh, of any of these kinds befalling the one asking or theirs, or done by the maker to anybody. With no such news nothing is asked. A claimant (`succession.claimed`, their own) fears another set over what they claim. `deed:` kinds and stems alike are claim predicates. [ASSUMPTION; Jordan to correct: every line]",
+          "values": {
+            "case.opened": [
+              "case.opened",
+              "arrest.made",
+              "warrant.issued"
+            ],
+            "march.declared": [
+              "march.declared",
+              "war.declared",
+              "demand.made",
+              "army.arrived",
+              "siege.pressed"
+            ],
+            "requisition.taken": [
+              "requisition.taken",
+              "requisition.resisted"
+            ],
+            "rung.seized": [
+              "rung.seized",
+              "rung.razed",
+              "siege.pressed"
+            ],
+            "tenure.closed": [
+              "tenure.revoked",
+              "motion.carried",
+              "motion.failed"
+            ],
+            "tenure.opened": [
+              "succession.claimed",
+              "succession.contested",
+              "duty.declined"
+            ],
+            "transfer.made": [
+              "hunger.began",
+              "dearth.began",
+              "shortfall",
+              "army.unpaid"
+            ]
+          }
+        },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
           "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",

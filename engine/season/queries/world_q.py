@@ -65,7 +65,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import BESIEGED_KINDS, DEED_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import ALSO_KEY, PROMISES, UNLESS_KEY, TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ALSO_KEY, GRANTEE_HOME, PROMISED_DEED, PROMISES, UNLESS_KEY, owed, TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
@@ -10189,6 +10189,10 @@ def might_promise(w: World, p: Person, papers) -> tuple:
         if maker is not None:
             marches = any(_remit_acts_of(VERB_TABLE["march"]) & set(t.granted_acts) for t in w.seat_holds(maker))
             for kind in sorted(PROMISES):
+                if kind == PROMISED_DEED:      # stores are sent from a seat that gives orders over them
+                    if any("issue" in t.granted_acts for t in w.seat_holds(maker)):
+                        out.append((rid, kind))
+                    continue
                 done_to = land if kind in _DONE_TO_LAND else posts if kind in _DONE_TO_POSTS else (p.id,)
                 if done_to and marches if kind == _MARCHED else any(_remit_acts_of(VERB_TABLE[v]) and granting_seat(w, maker, v, p.id, x) for v in _DOERS_OF[kind] for x in done_to):
                     out.append((rid, kind))
@@ -10258,7 +10262,7 @@ def clauses_binding(w: World, record_id, pid) -> tuple:
     if form is None:
         return ()
     sides = instrument_parties(w.records[record_id].subject_matter, issuer_of(w, record_id))
-    return tuple(c for c in form.due if pid in sides[c.by])
+    return tuple(c for c in owed(form, w.records[record_id].subject_matter) if pid in sides[c.by])
 
 
 def _term_runs(w: World, form, made: int, open_ended: Callable[[], bool]) -> bool:
@@ -10302,11 +10306,13 @@ def _instruments_known(w: World, p: Person) -> tuple:
     return tuple(sorted(rid for rid in ids if instrument_of(w, rid) is not None))
 
 
-def _due_place(rec, clause) -> Optional[str]:
+def _due_place(w: World, rec, clause) -> Optional[str]:
     """THE PLACE A `due` CLAUSE IS DONE TO: `grantor_rung` the rung the instrument was drawn up at (`Record.rung`, the exercised seat's), `grant_ground` the place
     its `at` names (`person_q.instrument_ground`); `None` where it names none."""
     if clause.to == "grantor_rung":
         return rec.rung
+    if clause.to == GRANTEE_HOME:      # where whoever it was made with lives now
+        return next((town for x in addressees_of(rec.subject_matter) if (home := residence_of(w).get(x)) is not None and (town := settlement_at(w, home)) is not None), None)
     return next(iter(sorted(instrument_ground(clause.to, rec.subject_matter))), None)
 
 
@@ -10362,7 +10368,7 @@ def _owed(w: World, p: Person):
             continue
         made = made_at(w, rid)
         for clause in binding:
-            target = _due_place(rec, clause)
+            target = _due_place(w, rec, clause)
             if target is None or w.class_of(target) is None:
                 continue
             if clause.every is None:

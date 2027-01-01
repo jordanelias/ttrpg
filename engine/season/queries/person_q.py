@@ -45,7 +45,8 @@ from ..data import affiliations as _aff
 from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, forborne
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed
+from ..data.rosters import PROMISE_SIGNS
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -2159,7 +2160,7 @@ def terms_worth(p: Person, content, predicate, maker, fx) -> float:
         return max(0.0, 1.0 - _lean(axes, kind))
     asks = [c.kind for c in form.due if c.by == "grantee"] + [LAND_BOUND] * (form.id == ACCORD_FORM)
     asked = ltr_sum(map(weighs, asks)) - ambition_pull(p, frozenset(asks), (maker,), fx)
-    given = ltr_sum(weighs(c.kind) for c in forborne(form, content) if c.by == "grantor")
+    given = ltr_sum(weighs(c.kind) for c in (*forborne(form, content), *(c for c in owed(form, content) if c not in form.due)) if c.by == "grantor")
     against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
     return given - asked - against
 
@@ -2171,15 +2172,41 @@ def offer_weighed(p: Person, who: str, terms: str, offer: tuple, fx) -> float:
     return regard(p, who, fx) + regard(p, terms, fx) + terms_worth(p, said, offer[2], offer[0], fx)
 
 
+def reasons_to_ask(p: Person, maker: str, fx) -> dict:
+    """ED-FA-0144: `{deed kind: how pressing}`: WHAT `p` HAS REASON, FROM FRESH NEWS, TO WANT PROMISED BY `maker` (`rosters.yaml: promise_signs`): two for each thing that befell them or theirs, one for each the maker did
+    to somebody else. Nothing heard, nothing wanted. Their own ledger and ties."""
+    home = {t.object for t in p.tenures if t.live and t.kind in ("reside", "contain")}
+    own = _theirs(p) | home
+    found: dict = {}
+    for c in recent_claims(p.ledger, fx.get("estimate_window_seasons")):
+        stem = str(c.predicate).partition(":")[0]
+        for kind, signs in PROMISE_SIGNS.items():
+            if c.predicate not in signs and stem not in signs:
+                continue
+            mine = c.doer == p.id or (c.subject == p.id and c.touched is not None)      # a deed of their own: a claim of theirs to a seat is why they fear another in it, and nothing else they did is
+            befell = mine if c.predicate == "succession.claimed" else not mine and any(x in own or any(on_ground(h, x) for h in home) for x in (c.subject, c.touched) if isinstance(x, str) and x != maker)
+            if befell or maker in (c.doer, c.subject):
+                found.setdefault(kind, {})[c.subject, c.predicate, c.when] = 2 if befell else 1
+    return {kind: sum(seen.values()) for kind, seen in found.items()}
+
+
+def promise_cost(p: Person, kind: str, to: str, fx) -> float:
+    """ED-FA-0144: WHAT ONE MORE PROMISE COSTS WHOEVER MAKES IT, in steps of feeling: to forbear a deed, as much as they lean to it, and what doing it to `to` would have been worth to the aims of their house; to send
+    stores, as much as they lean against giving."""
+    lean = _lean(projected_axes(p), kind)
+    return max(0.0, 1.0 - lean) if kind == PROMISED_DEED else max(0.0, 1.0 + lean) + max(0.0, ambition_pull(p, frozenset({kind}), (to,), fx))
+
+
 def asks_back(p: Person, offer: tuple, could, fx) -> Optional[str]:
-    """ED-FA-0144, A YES ON A CONDITION: THE ONE PROMISE THAT WOULD TURN `p`'S NO TO AN OFFER INTO A YES, or `None`: of those its maker could break (`could`, `world_q.might_promise`), the one `p` most wants, where the paper as
+    """ED-FA-0144, A YES ON A CONDITION: THE ONE PROMISE THAT WOULD TURN `p`'S NO TO AN OFFER INTO A YES, or `None`: of those its maker could break (`could`, `world_q.might_promise`), the one `p` has most reason to want now (`reasons_to_ask`), where the paper as
     it stands is worth less than nothing to them and would be worth something with it. A paper that already carries a promise so asked for is answered yes or no, so nobody haggles for ever.
     [ASSUMPTION; Jordan to correct: only whoever is near to saying yes asks]"""
     said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
     form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
     if form is None or said.get(ALSO_KEY) is not None:
         return None
-    wanted = sorted(set(could) - {c.kind for c in form.forbears if c.by == "grantor"}, key=lambda kind: (_lean(projected_axes(p), kind), kind))
+    why = reasons_to_ask(p, offer[0], fx)
+    wanted = sorted((set(could) & set(why)) - {c.kind for c in (*form.forbears, *form.due) if c.by == "grantor"}, key=lambda kind: (-why[kind], _lean(projected_axes(p), kind), kind))
     now = offer_weighed(p, offer[0], said.get("terms") or "", offer, fx)
     return wanted[0] if wanted and now < 0 <= now + max(0.0, 1.0 - _lean(projected_axes(p), wanted[0])) else None
 
@@ -3995,7 +4022,7 @@ def kept(p: Person, content, maker, made, now: int, lands=None) -> int:
         return 0
     sides = instrument_parties(content, maker)
     score = 0
-    for clause in form.due:
+    for clause in owed(form, content):
         for party in sides[clause.by]:
             held = {c.when for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made}
             if clause.every is None:

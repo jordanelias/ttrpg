@@ -458,6 +458,7 @@ promises:
   requisition.taken: "to take no stores from them"
   rung.seized: "to seize no land of theirs"
   tenure.closed: "not to put them out of what they hold"
+  transfer.made: "to send them stores every year"
   tenure.opened: "to set nobody else over what is theirs"
 
 reasons:
