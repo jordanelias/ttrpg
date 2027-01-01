@@ -471,6 +471,7 @@ entries:
   event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
   event.motion.carried: {canonical: "motion carried", category: event_kind, enforce: warn}
   event.motion.failed: {canonical: "motion failed", category: event_kind, enforce: warn}
+  event.throne.censured: {canonical: "throne censured", category: event_kind, enforce: warn}
   event.motion.lapsed: {canonical: "motion not counted", category: event_kind, enforce: warn}
   event.motion.refused: {canonical: "motion refused", category: event_kind, enforce: warn}
   event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}

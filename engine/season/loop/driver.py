@@ -172,6 +172,8 @@ class SeasonDriver:
     def __init__(self, w: World):
         self._served_once: set = set()          # v19 ARREST: what an officer has already met in serving a warrant
         self._reply: Optional[Callable] = None    # FIELDWORK: how a played person answers a question put to them, this season's
+        self._minds: dict = {}
+        self._follow: Optional[Callable] = None   # FIELDWORK: a played person's own hand for what they ask next, by person id, this season's
         self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
@@ -516,6 +518,7 @@ class SeasonDriver:
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
         self._reply = getattr(choose, "reply", None)
+        self._follow = getattr(choose, "follow", None)
         self._host = host
         w = self.w
         # ⚠⚠ **THE DEPTH CAP IS THE CALLER'S AND THE DRIVER MUST NOT FILL IT IN.** `H-87`'s

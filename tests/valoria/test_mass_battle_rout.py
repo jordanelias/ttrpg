@@ -480,17 +480,19 @@ def test_a_broken_unit_nobody_chases_leaves_those_who_broke_it():
     assert not victor.halted_cells, 'its victors are still held by it'
 
 
-def test_a_broken_man_with_nowhere_to_run_is_taken_and_one_behind_his_friends_waits():
-    """Game state, lane mass_battle. One man of a broken unit with formed friends at his back and on both hands. An enemy touching him: he is taken at once (gone from the field, a prisoner,
-    off his army's count), or cut down where that enemy was told to take no prisoners. No enemy near: he stands and is not lost. No friend at his back: he runs, enemy or none. Falsifier: any arm does as another."""
+def test_a_broken_man_with_nowhere_to_run_is_taken_and_one_behind_his_friends_slips_through():
+    """Game state, lane mass_battle. One man of a broken unit with enemies all round him: he is taken at once (gone from the field, a prisoner, off his army's count), or cut down where that enemy
+    was told to take no prisoners. With formed friends at his back and on both hands he runs, an enemy touching him or none: he gives way between their files (v19 part 11, GROUND; until 2027 he stood until they moved,
+    and held them where they were). Nobody behind him: he runs. Falsifier: friends bar him, or enemies do not."""
     from modules.mass_battle.armies import build_army
     from modules.mass_battle.battle_loop import _run
     lay = lambda t, row: {'shape': 'Line', 'tier': 3, 'troop_type': t, 'starting_position': (row, 190)}
 
-    def fate(pressed, walled, quarter=True):
+    def fate(pressed, behind=None, quarter=True):
         foe, own = build_army([lay('heavy_infantry', 200)], 'A', 'A'), build_army([lay('levy', 100), lay('levy', 50)], 'B', 'B')
         (runner, friends), back = own.units, -own.units[0].advance_dir
-        put = [(runner, [(150, 190)]), (friends, [(150, 189), (150, 191)] + [(150 + back, c) for c in (189, 190, 191) if walled]), (foe.units[0], [(150 - back, 190)] if pressed else [])]
+        wall = [(150, 189), (150, 191)] + [(150 + back, c) for c in (189, 190, 191)]
+        put = [(runner, [(150, 190)]), (friends, wall if behind == 'friends' else []), (foe.units[0], ([(150 - back, 190)] if pressed else []) + (wall if behind == 'enemies' else []))]
         for k, (u, places) in enumerate(put):    # the men under test where they are put, every other one far off and apart
             places = places + [(300 + 10 * k, 5.0 * n) for n in range(len(u.cell_ids()) - len(places))]
             u._node_pos = {c: (float(r), float(q)) for c, (r, q) in zip(sorted(u.cell_ids()), places)}
@@ -504,8 +506,8 @@ def test_a_broken_man_with_nowhere_to_run_is_taken_and_one_behind_his_friends_wa
         assert own.hp == count
         r, c, to_r, to_c = runner._node_pending_proposal[man]
         return 'stands' if (r, c) == (to_r, to_c) else 'runs'
-    assert (fate(True, True), fate(False, True), fate(True, False), fate(False, False)) == ('taken', 'stands', 'runs', 'runs')
-    assert fate(True, True, quarter=False) == 'killed', 'an enemy ordered to take no prisoners took one'
+    assert (fate(True, 'enemies'), fate(True, 'friends'), fate(False, 'friends'), fate(True), fate(False)) == ('taken', 'runs', 'runs', 'runs', 'runs')
+    assert fate(True, 'enemies', quarter=False) == 'killed', 'an enemy ordered to take no prisoners took one'
 
     # horse in line, friends at both hands, the next line two rows behind and the enemy touching: no room for a whole pace of three, room for one
     from modules.mass_battle.battle_loop import _ways_out
