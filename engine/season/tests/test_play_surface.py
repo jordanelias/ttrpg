@@ -1266,8 +1266,8 @@ def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unpla
     page.spoke = True
     said = page.ended(act, [NS(kind="argument.held", beats=(beat(SEATED, "for", (other, 1439)), beat(other, "against", (SEATED, -719), (other, -1792))))])
     assert said[1] == "What told most was their own argument from what will come of it.", said
-    assert set_apart([{"order": 5.0, "chance": 2.0}, {"order": 5.0}, {"order": 5.0, "kin": 0.1}, {"order": 5.0, "chance": 1.0, "fear": 3.0}, {}]) == [["chance"], ["order"], ["order"], ["fear"], []]
-    assert set_apart([{"order": 5.0, "chance": 1.0}] * 2) == [["chance", "order"]] * 2   # two that would say one thing say a second
+    assert set_apart([{"order": 5.0, "justice": 2.0}, {"order": 5.0}, {"order": 5.0, "kin": 0.1}, {"order": 5.0, "justice": 1.0, "honour": 3.0}, {}]) == [["justice"], ["order"], ["order"], ["honour"], []]
+    assert set_apart([{"order": 5.0, "justice": 1.0}] * 2) == [["justice", "order"]] * 2   # two that would say one thing say a second
     assert not [x for x in lines if CODE.search(x) or "court" in x]
 
 

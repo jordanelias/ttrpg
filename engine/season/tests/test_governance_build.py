@@ -1643,8 +1643,8 @@ def test_13d_i_the_revocation_basis_is_a_rostered_value_and_gates_the_rule():
         seen.append(_may_revoke(w, "c_king", "off_duke"))
         assert seen[-1] is expected, (basis, seen[-1])
     assert seen == [False, False, True], seen
-    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`; v19 PARLIAMENT: the sixth, `parliament` (`test_parliament_members.py`)
-    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung", "parliament"}, sorted(REVOCATION_BASES)
+    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`; v19 PARLIAMENT: the sixth, `parliament` (`test_parliament_members.py`); the seventh, `head_of_the_house` (`test_holy_places.py`)
+    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung", "parliament", "head_of_the_house"}, sorted(REVOCATION_BASES)
     with pytest.raises(Unspecified):
         Office("off_x", "Reeve", "S", [], faction="Crown", revocation="purview")
     assert Office("off_y", "Reeve", "S", [], faction="Crown", revocation=_RUNG_ABOVE).revocation

@@ -8556,6 +8556,8 @@ def of_the_parish(w: World, person, off) -> bool:
     """v19 PARISH: A PRIEST IS A LOCAL. True for every other post; for a priest's, of whoever lives in its old map area, or was raised for that very post (`NEWCOMER_PREFIX`: somebody of its place). Asked of an appointment when it is offered and when it is made."""
     if not is_parish(off):
         return True
+    if person in w.persons and any(t.object in PARISH["named_by"] or t.object == HEAD_SEAT.get(off.faction) for t in w.seat_holds(person)):      # nor one who names priests: they have a greater charge
+        return False
     if isinstance(person, str) and person.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}":
         return True
     home = lives_in(w.persons[person]) if person in w.persons else None

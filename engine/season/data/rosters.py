@@ -1047,6 +1047,19 @@ COHORT_MOVES = roster("cohort_moves")
 PERSON_DEMANDED = "person.demanded"
 ADMIT_ACT = "confer"      # the remit act whose holder names people to posts, and so may admit them to the house (`state/gate.py::may_admit`)
 WORD_KEY = "word"      # ORDERS, GO AND SEE: on a telling, the order to see that it answers (`world_q.word_for`)
+
+
+def seat_opens(sid: Optional[str], act: str, verb: str) -> bool:
+    """DOES THE GRANT OF `act` TO THE SEAT `sid` OPEN `verb` TO ITS HOLDER: always, save that a seat given `ADMIT_ACT` for the naming of priests alone (`offices.yaml: parish.named_by`) may name
+    somebody to a post by it (`state/gate.py::may_fill` says which) and not found a post, proclaim or retain."""
+    return act != ADMIT_ACT or verb == ADMIT_ACT or sid not in PARISH["named_by"]
+
+
+def seat_admits(sid: str) -> bool:
+    """MAY THE HOLDER OF `sid` TAKE SOMEBODY INTO ITS HOUSE: its row grants `ADMIT_ACT`, and for more than the naming of priests (`offices.yaml: parish.named_by`)."""
+    return ADMIT_ACT in (SEAT_ROW_BY_ID.get(sid, {}).get("remit_acts") or ()) and sid not in PARISH["named_by"]
+
+
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
 NEWCOMER_PREFIX = "p_of_"

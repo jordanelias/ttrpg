@@ -31,7 +31,7 @@ from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DE
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, LETTERS, MET, ROAD, SMALL, YES
-from ..data.rosters import FORM_KEY, PRESS, QUESTIONING_KEY, pressed
+from ..data.rosters import seat_opens, FORM_KEY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
@@ -363,7 +363,7 @@ def _eligible(self, w: "World", a: Act, row: "VerbRow") -> bool:
             # grant carries the act, and is not in custody", so a detained holder exercises no remit here either -- `seat_hold`
             # alone admitted a hand-built `issue` / `confer` / `revoke` through a detained man's seat. A computed act of his
             # already carries `via=None` (`decision/options.py::seat_of`), so this refuses nothing computed play forms.
-            if _seat_grants(w, a.actor, a.via, arg):
+            if _seat_grants(w, a.actor, a.via, arg) and seat_opens(a.via, arg, a.verb):
                 return True
         elif kind == "hold":
             # ⚠ THE ARGUMENT IS COMPARED, as it is person-side: admitting anyone holding ANY
