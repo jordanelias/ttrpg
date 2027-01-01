@@ -170,10 +170,8 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
 
 
-def _warning_first(said: tuple, warning: "tuple", away: bool) -> tuple:
-    """`said` with the warning a teller holds of somebody put first, and as many choices as before; to one who is elsewhere the `warning` alone, since nothing else is put in a letter."""
-    if away:
-        return warning
+def _warning_first(said: tuple, warning: tuple) -> tuple:
+    """`said` with the warning a teller holds of somebody put first, and as many choices as before."""
     if not warning:
         return said
     return (*warning, *(x for x in said if x.predicate != warning[0].predicate))[:max(len(said), 1)]
@@ -861,15 +859,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 duty_seats = tuple(st for st in duty_seats if st in case_at[subject])
                 if not duty_seats:
                     continue
-            fanned, written = None, frozenset()          # `written`: who is written to, being elsewhere
+            fanned = None
             if row.known_person_operands():
                 if _hears_by_presence(row):
                     if hearers is None:
                         hearers = present_persons(p.ledger, p.id)
                     fanned = hearers
-                    if row.small and SAID_KEY in CHOICE_SOURCED.get(verb, ()) and verb not in LIE_VERBS and _warnings(p, subject):       # whom the card says to warn is written to where he is elsewhere
-                        written = frozenset(x for (_name, about), whom in (q.told_to if q is not None else ()) if about == subject for x in whom if x not in hearers)
-                        fanned = (*hearers, *sorted(written))
                 else:
                     if people is None:
                         people = known_persons(p.ledger, p.id)
@@ -899,7 +894,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
-                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone or ops.get("to") in written]
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
             if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
                 bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
@@ -1059,8 +1054,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
                                 pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
                         if hearer is not None and hearer != entity and verb not in LIE_VERBS and row.small:
-                            said_of_entity[key] = _warning_first(said_of_entity[key], said_set(_warnings(p, entity), entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=False),
-                                                                 hearer in written)
+                            said_of_entity[key] = _warning_first(said_of_entity[key], said_set(_warnings(p, entity), entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=False))
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none

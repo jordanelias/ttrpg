@@ -1,26 +1,20 @@
-"""A PLOT IS TOLD OF (`rosters.yaml: warning_kinds`; ED-IN-0634): whoever holds that somebody laid one says that first of them, to the one it is against above all, and by letter where that one is elsewhere. On
-`test_letters.py`'s world: the Duke (`HOME`) has heard that STAYS plots against WHO, who is two legs away (`FAR`)."""
+"""A PLOT IS TOLD OF (`rosters.yaml: warning_kinds`; ED-IN-0634): whoever holds that somebody laid one says that first of them, to the one it is against above all, On `test_letters.py`'s
+world: the Duke has heard that STAYS plots against WHO."""
 from __future__ import annotations
 
 from types import SimpleNamespace as NS
 
-from ..data.days import WROTE
 from ..data.rosters import WARNING_KINDS
-from ..data.verbs import warns_by_letter
 from ..decision.choose import Candidate, _toward_arm
 from ..decision.options import _warning_first, _warnings
 from ..queries import world_q
 from ..queries.person_q import Said
-from ..state.carriers import Act, Claim
+from ..state.carriers import Claim
 from .test_letters import DUKE, _world
-from .test_travel import HOME, STAYS, WHO, _drive
+from .test_travel import HOME, STAYS, WHO
 
 (LAID,) = WARNING_KINDS
 WARNING = Said(STAYS, LAID, True, 100, (), None, WHO)
-
-
-def _told(w, pid):
-    return sorted((c.when, c.lap, c.chain) for c in w.persons[pid].ledger if c.predicate == LAID)
 
 
 def _knowing():
@@ -29,24 +23,11 @@ def _knowing():
     return w
 
 
-def test_a_warning_goes_by_letter_and_is_read_the_day_it_comes():
-    """Two legs at a rider's three days: written on day 10, read on day 16, its teller named. CONTROL: any other news of the same man put in a letter is refused, as all telling to the absent was."""
-    w = _knowing()
-    _drive(w, [(DUKE, 10, Act("t1", DUKE, "tell", payload={"subject": STAYS, "to": WHO, "said": WARNING}))])
-    assert w.acts.get("t1").form == WROTE and _told(w, WHO) == [(0, 16, (DUKE,))], [(e.kind, e.day) for e in w.log]
-    w = _knowing()
-    w.persons[DUKE].ledger.append(Claim("c_sick", DUKE, STAYS, "body", 5, 0, "firsthand", 100, "own", 1))
-    _drive(w, [(DUKE, 10, Act("t2", DUKE, "tell", payload={"subject": STAYS, "to": WHO, "said": Said(STAYS, "body", 5, 100, (), None, None)}))])
-    assert "tell.refused" in [e.kind for e in w.log] and not any(c.chain for c in w.persons[WHO].ledger if c.subject == STAYS)
-    assert not warns_by_letter("small", {"said": WARNING})
-
-
-def test_the_warning_is_said_first_and_nothing_else_is_written():
-    """As many choices as before, the warning first; to one who is elsewhere the warning alone; and where there is none to give, what would have been said is said."""
+def test_the_warning_is_said_first():
+    """As many choices as before, the warning first; and where there is none to give, what would have been said is said."""
     news, skill = Said(STAYS, "body", 5, 100, (), None, None), Said(STAYS, "capability:law", 5, 100, (), None, None)
-    assert _warning_first((news, skill), (WARNING,), False) == (WARNING, news)
-    assert _warning_first((news, skill), (WARNING,), True) == (WARNING,)
-    assert _warning_first((news, skill), (), False) == (news, skill) and _warning_first((news,), (), True) == ()
+    assert _warning_first((news, skill), (WARNING,)) == (WARNING, news)
+    assert _warning_first((news, skill), ()) == (news, skill)
     w = _knowing()
     assert [c.id for c in _warnings(w.persons[DUKE], STAYS)] == ["c_plot"] and not _warnings(w.persons[DUKE], WHO) and not _warnings(NS(id=STAYS, ledger=w.persons[DUKE].ledger), STAYS)
 

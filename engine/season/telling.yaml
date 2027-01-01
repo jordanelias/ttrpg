@@ -937,7 +937,6 @@ choices:
   surveil: "keep watch on {whom}"
   survey: "take stock of {whom}"
   tell: "speak to {to} of {whom}"
-  tell@written: "write to {to} that {said}"
   tell@said: "tell {to} that {said}"
   tend: "tend {whom}"
   thread_read: "read the thread of {whom}"

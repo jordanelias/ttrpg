@@ -904,8 +904,7 @@ class Pages:
     def choice(self, i: int) -> str:
         c = self.off.rows[i].candidate
         seat = self.w.offices.get(seat_of(self.p, c))
-        ops = {**c.operands, "written": True} if self.off.rows[i].reach.form in LETTERS else c.operands
-        return self.words.choice(c.verb, c.subject, ops, self.pid) + (f", as {self.words.post(seat)}" if seat is not None else "")
+        return self.words.choice(c.verb, c.subject, c.operands, self.pid) + (f", as {self.words.post(seat)}" if seat is not None else "")
 
     def hint(self, i: int) -> str:
         """Why it might appeal to them and how it might go: what in their own judgement set it apart from what else is offered (`_reasons`), or that nothing does, and their own guess at the chance in

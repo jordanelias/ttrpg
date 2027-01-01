@@ -32,13 +32,12 @@ from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
-from .days import DRAFT, LETTERS, MET, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, Reach
+from .days import DRAFT, MET, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, Reach
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
-from .rosters import WARNING_KINDS
 from .rosters import (
     CHALLENGE_KIND,
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
@@ -399,12 +398,6 @@ class VerbRow:
             return TypedRequires(kept[0][1], (kept[0][0],))
         return TypedRequires(AllOf(tuple(c for _n, c in kept)), tuple(n for n, _c in kept))
 
-    def without_presence(self) -> TypedRequires:
-        """The row's cell less the conjuncts that ask somebody to be WITH the actor: what the fold asks of an act done by letter (`warns_by_letter`)."""
-        clauses = self._top_clauses()
-        kept = [(n, c) for n, c in zip(self.requires_typed.names or (None,) * len(clauses), clauses) if not (isinstance(c, Relation) and c.relation == WITH_STEM)]
-        return TypedRequires(kept[0][1], (kept[0][0],)) if len(kept) == 1 else TypedRequires(AllOf(tuple(c for _n, c in kept)), tuple(n for n, _c in kept))
-
     def with_operands(self) -> tuple:
         """THE `of:` OPERANDS OF THE ROW'S `relation: with` CONJUNCTS (v12 B11.69, `14_VERBS_SOCIAL1_A` edit 3): the operands the cell asks to
         be WITH the actor -- `to` for `tell`, `lie`, `give`, `argue`, `accept`; `subject` for `tend`, `train`, `challenge`, `fight`, `capture`. Read off the typed
@@ -655,12 +648,6 @@ def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = Non
     if row.how == "place" and days > 1:
         return Reach(WORK, days, other)
     return Reach(OWN, days, other, not days or (verb in WRIT_ANSWERS and stays))
-
-
-def warns_by_letter(form: str, payload: Any) -> bool:
-    """IS AN ACT DONE IN `form` WITH `payload` A WARNING PUT IN A LETTER (`rosters.yaml: warning_kinds`): what it says needs no meeting, and is read where its reader is when it comes (`loop/post.py`)."""
-    said = payload.get(SAID_KEY) if isinstance(payload, dict) else None
-    return said is not None and form in LETTERS and said.predicate in WARNING_KINDS
 
 
 def _apply_reach(rows: dict, block) -> dict:
