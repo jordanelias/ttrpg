@@ -9,6 +9,14 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: whoever leads a house openly is known for it (2027-01-01)
+        added: 2
+        behaviour: >-
+          a house's open leaders are known for it on the first day by those who would know, and its other people by nobody; word of a joining names the house, and the newest of it stands
+      - batch: FIELDWORK, pressing (`ED-FI-0060`, `ED-IN-0631`, 2027-01-01)
+        added: 13
+        behaviour: >-
+          what somebody would not answer is had out with them once in a visit, in a sitting of up to eight turns a side, and they choose again, with how far it brought them as one reason; a player argues their own side; once a season on one matter; not in an ordinary meeting, nor beside an argument, nor with one who is gone; whoever nobody plays does so where it is worth it to them
       - batch: a burned plea is not forgotten (ED-FA-0156, 2027-01-01)
         added: 1
         behaviour: >-
@@ -116,6 +124,10 @@ lanes:
         added: 5
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
+      - batch: warning somebody of a plot or a warrant (`ED-IN-0634`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          of somebody who laid a plot the plot is said first, and where there is none to tell what would have been said is said; the warning is the more wanted the better they think of the one threatened and the worse of who threatens; one who hears of a warrant for them may go where their own are
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 16
         behaviour: >-
