@@ -2,7 +2,7 @@
 
 Everything here is read off that person's own ledger: what they saw, worked out or were told, in the words of it, as they hold it now. What they have forgotten is gone from it. What the world
 holds beyond that is not in the answer and is not hinted at: nothing is counted as missing, and no heading stands empty. Where they have held two accounts of one thing, both are given, and
-neither is called the true one. `known(w, pid, words)` is the reading; `page(data)` shows it. The world's side of it, for when a world is given up or ends, is `beside`, which `whole_view` shows.
+neither is called the true one. `known(w, pid, words)` is the reading; `known.html` shows it. The world's side of it, for when a world is given up or ends, is `beside`, which `whole_view` shows.
 
 `python -m engine.season.harness.known --seed 1 --seasons 4 --person p_npc_032 --out FILE.html`
 """
@@ -18,9 +18,9 @@ from ..queries.person_q import HELD_BY_PREDICATE, SOURCE_TAG, _seen_index, accou
 from ..state.attribution import causing_act
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
-from . import whole_view
 from .act_render import Words
 from .play_surface import _UNSAID, _VAGUE, _sentence, as_they, reveal
+from .record_page import page, played
 
 PAGE = Path(__file__).with_suffix(".html")
 
@@ -142,10 +142,10 @@ def main(argv=None) -> int:
     ap.add_argument("--cap", type=int, default=None, help="build_realm's cast cap; omitted, the full realm")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    w, names = whole_view.played(args.seed, args.seasons, args.cap)
+    w, names = played(args.seed, args.seasons, args.cap)
     if args.person not in w.persons:
         ap.error(f"{args.person!r} is nobody living in that world")
-    args.out.write_text(whole_view.page(known(w, args.person, Words(w, CH.telling(), names, w.persons[args.person])), PAGE), encoding="utf-8")
+    args.out.write_text(page(known(w, args.person, Words(w, CH.telling(), names, w.persons[args.person])), PAGE), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB")
     return 0
 

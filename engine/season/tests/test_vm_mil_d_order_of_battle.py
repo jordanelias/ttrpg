@@ -232,7 +232,7 @@ def test_a_commander_who_fears_a_neighbour_spends_the_season_drilling_a_unit(mon
     march = Act(id="d_march", actor=DUKE, verb="march", payload={"subject": "set_s_016"}, via=DUKE_SEAT)
     assert sides_of(w, march, "set_s_016", "a field")[0], "control: his men can march"
     with undrawn(w):
-        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
+        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.drilled"]
     assert _rec(w, rid)["units"][0].get("drill", 0) == 0 and world_q.armies_to_drill(w, duke) == ()
     assert sides_of(w, march, "set_s_016", "a field")[0] == [], "men at drill do not march"
     assert world_q.fields_in_reach(w, duke) == () and world_q.army_at_drill(w, duke), "and he is offered no march that would be refused"
@@ -250,7 +250,7 @@ def test_an_army_still_on_a_war_footing_is_stood_down_before_anybody_is_drilled(
     with undrawn(w):
         assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
         assert _rec(w, rid)["footing"] == "peace" and _rec(w, rid)["units"][0]["drill"] == -1
-        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _rec(w, rid)["units"][0].get("drill", 0) == 0
+        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.drilled"] and _rec(w, rid)["units"][0].get("drill", 0) == 0
 
 
 def test_a_commander_before_a_town_drills_nobody_though_his_men_come_from_where_he_lives(monkeypatch):

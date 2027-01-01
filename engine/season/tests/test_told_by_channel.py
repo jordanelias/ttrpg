@@ -402,7 +402,8 @@ def test_t3_unplanted_members_with_opposite_loyalty_reach_different_verdicts(mon
     from ..data.verbs import VERB_TABLE
     from ..decision.options import teller_weight
     from ..epistemic import belief_contradicts
-    from ..queries.person_q import stance_toward
+    from ..data.cast import MEMBER_BAND
+    from ..queries.person_q import regard, stance_toward
 
     # v11 CR-87 (`Fixtures loyalty_toward_creed`, ED-IN-0335): a member's build-time loyalty now names the CREED, never its
     # leader, so no unplanted row toward a leader exists on the shipped build; this test's subject is the told channel's
@@ -424,7 +425,7 @@ def test_t3_unplanted_members_with_opposite_loyalty_reach_different_verdicts(mon
     assert pairs, ("no faction in build_realm(0) has members of opposite loyalty toward its "
                    "leader -- the unplanted premise is gone")
     row = VERB_TABLE["transfer"]
-    checked = 0
+    checked = doubting = 0
     for leader, fond, hostile in pairs:
         rung = "r_t3"
         ops = _t3_transfer_ops(rung)
@@ -443,10 +444,13 @@ def test_t3_unplanted_members_with_opposite_loyalty_reach_different_verdicts(mon
             f"(stance {toward[leader][hostile]:+}) reached the same verdict on {leader}'s word at "
             f"regard_gain 0.5: {verdict}")
         assert verdict[fond][0] is True and verdict[hostile][0] is False, verdict
-        assert verdict[fond][1] is True and verdict[hostile][1] is False, (      # LIES: one who thinks that ill of a teller gives his word no credit, whatever the gain (`person_q.distrusts`)
-            f"at the control regard_gain 0 the one who does not think ill of him believes the newer claim: {verdict}")
+        # LIES: who thinks ill of a teller by a whole step gives his word no credit, whatever the gain; short of that the two agree
+        ill = regard(w.persons[hostile], leader, w.fixtures) <= MEMBER_BAND
+        assert verdict[fond][1] is True and verdict[hostile][1] is not ill, (
+            f"at the control regard_gain 0 whoever does not think ill of him believes the newer claim: {verdict}")
         checked += 1
-    assert checked >= 1
+        doubting += ill
+    assert checked > doubting >= 1, "both kinds of hearer are in the world"
 
 
 def test_t3_weigh_none_and_weigh_one_order_a_ledger_as_today():
