@@ -3,6 +3,8 @@ Hand-built worlds (`probes.tiny_world`), the real formation path and the real ow
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -304,4 +306,6 @@ def test_an_officer_who_looked_and_found_nobody_waits_to_hear_before_riding_ther
     looked = lambda w: Claim("looked", OFFICER, WANTED, "arrest.refused", True, w.tick, "firsthand", 100, "own", lap=2, doer=OFFICER)
     assert rides(), "CONTROL: they have not looked there"
     assert not rides(looked)
+    assert rides(lambda w: replace(looked(w), doer=OTHER)), "CONTROL: somebody else looked, where they have not"
+    assert rides(looked, lambda w: Claim("kept", OFFICER, WANTED, "detain", "off_duke", w.tick, "firsthand", 100, "own", lap=2)), "CONTROL: it failed because somebody else held them"
     assert rides(looked, lambda w: Claim("more", OFFICER, WANTED, "at", "S2", w.tick, "told_by", 80, "own", lap=3, chain=(OTHER,))), "CONTROL: they have heard since"

@@ -64,7 +64,7 @@ from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_s
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, answers_had, sent_after, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    declined_post, grievance_against, known_persons, officers_named, order_read, present_persons,                                             # ED-FA-0141: whom there is to put in a post
+    declined_post, grievance_against, known_persons, officers_named, order_read, present_persons, tied_to,                                             # ED-FA-0141: whom there is to put in a post
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -924,16 +924,17 @@ def against_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
         return 0.0
     if (key := ("against", c.subject)) not in memo:
         said = order_read(p.ledger, c.subject)
-        giver, known = stance_referent(p, c, fx, memo), set(known_persons(p.ledger, p.id))
-        weight, ours = 0.0, None
-        for x in said.get("touches") or ():
-            if x not in known or x in (p.id, giver):
+        weight, done_to = 0.0, [x for x in said.get("touches") or () if x != p.id]
+        giver = stance_referent(p, c, fx, memo) if done_to else None
+        ours = officers_named(p, office_factions(p)) if done_to else {}
+        known = {*known_persons(p.ledger, p.id), *ours, *tied_to(p)} if done_to else ()      # an order's paper may name a town beside people
+        for x in done_to:
+            if x not in known or x == giver:
                 continue
-            ours = officers_named(p, office_factions(p)) if ours is None else ours
             weight += feeling_toward(p, x, fx)
-            heads = {f: holders_named(p.ledger, HEAD_SEAT[f])[:1] for f in ours.get(x, ()) if f in HEAD_SEAT}      # whom `p` last knew to lead each side the two share
-            if x in ours and (giver,) not in heads.values():
-                head = (x,) in heads.values()
+            heads = [_sender_of(p, HEAD_SEAT[f], fx, memo) for f in ours.get(x, ()) if f in HEAD_SEAT]      # whom `p` last knew to lead each side the two share
+            if x in ours and giver not in heads:
+                head = x in heads
                 short = (fx.get("betrayal_band_head" if head else "betrayal_band") or 0.0) - grievance_against(p, x, fx).total
                 gain, share = stance_scalers(fx)
                 weight += max(0.0, short) * (1.0 + gain) * share * VALENCE_STEP * fx.get("occasion_steps")
@@ -1639,6 +1640,8 @@ def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = N
         return max(sorted(drawn), key=drawn.get)
     if isinstance((c.operands or {}).get(ISSUER_SEAT_KEY), tuple):          # an offer: its terms and the thing offered spoke beside its maker (`_stance_arm`)
         return ""
+    if c.verb in ANSWER_VERBS and (memo or {}).get(("against", c.subject)):          # an order against somebody: what that person is to them spoke beside its giver (`against_term`)
+        return ""
     parts = regard_parts(p, who := stance_referent(p, c, fx, memo), fx)
     rest = (parts.stored, parts.judged + parts.told, parts.sentenced, parts.dues, parts.heritage)
     if ltr_sum(parts) < 0:
@@ -1916,20 +1919,25 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
     # §26.3: the PERSON triages: what is packed is his own choice of what to leave undone, taken against an allowance he ASKED for (`n_scenes`, `ask_budget()`'s
     # `Allowance`) -- not an engine truncating a tail. v17 M.C: he chooses what he will do in this stretch, and all of it is released.
-    return pack_scenes(p, put_off_first(p, owed_first(p, settle_answers(ranked), n_scenes, fx, q), n_scenes), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
+    return pack_scenes(p, put_off_first(p, owed_first(p, settle_answers(ranked), n_scenes, fx, q), n_scenes, fx), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
 
 
-def put_off_first(p: Person, ranked: list, allow) -> list:
+def put_off_first(p: Person, ranked: list, allow, fx: "Fixtures") -> list:
     """WHAT HE PUT OFF COMES FIRST WHEN HE NEXT CHOOSES: an order he sent word of that it waits, and has not answered since, is answered before any new business, the longest put off first, whichever of obeying and refusing
-    he ranks the higher: or "not now" would be a no that nobody hears. The road to a court still comes before it. A player's own order (no `leans`) is left as they named it."""
+    he ranks the higher: or "not now" would be a no that nobody hears. The road to a court still comes before it, and where the answer takes them away, so does whatever they would do first that takes no day. A player's own order (no `leans`) is left as they named it."""
     leans = getattr(ranked, "leans", None)
     last = {c.subject: c for c in p.ledger if c.doer == p.id and c.predicate in (*WRIT_ANSWERED_KINDS, COMPLIANCE_DEFERRED)} if leans is not None else {}
+    allow = Allowance.of(allow, fx)
     waits = sorted((c for c in last.values() if c.predicate == COMPLIANCE_DEFERRED), key=lambda c: (c.when, c.lap))
     answers = [a for c in waits if (a := next((x for x in ranked if x.verb in ANSWER_VERBS and x.subject == c.subject), None)) is not None]
     if not answers:
         return ranked
     first = 1 if getattr(allow, "court", None) is not None else 0
-    out = Ranked([*ranked[:first], *answers, *(c for c in ranked[first:] if not any(c is a for a in answers))])
+    rest = [c for c in ranked[first:] if not any(c is a for a in answers)]
+    reach = lambda c: allow.reach(c.verb, _payload_of(c), seat_of(p, c))
+    roads = [a for a in answers if reach(a).leaves]
+    ahead = next((n for n, c in enumerate(rest) if (r := reach(c)).leaves or r.days), len(rest)) if roads else 0      # an answer that takes them away goes after what takes no day: what they send before they ride
+    out = Ranked([*ranked[:first], *(a for a in answers if a not in roads), *rest[:ahead], *roads, *rest[ahead:]])
     out.decide, out.forgone_of, out.leans = ranked.decide, ranked.forgone_of, lambda c: any(c is a for a in answers) or leans(c)
     return out
 

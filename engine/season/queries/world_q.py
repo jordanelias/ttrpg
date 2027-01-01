@@ -17264,12 +17264,11 @@ def _words_of_place(w: "World", holder: str, wanted: str) -> list:
     return [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
 
 
-ARREST_REFUSED = VERB_TABLE["arrest"].emits_on_refusal[1]
-
-
 def looked_in_vain(w: "World", officer: str, wanted: str) -> bool:
-    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING OF WHERE THEY ARE SINCE: there is nowhere better to look."""
-    tried = max(((c.when, c.lap) for c in w.persons[officer].ledger if c.subject == wanted and c.predicate == ARREST_REFUSED and not c.chain), default=None)
+    """HAS `officer` TRIED TO ARREST `wanted`, NOT FOUND THEM, AND HEARD NOTHING OF WHERE THEY ARE SINCE: there is nowhere better to look. Their own tries alone, and not one that failed because somebody else held them."""
+    about = [c for c in w.persons[officer].ledger if c.subject == wanted]
+    held = {(c.when, c.lap) for c in about if c.predicate == DETAIN_KIND}
+    tried = max(((c.when, c.lap) for c in about if c.predicate in VERB_TABLE["arrest"].emits_on_refusal and c.doer == officer and (c.when, c.lap) not in held), default=None)
     return tried is not None and max((h[:2] for h in _words_of_place(w, officer, wanted)), default=(-1, 0)) < tried
 
 

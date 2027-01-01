@@ -118,3 +118,5 @@ def test_whoever_is_told_to_take_somebody_weighs_what_that_person_is_to_them(mon
     assert weighs(friend) == 4.0
     assert weighs(lord) < weighs(fellow) < 0
     assert weighs(fellow, by=lord) == 0, "CONTROL"
+    monkeypatch.setattr(choose, "known_persons", lambda *_a: ())
+    assert weighs(lord) < 0, "a lord they have only heard of is their lord"

@@ -68,12 +68,18 @@ def test_what_was_put_off_is_answered_before_anything_new_the_longest_put_off_fi
     allow = lambda **kw: Allowance(5, wrote=5, day=1, last=18, end=90, reach=_reach, **kw)
     named = [Candidate(v, s) for v, s in (("move", "court"), ("survey", "s_1"), (COMPLY, "done"), (COMPLY, "late"), (DEFY, "early"), (COMPLY, "early"))]
     ranked = Ranked(named)
-    assert [c.subject for c in put_off_first(p, ranked, allow())] == [c.subject for c in named], "CONTROL: a player's"
+    assert [c.subject for c in put_off_first(p, ranked, allow(), DEFAULT_FIXTURES)] == [c.subject for c in named], "CONTROL: a player's"
     ranked.leans = lambda c: False
-    out = put_off_first(p, ranked, allow())
+    out = put_off_first(p, ranked, allow(), DEFAULT_FIXTURES)
     assert [(c.verb, c.subject) for c in out][:3] == [(DEFY, "early"), (COMPLY, "late"), ("move", "court")] and len(out) == len(named)
     assert [out.leans(c) for c in out[:3]] == [True, True, False]
-    assert put_off_first(p, ranked, allow(court="court"))[0].verb == "move"
+    assert put_off_first(p, ranked, allow(court="court"), DEFAULT_FIXTURES)[0].verb == "move"
+    far = Ranked([Candidate("dispatch", "them"), Candidate("survey", "s_1"), Candidate("build", "s_0"), Candidate(COMPLY, "far0")])
+    far.leans = lambda c: True
+    p.ledger.append(put("e", "far0", COMPLIANCE_DEFERRED, 6))
+    reach = lambda verb, payload, via: Reach(OWN, 0, None, True) if verb in ("dispatch", "survey") else _reach(verb, payload, via)
+    assert _pack(put_off_first(p, far, Allowance(5, wrote=5, day=1, last=18, end=90, reach=reach), DEFAULT_FIXTURES), p, reach=reach) == [
+        ("dispatch", "them", False, 0), ("survey", "s_1", False, 0), (COMPLY, "far0", False, 7)], "what they send goes before they ride"
 
 
 def test_two_orders_to_two_places_one_is_obeyed_and_word_of_the_other_goes_before_they_leave():
