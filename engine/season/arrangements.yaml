@@ -229,6 +229,19 @@ rites:
     moves:            {for: [argue, press, rest, present, answer], against: [argue, rest, concede, present, answer], bench: [rule, adjourn]}
     faults:           [self_contradiction, silence, forgery_found, irrelevance]
     disclosed:        false
+  # ED-FA-0158: A DISPUTE OVER WHAT A PAPER MEANS OPENS ON WHAT IT MEANS, and is argued on `law` (`proceeding_moves`). `default`'s cells but for `issues`. Named by `succession`: who holds a title by right.
+  # [ASSUMPTION; Jordan to correct; revert: that row names `default`.] `arbitration` keeps `default`: every case nobody arranged is heard under it, a charge of fact among them.
+  - id:               interpretation
+    genre:            judicial
+    live:             charge
+    bears:            {procedure: for, fact: for, definition: for, justification: against}
+    reply:            {for: must, against: must}
+    silence:          refusal
+    issues:           [definition, justification]
+    concede:          descends
+    moves:            {for: [argue, press, concede, rest, present, impugn, answer], against: [argue, press, concede, rest, present, impugn, answer], bench: [rule, adjourn]}
+    faults:           [self_contradiction, silence, forgery_found, irrelevance]
+    disclosed:        true
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 # B24p.03: CONTEXT (V2 p2 §I) -- age, constitution and strife as CELL DELTAS the builder reads (B24p.13); no code per kind. (B51.01 renamed the keys: `ages` was `eras`, `constitutions` was `regimes`; `era` now means only the period of rule `world_q._eras` reads.) B24p.03 wrote it AT CONTROL (every
@@ -606,7 +619,7 @@ arrangements:
     standard:           routine
 
   - id:               succession
-    rite:               default
+    rite:               interpretation
     turns:              [2, 4]
     authority:          polity
     reason_lean:        -0.1    # [ASSUMPTION; Jordan to correct; revert: 0] `council_of_state`'s

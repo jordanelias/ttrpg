@@ -260,7 +260,7 @@ def test_a_town_under_siege_calls_his_commanders_to_muster():
     w.log.extend(out)
     d.act_of.update({e.id: act for e in out})       # as `resolve` notes it for WITNESS
     _witnessed(w, d, out)
-    assert [e.kind for e in out] == ["army.recruited"], [e.kind for e in out]
+    assert [e.kind for e in out] == ["army.recruited", "men.levied"], [e.kind for e in out]
     assert any(c.predicate == "army.recruited" for c in w.persons[KING].ledger), [(c.subject, c.predicate) for c in w.persons[KING].ledger][-6:]
 
 def test_a_man_in_a_besieged_town_is_told_to_hold_it_and_a_season_on_is_seen_there():

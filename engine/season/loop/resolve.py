@@ -35,7 +35,7 @@ from ..data.rosters import FORM_KEY, PRESS, QUESTIONING_KEY, pressed
 from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
+from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import interior_of
@@ -50,16 +50,17 @@ from ..epistemic import WATCH_CHANNEL, observers_for
 from .effects_shared import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
-from .effects_combat import MARK_ROLE, _stopped
+from .effects_combat import GROWN_KINDS, MARK_ROLE, _stopped, raised_capability, rose_lately
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
+from ..data.instruments import PROMISES, UNLESS_KEY
 from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import calls_on, CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
+from ..queries.world_q import calls_on, CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, questions_open, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -469,6 +470,8 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
             kinds = STANDING_OCCASION_OPENED_BY["Worn"]
         eids = [e for e in (_last_written_about(w, kinds, x) for x in about) if e is not None]
         return [max(eids, key=w.log.positions.get)] if eids else []
+    if name == "canvass":                                   # ED-FA-0144: word said for a vote is prompted by the question's being brought
+        return [e for did, _d, between in questions_open(w) if thing in between and a.actor in between and (e := w.last_emission_of("date.scheduled", did, written=True)) is not None][:1]
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
@@ -1120,6 +1123,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # reading, rare in computed play, not a Jordan question.
     if changed:
         _scar_witnesses(w, token, a, out, self._scar_tally)
+    if not _lost:
+        _learns_by_doing(w, token, a, _degree)
     if _gives_way:
         out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
     return _refuses_the_lord(self, w, a, _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed), _degree, formed)
@@ -1129,6 +1134,8 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     """v19 PLEA: AN ANSWER TO A PETITION IS OBSERVED ON ITS OWN EVENT, `(petition, "plea", ask id or "refused")`, the one reading of what a lord answered (`world_q.pleas_answered`). A written no is the
     refusing answer's own `terms.declined`; a grant is the named act (`payload`'s `plea` and `ask`) by the man addressed, unless it was tried and lost and wrote nothing, and is a `plea.granted` beside it."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    if d.get(UNLESS_KEY) in PROMISES and declines_offer(w, a):      # ED-FA-0144: a no that says what would make it a yes is told to whoever made the offer
+        out = [replace(e, observed=tuple(e.observed) + (Observation(d.get("subject"), UNLESS_KEY, d[UNLESS_KEY]),)) if e.kind == TERMS_DECLINED else e for e in out]
     rid = d.get("plea")
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):
@@ -1259,6 +1266,31 @@ def _most_upheld(p, verb: str, healable: tuple) -> str:
     """THE ONE PURSUIT AN ACT OF `verb` HONOURS MOST AMONG `healable`: the largest weight x `pursuit_lean`, ties by name (`_most_violated`'s
     rule on the other side), so a vindication takes its one count from the pursuit he lives for most that the act serves."""
     return min(healable, key=lambda e: (-(float(p.pursuits[e]) * pursuit_lean(verb, e)), e))
+
+
+def _learns_by_doing(w: "World", token: Token, a: Act, degree) -> None:
+    """A RANK COMES OF THE WORK (ED-FA-0158): an act in a skill done well (`world_q.done_well`) raises its doer's rank in it by one, where the good results `practice` credits them in that
+    skill (the closed year's) and this one are as many as the rank being reached (`Fixtures rise_by_use` for each), or, where lessons would serve, as the first rank
+    past them (to learn alone is slow), and nothing has raised them within the year (`rose_lately`).
+    Written by the act, through the gate, and told to nobody, as a scar is."""
+    key, each, p = VERB_CAPABILITY.get(a.verb), w.fixtures.get("rise_by_use"), w.persons.get(a.actor)
+    if not key or not each or p is None or p.is_cohort or not world_q.done_well(a.verb, degree) or (a.payload or {}).get("quiet"):
+        return
+    reached = ((p.capability or {}).get(key) or 0) + 1
+    if len(world_q.practice_index(w).get((p.id, key), ())) + 1 < max(reached, w.fixtures.get("lesson_ceiling") + 1) * each or rose_lately(w, p.id):
+        return
+    raised = raised_capability(p, key)
+    if raised is None:
+        return
+
+    def perform() -> None:
+        p.capability = raised
+    got = w.write("capability", token, None, record_kind="Person", fieldname="capability", driver="Act", actor=a.actor, via=a.via,
+                  change=Change((Subject.entity("persons", p.id, fields=("capability",), earns=GROWN_KINDS),), perform))
+    kind, = GROWN_KINDS
+    ev = Event(id=H(w.world_seed, w.tick, a.actor, f"{kind}:use:{a.id}"), kind=kind, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
+    w.log.append(ev)
+    TRACE.event(ev.id, ev.kind, ev.causes)
 
 
 def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) -> None:
