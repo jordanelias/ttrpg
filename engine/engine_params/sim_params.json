@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 643,
-    "uncited": 521,
+    "total": 644,
+    "uncited": 522,
     "of_which_assumption_grade": 7
   },
-  "count": 643,
+  "count": 644,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 77,
