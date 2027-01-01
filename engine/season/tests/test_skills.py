@@ -180,7 +180,7 @@ def test_the_same_town_keeps_more_under_an_able_lord_than_a_poor_one():
     assert sum(o[0] for o in ordinary) / len(ordinary) < 115            # an ordinary lord, about as the flat rate was
 
 
-def test_a_season_badly_kept_costs_grain_and_coin_and_is_known(monkeypatch):
+def test_a_season_badly_kept_costs_grain_and_is_known(monkeypatch):
     from ..boot.realm import build_realm
     from ..harness import populated
     from ..loop import keeping as K, matter as M
@@ -191,10 +191,33 @@ def test_a_season_badly_kept_costs_grain_and_coin_and_is_known(monkeypatch):
         w = build_realm(0, 15)
         populated.run(1, 0, w=w)
         monkeypatch.undo()
-        return w, *(sum((r.stores or {}).get(kind, 0) for r in w.rungs.values()) for kind in ("grain", "coin"))
-    (w, grain, coin), (_w, more, paid), (quiet, _g, _c) = played("Failure"), played("Overwhelming"), played("Success")
-    assert grain < more and coin < paid
+        return w, sum((r.stores or {}).get("grain", 0) for r in w.rungs.values())
+    (w, grain), (_w, more), (quiet, _g) = played("Failure"), played("Overwhelming"), played("Success")
+    assert grain < more
     assert not [e for e in quiet.log if e.kind.startswith("town.kept")]
     told = [(p, c) for p in w.persons.values() for c in p.ledger if c.predicate == "kept_badly"]
     assert told and all(c.value in w.persons for _p, c in told)
     assert any(believed_capability(p, c.value, "management", w.tick, w.fixtures.claim_decay()) is not None for p, c in told if p.id != c.value and not p.is_cohort)
+
+
+def test_what_a_poor_lord_lets_go_astray_of_the_dues_is_lost_and_not_the_towns():
+    from types import SimpleNamespace
+
+    from ..data.matrix import Step, WriteClass
+    from ..loop import keeping as K, money as M
+    from ..loop.driver import mint_token
+    from ..boot.realm import build_realm
+
+    def takings(band):
+        w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("coin_per_mille_eaten", 1000).sweep("keep_per_hundred", 0)
+        w.step = Step.MATTER
+        seat = next(o for o in w.offices.values() if K.lord_seat(w, o))
+        town = next(t for t, g in w.rungs.items() if g.kind == "settlement" and world_q.enclosing_territory(w, t) == seat.rung)
+        places = (town, M.house_rung(w, world_q.holder_faction_of(w, town)))
+        before = [(w.rungs[r].stores or {}).get(M.COIN, 0) for r in places]
+        rows = SimpleNamespace(draw=SimpleNamespace(rows=(SimpleNamespace(home=town, cells=(("grain", 1000, 1000, town, ((town, 1000),)),)),)))
+        M.money(w, mint_token(w, WriteClass.MATTER), rows, {seat.rung: K.Kept(None, band)})
+        return [(w.rungs[r].stores or {}).get(M.COIN, 0) - b for r, b in zip(places, before)]
+    (town_well, house_well), (town_badly, house_badly) = takings("Success"), takings("Failure")
+    assert town_badly == town_well > 0 and house_badly == house_well * 75 // 100
