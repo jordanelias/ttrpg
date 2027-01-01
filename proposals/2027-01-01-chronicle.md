@@ -30,7 +30,7 @@ The same acts can also be reached by place (realm, duchy, province, town), by po
 | Strife | One quarrel under its deck, with every trouble that grew from it. Wars and land taken are here, once |
 | Trouble | Where and when; who; its line and when it was passed; what it follows from; what opened it; what followed; how it ended, or that it stands |
 | Act | Who, when, where; why, as they saw it; what led to it; what it changed; how many know of it; and whether the Chronicle put the matter before them |
-| Post, law, case, house, town, person | Who held it and when; what was decided; every entry they are in |
+| Post, law, case, house, town, person | Who held it and when; what was decided; every entry they are in. A privilege Parliament grants is entered as a law is, with its condition and whether it was met (`ED-FA-0132`). A person's page shows whose informant they are, since when, and what they passed on (`ED-FA-0133`). Both wait for their own designs |
 
 **One path down, from the run** (test world 1, one year, nobody playing):
 
@@ -183,7 +183,7 @@ STRIFE DECK, DENSITY, GATHERINGS, CLOSINGS, the private and office cards and the
 | Realm | **The faith question: rule against belief**. How far what is applied to people lies from what they hold. This is what shows a conquest | To be set | As above | The era, question 1 | Waits for LAWS |
 | Realm | **The faith question: which side rules**. Which creed the courts, laws and rites apply, by the people each decides for. The other three show distance; only this shows a change of side | The side changes, and holds two seasons | The era turns | The era, question 1 | Waits for LAWS |
 | Realm | **The other five questions**. Readings still to be designed: two of the five have three sides | To be set | As above | The era | Waits for the powers' stands to be data |
-| Realm | **The Church's influence**. 0 to 100. Acts for and against it, at most 5 a season | 40, 55, 60, 65, 80 | From 60 the Confessor is to be allowed to claim and take land (`ED-IN-0343`) | The era, question 6; deck F | Nothing in play reads it yet; rises like a calendar |
+| Realm | **The Church's influence**. 0 to 100. Acts for and against it, at most 5 a season | 40, 55, 60, 65, 80 | From 60 the Confessor is to be allowed to claim and take land (`ED-IN-0343`). It shows how near the Church is to ruling and starts nothing by itself; what moves it is being designed with the Confessor's road to rule (`ED-FA-0136`) | The era, question 6; deck F | Nothing in play reads it yet; rises like a calendar |
 | Realm | **Towns going hungry**. The share of peopled towns whose need is not met | Over 1/6: a card. 1/2: dearth begins. Under 1/4: dearth ends | Dearth bars the ending | Deck A; the ending | Live |
 | Realm | **Seasons of quiet**. Seasons since the last great trouble ended or land changed hands | 2 | The ending may be reached | The ending; today also the era | Live |
 | Realm | **How long a war has stood**. Seasons since it was declared | 2 | Goes when ERA TURNS lands: a war alone ends no era | Today it ends an era of peace | Live, to be dropped |
