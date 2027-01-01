@@ -14,9 +14,11 @@ from ..data.requires import Observation
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT
 from .test_cp_t09_declare import OWN
 from .test_march import _contested, _fold_one, _march_act, _patch_won, build_realm as march_realm
-from .test_sc01_fired_slot import _convene, _next_season_calendar
+from .test_courts import VENUE, _judged, _play, _town
 from .test_town_fed import _barrier
-from .test_u7_remit import PARTY, _determine, _fold, _open, _world as _u7_world
+from .test_u7_remit import DUKE, PARTY, _act, _determine, _fold, _open, _world as _u7_world
+from .test_v19_plea import PLEADERS, _answers, _plead, _run
+from .test_v19_rising import _answers_rise
 
 LORD_SEAT = "off_lord_terr_T12"
 
@@ -110,17 +112,18 @@ def test_a_thing_that_comes_again_is_one_spell_until_the_seasons_forget_it():
 
 def test_a_trouble_read_while_it_stood_is_still_read_after_it_ends():
     """The Chronicle (`proposals/2027-01-01-chronicle.md`, section 6): every trouble that stood at a season's close is in every later reading, its opening unmoved and, once it is over, with its end. A realm of fifteen, three seasons."""
-    stood, ended = {}, set()
+    stood, ends = {}, {}
 
     def after(w) -> None:
         now = w.tick - 1
         rows = {(t.kind, t.sides, t.opened): t for t in W.every_trouble(w, now)}
         assert not (gone := [k for k in stood if k not in rows]), f"season {now}: {gone} stood before and left no end"
         assert not (early := [k for k, at in stood.items() if rows[k].closed_season is not None and rows[k].closed_season < at]), f"season {now}: {early} ended while they stood"
+        assert not (moved := [k for k, end in ends.items() if (rows[k].closed, rows[k].closed_season) != end]), f"season {now}: the end of {moved} moved"
         stood.update({k: now for k, t in rows.items() if t.closed_season is None})
-        ended.update(k[0] for k in stood if rows[k].closed_season is not None)
+        ends.update({k: (rows[k].closed, rows[k].closed_season) for k in stood if rows[k].closed_season is not None})
     populated.run(3, 0, cap=15, on_season=after)
-    assert ended, "nothing that stood at a season's close ended in the run, so it shows nothing"
+    assert ends, "nothing that stood at a season's close ended in the run, so it shows nothing"
 
 
 def test_a_failing_holder_is_dated_from_the_first_fall_and_ends_when_they_mend():
@@ -141,18 +144,50 @@ def test_a_failing_holder_is_dated_from_the_first_fall_and_ends_when_they_mend()
     assert [t.closed is None for t in to(p.body_ceiling * 3 // 10)] == [False, True], "a second failing is a second trouble, and the first keeps its end"
 
 
-def test_a_case_stops_waiting_when_it_is_given_a_day_or_judged():
+def test_a_case_stops_waiting_when_it_is_given_a_day_or_judged(monkeypatch):
     def waiting(w):
         return [(t.sides, t.closed is None) for t in _of(W.every_trouble(w), "case_waiting")]
-    w, d = _u7_world()
-    _fold(w, d, _open("o1"))
+    w = _town(monkeypatch)
     assert waiting(w) == [((PARTY,), True)]
-    did = _convene(w, d)
-    _next_season_calendar(w, d)
-    assert W.docketed(w, PARTY)[0]["date"] == did and waiting(w) == [((PARTY,), False)], "it has its day"
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40))])
+    formed = next(e for e in w.log if e.kind == "docket.formed")
+    (case,) = _of(W.every_trouble(w), "case_waiting")
+    assert _judged(w) and case.closed == formed.id, "it has its day, and the judgment after it moves no end"
+    w.docket.clear()
+    assert _of(W.every_trouble(w), "case_waiting") == [case], "nor does its leaving the court's list"
     w, d = _u7_world()
     _fold(w, d, _open("o2"))
     _fold(w, d, _determine("j2"))
     ruled = next(e for e in reversed(w.log) if e.kind in ("matter.determined", "matter.dismissed"))
     (case,) = _of(W.every_trouble(w), "case_waiting")
     assert case.closed == ruled.id and not W.docketed(w, PARTY), "judged with no day set: the judgment ends the wait"
+
+
+def test_a_plea_and_the_rising_over_it_keep_their_ends_whatever_comes_after():
+    """A town asks, is refused, and rises: the plea ends at the refusal, and the rising, its hunger two seasons gone, when that time is up. A grant three seasons later answers neither again; nor does the lord's death."""
+    w = build_realm(0)
+    d, pid = SeasonDriver(w), PLEADERS[0]
+    lord = _plead(w, d, pid, "pet0")
+    town = W.settlement_at(w, W.containing_rung_of(w.persons[pid]))
+
+    def read(kind):
+        return [t for t in _of(W.every_trouble(w), kind) if t.place == town]
+    (plea,) = read("plea_unanswered") + read("lower_plea")
+    assert plea.closed is None and plea.sides == (lord,)
+    _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(_answers(w, lord, "pet0")["evade / defy"].operands)))
+    (refused,) = read(plea.kind)
+    assert refused.opened == plea.opened and w.log.by_id(refused.closed).kind == "terms.declined"
+    _run(w, d, Act(id="rise", actor=pid, verb="evade / defy", payload=dict(_answers_rise(w, pid).operands)))
+    (risen,), (dues,) = read("risen"), read("dues_refused")
+    assert risen.closed is None and dues.closed is None and risen.opened == dues.opened
+    rose = w.tick
+    w.tick = rose + 2
+    (over,) = read("risen")
+    assert over.closed_season == rose + 2 and read("dues_refused")[0].closed_season == rose + 2
+    asked = w.records["pet0"].subject_matter["asks"][0]
+    w.log.append(Event(id="late", kind="plea.granted", changes=[], causes=[ROOT], emitted_at=rose + 5, observed=(Observation("pet0", W.PLEA_PREDICATE, asked),)))
+    w.tick = rose + 5
+    assert read("risen") == [over], "a grant long after moves no end"
+    w.persons[pid].heritage = "southern_einhir"
+    del w.persons[lord]
+    assert [t.closed for t in read("lower_plea")] == [refused.closed], "the lord is dead, and the record still reads"

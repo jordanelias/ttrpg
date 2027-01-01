@@ -11362,18 +11362,22 @@ TOWN_REFUSED, RIOT_MADE, ROSE_PREDICATE = "town.refused", "riot.made", "rose"
 
 
 @kept_while_reading
-def _risings(w: World, town: str) -> tuple:
-    """THE EVENTS BY WHICH `town` ROSE, each with its place in the log, in order."""
-    out = []
+def _rose(w: World):
+    """`(place in the log, Event, town)` for every Event by which a town rose, in order."""
     for i, e in w.log.of_kinds((RIOT_MADE, TOWN_REFUSED)):
         if e.kind == TOWN_REFUSED:
             place = next((o.subject for o in e.observed if o.predicate == ROSE_PREDICATE), None)
         else:
             a = causing_act(w, e)
-            place = settlement_at(w, a.payload.get("subject")) if a is not None and isinstance(a.payload, dict) else None
-        if place == town:
-            out.append((i, e))
-    return tuple(out)
+            where = a.payload.get("subject") if a is not None and isinstance(a.payload, dict) else None
+            place = settlement_at(w, where) if where in w.rungs else where            # razed since: the town itself
+        if place is not None:
+            yield i, e, place
+
+
+def _risings(w: World, town: str) -> tuple:
+    """THE EVENTS BY WHICH `town` ROSE, each with its place in the log, in order."""
+    return tuple((i, e) for i, e, place in _rose(w) if place == town)
 
 
 @kept_while_reading
@@ -11398,13 +11402,13 @@ def risen(w: World, town: Optional[str]) -> bool:
 
 
 def _rising_end(w: World, town: str, at_log: int, rose) -> Optional[tuple]:
-    """`(the Event that ended the rising `rose`, the season it was over)`, or `None` while it stands (`risen`'s rule, its one owner). One that only ran out names the last ending of the town's hunger,
-    or itself where none is logged, and the second season after."""
-    for i, e in w.log.of_kinds((PLEA_GRANTED,)):      # only a grant since this rising: an older one answered an older wrong
-        for o in e.observed if i > at_log else ():
-            rec = w.records.get(o.subject)
-            if rec is not None and rec.kind == PETITION_RECORD_KIND and _petition_town(w, rec) == town and o.value == _first_ask(rec):
-                return e, e.emitted_at
+    """`(the Event that ended the rising `rose`, the season it was over)`, or `None` while it stands (`risen`'s rule, its one owner): its cause granted, its cause gone two seasons, or the town razed,
+    whichever came first. One that only ran out names the last ending of the town's hunger, or itself where none is logged, and the second season after."""
+    def granted(e) -> bool:
+        return any(rec is not None and rec.kind == PETITION_RECORD_KIND and _petition_town(w, rec) == town and o.value == _first_ask(rec) for o in e.observed for rec in (w.records.get(o.subject),))
+    razed = town not in w.rungs
+    ends = [(e, e.emitted_at) for i, e in w.log.of_kinds((PLEA_GRANTED, *((RAZED_KIND,) if razed else ())))      # only a grant since this rising: an older one answered an older wrong
+            if i > at_log and (granted(e) if e.kind == PLEA_GRANTED else (a := causing_act(w, e)) is not None and subject_of(a) == town)][:1]
     mine = [e for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)) if e.observed[0].subject == town]
     before = [e for e in mine if e.emitted_at < rose.emitted_at]
     gone = None if before and before[-1].kind == HUNGER_BEGAN else rose      # the Event since when the town has had no hunger on the log
@@ -11412,12 +11416,15 @@ def _rising_end(w: World, town: str, at_log: int, rose) -> Optional[tuple]:
         if e.emitted_at < rose.emitted_at:
             continue
         if e.kind == HUNGER_BEGAN and gone is not None and e.emitted_at - gone.emitted_at >= 2:
-            return gone, gone.emitted_at + 2      # it was over before this hunger: a new one needs a new rising
+            break      # it was over before this hunger: a new one needs a new rising
         gone = e if e.kind == HUNGER_ENDED else None
-    since = rose if gone is None else gone
-    if w.tick - since.emitted_at < 2 or not (mine and mine[-1].kind == HUNGER_ENDED) and _hungry_now(w, town):
-        return None      # fed two seasons on the log, a shortage not yet logged is a new one; fed now with no ending logged, the two seasons run from the rising
-    return since, since.emitted_at + 2
+    else:
+        since = rose if gone is None else gone
+        if w.tick - since.emitted_at < 2 or not razed and not (mine and mine[-1].kind == HUNGER_ENDED) and _hungry_now(w, town):
+            gone = None      # fed two seasons on the log, a shortage not yet logged is a new one; fed now with no ending logged, the two seasons run from the rising
+        else:
+            gone = since
+    return min((*ends, *(((gone, gone.emitted_at + 2),) if gone is not None else ())), key=lambda x: x[1], default=None)
 
 
 
@@ -15861,46 +15868,50 @@ def _body_after(w: World, e, who: str) -> tuple:
 
 
 def _failing_holder(w, rd, now, line):
-    """One for each spell a holder's body stood below the line's part of its ceiling: opened by the Event that took it there, closed by the one that brought it back, by their death, or by the
-    last of their posts going. One a person, whatever posts they hold: the place is the first's. STATED LIMIT: the dead keep no dates of their posts, so theirs count as held throughout."""
+    """One for each spell a holder's body stood below the line's part of its ceiling, for as long as they had a post: opened by the Event that took it there (or by the post's, where it came after), closed by
+    the one that brought it back, by their death, or by the last of their posts going. The place is the first post's. STATED LIMIT: the dead keep their last posts without their dates, so those count as
+    held throughout, and the spells of one who died with none are gone with them."""
     (part, of), posts = line["below"], {}
     for h in w.tenures:
         if h.kind == "hold" and h.object in w.offices:
-            posts.setdefault(h.subject, []).append((h.object, h.since, h.until, h.id))
+            posts.setdefault(h.subject, []).append((h.since, h.until, h.object, h.id))
     for who, left in w.estates.items():
-        if (seats := [(o, 0, left["tick"], None) for o in left["objects"] if o in w.offices]):
+        if (seats := [(0, None, o, None) for o in left["objects"] if o in w.offices]):
             posts[who] = seats
     for who, held in posts.items():
-        p, low, ceiling = w.persons.get(who), None, w.fixtures.get("condition_scale")
-        ceiling = ceiling if p is None else p.body_ceiling
-        spells: list = []
+        low, ceiling, spells = None, w.fixtures.get("condition_scale"), []
         for _i, e in w.log.naming({who}):
-            if e.kind == PERSON_DIED and any(c.subject == who for c in e.changes):
-                if low is not None:
-                    spells.append((low, e))
-                low = None
-                break
-            if not any(c.subject == who and c.field == "body" for c in e.changes):
-                continue
-            body, top = _body_after(w, e, who)
-            ceiling = top or ceiling
-            if body is None:
-                continue
-            if body * of < ceiling * part:
-                low = low or e
-            elif low is not None:
+            if e.kind != PERSON_DIED:
+                if not any(c.subject == who and c.field == "body" for c in e.changes):
+                    continue
+                body, top = _body_after(w, e, who)
+                ceiling = top or ceiling
+                if body is None or body * of < ceiling * part:
+                    low = low or (e if body is not None else None)
+                    continue
+            if low is not None:
                 spells.append((low, e))
                 low = None
-        for opened, closed in [*spells, *([(low, None)] if low is not None else [])]:
-            end = now + 1 if closed is None else closed.emitted_at
-            seats = [x for x in held if x[1] <= end and (x[2] is None or x[2] >= opened.emitted_at)]
-            if not seats:
-                continue
-            first = [x for x in seats if x[1] <= opened.emitted_at] or sorted(seats, key=lambda x: x[1])[:1]       # the posts they held when it began, or the first they came to after
-            gone = None if any(x[2] is None or x[2] >= end for x in seats) else max(seats, key=lambda x: x[2])       # every post laid down while they still ailed
-            if gone is not None:
-                closed = next((e for _i, e in w.log.naming({gone[3]}) if e.emitted_at == gone[2] and e.kind in _CHAIR_EMPTIED), closed)
-            yield _t("failing_holder", w.offices[first[0][0]].rung, (who, *(x[0] for x in first)), opened, closed)
+        spells += [(low, None)] if low is not None else []
+        terms: list = []                              # the stretches with a post: [since, until, the posts, the tie that ended the last of them]
+        for since, until, seat, tie in sorted(held, key=lambda x: (x[0], x[2])):
+            if terms and (terms[-1][1] is None or since <= terms[-1][1]):
+                terms[-1][2].append((since, seat, tie))
+                if terms[-1][1] is not None and (until is None or until > terms[-1][1]):
+                    terms[-1][1], terms[-1][3] = until, tie
+            else:
+                terms.append([since, until, [(since, seat, tie)], tie])
+        for fell, mended in spells:
+            for since, until, seats, last in terms:
+                if until is not None and until < fell.emitted_at or mended is not None and since > mended.emitted_at:
+                    continue
+                opened, closed = fell, mended
+                if since > fell.emitted_at:
+                    opened = next((e for _i, e in w.log.naming({seats[0][2]}) if e.kind in SEAT_OPENING_KINDS), fell)
+                if until is not None and (mended is None or until < mended.emitted_at):
+                    closed = next((e for _i, e in w.log.naming({last}) if e.emitted_at == until and e.kind in _CHAIR_EMPTIED), mended)
+                named = [seat for at, seat, _tie in seats if at <= opened.emitted_at] or [seats[0][1]]
+                yield _t("failing_holder", w.offices[named[0]].rung, (who, *named), opened, closed)
 
 
 def _empty_chair(w, rd, now, line):
@@ -16033,7 +16044,7 @@ def _plea_kind(w: World, rec, asker: Person, deaf: str) -> str:
     lower = TROUBLE_KINDS["lower_plea"].line["asker"]
     if faction_of(w, asker.id) == church_faction() and _petition_town(w, rec) is not None and any(True for _ in w.seat_holds(asker.id)):
         return "church_asks"
-    return "lower_plea" if asker.is_cohort and asker.heritage == lower and w.persons[deaf].heritage != lower else "plea_unanswered"
+    return "lower_plea" if asker.is_cohort and asker.heritage == lower and getattr(w.persons.get(deaf), "heritage", None) != lower else "plea_unanswered"
 
 
 def _plea_of(kind: str) -> Callable:
@@ -16070,29 +16081,34 @@ def _court_opened_at(w: World, e) -> Optional[str]:
 
 
 def _case_waiting(w, rd, now, line):
-    """One for each matter put before a court with no day set: from the Event that docketed it to the one that gave it a day, or decided it, dismissed it or let it lapse with none. One given its day at once never
-    waited. STATED LIMIT: a case given a second day reads as dated from that one; where its place on the list went to a later case, its end is its judgment."""
-    at, lapsed = w.log.positions, {put.id: lapse for lapse, put in _lapse_pairs(w) if put is not None}
-    ruled: dict = {}
+    """One for each matter put before a court with no day set: from the Event that docketed it to the one that gave it a day, or decided it, dismissed it or let it lapse with none, whichever came first. One
+    given its day at once never waited, and one no court could hear (`unheard`) was put before none."""
+    at, ends = w.log.positions, {}
+    for lapse, put in _lapse_pairs(w):
+        ends.setdefault(put and put.id, []).append(lapse)
     for _i, e in w.log.of_kinds(_CASE_ENDED):
         if (a := causing_act(w, e)) is not None:
-            ruled.setdefault(subject_of(a), []).append(e)
+            ends.setdefault(subject_of(a), []).append(e)
+    for _i, e in w.log.of_kinds((SCHEDULED_KIND,)):                  # a called court draws its list into its days: each matter on it has its day from then
+        for c in e.changes:
+            date = w.dates.get(c.subject) or {}
+            formed = next((x for i, x in w.log.of_kinds(("docket.formed",)) if i > at[e.id] and anchor_of(w, x) == date.get("venue")), None) if date.get("list") else None
+            for matter in date["list"] if formed is not None else ():
+                ends.setdefault((matter, date["venue"]), []).append(formed)
     for _i, e in w.log.of_kinds(DOCKETING_KINDS):
-        ref = _docketing_ref(w, e)
+        ref, court = _docketing_ref(w, e), _court_opened_at(w, e)
         said, files = _matters_of(w, ref)
         matter, mine = next(iter(said - files), ref), {ref, *(c.subject for c in e.changes)}
-        item = next((d for d in w.docket if (d.get("case") or d.get(DOCKET_PETITION)) in mine), None)
-        ended = lapsed.get(e.id) or next((x for x in ruled.get(matter, ()) if at[x.id] > at[e.id]), None)
-        date = item.get("date") if item is not None else None
-        if date is not None:
-            venue = (w.dates.get(date) or {}).get("venue")
-            since = max([at[e.id], *(i for i, x in w.log.of_kinds((SCHEDULED_KIND,)) if any(c.subject == date for c in x.changes))])
-            ended = next((x for i, x in w.log.of_kinds(("docket.formed",)) if i > since and anchor_of(w, x) == venue), None)
-            if ended is None:
-                continue
-        elif ended is None and (item is None or item.get("matter") is None):
+        if any((getattr(w.records.get(x), "subject_matter", None) or {}).get("unheard") for x in mine):
             continue
-        yield _t("case_waiting", item.get(DOCKET_VENUE) or _court_opened_at(w, e) or court_of(w, matter), (matter,), e, ended) if item is not None else _t("case_waiting", _court_opened_at(w, e), (matter,), e, ended)
+        item = next((d for d in w.docket if (d.get("case") or d.get(DOCKET_PETITION)) in mine), {})
+        dated = [x for k, xs in ends.items() if isinstance(k, tuple) and k[0] == matter and court in (None, k[1]) for x in xs if at[x.id] > at[e.id]]
+        if item.get("date") is not None and not dated:
+            continue
+        over = [*dated, *(x for key in (e.id, matter) for x in ends.get(key, ()) if at[x.id] > at[e.id])]
+        ended = min(over, key=lambda x: at[x.id], default=None)
+        if ended is not None or item.get("matter") is not None and item.get("date") is None:
+            yield _t("case_waiting", court or item.get(DOCKET_VENUE) or court_of(w, matter), (matter,), e, ended)
 
 
 def _seat_unobeyed(w, rd, now, line):
@@ -16208,9 +16224,9 @@ def _rising_spells(w: World, town: str) -> list:
 
 
 def _risen_town(w, rd, now, line):
-    for town in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND):
+    for town in {place for _i, e, place in _rose(w)}:
         for rose, ended, over in _rising_spells(w, town):
-            yield _t("risen", town, (holder_faction_of(w, town),), rose[0], ended, over)
+            yield _t("risen", town, (_governor_at(rd, town, w.log.positions[rose[0].id]),), rose[0], ended, over)
 
 
 def _fed_short_abroad(w, rd, now, line):
