@@ -190,6 +190,11 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         floor = min(w.fixtures.get("band_floors")["body"].values())
         bodies = {pid: body if not body else max(body, min(floor, w.persons[pid].body)) for pid, body in bodies.items()}
     marks = _marks(w, bodies, states) if lethal else {}
+
+    def _new_wound_on_same_body(pid: str, body: int) -> bool:
+        """The body stays and the wound is new (`hurt_at`): an agreed duel's floor, or one already left for dead who is felled again."""
+        return body == w.persons[pid].body and ((a.verb == "accept" and not lethal) or pid in (res.result.get("mortal") or {}))
+
     for pid, ceiling in marks.items():
         bodies[pid] = min(bodies[pid], ceiling)
     grown = _grown(w, a, (a.actor, who), bands, bodies)
@@ -224,6 +229,8 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             w.persons[pid].capability = raised
 
     def _wound(pid: str, body: int) -> None:
+        if _new_wound_on_same_body(pid, body):
+            w.persons[pid].hurt_at = w.tick
         w.persons[pid].hurt(body, w.tick)
         if a.verb == "accept" and not lethal:
             w.persons[pid].hurt_at = w.tick  # a new wound, though an agreed duel's floor may leave the body where it was
@@ -277,7 +284,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         # `observation_deposit_mode` (`actor`: the act's actor alone), no new channel. A `none`-model party
         # (`bodies[pid] is None`) observes no body; a wounded ACTOR's subject also carries `hand_observed` (B42.13: who struck him).
         # [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
-        clamped = a.verb == "accept" and not lethal and bodies[pid] == w.persons[pid].body     # an agreed duel's floor: the body stays and the wound is new (`hurt_at`)
+        clamped = _new_wound_on_same_body(pid, bodies[pid])
         named += (Subject.entity("persons", pid, earns=own, fields=(BODY_STEM, CEILING, "hurt_at") if clamped else (BODY_STEM, CEILING),
                                  observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)
                                  + hand_observed(pid, a.actor, ending)),)       # B42.13: a wounded ACTOR names who struck him
