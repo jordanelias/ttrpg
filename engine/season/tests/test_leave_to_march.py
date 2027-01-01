@@ -118,7 +118,7 @@ def test_a_friend_gives_leave_an_enemy_refuses_it_and_one_who_is_cool_sells_it()
     def thinks(steps) -> tuple:
         duke.stance[:] = [(KING, steps, 1), *(x for x in duke.stance if x[0] != KING)]
         w.discard_caches()
-        offer = next(maker for q in W.questions_for(w, duke) for i, maker in q.issuers if i == paper)[:3]
+        offer = next(maker for q in W.questions_for(w, duke) for i, maker in q.issuers if i == paper and isinstance(maker, tuple))[:3]
         return offer_weighed(duke, KING, WITH_LEAVE, offer, w.fixtures) >= 0, asks_back(duke, offer, dict.fromkeys(k for _r, k in W.might_promise(w, duke, [paper])), w.fixtures)
     assert thinks(1) == (True, None)
     assert thinks(-3) == (False, None), "no promise would do"
