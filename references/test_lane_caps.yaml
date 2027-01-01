@@ -13,6 +13,10 @@ lanes:
         added: 4
         behaviour: >-
           an army left at war strength is stood down before anybody drills; nobody drills before a besieged town; no order is offered for a war the commander has not heard of; one who sets his army to drill plans no march with it
+      - batch: walking inside a town is free (`ED-IN-0630`, 2027-01-01, landed by #1132)
+        added: 2
+        behaviour: >-
+          a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
   engine:
     base: 1017
     warrants: []
