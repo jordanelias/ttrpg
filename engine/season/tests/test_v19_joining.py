@@ -4,6 +4,7 @@ Falsifiers: a letter answered no lands; the person asked may not admit; a holder
 """
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -11,7 +12,7 @@ from ..data.rosters import is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
-from ..decision.choose import deliberation_memo, fit_term, leaving_term
+from ..decision.choose import _sender_of, deliberation_memo, fit_term, leaving_term
 from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
@@ -19,6 +20,12 @@ from ..queries import person_q, world_q
 from ..state.carriers import Act, Scene, Tenure
 
 GUILDS = "fac_guilds"
+
+
+def _told(p, more):
+    q = copy(p)
+    q.ledger = [*p.ledger, *more]
+    return q
 
 
 def _joiner_and_admitter(w, faction):
@@ -344,7 +351,13 @@ def test_word_of_whose_somebody_is_passes_on_and_the_last_heard_stands_where_no_
     bench = "off_cardinal_justice"
     ruled = [replace(word, id=f"c_ruled_{x}", subject=x, predicate="matter.determined", value=True, touched=None, when=3) for x in (bench, who)]
     assert read(*ruled) == movement and who not in person_q.holders_named([*w.persons[hearer].ledger, *ruled], bench), "the condemned was taken for the judge"
+    judge, closed = "p_npc_038", replace(word, id="c_left", subject=bench, predicate="tenure.closed", value=True, touched=None, when=2)
+    asked = _told(w.persons[hearer], [replace(word, id="c_sits", subject=bench, predicate="held_by", value=judge, touched=None), *ruled])
+    assert _sender_of(asked, bench, w.fixtures, None) == judge, "a ruling was heard as the post changing hands"
+    assert who not in person_q._sat(asked, bench), "the condemned sat in judgment, as others count what was done to whom"
+    assert person_q.vacant_named([closed], bench) and person_q.vacant_named([closed, *ruled], bench), "a ruling from an empty post filled it"
     seated = [replace(c, predicate="tenure.opened") for c in ruled]
+    assert not person_q.vacant_named([closed, *seated], bench), "control: an appointment does"
     assert read(*seated) == church, "control: a seat given names its house"
     # and it is not the first thing forgotten, as the rest of what was known on the first day is
     q = w.persons[hearer]

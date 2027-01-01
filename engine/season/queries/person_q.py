@@ -162,7 +162,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
     last: dict = {}                       # `{head seat: when its newest change of hands was heard of}`
     for c in p.ledger:
-        if c.subject in HEAD_SEATS and c.predicate in seating:
+        if c.subject in HEAD_SEATS and (c.predicate in opening_kinds(c.subject) or c.predicate in HOLD_CLOSE_KINDS):
             last[c.subject] = max(last.get(c.subject, (c.when, c.lap)), (c.when, c.lap))
     sides: dict = {}                      # `{person: when they were last heard to join a house or leave one}`
     for c in p.ledger:
@@ -1584,8 +1584,8 @@ class _Filed:
             if c.predicate in HOLD_OPEN_KINDS and c.touched in (None, c.subject):
                 with_it.setdefault((c.predicate, c.when, c.lap), []).append(c.subject)
         out: dict = {}
-        for (_kind, when, lap), subjects in with_it.items():
-            for x in subjects:
+        for (kind, when, lap), subjects in with_it.items():
+            for x in (x for x in subjects if kind in opening_kinds(x)):
                 out.setdefault(x, []).append(((when, lap), tuple(y for y in subjects if y != x)))
         return {x: sorted(rows) for x, rows in out.items()}
 
@@ -2619,14 +2619,14 @@ def _window_anchor(ledger, window) -> int:
 
 def prior_holders(ledger, seat: str, holder: str) -> tuple:
     """THE PERSONS WHOSE `hold` ON `seat` CLOSED BEFORE `holder`'S OPENED, IN `ledger`'S OWN `tenure.opened` / `tenure.closed` CLAIMS NAMING THE SEAT, newest
-    first (B32.07). `holder`'s opening is the newest `(when, lap)` at which a `HOLD_OPEN_KINDS` claim of the seat and a claim of the same kind naming `holder` sit
+    first (B32.07). `holder`'s opening is the newest `(when, lap)` at which an `opening_kinds` claim of the seat and a claim of the same kind naming `holder` sit
     together (the pairing key `holders_named` reads); each person a `HOLD_CLOSE_KINDS` claim of the seat names at the same key or an older one (`confer` closes the incumbent at
     the key it opens the heir) is a prior holder, at the newest such key, once. A predecessor the holder of `ledger` never heard close is not named: the ledger is
     the whole of the read, never the world's Tenures. `()` for a holder whose opening `ledger` does not hold. Over-inclusive as `holders_named` is
     (a closing claim names every other subject of its Event). World-free."""
-    opens = {(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in HOLD_OPEN_KINDS}
+    opens = {(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in opening_kinds(seat)}
     opened = [(c.when, c.lap) for c in ledger
-              if c.subject == holder and c.predicate in HOLD_OPEN_KINDS and (c.when, c.lap) in opens]
+              if c.subject == holder and c.predicate in opening_kinds(seat) and (c.when, c.lap) in opens]
     if not opened:
         return ()
     at = max(opened)
@@ -4558,7 +4558,7 @@ def _seat_news(ledger, obj) -> list:
     """`[(when, lap, predicate)]` OF EVERY CLAIM IN `ledger` ABOUT `obj` THAT SAYS SOMEBODY CAME TO HOLD IT OR CEASED
     TO, or THAT IT WAS FOUNDED EMPTY (`SEAT_FOUNDING_KINDS`), in ledger order. `vacant_named`'s read; `holders_named` reads its own."""
     return [(c.when, c.lap, c.predicate) for c in ledger
-            if c.subject == obj and (c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate in SEAT_FOUNDING_KINDS)]
+            if c.subject == obj and (c.predicate in opening_kinds(obj) or c.predicate in HOLD_CLOSE_KINDS or c.predicate in SEAT_FOUNDING_KINDS)]
 
 
 def opening_kinds(obj) -> "tuple | frozenset":
@@ -4685,7 +4685,7 @@ def vacant_named(ledger, obj) -> bool:
     if not news:
         return False
     newest = max((w, l) for w, l, _ in news)
-    return not any(p in HOLD_OPEN_KINDS for w, l, p in news if (w, l) == newest)
+    return not any(p in opening_kinds(obj) for w, l, p in news if (w, l) == newest)
 
 
 
