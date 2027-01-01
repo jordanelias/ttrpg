@@ -151,10 +151,10 @@ def test_a_late_ship_is_blamed_only_for_what_it_would_have_landed():
     short = lambda kind: {"p": (home, {kind: (1, 0, None)})}                 # one unit short
     assert Q.season_factor_of(w, Q.enclosing_province(w, harbour.rung), w.tick) == 0     # spring: the harbour lands no grain
     assert Q.hunger_cause(w, town, short("grain")) != Q.SHIP_MISSING
-    assert Q.hunger_cause(w, town, short("salt")) == Q.SHIP_MISSING          # salt comes in every season
+    assert Q.hunger_cause(w, town, short("salt"), kinds=("salt",)) == Q.SHIP_MISSING          # salt comes in every season
     village = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour" and s.condition > 0 and s.rung != town and Q.settlement_at(w, s.rung) == town)
     del w.sites[harbour.id]                                                  # the town's own harbour gone: its village's ship is still the town's
-    assert village.rung != town and Q.hunger_cause(w, town, short("salt")) == Q.SHIP_MISSING
+    assert village.rung != town and Q.hunger_cause(w, town, short("salt"), kinds=("salt",)) == Q.SHIP_MISSING
 
 
 def test_grain_short_after_a_late_autumn_ship_is_still_the_ships_doing(monkeypatch):

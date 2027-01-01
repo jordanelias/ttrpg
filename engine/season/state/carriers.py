@@ -30,14 +30,14 @@ from ..data.days import DRAFT, MET, TALK, WROTE
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED, spends_form
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
-from ..data.rosters import (SHOWN_KEY, 
+from ..data.rosters import (SHOWN_KEY, PURSUITS,
     BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KIND_OPTIONAL, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
 )
 from ..gaps import Forbidden, Unowned, Unspecified
 from ...substrate.descriptors import ATTRIBUTE_CEILING, ATTRIBUTE_FLOOR, ATTRIBUTES
-from .ids import SeatId, draw_factory
+from .ids import H, SeatId, draw_factory
 
 
 @dataclass(frozen=True)
@@ -641,6 +641,7 @@ class Question:
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on, and the people a vote in Parliament is between (`world_q.canvassing`); a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     told_to: tuple = field(default=(), metadata={"unhashed": True})      # `(((occasion, id), persons), ...)`: whom a `to_named` verb must be said to, to answer that occasion on that id; what may be written is offered to them wherever they are
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
+    pressed: tuple = field(default=(), metadata={"unhashed": True})      # ED-SE-0123: `(((occasion, id), reasons), ...)`: how many times over an occasion is worth answering (`world_q.reasons_to_yield`); once where it is not here
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
     flock: tuple = field(default=(), metadata={"unhashed": True})      # v19 HOLY PLACES: `((question, persons, spoken), ...)`, whom he may address on each (`world_q.pulpit`)
     words: tuple = field(default=(), metadata={"unhashed": True})      # ORDERS, GO AND SEE: `((whom he was sent to ask after, who wants word, the claims he found, the order), ...)` (`world_q.sent_to_see`)
@@ -961,6 +962,56 @@ def generated_attributes(world_seed: int, pid: str, span: Any) -> dict:
     lo, hi = span
     draw = draw_factory(world_seed, lambda: 0)
     return {key: draw(pid, f"attr.generated:{key}").die(lo, hi) for key in ATTRIBUTES}
+
+
+def seed_pursuits(seed: int, case_id: str, pid: str) -> dict:
+    """WHAT ONE PERSON BELIEVES, DRAWN FROM THE CASE ID. `{conviction: weight}`, 1-3 entries.
+
+    ⚠ **THE SINGLE OWNER OF THIS DRAW (`CLAUDE.md` §8).** `stance` is empty in these worlds, so
+    this draw ALONE orders every candidate: a second copy of the formula would give two instruments
+    two different populations while both reported on "the corpus".
+
+    ⚠ THE PURPOSE STRING STAYS `axis:` THOUGH IT PICKS A CONVICTION. Changing it would re-draw
+    every person in the corpus and move every golden for a rename, not a behaviour --
+    `04 PART D row 35` cares about purpose UNIQUENESS, not spelling.
+
+    ⚠⚠ **ONE TO THREE CONVICTIONS, NOT ONE; #353 §14 IS WHERE THE RANGE COMES FROM:**
+    *"`convictions` | weights over the closed 13 | **1-3 primary + distributed**"*. With one, the
+    count of distinct axis directions is capped at the size of the roster, and 9 of the 13
+    convictions point within 60° of a common direction (`traditional+ sacred+ hierarchical+
+    instrumental-`), so a single-conviction person is one of about five characters. Two or three
+    COMBINE into vectors that are genuinely apart.
+
+    ⚠ THE COUNT ITSELF IS DRAWN, so cases differ in how many things their people care about.
+    Weights descend 0.9 / 0.5 / 0.3: "primary" is §14's own word for the first, and the rest are
+    the "distributed" remainder.
+
+    ⚠ THE WEIGHTS ARE OVER THE PURSUIT ROSTER, NOT OVER THE AXES. Seeding from `PURSUIT_AXES`
+    would hand every person a weight on `hierarchical_equal`, which is a basis vector and not
+    something anybody believes.
+    """
+    pursuits = sorted(PURSUITS)
+    # [JUSTIFIED: `16` is `int()`'s RADIX for H()'s blake2b hexdigest -- same as combat_seam.py:153. The `3` is #353 §14's own upper bound: "1-3 primary + distributed"]
+    n_conv = 1 + int(H(seed, 0, case_id, f"axis:{pid}:n"), 16) % 3
+    # [JUSTIFIED: a DESCENDING ladder, not three chosen magnitudes -- #353 §14 distinguishes the "primary" conviction from the "distributed" remainder and supplies no numbers. What the corpus needs is that the first outweighs the rest; 0.9 matches the single-conviction weight this replaced, so a 1-conviction case is unchanged by the ladder]
+    chosen, weights = {}, (0.9, 0.5, 0.3)
+    for k in range(n_conv):
+        purpose = f"axis:{pid}" if k == 0 else f"axis:{pid}:{k}"
+        # [JUSTIFIED: `16` is `int()`'s RADIX for H()'s hex digest -- same as combat_seam.py:153]
+        # ⚠⚠ A REPEATED PICK SILENTLY SHORTENS THE DRAW, AND THE FIX IS DELIBERATELY NOT APPLIED.
+        # `setdefault` is a no-op when the hash lands on a conviction already held, so an intended
+        # 3 becomes a 2 or a 1 and slot `k`'s weight is discarded.
+        #
+        # The fix (re-salt the purpose until the pick is not already held, bounded by the roster
+        # size) would MOVE THE WORLD: `build_realm(0).content_hash()` changes, since `build_realm`
+        # reaches this draw, and the creed-sweep table was measured under the current draw.
+        #
+        # RULED by Jordan, 2026-09-16: *"Conviction will be getting overhauled."* The overhaul is
+        # where this belongs -- it re-records whatever it moves, which this change on its own does
+        # not. Take it THEN, not before, and re-run the creed sweep when you do.
+        pick = int(H(seed, 0, case_id, purpose), 16) % len(pursuits)  # [JUSTIFIED: 16 is int()'s RADIX for H()'s blake2b hexdigest, stated in full above -- unchanged by this rename]
+        chosen.setdefault(pursuits[pick], weights[k])
+    return chosen
 
 
 def in_custody(tenures) -> bool:
