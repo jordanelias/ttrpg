@@ -1,6 +1,6 @@
 # The Chronicle: the record, the states, and the hand on events
 
-## Status: PROPOSED 2027-01-01, lane WR (`ED-WR-0129`, `0131` to `0135`). Design only; nothing is built. Held: merging waits for Jordan's word.
+## Status: RATIFIED by Jordan, 1 January 2027 (`ED-IN-0631`, "approve all open items and continue working"). NOT BUILT. Design only, lane WR (`ED-WR-0129`, `0131` to `0137`).
 
 **What it changes in `engine/season/`:** one new list of states, one reading written at each season's close, and one view that replaces two reports. It takes in the adopted strife decks and **amends them in three places** (section 3).
 
@@ -43,7 +43,7 @@ The run also shows a gap. The vote on the King is in the record, and the Confess
 
 **A strife that stands from the first day**, such as the contest of the three rulers (`ED-FA-0128`, `ED-FA-0129`), opens with the world. Its page shows each step up or down in order, with the act that made it. The steps themselves belong to that design.
 
-**If the Church splits** over who may speak with God (`ED-FA-0137`, `ED-FA-0138`; the article itself is still being settled with Jordan), the record would hold:
+**If the Church splits** over who may speak with God (everyone, or the Confessor alone: `ED-FA-0137`, `ED-FA-0138`, `ED-FA-0140`), the record would hold:
 
 - two regimes of truth, alike but for that article;
 - what the Duchess and the Confessor each claim, when, and who believes which, town by town. Belief in her right to rule is counted apart, since someone may hold either without the other. It never says whether either is right;
@@ -109,7 +109,8 @@ Accidents (weather, sickness, a letter from abroad) go on being drawn as now, at
 
 - **Jordan, and anyone testing or balancing:** all of it, at any time.
 - **A player in play:** only what their character has seen or heard, as they heard it, with no hint that there is more.
-- **A player whose line has ended** and who does not play on: all of it, with what they had believed set beside what was so.
+- **When the player's character dies**, the world goes on and the player takes up someone else living in it (`ED-WR-0137`). They then see what that person knows, and nothing more.
+- **When the player gives the world up, or it reaches its own ending:** all of it, with what their characters had believed set beside what was so.
 
 ## 5. What moves in
 
@@ -148,19 +149,19 @@ STRIFE DECK, DENSITY, GATHERINGS, CLOSINGS, the private and office cards and the
 | Drawing together | Three worlds, eight seasons: on; off; and offered to strangers of like rank | strifes with three or more people *who acted in them after being shown them* do not rise by half over off, or strangers do as much; or one strife draws in more than one named person in ten; or all of them together draw in more than a third in the median season; or the largest strife is the same in all three worlds |
 | Influence shown | Every act done on a matter the Chronicle put forward is marked so | one is found unmarked |
 
-## 7. For Jordan
+## 7. Settled, and still Jordan's to correct
 
 **Assumed, for you to correct:**
 - Accidents such as weather and sickness go on being drawn as today, whatever strife is open.
-- The whole view stays closed to a player in play, by your ruling of November (A-49).
+- The whole view stays closed to a player in play (A-49, as `ED-WR-0137` changes when it opens).
 - The struggle for the throne and independence from Altonia are shown in the era but do not end one by themselves.
 
-**Answered by the coordinating session on 1 January 2027; you may overturn any of it:**
+**Answered by the coordinating session on 1 January 2027, and approved with the rest:**
 - One dated reading a season is kept (`ED-WR-0132`). The sentence goes into the code rules when the list is built, not before.
 - The three amendments to the decks stand (`ED-WR-0134`), with the test that drops drawing together if strangers do as much.
 - A-49 governs who sees the whole. The older line in `01_AXIOMS.md` AX-7, "No state is hidden from the player", is mended in the same change as the code rules.
 - The Confessor's act against the King is meant: Parliament votes and the Church agrees (`ED-FA-0119`).
-- The two repairs in section 8 mend adopted work. They go first, once you say to build.
+- The two repairs in section 8 mend adopted work. They go first.
 
 ## 8. Order of building
 
