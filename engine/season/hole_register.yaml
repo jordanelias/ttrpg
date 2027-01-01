@@ -10098,6 +10098,8 @@ rows:
     site:      "Fixtures skill_seen, read by `loop/witness.py::_skill_shown`"
     sweep:     [null, [1, 4], [0, 5]]
     unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
 
   - id:        H-2436
     tier:      1
@@ -10109,8 +10111,8 @@ rows:
     site:      "Fixtures keeping_ob, read by `loop/keeping.py::keeping`"
     sweep:     ["plain", "routine", "demanding", "hard"]
     unblocks:  "a town kept well or badly by whoever holds it (ED-FA-0143)"
-    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
-    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+    cite:      "ED-FA-0158 (Jordan: \"yes, approve the skills page for now\"); ED-FA-0166"
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 5.1"
 
 discharges:
   D1:   "row:H-01"
