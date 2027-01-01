@@ -5,8 +5,9 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
+from ..data.rosters import HEAD_SEATS, SEASONS_OF_YEAR
 from ..data.states import FIGURES
-from ..decision.options import standing_gap
+from ..decision.options import hostility, standing_gap
 from ..gaps import Unspecified
 from ..state.world import World
 from . import person_q, world_q
@@ -61,6 +62,11 @@ def _food_on_hand(w: World) -> dict:
     return {t: float(cover) for t in _towns(w) if (cover := world_q.grown_cover(w, t, draw)) is not None}
 
 
+def _food_within_reach(w: World) -> dict:
+    reach = world_q.food_within_reach(w)
+    return {t: float(reach[t]) for t in _towns(w) if t in reach}
+
+
 def _quiet_seasons(w: World) -> int:
     great = [t for t in world_q.troubles(w) if t.major]
     return 0 if any(t.closed is None for t in great) else w.tick - max((t.closed_season for t in great), default=0)
@@ -96,6 +102,33 @@ def _wrongs_by_own_side(w: World) -> dict:
             if (worst := max((person_q.grievance_against(p, h, w.fixtures, w.tick).total for h in person_q.officers_named(p, person_q.office_factions(p)) if h in w.persons), default=0)) > 0}
 
 
+def _oath_age(w: World) -> dict:
+    """By oath; `{}` while oaths run for no set term."""
+    term = w.fixtures.get("oblige_term")
+    return {t.id: term - (t.term.matures_at - w.tick) for t in w.tenures if t.sworn and t.live and t.term is not None} if term is not None else {}
+
+
+def _bodily_wrong(w: World) -> dict:
+    return {p.id: worst for p in _named(w)
+            if (worst := max((person_q.worst_bodily_wrong(p, x, w.fixtures) for x in person_q.deed_doers(p.ledger, {"kinds": sorted(person_q.BODILY_HARM)}, p.id) if x in w.persons), default=0)) > 0}
+
+
+def _hatred(w: World) -> dict:
+    return {p.id: worst for p in _named(w) if (worst := min((hostility(p, r) for r in {row[0] for row in p.stance} if r in w.persons), default=0)) < 0}
+
+
+def _ill_will(w: World) -> dict:
+    """Of each side's head, toward whom they take to be the heads of the others (`world_q.war_ground`'s reading)."""
+    out = {}
+    for seat in HEAD_SEATS:
+        held = world_q.hold_force(w, seat)
+        p = w.persons.get(held.subject) if held is not None else None
+        foes = {person_q.thought_to_hold(p, s) for s in HEAD_SEATS if s != seat} - {None, p.id} if p is not None else ()
+        if (worst := min((person_q.regard(p, x, w.fixtures) for x in foes), default=0)) < 0:
+            out[p.id] = worst
+    return out
+
+
 #: each figure of `states.yaml` and its reader, `w -> {whose: value}`; what stands at its ordinary value (a whole building, nobody's wrong) is left out of the answer where the row is long
 READERS = {
     "faith_divide_realm": _faith_divide_realm,
@@ -118,6 +151,13 @@ READERS = {
     "scars": lambda w: {p.id: n for p in _named(w) if (n := max(p.scar.values(), default=0)) > 0},
     "wrongs": _wrongs,
     "wrongs_by_own_side": _wrongs_by_own_side,
+    "bodily_wrong": _bodily_wrong,
+    "hatred": _hatred,
+    "ill_will": _ill_will,
+    "war_standing": lambda w: {x.id: w.tick - x.when for x in w.propositions.values() if x.mood == world_q.WAR_MOOD and world_q._war_waged(w, x)},
+    "age": lambda w: {p.id: world_q.age_of(w, p.id) // len(SEASONS_OF_YEAR) for p in _named(w)},
+    "oath_age": _oath_age,
+    "food_within_reach": _food_within_reach,
     "standing": lambda w: {p.id: n for p in _named(w) if (n := standing_gap(p, w.fixtures, w.tick))},
 }
 if (_odd := set(READERS) ^ set(FIGURES)):
