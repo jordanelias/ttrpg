@@ -763,6 +763,7 @@ unattributed:
   warrant.issued: "a warrant went out for {whom}"
   warrant.ignored: "a warrant for {whom} was ignored"
   bond.refused: "an offer of friendship that concerned {whom} was turned away"      # these claims are about the one it was done with as often as the one who did it
+  lie.called: "somebody was called a liar, and {whom} had a part in it"
   conceal.failed: "someone tried to go unrecognised and failed"
   duel.fought: "there was a duel, and {whom} was in it"
   interview.asked: "{whom} was asked some questions"
@@ -890,7 +891,7 @@ choices:
   evade / defy@nothing_to_give: "answer {whom}: there is nothing to give"
   examine: "look closely at {whom}"
   fight: "set upon {whom}"
-  forge: "forge a copy of {whom} that lays it at {to}'s door"
+  forge: "forge a letter against {to}, in the hand of {whom}"
   forgive: "forgive {whom}"
   form_unit: "form a unit in {whom}"
   found: "begin the founding in {whom}"

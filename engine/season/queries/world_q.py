@@ -35,7 +35,7 @@ from ..data.rosters import REALM_HOUSES, SAFE_HOUSES             # ED-FA-0129: `
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, WORKS_NEEDS, church_faction
+from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, SHOWN_KEY, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import LIE_VERBS, aimed_at, reach_of
@@ -3599,6 +3599,12 @@ def minting_verb(w: World, rid: str) -> Optional[str]:
     `rosters.yaml: read_to_addressee` and `proclaimed` cover a kind as one verb mints it (`covenant` mints `issue`'s
     `dispensation` through `issue`'s body, and only `issue`'s is proclaimed, A-21)."""
     return getattr(_creating_act(w, rid), "verb", None)
+
+
+def forged(w: World, rid: str) -> bool:
+    """IS THE RECORD `rid` A FORGERY: drawn up by a `drafting` verb. The world's answer, never anybody's belief (`person_q.doubted`)."""
+    row = VERB_TABLE.get(minting_verb(w, rid))
+    return row is not None and row.how == "drafting"
 
 
 # THE VERBS WHOSE MINT IS AN INVITATION (v10 PC-10b; H-240's carried point): `admits_audience`'s writ limb reads
@@ -8560,15 +8566,20 @@ def declines_offer(w: World, a: Act) -> bool:
 def hands_own_terms(w: World, a: Act) -> bool:
     """IS `a` THE MAKER HANDING A PAPER OF TERMS TO THE PERSON IT IS ADDRESSED TO -- the one hand-over `give`'s contest does not try (v19 AGREEMENTS; D5, `ED-SC-0102`: "the paper passes
     into the other's hands in that meeting, and they accept, refuse or take it away to think about")? A delivery verb (`rosters.yaml: delivery_sourced`) on a Record a `terms_drafted`
-    verb minted, its actor that Record's maker, its `to` among the addressees. Every other `give` -- a gift, a ceded place, a forgery, another's paper -- is drawn as before. One rule,
+    verb minted, its actor that Record's maker, its `to` among the addressees. AND A FORGER PUTTING A FALSE PAPER BEFORE WHOEVER IT WAS MADE FOR (FORGERIES): they need only look at it,
+    and whether they believe it is asked as they read (`loop/witness.py`). Every other `give` -- a gift, a ceded place, another's paper -- is drawn as before. One rule,
     read by the fold (`loop/resolve.py::_contest`) and by the chooser's odds (`seam/wrappers/sigma.py::_rolled_as`)."""
     d = a.payload if isinstance(a.payload, dict) else {}
     rec = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
-    if a.verb not in DELIVERY_SOURCED or rec is None or d.get("to") not in addressees_of(rec.subject_matter):
+    if a.verb not in DELIVERY_SOURCED or rec is None:
         return False
     # the act that made it: the log's reading, or, for a paper drawn earlier this same day (its Events not yet logged), the act its Record id names (`_mint_document`'s `rec:<act id>`)
     maker = _creating_act(w, rec.id) or w.acts.get(rec.id.removeprefix("rec:"))
-    return maker is not None and maker.verb in TERMS_DRAFTED and maker.actor == a.actor
+    if maker is None or maker.actor != a.actor:
+        return False
+    if VERB_TABLE[maker.verb].how == "drafting":
+        return isinstance(maker.payload, dict) and maker.payload.get(SHOWN_KEY) == d.get("to")
+    return maker.verb in TERMS_DRAFTED and d.get("to") in addressees_of(rec.subject_matter)
 
 
 def terms_to_hand(w: World, p: Person) -> tuple:
