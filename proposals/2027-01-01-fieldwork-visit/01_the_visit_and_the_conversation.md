@@ -1,6 +1,6 @@
 # The visit and the conversation
 
-## Status: APPROVED as to the two choices in section 12 (`ED-FI-0060`, Jordan, 2027-01-01). NOT BUILT; building waits for Jordan's word. It also follows `ED-FI-0057` to `ED-FI-0059` and `ED-WR-0131`. Every line marked (A) is still a guess.
+## Status: APPROVED as to the two choices in section 12 (`ED-FI-0060`, qualified by `ED-FI-0061`; Jordan, 2027-01-01). NOT BUILT; building waits for Jordan's word. It also follows `ED-FI-0057` to `ED-FI-0059` and `ED-WR-0131`. Every line marked (A) is still a guess.
 **(A)** marks a guess of mine for you to correct. Every number is one.
 
 ## 1. In short
@@ -13,9 +13,9 @@ A conversation is one sitting with many subjects. You take turns, and on a turn 
 
 > *You ask about the barges. Katrin Voll talks about the price of rope until you stop asking.*
 
-In talk, dice come in only when you **press** someone on a point. They settle how hard your words land. The person still decides what to do.
+In talk, dice come in only when you **press** someone on a point. They settle how hard your words land. The person still decides what to do. (A little luck also sits behind whether your character notices something amiss; you never see it rolled.)
 
-Nobody tells you that you were lied to. You find out by holding something that does not fit, or by going to look.
+Nobody tells you that you were lied to. You find out by holding something that does not fit, or by going to look. If your character reads people well, or reasons well, they may have a feeling that something is amiss.
 
 ## 2. What makes a town a situation
 
@@ -86,7 +86,7 @@ What they were talking about was true before you came and goes on after you leav
 
 1. **to tell you**, and how they know: they saw it, were told by someone, or suppose it. So an answer usually leads to another person or place;
 2. **to tell you part**, and say nothing of the rest;
-3. **to lie**;
+3. **to lie**. Neither this nor a part-answer is announced; your character may get a hint (section 12);
 4. **to refuse**, by saying no or by turning the talk elsewhere. You can always see a refusal;
 5. **"not here"**, said quietly, with another place and time, when what stops them is who is listening;
 6. or they do not know, and may say who would.
@@ -122,7 +122,7 @@ One or two sentences: what was spoken of, how it went, and one detail. At most a
 - **The detail is something the game holds**: who is in the room, what the place sells or stores, what the person turned to next, what stands between you, how tired they are. "The price of rope" is there because she keeps a wharf and rope is what she would sooner discuss.
 - **A refusal shows what stopped them, where you could see it**: he looks across at Strand first.
 - **Or it is a gesture**, from a small written stock: he reads it twice, she wipes the counter. It follows from something real (patience running low, warmth or dislike, a question not welcome) and is never offered as a clue.
-- **A lie and a half-answer are told exactly as the truth is**, from the same stock. No detail gives them away, and nothing tells you that something was left out. Section 12 says how you can notice.
+- **A lie and a half-answer are told exactly as the truth is**, from the same stock. No detail gives them away. What your own character makes of it is a separate line, and only if they have the wit for it (section 12).
 - **The person's own beliefs are their phrases**: "The river feeds this city and the court only eats from it." One that would give away what they keep is held back with it.
 - **A promise is told plainly**: to whom, and to what.
 - **Nothing is told twice the same way running**, and where nothing changed, less is said, or nothing.
@@ -157,7 +157,7 @@ People who want or need something from someone go to them, within a town or by r
 ### Morning
 
 **The Chancery.** *Gerik Strand is leaning over the clerk's desk. They stop when they see you.*
-- **You ask** what the palace owes. *Emil gives you the sum you already have. It is what he was given to add up.* (He thinks it false and does not say so. You are not told.) He raises nothing.
+- **You ask** what the palace owes. *Emil gives you the sum you already have. It is what he was given to add up.* (He thinks it false and does not say so. He is uneasy, and a minister with a finer sense of people might have felt it. Annalie Reichard has almost none, and nothing tells her she missed it.) He raises nothing.
 - **You ask** who gives him his figures. *He looks across at Strand. Then, quietly, that he eats at the market of an evening.*
 
 Strand heard the question.
@@ -184,7 +184,7 @@ You move the day on.
 - **You ask** Katrin Voll about carts from the palace at night. *There are none. Nothing is unloaded here that she has not looked at herself.* **She asks** if the Crown means to put its own people on the wharf.
 - **You say** no. *She is easier after that, and talks about the families who work it.* You leave her.
 
-You hold two accounts, hers and the maid's, and they do not fit.
+Annalie Reichard reasons well: *None at night. The maid at the pump has watched them go.* That is the hint. It does not say which of the two is wrong.
 
 **The palace gate.** Brask has been expecting you: Strand has told him what you asked his clerk. **He opens.** *Your clerk was never called Nordholt, he says. A southern name; he forgets which. He says it kindly.* It is true, and it is the price of a question asked in front of Strand.
 - **You ask** to see the gate's count. *There is such a lot of paper, in a palace.*
@@ -211,14 +211,24 @@ You have spent your one hard conversation on Brask.
 Jordan, 1 January 2027: "yes and no as per fieldwork questions" (`ED-FI-0060`).
 
 1. **Pressing is part of the visit, once a visit.** It costs nothing beyond the visit's own scene.
-2. **You are not told when somebody leaves something out.** You see every refusal. An omission or a lie is never pointed at.
+2. **The game does not tell you when somebody leaves something out or lies.** You see every refusal, and nothing more is announced.
 
-**So noticing is yours to do, and it must always be possible.** The game keeps four things true:
+Then, the same day: "player/characters may receive a hint about things being left out or lies etc based upon their attunement and reason" (`ED-FI-0061`).
 
-- **You are told exactly what was said, and how they say they know it, and no more.** An answer that covers less than you asked can be seen to. Emil gives the sum "he was given to add up"; he does not say that it is right.
-- **Your notes keep every account**, so one that does not fit another is there to be found. The maid's carts and Katrin's "there are none" stand one under the other. Nothing marks them.
-- **Things do not lie.** A mark on a crust, a count, a barge without a lamp can be held against what anyone said.
-- **You can ask again elsewhere.** Whatever one person leaves out, somebody else knows, or something shows, when the world begins.
+**So a character may get a hint, of two kinds.** It says that something is amiss, never what is missing or what is true.
+
+| | reads | what sets it off | how it comes to you |
+|---|---|---|---|
+| **Attunement** | the person | they are uneasy on this matter: keeping something back, lying against their nature, afraid of who is listening, or simply frightened of the subject while telling the truth | *He is easy with every question but that one.* |
+| **Reason** | the account | it does not fit something you remember, or steps over something you know belongs to it | *None at night. The maid at the pump has watched them go.* |
+
+- **Can a hint be wrong?** What it reports is always real: the person is uneasy; the two things do not fit. **What you make of it can be wrong.** An honest clerk in fear of his master is as uneasy as a liar, and a liar who lies easily shows nothing. Of two accounts that do not fit, the false one may be the one you already believed.
+- **Who gets one.** The better the Attunement or the Reason, the likelier. There is a little luck in it: at the middle of the scale, one time in two at most. Asking again does not give another chance at the same hint.
+- **How you see it.** One line, as your own character's thought, after the telling. No number, no label, no mark on the answer. Your notes keep it as what you thought at the time.
+- **You are never told that you missed one.** No hint proves nothing.
+- **Everyone has this, not only the player.** A character who gets a hint believes that one account less, though they do not turn against the person for it, and has a new matter to raise: who else would know. A hint can therefore put an honest person under suspicion, until a second account or something seen clears them.
+
+**And without any hint you can still notice.** You are told exactly what was said and how they say they know it: Emil gives the sum "he was given to add up", and does not say it is right. Your notes keep every account. Things do not lie: a mark on a crust, a barge without a lamp. And what one person leaves out, somebody else knows, or something shows, when the world begins.
 
 ## 13. How this will be checked
 
@@ -233,7 +243,8 @@ After building, each with the result that would show it wrong:
 | a town nobody wrote, with several named people, is worth a visit | not measured | in ten such towns, a day shows no moment and no unsettled matter in more than three |
 | the same town is a different situation in another world | not measured | four worlds, four seasons in, show the same trouble at the same point |
 | it can be found by looking as well as by asking | nothing is there to find | with any one person gone, it can no longer be found |
-| the telling is never decoration | not built | in a hundred turns, any fact named is one the game does not hold, or a reader can pick the lies better than by chance |
+| the telling is never decoration | not built | in a hundred turns, any fact named is one the game does not hold, or a reader can pick the lies from the telling alone better than by chance |
+| a hint helps and does not settle it | not built | no honest person ever draws one, or nearly every uneasy person is a liar, or a character with the lowest Attunement and Reason gets as many as one with the highest |
 | a stranger can follow it | not met, in the audit of 31 December | a reader cannot say who wanted what and what changed |
 | who you see first matters | not built | the same visitor, seeing the same people in the reverse order, is told the same things by all of them |
 | it is quick enough | 51 seconds a season | half as long again |

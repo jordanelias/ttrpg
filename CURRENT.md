@@ -26,7 +26,7 @@ A row naming a quarantined `.designs/` document gives its **bare filename only**
 | **Settlement / territory** | `modules/settlements/` | design reference `settlement_layer_v30.md` + `settlement_adjacency_v30.md`, `territory_temperaments_v30.md`, `geography_v30.md`; `registers/handoffs/HANDOFF_SE.md`; proposed redesign `governance_play_redesign_v1.md`; hierarchy ruling `scale_hierarchy_v1.md` |
 | **Clocks & tracks** | `clock_registry_v30.md` | Truth → Conviction: ED-IN-0251 (supersedes ED-IN-0075 for the per-character axis) |
 | **Threadwork** | `systems/threadwork/sim/` (the oracle; Coherence per ED-WR-0010); design intent `threadwork_v30.md` (Part 3 superseded), `threadwork_applications.md`, `thread_horizontal_integration_spec.md` | ED-WR-0010 (last row); `registers/handoffs/HANDOFF_WR.md` |
-| **Fieldwork / Investigation** | `modules/fieldwork/`; the visit and the conversation (design, not built): `proposals/2027-01-01-fieldwork-visit/` | design reference `fieldwork_v30.md` + `investigation_systems_v30.md`; Interview merge ED-FI-0004; ED-FI-0057 to 0060; `registers/handoffs/HANDOFF_FI.md` |
+| **Fieldwork / Investigation** | `modules/fieldwork/`; the visit and the conversation (design, not built): `proposals/2027-01-01-fieldwork-visit/` | design reference `fieldwork_v30.md` + `investigation_systems_v30.md`; Interview merge ED-FI-0004; ED-FI-0057 to 0061; `registers/handoffs/HANDOFF_FI.md` |
 | **Scale transitions** | `scale_transitions_v30.md` | ED-IN-0016 |
 | **Player agency** | `player_agency_v30.md` | ED-IN-0016 |
 | **Articulation** | `articulation_layer_v30.md` | — |

@@ -1,6 +1,6 @@
 # The visit and the conversation: for the builder
 
-## Status: with `01_the_visit_and_the_conversation.md`: approved as to its two choices (`ED-FI-0060`), NOT BUILT. Reference: what the design reuses, cuts and adds, and what it rests on.
+## Status: with `01_the_visit_and_the_conversation.md`: approved as to its two choices (`ED-FI-0060`, `ED-FI-0061`), NOT BUILT. Reference: what the design reuses, cuts and adds, and what it rests on.
 
 Code read at `main` 213115d1d (rulings at 0f172337). "Read" means by reading; "ran" means executed.
 
@@ -18,6 +18,7 @@ Code read at `main` 213115d1d (rulings at 0f172337). "Read" means by reading; "r
 | Offer | `covenant`, `commit`, `tie`, `oblige`, `give` | inside a visit they use no meeting of their own (`ED-FI-0059`) | nothing |
 | Press | `proceeding.proceed` with its moves, callbacks and turn count | once in a visit, once in all, part of its one scene (`ED-FI-0060`); `argue` itself, which also covers rallies and letters, keeps its price | its own `arrangements.yaml` row, six turns. What landed is read from the sitting's `tracks` and becomes one term of the answer, chosen again by the chooser. **Not** the `conversation` row with `close: consent`: there, giving way is itself the decision (`proceeding.py:769-770`) and a sitting nobody yields is an impasse with no margin (`sigma.py:2704`) |
 | Word within the day | telling, and who holds what (`told` claims keep their teller) | nothing | when the day is moved on, each person who heard the visitor may tell the one person it most concerns; at most one each, chosen by the chooser |
+| Hints | `proceeding.accuracy` (the one ladder of a reading) and `person_q.contradicts` | nothing | section 4 |
 | Kept back | `Claim` | nothing | one mark on a memory or a belief, `kept`, and who it shields. Nothing says what opens it |
 | Past deeds | papers at a place and seeded memories (`data/claims_seed.py`); `epistemic.trail_of` | nothing | a seeded deed, written to the log as the world is made. Today's rows put a memory in a holder's head with no deed behind it |
 | Business still going on | the acts that exist (taking goods, giving, moving them, `covert_kinds`) | nothing | the person goes on choosing it each stretch while it serves them. `transfer` lets a person move goods out of the store where they live (read, not run), which is the barge; it is not among `covert_kinds`, so today it leaves no trail. **The first build owns that**: goods moved in secret have to leave a trail. Being paid for it is **not checked** |
@@ -48,13 +49,29 @@ A line has up to three parts, each read from the game: the matter; how it went (
 4. a gesture from the written stock, chosen by patience, regard and how welcome the question was;
 5. none.
 
-A lie or a half-answer draws its detail from 3 to 5 only, as a true answer does, so the telling cannot give it away. A frame used in the last few turns is passed over.
+A lie or a half-answer draws its detail from 3 to 5 only, as a true answer does, so the telling cannot give it away. A hint is a separate line, added for the one who got it. A frame used in the last few turns is passed over.
 
-## 4. What the cast still needs
+## 4. Hints (`ED-FI-0061`)
+
+**What exists, and whether it serves.** Attunement is `attr.social.attunement`; Reason is `attr.mind.acuity`.
+
+- **`JudgeView.tells` does not serve** (`proceeding.py::_judge_view`). Its insincerity is above zero only when the speaker believes the opposite of what they argue, with no error in it: in a conversation it would be a lie detector. It is also a number, made only for a judge at the close.
+- **`read_sign` does not serve either.** It can be wrong, but by guessing: at the middle of the scale it would call about one easy, honest answer in four uneasy.
+- **`accuracy` serves as it is.** Run over the scale with its shipped settings, the mean is 0.09, 0.19, 0.32, 0.50, 0.68, 0.82 and 0.91 for 1 to 7.
+
+**Attunement.** First a true thing about the speaker: how uneasy they are on this matter, 0 to 1, the largest of: a kept memory on it; a lie, less where lying comes easily to them; fear of someone in hearing; dread of the matter itself. Not stored; read when they answer. The chance of a hint is `accuracy(Attunement)` times that. Nobody at ease ever draws one, and honest people who are not at ease do.
+
+**Reason.** First a true thing about the two accounts: the answer `contradicts` a claim in the hearer's own memory, told or seen; or the hearer holds a claim on the same matter that the answer passes over. The chance is the same ladder read on Reason. Never from what the hearer does not hold. Today's caught-liar reading (`world_q.contradicted_tellers`) needs the hearer to have seen for themselves; this one also sets one person's word against another's, which `contradicts` allows.
+
+**The draw.** One each, on a key of hearer, speaker, matter and visit, so that asking again gives the same result. The answer itself has no draw (`ED-IN-0615`: this is a thing noticed or not, and not anybody's decision).
+
+**For anyone who gets one:** that claim is weighed less in their own memory, not their regard for the teller, and "who else would know" joins what they would raise. A second account or a sighting settles it, by the reading that exists. An informant's keeper doubts a report by the same rule.
+
+## 5. What the cast still needs
 
 Three usual places for each person; which memories and beliefs are kept and whom they shield (the coordinator has listed the ten beliefs); each city's past deeds as rows, with doer, place, time and trace; what is still going on, as an act somebody keeps choosing. "Would speak if" lines are for checking the result against, never for the game to read: a written key is a script.
 
-## 5. The plan's cards it touches
+## 6. The plan's cards it touches
 
 - **HAVE IT OUT** (part 11, section 3) changes as follows.
   - **Part 1.** Now: a refusal reopens that matter once in the season "at the price of a scene". Becomes: once in the season, by pressing it inside a visit, at no price beyond the visit's own scene, and only as that visit's one press. To ride over and have a matter out is to make a visit.
@@ -65,19 +82,19 @@ Three usual places for each person; which memories and beliefs are kept and whom
 - **INQUIRY** (part 4) owns papers lying about and the trail. **LEVERAGE** (part 9): naming a fear or a held secret is an offer, or a ground in pressing.
 - **PAGE** and the action lists: ask, tell, lie, show, give, tie, agree terms, argue and question happen inside a conversation and leave the general list.
 
-## 6. Informants: the one rule both use
+## 7. Informants: the one rule both use
 
 Every faction may keep informants (`ED-FA-0133`; their design is the three rulers session's). An informant who reports and a townsperson who is asked answer **by the same rule, and it should be written once**:
 
 > *Given one matter a person holds in memory, and who is asking, they choose among: tell it, with how they know it; tell part; lie; refuse; "not here"; or say they do not know. The choice weighs what the truth would cost them and those they shield, what they think of the asker, what they owe or are paid, who can hear, whether lying is against their nature, and what the asker already seems to know.*
 
-So an informant knows only what is in their own memory, may be wrong, may keep something back from the one who pays them, and the one who pays is not told that they did. Being paid is one more weight in the choice and never a guarantee. What is the informants' own: how they are found, kept, paid for, and caught.
+So an informant knows only what is in their own memory, may be wrong, may keep something back from the one who pays them, and the one who pays is not told that they did, though they may get a hint (section 4). Being paid is one more weight in the choice and never a guarantee. What is the informants' own: how they are found, kept, paid for, and caught.
 
-## 7. Rulings it rests on
+## 8. Rulings it rests on
 
-`ED-FI-0057` to `0060`, `ED-WR-0129` to `0133`, `ED-IN-0516`, `0577`, `0600`, `0614`, `0615`, `0626`, `0629`, `0630`, `ED-FA-0133`, `ED-SC-0099`, `ED-SC-0104` (its prices stand outside a visit), `ED-FA-0109` to `0111`; A-63, A-64, A-81 (`proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`); `proposals/2026-08-18-fieldwork-architecture-and-nonadversarial-play.md`, section 13.3.
+`ED-FI-0057` to `0061`, `ED-WR-0129` to `0133`, `ED-IN-0516`, `0577`, `0600`, `0614`, `0615`, `0626`, `0629`, `0630`, `ED-FA-0133`, `ED-SC-0099`, `ED-SC-0104` (its prices stand outside a visit), `ED-FA-0109` to `0111`; A-63, A-64, A-81 (`proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`); `proposals/2026-08-18-fieldwork-architecture-and-nonadversarial-play.md`, section 13.3.
 
-## 8. What was taken from other games
+## 9. What was taken from other games
 
 Pages were read through a summarising reader except where noted.
 
