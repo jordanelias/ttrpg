@@ -2960,6 +2960,10 @@ rosters:
     # (`loop/effects_information.py::_eff_commit`); only service with somebody else is (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
     serves:
       "Löwenritter": "Valorsmark"
+    # WHO LEADS A HOUSE OPENLY, `faction name: [cast ids]`: known for its own on the first day (`boot/realm.py::seed_open_leaders` says by whom), whether or not they hold a post. Its other
+    # people stay unknown. `faction_canon_v30`: "Yrsa Vossen + Aldric Hann as visible leadership". A house whose leaders all sit in posts needs no row: the post says it.
+    openly_led_by:
+      "Restoration Movement": [NPC-003, NPC-041]
     # B21b.05 (IN-30): THE SHAPE OF A CREED PROPOSITION -- the mood and predicate a faction's own Proposition carries. `boot/realm.py`
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
@@ -4729,6 +4733,8 @@ rosters:
       `verb_table.yaml` names a tenure kind now (the `existence` cells name Person, Proposition,
       petition, Record, works, Rung, Site and DocketItem), so `queries/world_q.py`'s
       `exists:<edge kind>` branch is reached by no cell; it stays, unchanged.
+      AND A DEED DONE TO SOMEONE, where a goal's step asks it: `kind: <an event kind>` of a kind whose news says whom it touched (`deed_touches`) is met by
+      any word in the person's own ledger of such a deed done to the subject (`person_q.LedgerReader.read`); no row of `verb_table.yaml` asks it.
       ⚠ CONJUNCTION IS NOT AN EIGHTH FORM. `restore` (*the site exists AND the actor is present at
       it*), `confer` and `revoke` all carry an `and` IN THE PROSE, so a cell may be written as
       `all: [<form>, <form>]`. §F.24a enumerated the ATOMS; the `and` was already in the cells it
@@ -5407,7 +5413,7 @@ rosters:
     values: [deed.condemned, tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made]
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made, date.scheduled]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5420,6 +5426,7 @@ rosters:
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
       lie.called:          {doer: actor, touched: to, weigh: harm, patient: false}       # LIES: a liar caught out wronged whoever they lied to
+      date.scheduled:      {by: motion, doer: actor, touched: subject, weigh: none, patient: false}      # ARC-47: the news of a motion says against whom it was moved (a day set for a court names nobody)
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it

@@ -202,7 +202,7 @@ def test_a_played_person_answers_over_the_players_line(monkeypatch, say, kinds):
     w, _ = _town()
     out = []
 
-    def season(d, choose, question, contest_max_depth=None):
+    def season(d, choose, question, contest_max_depth=None, host=None):
         d.day, d._reply, d.w.step = 1, choose.reply, Step.RESOLVE
         out.extend(d.resolve(mint_token(d.w, WriteClass.ACTS), [Act("a_ask", "p_high", "interview", payload={"subject": "p_low", "on": "Hh"}, day=1, form="met")], contest_max_depth=contest_max_depth))
 
