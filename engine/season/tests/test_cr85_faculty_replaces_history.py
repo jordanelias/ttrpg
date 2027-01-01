@@ -127,10 +127,12 @@ def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authore
     from .test_b11a_scores_and_obstacle import revert_b11a_scores
     revert_b11a_scores(monkeypatch)
     w0 = build_realm(seed)
-    authored = {p.capability[_ARMS] for p in w0.persons.values() if _ARMS in (p.capability or {})}
-    assert authored >= {3, 4, 5}, authored                       # the BA1.01 `arms` scores, read off the build (setup: the world has holders)
+    built = {p.id: p.capability[_ARMS] for p in w0.persons.values() if _ARMS in (p.capability or {})}
+    authored = {v for who, v in built.items() if not who.startswith("p_of_")}      # a priest raised for an empty parish (ED-FA-0141) has a drawn sheet, and no authored one
+    assert authored == {3, 4, 5}, authored                       # the BA1.01 `arms` scores, read off the build (setup: the world has holders)
     pool_add, pool_floor = pool_pair(w0.fixtures, FIGHT_DICE_SITE)
-    scores = {untrained(w0.fixtures)} | authored | {v + 1 for v in authored}
+    held = set(built.values())
+    scores = {untrained(w0.fixtures)} | held | {v + 1 for v in held}
     allowed = {(pool_of(a, 0, pool_add, pool_floor), opposed_ob(b, MU_PER_DIE)) for a in scores for b in scores}    # the module's own rate (A-71, B15.03)
     seen, _ = _season_rolls(monkeypatch, seed)
     assert set(seen) <= allowed, sorted(set(seen) - allowed)

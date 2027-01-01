@@ -969,7 +969,7 @@ def doer_known(w: "World", e) -> Optional[str]:
 
 
 def _heads_hurt(w: "World", e, lords: set) -> set:
-    """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, small ones too, for those are what a quarrel builds from): a leader hears what is
+    """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, small ones too: a quarrel builds from those, a refused friendship apart): a leader hears what is
     done to their people, but for what is done in secret or in words (`unsent`). A work damaged is not sent: whoever did it did not sign it. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
     if (e.kind not in HARM_GRADES or e.kind in UNSENT_HARMS) and e.kind != DUEL_FOUGHT or (act := causing_act(w, e)) is None:
         return set()
