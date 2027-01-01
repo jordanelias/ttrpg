@@ -850,7 +850,7 @@ mechanics:
     sim_module: null
     test_status: not_implemented
     gd_applicable: [GD-1]
-    notes: "GD-1 sole victory condition. all 15 territories sustained 2 consecutive seasons with Accord >= 2 and Political Stability <= 6."
+    notes: "GD-1 sole victory condition. all nineteen towns sustained 2 consecutive seasons with Accord >= 2 and Political Stability <= 6."
 
   # ─── WORLD (systems/world/sim/ — code deleted at plan position 29d; the rows are design intent) ──────
 

@@ -30,6 +30,7 @@ from typing import Any, Iterable, Optional
 
 from engine.substrate import composition
 
+from ..data.geography import area_of
 from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP, SITE_KINDS
 from ..data.verbs import VERB_TABLE
 from ..decision.options import exercisable_seats
@@ -162,7 +163,7 @@ def written_armies(w) -> None:
             homes = world_q.residence_of(w)
             cohorts = tuple((c, p.weight, drilled) for c, p in sorted(w.persons.items()) if p.is_cohort and p.weight > 1 and (
                 world_q.raisable_by(w, c, faction) if land is None else
-                land in world_q.ancestry(w, homes.get(c)) and not any(t.kind == "oblige" and t.live for t in p.tenures)))     # not a man sworn to a seat: a guard stays at his door
+                area_of(world_q.enclosing_territory(w, homes.get(c))) == area_of(land) and not any(t.kind == "oblige" and t.live for t in p.tenures)))     # not a man sworn to a seat: a guard stays at his door
             if not cohorts:
                 continue
             enrolled = world_q.enrolled_men(w)                     # a man on an earlier army's roll is not raised twice

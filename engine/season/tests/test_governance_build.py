@@ -35,7 +35,6 @@ from ..data.cast import faction_leader
 from ..boot.realm import build_realm
 from ..loop import predicates as _preds
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..loop.predicates import in_holdings, office_described_by
 from ..queries import world_q
 from ..harness import probes as P
@@ -74,11 +73,10 @@ def test_lb1_commit_opens_a_tenure_and_q4_then_sees_it():
     w.propositions["prop_want"] = Proposition("prop_want", "OUGHT", "p_mid", "wants a raise",
                                               None, 0)
     d = SeasonDriver(w)
-    with commits_at():                                   # B28.08: `commit` is drawn; the test is of the edge it opens, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS),
-                        [Act(id="c_lb1", actor="p_mid", verb="commit",
-                             payload={"subject": "prop_want"})],
-                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS),
+                    [Act(id="c_lb1", actor="p_mid", verb="commit",
+                         payload={"subject": "prop_want"})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["commitment.made"], (
         f"commit on a live Proposition did not report a clean success: {[e.kind for e in out]}")
     nt = next((t for t in w.tenures if t.kind == "commit" and t.object == "prop_want"), None)
@@ -1436,8 +1434,9 @@ def _remit_acts_attribute_reads_outside_allowlist() -> list:
             # (`office_founded_by`) reads the founder's grant, not `remit_acts`, and stays outside the list.
             # B21.16: `state/gate.py::passes_a_seat` joins them -- it asks whether a SEAT'S OWN design is a bare title
             # (`appointed`, an empty remit) for the claim to lay it down, never whether an act is eligible.
+            # ED-FA-0126: `kept_by_a_stand_in` asks the same of a seat's own design -- has it any work to keep -- and never whether an act is eligible.
             if isinstance(node, ast.FunctionDef) and node.name in ("_grant_remit", "_eff_establish",
-                                                                   "_req_establish", "passes_a_seat"):
+                                                                   "_req_establish", "passes_a_seat", "kept_by_a_stand_in"):
                 allowed_spans.append((node.lineno, node.end_lineno))
             elif isinstance(node, ast.ClassDef) and node.name == "Office":
                 allowed_spans += [(sub.lineno, sub.end_lineno) for sub in node.body
@@ -1644,8 +1643,8 @@ def test_13d_i_the_revocation_basis_is_a_rostered_value_and_gates_the_rule():
         seen.append(_may_revoke(w, "c_king", "off_duke"))
         assert seen[-1] is expected, (basis, seen[-1])
     assert seen == [False, False, True], seen
-    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`
-    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung"}, sorted(REVOCATION_BASES)
+    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`; v19 PARLIAMENT: the sixth, `parliament` (`test_parliament_members.py`)
+    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung", "parliament"}, sorted(REVOCATION_BASES)
     with pytest.raises(Unspecified):
         Office("off_x", "Reeve", "S", [], faction="Crown", revocation="purview")
     assert Office("off_y", "Reeve", "S", [], faction="Crown", revocation=_RUNG_ABOVE).revocation
@@ -1825,7 +1824,7 @@ def test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed(tmp_pat
     monkeypatch.setattr(rosters, "OFFICES_YAML", path)
 
     path.write_text(yaml.safe_dump(real), encoding="utf-8")
-    assert len(rosters._load_offices()["seats"]) == 49   # SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
+    assert len(rosters._load_offices()["seats"]) == 66   # SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
 
     first = real["seats"][0]
     for twin in (dict(first), dict(first, holder="NPC-999", post="Somebody Else")):
@@ -1866,7 +1865,7 @@ def test_8a_every_authored_seat_carries_its_authored_basis_after_the_overlay():
         checked += 1
         checked_a_real_conferral = checked_a_real_conferral or off.conferral is not None
         checked_a_real_revocation = checked_a_real_revocation or off.revocation is not None
-    assert checked == len(doc["seats"]) == 46, checked
+    assert checked == len(doc["seats"]) == 63, checked
     assert checked_a_real_conferral and checked_a_real_revocation, (
         "every seat checked had a None basis -- this test cannot tell the overlay ran")
 
@@ -1916,8 +1915,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
     row that resolved to a rung of another kind, or to a neighbour, fails here. The `[NEW]` rows are
     counted separately because the position's falsifier names them."""
     from ..data import cast
+    from ..data.geography import territories
     from ..data.rosters import territory_rung_id
-    from ..state.containment import parent_of
+    from ..state.containment import ancestry, parent_of
 
     w = _realm13
     geo = _geography()
@@ -1932,8 +1932,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
         if kind == "realm":
             expect = {r for r, x in w.rungs.items() if x.kind == "realm"}
         elif kind == "duchy":
-            expect = {parent_of(w, territory_rung_id(tid)) for tid, terr in geo["provinces"].items()
-                      if cast.resolve_faction(terr.get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
+            expect = {next(r for r in ancestry(w, territory_rung_id(tid)) if w.rungs[r].kind == "duchy")
+                      for tid, area, _name in territories()
+                      if cast.resolve_faction(geo["areas"][area].get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
         else:
             expect = {territory_rung_id(key)}
         assert expect == {off.rung}, (
@@ -1941,10 +1942,10 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
             f"stands at {off.rung!r}")
         by_kind[kind] += 1
         new_resolved += row["note"].startswith("[NEW]")
-    assert sum(by_kind.values()) == len(_seat_rows()) == 49, by_kind
+    assert sum(by_kind.values()) == len(_seat_rows()) == 66, by_kind
     assert set(by_kind) == {"realm", "duchy", "territory"}, (
         f"{by_kind}: a form no row uses is not observed here -- the settlement form has its own test")
-    assert new_resolved == 10, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten"
+    assert new_resolved == 11, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten, and ED-IN-0611 the Warden-Chief"
 
 
 def test_13d_iii_the_settlement_form_resolves_and_the_resolver_refuses_what_names_no_single_rung(_realm13):
@@ -1964,7 +1965,7 @@ def test_13d_iii_the_settlement_form_resolves_and_the_resolver_refuses_what_name
         "geography gives that settlement")
     refused = 0
     for bad in ({}, {"realm": True, "duchy": "Crown"}, "realm", None, {"realm": "r_valoria"},
-                {"duchy": "Nobody"}, {"province": "P1"}, {"territory": "T99"}, {"settlement": True}):
+                {"duchy": "Nobody"}, {"province": "P99"}, {"territory": "T99"}, {"settlement": True}):
         with pytest.raises(Unspecified):
             resolve_anchor(w, w._anchors, bad, "a probe")
         refused += 1
@@ -2043,7 +2044,7 @@ def test_13d_iii_a_seat_may_not_list_its_own_holder_among_its_obligees(monkeypat
 
     real = OFFICES_SEATS
     withs = [r for r in real if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader"], [r["id"] for r in withs]
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader", "off_warden_chief"], [r["id"] for r in withs]
     row = next(r for r in withs if r["id"] == "off_restoration_leader")
     assert row["holder"] not in row["obligees"], "the real row already lists its holder"
     rows = [dict(r, obligees=list(r["obligees"]) + [r["holder"]]) if r is row else r for r in real]
@@ -2141,7 +2142,7 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     assert ids.index(obligee) >= cap, "the obligee is inside the cap: this probe cannot drop it"
     w = build_realm(seed=0, cap=cap)
     kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
-    assert 0 < len(kept) < len(OFFICES_SEATS) == 49, len(kept)
+    assert 0 < len(kept) < len(OFFICES_SEATS) == 66, len(kept)
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2218,7 +2219,7 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
     w = _realm13
     cen = w._office_census
     assert cen["unauthored"] == [], cen["unauthored"]
-    assert len(w.offices) == cen["seated"] + 3 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty, so nobody is seated in them
+    assert len(w.offices) == cen["seated"] + 19 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty; v19 PARISH: and the 16 priest posts
     anchored = 0
     for oid, off in w.offices.items():
         if oid in cen["unauthored"]:
@@ -2242,9 +2243,9 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     rows = {r["id"]: r for r in (*_seat_rows(), *FOREIGN_SEATS)}
     minted = w._office_census["minted"]
     # ED-IN-0310: the Altonian seats (`offices.yaml: foreign_seats`) are minted from their rows too; the six realm rows are unchanged.
-    assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
+    assert set(minted) - foreign_ids - {f"off_priest_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17)} == {"off_duke_valorsmark", "off_lord_steward", "off_lord_treasurer", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
-                                          "off_restoration_leader",
+                                          "off_restoration_leader", "off_warden_chief",
                                           "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"} | {f"off_lord_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 17)}, minted   # SEA-3: built empty
     assert set(minted) & foreign_ids == {"off_katepano", "off_kommerkiarios"}, minted
     checked = 0
@@ -2258,7 +2259,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
         assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 25     # v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
+    assert checked == 43     # v19 PARISH: + the 16 priest posts. ED-IN-0611: the Warden-Chief; v19 PARLIAMENT: + the Lord Treasurer's, whose holder's registry row names another seat; v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
@@ -2268,7 +2269,7 @@ def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
     act to declare one (`04 §B.8`'s `term?`, lawful null)."""
     w = _realm13
     withs = [r for r in _seat_rows() if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader"], withs
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader", "off_warden_chief"], withs
     # CR-86 (ED-IN-0342): the King's three are the Grand Master and the two vassals (the Duchess, the Duke), in row order
     # B21b.02 (the guards ship on): the King's guard cohort holds a live `oblige` to his seat as well (`seat_guards`; ED-IN-0317)
     for row_id, sworn in (("off_king", ["p_npc_070", "p_npc_050", "p_npc_052", "p_npc_009", "p_npc_036", "p_npc_037", "p_npc_033", "p_npc_008", "cohort_guard_off_king"]), ("off_confessor", ["p_npc_038", "p_npc_013", "p_npc_040", "p_npc_039"]), ("off_restoration_leader", ["p_npc_041"])):
@@ -2294,7 +2295,7 @@ def test_13d_iii_a_seat_holds_a_remit_act_if_and_only_if_its_row_names_it(_realm
         empty_rows += not row["remit_acts"]
         dispatchers += "dispatch" in off.remit_acts
         checked += 1
-    assert checked == 49 and dispatchers >= 1, (checked, dispatchers)
+    assert checked == 66 and dispatchers >= 1, (checked, dispatchers)
     assert cen["unauthored"] == [], "a seat no row authors would be filled from the testing default"
     assert sorted(w.offices["off_guild_leader"].remit_acts) == ["convene"]
 
@@ -2386,7 +2387,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT, SITE_YIELD
     # B12a.99: the shipped realm is `ground` since B12a.54 (a harbour or a seam in some settlements, a `field` in others, none in the rest); the census this test derives is the
     # `uniform` arm's (one of each producing kind in every settlement), so the world is pinned to it (the arm is named in `SITE_ENDOWMENT["uniform"]` below).
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
     from ..boot.realm import _slug
     from ..data.geography import geography, town_of             # MAP-1: nor an `unpeopled` ruin, which is given nothing
     ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
@@ -2401,14 +2402,15 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     others = Counter(s.kind for s in w.sites.values() if s.kind not in ("dwelling", "garrison", "worship", "school", "templar_quarters"))
     from ..boot.realm import venues                       # plus the non-Church `site:` rows of the settlements' own venue blocks
     rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
-                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
-    assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
+                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters", "shrine"))      # shrines are counted whole, below
+    shrines = Counter(shrine=sum(s.kind == "shrine" for s in w.sites.values()))    # v19 HOLY PLACES: placed by the crowds' creed (`seat_shrines`), not the endowment
+    assert shrines["shrine"] and others == Counter({k: len(settlements) for k in producing}) + rowed + shrines, others
     assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(sid)}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its own"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
     assert len(garrisons) == len(settlements), (
         f"{len(garrisons)} garrison Sites for {len(settlements)} settlements -- not one each")
     assert len(w.sites) == (len(settlements) * len(producing) + len(_hearths(w))
-                             + len(settlements) + sum(rowed.values())
+                             + len(settlements) + sum(rowed.values()) + shrines["shrine"]
                              + sum(1 for x in w.sites.values() if x.kind in ("worship", "school", "templar_quarters"))), len(w.sites)
     assert not [s.id for s in w.sites.values() if s.id in w.rungs], "a Site id shadows a rung id"
 
@@ -2437,172 +2439,6 @@ def test_24d_i_the_loader_refuses_dwelling_without_its_wear_or_floor_row(monkeyp
         assert "dwelling" in cell, f"the plant on {table} was not reverted"
         checked += 1
     assert checked == 2, checked
-
-
-# H2 -- `ED-IN-0261`'s DEONTOLOGICAL GATE, `H-146`. A refusal after scoring, in `make_ranker` (B10.24; it was `opening_set`'s), not a score term:
-# the person's projected weight on the gating axis IS the threshold, and a verb that axis engages
-# past it never forms a Candidate. Roster-generic: the axis is whatever `Fixtures refusal_axis`
-# names, so these tests take the axis that `pursuit_axes.refusing_pole` authors (`_h2_axis`).
-#
-# Falsifier (`proposals/2026-09-26-decision-layer-execution-plan/PROPOSAL.md` §3.2): a synthetic
-# projection/alignment injected through the rebinds the readers actually resolve --
-# `data.verbs.ALIGNMENT` (the `H-66` sweep's own, `alignment_at`) and
-# `data.verbs.PURSUIT_PROJECTION` (read bare by `data.pursuits.to_axes`) -- must stop the refused
-# Candidate forming and leave every survivor's score untouched.
-# =================================================================================================
-
-
-def _h2_setup():
-    from ..state.carriers import Question, Record
-    w = P.tiny_world()
-    p = w.persons["p_mid"]
-    # He holds the writ, so `release` forms beside `conceal` and `knot`: the gate tests need three verbs, and since R04.c7 (PR #751)
-    # `create_record`, `forge`, `reconstruct`, `surveil` and `survey` no longer form on a paper he merely has named to him.
-    w.records["rec_writ"] = Record("rec_writ", "S", "text")
-    w.add_tenure(Tenure("t_h2_writ", p.id, "rec_writ", "hold", since=0))
-    q = Question("q:h2", "need", ("rec_writ",))
-    v = View(p.id, [], w.fixtures.get("view_k"), q)
-    return w, p, q, v
-
-
-def _h2_base(min_verbs=3):
-    """`_h2_setup` plus the option set it forms today, ungated -- shared by every `test_h2_*` so a
-    change to `opening_set`'s call shape or the minimum-verb guard is edited once, not per test."""
-    from ..decision import options as _options
-    w, p, q, v = _h2_setup()
-    base = {(c.verb, c.subject) for c in _options.opening_set(p, v, q, w.fixtures)}
-    verbs = sorted({vb for vb, _ in base})
-    assert len(verbs) >= min_verbs, (
-        f"only {verbs} form here; the H-146 gate tests need >= {min_verbs}")
-    return w, p, q, v, base, verbs
-
-
-from .test_cr21_cells import _deontological_axis as _h2_axis    # noqa: E402 -- the one authored refusing-pole axis
-
-
-def _h2_inject(p, axis, weight, cells):
-    """Rebind the projection and the alignment to synthetic tables; return a restore callable."""
-    import math
-    from ..data import verbs as _verbs
-    from ..data.rosters import _ROSTERS, PURSUIT_AXES
-    saved =(_verbs.PURSUIT_PROJECTION, _verbs.ALIGNMENT, dict(p.pursuits), _ROSTERS["pursuit_axes"]["refusable"])
-    # The tolerance is the axis's SHARE of the projected vector (B10.22), so a lone axis would put it at ±1: a second
-    # axis of the roster carries the rest of a unit vector and leaves the share at `weight`.
-    other = next(a for a in sorted(PURSUIT_AXES) if a != axis)
-    _verbs.PURSUIT_PROJECTION = {"h2_synthetic": {axis: weight, other: math.sqrt(1.0 - weight ** 2)}}
-    _verbs.ALIGNMENT = {axis: dict(cells)}
-    _ROSTERS["pursuit_axes"]["refusable"] = {axis: sorted(cells)}      # B10.21: the gate refuses a listed verb only
-    p.pursuits = {"h2_synthetic": 1.0}
-
-    def restore():
-        _verbs.PURSUIT_PROJECTION, _verbs.ALIGNMENT, p.pursuits, _ROSTERS["pursuit_axes"]["refusable"] = saved
-    return restore
-
-
-def _h2_ranked(fx, p, v):
-    """The candidates the chooser orders: `opening_set`'s, less what his scruple struck. The gate moved there from `opening_set` (B10.24), so the set
-    a gate test reads is the ranker's; `choice_temperature` 0 takes the score order and needs no draw."""
-    from ..decision import choose as _choose
-    return _choose.make_ranker(fx.sweep("choice_temperature", 0))(p, v)
-
-
-def test_h2_the_shipped_arm_is_the_control_and_refuses_nothing():
-    """`refusal_axis` ships unset, and unset is a no-op: the same synthetic tables that make the
-    gate refuse below form the full set here. Without this arm the refusal test cannot tell the
-    gate from some other change to `opening_set`."""
-    from ..data.fixtures import DEFAULT_FIXTURES
-    from ..data.rosters import PURSUIT_AXES
-    from ..decision import options as _options
-    assert DEFAULT_FIXTURES.get("refusal_axis") is None, (
-        "the shipped arm is no longer the control; `H-146` and this test disagree")
-
-    w, p, q, v, base, verbs = _h2_base()
-    restore = _h2_inject(p, sorted(PURSUIT_AXES)[0], -0.4, {vb: 0.9 for vb in verbs})
-    try:
-        got = {(c.verb, c.subject) for c in _options.opening_set(p, v, q, w.fixtures)}
-    finally:
-        restore()
-    assert got == base, f"the unset gate changed the option set: {sorted(base ^ got)}"
-
-
-def test_h2_a_verb_past_the_persons_weight_never_forms():
-    """THE FALSIFIER. Person weight `-0.4` on the axis (the NEG, refusing pole). Three engaged
-    verbs: `+0.3` and `-0.2` sit past `-0.4` toward the POS pole and are refused; `-0.6` does not
-    and survives. Every verb the axis does not engage survives -- only *certain actions* gate."""
-    w, p, q, v, base, verbs = _h2_base()
-    refused_pos, refused_neg, tolerated = verbs[0], verbs[1], verbs[2]
-    axis = _h2_axis()
-    fx = w.fixtures.sweep("refusal_axis", axis)
-    restore = _h2_inject(p, axis, -0.4,
-                         {refused_pos: 0.3, refused_neg: -0.2, tolerated: -0.6})
-    try:
-        got = {(c.verb, c.subject) for c in _h2_ranked(fx, p, v)}
-    finally:
-        restore()
-
-    formed = {vb for vb, _ in got}
-    assert refused_pos not in formed and refused_neg not in formed, (
-        f"a verb whose `{axis}` cell exceeds the person's weight still formed: {sorted(formed)}")
-    assert tolerated in formed, f"{tolerated!r} sits below the weight and was refused anyway"
-    expected = {(vb, s) for vb, s in base if vb not in (refused_pos, refused_neg)}
-    assert got == expected, (
-        f"the gate moved candidates it does not govern: {sorted(expected ^ got)}")
-
-
-def test_h2_survivors_score_exactly_as_they_did_ungated():
-    """The gate filters and never re-weights: every Candidate that survives it reaches the score
-    with the value it had with the gate unset. Observed through `_sample_order`, the one place
-    `make_chooser` hands the scores on, so this reads the chooser's own numbers."""
-    from ..decision import choose as _choose
-    from ..decision import options as _options
-    from ..state.carriers import Sensation
-
-    w, p, q, v, base, verbs = _h2_base()
-    refused, tolerated = verbs[0], verbs[1]
-    axis = _h2_axis()
-    fx0 = w.fixtures.sweep("choice_temperature", 0)
-
-    def scores(fx):
-        seen = {}
-        inner = _choose._sample_order
-
-        def spy(ranked, score, person, fx_, draw):
-            seen.update({(c.verb, c.subject): score(c) for c in ranked})
-            return inner(ranked, score, person, fx_, draw)
-        _choose._sample_order = spy
-        try:
-            _choose.make_chooser(fx, lambda a, b, c: f"{a}:{b}:{c}")(
-                p, v, Sensation(), lambda: 1)
-        finally:
-            _choose._sample_order = inner
-        return seen
-
-    restore = _h2_inject(p, axis, -0.4, {refused: 0.5, tolerated: -0.9})
-    try:
-        ungated = scores(fx0)
-        gated = scores(fx0.sweep("refusal_axis", axis))
-    finally:
-        restore()
-    assert ungated and any(vb == refused for vb, _ in ungated), (
-        "the ungated arm scored nothing, or never scored the verb the gate should refuse")
-    assert not any(vb == refused for vb, _ in gated), f"{refused!r} reached the score gated"
-    assert set(gated) == {k for k in ungated if k[0] != refused}
-    moved = {k: (ungated[k], gated[k]) for k in gated if gated[k] != ungated[k]}
-    assert not moved, f"the gate changed survivors' scores: {moved}"
-    assert any(ungated[k] for k in gated), "every survivor scored 0; unchanged proves nothing"
-
-
-def test_h2_an_unrostered_axis_refuses_rather_than_gating_on_nothing():
-    """A name off `pursuit_axes` must raise `Unspecified`, not silently answer. (Without
-    `require_member` this would raise a bare `KeyError` inside `to_axes` instead -- still a raise,
-    just an unnamed one -- so this test also pins that the failure is the NAMED hole, not any
-    exception.)"""
-    from ..decision import options as _options
-    from ..gaps import Unspecified
-
-    w, p, q, v = _h2_setup()
-    with pytest.raises(Unspecified):
-        _h2_ranked(w.fixtures.sweep("refusal_axis", "h2_not_an_axis"), p, v)
 
 
 def test_lb1_bo10_gate_closed_by_in11_the_utterers_hold_report_not_repair():
@@ -2711,7 +2547,7 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     from ..harness import populated
     from ..loop import driver
 
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     dw = {s.id for s in _dwellings(w)}
     qs, heads, inner = [], [], driver.questions_for
 

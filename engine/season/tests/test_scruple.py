@@ -1,113 +1,129 @@
-"""The deontological gate on ONE scale (B10.22): the person's side of it is his axis's SHARE of his projected vector
-(`options.refusal_tolerance`), on ±1 as an alignment cell is, so a refusal tracks the man and not the size of the table.
-
-Read on the built realm with no season. The cells the realm ships are content (`16_PESSIMIST_CHAR_B`), so the refusal
-half is read on PLANTED persons whose vectors and cells are set here, never on the shipped `forge` cell."""
+"""WHAT A PERSON WILL NOT DO (`ED-IN-0606` D): `Person.lines`, held nine times in ten on their own draw (`choose.strike_scruples`), told when crossed
+(`scruple.overridden`), and never taken off a player's sheet. Lane: the season loop."""
 
 from __future__ import annotations
-
-import math
 
 import pytest
 
 from ..boot.chooser import chooser
-from ..boot.realm import build_realm
+from ..boot.realm import _authored_lines, build_realm
 from ..data import verbs as data_verbs
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import _ROSTERS, PURSUIT_AXES, refusable
 from ..decision import choose as _choose
-from ..decision import options as _options
+from ..decision.sheet import development_space, offer, take_ranked
+from ..gaps import Forbidden, Unspecified
+from ..harness import probes as P
+from ..harness.play_surface import deliberation_lines
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.carriers import subject_of
-from .test_cr21_cells import _deontological_axis
+from ..state.carriers import Act, Candidate, Person, Question, Record, Tenure, View, interior_of, subject_of
+from ..state.ids import draw_factory
 
 
-@pytest.mark.parametrize("seed", (0, 1))
-def test_share_not_projected_weight_is_the_tolerance(seed, monkeypatch):
-    """Every cast tolerance is the axis's share of his projected vector and lies on ±1; and on planted persons a verb whose
-    cell sits past the SHARE is refused while the raw weight would have said otherwise, in both directions."""
-    w = build_realm(seed)
-    axis = _deontological_axis()
-    cast = [p for p in w.persons.values() if not p.is_cohort]
-    assert len(cast) > 1
-    for p in cast:
-        v = _options.project(p, manner=False)      # M37: no manner axis feeds the gate (ten cast rows author a manner since S-R06.01)
-        norm = math.sqrt(sum(x * x for x in v.values()))
-        tol = _options.refusal_tolerance(p, axis)
-        assert -1.0 <= tol <= 1.0, f"{p.id}: a tolerance of {tol:+.3f} lies off the cells' ±1 scale"
-        assert tol == pytest.approx(v[axis] / norm if norm else 0.0, abs=1e-9)
-    assert any(abs(_options.project(p, manner=False)[axis]) < abs(_options.refusal_tolerance(p, axis)) for p in cast), (
-        "no cast member's share differs from his raw weight, so the scale change observes nothing here")
-
-    other = next(a for a in sorted(PURSUIT_AXES) if a != axis)
-    mild, harsh = sorted(refusable(axis))[:2]
-    monkeypatch.setitem(_ROSTERS["pursuit_axes"], "refusable", {axis: [mild, harsh]})
-    monkeypatch.setattr(data_verbs, "ALIGNMENT", {axis: {mild: -0.5, harsh: 0.5}})
-    p = cast[0]
-
-    def planted(on_axis, off_axis):
-        monkeypatch.setattr(data_verbs, "PURSUIT_PROJECTION", {"planted": {axis: on_axis, other: off_axis}})
-        monkeypatch.setattr(p, "pursuits", {"planted": 1.0})
-        tol = _options.refusal_tolerance(p, axis)
-        return tol, {v for v in (mild, harsh) if _options.refuses(v, axis, tol)}
-
-    # A man whose small vector points mostly down the axis: raw weight -0.2 (past `mild`'s -0.5 on the old scale: tolerated),
-    # share -0.894 (below it: `mild` is past what he allows himself). `harsh` (+0.5) is past both.
-    tol, refused = planted(-0.2, 0.1)
-    assert tol == pytest.approx(-0.2 / math.hypot(0.2, 0.1))
-    assert refused == {mild, harsh}
-    # A man whose small vector lies wholly up the axis: raw weight +0.1 would refuse `harsh` (+0.5); his share is +1, so
-    # nothing the cells reach lies past him.
-    tol, refused = planted(0.1, 0.0)
-    assert tol == pytest.approx(1.0)
-    assert refused == set()
+def test_yrsa_vossen_mostly_will_not_fight_and_someone_else_will():
+    """Over 400 worlds' draws she takes up a fight, or a march, about one time in ten and never none; a person with no line always may. No draw refuses."""
+    yrsa = build_realm(0).persons["p_npc_003"]
+    other = Person("p_other", "one with no line")
+    ways = [Candidate("fight", "p_x", {"to": "a"}), Candidate("fight", "p_x", {"to": "b"})]      # two ways of one act get one answer
+    for cands in (ways, [Candidate("march", "set_s_001")]):
+        crossed = 0
+        for seed in range(400):
+            draw = draw_factory(seed, lambda: 0)
+            kept, marked = _choose.strike_scruples(yrsa, cands, DEFAULT_FIXTURES, draw, lambda c: 1.0)
+            assert len(marked) == len(cands) and kept in ([], cands), seed
+            crossed += bool(kept)
+            assert _choose.strike_scruples(other, cands, DEFAULT_FIXTURES, draw, lambda c: 1.0) == (cands, [])
+        assert 20 <= crossed <= 60, crossed
+    with pytest.raises(Unspecified):
+        _choose.strike_scruples(yrsa, ways, DEFAULT_FIXTURES, None, lambda c: 1.0)
 
 
-def test_scruple_is_zero_outside_the_set_and_positive_past_the_tolerance(monkeypatch):
-    """B10.23: the refusal is a MARGIN. On planted cells a listed verb's scruple is how far its cell sits past the tolerance
-    toward the refused pole (0.0 on the tolerated side), a verb outside the closed set has none however far its cell lies, and
-    `refuses` is exactly `scruple > 0`."""
-    build_realm(0)
-    axis = _deontological_axis()
-    mild, harsh = sorted(refusable(axis))[:2]
-    outside = next(v for v in sorted(data_verbs.ALIGNMENT[axis]) if v not in refusable(axis))
-    monkeypatch.setitem(_ROSTERS["pursuit_axes"], "refusable", {axis: [mild, harsh]})
-    monkeypatch.setattr(data_verbs, "ALIGNMENT", {axis: {mild: -0.5, harsh: 0.5, outside: 0.9}})
+def test_a_line_that_is_no_act_or_could_not_be_told_refuses_at_load():
+    assert _authored_lines({"case": "x"}) == () and _authored_lines({"case": "x", "lines": ["forge", "lie"]}) == ("forge", "lie")
+    for bad in (["no_such_act"], ["forge", "forge"], ["tell"], "forge", [3]):      # `tell` emits no `scruple.overridden`
+        with pytest.raises(Forbidden, match="has lines"):
+            _authored_lines({"case": "x", "lines": bad})
 
-    # tolerance +0.2: `harsh` lies 0.3 past it toward the refused pole, `mild` lies on the tolerated side, and `outside` lies
-    # 0.7 past him but is not one of the certain actions
-    assert _options.scruple(harsh, axis, 0.2) == pytest.approx(0.3)
-    assert _options.scruple(mild, axis, 0.2) == 0.0
-    assert _options.scruple(outside, axis, 0.2) == 0.0
-    # tolerance -0.9: `mild` (-0.5) now lies 0.4 past it
-    assert _options.scruple(mild, axis, -0.9) == pytest.approx(0.4)
-    assert _options.scruple(outside, axis, -0.9) == 0.0
-    checked = 0
-    for tol in (-1.0, -0.9, -0.5, 0.0, 0.2, 0.5, 1.0):
-        for v in (mild, harsh, outside):
-            assert _options.refuses(v, axis, tol) == (_options.scruple(v, axis, tol) > 0.0)
-            checked += 1
-    assert checked == 21
+
+def test_a_player_may_cross_their_own_characters_line():
+    """The seated person's sheet holds every act, whatever the draw, with the line marked; picking it carries the crossing to the fold; and the offer taken whole is what the person
+    would do of themselves."""
+    w = P.tiny_world()
+    p = w.persons["p_mid"]
+    p.pursuits = {"honour": 1.0}
+    w.records["rec_writ"] = Record("rec_writ", "S", "text")
+    w.add_tenure(Tenure("t_writ", p.id, "rec_writ", "hold", since=0))
+    v = View(p.id, [], w.fixtures.get("view_k"), Question("q:line", "need", ("rec_writ",)))
+    mint = lambda a, b, c: f"{a}:{b}:{c}"
+    seen, held = [], 0
+
+    def sheet_of(seed, pick):
+        me = interior_of(p, w.tick, 0)
+        return development_space(w.fixtures, mint, lambda sheet: (seen.append(sheet), pick(sheet))[1], draw=draw_factory(seed, lambda: 0))(me, v, None, lambda: 5)
+
+    sheet_of(0, lambda sheet: [])
+    every = {(c.verb, c.subject) for c in seen[-1].candidates}
+    verb, subject = min(every)
+    p.lines = (verb,)
+    for seed in range(12):
+        cross = lambda sheet: [next(i for i, c in enumerate(sheet.candidates) if (c.verb, c.subject) == (verb, subject))]
+        scenes = sheet_of(seed, cross)
+        sheet = seen[-1]
+        assert {(c.verb, c.subject) for c in sheet.candidates} == every, seed
+        assert all(any(t) for c, t in zip(sheet.candidates, sheet.terms) if c.verb == verb), seed
+        assert {r.candidate.verb for r in offer(interior_of(p, w.tick, 0), sheet).rows if r.line} == {verb}
+        assert [(a.verb, subject_of(a)) for sc in scenes for a in sc.acts] == [(verb, subject)] and (verb, subject, 1.0) in scenes[0].forgone, seed
+        assert all((x.count("This is a line of theirs.") == 1) == x.split("] ")[1].startswith(verb) for x in deliberation_lines(w, sheet) if x.startswith("   ["))
+        alone = _choose.make_chooser(w.fixtures, mint, draw=draw_factory(seed, lambda: 0))(interior_of(p, w.tick, 0), v, None, lambda: 5)
+        assert [a.id for sc in sheet_of(seed, take_ranked) for a in sc.acts] == [a.id for sc in alone for a in sc.acts], seed
+        held += verb not in {a.verb for sc in alone for a in sc.acts}
+    assert held >= 8, held
+
+
+def test_a_player_may_cross_the_only_act_there_is():
+    """Where a line struck everything, the offer is one marked act: left alone nothing is done, and picked it is done and carries the crossing."""
+    w = P.tiny_world()
+    p = w.persons["p_mid"]
+    w.records["rec_writ"] = Record("rec_writ", "S", "text")
+    w.add_tenure(Tenure("t_writ", p.id, "rec_writ", "hold", since=0))
+    v = View(p.id, [], w.fixtures.get("view_k"), Question("q:line", "need", ("rec_writ",)))
+    p.lines = ("release",)
+
+    def took(seed, pick):
+        seen = []
+        scenes = development_space(w.fixtures, lambda a, b, c: f"{a}:{b}:{c}", lambda sheet: (seen.append(sheet), pick(sheet))[1], verbs=frozenset(p.lines),
+                                   draw=draw_factory(seed, lambda: 0))(interior_of(p, w.tick, 0), v, None, lambda: 5)
+        return seen[0], [(a.verb, sc.forgone) for sc in scenes for a in sc.acts]
+    seed = next(s for s in range(40) if (sheet := took(s, take_ranked)[0]).held == len(sheet.candidates) == 1)
+    assert took(seed, take_ranked)[1] == []
+    assert took(seed, lambda sheet: [0])[1] == [("release", (("release", "rec_writ", 1.0),))]
+
+
+def test_one_who_will_not_plot_is_mostly_not_drawn_into_anothers():
+    """Asked into a plot against somebody they are glad to see fall, by one they like, the Duchess says no about nine times in ten for her line's sake; without it she says yes."""
+    w = build_realm(0)
+    duchess, asker, target = w.persons["p_npc_050"], "p_npc_080", "p_npc_020"
+    duchess.stance = [r for r in duchess.stance if r[0] not in (asker, target)] + [(asker, 1, 5), (target, -1, 5)]
+    act = Act("a_ask", asker, "conspire", payload={"subject": target, "to": duchess.id})
+    said = lambda s: _choose.answer_request(duchess, View(duchess.id, [], 1, None), act, w.fixtures, draw_factory(s, lambda: 0))
+    noes = sum(said(s) == _choose.NO for s in range(200))
+    assert 165 <= noes <= 195, noes
+    duchess.lines = ()
+    assert {said(s) for s in range(20)} == {_choose.YES}
 
 
 @pytest.mark.stretches(2)
-def test_forgone_scores_exceed_released_lead(monkeypatch):
-    """B10.24: armed, the gate strikes AFTER scoring and the Scene keeps what was given up. On a seed-0 realm season with a
-    planted refusable verb (never the shipped cells), every Scene's `forgone` is exactly the struck candidates that out-scored
-    the Scene's first act, each at its positive margin; the oracle is the score the chooser itself computed, recorded as it
-    scored (the struck candidate's included), not read back off the carrier."""
-    axis = _deontological_axis()
-    planted = "create_record"             # the commonest act of the seed-0 season: a struck candidate that out-scores the lead is likely
-    table = {a: dict(cells) for a, cells in data_verbs.ALIGNMENT.items()}
-    table[axis][planted] = 0.9            # past every tolerance short of 0.9: refused by nearly every cast member
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("refusal_axis", axis))
-    monkeypatch.setattr(data_verbs, "ALIGNMENT", table)
-    monkeypatch.setitem(_ROSTERS["pursuit_axes"], "refusable", {axis: [planted]})
-
-    # Keyed by the CANDIDATE, held here so no id is reused (v17 M.C): a person packs as many scenes as his days carry, and two may be led by one verb on one subject.
-    scored: list = []                     # (candidate, score), in scoring order, cleared at each release
+def test_a_season_keeps_what_a_line_cost_and_tells_what_crossed_it(monkeypatch):
+    """Everyone in a seed-0 season is given every act a line may name. What a Scene forgoes is the struck candidates that out-scored its first act and the crossings it carries; the
+    oracle is the score the chooser computed and the draw asked again. What was crossed and came off is told."""
+    w = build_realm(0)
+    lines = tuple(v for v, r in data_verbs.VERB_TABLE.items() if "scruple.overridden" in r.emits)
+    for p in w.persons.values():
+        p.lines = lines
+    ask = draw_factory(w.world_seed, lambda: w.tick)
+    stands = lambda p, v, s: ask(p.id, f"scruple:{v}:{s or '-'}").random() >= w.fixtures.get("line_holds")
+    scored: list = []                     # (candidate, score), held here so no id is reused, cleared at each release
     inner_terms, inner_release = _choose.score_terms, _choose.release
-    seen = {"scenes": 0, "forgone": 0, "struck_persons": 0}
+    seen = {"scenes": 0, "cost": 0, "crossed": 0}
 
     def spy_terms(p, c, fx, memo, odds=None, q=None):
         t = inner_terms(p, c, fx, memo, odds, q)
@@ -115,42 +131,31 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         return t
 
     def spy_release(p, ranked, n_scenes, fx, mint, q):
-        # the Scene's lead is the candidate the packer asks `forgone_of` about, once a Scene, in the Scenes' order: the settled one, whatever effort the packing strips off its act
-        leads, ask = [], ranked.forgone_of
-        ranked.forgone_of = lambda lead, chunk: (leads.append(lead), ask(lead, chunk))[1]
+        leads, asked = [], ranked.forgone_of
+        ranked.forgone_of = lambda lead, chunk: (leads.append(lead), asked(lead, chunk))[1]
         scenes = inner_release(p, ranked, n_scenes, fx, mint, q)
-        score, struck = {id(c): sc for c, sc in scored}, [(c.subject or "", sc) for c, sc in scored if c.verb == planted]
+        score = {id(c): x for c, x in scored}
         assert len(leads) == len(scenes)
-        margin = _options.scruple(planted, axis, _options.refusal_tolerance(p, axis))
-        seen["struck_persons"] += margin > 0
-        for sc, first in zip(scenes, leads):
-            lead = sc.acts[0]
-            said_to = lambda have: tuple((have or {}).get(k) for k in ("to", "said"))
-            assert (first.verb, first.subject or "", *said_to(first.operands)) == (lead.verb, subject_of(lead) or "", *said_to(lead.payload)), "the packer weighed another candidate than the one it put first"
-            if id(first) not in score:           # v17 M.D6: the road to a court he has promised is packed before anything is weighed, so it out-scored nothing
-                assert first.verb == "move" and sc.forgone == (), (first, sc.forgone)
-                continue
-            want = {(planted, s) for s, one in struck if margin > 0 and one > score[id(first)]}
-            assert {(v, s) for v, s, _ in sc.forgone} == want, (p.id, lead.verb, sc.forgone, want)
-            assert all(m == margin and m > 0 for _, _, m in sc.forgone)
-            seen["scenes"] += 1
-            seen["forgone"] += len(sc.forgone)
+        for sc, lead in zip(scenes, leads):
+            did = {(a.verb, subject_of(a) or "") for a in sc.acts if data_verbs.leans_as(a.verb, a.payload) in lines}      # a no to one who could not have ordered it is no defiance
+            assert all(stands(p, v, s) for v, s in did), (p.id, did)
+            if id(lead) in score:           # not the road to a promised court, which is packed before anything is weighed
+                forgone = {(v, s) for v, s, _ in sc.forgone}
+                assert did <= forgone and all(score[id(lead)] < max(x for c, x in scored if (c.verb, c.subject or "") == (v, s)) and not stands(p, v, s)
+                                              for v, s in forgone - did), (p.id, sc.forgone)
+                seen["scenes"], seen["cost"], seen["crossed"] = seen["scenes"] + 1, seen["cost"] + len(forgone - did), seen["crossed"] + len(did)
         scored.clear()
         return scenes
 
     monkeypatch.setattr(_choose, "score_terms", spy_terms)
     monkeypatch.setattr(_choose, "release", spy_release)
-    d = SeasonDriver(w)
-    d.season(chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert seen["struck_persons"] >= 1, "nobody's scruple struck the planted verb, so the gate observed nothing"
-    assert seen["forgone"] >= 1, f"no Scene kept a struck candidate that out-scored its lead: {seen}"
-    assert seen["scenes"] >= 10, "too few Scenes were checked for the equality to mean anything"
-    stored = [sc for sc in w.acts.scenes() if sc.forgone]
-    assert stored, "the Scenes RESOLVE stored carry no `forgone`"
+    SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert seen["scenes"] >= 10 and seen["cost"] >= 1 and seen["crossed"] >= 1, seen
+    assert any(e.kind == "scruple.overridden" for e in w.log)
 
 
 def test_giving_way_to_a_scruple_is_an_event_the_fold_emits():
-    """B10.24: where the Scene's `forgone` gives the act's own candidate a positive margin and the act resolves, the fold
+    """B10.24: where the Scene's `forgone` names the act's own candidate and the act resolves, the fold
     emits `scruple.overridden` beside the act's own kinds, caused by the act and graded by no band. An entry for another
     candidate, or at margin 0.0, or no entry, emits nothing."""
     from ..data.matrix import WriteClass
@@ -175,44 +180,3 @@ def test_giving_way_to_a_scruple_is_an_event_the_fold_emits():
     for forgone, key in (((), "no_entry"), (((verb, WRIT, 0.0),), "zero_margin"),
                          ((("construe", WRIT, 0.4),), "other_verb"), (((verb, "p_mid", 0.4),), "other_subject")):
         assert [e.kind for e in fold(forgone, key)[1]] == ["compliance.withheld"], key
-
-
-def test_draw_strikes_some_not_all_at_margin_005_and_08():
-    """B10.25: armed, with `scruple_temperature` 0.2, a candidate is struck with probability `1 - exp(-margin / T)` on the person's own draw
-    keyed `scruple:<verb>:<subject>`. One planted person on one situation, 200 draws (the draw factory's seed is the only thing that varies):
-    a candidate at margin 0.05 is struck in some and not all, one at margin 0.8 in most and not all. A candidate the draw leaves standing
-    is kept in the Scene it leads (`Scene.forgone`) at its margin: the branch B10.24's threshold never reaches."""
-    from ..state.ids import draw_factory
-    from .test_governance_build import _h2_base, _h2_inject
-
-    w, p, q, v, base, verbs = _h2_base()
-    axis = _deontological_axis()
-    light, heavy = verbs[:2]
-    fx = w.fixtures.sweep("refusal_axis", axis).sweep("scruple_temperature", 0.2).sweep("choice_temperature", 0)
-    # tolerance -0.4; the refusing pole is the negative one, so a cell lies past it by `cell - tolerance`: 0.05 and 0.8
-    restore = _h2_inject(p, axis, -0.4, {light: -0.35, heavy: 0.4})
-    struck = {c: 0 for c in sorted(base) if c[0] in (light, heavy)}
-    standing = 0
-    checked = 0
-    try:
-        assert _options.scruple(light, axis, -0.4) == pytest.approx(0.05) and _options.scruple(heavy, axis, -0.4) == pytest.approx(0.8)
-        for seed in range(200):
-            rank = _choose.make_ranker(fx, None, draw_factory(seed, lambda: 0))
-            ranked = rank(p, v)
-            formed = {(c.verb, c.subject): c for c in ranked}
-            checked += 1
-            for cand in struck:
-                if cand not in formed:
-                    struck[cand] += 1
-                    continue
-                kept = {(vb, s): m for vb, s, m in ranked.forgone_of(formed[cand], [formed[cand]])}
-                assert kept[(cand[0], cand[1] or "")] == _options.scruple(cand[0], axis, -0.4), (seed, cand, kept)
-                standing += 1
-    finally:
-        restore()
-    assert checked >= 200 and standing >= 1 and len(struck) >= 2
-    for cand, n in struck.items():
-        if cand[0] == light:
-            assert 0 < n < 200, (cand, n)            # a small margin usually gives way, and sometimes does not
-        else:
-            assert 100 < n < 200, (cand, n)          # a large one stops him in most draws and never certainly

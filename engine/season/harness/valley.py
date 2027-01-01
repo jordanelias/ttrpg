@@ -180,7 +180,7 @@ def acts_by_season(w: World) -> dict:
     `scenarios.run`'s and keeps no per-season list."""
     first: dict = {}
     for e in w.log:
-        a = w.acts.get(e.causes[0]) if e.causes else None
+        a = world_q.causing_act(w, e)      # a delivery's first cause is the sending, not the act
         if a is not None and a.actor in (STEWARD, REEVE, MILLER):
             first.setdefault(a.id, (e.emitted_at, a, []))[2].append(e)
     out: dict = {}

@@ -413,7 +413,7 @@ characters:
     first_name: Gerik
     last_name: Strand
     faction: Crown
-    role: Crown Minister (Lord Steward)
+    role: Crown Minister      # v19 PARLIAMENT (ED-IN-0612): the Lord Steward is Björn Holdar; Strand keeps his town
     status: canonical
     age: null  # [GAP]
     birthplace: null  # [GAP]
@@ -1014,8 +1014,8 @@ characters:
   - id: NPC-037
     first_name: Annalie
     last_name: Reichard
-    faction: Crown (Inner Circle)
-    role: Lord Treasurer
+    faction: Crown      # v19 PARLIAMENT (ED-IN-0612): the Lord Treasurer is Torvi Heljason, so she has no seat in the Inner Circle; she keeps her town
+    role: Crown Minister
     status: canonical  # verified per faction_canon_v30 (ED-634 naming pending)
     age: null  # [GAP]
     birthplace: null  # [GAP]
@@ -1299,11 +1299,10 @@ characters:
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
     goals: ["Expel the Church and the Altonian residue from the peninsula", "Break the caste between north and south Einhir"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["Thread reality is the most important discovery of the age", "Varfell alone can be trusted to handle it", "Whatever advantage can be pressed ought to be"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The old Einhir tales belong to whoever will read them", "Varfell alone can be trusted to keep the texts open", "Whatever advantage can be pressed ought to be"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 §2.4 [ASSUMPTION; Jordan to correct]
-    affiliations:  # ED-IN-0293: Duke of Varfell, Einhir revival at any cost: einhir_restoration 5; head diverges: holds Thread knowledge no faction can be trusted with (extract :466): thread_truth 2, individuality .30 against the Jarls' community
+    affiliations:  # ED-IN-0293: Duke of Varfell, Einhir revival at any cost: einhir_restoration 5; no thread_truth: to him the texts are old tales (ED-IN-0611); individuality .30 against the Jarls' community
       solmund_orthodoxy: 1
-      thread_truth: 2
       einhir_restoration: 5
       altonian_civics: 1
     relations: [{to: NPC-050, ground: rivalry, valence: -1, weight: 4}]  # IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]

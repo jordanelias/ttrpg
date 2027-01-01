@@ -37,6 +37,7 @@ from ..state.carriers import Act, Claim, Office, Scene, Tenure
 from ..state.ids import H
 from .test_fi_referents import _candidates
 from .test_u7_remit import _world
+from ._gov_fixtures import sees_whom_they_know
 
 SPEAKER, PARTY, DUKE, REEVE = "p_low", "p_mid", "p_high", "p_other"
 SEAT, OTHER_SEAT = "off_duke", "off_reeve"
@@ -207,12 +208,13 @@ def test_an_absent_claim_is_never_passed_on_by_the_man_who_holds_it():
 # --- B11.84 (`U5c_VERBS_residue` §3 step 2): `present_persons` LEAVES OUT A PERSON THE HOLDER'S NEWEST CLAIM SAYS IS ABSENT ---
 
 def test_absent_claim_removes_the_person_until_a_newer_sighting():
-    """The source's gate (`p1b_belief.py`'s shape): under `telling_hearers: seen_since_move` a teller who holds a sighting of a man forms acts on him;
+    """The source's gate (`p1b_belief.py`'s shape): a teller who holds a sighting of a man forms acts on him;
     the `absent` claim a refused `with` leaves removes every one of them; a sighting newer than it restores them, and an `absent` claim about somebody
     else removes nothing (the control: no `absent` claim about him, the same reading as before). FALSIFIER: a candidate formed on a man the holder's
     newest claim says is absent."""
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "seen_since_move"))
-    control = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known"))     # B49.04 ships `seen_since_move`; `known` is the control
+    w = build_realm(0)
+    control = build_realm(0)
+    sees_whom_they_know(control)          # the control: everybody he knows is in his company
     teller = hearer = None
     for pid in sorted(control.persons):
         # a man his own question names is one he may think of unseen (`opening_set`: the question's referent, not the fan this test reads), so the hearer is one no question of the teller's names
@@ -223,7 +225,7 @@ def test_absent_claim_removes_the_person_until_a_newer_sighting():
                 break
         if teller:
             break
-    assert (teller, hearer) == ("p_npc_002", "p_npc_073"), "the first teller and a hearer no question of his names, in id order"
+    assert (teller, hearer) == ("p_npc_001", "p_npc_075"), "the first teller and a hearer no question of his names, in id order"
     led = w.persons[teller].ledger
     on_him = lambda: [c for c in _candidates(w, teller) if _hears_by_presence(VERB_TABLE[c[0]]) and dict(c[2]).get("to") == hearer]
     assert not on_him()                                                                          # no sighting: nobody to offer it to

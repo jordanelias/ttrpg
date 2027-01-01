@@ -2,9 +2,9 @@
 
 A verb row may declare `distinct: [from, to]` (a column, CR-49's *read from a row column, never from the verb's name*): a bag whose two named operands are
 equal forms no Candidate (`decision/options.py::opening_set`), and the loader refuses a `distinct` member that is not an operand the row binds
-(`data/verbs.py`). No shipped row declares it yet, so the realm hash does not move; the tests rebind a row.
+(`data/verbs.py`). `transfer` ships it; the formation test rebinds that row.
 
-This is the batch's gate file for `14_VERBS_MATERIAL_B`: later items of B12c (`transfer`, `requisition`, `exchange`) add their tests to this module.
+This is the batch's gate file for `14_VERBS_MATERIAL_B`: later items of B12c (`transfer`, `requisition`) add their tests to this module.
 """
 
 from __future__ import annotations
@@ -43,19 +43,17 @@ def _row(doc, verb):
 
 
 def test_distinct_member_not_an_operand_is_refused_at_load():
-    # CONTROL: the shipped table loads, and no shipped row declares the column (the hash-equal premise)
+    # CONTROL: the shipped table loads, and one shipped row declares the column
     assert _loads(lambda doc: None) is None
-    assert sorted(n for n, r in V.VERB_TABLE.items() if r.distinct) == ["exchange", "transfer"], "B12c.12 and B12c.14 ship `distinct` on `transfer` and `exchange`"
-    # the column is read, not an unknown key: `exchange`'s cell binds both `from` and `to`
-    assert _loads(lambda doc: _row(doc, "exchange").update(distinct=["from", "to"])) is None
+    assert sorted(n for n, r in V.VERB_TABLE.items() if r.distinct) == ["transfer"], "B12c.12 ships `distinct` on `transfer`"
     # `transfer`'s cell binds `from` and (B12c.12's `existence` conjunct) `to`, so the shipped column loads; a member it does not bind is refused naming the row and the member
     assert _loads(lambda doc: _row(doc, "transfer").update(distinct=["from", "to"])) is None
     msg = _loads(lambda doc: _row(doc, "transfer").update(distinct=["from", "subject"]))
     assert msg and "'transfer'" in msg and "distinct" in msg and "'subject'" in msg, msg
     # a typo, and a column that is not a pair of two different names, are refused the same way
-    assert "distinct" in (_loads(lambda doc: _row(doc, "exchange").update(distinct=["from", "tooo"])) or "")
-    assert "distinct" in (_loads(lambda doc: _row(doc, "exchange").update(distinct=["from"])) or "")
-    assert "distinct" in (_loads(lambda doc: _row(doc, "exchange").update(distinct=["from", "from"])) or "")
+    assert "distinct" in (_loads(lambda doc: _row(doc, "transfer").update(distinct=["from", "tooo"])) or "")
+    assert "distinct" in (_loads(lambda doc: _row(doc, "transfer").update(distinct=["from"])) or "")
+    assert "distinct" in (_loads(lambda doc: _row(doc, "transfer").update(distinct=["from", "from"])) or "")
 
 
 def _formed(w, pid, referents, verb):
@@ -67,23 +65,23 @@ def _formed(w, pid, referents, verb):
 def test_distinct_equal_operands_form_no_candidate(monkeypatch):
     import dataclasses
     w = P.tiny_world()
-    # B12c.14 made `exchange` a classed row that declares the column; the mechanism is tested on the row as it was (unclassed, no column), so the equal bag has a row to form on
-    monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], referent_class="", distinct=(), stock_sourced=()))
+    # `transfer` is a classed row that declares the column; the mechanism is tested on the row unclassed and without it, so the equal bag has a row to form on
+    monkeypatch.setitem(V.VERB_TABLE, "transfer", dataclasses.replace(V.VERB_TABLE["transfer"], referent_class="", distinct=(), shortfall_sourced=False))
     # p_low's own rung is `Hh` (`from`); asked about `Hh`, `to` is `Hh` too: the bag's two operands are equal
-    base = _formed(w, "p_low", ("Hh",), "exchange")
+    base = _formed(w, "p_low", ("Hh",), "transfer")
     assert base and all(c.operands["from"] == c.operands["to"] == "Hh" for c in base), "FALSIFIER's premise: the row without the column forms the equal bag"
-    monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], distinct=("from", "to")))
-    assert _formed(w, "p_low", ("Hh",), "exchange") == []
+    monkeypatch.setitem(V.VERB_TABLE, "transfer", dataclasses.replace(V.VERB_TABLE["transfer"], distinct=("from", "to")))
+    assert _formed(w, "p_low", ("Hh",), "transfer") == []
     # CONTROL: a bag whose operands differ is still formed
-    other = _formed(w, "p_low", ("S",), "exchange")
+    other = _formed(w, "p_low", ("S",), "transfer")
     assert other and all(c.operands["from"] != c.operands["to"] for c in other)
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-# B12c.12 -- `transfer` TOWARD A PLACE IN NEED, DRAWN (`14_VERBS_MATERIAL_B` §2, §6 "transfer", "Conservation")
+# B12c.12 -- `transfer` TOWARD A PLACE IN NEED (`14_VERBS_MATERIAL_B` §2, §6 "transfer", "Conservation")
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # The row is offered to `Needy` (`world_q.places_in_need`), `distinct: [from, to]`, reads `kind` and `amount` off the newest shortfall claim about its `to`
-# (`shortfall_sourced`), and is a drawn task: `_eff_transfer` moves `_scaled(amount, res)`, so what does not arrive never left.
+# (`shortfall_sourced`). v19 TRANSFER: it rolls nothing; what may be sent arrives after the road's days.
 
 from ..data.rosters import TASK_FRACTION
 from ..harness import scarce as S
@@ -91,8 +89,12 @@ from ..loop.effects_shared import EFFECTS
 from ..queries import world_q
 from ..seam.contest import Resolution
 from ..seam.wrappers.sigma import contest_input
+from ..loop.driver import SeasonDriver
+from ..data.matrix import WriteClass
 from ..state.carriers import Act, Claim, Site, Tenure
-from ..state.gate import NO_CHANGE
+from ..state.ids import ROOT
+from ..loop.driver import mint_token
+from ..state.gate import NO_CHANGE, Change, death_subjects
 from .test_demand_delivery import X1
 from .test_works_founding import _declare, _world as _works_world
 
@@ -101,86 +103,127 @@ def _total(w, kind):
     return sum((r.stores or {}).get(kind, 0) for r in w.rungs.values())
 
 
-def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
-    """`scarce`'s named arm over seeds 0 to 39, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
-    `transfer.made` happens at more than one seed, and what arrives takes more than one value (the band's share of the shortfall: Partial lands half). Before B12c.12 the steward sent salt (8) once
-    and grain never (F-SE-04). The arrival is observed at the receiving rung around the effect's own write, never read off the operand."""
-    arrived: list = []                                       # (seed, kind, asked, arrived) of each transfer that executed
-    real = EFFECTS["transfer"]
-
-    def spy(w, a, res=None):
-        ch = real(w, a, res)
-        if ch is NO_CHANGE:
-            return ch
-        inner, kind, to = ch.apply, a.payload["kind"], a.payload["to"]
-
-        def apply():
-            before = w.rungs[to].stores.get(kind, 0)
-            inner()
-            arrived.append((w.world_seed, kind, a.payload["amount"], w.rungs[to].stores.get(kind, 0) - before))
-        return type(ch)(ch.subjects, apply)
-    monkeypatch.setitem(EFFECTS, "transfer", spy)
-    checked = claimed_seeds = 0
-    for seed in range(40):
-        r = S.run(3, w=S.build(seed=seed, fixtures=X1))
-        checked += 1
-        claimed_seeds += any(t["claim_sourced"] and t["outcome"] == "transfer.made" for s in r["seasons"] for t in s["transfers"])
-    assert checked == 40 and arrived
-    grain = [x for x in arrived if x[1] == "grain" and x[3] > 0]
-    assert grain, "no grain arrived at the hungry town at any of 40 seeds"
-    assert claimed_seeds >= 2, claimed_seeds
-    assert len({x[3] for x in arrived}) > 1, sorted({x[3] for x in arrived})
-    assert all(0 < got <= asked for _s, _k, asked, got in arrived)
-    assert any(got < asked for _s, _k, asked, got in arrived), "no band short of the full share landed less than was asked"
-
-
-def _check_transfer_conserves_at_every_band(band):
-    """Total stores of each kind over all rungs are equal before and after an act at each band (the W3 audit's weighing), and what arrives is the band's share, floored: the whole at
-    Overwhelming and Success, half at Partial, nothing at Failure (which refuses and moves nothing). The shipped `task_fraction` table, a hand-built act and `Resolution`."""
+def _send(amount=15):
+    """The steward's grain sent from the granary to the hungry town, folded through the loop: `(world, driver, the Events)`."""
     w = S.build(seed=0, fixtures=X1)
-    act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 15})
-    before = {k: _total(w, k) for k in ("grain", "salt")}
-    granary, hungry = w.rungs[S.GRANARY].stores["grain"], w.rungs[S.HUNGRY].stores["grain"]
-    ch = EFFECTS["transfer"](w, act, Resolution(band, {}))
-    want = 15 * TASK_FRACTION[band].numerator // TASK_FRACTION[band].denominator
-    if ch is not NO_CHANGE:
-        ch.apply()
-    assert {k: _total(w, k) for k in before} == before
-    assert (granary - w.rungs[S.GRANARY].stores["grain"], w.rungs[S.HUNGRY].stores["grain"] - hungry) == (want, want)
-    assert (ch is NO_CHANGE) == (want == 0)
-    assert want == {"Overwhelming": 15, "Success": 15, "Partial": 7, "Failure": 0}[band]
+    d = SeasonDriver(w)
+    act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": amount})
+    w.acts.append(act)
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    w.log.extend(out)
+    return w, d, out
 
 
-_TRANSFER_CONSERVES_AT_EVERY_BAND_CASES = ["Overwhelming", "Success", "Partial", "Failure"]
+def _grain(w, rung):
+    return (w.rungs[rung].stores or {}).get("grain", 0)
 
 
-def test_transfer_conserves_at_every_band():
-    failures = []
-    for band in _TRANSFER_CONSERVES_AT_EVERY_BAND_CASES:
-        try:
-            _check_transfer_conserves_at_every_band(band=band)
-        except (AssertionError, pytest.fail.Exception) as e:
-            failures.append(f"{(band,)!r}: {e}")
-    assert not failures, "\n".join(failures)
+def _a_season_on(w, d):
+    w.tick += 1
+    d.day = 1
+    out = d.arrivals(mint_token(w, WriteClass.ACTS))
+    w.log.extend(out)
+    return out
 
 
-def test_transfer_at_the_control_arm_delivers_whole_at_every_winning_band(monkeypatch):
-    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`, `distance_step` swept to 0): a Partial lands the whole of what was asked, as Overwhelming and Success do, and a Failure none.
-    The shipped table's Partial (half, floored) is the arm the test above reads."""
-    from fractions import Fraction
-    for band in ("Overwhelming", "Success", "Partial"):
-        monkeypatch.setitem(TASK_FRACTION, band, Fraction(1))
-    monkeypatch.setitem(TASK_FRACTION, "Failure", Fraction(0))
-    arrived = {}
-    for band in ("Overwhelming", "Success", "Partial", "Failure"):
-        w = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
-        act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 15})
-        before = w.rungs[S.HUNGRY].stores["grain"]
-        ch = EFFECTS["transfer"](w, act, Resolution(band, {}))
-        if ch is not NO_CHANGE:
-            ch.apply()
-        arrived[band] = w.rungs[S.HUNGRY].stores["grain"] - before
-    assert arrived == {"Overwhelming": 15, "Success": 15, "Partial": 15, "Failure": 0}, arrived
+def test_a_transfer_takes_the_roads_days_and_arrives_whole_once():
+    w, d, out = _send()
+    assert [e.kind for e in out] == ["transfer.sent"] and world_q.road_days(w, S.GRANARY, S.HUNGRY) > 0
+    assert (_grain(w, S.GRANARY), _grain(w, S.HUNGRY)) == (45, 5), "the grain left the granary and is on the road"
+    assert [e.kind for e in _a_season_on(w, d)] == ["transfer.made"]
+    assert (_grain(w, S.GRANARY), _grain(w, S.HUNGRY)) == (45, 20)
+    assert _a_season_on(w, d) == [] and _grain(w, S.HUNGRY) == 20, "set down once"
+    landed = next(e for e in w.log if e.kind == "transfer.made")
+    assert world_q.causing_act(w, landed).actor == S.STEWARD, "what arrives still names who sent it"
+
+
+def test_the_payer_reads_a_due_as_met_once_the_goods_set_out_and_owed_again_when_they_hear_they_were_taken(monkeypatch):
+    w, d, out = _send()
+    met = lambda: world_q._deed_done(w, S.STEWARD, "transfer.made", S.HUNGRY, w.tick - 3, None)
+    assert met(), "they know they sent it"
+    lair = "set_lair"
+    w.rungs[lair] = Rung(id=lair, kind="settlement", stores={})
+    monkeypatch.setattr(world_q, "route", lambda w, a, b: ((a, lair, b), 2.0))
+    monkeypatch.setattr(world_q, "enemy_on_road", lambda w, pid, road, but, else_of=None: "p_foe")
+    monkeypatch.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == lair else None)
+    taken = _a_season_on(w, d)
+    assert [e.kind for e in taken] == ["transfer.taken"] and met(), "taken, and they have not heard"
+    d.witness(mint_token(w, WriteClass.INTERIOR), taken)
+    for _ in range(3):
+        d.witness(mint_token(w, WriteClass.INTERIOR), _a_season_on(w, d))
+    assert any(c.subject == lair and c.predicate == "transfer.taken" for c in w.persons[S.STEWARD].ledger), "word came by rider"
+    assert not met(), "owed again"
+
+
+def test_an_enemy_holding_a_town_on_the_road_keeps_the_goods(monkeypatch):
+    w, d, _out = _send()
+    lair = "set_lair"
+    w.rungs[lair] = Rung(id=lair, kind="settlement", stores={})
+    monkeypatch.setattr(world_q, "route", lambda w, a, b: ((a, lair, b), 2.0))
+    monkeypatch.setattr(world_q, "enemy_on_road", lambda w, pid, road, but, else_of=None: "p_foe" if list(road) == [lair] else None)
+    monkeypatch.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == lair else None)
+    assert [e.kind for e in _a_season_on(w, d)] == ["transfer.taken"]
+    assert (_grain(w, lair), _grain(w, S.HUNGRY)) == (15, 5)
+
+
+def test_goods_on_the_road_are_set_down_once_however_the_road_ends(monkeypatch):
+    """The whole world's goods, before the sending and after it is over and two later delivery checks have run, are the same: sent back from a razed place or from a dead receiver, taken on the road,
+    or sent by a man who dies while they travel (they arrive, or are taken)."""
+    every = lambda w: {k: sum((r.stores or {}).get(k, 0) for r in w.rungs.values()) for k in sorted({k for r in w.rungs.values() for k in (r.stores or {})})}
+    def die(w, pid):
+        w.write("exists", mint_token(w, WriteClass.ACTS), None, record_kind="Person", fieldname="exists", driver="Event", emits="person.died", subject=pid,
+                causes=[ROOT], change=Change(death_subjects(w, pid, ()), lambda: w.remove_person(pid)))
+    for case, to, ends, kind, at in (("razed", S.HUNGRY, "razed", "transfer.returned", S.GRANARY), ("receiver dead", S.POPULACE, "receiver", "transfer.returned", S.GRANARY),
+                                     ("taken", S.HUNGRY, "taken", "transfer.taken", "set_lair"), ("sender dead", S.HUNGRY, "sender", "transfer.made", S.HUNGRY),
+                                     ("sender dead, taken", S.HUNGRY, "sender taken", "transfer.taken", "set_lair")):
+        with monkeypatch.context() as m:
+            w = S.build(seed=0, fixtures=X1)
+            d = SeasonDriver(w)
+            w.rungs.setdefault(S.POPULACE, Rung(S.POPULACE, "person"))
+            for gone in (to, S.STEWARD):       # what a removed rung itself holds goes with it, and is not what is counted here
+                if gone in w.rungs:
+                    w.rungs[gone].stores = {}
+            if "taken" in ends:
+                w.rungs["set_lair"] = Rung(id="set_lair", kind="settlement", stores={})
+                m.setattr(world_q, "route", lambda w, a, b: ((a, "set_lair", b), 2.0))
+                m.setattr(world_q, "enemy_on_road", lambda w, pid, road, but, else_of=None: "p_foe")
+                m.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == "set_lair" else None)
+            before, held = every(w), _grain(w, at) if at in w.rungs else 0
+            act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": to, "kind": "grain", "amount": 15})
+            w.acts.append(act)
+            w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
+            assert every(w)["grain"] == before["grain"] - 15, (case, "premise: the goods are on the road")
+            if ends == "razed":
+                del w.rungs[to]
+            elif ends == "receiver":
+                die(w, to)
+                assert to not in w.rungs, "premise: his own store left with him"
+            elif ends.startswith("sender"):
+                die(w, S.STEWARD)
+            assert [e.kind for e in _a_season_on(w, d)] == [kind], case
+            for _ in range(2):
+                assert _a_season_on(w, d) == [], (case, "set down again")
+            assert every(w) == before, (case, every(w), before)
+            assert _grain(w, at) == (held if at == S.GRANARY else held + 15), (case, _grain(w, at), held)
+
+
+def test_goods_sent_this_season_and_arriving_the_next_pay_this_season(monkeypatch):
+    w, d, _out = _send()
+    sent_in = w.tick
+    _a_season_on(w, d)
+    assert world_q._deed_done(w, S.STEWARD, "transfer.made", S.HUNGRY, sent_in, sent_in + 1)
+    assert not world_q._deed_done(w, S.STEWARD, "transfer.made", S.HUNGRY, sent_in + 1, sent_in + 2)
+
+
+def test_a_shut_road_holds_the_goods_until_it_opens_and_refuses_a_new_sending(monkeypatch):
+    w, d, _out = _send()
+    open_road = world_q.road_days
+    monkeypatch.setattr(world_q, "road_days", lambda *a, **k: None)
+    assert _a_season_on(w, d) == [] and _grain(w, S.HUNGRY) == 5
+    act = Act(id="a_u", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 5})
+    assert [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))] == ["transfer.refused"]
+    monkeypatch.setattr(world_q, "road_days", open_road)
+    assert [e.kind for e in _a_season_on(w, d)] == ["transfer.made"] and _grain(w, S.HUNGRY) == 20
 
 
 def _at_his_granary(w):
@@ -274,25 +317,6 @@ def test_a_computed_transfer_names_a_rung_recipient_and_a_stocked_source():
                 assert any(c.subject == t["from"] and c.predicate == f"stores:{t['kind']}" and (c.value or 0) > 0 for c in w.persons[t["actor"]].ledger), t
     assert checked >= 1, "no transfer resolved at seeds 0 to 7: the loop asserted nothing"
 
-
-def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distance_step():
-    """OBS member 20: the raw is the count of `contain` edges between the giving rung and the receiving one (up to the lowest common rung and down), carried for the row offered to `Needy` and no other,
-    and weighs `distance_step` apiece. CONTROL: at step 0 it is not listed, and the control path (same rung) is 0."""
-    w = S.build(seed=0, fixtures=X1)
-    assert [world_q.ladder_distance(w, S.GRANARY, S.HUNGRY), world_q.ladder_distance(w, S.GRANARY, "terr_march"), world_q.ladder_distance(w, S.GRANARY, S.GRANARY),
-            world_q.ladder_distance(w, S.GRANARY, "r_realm"), world_q.ladder_distance(w, S.GRANARY, "nowhere")] == [2, 1, 0, 2, 0]
-    raw = lambda w, verb="transfer": dict((n, v) for n, v, _s in contest_input(w, [S.STEWARD], verb=verb, subject=S.HUNGRY).obstacle_operands).get("distance", 0.0)
-    ctl = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
-    assert raw(ctl) == 0.0                                                    # `distance_step` swept to 0: unlisted
-    w.fixtures = w.fixtures.sweep("distance_step", 1.0)
-    assert raw(w) == 2.0 and raw(w, verb="tend") == 0.0 and raw(w, verb="requisition") == 0.0   # and no other row reads it
-
-
-# ---------------------------------------------------------------------------------------------------------------------------------------------
-# B12c.13 -- `requisition` ON A LARDER THE SEAT MAY TAKE FROM, DRAWN (`14_VERBS_MATERIAL_B` §4, §6 "requisition", "Conservation")
-# ---------------------------------------------------------------------------------------------------------------------------------------------
-# The row is offered to `Larder` (`world_q.larders_to_requisition`: a seat of his granting the row's own act reaches it), is `plain` plus `stakes` (per third of the known stock asked) and `regard`
-# (of the one cohort that lives at the larder), and its lost draw is `requisition.resisted`, a dominance deed. The effect (`_eff_requisition`, `_scaled`) was already the band's share.
 
 from ..data.rosters import DOMINANCE_KINDS
 from ..data.verbs import CHOICE_RANGES, LARDER_REMIT_ACTS
@@ -404,7 +428,7 @@ def test_requisition_stakes_are_per_third_of_the_known_stock_asked():
     assert [_terms(w, _ask(n)).get("stakes") for n in (10, 20, 40, 200)] == [(1.0, 0.5), (2.0, 0.5), (3.0, 0.5), (3.0, 0.5)]
     w.persons[DUKE].ledger.append(Claim("c_stock", DUKE, "S", "stores:grain", 100, w.tick, "firsthand", 100, "own"))
     assert _terms(w, _ask(40))["stakes"] == (2.0, 0.5)
-    assert "stakes" not in _terms(w) and "stakes" not in _terms(w, _ask(40, "transfer"), verb="transfer")
+    assert "stakes" not in _terms(w)
     free, _d = _larder_world()
     free.fixtures = free.fixtures.sweep("stakes_ob", {**free.fixtures.get("stakes_ob"), "requisition": 0})
     assert "stakes" not in _terms(free, _ask(40))
@@ -443,159 +467,9 @@ def test_a_resisted_requisition_is_a_deed_stability_counts_as_it_counts_a_taking
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-# B12c.14 -- `exchange` NAMES ANOTHER PLACE, `migrate` A SETTLEMENT (`14_VERBS_MATERIAL_B` §3, §6 "exchange"; `U5d_SE_owed_edits` §2)
+# B12c.14 -- `migrate` NAMES A SETTLEMENT (`U5d_SE_owed_edits` §2)
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-# `exchange` is offered to `Market` (`world_q.markets_known`), `distinct: [from, to]`, reads `kind` and `return_kind` off his own `stores:` claims (`stock_sourced`) and is a drawn task whose
-# return is `Fixtures exchange_terms[band]` of `return_amount`; `migrate` is offered to `Settlement` (`world_q.settlements_named`), the places he was told of at the settlement's scale or below.
-
-
-def _not_his(w, who, rung):
-    """FIXTURE EDIT, NAMED: `who`'s hold on `rung` ended, so the other side of a bargain has a keeper who is not the trader (v19 TRADE: no bargain with a place he holds)."""
-    for t in w.persons[who].tenures:
-        if t.kind == "hold" and t.live and t.object == rung:
-            t.until = w.tick
-
-
-def _exchanges_after(w, st):
-    """The trade the news below would raise, asked while `st` still holds the hungry town."""
-    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
-        _stock(st, rung, kind, stock)
-        _need(st, rung, kind, need)
-    return _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
-
-
-def _need(p, rung, kind, n):
-    p.ledger.append(Claim(f"cn_{rung}_{kind}_{len(p.ledger)}", p.id, rung, f"need:{kind}", n, 0, "firsthand", 100, "own"))
-
-
-def _stock(p, rung, kind, n, when=0):
-    p.ledger.append(Claim(f"cs_{rung}_{kind}_{when}_{len(p.ledger)}", p.id, rung, f"stores:{kind}", n, when, "firsthand", 100, "own"))
-
-
-# B38.88 ships `cohort_moves_on`, and a cohort forms no `exchange` (A-56's heavy moves); this file's subject is `exchange`'s operands, asked of the town's cohort, so its control arm reads them
-_NO_COHORT_RESTRICTION = X1.sweep("cohort_moves_on", False)
-
-
-def _exchanges(w, who, classes):
-    q = Question("q:b12c14", "need", (), classes=classes)
-    p = w.persons[who]
-    return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "exchange"]
-
-
-def test_markets_are_the_stocked_places_he_has_heard_of_beside_his_own():
-    """`markets_known`: a rung his OWN newest `stores:<kind>` claim puts positive for some kind, never the rung he stands in, never a rung whose newest claim for every kind is 0, and a rung a
-    newer claim emptied is out. CONTROLS (each its own premise): another man's claim is not his; the rung he stands in is the one he gives from."""
-    w = S.build(seed=0, fixtures=X1)
-    st, other = w.persons[S.STEWARD], w.persons[S.POPULACE]
-    _not_his(w, S.STEWARD, S.HUNGRY)                                    # v19 TRADE: a place he holds is no market of his
-    assert world_q.markets_known(w, st) == ()
-    _stock(st, S.HUNGRY, "salt", 4, when=1)
-    _stock(st, S.GRANARY, "grain", 60, when=1)                         # where he stands: the one he gives from
-    _stock(st, "terr_march", "grain", 0, when=1)                       # a place he knows to be bare
-    assert world_q.markets_known(w, st) == (S.HUNGRY,)
-    _stock(st, S.HUNGRY, "salt", 0, when=2)                            # a newer claim empties it
-    assert world_q.markets_known(w, st) == ()
-    _stock(st, S.HUNGRY, "grain", 2, when=2)                           # but some other kind there is stocked
-    assert world_q.markets_known(w, st) == (S.HUNGRY,)
-    assert world_q.markets_known(w, other) == ()                       # the populace holds none of his claims, and stands at the hungry town itself
-
-
-def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
-    """v19 TRADE (replaces B12c.14's stock-ranking): `exchange` is offered toward a `Market` only for a reason -- ask for what his own store is short of and theirs holds past its need,
-    give what his holds past its need, the least of the two the amount. CONTROLS: no `Market` class, no other rung, and no need news."""
-    w = S.build(seed=0, fixtures=X1)
-    st = w.persons[S.STEWARD]
-    assert _exchanges_after(w, st) == [], "control: a place he holds has no keeper to bargain with"
-    _not_his(w, S.STEWARD, S.HUNGRY)
-    st.ledger.clear()
-    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
-        _stock(st, rung, kind, stock)
-        _need(st, rung, kind, need)
-    got = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
-    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"], c.operands["amount"]) for c in got] == [(S.GRANARY, S.HUNGRY, "salt", "grain", 20)]
-    assert _exchanges(w, S.STEWARD, ((S.HUNGRY, "Needy"),)) == [] and _exchanges(w, S.STEWARD, ()) == []
-    assert _exchanges(w, S.STEWARD, ((S.GRANARY, "Market"),)) == []     # `distinct`: a rung trading with itself
-    fresh = S.build(seed=0, fixtures=X1)
-    for rung, kind, stock in ((S.GRANARY, "salt", 50), (S.HUNGRY, "grain", 40)):
-        _stock(fresh.persons[S.STEWARD], rung, kind, stock)
-    assert _exchanges(fresh, S.STEWARD, ((S.HUNGRY, "Market"),)) == []      # stock alone is no reason: nothing is known to be wanted or spare
-
-
-def test_a_trade_forms_only_where_one_side_wants_and_the_other_can_spare():
-    """v19 TRADE: each missing half of the reason forms nothing (nothing wanted at home; nothing spare to give; theirs not past its need); with all three it forms once."""
-    def offered(grain_home, salt_home, grain_there):
-        w = S.build(seed=0, fixtures=X1)
-        _not_his(w, S.STEWARD, S.HUNGRY)
-        for rung, kind, stock, need in ((S.GRANARY, "grain", grain_home, 30), (S.GRANARY, "salt", salt_home, 10), (S.HUNGRY, "grain", grain_there, 5)):
-            _stock(w.persons[S.STEWARD], rung, kind, stock)
-            _need(w.persons[S.STEWARD], rung, kind, need)
-        return len(_exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)))
-    assert offered(40, 50, 40) == 0, "home is not short: nothing is wanted"
-    assert offered(10, 10, 40) == 0, "nothing spare to give for it"
-    assert offered(10, 50, 5) == 0, "theirs holds nothing past its need"
-    assert offered(10, 50, 40) == 1
-
-
-def _trade(back_wanted=4, held=5, amount=3):
-    w = S.build(seed=0, fixtures=X1.sweep("price_horizon", 0))      # these tests isolate `exchange_terms` from the price (`price_horizon` shipped 1; its own file is test_price.py)
-    w.rungs[S.HUNGRY].stores = {"grain": 5, "salt": held}
-    act = Act(id="a_x", actor=S.STEWARD, verb="exchange",
-              payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": amount, "return_kind": "salt", "return_amount": back_wanted})
-    return w, act
-
-
-def _check_exchange_conserves_at_every_band_and_returns_the_bands_terms(band):
-    """Total stores of each kind over all rungs are equal before and after (the W3 audit's weighing), the actor's side is the whole of his `amount`, and what he receives is `exchange_terms[band]`
-    per-mille of `return_amount`, rounded up, never more than the other side holds: 4 asked is 6 at Overwhelming, 4 at Success, 2 at Partial; Failure moves nothing."""
-    w, act = _trade(back_wanted=4, held=9)
-    before = {k: _total(w, k) for k in ("grain", "salt")}
-    g0, s0 = w.rungs[S.GRANARY].stores.copy(), w.rungs[S.HUNGRY].stores.copy()
-    ch = EFFECTS["exchange"](w, act, Resolution(band, {}))
-    if ch is not NO_CHANGE:
-        ch.apply()
-    assert {k: _total(w, k) for k in before} == before
-    want = {"Overwhelming": 6, "Success": 4, "Partial": 2, "Failure": 0}[band]
-    assert (ch is NO_CHANGE) == (band == "Failure")
-    assert w.rungs[S.GRANARY].stores["salt"] - g0["salt"] == want == s0["salt"] - w.rungs[S.HUNGRY].stores["salt"]
-    assert g0["grain"] - w.rungs[S.GRANARY].stores["grain"] == (0 if band == "Failure" else 3)
-
-
-_CASES_EXCHANGE_CONSERVES_AT_EVERY_BAND_AND_RET = ["Overwhelming", "Success", "Partial", "Failure"]
-
-
-def test_exchange_conserves_at_every_band_and_returns_the_bands_terms():
-    failures = []
-    for band in _CASES_EXCHANGE_CONSERVES_AT_EVERY_BAND_AND_RET:
-        try:
-            _check_exchange_conserves_at_every_band_and_returns_the_bands_terms(band=band)
-        except (AssertionError, pytest.fail.Exception) as e:
-            failures.append(f"{(band,)!r}: {e}")
-    assert not failures, "\n".join(failures)
-
-
-def test_exchange_return_is_at_least_one_and_never_more_than_the_other_side_holds():
-    """`max(1, ceil(...))` below and `min(held, ...)` above: a one-unit return at Partial is 1, not 0; and an Overwhelming return the other side cannot cover is what it holds."""
-    w, act = _trade(back_wanted=1, held=5, amount=1)                      # B12c.16: par is the other side's prices (grain 5 against salt 5: equal), so one grain offered is one salt, and half of it rounds up to the one
-    EFFECTS["exchange"](w, act, Resolution("Partial", {})).apply()
-    assert w.rungs[S.HUNGRY].stores["salt"] == 4
-    w, act = _trade(back_wanted=4, held=5)
-    EFFECTS["exchange"](w, act, Resolution("Overwhelming", {})).apply()
-    assert w.rungs[S.HUNGRY].stores.get("salt", 0) == 0 and w.rungs[S.GRANARY].stores["salt"] == 35
-
-
-def test_exchange_terms_at_par_return_the_whole_at_every_winning_band():
-    """CONTROL (`exchange_terms` at 1000 / 1000 / 1000): par at every winning band, so the shipped 1500 and 500 are the whole of the spread above."""
-    par = {"Overwhelming": 1000, "Success": 1000, "Partial": 1000}
-    got = {}
-    for band in par:
-        w, act = _trade(back_wanted=4, held=9)
-        w.fixtures = w.fixtures.sweep("exchange_terms", par)
-        EFFECTS["exchange"](w, act, Resolution(band, {})).apply()
-        got[band] = 9 - w.rungs[S.HUNGRY].stores["salt"]
-    assert got == {"Overwhelming": 4, "Success": 4, "Partial": 4}, got
-    w, act = _trade(back_wanted=4, held=9)                               # and no band at all is par too
-    EFFECTS["exchange"](w, act, None).apply()
-    assert w.rungs[S.HUNGRY].stores["salt"] == 5
+# `migrate` is offered to `Settlement` (`world_q.settlements_named`), the places he was told of at the settlement's scale or below.
 
 
 def test_no_migrate_candidate_names_a_rung_above_the_settlement():
@@ -619,70 +493,12 @@ def test_no_migrate_candidate_names_a_rung_above_the_settlement():
         V.VERB_TABLE["migrate"] = real
 
 
-def test_a_loaded_stock_sourced_column_must_be_the_rosters_pair_on_a_classed_row():
-    """The loader's check: `stock_sourced` names `[kind, return_kind]` exactly, on a classed row whose cell binds both. `exchange` ships it; a wrong pair, or an unclassed row, is refused at load."""
-    assert V.VERB_TABLE["exchange"].stock_sourced == ("kind", "return_kind") and [n for n, r in V.VERB_TABLE.items() if r.stock_sourced] == ["exchange"]
-    assert _loads(lambda doc: None) is None
-    msg = _loads(lambda doc: _row(doc, "exchange").update(stock_sourced=["kind"]))
-    assert msg and "'exchange'" in msg and "stock_sourced" in msg, msg
-    assert "stock_sourced" in (_loads(lambda doc: _row(doc, "exchange").pop("referent_class")) or "")
-
-
-def test_exchange_between_unlike_settlements():
-    """A town short of salt and a granary rich in grain: the one trade both want goes through the real fold -- grain into the town, salt into the granary, each kind conserved."""
-    from ..data.matrix import Step, WriteClass
-    from ..loop.driver import SeasonDriver, mint_token
-    w = S.build(seed=0, fixtures=X1)
-    d = SeasonDriver(w)
-    d.matter(mint_token(w, WriteClass.MATTER), [])          # the draw has eaten the town's stock; the larders are set by hand AFTER it, so no yield or draw moves them under the act
-    w.step = Step.RESOLVE
-    w.rungs[S.GRANARY].stores = {"grain": 60, "salt": 5}
-    w.rungs[S.HUNGRY].stores = {"grain": 9, "salt": 12}    # B12c.16: a town holding none of the grain offered prices it past all its salt (`price_of`), so it holds some
-    _not_his(w, S.STEWARD, S.HUNGRY)
-    st = w.persons[S.STEWARD]
-    for rung, kind, stock, need in ((S.GRANARY, "grain", 60, 57), (S.GRANARY, "salt", 5, 20), (S.HUNGRY, "salt", 12, 2)):
-        _stock(st, rung, kind, stock)
-        _need(st, rung, kind, need)
-    (cand,) = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
-    ops = cand.operands
-    assert (ops["from"], ops["to"], ops["kind"], ops["return_kind"], ops["amount"]) == (S.GRANARY, S.HUNGRY, "grain", "salt", 3)
-    before = {r: dict(w.rungs[r].stores) for r in (S.GRANARY, S.HUNGRY)}
-    tot = {k: _total(w, k) for k in ("grain", "salt")}
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="ex_unlike", actor=S.STEWARD, verb="exchange", payload={**ops, "subject": ops["to"]}), Resolution("Success", {}))
-    assert "exchange.made" in [e.kind for e in out], [e.kind for e in out]
-    assert w.rungs[S.HUNGRY].stores["grain"] - before[S.HUNGRY].get("grain", 0) == ops["amount"] == before[S.GRANARY]["grain"] - w.rungs[S.GRANARY].stores["grain"]
-    assert w.rungs[S.GRANARY].stores["salt"] - before[S.GRANARY]["salt"] == before[S.HUNGRY]["salt"] - w.rungs[S.HUNGRY].stores["salt"] > 0
-    assert {k: _total(w, k) for k in tot} == tot
-
-
-# ---------------------------------------------------------------------------------------------------------------------------------------------
-# B12c.15 -- THE KINDS A TRADE IS FORMED ON (`U5d_SE_owed_edits` §7): `return_kind` is what his own rung was SHORT of at the last MATTER
-# ---------------------------------------------------------------------------------------------------------------------------------------------
-
-
-def test_a_short_town_asks_for_what_it_lacks():
-    """v19 TRADE (replaces B12c.15's shortfall-named `return_kind`): a town short of grain and holding salt past its need asks for grain and gives salt. CONTROL: the steward, holding the same news
-    about the OTHER town and none about his own store's want, forms none."""
-    w = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
-    pop = w.persons[S.POPULACE]
-    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20), (S.GRANARY, "grain", 6, 0)):
-        _stock(pop, rung, kind, stock, when=5)
-        _need(pop, rung, kind, need)
-    got = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
-    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"], c.operands["amount"]) for c in got] == [(S.HUNGRY, S.GRANARY, "salt", "grain", 6)]
-    st = w.persons[S.STEWARD]
-    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20)):
-        _stock(st, rung, kind, stock, when=5)
-        _need(st, rung, kind, need)
-    assert _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)) == []
-
-
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # REFUSE/3 (v17) -- WHOSE STORE IT IS: `transfer`'s `keeps` conjunct (`world_q.keeps_store`)
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 
 def _gives(w, who, frm, to, via=None):
-    """One grain given from `frm` to `to`, folded at Success: the kinds, the last read, and whether both stores moved."""
+    """One grain given from `frm` to `to`, folded: the kinds, the last read, and whether it left the giving store (v19 TRANSFER: it lands at once inside one town, and only leaves the giver otherwise)."""
     from ..data.matrix import Step, WriteClass
     from ..loop.driver import SeasonDriver, mint_token
     w.rungs[frm].stores["grain"] = 5
@@ -692,7 +508,7 @@ def _gives(w, who, frm, to, via=None):
     act = Act(id=f"g_{who}_{frm}_{to}_{via}", actor=who, verb="transfer", via=via, payload={"from": frm, "to": to, "kind": "grain", "amount": 1})
     out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
     moved = (w.rungs[frm].stores["grain"], w.rungs[to].stores["grain"])
-    assert moved in (was, (was[0] - 1, was[1] + 1)), (was, moved)
+    assert moved in (was, (was[0] - 1, was[1] + (world_q.road_days(w, frm, to) == 0))), (was, moved)
     return [e.kind for e in out], str(out[0].observed[-1].predicate), moved != was
 
 

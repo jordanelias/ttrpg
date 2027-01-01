@@ -20,7 +20,7 @@ from ..boot import realm as boot_realm
 from ..boot.realm import _slug, build_realm
 from ..data import fixtures as FX
 from ..data.fixtures import DEFAULT_FIXTURES, SUBSISTENCE_X1, endowment_for
-from ..data.geography import geography, town_of
+from ..data.geography import area_of, geography, town_of
 from ..data.rosters import roster
 from ..gaps import Forbidden, Ungraded, expect_refusal
 from ..harness import populated as POP
@@ -53,8 +53,13 @@ def _peopled() -> dict:
     return {sid: row for sid, row in geography()["settlements"].items() if not row.get("unpeopled")}
 
 
+def _area(row: dict) -> str:
+    """The old area a settlement row stands in: what `site_endowment` is keyed on."""
+    return area_of(f"terr_{row['territory']}")
+
+
 def _settlements(territory: str) -> list[str]:
-    return [sid for sid, row in geography()["settlements"].items() if row["territory"] == territory]
+    return [sid for sid, row in geography()["settlements"].items() if _area(row) == territory]
 
 
 def _producing_at(w, sid: str) -> list:
@@ -89,8 +94,8 @@ def test_ground_t17_holds_no_producing_site():
 
 def test_a_territory_with_a_settlement_and_no_row_refuses_at_load():
     kinds = set(roster("site_kinds"))
-    settled = {sid: row["territory"] for sid, row in geography()["settlements"].items() if not row.get("unpeopled")}
-    provinces = set(geography()["provinces"])
+    settled = {sid: _area(row) for sid, row in geography()["settlements"].items() if not row.get("unpeopled")}
+    provinces = set(geography()["areas"])
     ground = dict(FX.SITE_ENDOWMENT["ground"])
     FX._check_site_endowment(FX.SITE_ENDOWMENT["uniform"], ground, {}, kinds, settled, provinces)      # the shipped table loads
     refused = 0
@@ -110,21 +115,25 @@ def test_a_territory_with_a_settlement_and_no_row_refuses_at_load():
 
 
 def test_uniform_mints_todays_site_ids(tmp_path, monkeypatch):
-    """The stored digest is of the world the type rows alone build. The shipped world is exactly that id set, plus each `venues/` fragment building's own
+    """Built without the torn ground's one Site (`wound`), as the digest was. The stored digest is of the world the type rows alone build. The shipped world is exactly that id set, plus each `venues/` fragment building's own
     Sites (its dwelling, and its `site:` if it has one), less the dwelling of a building a fragment `drop`s."""
-    shipped = build_realm(0, fixtures=UNIFORM)
+    shipped = build_realm(0, wound=False, fixtures=UNIFORM)
     blocks = boot_realm.venues().get("settlements") or {}
     added = {f"s_{_slug(sid)}_{b['slug']}_{kind}" for sid, block in blocks.items() for b in block.get("buildings") or []
              for kind in ["dwelling", *([b["site"]["kind"]] if "site" in b else [])]}
     dropped = {f"s_{_slug(sid)}_{slug}_dwelling" for sid, block in blocks.items() for slug in block.get("drop") or []}
+    # v19 HOLY PLACES: a town whose shrine a fragment writes is given no other, so without the fragments it gets one the shipped world has not
+    dropped |= {f"s_set_{_slug(sid)}_shrine" for sid, block in blocks.items() for b in block.get("buildings") or [] if (b.get("site") or {}).get("kind") == "shrine"}
+    assert any(i.endswith("_shrine") for i in dropped)
     monkeypatch.setattr(boot_realm, "VENUES_DIR", tmp_path)
-    w = build_realm(0, fixtures=UNIFORM)
+    w = build_realm(0, wound=False, fixtures=UNIFORM)
     ids = sorted(w.sites)
     assert added and not added & set(ids) and dropped <= set(ids)
     assert set(shipped.sites) == (set(ids) - dropped) | added
     # FIXTURE EDIT, NAMED (v19 MATERIALS): the stored digest is unchanged; the one `seam` each peopled settlement no longer gets is added back before it is taken, so it shows nothing else moved.
     assert not [i for i in ids if i.endswith("_seam")]
-    before = sorted([*ids, *(f"s_{_slug(sid)}_seam" for sid in _peopled())])
+    # and v19 HOLY PLACES: the shrines a town's crowd brings are taken out of it, for the same reason
+    before = sorted([*(i for i in ids if w.sites[i].kind != "shrine"), *(f"s_{_slug(sid)}_seam" for sid in _peopled())])
     assert (len(before), hashlib.md5("\n".join(before).encode()).hexdigest()) == (UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST)
     checked = 0
     for sid in _peopled():
@@ -230,7 +239,7 @@ def test_the_farm_towns_feed_the_highlands_with_no_granary_at_all():
     Control: the same realm with the farm towns' stores emptied falls from season 0."""
     # FIXTURE EDIT, NAMED (v19 MATERIALS): the towns that grow nothing were the towns of seams; they are now the towns given no Site.
     seam_towns = {f"set_{_slug(sid)}" for sid, row in _peopled().items()
-                  if not endowment_for(GROUND, sid, row["territory"])}
+                  if not endowment_for(GROUND, sid, _area(row))}
     assert len(seam_towns) >= 10
     w, control = build_realm(0, fixtures=_ground_with(0)), build_realm(0, fixtures=_ground_with(0))
     full = {pid: p.body for pid, p in w.persons.items() if p.is_cohort}

@@ -439,7 +439,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Waits for.** ARGUMENT (same track); NEWS.
 - **Wrong if.** Tellings fall by more than a quarter; or a rumour is as strong at the third mouth as at the first.
 - **Rests on.** Jordan's test for any mechanic (23 December): content is pulled in from the world, used, and then
-  affects the world. A plain telling keeps its roll, by ruling A-24 (what is in doubt is drawn).
+  affects the world. A plain telling does not roll: it is done once chosen, and
+  whether it is believed is the hearer's own judgement (`ED-IN-0615`, 30 December, later than A-24, which said otherwise).
 - **Rows.** `KNOW-012`, `KNOW-020`, `KNOW-031`, `KNOW-040`, `KNOW-044`, `KNOW-051`, `KNOW-053`. **Moves:** yes.
 
 ### INQUIRY · track: talk, a second session · L
@@ -526,6 +527,8 @@ accusation goes to a court.**
   `queries/world_q.py::price_of`; in `rosters.yaml`: `price_base`, `store_spoil` (LEVY owns `amount_shares`);
   `loop/effects_economy.py::_eff_exchange`; `loop/effects_shared.py::_scaled`; `verb_table.yaml`: `exchange`,
   `transfer`.
+- **Later pieces.** Forbidding trade goes to RULES and taxing it to DUES (part 14), so the first landing is not judged on
+  them. Wood and iron move when BUILDING wants them.
 - **Waits for.** MATERIALS, LEVY, SUPPLY (a levy and an army's keep draw on the same stores).
 - **Wrong if.** A player cannot say why a town is poor; every town ends with the same readings; or money piles up
   with nothing to spend it on.
@@ -551,7 +554,8 @@ accusation goes to a court.**
   with the plan-drawing act removed.
 - **Owns.** `venues.yaml: planned_works`; `loop/effects_information.py::_eff_create_record` as it draws a plan;
   `loop/effects_founding.py` (the raze effect and founding again); `loop/effects_migration.py::_eff_migrate` and
-  `queries/world_q.py::has_room` (where the uprooted go).
+  `queries/world_q.py::has_room` (where the uprooted go). Works cost coin as well as goods: with DUES, what a town's
+  and a lord's coin is for (TRADE's first landing leaves it piling up).
 - **Waits for.** TRADE (same track); FIELDS. Its plan-drawing part goes first and alone, as PLANS (part 14, `ED-SE-0117`).
 - **Wrong if.** Every town builds the same thing; or a razed town is never lived in again within five years (B7,
   reading 4).
@@ -569,10 +573,10 @@ accusation goes to a court.**
 | `crisis_arm` | `data/fixtures.py` | **on as a draw**, with its obstacle set so that a crisis of faith fires in three worlds over four seasons | the crisis of faith is a ruled trait; it sits off only because, drawn at the first number tried, none fired |
 | `rival_gain` | `data/fixtures.py` | **on**, at the smallest value at which a planted rivalry changes one first choice in MEASURE's reading; otherwise **deleted** | Jordan, 7 December: "don't ship at 0 weighting for stuff" |
 | `ORDER_OBEY` | `modules/mass_battle/config.py` | on or deleted by the same test | |
-| `fatigue.carry` | `references/troops.yaml` | **on**, by ROAD AND HOME | decision A5 |
+| `fatigue.carry` | `references/troops.yaml` | **deleted**, by TIRED AND HUNGRY (part 14) | one number for tired and hungry men replaces it |
 | the scruple (`refusal_axis`) | `decision/options.py::scruple` | **out of this card**: replaced by the personal line of `ED-IN-0606`, whose build deletes the setting | a ruled trait ("he will not lie"); requirement R-06 asks for it |
 | besieging | `rosters.yaml: march_postures`; the `Invested` band of `march` | **on**, once TOWN WALLS has landed, so that a town can be invested and surrender can succeed | it is written and off, so surrender is offered constantly and never works |
-| `field_provisioning` | `data/fixtures.py` | **deleted**, by SUPPLY | decision A7 |
+| `field_provisioning` | `data/fixtures.py` | **deleted**, by TIRED AND HUNGRY (part 14) | decision A7 |
 | `larder_walk`'s unused arm | `data/fixtures.py` | deleted | ED-SE-0097 and 0098 superseded it |
 | upkeep | `data/fixtures.py`: `upkeep_lead` | deleted | no coin |
 
