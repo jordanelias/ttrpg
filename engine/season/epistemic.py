@@ -58,7 +58,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import LIE_CALLED_BY, warns
+from .queries.person_q import LIE_CALLED_BY, WARNED_AGAINST
 from .queries.person_q import DEED_TOUCHES, DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts, claims_by_id   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
@@ -358,7 +358,7 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
     if role == "accuser":                         # who called the teller a liar
         return next((o.value for o in e.observed or () if o.predicate == LIE_CALLED_BY), None)
     if role == "threatener":                      # whom a warning was against: whoever laid the plot, or gave the warrant
-        return (warns(w.persons[act.actor], pay.get("said"), pay.get("to")) or (None, None))[1] if act.actor in w.persons else None
+        return next((o.value for o in e.observed or () if o.predicate == WARNED_AGAINST), None)
     if role == "shown":                           # whom a forged paper was made for
         return pay.get(SHOWN_KEY)
     if role == "accused":                         # the one a charge is against, and nobody where the matter was a seat to fill

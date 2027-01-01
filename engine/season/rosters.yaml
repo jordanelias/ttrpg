@@ -7355,6 +7355,7 @@ tables:
         raze: null
         riot: null
         tell: -0.2    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        "deed:warning.given": 0.0    # ED-IN-0634 [ASSUMPTION; Jordan to correct]: having warned somebody is judged by whoever it crosses (`harm_grades`), and by nobody else
         interrogate: null
         recruit: null
         form_unit: null

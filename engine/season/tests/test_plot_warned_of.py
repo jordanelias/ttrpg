@@ -7,18 +7,19 @@ from dataclasses import replace
 import pytest
 
 from ..data.rosters import WARNING_KINDS
+from ..data.verbs import align_kind
 from ..decision.choose import Candidate, _toward_arm
 from ..decision.options import _warning_first, opening_set
 from ..decision.questions import assemble
 from ..epistemic import Seen
 from ..queries import world_q
-from ..queries.person_q import WARNING_GIVEN, Said, regard, to_warn
+from ..queries.person_q import WARNING_GIVEN, Said, dispute_grounds, regard, to_warn
 from ..state.carriers import Act, Claim, Question, Tenure, interior_of
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from .test_in12_arrest import _fold_at
 from .test_letters import DUKE, _world
-from .test_travel import HOME, NEAR, STAYS, WHO
+from .test_travel import FAR, HOME, NEAR, STAYS, WHO
 
 OTHER = "p_mid"
 
@@ -100,6 +101,11 @@ def test_one_who_hears_of_a_warrant_for_them_may_go_where_their_own_are():
     assert tie == "kin" and HOME in places
     man.ledger[:] = [c for c in man.ledger if c.id != "c_at"] + [Claim("c_near", WHO, NEAR, "stores:grain", 5, 0, "told_by", 100, "own", 1)]
     assert card()[0][1] == (NEAR,)       # with nobody elsewhere, the last other town they had word of
+    man.ledger[-1] = replace(man.ledger[-1], subject=OTHER, predicate="exists:Person", value=1)
+    for place in (NEAR, FAR):
+        next(t for t in w.tenures if t.subject == OTHER and t.kind == "contain").object = place
+        assert card() == [], "word that somebody lives says nothing of where"
+    man.ledger[-1] = Claim("c_near", WHO, NEAR, "stores:grain", 5, 0, "told_by", 100, "own", 1)
     man.ledger.append(Claim("c_gone", WHO, WHO, "travel.moved", True, 0, "firsthand", 100, "own", 5, doer=WHO))
     assert card() == []                  # they have gone, and are not sent home again
 
@@ -127,5 +133,6 @@ def test_whoever_is_known_to_have_warned_somebody_is_held_to_it_by_whoever_laid_
     before = regard(plotter, DUKE, w.fixtures), regard(warned, DUKE, w.fixtures)
     plotter.ledger.append(replace(told[0], id="c_heard", holder=STAYS, chain=(WHO,)))      # the word of it, as it reaches the plotter
     assert regard(plotter, DUKE, w.fixtures) < before[0] and regard(warned, DUKE, w.fixtures) >= 0
+    assert not {c.id for c in told} & set(dispute_grounds(warned, DUKE)) and align_kind(WARNING_GIVEN, "grandiose_humble") == 0      # the one warned, and whoever it is nothing to, hold nothing against them
     for said, to in ((news, WHO), (WARNING, OTHER)):
         assert WARNING_GIVEN not in after(said, to)[1], (said, to)
