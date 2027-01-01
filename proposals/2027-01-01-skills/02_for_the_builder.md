@@ -166,7 +166,7 @@ Where a row's own words say what somebody is good at, they lead. The archived ch
 | NPC-041 Hann | `management` 4, `argue` 3 (from 5) | belief: "infrastructure and not speeches" |
 | NPC-050 Baralta | + `management` 4 | decades of able government |
 | NPC-020 Almud | + `management` 3 | "He is competent", 27 years |
-| NPC-052 Vaynard | + `management` 3, `deceit` 3 | the Richelieu model; **the three-rulers session's to settle**, with the two above |
+| NPC-052 Vaynard | + `management` 3, `deceit` 3 | the Richelieu model; settled by the coordinator, with the two above |
 | NPC-013 Tormann | `management` 5, `law` 3; drop `argue` | the Church's wealth |
 | NPC-073 Holdar | `management` 3 | holds the Steward's post; has nothing |
 | NPC-040 Jarnstal | `command` 3, `arms` 3 | "The Soldier Who Outgrew His Chain of Command" |
@@ -196,6 +196,15 @@ On `claude/big-four-cast` (its owner's to apply): `management` for Brask 4, Birg
 | 3 | posts | one town, able and poor holder, all else equal, 30 seeds, 8 seasons: grain and dues at MATTER alone; secrets heard, works finished, and verdicts against the weight of the proof by planted cases. Then 200 appointments from hand-built candidates | the able and the poor overlap; ability or regard decides over 80 % of contested choices |
 
 PR 2 waits on session_01Ub36iN8qigz8WqysDbNr2t for `accuracy`, the hint and pressing.
+
+### Settled by the coordinating session, 2027-01-01 (Jordan's to correct; no build before Jordan's word)
+
+- `deceit` returns; it never makes a lie more persuasive.
+- Dues that do not arrive are lost, as waste and spoilage. The coordinator holds the DUES card and takes the row in.
+- The second-post rule stays for now. After the characters session has filled emptied posts, report the counts: an able officer ought to be able to rise from a small post to a greater one.
+- NPC-020, 050 and 052 take the skills of section 6. The 31 on `claude/big-four-cast` wait for that branch to land; attributes for them are asked of this session then.
+- **PR 1 carries `law` made to do something** (section 4, steps 2 and 3) and the limits on lessons (section 7), so that no skill lands that moves nothing. Its reviewer reads the Grace and belief parts (sections 3 and 5.2) closely, since no critic has.
+- No pull request for these two pages until the battle batch lands.
 
 ## 9. Sources
 
