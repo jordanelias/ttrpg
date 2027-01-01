@@ -442,7 +442,8 @@ def _case_h118_content_hash_folds_every_game_state_collection():
     reclassified, so there is no longer a name here for it to occupy."""
     w = _w()
     declared = set(World._STATE_COLLECTIONS) | set(World._STATE_SEQUENCES) | {"tenures"}
-    INFRASTRUCTURE = {"log", "writes", "manifest", "fixtures", "docket_seen"}
+    INFRASTRUCTURE = {"log", "writes", "manifest", "fixtures", "docket_seen",
+                      "readings"}       # the Chronicle's dated readings: a record of the past nothing in play reads
     missed = []
     for name, val in vars(w).items():
         if name.startswith("_") or name in INFRASTRUCTURE or name in declared:
@@ -2582,9 +2583,7 @@ def _case_person_q_cannot_reach_the_world_side():
     # comparator in that import-free leaf (it holds no store and reaches nothing), and `LedgerReader` reads a claim through it.
     # B24p.06: `queries.inputs` too -- the stdlib-only record leaf (its own docstring: it imports nothing from the season package), whose
     # `Item` is what `false_items` returns; it holds no store and reaches no World, as `state.ledgers` above.
-    # B21d.02: `queries.clock` too -- the one fold of a clock (CR-89 (1)), pure arithmetic over Events already attributed; it imports nothing from the season
-    # package and reaches no World, as `queries.inputs` above, so `believed_clock` and `world_q.clock` are one fold over two sets of Events.
-    ALLOWED = ("data", "state.carriers", "state.ledgers", "queries.inputs", "queries.clock", "trace_log")
+    ALLOWED = ("data", "state.carriers", "state.ledgers", "queries.inputs", "trace_log")
     PKG = "engine.season"
 
     def _absolute(node):

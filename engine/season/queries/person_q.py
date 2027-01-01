@@ -46,10 +46,12 @@ from ..data.content import gravity, offences              # v17 CRT-1: the offen
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
+from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
 from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
+from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
@@ -62,14 +64,12 @@ from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
-from ..data.rosters import clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data import goals as _goals
 from ..data.geography import on_ground
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
-from .clock import clock_fold                # B21d.02: the one fold of a clock
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
@@ -679,19 +679,24 @@ MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.uno
 MARCHES = MARCH_FIELDS | {MARCH_ARRIVED}
 
 
+def worst_bodily_wrong(p: Person, against: str, fx) -> float:
+    """THE WEIGHT OF THE WORST SINGLE UNANSWERED DEATH OR WOUND `against` did `p` or their kin, as it was done (`serious_wrong`, which says what counts); 0 where there is none."""
+    own = {p.id} | (_kin(p) if fx.get("kin_bond") else set())
+    worst = max((weight for claims, weight in
+                 _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                             1, fx.get("kin_bond"))       # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
+                 if claims[0].predicate in BODILY_HARM and claims[0].subject in own), default=0.0)
+    # [canonical: ED-SC-0106] the digits only clear floating-point dust from a sum
+    return round(worst, 6)
+
+
 def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
     """v19 DUELS (ED-SC-0106): has `against` done `p` or theirs a serious wrong that is unanswered? THE SINGLE WORST ONE, AS IT WAS DONE: one deed of `_deed_wrongs`' measure that
     was a death or a wound to them or their kin (`_own_wrongs`; nothing else is serious), unfaded and undiscounted for doubt (the deed as done, to anyone who
     holds a claim of it at all), at `Fixtures.serious_wrong`. A court's judgement answers nothing here yet: no claim says which wrong was judged. Many small ones do not add up to it, and it does not wear off (fading goes on governing regard,
     forgiveness and who bothers to call out); it is answered by being forgiven or fought over (the forgiveness mark, `forgiven_since`), and a grudge kept after the deed is
     forgotten is no one deed. Rounded so a wrong that comes to the line by addition reaches it. `tick` is taken for the readers' one shape."""
-    own = {p.id} | (_kin(p) if fx.get("kin_bond") else set())
-    worst = max((weight for claims, weight in
-                 _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
-                             1, fx.get("kin_bond"))       # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
-                 if claims[0].predicate in BODILY_HARM and claims[0].subject in own), default=0.0)
-    # [canonical: ED-SC-0106; the line is `Fixtures.serious_wrong`] the digits only clear floating-point dust from a sum
-    return round(worst, 6) >= fx.get("serious_wrong")
+    return worst_bodily_wrong(p, against, fx) >= fx.get("serious_wrong")
 
 
 TENURE_CLOSED = "tenure.closed"             # a hold, an oath or a commitment ended
@@ -1116,6 +1121,18 @@ def _touched_worth(p: Person, c, lean: float, sworn_bond: float = 0.0, kin_bond:
 def _toward(p: Person, other: str) -> float:
     """What `p` feels for `other` on `[-1, +1]`, stored half only (as `_bond` reads it); his own self is `+1`."""
     return 1.0 if other == p.id else max(-1.0, min(1.0, stance_toward(p, other) / STANCE_MAX))
+
+
+#: The kinds that say an order was given: what the verbs that proclaim one emit (`rosters.yaml: proclaimed`), never spelt.
+ORDER_GIVEN_KINDS = tuple(sorted({k for verbs in PROCLAIMED.values() for v in verbs for k in VERB_TABLE[v].emits} & set(_verbs.DEED_KINDS)))
+
+
+def giver_seen(ledger, order: str) -> Optional[str]:
+    """WHO THE HOLDER SAW GIVE `order`, by their own ledger alone (AX-2), or `None`: the hand their sighting of the giving names (`_named_hand`). Whoever only handed the paper on is never
+    named, nor is the judge of an order a sentence carries, whose sighting is filed under the sentenced."""
+    filed = _filed(ledger)
+    given = next((c for k in ORDER_GIVEN_KINDS for c in filed.cell(order, k) if c.firsthand), None)
+    return None if given is None else _named_hand(filed.seen[0].get((order, given.when, given.lap), ()), order, _KIND_STRATA[given.predicate])
 
 
 def done_to_holder(c) -> bool:
@@ -2280,20 +2297,6 @@ def has_seen(p: Person, other: str) -> bool:
     return any(c.predicate == SEEN_PREDICATE and not c.chain and getattr(c.value, "who", None) == other for c in p.ledger)
 
 
-def believed_clock(p: Person, name: str, of_claim: dict) -> float:
-    """v12 B21d.02 (CR-89 commit (1)): THE CLOCK `name` AS `p` BELIEVES IT -- the one fold (`queries/clock.py::clock_fold`, the row `data/rosters.py::clocks()[name]`)
-    over the Events `p` holds a claim of, each Event ONCE however many of his claims report it (distinct origins, `ED-IN-0322`). `of_claim` is
-    `world_q.clock_events_by_claim(w)`, the attributed Event each deposited claim came from (a Claim names no Event; the log's `claim.deposited` does); a claim of his
-    counts where it reports that Event's kind (the event-kind claim WITNESS deposits, predicate the kind). He believes less than the truth by what he never heard and
-    what his ledger evicted; a retold claim (`tell`) was deposited from the telling, not the Event, and does not reach the fold (a FOUND claim does: `world_q._by_claim` reads its trail Event). NAMED LIMIT (Lens B, `04` §C.11): the `ClockEvent` a claim maps to carries the actor's faction as the WORLD attributes it (`world_q.clock_events`, the act store), which the plan's CR-89 (1) instruction asks for and §C.11's own-ledger standard does not admit; a holder of a claim of a Church seizure counts it for the Church feeders without his ledger naming the doer. Every consumer is behind a switch that ships off (`rosters.yaml: tables.clocks.triggers`). Computed when asked, stored nowhere."""
-    seen = {}
-    for c in p.ledger:
-        ce = of_claim.get(c.id)
-        if ce is not None and c.predicate == ce.kind:
-            seen[ce.event] = ce
-    return clock_fold(seen.values(), clocks()[name])
-
-
 def refused_before(p: Person, kinds: tuple, subject: str, tick: int = 0, decay: int = 0) -> int:
     """THE PRESENT CONFIDENCE (`0..confidence_default`) OF THE NEWEST CLAIM IN WHICH `p` WAS HIMSELF REFUSED THIS OPPORTUNITY, else `0`.
 
@@ -2347,7 +2350,7 @@ def conviction_stand(p: Person, affiliation: str) -> float:
 
 def stands_for(p: Person, reading: str) -> tuple:
     """THE AFFILIATIONS `p` HOLDS, sorted by name, for every yes/no question (is he commensurate with another, does his own set
-    strain, can this act scar him, which creed can a crisis fold into). `reading` is a member of `rosters.yaml: held_readings`, refused
+    strain, can this act scar him). `reading` is a member of `rosters.yaml: held_readings`, refused
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
@@ -2757,8 +2760,8 @@ def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
 # proportionally) and 3+ (crisis, terminal). IN-08 H9 reads THRESHOLD 2 ONLY: threshold 1 has no
 # mechanism anywhere, and 3 is H13's (G-Q6, `conviction_after_crisis` below). Each count is the
 # ruled threshold, not a swept value.
-SCAR_WEIGHT_SHIFT_AT = 2  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 2 as the weight shift; the fraction shifted is the swept `scar_weight_shift`]
-SCAR_CRISIS_AT = 3  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
+SCAR_WEIGHT_SHIFT_AT = state_line("scars", "weakens")  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 2 as the weight shift; the fraction shifted is the swept `scar_weight_shift`]
+SCAR_CRISIS_AT = state_line("scars", "crisis")  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
 
 
 #: v9 IN-71 (H-188, deleted at R02.ch; read at `71db060bc`; Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
@@ -2910,12 +2913,13 @@ def _step(held: dict, x: str, steps: int) -> None:
         held[x] = max(AFFILIATION_FLOOR, min(AFFILIATION_CEILING, held[x] + steps))
 
 
-def _fold_or_destroy(held: dict, x: str, stood: frozenset) -> bool:
+def _fold_or_destroy(held: dict, x: str, stood: frozenset, heirs: tuple) -> bool:
     """TODAY'S TWO BUILT BRANCHES for the creed `x` in crisis, applied to `held` in place: FOLD into the highest-held incompatible co-held creed
-    (ties to the first by name), else DESTROYED where nothing else is held. `stood` is the set `stands_for` names (B38.01): an heir is
-    in it, and "something else is held" is a member of it. False, `held` untouched, where neither applies (RESTABILISE, not built)."""
+    (ties to the first by name), else DESTROYED where nothing else is held. `heirs` are the creeds the person STANDS FOR (`stands_for(p, "stands")`), whatever `stood` reads: nobody's
+    broken faith makes them a believer in what they stand against. `stood` is the set `stands_for` names (B38.01), and "something else is held" is a member of it. False, `held`
+    untouched, where neither applies (RESTABILISE, not built)."""
     heirs = [y for y in sorted(held)
-             if y != x and y in stood and frozenset((x, y)) in _aff.INCOMPATIBLE]
+             if y != x and y in heirs and frozenset((x, y)) in _aff.INCOMPATIBLE]
     if heirs:
         y = max(heirs, key=held.__getitem__)
         held[y] = min(AFFILIATION_CEILING, held[y] + held[x])
@@ -2945,10 +2949,11 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
         (`data/affiliations.py::INCOMPATIBLE`, the one loaded relation): `x`'s intensity transfers
         to `y` and `x` drops. With several such `y`, the highest-held takes it, ties to the first
         by name (the draft's *"highest-weighted other element"*; the name order is only the tie
-        rule). The sum is clamped to the intensity's ceiling [ASSUMPTION: the spine is closed,
+        rule). `y` is a creed he STANDS FOR, above the scale's midpoint, at every `reading`: with a trace of a
+        creed he stands against and no other, there is no heir and the branches below apply. The sum is clamped to the intensity's ceiling [ASSUMPTION: the spine is closed,
         `conviction_map` refuses past it].
-      * RESTABILISE -- `x` is co-held with nothing it is incompatible with, and something else is
-        held: the draft's branch is "the threshold-2 mechanism continuing". NOT BUILT -- the vector
+      * RESTABILISE -- `x` has no heir, and something else is held, compatible or a trace of a creed he
+        stands against: the draft's branch is "the threshold-2 mechanism continuing". NOT BUILT -- the vector
         is left as it is. The threshold-2 mechanism is a reader over PURSUIT weights (H9's
         `crisis_weights`, a float fraction); `conviction` is an int on the 0-5 spine, so moving it
         by that fraction needs a rounding rule nobody has chosen.
@@ -2994,10 +2999,10 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
         `affiliation_engagement` and so scarred every co-held creed alike; a per-affiliation cell is `shared=False`, the highest-held, unchanged. This
         reverses `max` to `min` for the shared column and for nothing else. [ASSUMPTION; medium; Jordan to correct: the lowest-intensity creed is the
         one a blanket wound breaks first, folding into the creed he holds hardest; revert: `shared=False`.]
-      * `reading` (B38.01, `20_NARRATIVE_A` edit 4b; `Fixtures.held_reading`) is which creeds are held: the creed in crisis, the heir of a FOLD and
+      * `reading` (B38.01, `20_NARRATIVE_A` edit 4b; `Fixtures.held_reading`) is which creeds are held: the creed in crisis and
         the "something else is held" test of RESTABILISE and DESTROYED each read `stands_for(p, reading)`. `"any"` is every creed held above 0,
         today's reading, and the default. (The draft's "held above threshold" was read as above 0 and is reversed only under `"stands"`.)"""
-    stood = frozenset(stands_for(p, reading))
+    stood, heirs = frozenset(stands_for(p, reading)), stands_for(p, "stands")
     if band is not None and band not in CRISIS_BANDS:
         raise ValueError(f"conviction_after_crisis band {band!r} is not a row of `tables.crisis_bands` {sorted(CRISIS_BANDS)}")
     if not p.conviction:
@@ -3014,7 +3019,7 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
     x = (min if shared else max)(crisis, key=held.__getitem__)
     where = f"{p.id}: conviction after crisis"
     if band is None:
-        if not _fold_or_destroy(held, x, stood):          # RESTABILISE -- not built (above)
+        if not _fold_or_destroy(held, x, stood, heirs):          # RESTABILISE -- not built (above)
             return p.conviction, {}
         return conviction_map(held, where=where), {}
     delta: dict = {}
@@ -3027,7 +3032,7 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
             if _CRISIS_SCAR_SETTINGS[value] != scar.get(x, 0):
                 delta[x] = _CRISIS_SCAR_SETTINGS[value] - scar.get(x, 0)
         elif kind == "branch" and value == _FAILURE_BRANCH:
-            if not _fold_or_destroy(held, x, stood):      # the third arm, where today's RESTABILISE was not built: no person in crisis is a no-op
+            if not _fold_or_destroy(held, x, stood, heirs):      # the third arm, where today's RESTABILISE was not built: no person in crisis is a no-op
                 _step(held, x, -_FAILURE_STEP)
         else:
             raise ValueError(f"crisis band {band!r}: write {kind}: {value!r} is not one this reader knows")

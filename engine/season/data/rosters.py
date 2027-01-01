@@ -1638,7 +1638,7 @@ FOUNDED_REVOCATION = _OFFICES_DOC["founding"]["revocation"]
 # and `data/` may not import `state/`.
 SUCCESSIONS = {str(k): ((str(v),) if isinstance(v, str) else tuple(str(t) for t in v))
                for k, v in roster_map("successions", "values").items()}
-# v10 CP-T02-06 (B10-10): WHO CARRIES ON A SEATED PERSON'S LINE, in the order they are offered
+# v10 CP-T02-06 (B10-10), ED-WR-0137: THE ORDER IN WHICH THOSE A PLAYER MAY TAKE UP ARE SHOWN when their character dies
 # (`rosters.yaml: continuation_ties`, ORDERED). The reader per member is `queries/world_q.py::_TIE_READERS`,
 # cross-checked there at import (`data/` may not import `queries/`, `SUCCESSIONS`' reason).
 CONTINUATION_TIES = roster("continuation_ties", ordered=True)
