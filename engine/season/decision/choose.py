@@ -58,7 +58,7 @@ from ..gaps import Forbidden, Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (telling_costs, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (telling_costs, whose_hand, wrong_known, faith_in, cause_against, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -1133,6 +1133,13 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
     wrong, tells = wrong_known(p, on, asker), {x.operands.get(IN_CONFIDENCE_KEY): x for x in cands if not VERB_TABLE[x.verb].false_word}       # one way of telling it of each that could be told aloud or in confidence
     if wrong is not None and all(x.operands["said"][:3] != wrong[:3] for x in cands):
         cands += [Candidate(x.verb, x.subject, {**{k: v for k, v in x.operands.items() if k != SAID_RANK_KEY}, "said": wrong}) for x in tells.values()]
+    # WHOSE DOING IT WAS, WHERE THEY KNOW: told with the deed; or kept back, and the deed told without it, where naming them would cost something: a part of the truth
+    for x in [x for x in cands if not VERB_TABLE[x.verb].false_word]:
+        if (hand := whose_hand(p, x.operands["said"])) is None:
+            continue
+        part, full = x.operands["said"]._replace(pairing=None), hand[1]
+        cands.remove(x)
+        cands += [Candidate(x.verb, x.subject, {**x.operands, "said": y}) for y in ((full, part) if telling_costs(p, asker, full) else (full,))]
     memo = deliberation_memo(p, fx)
     feels = feeling_toward(p, asker, fx)
     gain, share = stance_scalers(fx)

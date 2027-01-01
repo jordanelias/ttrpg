@@ -4390,6 +4390,18 @@ def _passed_on_as(c, said: "Said") -> bool:
     return (c.subject, c.predicate, c.value, c.chain) == (said.subject, said.predicate, said.value, tuple(said.chain))
 
 
+def whose_hand(p: Person, said: "Said") -> Optional[tuple]:
+    """FIELDWORK: `(who did the deed `said` tells of, that deed told with their name)`, as `p` holds it, where `said` is about the one or the thing it was done to; `None` where it is no such deed, or `p` does not know who
+    did it. One reading of whose a deed was (`_concluded`); `p`'s own among them."""
+    if not is_deed(said):
+        return None
+    its = [c for c in _filed(p.ledger).cell(said.subject, said.predicate) if _passed_on_as(c, said)]
+    for c, to, doer in _concluded(p.ledger, "", (said.predicate,)) if its else ():
+        if to == said.subject != doer and any((c.when, c.lap, c.chain) == (x.when, x.lap, x.chain) for x in its):
+            return doer, (said._replace(pairing=paired_sighting(c, _seen_index(p.ledger))) if c.predicate in PAIRED_KINDS else cited_said(c))
+    return None
+
+
 def gives_away(p: Person, hearer: str, said: "Said") -> dict:
     """FIELDWORK: WHOM `p` GIVES AWAY BY TELLING `hearer` `said`, as `p` has it: `{"wrong": whoever did it, "confidence": whoever told them in confidence}`, either left out where there is nobody; only the second where
     they are one person, whose own confession it was. A wrong is a deed `offences.yaml` lists, laid at the door of a person `p` knows, or is tied to, and holds did it (`charge_offence`): never of the place, the paper or the
@@ -4400,6 +4412,9 @@ def gives_away(p: Person, hearer: str, said: "Said") -> dict:
     people = {p.id, *known_persons(p.ledger, p.id), *(t.object for t in p.tenures if t.kind in ("kin", TIE_KIND))} - {hearer}
     hands = (x for x in (said.subject if said.touched != said.subject else None, getattr(said.pairing, "who", None)) if x in people)
     wrong = next((x for x in hands if charge_offence(p.ledger, x, said)[1] is not None), None)
+    if wrong is None and said.predicate == SEEN_PREDICATE and (who := getattr(said.value, "who", None)) in people:       # to say they were seen at it says who did what was done there then
+        wrong = who if any(c.seen_at == said.as_of and (its := whose_hand(p, cited_said(c))) is not None and its[0] == who and charge_offence(p.ledger, who, its[1])[1] is not None
+                           for c in _filed(p.ledger).about_subject(said.subject)) else None
     told = next((x for x in confided_outside(p.ledger, said, hearer) or () if x != p.id), None)
     return {k: x for k, x in (("wrong", None if wrong == told else wrong), ("confidence", told)) if x is not None}
 
@@ -4426,6 +4441,7 @@ def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool,
       * who is listening, `hearer` or one of `there`: how ill they think of them.
     So the honest may be uneasy, and a practised liar with nothing at stake is not. Their own memory and ties. `said`: what they told, or `None`. [ASSUMPTION; medium; Jordan to correct]"""
     worst = [x for x in (None if false else said, said_of(p.ledger, on, fx, p, tick=tick), wrong_known(p, on, hearer)) if x is not None]
+    worst += [full[1] for x in worst if (full := whose_hand(p, x)) is not None]
     kept = max((telling_costs(p, hearer, x) for x in worst), default=0.0) / OWN_WORTH["self"]
     lie = 1.0 - (p.capability or {}).get("deceit", 0) / CAPABILITIES["deceit"].ceiling if false else 0.0
     hurt = None if said is None or false or said.predicate not in HARM_GRADES else _done_to(said)
@@ -4438,12 +4454,14 @@ def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool,
 
 def misfits(p: Person, on: str, teller: str, said: "Optional[Said]") -> bool:
     """FIELDWORK (ED-FI-0061): DOES WHAT `teller` ANSWERED ABOUT `on` NOT FIT WHAT `p` REMEMBERS: it says otherwise than their own eyes (`shown_false`), or than a later look they have heard of the same season (`contradicts`: what was so before may have changed since), or it
-    passes over a wrong they know `on` did. Which of the two is right it does not say. `said` is `None` where the teller said they knew nothing. Their own memory alone."""
+    passes over a wrong they know `on` did, or leaves out who did a thing where they know who. Which of the two is right it does not say. `said` is `None` where the teller said they knew nothing. Their own memory alone."""
     known = (listed_wrong(p.ledger, on) or (None,))[0]
     if known is not None and teller not in known.chain and (said is None or said[:3] != known[:3]):
         return True
     if said is None:
         return False
+    if is_deed(said) and getattr(said.pairing, "who", None) is None and any(teller not in c.chain and whose_hand(p, cited_said(c)) is not None for c in _filed(p.ledger).cell(said.subject, said.predicate)):
+        return True
     return shown_false(p, said, getattr(said.pairing, "who", None)) or (
         is_cell(said) and said.predicate != KNOWN_PERSON_CLAIM.get("predicate") and said.as_of is not None
         and any(contradicts(c, said) and c.seen_at >= tuple(said.as_of) and c.seen_at[0] == said.as_of[0] and c.chain[-1:] != (teller,) for c in _filed(p.ledger).cell(said.subject, said.predicate)))
