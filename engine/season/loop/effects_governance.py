@@ -60,7 +60,7 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     `dispensation` -- `issue`'s one document, through `_mint_document`, the one mint -- drawn up at the seat's rung and held by
     the sender: `terms` the man ordered (the act's `subject`), `to` the same man as its ADDRESSEE, `at` the place he is sent to
     (the act's `dest`, `_req_dispatch`'s Rung inside the seat's purview; `None` for a muster, which names no place), `order` the
-    act's `deed`, the order's kind (`_req_dispatch` refuses an order with none), `force` `None` (an order is not drawn: no contest sits on
+    act's `deed`, the order's kind, `about` whom one sent to see asks after (`_req_dispatch` refuses an order with none), `force` `None` (an order is not drawn: no contest sits on
     `dispatch`, `14_VERBS_BINDING_D` UNDECIDED (U2)). `rosters.yaml: proclaimed` lists `dispatch` beside `issue`, so WITNESS
     deposits its content to whoever learns it was given and the man answers it as he answers a decree: `comply` relocates him
     (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second."""
@@ -68,7 +68,7 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     man = subject_of(a)
     # mustering is done to the towns the commander would draw men from; the other deeds are done to nobody
     towns = sorted({t for c, *_ in world_q.levy_cohorts(w, man) if not world_q.barred_from_raising(w, world_q.faction_holding(w, man), c) and (t := world_q.settlement_at(w, world_q.lives_in(w.persons[c]))) is not None}) if d.get("deed") == "muster" else []
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed"), **signed(w, a), "touches": towns}, _seat_rung(w, a))
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed"), **signed(w, a), "touches": towns, **({"about": d.get("about")} if d.get("deed") == "see" else {})}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":
