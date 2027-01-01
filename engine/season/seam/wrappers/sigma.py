@@ -1273,8 +1273,8 @@ def _burns_a_paper(verb: str) -> bool:
 
 
 def _rises_at_a_place(verb: str) -> bool:
-    """DOES AN ACT OF `verb` RISE AGAINST A PLACE'S WALLS (v16 B38.84; B38.51 §1)? `_guards_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is
-    offered to `Restive` (`data/verbs.py::RESTIVE_CLASS`), so `garrison` (`world_q.fortification_of` of the subject rung) is a term of its obstacle and no other row's."""
+    """DOES AN ACT OF `verb` RISE AGAINST WHO HOLDS A PLACE (v16 B38.84; B38.51 §1)? `_guards_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is
+    offered to `Restive` (`data/verbs.py::RESTIVE_CLASS`), so `garrison` (`world_q.soldiers_in` of the subject rung) is a term of its obstacle and no other row's."""
     row = VERB_TABLE.get(verb)
     return row is not None and row.referent_class == RESTIVE_CLASS
 
