@@ -64,14 +64,12 @@ from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
-from ..data.rosters import clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data import goals as _goals
 from ..data.geography import on_ground
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
-from .clock import clock_fold                # B21d.02: the one fold of a clock
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
@@ -2297,20 +2295,6 @@ def has_seen(p: Person, other: str) -> bool:
     """Has `p` SEEN `other`: does his ledger hold an untold `seen` claim whose `who` is `other` (`heritage_regard` reads the same deposit)? The
     reading of a person he has laid eyes on; a person known only by report or not at all is not seen. Person-side (AX-2)."""
     return any(c.predicate == SEEN_PREDICATE and not c.chain and getattr(c.value, "who", None) == other for c in p.ledger)
-
-
-def believed_clock(p: Person, name: str, of_claim: dict) -> float:
-    """v12 B21d.02 (CR-89 commit (1)): THE CLOCK `name` AS `p` BELIEVES IT -- the one fold (`queries/clock.py::clock_fold`, the row `data/rosters.py::clocks()[name]`)
-    over the Events `p` holds a claim of, each Event ONCE however many of his claims report it (distinct origins, `ED-IN-0322`). `of_claim` is
-    `world_q.clock_events_by_claim(w)`, the attributed Event each deposited claim came from (a Claim names no Event; the log's `claim.deposited` does); a claim of his
-    counts where it reports that Event's kind (the event-kind claim WITNESS deposits, predicate the kind). He believes less than the truth by what he never heard and
-    what his ledger evicted; a retold claim (`tell`) was deposited from the telling, not the Event, and does not reach the fold (a FOUND claim does: `world_q._by_claim` reads its trail Event). NAMED LIMIT (Lens B, `04` §C.11): the `ClockEvent` a claim maps to carries the actor's faction as the WORLD attributes it (`world_q.clock_events`, the act store), which the plan's CR-89 (1) instruction asks for and §C.11's own-ledger standard does not admit; a holder of a claim of a Church seizure counts it for the Church feeders without his ledger naming the doer. Every consumer is behind a switch that ships off (`rosters.yaml: tables.clocks.triggers`). Computed when asked, stored nowhere."""
-    seen = {}
-    for c in p.ledger:
-        ce = of_claim.get(c.id)
-        if ce is not None and c.predicate == ce.kind:
-            seen[ce.event] = ce
-    return clock_fold(seen.values(), clocks()[name])
 
 
 def refused_before(p: Person, kinds: tuple, subject: str, tick: int = 0, decay: int = 0) -> int:

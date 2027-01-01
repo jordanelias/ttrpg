@@ -15,7 +15,7 @@ derivation (15 - `registers`/`verdict_reasons`/`stakes_grade` + `quorum` = 13). 
 `disposal` is renamed `close` (`bench`, `declared`, `hearers`, `consent`; `exchange` is `abridged(row)`'s alone). The file also carries the
 `rites:`, `context:` and `disposal:` blocks, loaded before the rows and exposed as `RITES`, `CONTEXT`, `DISPOSAL`.
 ⚠ B27.16 (ARR edit 5) DELETES THE KEYS NOTHING READ -- `records_dissent`, `venue_min_rank`, `term_required`, `appeal_basis`, `interposed`, `disposal_reach` -- AND THE `speech_kinds:`
-roster with its loader: a key lands WITH the reader that needs it. `bench_basis` stays for `determining_arrangement` and `floor` for `seam/wrappers/sigma.py`; `appeal_to` (`state/gate.py::may_appeal`),
+roster with its loader: a key lands WITH the reader that needs it. `bench_basis` stays, checked as it is loaded, and `floor` for `seam/wrappers/sigma.py`; `appeal_to` (`state/gate.py::may_appeal`),
 `ballots` and `disposes_to` (`loop/effects_information.py`) have their readers. The row now carries fifteen keys (`ballots` and `disposes_to` optional, as `quorum` and `appeal_to` are).
 
 ⚠ C-1 IS REPORTED, NOT REFUSED, AND THE REASON IS STATED RATHER THAN QUIETLY DECIDED.
@@ -530,15 +530,3 @@ def counted(row: dict) -> dict:
 def in_form(arrangement: dict, form: str) -> dict:
     """A `proceeds:` entry's arrangement in its `form`: `abridged(row)` for `form: abridged`, the row itself otherwise."""
     return abridged(arrangement) if form == "abridged" else arrangement
-
-
-#: v12 B21d.04's reading, moved here as its one owner at B21d.06 (`harness/clocks.py` and `queries/world_q.py` read it).
-PREFERRED_ARRANGEMENT = "parliamentary_debate"
-
-
-def determining_arrangement() -> str:
-    """THE ARRANGEMENT BREAKDOWN COUNTS SITTINGS OF (CR-89 (2)): `parliamentary_debate` where `arrangements.yaml` carries it, else the first row whose bench's
-    basis is `determine` (a sitting that can determine)."""
-    if PREFERRED_ARRANGEMENT in ARRANGEMENTS:
-        return PREFERRED_ARRANGEMENT
-    return next(i for i, r in ARRANGEMENTS.items() if r["bench_basis"] == "determine")
