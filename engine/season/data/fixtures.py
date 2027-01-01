@@ -1795,6 +1795,9 @@ DEFAULT_FIXTURES = Fixtures(
     # Its level ships `plain` (B98.19): the lowest level at which no band is more than 80% of the draws pooled over the seeds (Failure reads 75% at `plain`, 89% at `routine`, which fails the rule).
     # [ASSUMPTION; medium; Jordan to correct: the 80% bound and `plain` as the level -- basis: B98.19's rule, "the lowest level that passes"; revert: `notice_arm: off`, `notice_ob: routine`]
     notice_arm="on",                   # `H-496`, swept off (control) / on (SHIPPED, R07.fi B98.18)
+    # `keeping_ob`: how hard a season's ordinary work in a town is, a level of `difficulty_levels` (`loop/keeping.py`). At `demanding` an ordinary lord loses as much grain as the flat rate did. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2436 -- site: Fixtures keeping_ob, graded `assumption`; chosen so that an average lord leaves the realm no hungrier, swept over the four levels]
+    keeping_ob="demanding",            # `H-2436`, swept plain / routine / demanding (SHIPPED) / hard
     notice_ob="plain",                 # `H-496`, swept plain (SHIPPED, R07.fi B98.19) / routine / demanding / hard
     # B38.05 (`20_NARRATIVE_C` edit 2). WHETHER A CHANGE OF HOLDER REACHES WHOEVER THE EVENT REACHES AS A CLAIM: `deposit_holder` `on` (SHIPPED) mints, for each recipient of a deposit of an Event whose changes
     # open or close a `hold` on an Office or a Rung, `(object, "held_by", the subject of the live hold after the Event, or None)` at the Event's own source and confidence, so a man the Event does not reach
@@ -2413,6 +2416,9 @@ def load() -> None:
             raise Forbidden(f"`DIFFICULTY_OB_ARMS[{arm!r}]` sizes {list(arm_sizes)}, and `rosters.yaml: difficulty_levels` names {list(levels)}", "data/fixtures.py",
                             needs="one size per difficulty level, in the roster's order, in every arm",
                             law="T13 edit 1 -- the arms are one table at two sizes; an arm that skips a level answers for it with a KeyError mid-season")
+    if DEFAULT_FIXTURES.get("keeping_ob") not in DIFFICULTY_LEVELS:
+        raise Forbidden(f"`Fixtures keeping_ob` is {DEFAULT_FIXTURES.get('keeping_ob')!r}", "data/fixtures.py",
+                        needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}", law="ED-FA-0158 (H-2436) -- a season's keeping is as hard as a level the ladder names")
     if DEFAULT_FIXTURES.get("notice_ob") not in DIFFICULTY_LEVELS:
         raise Forbidden(f"`Fixtures notice_ob` is {DEFAULT_FIXTURES.get('notice_ob')!r}", "data/fixtures.py",
                         needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}",
