@@ -513,7 +513,7 @@ def test_a_wall_is_stormed_in_waves(monkeypatch):
     assert abs((front[2][2] - front[0][1]) - (max(line) - min(line))) < 11 and abs((front[2][2] + front[0][1]) - (max(line) + min(line))) <= 2
     assert abs((front[3][1] + front[3][2]) - (front[4][1] + front[4][2])) <= 2, 'each wave is centred on the one before'
     # A wing held back stands clear of the waves, and a garrison is as wide as its foot, not as its foot and the archers behind them.
-    storm(OrderOfBattle((UnitRow('a', 'heavy_infantry', 3000.0), UnitRow('b', 'crossbow', 1000.0), UnitRow('c', 'cavalry', 1000.0), UnitRow('d', 'levy', 3000.0)), 'refused_flank'), OrderOfBattle((UnitRow('s', 'spearmen', 3000.0),)))
+    storm(OrderOfBattle((UnitRow('a', 'heavy_infantry', 3000.0), UnitRow('b', 'crossbow', 1000.0), UnitRow('c', 'cavalry', 1000.0), UnitRow('d', 'levy', 3000.0)), formation='refused_flank'), OrderOfBattle((UnitRow('s', 'spearmen', 3000.0),)))
     storm(OrderOfBattle(tuple(UnitRow(f'u{i}', 'heavy_infantry', 3000.0) for i in range(3))), OrderOfBattle((UnitRow('s', 'spearmen', 3000.0), UnitRow('t', 'archers', 3000.0))))
     for army, _town in (fields[0], *fields[2:]):
         stand = [p for u in army.units for p in u.cell_positions().values()]
