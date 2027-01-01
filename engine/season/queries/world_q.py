@@ -3169,8 +3169,8 @@ ROAD_ASK = next(a.id for a in asks() if "covenant" in a.acts)
 
 
 def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sent: Optional[str] = None) -> tuple:
-    """WHAT A PETITION SAYS AND ASKS (v19 PLEA), `(cause, ask ids)`: the cause of the hunger in the town `terms` lies in (the one standing on the log, else read now, else for a crowd
-    that went short itself more mouths than food), or for a man complained of no cause; the asks of that matter (`asks.yaml`) whose act the addressee `to`'s seats are granted, in the file's
+    """WHAT A PETITION SAYS AND ASKS (v19 PLEA), `(cause, ask ids)`: the cause of the hunger in the town `terms` lies in (the one standing on the log, else read now, else a harvest that has just failed
+    there with too little put by, before anyone goes hungry of it, else for a crowd that went short itself more mouths than food), or for a man complained of no cause; the asks of that matter (`asks.yaml`) whose act the addressee `to`'s seats are granted, in the file's
     order. `(None, ())` for a matter nothing can be asked about. Resolver-side and read-only."""
     person = terms in w.persons
     cause = None
@@ -3178,7 +3178,7 @@ def petition_asks(w: World, terms, to, filer: Person, carried: bool = False, sen
         town = settlement_at(w, terms) if terms in w.rungs else None
         if town is None:
             return None, ()
-        cause = sent or _recorded_cause(w, town) or hunger_cause(w, town, subsistence_draw(w)) or (TOO_MANY_MOUTHS if filer.is_cohort and went_hungry(w, filer.id) else None)
+        cause = sent or _recorded_cause(w, town) or hunger_cause(w, town, subsistence_draw(w)) or (HARVEST_FAILED if harvest_tick(w) == w.tick and failed_harvest_at(w, town) else None) or (TOO_MANY_MOUTHS if filer.is_cohort and went_hungry(w, filer.id) else None)
         if cause is None:
             return None, ()
     pleading = person and pleads_for(w, filer, terms)      # v19 STRAWS: one who cares for a held man asks his release, and only that

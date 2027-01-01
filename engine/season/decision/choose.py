@@ -41,7 +41,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
-from ..data.instruments import ALSO_KEY
+from ..data.instruments import ALSO_KEY, INSTRUMENTS
 from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
@@ -277,7 +277,7 @@ _PLEA_GRANTS_DONE_AT = ("march", "covenant")
 
 
 def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
-    """AN ANSWER TO A PLEA IS WEIGHED BY THE ASKER (v19 PLEA): their regard, for a grant and against a no; a march or an offer of peace keeps its own feeling too. Any other
+    """AN ANSWER TO A PLEA IS WEIGHED BY THE ASKER (v19 PLEA): their regard, for a grant and against a no, less what the paper granted has the lord promise; a march or an offer of peace keeps its own feeling too. Any other
     Candidate is `_toward_arm`'s."""
     pleader = (getattr(c, "operands", None) or {}).get(PLEADER_KEY)
     if not pleader or fx.get("stance_polarity") not in ("declared", "beneficiary"):
@@ -288,7 +288,10 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         memo[pleader] = regard(p, pleader, fx)
     r = _bounded(memo[pleader], fx.get("stance_clamp"))
     own = _toward_arm(p, c, fx, memo) if c.verb in _PLEA_GRANTS_DONE_AT else 0.0
-    return own - r if c.verb in REFUSING_ANSWERS else own + r
+    if c.verb in REFUSING_ANSWERS:
+        return own - r
+    form = INSTRUMENTS.get(c.operands.get(FORM_KEY)) if "at" in c.operands else None      # ED-FA-0144: what the lord swears not to do to the town costs them, clause by clause, as any promise does (`promise_cost`)
+    return own + r - ltr_sum(promise_cost(p, x.kind, c.operands["at"], fx) for x in (form.forbears if form else ()) if x.by == "grantor")
 
 
 def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
