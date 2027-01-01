@@ -25,27 +25,39 @@ def _let_go(w, who, what):
 
 
 def _wanter(w):
-    """Somebody with a live want of their own and two neighbours in their town, and one person in another."""
+    """Somebody with a live want of their own and five neighbours in their town standing elsewhere in it, and one person in another."""
     town = lambda p: next((r for r in world_q.ancestry(w, world_q.place_of(w, p)) if w.rungs[r].kind == "settlement"), None)
     people = [p for p in sorted(w.persons) if not w.persons[p].is_cohort]
     for who in people:
         aim = next((t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("prop_")), None)
         near = [p for p in people if p != who and town(p) == town(who) and world_q.place_of(w, p) != world_q.place_of(w, who)]
-        if aim and len(near) >= 2:
-            return who, aim, near[0], near[1], next(p for p in people if town(p) not in (None, town(who)))
-    raise AssertionError("fixture: nobody with a want has two neighbours")
+        if aim and len(near) >= 5:
+            return who, aim, near, next(p for p in people if town(p) not in (None, town(who)))
+    raise AssertionError("fixture: nobody with a want has five neighbours")
 
 
 def test_an_aim_given_up_is_heard_of_only_by_those_near_who_were_told_of_it():
+    """Told of it in person, won over to it by argument (which leaves its point, a wish about whom it concerns); not one told by somebody else, one who heard somebody ELSE utter it, one never told, or one far away."""
     w = build_realm(0)
-    who, aim, told, untold, far = _wanter(w)
-    for n, p in enumerate((told, far)):
-        w.persons[p].ledger.append(Claim(f"c_aim{n}", p, aim, "exists:Proposition", 1, w.tick, "told_by", 75, "own", chain=(who,)))
-    w.persons[untold].ledger.append(Claim("c_aim_other", untold, aim, "exists:Proposition", 1, w.tick, "told_by", 75, "own", chain=(far,)))     # from somebody else
-    _d, ends = _let_go(w, who, aim)
+    who, aim, (told, argued, by_other, heard_other, untold, *_), far = _wanter(w)
+    prop = w.propositions[aim]
+    hear = lambda p, subject, predicate, chain=(): w.persons[p].ledger.append(Claim(f"c_{p}_{predicate}", p, subject, predicate, 1, w.tick, "told_by" if chain else "firsthand", 75, "own", chain=chain))
+    for p in (told, far):
+        hear(p, aim, "exists:Proposition", (who,))
+    hear(argued, prop.subject, f"ought:{prop.predicate}", (who,))
+    hear(by_other, aim, "exists:Proposition", (far,))
+    hear(heard_other, aim, "proposition.uttered")                 # nobody here made it: the utterance was not theirs
+    d, ends = _let_go(w, who, aim)
     for e in ends:
         assert aims_given_up(w, e) and not announced(w, e), e.kind
-        assert [_ch_reach(w, e, p) for p in (told, untold, far)] == [True, False, False], e.kind
+        assert [p for p in (told, argued, by_other, heard_other, untold, far) if _ch_reach(w, e, p)] == [told, argued], e.kind
+    before = {c.id for p in w.persons.values() for c in p.ledger}
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), ends)
+    there = {p for p in w.persons if world_q.place_of(w, p) == world_q.place_of(w, who)}
+    got = {p.id: {c.predicate for c in p.ledger if c.id not in before and c.predicate in ENDINGS} for p in w.persons.values()}
+    heard = {p: k for p, k in got.items() if k}
+    assert {who, told, argued} <= set(heard) <= there | {told, argued} and all(k == {"commitment.ended"} for k in heard.values()), heard
 
 
 def test_a_house_left_is_news_of_the_realm_and_is_heard_of_once():

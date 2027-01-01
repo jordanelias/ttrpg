@@ -6376,11 +6376,10 @@
         },
         "aim_told_kinds": {
           "source": "ED-IN-0635 (the coordinating session's ruling, 2027-01-01): an aim given up is known to whoever near had been told of it by them",
-          "note": "THE KINDS BY WHICH SOMEBODY HEARS ANOTHER'S AIM FROM THE ONE WHOSE IT IS, beside a telling that began with them: an utterance of it, and a plot laid or joined in their hearing. Read by `epistemic.py::_told_of_aim`. [ASSUMPTION; medium; Jordan to correct]",
+          "note": "THE KINDS BY WHICH SOMEBODY HEARS ANOTHER'S AIM FROM THE ONE WHOSE IT IS, beside a telling that began with them: an utterance of it, and a plot laid in their hearing. Whoever is in the plot knows it by that. Read by `epistemic.py::_told_of_aim`. [ASSUMPTION; medium; Jordan to correct]",
           "values": [
             "proposition.uttered",
-            "plot.laid",
-            "plot.joined"
+            "plot.laid"
           ]
         },
         "seat_founding_kinds": {
