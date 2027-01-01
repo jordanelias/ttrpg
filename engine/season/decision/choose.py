@@ -1989,10 +1989,16 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         scenes.insert(at, _Packed([act(later, OWN, None)], [later], 0, c, day if gone is None else gone.at, False))
         packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
 
-    # LOOK FIRST, ANSWER AFTER: whom he would send somebody to ask about, and what each petition put to him is about. An answer to a complaint he would have looked into stands back until it is known
-    # whether anybody is sent: then it waits for their word (`world_q.answers_waiting`), and else it is given now.
-    asks_after = {c.operands.get("about") for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") and (leans is None or leans(c))}
-    matter_of = {row[0]: row[2] for row in (i.split(ERRAND_SEP) for i, name in occasion.occasions if name == "plea_ask")} if asks_after and occasion is not None else {}
+    # LOOK FIRST, ANSWER AFTER: whom he would send somebody to ask about is settled just before his first answer to a complaint of them, so that the answer knows whether anybody is sent. If so it waits for
+    # their word (`world_q.answers_waiting`), and else it is given in its own place.
+    asks_after = {c.operands["about"] for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") and (leans is None or leans(c))}
+    matter_of = {row[0]: row[2] for row in (i.split(ERRAND_SEP) for i, name in occasion.occasions if name == "plea_ask") if row[2] in asks_after} if asks_after and occasion is not None else {}
+    answers_to = lambda c: matter_of.get((c.operands or {}).get("plea"))
+    for about in dict.fromkeys(filter(None, map(answers_to, ranked))) if matter_of else ():
+        looks = [c for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") == about]
+        rest = [c for c in ranked if c not in looks]
+        at = next(n for n, c in enumerate(rest) if answers_to(c) == about)
+        ranked = rest[:at] + looks + rest[at:]
 
     for n, c in enumerate(chain(ranked, waiting)):
         # Past what he would do first he does only what he leans to: none of his five is used up for its own sake, and no unwanted thing joins a meeting. Word that an order waits is
@@ -2000,12 +2006,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if leans is not None and any(not put_off(sc.acts[0].payload) for sc in scenes) and not leans(c):
             continue
         payload, seat = _payload_of(c), seat_of(p, c)
-        if (about := matter_of.get((payload or {}).get("plea"))) is not None and about in asks_after:
-            if n < len(ranked):
-                waiting.append(c)
-                continue
-            if any(x.verb == "dispatch" and (x.payload or {}).get("about") == about for sc in scenes for x in sc.acts):
-                continue
+        if matter_of and (about := answers_to(c)) is not None and any(x.verb == "dispatch" and (x.payload or {}).get("about") == about for sc in scenes for x in sc.acts):
+            continue
         offer = (c.operands or {}).get(ISSUER_SEAT_KEY)
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
         if leans is not None and c.verb in SEAT_CONTESTS:

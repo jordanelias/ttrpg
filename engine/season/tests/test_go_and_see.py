@@ -156,10 +156,11 @@ def test_a_lord_who_sends_to_look_answers_after():
     allow = Allowance(5, wrote=5, day=1, last=18, end=90)
     plan = lambda *cands: [a.verb for sc in pack_scenes(lord, list(cands), allow, w.fixtures, lambda *a: ":".join(a), q) for a in sc.acts]
     assert plan(no) == ["evade / defy"] and plan(no, look) == plan(look, no) == ["dispatch"]
-    shut = lambda: world_q.reach_query(w, lord, {})("evade / defy", dict(no.operands)).shut
-    assert not shut(), "CONTROL: nobody is sent"
+    answer = lambda: world_q.reach_query(w, lord, {})("evade / defy", dict(no.operands))
+    shut = lambda: answer().shut
+    assert (answer().shut, answer().form) == (False, WROTE), "CONTROL: nobody is sent"
     _run(w, d, Act(id="o1", actor=LORD, verb="dispatch", via=SEAT, payload=dict(look.operands), day=2))
-    assert shut() and world_q.answers_waiting(w, lord) == {"pet"}
+    assert shut() and world_q.answers_waiting(w, lord) == ({"pet"}, {"pet"})
     w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # a full memory
     _run(w, d, Act(id="more", actor=asker, verb="petition", payload={"record": "another", "subject": asker, "to": LORD, "from": world_q.place_of(w, asker)}))
     assert "pet" in world_q.pleas_held(w, lord), "a complaint that waits is not forgotten"
@@ -170,4 +171,4 @@ def test_a_lord_who_sends_to_look_answers_after():
         lord.ledger.pop()
     with pytest.MonkeyPatch.context() as m:
         m.setattr(world_q, "opening", lambda _w: (w.tick, stretch_days(w.fixtures, int(w.fixtures.get("season_laps")) - 1)[0]))
-        assert not shut(), "the last stretch: the answer is given, word or none"
+        assert (answer().shut, answer().form) == (False, REPLY), "the last stretch: the answer may be given, word or none, and costs no letter for having waited"
