@@ -10892,6 +10892,9 @@
               "order.given",
               "matter.determined"
             ],
+            "Record.resolution": [
+              "motion.carried"
+            ],
             "Wounded": [
               "body.changed"
             ],
