@@ -1642,6 +1642,7 @@ SUCCESSIONS = {str(k): ((str(v),) if isinstance(v, str) else tuple(str(t) for t 
 # (`rosters.yaml: continuation_ties`, ORDERED). The reader per member is `queries/world_q.py::_TIE_READERS`,
 # cross-checked there at import (`data/` may not import `queries/`, `SUCCESSIONS`' reason).
 CONTINUATION_TIES = roster("continuation_ties", ordered=True)
+SAFE_HOUSES = tuple(sorted(roster("safe_houses")))     # ED-FA-0129: the three houses whose leaders are largely immune to death (`world_q.ruler_spared`)
 # r2 `05` RULED (b), `ARCH F.17`: HOW A SEAT TAKES ON THOSE WHO SERVE IT, the
 # third basis beside the two above and bound the same way. `Office.__post_init__` refuses a value
 # off it; `loop/predicates.py::_req_oblige` admits an `oblige` only to a seat whose `binds` is on it.
