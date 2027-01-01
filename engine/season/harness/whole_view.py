@@ -84,9 +84,11 @@ def crossings(w, moved: Optional[dict] = None) -> list:
 
 def _acts(w, words: Words) -> tuple:
     """`({item: its row}, {Event id: its item})`. An ITEM is one act with everything it did, or one Event no act caused."""
-    act_of, items, item_of = CH._act_of(w), {}, {}
+    act_of, items, item_of, kind_of = CH._act_of(w), {}, {}, {e.id: e.kind for e in w.log}
     for e in w.log:
-        if e.kind != "claim.deposited":
+        if not e.changes and not e.observed and e.id not in act_of and e.causes and e.causes[0] in item_of:
+            item_of[e.id] = item_of[e.causes[0]]                # it names nothing of its own: only that what caused it passed a floor
+        elif e.kind != "claim.deposited":
             a = act_of.get(e.id)
             k = a.id if a is not None else e.id
             items.setdefault(k, (a, []))[1].append(e)
@@ -104,6 +106,8 @@ def _acts(w, words: Words) -> tuple:
             text = f"At {words.name(e.observed[0].subject)}, {cards.get(str(e.observed[0].predicate).partition(':')[2], 'something befell the place')}"
         elif a is not None:
             text = words.act(a, e.kind, e.changes[0].subject if e.changes else None, tuple(c.subject for c in e.changes))
+        elif e.kind == "body.changed" and (health := next((o for o in e.observed if o.predicate == "body"), None)) is not None:
+            text = f"{words.name(health.subject)}'s health came to {health.value}"                        # up or down: the Event says only where it came to
         else:
             text = words.fact(e.kind, "", words.name(CH._about_of(e)) if CH._about_of(e) else "", "")
         why = words.because(a.decided.split("+")) if a is not None and a.decided else []
@@ -112,8 +116,8 @@ def _acts(w, words: Words) -> tuple:
             why.insert(0, f"in pursuit of {words.proposition(asked.about)}")
         if a is not None and a.prompt:
             led = [a.prompt]
-        else:                      # a card's draw cites the last card at its place, which did not cause it
-            led = [] if e.kind == "card.drawn" else events[0].causes
+        else:                      # what befalls by the season (a card, a wearing away, a term's end) cites its own last time, which did not cause it
+            led = [c for c in events[0].causes if a is not None or kind_of.get(c) != events[0].kind]
         rows[k] = {"text": text[:1].upper() + text[1:], "season": events[0].emitted_at, "who": a.actor if a is not None else None,
                    "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)),
                    "led": [u for u in dict.fromkeys(item_of.get(c, c) for c in led) if u in items and u != k],

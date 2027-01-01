@@ -77,7 +77,7 @@ const lineOf = l => {
   if (l.of) parts.push(`${words(l.of)}, in ${l.share[0] ? `more than ${l.share[0]} in ${l.share[1]}` : 'any'} of the places it can stand in one ${l.over.join(' or ')}, and at least ${l.least}`);
   else if (l.many) parts.push(`${l.many} times in ${l.within} seasons`);
   else parts.push(l.stood ? `stood ${l.stood} season${l.stood > 1 ? 's' : ''}` : 'as it happens');
-  if (l.below) parts.push(`and health below ${l.below[0]} in ${l.below[1]}`);
+  if (l.below) parts.push(l.below.join() === '1,2' ? 'and health below half' : `and health below ${l.below[0]} in ${l.below[1]}`);
   for (const [k, v] of Object.entries(l)) if (!['below', 'of', 'share', 'over', 'least', 'many', 'within', 'stood'].includes(k)) parts.push(`${words(k)} ${v}`);
   return parts.join(', ');
 };
@@ -166,7 +166,7 @@ const ONE = {
       const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : t.closer === t.opener ? 'By the same act' : act(t.closer);
       return `<h3>${esc(title(t))}</h3><dl><dt>Where and when</dt><dd>${thing(t.place)}; ${span(t.opened, t.closed)}</dd><dt>Who</dt><dd>${t.sides.map(thing).join('; ') || 'nobody'}</dd>
         <dt>Its line</dt><dd>${esc(lineOf(D.trouble_kinds[t.kind].line))}${t.past ? `: <span class="hit">passed${t.line_season == null ? '' : ', ' + esc(season(t.line_season))}</span>; plays <i>${esc(t.card || 'no card')}</i>` : t.past === false ? ': not passed' : ''}${t.closed == null && t.deadline != null ? `. Time runs out: ${esc(season(t.deadline))}` : ''}</dd>
-        <dt>Following from</dt><dd>${(a?.led || []).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}</dd>
+        <dt>Following from</dt><dd>${(a?.led || []).slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${more(a?.led || [], 6)}</dd>
         <dt>What opened it</dt><dd>${act(t.opener)}${a?.why.length ? `<div class="dim">${esc(cap(a.why.join('; ')))}</div>` : ''}</dd>
         <dt>What followed</dt><dd>${next.slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${next.length > 6 ? `<div>${link('act', t.opener, `and ${next.length - 6} more`)}</div>` : ''}</dd>
         <dt>How it ended</dt><dd>${end}</dd></dl>`;
@@ -193,7 +193,7 @@ const ONE = {
     const first = up.slice(-6), also = a.led.slice(1);
     return ['acts', `<h2>One act</h2><dl><dt>When and where</dt><dd>${esc(cap(season(a.season)))}${a.place ? ', ' + esc(a.place) : ''}</dd><dt>Who</dt><dd>${a.who == null ? 'nobody: it befell them' : D.people[a.who] ? thing(a.who) : 'townspeople'}</dd>
       ${a.why.length ? `<dt>Why, as they saw it</dt><dd>${esc(cap(a.why.join('; ')))}</dd>` : ''}</dl>
-      <h3>What led to it, and what followed</h3><div class="chain">${more(up, 6, 'earlier steps')}${first.map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded before it.</p>'}${also.map(k => `<p>and ${act(k)}</p>`).join('')}<div class="here">${esc(a.text)}</div>
+      <h3>What led to it, and what followed</h3><div class="chain">${more(up, 6, 'earlier steps')}${first.map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded before it.</p>'}${also.slice(0, 6).map(k => `<p>and ${act(k)}</p>`).join('')}${more(also, 6, 'more led to it')}<div class="here">${esc(a.text)}</div>
       ${next.slice(0, 12).map(k => `<p>${act(k)}</p>`).join('') || '<p class="dim">Nothing recorded after it.</p>'}${next.length > 12 ? `<p class="dim">and ${next.length - 12} more</p>` : ''}</div>
       <dl><dt>What it changed</dt><dd>${changes(a).slice(0, 12).map(c => `<div>${esc(c)}</div>`).join('') || 'nothing'}${more(changes(a), 12)}</dd><dt>Who remembers it</dt><dd>${a.know} ${a.know === 1 ? 'person or crowd who' : 'people or crowds who'} saw it or found it out. Anyone only told of it is counted with the telling.</dd>
       <dt>Part of</dt><dd>${troubles.filter(t => t.opener === id || t.closer === id).map(t => `<div>${link('strife', t.root, title(t))}</div>`).join('') || '<span class="dim">no strife</span>'}</dd></dl>`];
