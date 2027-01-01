@@ -22,6 +22,10 @@ lanes:
         added: 1
         behaviour: >-
           somebody asked which house another is of, who then hears that the other left it, no longer names that house
+      - batch: what somebody looks into (the page session's finding, 2027-01-01)
+        added: 1
+        behaviour: >-
+          of the deeds whose doer they do not know, people look into the harms and not the gossip, save what touches an aim of theirs
       - batch: FIELDWORK, hints (`ED-FI-0061`, 2027-01-01)
         added: 9
         behaviour: >-
