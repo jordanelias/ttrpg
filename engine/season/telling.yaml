@@ -1011,6 +1011,12 @@ page:
   lapsed: "Nothing came of it when they went to {what}"
   kin: "of their family"                       # how whoever may be taken up after a death stood to the dead (`rosters.yaml: continuation_ties`; `anyone` stood in no such way)
   heir_title: "heir to what they held"
+  share_kin: "{whom} is of their family"       # what one shares with a strife (`trouble_q.in_common`), beside it on their page and in the Chronicle
+  share_friend: "{whom} is a friend of theirs"
+  share_sworn: "{whom} and they are bound by an oath"
+  share_wrong: "they hold a wrong against {whom}"
+  share_plea: "a plea of theirs to {whom} has had no answer"
+  share_town: "it is their own town"
   sworn: "sworn to them"
   friend: "a friend of theirs"
 

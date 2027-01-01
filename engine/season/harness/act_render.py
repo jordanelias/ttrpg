@@ -419,6 +419,10 @@ class Words:
             text += f"; {self.name(told.lord)} holds it and is looked to"
         return text + (f", before {season_name(told.by)} is out" if told.by is not None else "")
 
+    def shares(self, common: tuple) -> list:
+        """What somebody shares with a strife (`trouble_q.in_common`), a phrase each."""
+        return [self.t.page[f"share_{what}"].format(whom=self.name(x) if x is not None else "") for what, x in common]
+
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
         stem, _, rest = str(predicate).partition(":")
