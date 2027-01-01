@@ -133,6 +133,14 @@ def test_churchmen_hold_a_judged_wrong_against_whoever_did_it_until_it_is_put_ri
         w.discard_caches()
         seen.append(blame(cardinal))
     assert seen[0] > seen[1] > seen[2] and blame(duke) == dukes
+    now = list(cardinal.ledger)
+    cardinal.ledger.append(Claim("c_gone", cardinal.id, CONFESSOR, "person.died", True, w.tick, "told_by", 100, "own", 20))
+    w.discard_caches()
+    assert blame(cardinal) == seen[2], "the one who judged is dead, and it was still judged"
+    cardinal.ledger[:] = now
+    cardinal.stance.append((KING, 0.0, 0.0, w.tick, 0.0, 99))
+    assert blame(cardinal) == 0.0, "forgiven"
+    cardinal.stance.pop()
     _heard(w, "p_npc_034", KING, "transfer.made", other, 60)
     assert blame(cardinal) == seen[2]
     _heard(w, "p_npc_034", KING, "transfer.made", town, 61)

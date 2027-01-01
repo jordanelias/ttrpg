@@ -203,6 +203,8 @@ def opinions_resting_on(p: Person, going) -> list:
             out.add(order_refuser(c, filed))
         elif c.predicate == SEEN_PREDICATE:
             out.add(getattr(c.value, "who", None))
+        elif c.predicate == CONDEMNS_KEY:            # ED-FA-0144: whose deed a judgment was on
+            out.add(c.subject)
         elif c.predicate == BESTED:                  # v19 OWN DEED: the mark a forgotten defeat left is kept too
             out.add(c.subject)
     for c in going:
@@ -423,21 +425,22 @@ def harms_known(p: Person) -> tuple:
     return tuple((x, kind, to, c) for x in sorted({*filed.deeds, *filed.taken} - {p.id, None}, key=str) for kind, to, c, _left in harm_deeds(p, x))
 
 
-def put_right(p: Person, doer: str, to: str, since: tuple) -> bool:
-    """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, HELPED `to` (`USE_HELPS`) SINCE `(when, lap)`: what was done to them is put right. [ASSUMPTION; Jordan to correct: any help counts, however small, and only one to whoever was wronged]"""
-    return any(c.predicate in USE_HELPS and _done_to(c) == to and (c.when, c.lap) > since for c in attributed_deeds(p.ledger, doer))
+def put_right(p: Person, doer: str, kind: str, to: str, since: tuple) -> bool:
+    """ED-FA-0144: HAS `doer`, AS `p` HAS HEARD, PUT RIGHT SINCE `(when, lap)` THE WRONG `kind` THEY DID `to`: helped them (`USE_HELPS`), built up again what was damaged, or, for land taken, given land up. [ASSUMPTION; Jordan to correct:
+    any help counts, however small, and only one to whoever was wronged. STATED LIMIT: word of land given up does not say which land]"""
+    return any((c.when, c.lap) > since and (c.predicate in USE_HELPS | {"site.restored"} and _done_to(c) == to or kind == "rung.seized" and c.predicate == "rung.ceded") for c in attributed_deeds(p.ledger, doer))
 
 
 def judged_wrongs(p: Person, x: str) -> tuple:
-    """ED-FA-0144, CHURCHMEN REMEMBER: `((what it was, whom it was done to), ...)` for each deed of `x`'s that, as `p` gave out or heard, somebody of a house of `p`'s declared wrong (`deed.condemned`), and that `x` has not put
+    """ED-FA-0144, CHURCHMEN REMEMBER: `((what it was, whom it was done to, what forgiveness leaves of it), ...)` for each deed of `x`'s that, as `p` gave out or heard, somebody of a house of `p`'s declared wrong (`deed.condemned`), and that `x` has not put
     right since (`put_right`). Their own ledger (AX-2)."""
     judged = _filed(p.ledger).judged.get(x)
     if judged is None:
         return ()
-    mine = _member_of(p)
-    ours = {(c.when, c.lap) for c in p.ledger if c.predicate == CONDEMNED_KIND and c.touched == x and not mine.isdisjoint(_houses_of(p, c.subject))}
+    mine, marks = _member_of(p), forgiven_since(p, x)
+    ours = {(c.when, c.lap) for c in p.ledger if c.predicate == CONDEMNED_KIND and c.touched == x and not mine.isdisjoint(_houses_of(p, c.subject, (c.when, c.lap)))}
     deeds = {c.value: c for c in judged if (c.when, c.lap) in ours}
-    return tuple((kind, to) for key, c in sorted(deeds.items()) for _x, kind, to, _when in (key.split(ERRAND_SEP),) if not put_right(p, x, to, (c.when, c.lap)))
+    return tuple((kind, to, _mark_factor(c, marks)) for key, c in sorted(deeds.items()) for _x, kind, to, _when in (key.split(ERRAND_SEP),) if not put_right(p, x, kind, to, (c.when, c.lap)))
 
 
 def _harms(p: Person, referent: str) -> tuple:
@@ -462,7 +465,7 @@ def _harms(p: Person, referent: str) -> tuple:
         cost = HARM_GRADES[kind] * dear * factor
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
-    judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] for kind, _to in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
+    judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] * factor for kind, _to, factor in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
     return tuple(0.0 - ltr_sum([*(cost for cost, seen in worst.values() if seen is half), *(judged if not half else ())]) for half in (True, False))
 
 

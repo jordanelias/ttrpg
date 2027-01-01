@@ -2272,9 +2272,9 @@ def deeds_to_judge(w: World, p: Person) -> tuple:
         key, before = ERRAND_SEP.join((doer, kind, to, str(c.when if done is None else done.emitted_at))), condemned(w, doer)
         if key in out or any(k == key for _e, k in before):
             continue
-        if put_right(p, doer, to, (c.when, c.lap)):
+        if put_right(p, doer, kind, to, (c.when, c.lap)):
             continue
-        again = done is not None and any(k.split(ERRAND_SEP)[1] == kind and not put_right(p, doer, k.split(ERRAND_SEP)[2], (e.emitted_at, -1)) and w.log.positions[e.id] < w.log.positions[done.id]
+        again = done is not None and any(k.split(ERRAND_SEP)[1] == kind and not put_right(p, doer, kind, k.split(ERRAND_SEP)[2], next(((x.when, x.lap) for x in p.ledger if x.predicate == CONDEMNS_KEY and x.value == k), (e.emitted_at, -1))) and w.log.positions[e.id] < w.log.positions[done.id]
                                          and any(x.predicate == CONDEMNED_KIND and x.touched == doer and e.emitted_at <= x.when <= done.emitted_at for x in w.persons[doer].ledger) for e, k in before)
         out[key] = (not again, -HARM_GRADES[kind], key, c.id)
     return tuple((key, cid, "" if fresh else "1") for fresh, _grade, key, cid in sorted(out.values()))
