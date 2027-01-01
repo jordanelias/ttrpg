@@ -186,7 +186,7 @@ def record(w, names: Optional[dict] = None) -> dict:
 
 
 def page(data: dict) -> str:
-    """The page with `data` packed in it, which the page unpacks as it opens: a record says the same names and reasons thousands of times over, so packed it is about a seventh of the size."""
+    """The page with `data` packed in it, which the page unpacks as it opens: a record says the same names and reasons thousands of times over, so packed it is about a sixth of the size."""
     packed = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).encode(), mtime=0)
     return PAGE.read_text(encoding="utf-8").replace(DATA_MARK, base64.b64encode(packed).decode())
 

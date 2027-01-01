@@ -24,7 +24,7 @@ input{font:inherit;width:100%;max-width:520px;padding:10px 12px;border:1.5px sol
 @media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
 </style></head><body>
 <header><h1>The whole record</h1><p id="sub"></p><nav id="nav" aria-label="Parts of the record"></nav></header>
-<main><div id="trail"></div><div id="view"></div></main>
+<main><div id="trail"></div><div id="view"><p>Opening the record. If this stays, the browser is too old to open it; use a current one.</p></div></main>
 <script id="data" type="text/plain">__DATA__</script>
 <script type="module">
 const packed = Uint8Array.from(atob(document.getElementById('data').textContent), c => c.charCodeAt(0));
