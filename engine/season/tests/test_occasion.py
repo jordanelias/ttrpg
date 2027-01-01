@@ -93,7 +93,7 @@ def test_wt1_control_at_zero_steps_the_vacancy_does_not_lift_confer():
     ranks = {}
     for steps in (0.0, STEPS):
         w, _ = _heard_world()
-        w.fixtures = w.fixtures.sweep("occasion_steps", steps)
+        w.fixtures = w.fixtures.sweep("occasion_steps", steps).sweep("gap_cost_steps", 0.0)      # a dismissal at its old price stands above it at 0.0
         ranks[steps] = _confer_rank(w, KING, SEAT)
     assert ranks[STEPS] == 0, ranks
     assert ranks[0.0] is not None and ranks[0.0] > ranks[STEPS], ranks
