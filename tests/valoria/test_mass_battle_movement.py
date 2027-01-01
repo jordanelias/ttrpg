@@ -255,3 +255,22 @@ def test_the_ground_closes_the_way_round(ground, closed, monkeypatch):
     side = OrderOfBattle((UnitRow('foot', 'heavy_infantry', 300),), 'line')
     massbattle.resolve_field(_record(oobs=(side, side)), draw.seeded(draw.H2("test_mass_battle_movement", 0)))
     assert set(seen) == {(closed, closed)}
+
+
+def test_broken_men_are_struck_while_an_enemy_can_reach_them():
+    """What a broken body loses as it runs from foot who keep their place: a few men with its rear open, far more with the enemy round it, and nothing where
+    those who stand against it have broken too."""
+    def lost(round_it=False, both=False):
+        ring = [_foot((104, 100), -1, width=10, stance='hold')]
+        if round_it:
+            ring += [_foot((100, 100), 1, width=10, stance='hold')] + [_foot((102, c), -1, width=2, troops=200, stance='hold') for c in (98, 110)]
+        broken, apart = _foot((102, 100), 1, width=10, troops=1000), _foot((20, 20), 1, stance='hold')
+        broken.routed = True
+        for u in ring:
+            u.routed = both
+        places = [u.centroid() for u in ring]
+        _fight(_army('A', *ring, _foot((200, 200), -1, stance='hold')), _army('B', broken, apart), ticks=5)
+        assert both or [u.centroid() for u in ring] == places, "those who strike keep their place"
+        return 1000 - broken.cur_troops
+    assert 0 < lost() < lost(round_it=True) / 3
+    assert lost(both=True) == 0
