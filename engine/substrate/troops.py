@@ -30,7 +30,7 @@ FILES = _DEPLOYMENT['files']['value']
 
 
 def fatigue() -> dict:
-    """B22.03: the `fatigue` block, a fresh dict. `field_input` reads `carry` and `carry_laps` (whether, and for how many seasons, a unit is entered at what its last field left it)."""
+    """B22.03: the `fatigue` block, a fresh dict. `modules/mass_battle/armyrecord.py::entering` reads it: how tired or hungry a unit comes to a field."""
     return dict(FATIGUE)
 
 

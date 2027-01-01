@@ -3059,7 +3059,7 @@ def _load_own_title_declines(values) -> frozenset:
 OWN_TITLE_DECLINES = _load_own_title_declines(roster("own_title_declines"))
 
 
-# B22.21, B22.25 (`rosters.yaml: army_asks`): `{verb: army-state stem}` -- the stem each army verb is asked of its army at formation (`decision/options.py::opening_set`, `person_q.belief_denies`). REFUSED AT IMPORT
+# B22.21, B22.25 (`rosters.yaml: army_asks`): `{verb: army-state stem}` -- the stem each army verb is asked of its army at formation (`decision/options.py::opening_set`, on what `world_q.army_needs` stamps). REFUSED AT IMPORT
 # when a verb is no member of `army_verbs` or the table lacks it, a stem is none of `data/requires.py::ARMY_STATE_STEMS`, or an army verb has none: a verb named for nothing would never be declined, a stem for no verb is read by nothing.
 def _load_army_asks(values) -> dict:
     """`rosters.yaml: army_asks`' `values`, `{verb: stem}`, checked -- refused per line (above)."""

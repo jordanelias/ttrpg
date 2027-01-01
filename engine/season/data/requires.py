@@ -829,9 +829,9 @@ OWN_STATE_STEMS = SENSITIVITY_STEMS | frozenset({"held_by", "dispute", "individu
 # ⚠ B22.19 (`14_VERBS_MILITARY_C` Edit 2): `muster_room` and `surplus`: `relation` (form 5) asked of an ARMY RECORD and the actor, `room`'s shape -- *has the army room to raise more men
 # under its doctrine, from cohorts the actor's seat may levy*, and *has it men to spare*. `WorldReader.read` answers both through `world_q.army_state`, the one reader of the army as its
 # commander may command it (the module's `options`: `armyrecord.options`' `muster_room` and `surplus`). Neither is world-only and neither ledger-derived, so each is a `CELL_STEMS` member:
-# the refusal's read `(army, "muster_room:<actor>", False)` rides `Event.observed`, WITNESS deposits it to the actor, and his ledger answers the next formation from it. No form, no operand.
+# the refusal's read `(army, "muster_room:<actor>", False)` rides `Event.observed` and WITNESS deposits it to the actor. What he is offered is read off the army (`world_q.army_needs`). No form, no operand.
 # ⚠ B22.25 (`14_VERBS_MILITARY_D` Edit 2): FOUR MORE OF THE SAME SHAPE, `unformed`, `unassigned`, `understrength` and `off_doctrine`, answered by the same `army_state` -- *has the army trained troops
-# enough for a unit their kind lacks, trained troops to put in the units it has, a unit too weak to stand, a unit off its doctrine (or a footing not the one its faction's war wants)*. The six are named once, here
+# enough for a unit their kind lacks, trained troops to put in the units it has, a unit too weak to stand, a unit off its doctrine (or a footing not the one the wars he has heard of want)*. The six are named once, here
 # (`ARMY_STATE_STEMS`); `rosters.yaml: army_asks` says which verb asks which, at formation and in the effect, never as a typed conjunct (G-04: a clause carries no waiver for a spoken command).
 ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "understrength", "off_doctrine")
 # ⚠ v10 CP-T03-01 (B10-11): `individual`: `relation` (form 5) asked of ONE PERSON, `with`'s shape

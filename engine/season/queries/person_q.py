@@ -2347,7 +2347,7 @@ def conviction_stand(p: Person, affiliation: str) -> float:
 
 def stands_for(p: Person, reading: str) -> tuple:
     """THE AFFILIATIONS `p` HOLDS, sorted by name, for every yes/no question (is he commensurate with another, does his own set
-    strain, can this act scar him, which creed can a crisis fold into). `reading` is a member of `rosters.yaml: held_readings`, refused
+    strain, can this act scar him). `reading` is a member of `rosters.yaml: held_readings`, refused
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
@@ -2910,12 +2910,13 @@ def _step(held: dict, x: str, steps: int) -> None:
         held[x] = max(AFFILIATION_FLOOR, min(AFFILIATION_CEILING, held[x] + steps))
 
 
-def _fold_or_destroy(held: dict, x: str, stood: frozenset) -> bool:
+def _fold_or_destroy(held: dict, x: str, stood: frozenset, heirs: tuple) -> bool:
     """TODAY'S TWO BUILT BRANCHES for the creed `x` in crisis, applied to `held` in place: FOLD into the highest-held incompatible co-held creed
-    (ties to the first by name), else DESTROYED where nothing else is held. `stood` is the set `stands_for` names (B38.01): an heir is
-    in it, and "something else is held" is a member of it. False, `held` untouched, where neither applies (RESTABILISE, not built)."""
+    (ties to the first by name), else DESTROYED where nothing else is held. `heirs` are the creeds the person STANDS FOR (`stands_for(p, "stands")`), whatever `stood` reads: nobody's
+    broken faith makes them a believer in what they stand against. `stood` is the set `stands_for` names (B38.01), and "something else is held" is a member of it. False, `held`
+    untouched, where neither applies (RESTABILISE, not built)."""
     heirs = [y for y in sorted(held)
-             if y != x and y in stood and frozenset((x, y)) in _aff.INCOMPATIBLE]
+             if y != x and y in heirs and frozenset((x, y)) in _aff.INCOMPATIBLE]
     if heirs:
         y = max(heirs, key=held.__getitem__)
         held[y] = min(AFFILIATION_CEILING, held[y] + held[x])
@@ -2945,10 +2946,11 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
         (`data/affiliations.py::INCOMPATIBLE`, the one loaded relation): `x`'s intensity transfers
         to `y` and `x` drops. With several such `y`, the highest-held takes it, ties to the first
         by name (the draft's *"highest-weighted other element"*; the name order is only the tie
-        rule). The sum is clamped to the intensity's ceiling [ASSUMPTION: the spine is closed,
+        rule). `y` is a creed he STANDS FOR, above the scale's midpoint, at every `reading`: with a trace of a
+        creed he stands against and no other, there is no heir and the branches below apply. The sum is clamped to the intensity's ceiling [ASSUMPTION: the spine is closed,
         `conviction_map` refuses past it].
-      * RESTABILISE -- `x` is co-held with nothing it is incompatible with, and something else is
-        held: the draft's branch is "the threshold-2 mechanism continuing". NOT BUILT -- the vector
+      * RESTABILISE -- `x` has no heir, and something else is held, compatible or a trace of a creed he
+        stands against: the draft's branch is "the threshold-2 mechanism continuing". NOT BUILT -- the vector
         is left as it is. The threshold-2 mechanism is a reader over PURSUIT weights (H9's
         `crisis_weights`, a float fraction); `conviction` is an int on the 0-5 spine, so moving it
         by that fraction needs a rounding rule nobody has chosen.
@@ -2994,10 +2996,10 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
         `affiliation_engagement` and so scarred every co-held creed alike; a per-affiliation cell is `shared=False`, the highest-held, unchanged. This
         reverses `max` to `min` for the shared column and for nothing else. [ASSUMPTION; medium; Jordan to correct: the lowest-intensity creed is the
         one a blanket wound breaks first, folding into the creed he holds hardest; revert: `shared=False`.]
-      * `reading` (B38.01, `20_NARRATIVE_A` edit 4b; `Fixtures.held_reading`) is which creeds are held: the creed in crisis, the heir of a FOLD and
+      * `reading` (B38.01, `20_NARRATIVE_A` edit 4b; `Fixtures.held_reading`) is which creeds are held: the creed in crisis and
         the "something else is held" test of RESTABILISE and DESTROYED each read `stands_for(p, reading)`. `"any"` is every creed held above 0,
         today's reading, and the default. (The draft's "held above threshold" was read as above 0 and is reversed only under `"stands"`.)"""
-    stood = frozenset(stands_for(p, reading))
+    stood, heirs = frozenset(stands_for(p, reading)), stands_for(p, "stands")
     if band is not None and band not in CRISIS_BANDS:
         raise ValueError(f"conviction_after_crisis band {band!r} is not a row of `tables.crisis_bands` {sorted(CRISIS_BANDS)}")
     if not p.conviction:
@@ -3014,7 +3016,7 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
     x = (min if shared else max)(crisis, key=held.__getitem__)
     where = f"{p.id}: conviction after crisis"
     if band is None:
-        if not _fold_or_destroy(held, x, stood):          # RESTABILISE -- not built (above)
+        if not _fold_or_destroy(held, x, stood, heirs):          # RESTABILISE -- not built (above)
             return p.conviction, {}
         return conviction_map(held, where=where), {}
     delta: dict = {}
@@ -3027,7 +3029,7 @@ def conviction_after_crisis(p: Person, among: frozenset | None = None, band: str
             if _CRISIS_SCAR_SETTINGS[value] != scar.get(x, 0):
                 delta[x] = _CRISIS_SCAR_SETTINGS[value] - scar.get(x, 0)
         elif kind == "branch" and value == _FAILURE_BRANCH:
-            if not _fold_or_destroy(held, x, stood):      # the third arm, where today's RESTABILISE was not built: no person in crisis is a no-op
+            if not _fold_or_destroy(held, x, stood, heirs):      # the third arm, where today's RESTABILISE was not built: no person in crisis is a no-op
                 _step(held, x, -_FAILURE_STEP)
         else:
             raise ValueError(f"crisis band {band!r}: write {kind}: {value!r} is not one this reader knows")
@@ -4481,14 +4483,6 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
     if said.value is False and why is not None:      # v19 OFFERS: what stops it: the cell's named conjunct, else the read that decided
         why.append(said.failed or (said.observed[-1].predicate if said.observed else None))
     return said.value is False
-
-
-def belief_denies(p: Person, subject: str, stem: str, weigh=None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
-    """B22.21, B22.25 (`rosters.yaml: army_asks`): DOES `p`'S OWN LEDGER SAY THE ARMY-STATE STEM `stem` IS FALSE OF `subject`? `belief_contradicts`'s polarity and reader, for one named stem rather than the verb's typed cell
-    (G-04: the army stems are no typed conjunct): the newest claim of `(subject, "<stem>:<p>")` he holds, the Observation the Event of his own act deposited (`loop/effects_army.py`), reads `False`. No claim is no denial: a
-    commander who has not read the army forms the verb, and the fold refuses it if it has nothing to do."""
-    ledger = [c for c in p.ledger if present_confidence(c.confidence, c.when, tick, decay) > 0] if fades else p.ledger
-    return LedgerReader(ledger, weigh, tick=tick, decay=decay).read(subject, f"{stem}:{p.id}") is False
 
 
 def agreement(told: list[Claim], own: list[Claim], tick: int = 0, decay: int = 0) -> tuple:

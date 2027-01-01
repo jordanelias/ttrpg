@@ -220,20 +220,6 @@ class SeasonDriver:
                 "loop/driver.py::SeasonDriver.__init__",
                 needs="a `season_laps` of at least one",
                 law="a season with no lap is not a season (a loader-family refusal, at boot)")
-        # B12b.24 (`16_PESSIMIST_SE_B` R4; H-241's sweep arm 'True on empty treasuries'): a loader-family refusal at boot. `field_provisioning` ON
-        # bounds each side's troops by the treasury the field reads (`seam/wrappers/mass_battle.py::provision_input`: the attacker's the seat rung
-        # of `Act.via`'s office, the defender's the nearest held rung); with none of those holding one `subsistence_weight` ration every field
-        # floors at the crash floor, so the arm is refused rather than read as an army-size dial. OFF (a hand-built world's; ON in the shipped, uncapped
-        # realm, `REALM_FIXTURES`) reads nothing here.
-        if w.fixtures.get("field_provisioning"):
-            ration = {k: r for k, r in world_q.field_ration(w).items() if r > 0}      # B12b.47: the ration the field reads, kinds cut
-            rungs = {o.rung for o in w.offices.values() if o.rung in w.rungs}
-            rungs |= {t.object for s in w.rungs
-                      if w.rungs[s].kind == world_q.HUNGER_KIND and (t := world_q.governing_hold(w, s)) and t.object in w.rungs}
-            if ration and not any(all((w.rungs[r].stores or {}).get(k, 0) >= n for k, n in ration.items()) for r in rungs):
-                raise Unspecified("`field_provisioning` is on and no treasury the field reads holds one ration", "H-241",
-                                  needs="stock at a seat rung or a held rung (07_SE_treasury_granary_B R-SE-28)",
-                                  law="IN-52: a levied treasury provisions a field")
         # OBSERVATION ONLY: the fold appends here and nothing inside it reads the list. It is a
         # thing to WATCH, not to DECIDE; giving it back as a resolver parameter is how a second
         # resolver returns.
@@ -278,8 +264,7 @@ class SeasonDriver:
         # v19 MEANWHILE: whom DELIBERATE asks first, and while it does, the call that has everyone else choose (`loop/deliberate.py`). Order only; never world state.
         self.seats: frozenset = frozenset()
         self.meanwhile: Optional[Callable[[], None]] = None
-        # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
-        self.day: int = 0
+        self.day = 0
         # `{(person, form): n}`: what each has spent this season of each of his counts (`Scene.spends`), against `budget(p, v, ...)`.
         self._spent: dict = {}
         # v17 M.C: who came to hold what on each day folded and not yet witnessed (`loop/witness.py::keep_holders`).
@@ -306,6 +291,15 @@ class SeasonDriver:
         # seat until news of its subject or its counterparty reaches his ledger, within the season; and so does a no from the person he went to, however many seasons on (v17 M.D3), the last element saying which: `{actor: {`refusal_key`: (subject, counterparty, tick, day, the first day of its stretch, was he in custody this season, was it a person)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
+
+    @property
+    def day(self) -> int:
+        """v17 M.C: THE CURRENT DAY (`data/days.py`), held by no carrier: `stamp_day` writes it on what happened, and the folds read it off the World it is lent to (`World.today`)."""
+        return self.w.today
+
+    @day.setter
+    def day(self, day: int) -> None:
+        self.w.today = day
 
     def stamp_day(self, since: int, day: int) -> None:
         """v17 M.C: every Event logged from position `since` that has no day yet happened on `day`. The World's own emissions are minted inside its gate, which
