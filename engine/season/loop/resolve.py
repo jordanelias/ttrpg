@@ -2119,7 +2119,7 @@ def resolve(self, token: Token, acts: list[Act],
                 out.extend(_put_off(self, w, token, a, replace(_sc, asked=_sc.noes[_who])))
             continue
         # FIELDWORK: each meant to have a matter out with the other, and they have: whoever comes second finds nothing left to argue, and has their meeting back (`driver.py`, what rests)
-        if VERB_TABLE[a.verb].presses and refusal_key(a.verb, subject_of(a), a.payload, a.via) in self._refused.get(a.actor, ()):
+        if a.verb in VERB_TABLE and VERB_TABLE[a.verb].presses and refusal_key(a.verb, subject_of(a), a.payload, a.via) in self._refused.get(a.actor, ()):
             out.extend(_act_events(self, w, a, VERB_TABLE[a.verb].refusal_for(WRITE_CLAUSE)))
             continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
