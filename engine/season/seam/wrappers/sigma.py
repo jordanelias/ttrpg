@@ -2804,7 +2804,10 @@ def _played_by(w: Any, host: Any, inp: Input, act: Any = None) -> dict:
         if p.id in getattr(host, "persons", frozenset()) and inp.rite.close != "exchange" and (asks is None or asks(p.id, inp, act)):      # an abridged close asks no callback
             decide = played_by(host, PROCEEDING_ROLE, (p.id,))          # B34.15: the party test, once (`_entry.py`); a person the host plays with no decider here is the sitting's own policy
             if decide is not None:
-                mine[p.id] = lambda view, me, d=decide: d(view)
+                own = None                                              # what they do where the player leaves a turn to them: whatever decides for them unplayed
+                if p.side and p.id in w.persons and decides_for(w.fixtures, PROCEEDING_ROLE, False):
+                    own = npc = npc or _npc_decider(w, inp)
+                mine[p.id] = lambda view, me, d=decide, own=own: d(view) or (own(view, me) if own is not None else None)
         elif inp.rite.close != "exchange" and p.side and p.id in w.persons and decides_for(w.fixtures, PROCEEDING_ROLE, False):   # an abridged close asks no callback
             npc = npc or _npc_decider(w, inp)
             mine[p.id] = npc

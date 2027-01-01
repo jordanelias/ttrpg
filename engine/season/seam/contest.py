@@ -238,7 +238,7 @@ def contest(w: World, rung: Optional[str], prize: Any, claimants: list[str],
     `via` (B05.20) is the seat the act is exercised through (`Act.via`), passed to the provider as `effort` is: the social roll's
     `office` source reads that seat's `modifier` (`rosters.yaml: advantage_sources`); the other providers accept and ignore it.
 
-    `host` (v10 REM-31, IN-46) is the PLAYABLE host (`queries/inputs.py::PlayHost`), passed by ENCOUNTER alone
+    `host` (v10 REM-31, IN-46) is the PLAYABLE host (`queries/inputs.py::PlayHost`), passed by ENCOUNTER, and by RESOLVE for a talk
     (`loop/encounter.py`, `loop/resolve.py::_contest`) and handed to the provider with `effort`; the
     personal-combat provider reads it (its party test), the others accept and ignore it, as `rung`.
 

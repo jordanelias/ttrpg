@@ -614,7 +614,7 @@ class SeasonDriver:
                 # `events` list, before the bookkeeping below, so a field battle's own outcome
                 # counts toward `_realised` and reaches the log/WITNESS fan-out exactly as any other
                 # verb's events do -- ENCOUNTER is not a second, parallel accounting.
-                # v10 REM-31: the host rides THIS call only -- the one step a PLAYABLE fight suspends at.
+                # v10 REM-31: the one step a PLAYABLE fight suspends at.
                 events = fallen + events + self.encounter(mint_token(w, WriteClass.ACTS), events,
                                                           contest_max_depth, host)
                 # ⚠⚠ **WHAT WAS REALISED, AS OPPOSED TO WHAT WAS ATTEMPTED -- KNOWABLE ONLY HERE,

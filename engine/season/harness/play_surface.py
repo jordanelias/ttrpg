@@ -789,7 +789,7 @@ class Pages:
         self.taken_up: set = set()                     # who was taken up when another died: what they know by then is their memory, and no news
         self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
         self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
-        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player)`
+        self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved)`
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
 
     def words_for(self, p: Any) -> Any:
@@ -1040,7 +1040,7 @@ class Pages:
         self.meant.setdefault(self.pid, {}).update(zip(keys, phrases))
         self.told.setdefault(self.pid, set()).update(c.id for c in self.person.ledger)
         self.books[self.pid] = replace(self.kept, picks=tuple(dict.fromkeys(keys)), gone=(), ended=(), watch=tuple(dict.fromkeys((*keys, *(k for k in self.kept.watch if k not in self.kept.picks)))))
-        self.picked[self.pid] = set() if own else set(keys)
+        self.picked[self.pid] = (self.picked.get(self.pid, set()) & set(self.kept.watch)) | (set() if own else set(keys))      # a meeting put off is still one they chose
         few = list(dict.fromkeys(phrases))
         if not few:
             return ["They let the days go by."]
@@ -1065,16 +1065,18 @@ class Pages:
         kin = mine("kin") | {t.subject for t in w.tenures if t.kind == "kin" and t.live and t.object == pid}
         key = None if act is None or act.actor != pid else plan_key(act.verb, subject_of(act), act.payload)
         why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
-               else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if mine("hold") & named else "kin" if kin & (named | set(others))
+               else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if {x for x in mine("hold") if x in w.offices or x in w.rungs} & named else "kin" if kin & (named | set(others))
                else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "all" if self.every_talk else None)
-        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why)
+        # whose mind `View.mood` is: those who only listen, else those who decide, else the other side's (`modules/social_contest/proceeding.py::mood`)
+        mind = "" if any(x.side is None for x in inp.room) else "own." if any(x.decides and x.id == pid for x in inp.room) else "talk."
+        self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind)
         return why is not None
 
     def _opening(self, v: Any, words: Any) -> list:
         """How a turn is announced: a talk of their own by whom it is with and why it was put to them, a sitting by the side they speak for and what is in issue."""
         t, name = self.t.sitting, words.name
         if self.now is not None and self.now[0] == v.mover and (row := t.get(f"talk.{self.now[3]}.{v.side}")) is not None:
-            _pid, other, matter, _rite, why = self.now
+            _pid, other, matter, _rite, why, _mind = self.now
             return [_sentence(row.format(who=name(other) if other else "those present", what=name(matter))), t[f"matters.{why}"] + f". Turns left to them: {v.turns_left}."]
         return [_sentence(f"{name(v.mover)} speaks {t[v.side]}"), f"In issue: {t.get(f'issue.{v.issue}') or name(v.issue)}. Turns left to them: {v.turns_left}."]
 
@@ -1106,7 +1108,7 @@ class Pages:
         if everything:
             return [f"   [{i[0]}] {text}" + (f" (also {', '.join(map(str, i[1:]))})" if i[1:] else "") for text, i in at.items()]
         lines = ["", *self._opening(v, words),
-                 _sentence(t[("talk." if self.now is not None and self.now[1] else "") + ("leans" if 3 * v.mood >= 1 else "doubts" if 3 * v.mood <= -1 else "listens")].format(
+                 _sentence(t[("" if self.now is None else self.now[5]) + ("leans" if 3 * v.mood >= 1 else "doubts" if 3 * v.mood <= -1 else "listens")].format(
                      who=words.name(self.now[1]) if self.now is not None and self.now[1] else ""))]
         if v.live_theirs is not None and v.live_theirs[3] > 0:                       # a point that still stands
             _point, ground, item, _strength = v.live_theirs

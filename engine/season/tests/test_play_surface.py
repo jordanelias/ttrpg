@@ -1228,17 +1228,34 @@ def test_which_talks_are_put_to_the_player():
     w = build_realm(0)
     page, me = PS.Pages(w), w.persons[SEATED]
     other = next(p.id for p in w.persons.values() if p.id != SEATED and not p.is_cohort and not any(t.kind == "kin" and me.id in (t.subject, t.object) for t in p.tenures))
-    for name, subject in (("idle", "set_s_020"), ("mine", SEATED)):
+    for name, subject in (("idle", "set_s_020"), ("mine", SEATED), ("seat", next(t.object for t in me.tenures if t.kind == "hold"))):
         w.propositions[name] = Proposition(name, "HOLDS", subject, "is spoken of", True, 0)
-    talk = lambda matter, rite="conversation", act=None: page.talk(SEATED, NS(matter=matter, rite=NS(id=rite), room=[NS(id=SEATED, side="for"), NS(id=other, side="against")]), act)
-    assert not talk("idle") and talk("mine") and talk(world_q.ambitions(w, me)[0]) and talk("idle", rite="default")
+    def talk(matter, rite="conversation", act=None, mine="for", theirs="against"):
+        """Why it is put to the player, or `None`."""
+        room = [NS(id=SEATED, side=mine, decides=mine == "against"), NS(id=other, side=theirs, decides=theirs == "against")]
+        put = page.talk(SEATED, NS(matter=matter, rite=NS(id=rite), room=room), act)
+        return None if not put else "sitting" if page.now is None else page.now[4]
+    assert [talk("idle"), talk("mine"), talk(world_q.ambitions(w, me)[0]), talk("seat"), talk("idle", rite="default")] == [None, "self", "aim", "post", "sitting"]
+    assert talk("mine") and page.now[5] == "talk." and talk("mine", mine="against", theirs="for") and page.now[5] == "own."      # whose mind is to be moved
     argue = Act(id="a_talk", actor=SEATED, verb="argue", payload={"subject": "idle", "to": other})
     assert not talk("idle", act=argue)
     page.picked[SEATED] = {PS.plan_key("argue", "idle", argue.payload)}
-    assert talk("idle", act=argue) and not talk("idle")
-    assert page.talks() and talk("idle") and page.talks() and not talk("idle")
+    assert talk("idle", act=argue) == "chosen" and not talk("idle")
+    assert page.talks() and talk("idle") == "all" and page.talks() and not talk("idle")
+    me.ledger.append(Claim("c_wrong", SEATED, other, "person.captured", True, w.tick, "firsthand", 100, "own", 1, touched=SEATED))
+    assert talk("idle") == "harmed"
     w.add_tenure(Tenure("t_kin_talk", SEATED, other, "kin", since=0))
-    assert talk("idle")
+    assert talk("idle") == "kin"
+
+
+def test_a_sitting_left_to_them_is_decided_as_it_is_unplayed():
+    """In the hearing the accuser decides by a draw over their own interior, and a turn the player leaves blank is theirs in the same way: one Event at one band, at each of several seeds. CONTROL: one
+    who only keeps silent comes to another somewhere among them."""
+    from ..harness import scenarios as SC
+    from ..queries.inputs import Choice
+    from .test_sc_hearing_sitting import _sit
+    seen = [[_sit(seed, decide=d)[4] for seed in range(6)] for d in (None, lambda v: None, lambda v: Choice("rest"))]
+    assert seen[0] == seen[1] != seen[2]
 
 
 def test_every_ending_a_scenario_can_reach_has_its_words():
