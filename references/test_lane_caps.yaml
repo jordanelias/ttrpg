@@ -18,9 +18,9 @@ lanes:
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 5
+        added: 7
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a page names nothing its reader could not know; every ending has its words
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words
   engine:
     base: 1017
     warrants: []

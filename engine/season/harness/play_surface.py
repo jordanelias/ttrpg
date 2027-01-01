@@ -741,14 +741,18 @@ def _sentence(text: str) -> str:
     return text[:1].upper() + text[1:] + "."
 
 
+class NobodyCalled(Forbidden):
+    """A name that is nobody's, or more than one person's: the player's slip, which a command line says in one line."""
+
+
 def person_called(w: Any, said: str) -> str:
     """The id of the person `said` names: an id, or a name as the creation list prints it, in any case. REFUSED where nobody, or more than one, is called so."""
     if said in w.persons:
         return said
-    name = " " + said.strip().casefold()                     # the list may set a title before the name
-    hits = [p.id for p in w.persons.values() if p.name and name.endswith(" " + p.name.casefold())]
+    words, name = Pages(w).words_for(None), said.strip().casefold()
+    hits = [p.id for p in w.persons.values() if p.name and name in (p.name.casefold(), words.name(p.id).casefold())]
     if len(hits) != 1:
-        raise Forbidden(f"{'nobody is' if not hits else 'more than one person is'} called {said!r}", "harness/play_surface.py::person_called",
+        raise NobodyCalled(f"{'nobody is' if not hits else 'more than one person is'} called {said!r}", "harness/play_surface.py::person_called",
                         needs="the name of one person of the world, as the creation list prints it", law="IN-47 C1 -- a seat is a person the builder already seated")
     return hits[0]
 
@@ -791,22 +795,27 @@ class Pages:
     def news(self, p: Any, everything: bool = False) -> list:
         """What `p` has learned and not been told, in sentences, each once: what came of their own doing first, then the weightiest (`telling.yaml: weights`), then the newest."""
         known = set() if everything else self.told.get(p.id, set())
+        newest = {(c.subject, str(c.predicate).partition(":")[0] if c.predicate.startswith(HELD_BY_PREDICATE) else c.predicate): c.id for c in sorted(p.ledger, key=lambda c: (c.when, c.lap))}
         link, seen, out = world_q.events_by_claim(self.w), _seen_index(p.ledger), {}
         for r in account(p, ()):
             c, stem = r.claim, str(r.claim.predicate).partition(":")[0]
             if c.id in known or (stem in _UNSAID and not (stem == "exists" and not c.value)) or not (c.predicate in self.t.sentences or stem in self.t.stems) or self.words.name(c.subject) in ("something", "someone"):
                 continue
+            if c.predicate not in self.t.sentences and newest[c.subject, stem if stem == HELD_BY_PREDICATE else c.predicate] != c.id:
+                continue                               # how a thing stood, and they have heard since how it stands
             e = link.get(c.id) if r.own else None
             act = causing_act(self.w, e) if e is not None and e.kind == c.predicate else None
             if act is not None and act.actor == p.id:
-                text = self.words.act(act, e.kind, c.subject, (c.subject,))
+                wrote = [x.subject for x in e.changes]      # their own deed's claim is about themselves as often as about whom they did it to
+                hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
+                text = self.words.act(act, e.kind, hurt, (hurt,))
             else:
                 text = self.words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if r.own else ""), c.touched)
             if c.teller is not None and c.teller != p.id:
                 text = f"{self.words.name(c.teller)} says that {text}"
             rank = (not r.own, -self.t.weights.get(c.predicate, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
-        fates_ = [] if everything else [self.t.page[f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
+        fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
                                         and (what := self.meant.get(p.id, {}).get((f["verb"], f["key"], f["about"])))]
         return [*map(_sentence, dict.fromkeys(fates_)), *map(_sentence, sorted(out, key=out.get))]
 
@@ -972,10 +981,11 @@ class Pages:
         return list(dict.fromkeys(out))
 
     def towns(self) -> list:
-        """`town_pages` in sentences."""
+        """`town_pages` in sentences: the towns they govern, and their own while they are in it."""
         name, out = self.words.name, []
         plain = lambda kinds: ", ".join(f"{n} {k.replace('_', ' ')}{'s' if n > 1 else ''}" for k, n in Counter(kinds).items())
-        for page in town_pages(self.w, self.person):
+        here = world_q.settlement_at(self.w, containing_rung_of(self.p)) if containing_rung_of(self.p) else None
+        for page in (x for x in town_pages(self.w, self.person) if x["town"] == here or x["town"] in world_q.towns_governed(self.w).get(self.pid, ())):
             out.append(_sentence(f"{name(page['town'])} is held by {name(page['holder']) if page['holder'] else 'no one'}"))
             for label, text in (("There stand", plain(k for k, c in page["stands"] if c > 0)), ("In ruins", plain(k for k, c in page["stands"] if c <= 0)),
                                 ("Being raised", plain(plan for plan, _rid in page["rising"])), ("It has no", ", ".join(k.replace("_", " ") for k in page["missing"]))):
@@ -1363,7 +1373,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for line in creation_lines(w):
             print(line)
         return 2
-    transcript(a.scenario, a.seed, a.seasons, a.person, ask=None if a.question == 0 else (lambda s: min(a.question, len(s.asked) - 1)), developer=a.developer)
+    try:
+        transcript(a.scenario, a.seed, a.seasons, a.person, ask=None if a.question == 0 else (lambda s: min(a.question, len(s.asked) - 1)), developer=a.developer)
+    except NobodyCalled as e:
+        raise SystemExit(str(e)) from None
     return 0
 
 

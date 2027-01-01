@@ -1011,8 +1011,49 @@ def test_a_page_names_nothing_the_reader_could_not():
     told, shown = Words(w, telling(), {}), Words(w, telling(), {}, reader)
     assert shown.name(sheet) == "a paper" != told.name(sheet)
     assert shown.name(tie) == "something" != told.name(tie)
-    has_read = NS(id=reader.id, tenures=reader.tenures, ledger=[*reader.ledger, NS(subject=sheet, predicate="content:faction_sheet")])
-    assert Words(w, telling(), {}, has_read).name(sheet) == told.name(sheet)
+    has_read = NS(id=reader.id, tenures=reader.tenures, ledger=[*reader.ledger, NS(subject=sheet, predicate="content:faction_sheet", value=tuple(w.records[sheet].subject_matter.items()))])
+    as_read = told.name(sheet)
+    assert Words(w, telling(), {}, has_read).name(sheet) == as_read
+    del w.records[sheet]                                   # burned unseen: to them it is the paper they read
+    assert Words(w, telling(), {}, has_read).name(sheet) == as_read
+
+
+def test_a_deed_names_nobody_for_what_they_may_not_have_done_or_suffered():
+    """WITNESS claims a deed of its doer as well as of whom it was done to. A page says which only where the reader's own claims do: `touched`, a sighting, a death they know of."""
+    from types import SimpleNamespace as NS
+    from ..harness import scenarios as SC
+    from ..harness.act_render import Words
+    from ..harness.chronicle import telling
+    w = SC.inquiry_world(0)
+    a, b = "p_bench_a", "p_bench_b"
+    claim = lambda who, kind, value=True, lap=3: Claim(f"c_{who}_{kind}_{lap}", "p_holder", who, kind, value, 1, "firsthand", 100, "own", lap)
+    words = lambda *ledger: Words(w, telling(), {}, NS(id="p_holder", tenures=[], ledger=list(ledger)))
+    A, B = words().name(a), words().name(b)
+    both = words(claim(a, "person.died"), claim(b, "person.died"))           # one killed the other, and the two claims do not say which
+    assert "died" not in both.claim(a, "person.died", True) and A in both.claim(a, "person.died", True)
+    assert words(claim(a, "person.died")).claim(a, "person.died", True) == f"{A} died"
+    assert words(claim(a, "person.died"), claim(b, "person.died"), claim(b, "exists:Person", 0)).claim(b, "person.died", True) == f"{B} died"
+    said = words()
+    assert said.claim(a, "challenge.issued", True, touched=b) == f"{A} challenged {B}"
+    assert said.claim(a, "bond.refused", True, touched=b) == f"{A} turned away {B}'s friendship"       # its doer is the one asked
+    assert said.claim(b, "requisition.taken", True, touched=b) == f"goods were taken from {B}"
+    assert said.claim(a, "arrest.made", True) != f"{A} was arrested"
+    assert "not held" in said.claim(f"rec:{SC.FORGE_ID}", f"held_by:{a}", False)
+
+
+def test_ones_own_blow_is_told_as_ones_own():
+    """The claim of their own deed that is about themselves tells it the right way round. CONTROL: a blow they took in their own fight is told as one they took."""
+    from ..harness import play_surface as PS, scenarios as SC
+    from ..state.carriers import Event
+    for struck, line in (("p_bench_b", "The bench a wounded the bench b."), ("p_bench_a", "The bench b wounded the bench a.")):
+        w = SC.inquiry_world(0)
+        page, me = PS.Pages(w), w.persons["p_bench_a"]
+        w.acts.append(Act(id="blow", actor=me.id, verb="fight", payload={"subject": "p_bench_b"}))
+        w.log.append(Event("ev_blow", "body.changed", [P.apparatus_receipt(w, struck, "set", "Person")], ["blow"], w.tick))
+        me.ledger.append(Claim("c_blow", me.id, me.id, "body.changed", True, w.tick, "firsthand", 100, "own", 1, doer=me.id))
+        w.log.append(Event("ev_dep", PS.DEPOSITED, [P.apparatus_receipt(w, "c_blow", "append", "Claim")], ["ev_blow"], w.tick))
+        page.words = page.words_for(me)
+        assert line in page.news(me), page.news(me)
 
 
 def test_every_ending_a_scenario_can_reach_has_its_words():

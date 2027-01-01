@@ -12,7 +12,7 @@ from ..data import tensions as tensions_data
 from ..data.rosters import MARGIN_ENDING
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
-from ..queries.person_q import PAIRED_KINDS
+from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS
 from ..state.carriers import subject_of
 
 
@@ -209,7 +209,7 @@ class Words:
 
     def __init__(self, w, table, names: dict, reader=None):
         self.w, self.t, self.reader = w, table, reader
-        self.read = None if reader is None else {c.subject for c in reader.ledger if c.predicate.startswith("content:")} | {t.object for t in reader.tenures if t.kind == "hold" and t.live}
+        self.read = None if reader is None else {c.subject: (c.predicate.partition(":")[2], dict(c.value)) for c in reader.ledger if c.predicate.startswith("content:")}      # paper -> what they read in it
         self.names = {pid: p.name for pid, p in w.persons.items() if p.name}
         self.names.update(names)
         self.places = place_names()
@@ -286,13 +286,15 @@ class Words:
 
     def record(self, rid: str) -> str:
         rec = self.w.records.get(rid)
-        if self.read is not None and rid not in self.read and (rec is None or rec.kind != "army"):       # an army is seen; a paper is read
+        if self.read is not None and rid in self.read:             # as they read it, whatever has become of it since
+            kind, m = self.read[rid]
+        elif self.read is not None and (rec is None or (rec.kind != "army" and not any(t.kind == "hold" and t.live and t.object == rid for t in self.reader.tenures))):      # an army is seen; a paper is read
             return "a paper"
-        if rec is None:
+        elif rec is None:
             return "a paper since lost"
-        m = rec.subject_matter if isinstance(rec.subject_matter, dict) else {}
+        else:
+            kind, m = rec.kind, rec.subject_matter if isinstance(rec.subject_matter, dict) else {}
         about = lambda k: self.name(m[k]) if m.get(k) else "someone"
-        kind = rec.kind
         if kind == "army":
             return f"the army of {about('faction')}"
         if kind == "petition":
@@ -364,8 +366,14 @@ class Words:
         stem, _, rest = str(predicate).partition(":")
         whom = self.name(subject)
         who = self.name(doer) if doer else ""
-        if str(predicate) == "tenure.revoked" and touched is not None and touched != subject:
-            return self.fact(str(predicate), whom, "a post", self.name(touched))        # the claim about the one who dismissed
+        if not who and touched is not None and touched != subject and str(predicate) in self.t.sentences:      # `Claim.touched`: the claim is about the one who did it, and names whom it touched
+            other = self.name(touched)
+            if str(predicate) in ("tenure.revoked", "tenure.opened"):
+                return self.fact(str(predicate), whom, "a post", other)
+            did_it = DEED_TOUCHES.get(str(predicate), {}).get("doer", "actor") == "actor"      # a yielding or a refusal is the deed of the one the act was done to
+            return self.fact(str(predicate), whom, other, other) if did_it else self.fact(str(predicate), other, whom, "")
+        if not who and self.reader is not None and f"{predicate}@either" in self.t.unattributed and not self._befell(str(predicate), subject):
+            return self.t.unattributed[f"{predicate}@either"].format(whom=whom)
         if str(predicate) in self.t.sentences:
             if not who and subject in self.names and "{who}" in self.t.sentences[str(predicate)] and str(predicate) not in PAIRED_KINDS and str(predicate) not in self.t.unattributed and f"{predicate}@person" not in self.t.unattributed:
                 return self.fact(str(predicate), whom, "someone", "")       # an unpaired deed's claim is about the one who did it (H-192)
@@ -381,6 +389,8 @@ class Words:
             return f"{whom} no longer exists"
         if stem == "held_by":
             holder = rest or (value if isinstance(value, str) else "")
+            if value is False:
+                return f"{whom} is not held by {self.name(holder)}"
             return f"{whom} is held by {self.name(holder)}" if holder else f"{whom} is held by no one"
         if stem == "stores" and value == 0:
             return f"{whom} has no {rest.replace('_', ' ') or 'goods'} left"
@@ -394,7 +404,17 @@ class Words:
             v = f"{value} measures of {rest.replace('_', ' ') or 'goods'}"
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
-        return (self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
+        return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
+
+    def _befell(self, kind: str, subject) -> bool:
+        """Whether the reader can tell that a death or a wound befell `subject`, who may be claimed for having dealt it: they hold that the one is dead, or saw such a thing
+        and hold it of nobody else of that day."""
+        mine = [c for c in self.reader.ledger if c.subject == subject]
+        if kind == "person.died" and any(c.predicate == "exists:Person" and not c.value for c in mine):
+            return True
+        days = {(c.when, c.lap) for c in mine if c.predicate == kind and not c.chain}
+        days -= {(c.when, c.lap) for c in self.reader.ledger if getattr(c.value, "who", None) == subject}      # seen doing something that day
+        return any(all(c.subject == subject for c in self.reader.ledger if c.predicate == kind and (c.when, c.lap) == at and c.subject in self.names) for at in days)
 
     def said(self, said) -> str:
         """A `Said` (what a telling carried), with whom the teller saw do it where he paired one."""

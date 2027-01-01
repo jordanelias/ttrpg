@@ -69,7 +69,7 @@ from . import probes as P
 from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
 from .carin import build_world
 from .governance_spine import ACCUSED, ACCUSER, HEARING_ENDINGS, build_hearing, hearing_ending, sitting_events, sitting_exchanges, sitting_writes
-from .play_surface import PAGE_MORE, Pages, board, carry_on, creation_lines, deliberation_lines, dispatching_chooser, person_called
+from .play_surface import NobodyCalled, PAGE_MORE, Pages, board, carry_on, creation_lines, deliberation_lines, dispatching_chooser, person_called
 
 #: What an ending is for the seated person. The one closed tuple; a row's `kinds` values are members of it.
 ENDING_KINDS = ("won", "lost", "drawn")
@@ -743,8 +743,11 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
             print(f"-- the seat is dead; {len(offer)} tie(s) carry his line on")
         for line in pick.pages.heirs(offer) if player else [f"   [{i}] {c.person} · {c.tie}" for i, c in enumerate(offer)]:
             print(line)
-        while len(chosen := reply("carry on as (number, blank = the first): " if player else "carry on as (index, blank = the first): ", len(offer)) or [0]) > 1:
+        while (chosen := reply("carry on as (number, blank = the first): ", len(offer))) is not None and len(chosen) != 1:
+            if not a.play:
+                raise SystemExit(f"line {state['read']} of the script: one must be chosen")
             print("One must be chosen.")
+        chosen = chosen or [0]
         if not player:
             print(f"   carry on as {offer[chosen[0]].person}")
         return offer[chosen[0]]
@@ -798,7 +801,10 @@ def main(argv=None) -> int:
     def on_build(w: World) -> None:
         built.append(w)
         pick.pages = Pages(w) if playing else None
-    r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie)
+    try:
+        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie)
+    except NobodyCalled as e:
+        raise SystemExit(str(e)) from None
     w, seat = r["world"], r["seat"]
     if playing:                             # a player reads how it ended, and none of the instrument's figures
         print()
