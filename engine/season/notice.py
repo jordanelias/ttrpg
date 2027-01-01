@@ -48,7 +48,7 @@ def gave_verdict(e: "Event", pid: str) -> bool:
     return any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
 
 
-def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = None) -> Optional[str]:
+def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = None, absent: bool = False) -> Optional[str]:
     """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
@@ -64,6 +64,8 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     not at all (a deed done well is noticed less often; a deed with no band, or a combat degree, lists no term).
     [ASSUMPTION; medium; Jordan to correct: "one level" is the next member of the ladder -- basis: `difficulty_levels` is the one ordered ladder, sized by `difficulty_ob`.]
     THE DRAW is keyed `H(world_seed, tick, pid, "notice:" + e.id)` (A-30): his own stream for this Event, so it moves no other draw. Nothing is written.
+
+    `absent` (ED-FA-0158): they were not there and only may get wind of it, so that it was done against them tells them nothing by itself.
 
     `trail`, where given, is filled `{(pid, e.id): (Observation, ...)}` with the reason trail (D-U1-06): the band, the level `notice_ob` names, the two level steps, the cover's quality,
     and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
@@ -83,7 +85,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if e.kind == "seize.resisted" and any(t.kind == "hold" and t.live and t.object == pay.get("subject") for t in w.persons[pid].tenures):
         return None                 # KNOW-063: who held on to it knows it was tried
     aimed = act is not None and (pid == counterparty_of(act.verb, pay) or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
-    if (act is not None and act.actor == pid) or aimed or gave_verdict(e, pid) or EP._location_closed(w, e, pid):
+    if (act is not None and act.actor == pid) or (aimed and not absent) or gave_verdict(e, pid) or EP._location_closed(w, e, pid):
         return None
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there
     if head and row is not None and row.public:

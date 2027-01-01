@@ -81,7 +81,7 @@ def _step_call(role: str):
 STOCK_REPORTS = roster("stock_reports")
 
 
-def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict, spoiled: bool = False, kept: Optional[dict] = None) -> tuple:
+def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict, kept: dict, spoiled: bool = False) -> tuple:
     """THE STOCK REPORT ON A RUNG'S LAST MATTER WRITE (v10 CR-23, M17 taken (a), [ASSUMPTION; medium;
     Jordan to correct; revert: `stock_report = off`]): `(Observation(rid, "stores:<kind>", units),)` or
     `()`. `kind` is the fixtures' `default_store_kind` and `units` what the write leaves (the rung's stores
@@ -107,7 +107,7 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
         # B12c.03 + B12c.34 (terminal critique F1): the spoilage write at the barrier's end attaches its own report, and WITNESS keeps ONE `stores:<kind>` Observation per (rung, kind) per call, which
         # one by hash order; so a report on a write BEFORE the spoilage reads the level AFTER it (`spoiled` False projects it, the spoilage write's own report is already net and passes True), and
         # either report that is kept is the level the rung ends the season with.
-        rate = 0 if spoiled else _spoils(w, kept or {}, rid, kind)
+        rate = 0 if spoiled else _spoils(w, kept, rid, kind)
         if rate and units:
             units -= -(-units * rate // PER_MILLE)
         out += (Observation(rid, f"stores:{kind}", units),)
@@ -742,7 +742,7 @@ def _card_store_share(w: "World", token: Token, place: str, args: dict, cause: s
         rung = w.rungs[rid]
         left = {kind: -most - lost}
         # A store emptied has no later debit or spoilage write to report it, so this one does.
-        seen = _stock_report(w, rid, left, w.fixtures.get("stock_report"), {}, spoiled=True) if not left[kind] else ()
+        seen = _stock_report(w, rid, left, w.fixtures.get("stock_report"), {}, {}, spoiled=True) if not left[kind] else ()
         w.write("stores", token, lambda: rung.stores.update(left), record_kind="Rung", fieldname="stores", driver="Event",
                 emits="stores.changed", subject=rid, causes=[cause], observed=seen)
     return []
@@ -1495,7 +1495,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             seen = short_seen.get(rid, ())
             if rid not in own and rid not in sent:
                 seen = seen + _stock_report(w, rid, after, stock_mode,
-                                            stocked_before)
+                                            stocked_before, kept)
             w.write("stores", token,
                     lambda r=r, after=after: r.stores.update(after),
                     record_kind="Rung", fieldname="stores", driver="Event",
@@ -1538,7 +1538,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 emits="stores.changed", subject=rid,
                 causes=[prior_s] if prior_s else [ROOT],
                 observed=_stock_report(w, rid, credited, stock_mode,
-                                       stocked_before))
+                                       stocked_before, kept))
 
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")
@@ -1603,7 +1603,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                     record_kind="Rung", fieldname="stores", driver="Event",
                     emits="stores.changed", subject=rid,
                     causes=[prior_s] if prior_s else [ROOT],
-                    observed=_stock_report(w, rid, left, stock_mode, stocked_before, spoiled=True))
+                    observed=_stock_report(w, rid, left, stock_mode, stocked_before, kept, spoiled=True))
     # ⚠ THE EMISSIONS `write()` MADE ARE PART OF WHAT MATTER PRODUCED. `emitted` is built by hand
     # from explicit `append`s, and `write()` appends to `w.log` and to this buffer but not to the
     # list `season()` hands to WITNESS; left out, `condition.worn` would be

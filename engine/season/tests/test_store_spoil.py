@@ -27,7 +27,10 @@ def _world(grain_rate: int = 100, salt_rate: int = 0):
     return w, {"grain": grain_rate, "salt": salt_rate}
 
 
-def _matter(w, monkeypatch, rates: dict):
+def _matter(w, monkeypatch, rates: dict, kept: int = 100):
+    """`kept`: how well the place was kept this season, per cent of the kind's rate (`loop/keeping.py`)."""
+    from ..loop import matter
+    monkeypatch.setattr(matter, "kept_share", lambda *_: kept)
     for kind, rate in rates.items():
         monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], kind, rate)
     w.tick += 1
@@ -79,8 +82,20 @@ def test_every_stock_report_on_a_spoiling_rung_reads_the_level_it_ends_the_seaso
     w, rates = _world()
     for kind, rate in rates.items():
         monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], kind, rate)
-    before = matter._stock_report(w, LARDER, {"grain": 200}, "season", {})
-    after = matter._stock_report(w, LARDER, {"grain": 180}, "season", {}, spoiled=True)
+    before = matter._stock_report(w, LARDER, {"grain": 200}, "season", {}, {})
+    after = matter._stock_report(w, LARDER, {"grain": 180}, "season", {}, {}, spoiled=True)
     assert [before[0].value, after[0].value] == [180, 180], (before, after)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    assert matter._stock_report(w, LARDER, {"grain": 200}, "season", {})[0].value == 200       # the control: no spoilage, the level the write leaves
+    assert matter._stock_report(w, LARDER, {"grain": 200}, "season", {}, {})[0].value == 200       # the control: no spoilage, the level the write leaves
+
+
+def test_what_is_reported_of_a_stock_is_what_a_season_well_or_badly_kept_leaves(monkeypatch):
+    """ED-FA-0158: the reports made before the spoiling foretell it at the rate the place was kept, so nobody over it holds a figure it does not have."""
+    left = []
+    for kept in (20, 200):
+        w, rates = _world()
+        stores, emitted = _matter(w, monkeypatch, rates, kept)
+        said = {o.value for e in emitted for o in e.observed or () if (o.subject, o.predicate) == (LARDER, "stores:grain")}
+        assert said == {w.rungs[LARDER].stores["grain"]}
+        left.append(w.rungs[LARDER].stores["grain"])
+    assert left[0] > left[1]

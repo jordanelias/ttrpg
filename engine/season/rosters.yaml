@@ -2666,7 +2666,7 @@ rosters:
     row: H-553
     note: >-
       PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by
-      nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)` (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the
+      nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)`, the rate first scaled by how well its lord kept the place this season (`keeping_bands`, ED-FA-0158) (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the
       existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder
       it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a
       rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so

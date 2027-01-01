@@ -803,18 +803,21 @@ def witness(self, token: Token, events: list[Event]) -> int:
     noticed: dict = {}
     notice_trail: dict = {}
     missed_deed: set = set()      # (person, Event id) told of a realm deed they did not notice
-    if notice_arm and mode != "total":
+    wind: set = set()             # `(lord, Event id)`: what they may get wind of from afar
+    if notice_arm and mode != "total" and SEAT_CHANNEL in live_channels(mode):
         # ED-FA-0158: WHOEVER KEEPS A TOWN MAY GET WIND OF WHAT IS DONE IN SECRET THERE, though they were not in the room: the one draw everyone makes, as hard as for anyone who was not there. What they notice they hold as an inference.
-        there = {(pid, e.id) for pid, e, _ch in fan}
+        there = {(pid, e.id): ch for pid, e, ch in fan}
         for e in events:
             act = self.act_of.get(e.id) if e.kind in COVERT_KINDS else None
             lord = world_q.lord_over(w, world_q.event_place(w, e)) if act is not None else None
-            if lord is not None and lord != act.actor and (lord, e.id) not in there:
+            if lord is not None and lord != act.actor and there.get((lord, e.id), "reach") == "reach":      # the talk of the town, which names no hand, is no better than their own people's word
+                wind.add((lord, e.id))
                 fan.append((lord, e, SEAT_CHANNEL))
+        fan = [x for x in fan if x[2] != "reach" or (x[0], x[1].id) not in wind]
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
-            band = None if e.kind in TOLD_KINDS and e.kind != ARGUED_KIND else notice(w, pid, e, ch, notice_trail)     # B25.06: a believed word is a telling, no deed SEEN; a won argument is a deed, drawn as a lost one is
+            band = None if e.kind in TOLD_KINDS and e.kind != ARGUED_KIND else notice(w, pid, e, ch, notice_trail, absent=(pid, e.id) in wind)     # B25.06: a believed word is a telling, no deed SEEN; a won argument is a deed, drawn as a lost one is
             if band is not None:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
@@ -1254,7 +1257,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if prior_act is not None:
                 prior_weigh = ledger_weigh(p, w.fixtures, w.tick)
         # v9 IN-22: a governor reached by purview (above) receives only the reads about the rungs
-        # his seat contains, and none of the other deposits. `None` for every fan witness.
+        # his seat contains, and none of the other deposits, but for what a season's keeping says of its lord's skill (`KEPT_KINDS`, ED-FA-0158). `None` for every fan witness.
         only = reported.get((pid, e.id)) if channel == SEAT_CHANNEL else None
         # S28: A KNOT DEPOSIT REUSES THE EVENT ID, keyed on the knot SOURCE, i.e. on `witness_key`
         # being the strongest channel, as `rosters.yaml: witness_channel_predicates` defines it.
