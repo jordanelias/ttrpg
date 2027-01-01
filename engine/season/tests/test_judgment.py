@@ -252,9 +252,13 @@ def test_a_king_who_did_it_can_only_lie_and_one_who_saw_it_done_by_another_can_s
     from ..loop.witness import forget
     w.tick += 3          # neither he nor the Confessor forgets it while it stands, whatever else they forget; a bystander may
     token = mint_token(w, WriteClass.INTERIOR)
-    for who, holds in ((KING, True), (CONFESSOR, True), ("p_npc_032", False)):
+    assert person_q.judgments_kept(w.persons["p_npc_032"]) == frozenset()
+    for who in (KING, CONFESSOR):
+        for n in range(len(w.persons[who].ledger)):          # much else has happened since
+            w.persons[who].ledger.append(Claim(f"c_since_{n}", who, "p_npc_032", "residence.changed", True, w.tick, "told_by", 50, "own", n))
+        w.discard_caches()
         forget(w, token, w.persons[who], len(w.persons[who].ledger) // 2, ())
-        assert any(c.predicate == CONDEMNS_KEY for c in w.persons[who].ledger) is holds, who
+        assert any(c.predicate == CONDEMNS_KEY for c in w.persons[who].ledger), who
     w = build_realm(0)          # his lie, believed, clears him, and the honest man who told of it is called the liar
     w.persons[CONFESSOR].stance.append((KING, 1.0, 3.0))
     town = _told_a_lie(w, "p_npc_088")
