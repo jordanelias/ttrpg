@@ -13,8 +13,8 @@ from ..harness import whole_view as V
 
 
 def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_nothing():
-    w = build_realm(0, 15)
-    populated.run(2, 0, w=w)
+    w = build_realm(4, 15)          # seed 0 -> 4 at ED-IN-0635: no trouble arises at 0 now; of seeds 0 to 7 a trouble stood at 0, 4 and 5 before and stands at 4 and 5 since
+    populated.run(2, 4, w=w)
     before = w.content_hash(), len(w.log)
     d = V.record(w)
     assert (w.content_hash(), len(w.log)) == before
