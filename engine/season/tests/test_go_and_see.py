@@ -45,6 +45,10 @@ def _sent():
     assert row == (man, town, accused, SEAT) and man not in (accused, asker) and not w.persons[man].is_cohort
     order = next(c.operands for c in _offered(w, LORD, "dispatch") if c.subject == man)
     assert (order["deed"], order["dest"], order["about"]) == ("see", town, accused), "and she can choose to send him"
+    nearer = min((days, m) for days, m, _s in world_q._who_may_see(w, lord)[accused][1] if m != man)[1]
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(world_q, "sees_due", lambda *_a: ((nearer, town, accused, SEAT),))
+        assert world_q.order_stands(w, Act(id="o0", actor=LORD, verb="dispatch", via=SEAT, payload={"subject": man, "dest": town, "deed": "see", "about": accused})), "another has come nearer: he may still go"
     assert _do(w, d, Act(id="o1", actor=LORD, verb="dispatch", via=SEAT, payload={"subject": man, "dest": town, "deed": "see", "about": accused})) == ["order.given"]
     return w, d, accused, man, town
 

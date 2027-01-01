@@ -16633,7 +16633,8 @@ def order_stands(w: World, a) -> bool:
     if kind == "drill":
         return (man, dest, a.via) in drills_due(w, p)
     if kind == "see":
-        return (man, dest, d.get("about"), a.via) in sees_due(w, p)
+        town, near = _who_may_see(w, p).get(d.get("about"), (None, ()))      # whoever was chosen may still go, though another has since come nearer
+        return town == dest and any((m, s) == (man, a.via) for _days, m, s in near)
     if kind == "attend":
         return (man, dest, a.via) in _attend_rows(w, p, [a.via], (w.tick, a.day) if a.day else None)
     if kind != "mend" or not dest or place_of(w, man) == dest or arrival_only(w, dest) or (man, dest) in _orders_standing(w, p) or _against_of(w, p, a.via)(man):
@@ -16696,10 +16697,10 @@ def drills_due(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
-def sees_due(w: World, p: Person) -> tuple:
-    """GO AND SEE: `(man, town, whom to ask after, seat)` for each person a petition `p` holds complains of, who lives in a town that is not where `p` stands and that a seat of `p`'s reaches: one of his own is
-    sent there to ask, the nearest by road whom the seat commands and who is free to go (`_free_to_go`). Never the one complained of, one who complained, or one already told to ask after them; and nobody is sent to ask after one who could order `p`. Nobody is sent while an
-    order about them stands, nor once word has come, until a newer complaint. Resolver-side and read-only. [ASSUMPTION; Jordan to correct: the nearest goes; they go to where the person lives]"""
+def _who_may_see(w: World, p: Person) -> dict:
+    """GO AND SEE: `{whom to ask after: (the town they live in, [(days of road, man, seat), ...])}` for each person a petition `p` holds complains of, who lives in a town that is not where `p` stands and that a seat of `p`'s reaches: one of his own may
+    be sent there to ask, whom the seat commands and who is free to go (`_free_to_go`). Never the one complained of, one who complained, or one already told to ask after them; and nobody is sent to ask after one who could order `p`. Nobody is sent while an
+    order about them stands, nor once word has come, until a newer complaint. Resolver-side and read-only. [ASSUMPTION; Jordan to correct: they go to where the person lives]"""
     seats = _dispatch_seats(w, p)
     pleas = pleas_held(w, p) if seats else ()
     mine, asked_after = settlement_at(w, place_of(w, p.id)), {}
@@ -16709,12 +16710,12 @@ def sees_due(w: World, p: Person) -> tuple:
             _town, askers, since = asked_after.get(x, (town, set(), 0))
             asked_after[x] = town, askers | {asker_of(w, rid)}, max(since, made_at(w, rid) or 0)
     if not asked_after:
-        return ()
+        return {}
     complied = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_GIVEN}
     sent = [(rid, rec) for rid, rec in _my_orders(w, p, SEE_ORDER, lambda *_a: True)]
     told = {man for _rid, rec in _my_orders(w, p, None, lambda rid, rec: rid in complied and not _lapsed(w, rec) and not any(deed_seen(w, m, rec) for m in addressees_of(rec.subject_matter)))
             if rec.subject_matter.get("order") for man in addressees_of(rec.subject_matter)}      # one errand of his at a time; a grant is none
-    out = []
+    out = {}
     for x, (town, askers, since) in sorted(asked_after.items()):
         about = [(rid, rec, addressees_of(rec.subject_matter)) for rid, rec in sent if rec.subject_matter.get("about") == x]
         if any(any(deed_seen(w, m, rec) for m in men) and (made_at(w, rid) or 0) >= since or any(m in told for m in men) for rid, rec, men in about):
@@ -16727,6 +16728,15 @@ def sees_due(w: World, p: Person) -> tuple:
                 near += [(days, man, s) for man in men_to_order(w, p, s) if man not in never and not w.persons[man].is_cohort and not against(man) and _free_to_go(w, man)
                          and (days := road_days(w, place_of(w, man), town)) is not None]
         if near:
+            out[x] = town, near
+    return out
+
+
+def sees_due(w: World, p: Person) -> tuple:
+    """GO AND SEE: `(man, town, whom to ask after, seat)`, one for each of `_who_may_see`: the nearest by road, each man once. [ASSUMPTION; Jordan to correct: the nearest goes]"""
+    out, told = [], set()
+    for x, (town, near) in _who_may_see(w, p).items():
+        if near := [row for row in near if row[1] not in told]:
             _days, man, s = min(near)
             told.add(man)
             out.append((man, town, x, s))
