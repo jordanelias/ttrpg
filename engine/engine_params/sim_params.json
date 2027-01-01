@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 634,
-    "uncited": 512,
+    "total": 635,
+    "uncited": 513,
     "of_which_assumption_grade": 7
   },
-  "count": 634,
+  "count": 635,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 76,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -6641,6 +6641,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1361`, swept None (control) / minor (SHIPPED) / moderate",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.talk_patience",
+      "name": "talk_patience",
+      "value": 6,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12",
       "citation": null,
       "citation_grade": null
     },

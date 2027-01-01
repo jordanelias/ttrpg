@@ -2082,6 +2082,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `None` and `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1361 -- `site: Fixtures press_level`, graded `assumption`; no document derives the level of one press, so it is injected at `minor` and swept None / minor / moderate]
     press_level="minor",              # `H-1361`, swept None (control) / minor (SHIPPED) / moderate
+    # `talk_patience`: how many questions somebody neither liked nor disliked takes from one person in a day (FIELDWORK; `decision/choose.py::patience_for`).
+    # [ASSUMPTION; Jordan to correct: the approved design's "about six turns for the whole day".]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2424 -- `site: Fixtures talk_patience`, graded `assumption`; the design says "about six" and marks it a guess]
+    talk_patience=6,                  # `H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12
     # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
     # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
     # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]

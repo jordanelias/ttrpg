@@ -5741,6 +5741,7 @@ rosters:
       # a worn site by the last thing that wore it (`fabric_news.lowers`); a man under restraint by what put him there; a restive town as a town in need is.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete the nine rows]
       Record.dispensation: [order.given, matter.determined]
+      Record.resolution:   [motion.carried]    # what a carried motion licenses is done because it carried (ED-WR-0132: an act names its cause)
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
@@ -5819,7 +5820,7 @@ rosters:
     petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, pardon, revoke, petition, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v19 RISING: a petition of their own refused or left a season unanswered; refusing their lord answers it (`decision/options.py::_opening_set`).
     petition_refused: {answered_by: ["evade / defy"], slot: rise}
-    # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where there is a damaged work or a sitting to send him to
+    # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his that may order commands, where there is a damaged work or a sitting to send him to
     # (`queries/world_q.py::errands`; ED-SE-0097: no shortfall); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
     errand:      {answered_by: [dispatch]}
     # R08.in/1 (S-R08.02, S-R08.03, B51.17; ED-IN-0482): each row is `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`.
@@ -5950,7 +5951,7 @@ rosters:
     # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under
     # arms off his town's walls. [ASSUMPTION; Jordan to correct; revert: delete the row and the `muster` term]
     muster:      {answered_by: [recruit], steps: 6}
-    # `ED-IN-0627`: an army he commands with a unit not yet trained beside him, and an unfriendly power near (`world_q.armies_to_drill`); `order_unit` answers it, at `muster`'s worth. [ASSUMPTION; Jordan to correct]
+    # `ED-IN-0627`: an army he commands with a unit not yet trained beside him, and an unfriendly power near, or an order to drill it (`world_q.armies_to_drill`); `order_unit` answers it, at `muster`'s worth. [ASSUMPTION; Jordan to correct]
     drill:       {answered_by: [order_unit], steps: 6}
     # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
     # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

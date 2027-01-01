@@ -172,6 +172,7 @@ class SeasonDriver:
     def __init__(self, w: World):
         self._served_once: set = set()          # v19 ARREST: what an officer has already met in serving a warrant
         self._reply: Optional[Callable] = None    # FIELDWORK: how a played person answers a question put to them, this season's
+        self._follow: Optional[Callable] = None   # FIELDWORK: a played person's own hand for what they ask next, by person id, this season's
         self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
@@ -273,6 +274,7 @@ class SeasonDriver:
         self._holders: dict = {}
         # v17 M.C: `{person: {day, ...}}`, the days of this season each has something on (v17 M.D3: a day given to somebody who came to them among them).
         self._busy: dict = {}
+        self._host: Optional[Any] = None        # who plays whom, this season's
         # v17 M.D4: `{(person, day): how many callers they hear on it}`, of the days of this season in `_busy` they have given to others: such a day may still have room for another.
         self._heard: dict = {}
         # v17 M.D8: `{person: days}` he gives to others from the day being folded: what long work begun today is lengthened by (`loop/resolve.py::_hold_to`).
@@ -504,8 +506,8 @@ class SeasonDriver:
         ⚠ **THE CONTROL IS `season_laps` 1**: one stretch of the whole season.
 
         ⚠ `host` (v10 REM-31, IN-46: the grid mode's suspension) IS THE PLAYABLE MODE'S ONE ARGUMENT
-        (`queries/inputs.py::PlayHost`), and it reaches ENCOUNTER ALONE: RESOLVE is called without it, so
-        the season can suspend at one step only, inside one provider call for one deferred act. `None` is
+        (`queries/inputs.py::PlayHost`). It reaches ENCOUNTER, and RESOLVE where an act opens a talk
+        (`loop/resolve.py::_contest`, `_sitting`, `_debated`, off `_host`), each inside one provider call for one act. `None` is
         AUTOMATED, every fight engine-decided. The suspension is a CALL-OUT: the lap's `acts`, `events`
         and `pending_matter` stay in this frame, and ENCOUNTER's token is minted ONCE, in the argument
         expression below, never kept, never re-minted on resume -- there is no resume but the decider's
@@ -515,6 +517,8 @@ class SeasonDriver:
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
         self._reply = getattr(choose, "reply", None)
+        self._follow = getattr(choose, "follow", None)
+        self._host = host
         w = self.w
         # ⚠⚠ **THE DEPTH CAP IS THE CALLER'S AND THE DRIVER MUST NOT FILL IT IN.** `H-87`'s
         # `owner:` is *"the harness (the caller of `resolve`), per S39.3"* and its `site:` is
@@ -614,7 +618,7 @@ class SeasonDriver:
                 # `events` list, before the bookkeeping below, so a field battle's own outcome
                 # counts toward `_realised` and reaches the log/WITNESS fan-out exactly as any other
                 # verb's events do -- ENCOUNTER is not a second, parallel accounting.
-                # v10 REM-31: the host rides THIS call only -- the one step a PLAYABLE fight suspends at.
+                # v10 REM-31: the one step a PLAYABLE fight suspends at.
                 events = fallen + events + self.encounter(mint_token(w, WriteClass.ACTS), events,
                                                           contest_max_depth, host)
                 # ⚠⚠ **WHAT WAS REALISED, AS OPPOSED TO WHAT WAS ATTEMPTED -- KNOWABLE ONLY HERE,
