@@ -2137,7 +2137,7 @@ def resolve(self, token: Token, acts: list[Act],
             # confirmed above. `_contest` always returns a list -- a depth-capped
             # `ContestError` is folded to the row's refusal inside it, once, so this loop and
             # `loop/encounter.py`'s own do not each carry a second copy of that check.
-            produced = (self._contest(w, token, a, _contests, contest_max_depth, self._host if VERB_TABLE[a.verb].proceeds else None) if _contests
+            produced = (self._contest(w, token, a, _contests, contest_max_depth, self._host if getattr(VERB_TABLE.get(a.verb), "proceeds", ()) else None) if _contests
                         else self._grade(w, token, a, _route))
         else:
             # S27.1: CONTENTION IS AN ORDERED FOLD. Each act sees the world its predecessors
