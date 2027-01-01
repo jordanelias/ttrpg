@@ -45,7 +45,7 @@ from ..state.ids import draw_factory
 
 from ..queries.world_q import _may_close_custody, custody_seat, holds_against, place_of
 from .effects_migration import _relocate, arrived, at_observed
-from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for, short_of
+from .effects_shared import _detain_edge, _operand, _scaled, effect_for, short_of
 
 
 # `accept` (the duel pair's second half) is the same contest over the same prize, `contests: "the
@@ -746,8 +746,7 @@ def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, fac
     """B22.03 and B22.04 (`27_MB_E` 27E-2, 27E-3): WHAT A FIELD WRITES ON THE ARMY ROWS OF THE SIDES THAT FOUGHT AS AN ORDER OF BATTLE, PLANNED BEFORE ANYTHING IS WRITTEN: `(rows, dead_share)`, `rows` the
     `((army Record id, its new subject_matter, the deserted it struck as Observations), ...)` and `dead_share` `{cohort id: the share of its body that stays on the body scale}` (empty off `aftermath.recuperation`).
 
-    TWO ARMS (`fatigue.carry` ships off, `aftermath.recuperation` on), so the loop is the loop it was where neither is on (`rows` and `dead_share` both empty, no row read): `fatigue.carry: on` writes each fielded unit's `last_field`,
-    `(this season, the stamina its men ended with)`, the one reader of which is `seam/wrappers/mass_battle.py::_entry_stamina`; `aftermath.recuperation: on` writes the loss by kind. A unit is fielded where
+    Each fielded unit's row takes its `last_field`, `(this season, the day, the stamina its men ended with)`, the one reader of which is `seam/wrappers/mass_battle.py::_entry_stamina`; `aftermath.recuperation: on` writes the loss by kind. A unit is fielded where
     some cohort of its row has a part in the outcome and a body to field (`fit`, as `_order_of_battle` reads it: 1.0 under recuperation, the loss being already on the row, the body over the scale otherwise).
 
     THE LOSS OF A PART, per its men at the start (`PartOutcome`): `fight_loss` is injured (the share `injured_share` names at the band of the draw keyed `(field, part, "injured")`, its obstacle the
@@ -758,9 +757,9 @@ def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, fac
     THE MEN WHO STOOD BESIDE THE ARMY (the townsfolk and guard present, `seam/wrappers/mass_battle.py::_order_of_battle`) have no row to hold their hurt and fled: their part of the whole loss is
     cut from the body, as a headcount side's is, so `dead_share` is the two mixed by the men of each [ASSUMPTION; Jordan to correct]. `sides` is the persons of each side.
     NOT DONE: the fled draw's mounted-pursuit and Discipline terms (a part carries neither, and a unit's pursuer is not named on the outcome)."""
-    cfg, carry = _troops.aftermath(), _troops.fatigue()["carry"] == "on"
+    cfg = _troops.aftermath()
     recup = cfg["recuperation"] == "on"
-    if not (recup or carry) or outcome is None:
+    if outcome is None:
         return (), {}
     terms, command = cfg["terms"], composition.require(ARMY)
     rows, dead_share = [], {}
@@ -810,7 +809,7 @@ def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, fac
                     losses.append((cohort, *counts))
             if weight <= 0:
                 continue
-            args = {"name": sf["name"], "losses": tuple(losses), "tick": w.tick, "last_field": (w.tick, tired / weight)}
+            args = {"name": sf["name"], "losses": tuple(losses), "tick": w.tick, "last_field": (w.tick, w.today, tired / weight), "fought": True}
             record = command(ArmyCommand(record, "lose", args))
         if record != w.records[rid].subject_matter:
             rows.append((rid, record, tuple(Observation(rid, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)))
@@ -846,7 +845,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     legs under its `muster` basis (`state/gate.py::may_muster`). The winner's STANCE is
     never written (his BODY is, under CR-24's `engine` arm, above), and no `hold` moves (R-6, β: title moves by `seize`, `give`, `release` or
     death). `Lost` is unchanged: a routed army stays at its origin (R-7).
-    B23.09: the `Won` fold runs casualties, the arrival, then the beaten's withdrawal and the ration, and writes no title; the end-state rule is `seam/ladder.py::field_degree`'s.
+    B23.09: the `Won` fold runs casualties, the arrival, then the beaten's withdrawal, and writes no title; the end-state rule is `seam/ladder.py::field_degree`'s.
 
     ⚠ `Won`/`Lost` NAME THE ATTACKER'S OWN OUTCOME (`seam/ladder.py::field_degree`), NOT WHICH
     SIDE THIS WRITE LANDS ON. `Won` means the DEFENDERS lost; `Lost` means the ATTACKER'S OWN
@@ -858,8 +857,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     ⚠ B17.01 (A-67, A-68, A-70, A-80, A-81), `Drawn`: A FIELD IN WHICH BOTH SIDES ARE OUT OR NEITHER IS HAS NO LOSER. Every member
     of both sides (or the drawn cohorts of a side that fought as an order of battle) has his `body` scaled by his own side's, or
-    his own subunit's, share under `field_casualty_model` exactly as a winner's is above (`win_share` holds them), and the ration is debited
-    as on `Won` and `Lost`. No stance row is written, and nobody is relocated: a drawn army stands at its station, the
+    his own subunit's, share under `field_casualty_model` exactly as a winner's is above (`win_share` holds them). No stance row is written, and nobody is relocated: a drawn army stands at its station, the
     aggressor where the march began and the defender at its own base, so there is no journey for `_relocate` to write (it
     would only close a `contain` edge and open another at the same place). The winners' arm `field_winner_casualties` is the
     winner's switch and a drawn field has none, so it does not gate this write. The fatigue half of A-69 is `27_MB_E`'s (B22).
@@ -883,11 +881,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     exactly as `loop/sides.py::sides_of` derives them, because both are facts about the ACT and
     re-deriving them here is cheaper and safer than threading a third value through `Resolution`
     for one reader.
-
-    ⚠ v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3]): on `Won` and `Lost` each side's treasury is
-    debited by what its field ate (`_ration_debits`, the provider's `provision` key), after the casualties
-    and the arrival. The treasuries are NOT re-derived here: they are what the provider bounded the troops
-    by, and the debit must land on the store that was read. Empty while `field_provisioning` is off.
 
     ⚠ B20.14 (SCN section G, `field_aftermath`; A-80, A-57/58/66's "a routed defender is re-homed"), `Won` ONLY AND `withdraw` SHIPPED: each routed defender who
     is not removed is re-homed by `_relocate` (`world_q.withdrawal_rung` names where: the nearest rung his own faction holds above the field, else a rung one of the
@@ -993,8 +986,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         units = {sf["name"] for sf in record["units"] if any(c == pid for c, _n in sf["assigned"])}
         bands = [d[5] for d in outcome.report.draws if d[2] == "AB"[ix] and d[4] == RALLY_DRAW and d[3] in units]
         return bands[-1] if bands else None
-    army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), (attackers, defenders), scale, rally_of) \
-        if (_troops.fatigue()["carry"] == "on" or _troops.aftermath()["recuperation"] == "on") else ((), {})
+    army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), (attackers, defenders), scale, rally_of)
 
     # WOUNDS (decision A2 rule 3; ED-898): A FIELD NEVER CUTS A PERSON OF NAME BY THEIR TROOPS' SHARE, and the winners are not harmed. Each of the beaten makes
     # ONE roll to get away (`escape_ob`, harder in a stormed town): Success or better, away unhurt; Partial, away one step worse; Failure, one step worse and
@@ -1057,7 +1049,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                 win_share[pid], win_side[pid] = min(scale, max(0, mine)), side_ix
     if model == "total":
         movers = [pid for pid in movers if pid not in win_share]     # a winner the arm kills does not arrive
-    debits = _ration_debits(w, res)
     aftermath = w.fixtures.get("field_aftermath")
     require_member(
         aftermath, FIELD_AFTERMATHS, f"field-aftermath arm {aftermath!r} is not in the roster",
@@ -1086,7 +1077,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                 eased[pid] = fac
     # A WON RELIEF BREAKS THE SIEGE: the besiegers' commander is no longer in it. A lost or drawn one leaves it standing. [ASSUMPTION; Jordan to correct]
     relieved = relief_of(w, seat_faction(w, a.via), target) if res.degree == WON else None
-    if not touched and not movers and not debits and not win_share and not retreat and not eased and not army_rows and not worse and relieved is None:
+    if not touched and not movers and not win_share and not retreat and not eased and not army_rows and not worse and relieved is None:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
     defender_faction = field_defender(w, a.via, target)          # B23.10: `sides_of`'s one owner of the defence, so the title tail names the defender it mustered
@@ -1095,7 +1086,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
         touched = []
-        if not movers and not debits and not retreat and not eased and relieved is None:
+        if not movers and not retreat and not eased and relieved is None:
             return NO_CHANGE
     morale_w = w.fixtures.get("field_morale_weight")
     grudge_w = w.fixtures.get("field_grudge_weight")
@@ -1113,7 +1104,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # publish a death on every fought field; and a dead loser naming `person.died` beside subjects
     # earning `None` would silence the band's kind and the arrival (`_fold` keeps only named kinds once
     # any is named). So a mover earns the band's own kinds (`own_kinds`: the band's kind and the
-    # arrival), a loser and a treasury the same beside a moving army and the band's kind alone when
+    # arrival), a loser the same beside a moving army and the band's kind alone when
     # nobody moves, and a loser the `total` arm
     # kills earns `person.died` beside them, his seats `tenure.closed` (`death_subjects`).
     own = tuple(k for k in own_kinds(VERB_TABLE["march"].emits_at(res.degree)) if k != TAKEN)     # only a `detain` edge earns it
@@ -1143,10 +1134,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             p.stance = rows
         if relieved is not None and relieved.actor in w.persons:
             w.persons[relieved.actor].under_way = None
-        # v9 IN-52 [LF-3]: THE FIELD EATS ITS RATION from each side's treasury, last.
-        for rid, consumed in debits:
-            for kind, units in consumed:
-                _debit(w.rungs[rid], kind, units)
 
     def _casualties() -> None:
         for pid in touched:
@@ -1184,9 +1171,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     fields = ("stance",) if model == "none" else ("body", "stance")
     # G4 -- WHAT IT NAMES: the losers by the fields the casualty writes (earning as above); the movers
     # WHOLE, `move`'s reason (a `contain` leg is stored on its Person, so his digest carries the legs).
-    # v9 IN-52: each debited treasury is a subject by its `stores`, earning what the losers earn
-    # (`loser_earns`): the band's own kinds beside a moving army, the band's kind alone when nobody
-    # moves.
     losers_named = tuple(
         s for pid in touched
         for s in (death_subjects(w, pid, loser_earns, fields=fields) if dies
@@ -1213,8 +1197,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                       for pid in movers)
                               + tuple(Subject.entity("persons", pid, earns=loser_earns, fields=("under_way",))
                                       for pid in ((relieved.actor,) if relieved is not None and relieved.actor in w.persons else ()))
-                              + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
-                                      for rid in dict.fromkeys(rid for rid, _ in debits))
                               + tuple(Subject.entity("records", rid, earns=loser_earns, observed=seen) for rid, _new, seen in army_rows),
                               phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform,
                   ending=entry, taken=frozenset(taken))
@@ -1267,17 +1249,6 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
     def perform() -> None:
         p.under_way = sat
     return Change((Subject.entity("persons", p.id, earns=_band_kind(INVESTED), fields=("under_way",)),), perform)
-
-
-def _ration_debits(w: "World", res: "Resolution") -> list:
-    """v9 IN-52 [ASSUMPTION LF-3, delegated-ruled]: WHAT THE FIELD EATS, `[(treasury rung, consumed), ...]`,
-    attacker then defender -- the provider's `provision` key (`seam/wrappers/mass_battle.py::resolve`), the
-    `settlements.provision` entry's `consumed` beside the treasury it was bounded by. A side with no
-    treasury rung, or nothing consumed, is left out. EMPTY WHILE `field_provisioning` IS OFF (a hand-built world; ON in the shipped, uncapped realm): the
-    entry consumes nothing on the control arm, so this reads no fixture of its own and the arm has one
-    owner. An `Unopposed` march fought no field and its result carries no `provision`."""
-    return [(rid, tuple(consumed)) for rid, consumed in (res.result.get("provision") or ())
-            if rid is not None and consumed and rid in w.rungs]
 
 
 def _band_kind(degree: str) -> str:

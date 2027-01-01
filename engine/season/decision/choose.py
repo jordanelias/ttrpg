@@ -1876,7 +1876,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         # v19 OFFICE CARDS: AND A CARD'S ANSWER (`occasion_answers`' `once`) IS ONE ANSWER ABOUT ONE ID, HOWEVER MANY IT MAY BE SAID OR DONE TO: the first he packs, so a telling offered once a hearer is one telling.
         if leans is not None and occasion is not None and (hit := occasion_of(p, c, occasion, fx, answers)) and OCCASION_ANSWERS[hit[1]]["once"]:
             chance = ("card", hit[1], c.verb, hit[0])
-        keys = {chance, errand, ("town", town) if town else None} - {None}
+        # `ED-IN-0627`: HIS ARMY DRILLS OR MARCHES, never both in a season (`world_q.at_drill` refuses the march), so the first of the two he packs is the one.
+        drills = c.verb == "order_unit" and occasion is not None and (c.subject, "drill") in occasion.occasions
+        season = "army's season" if leans is not None and (c.verb == "march" or drills) else None
+        keys = {chance, errand, ("town", town) if town else None, season} - {None}
         if keys & packed or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
@@ -1887,7 +1890,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if away and not (r.form == SITTING and not r.days):
             wait(c)
             continue
-        if r.days and not r.beside and held >= day and n < len(ranked):
+        if (r.days or r.walks) and not r.beside and held >= day and n < len(ranked):
             waiting.append(c)
             continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
@@ -1935,7 +1938,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
         a = act(carried, r.form, None)
         days = days_taken([a], [r])
-        at, free, holds = take_days(day, held, days, r.form, r.beside)
+        at, free, holds = take_days(day, held, days, r.form, r.beside, r.walks)
         if days and r.form != WORK and not r.leaves and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
             if need == 1:
@@ -1948,7 +1951,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             if at + days - 1 > allow.end:
                 wait(c)
                 continue
-        if days and at > allow.last:
+        if (days or r.walks) and at > allow.last:      # a walk takes no day and is still made in one: after his last, it would be folded before that day's business
             wait(c)                      # his days in this stretch are gone, or his work has them: it waits
             continue
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)

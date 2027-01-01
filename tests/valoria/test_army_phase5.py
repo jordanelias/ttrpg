@@ -211,26 +211,6 @@ def test_a_territory_field_is_not_a_walled_assault():
     assert MB.field_input(w, [ACTOR], [], DEFENDED_TOWN).fort_level > 0, "control: a settlement keeps its walls"
 
 
-# ------------------------------------------------------------------------------------------------ M8: the ration
-def test_an_army_is_provisioned_by_the_cohorts_it_drew_from(monkeypatch):
-    w = build_realm(0, fixtures=armyless_fixtures())
-    w.fixtures = w.fixtures.sweep("field_provisioning", True)
-    cohorts = _crown_levy(w)
-    seen = []
-    real = MB.provision_input
-    monkeypatch.setattr(MB, "provision_input", lambda w_, weight, *a, **k: seen.append(weight) or real(w_, weight, *a, **k))
-    fx = w.fixtures
-    w.fixtures = fx.sweep("field_provisioning", False)      # the declaration is a premise, and the driver refuses the arm over empty treasuries
-    _war(w, SeasonDriver(w), CROWN, CHURCH)                 # at war: in peace the entry is judged first and may be let in unfought, and an unfought field bills nobody
-    w.fixtures = fx
-    act = Act(id="mp", actor=ACTOR, verb="march", payload={"subject": DEFENDED_TOWN}, via=SEAT)
-    w.acts.append(act)
-    att = world_q.mustered(w, ORIGIN, CROWN)
-    MB.resolve(w, att, [act.id], "a field", subject=CHURCH, rung=DEFENDED_TOWN, rng=draw.seeded(draw.H2("test_army_phase5", 3)))
-    assert seen[0] == sum(w.persons[c].weight for c in cohorts) == 42, seen
-    assert seen[0] != sum(w.persons[p].weight for p in att), "billed the mustered members, not the army"
-
-
 # ----------------------------------------------------------------------------------- M2 again: who bleeds, at home
 @pytest.mark.usefixtures("before_the_walls")
 def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():

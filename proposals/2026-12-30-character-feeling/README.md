@@ -13,6 +13,7 @@ ambitions, their house, their office and where they live; what, then, are pursui
 | `01_premise_check.md`, `04_factions_premise_check.md` | what the running game does today, measured |
 | `08_to_obey.md` | how a choice is made now, what that does to obeying, the rule for obeying, how a refusal is answered, and two scales changed (`ED-IN-0618` to `ED-IN-0620`) |
 | `09_dealings_in_a_realm.md` | reference only: how land, charters, wardens, treaties, gifts, bargaining and seizure worked in such a realm, with how far each source was read |
+| `10_firm_beliefs.md` | record only: what is left of the firmness scale's build, which was lost, to rebuild it from |
 | `02_evaluation.md` | why, and how it meets the plan (v19) and the rulings |
 
 **In four lines.** Today people act on liking and on flat prompts; family, a sworn oath and home do nothing, and a murder costs less than
