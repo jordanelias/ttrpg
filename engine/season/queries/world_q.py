@@ -17177,7 +17177,8 @@ def answers_waiting(w: World, p: Person) -> frozenset:
     refused = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_WITHHELD}
     waits = {rec.subject_matter.get("about") for rid, rec in _my_orders(w, p, SEE_ORDER, lambda *_a: True) if made_at(w, rid) == w.tick and rid not in refused
              and not any(c.chain and c.subject == rec.subject_matter.get("about") and c.chain[-1] in addressees_of(rec.subject_matter) and (c.when, c.lap) >= (w.tick, _made_day(w, rid) or 0) for c in p.ledger)}
-    return frozenset(rid for rid in pleas_held(w, p) if _petition_terms(w.records[rid].subject_matter) in waits) if waits else frozenset()
+    # asked while everybody chooses, when no kept answer may be made: so of the papers themselves, and not of `pleas_held`
+    return frozenset(rid for rid, rec in w.records.items() if rec.kind == PETITION_RECORD_KIND and _petition_terms(rec.subject_matter) in waits and addressed_to(rec.subject_matter, p.id)) if waits else frozenset()
 
 
 def sent_to_see(w: World, p: Person) -> tuple:
