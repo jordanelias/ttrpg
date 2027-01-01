@@ -3987,6 +3987,12 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
+def grown_cover(w: World, rung_id: str, draw: Optional[dict] = None) -> Optional[Fraction]:
+    """SEASONS OF ITS OWN NEED IN A SETTLEMENT'S OWN STORES, of the grown kind (`rosters.yaml: grown_kinds`) it has least of: kind by kind, for the draw substitutes none. `None` where nobody there needs any."""
+    stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
+    return min((Fraction(sum(held.get(kind, 0) for held in stores), need) for kind, need in demanded(w, rung_id, draw).items() if need and kind in GROWN_KINDS), default=None)
+
+
 @kept_while_reading
 def failed_harvest_at(w: World, rung_id: str) -> bool:
     """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the weather of the last harvest over the settlement's territory was
@@ -4006,9 +4012,8 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     at = harvest_tick(w)
     if at is None or season_band_of(w, enclosing_province(w, rung_id), at) != "bad":
         return False
-    stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
-    seasons = w.fixtures.get("dearth_store_seasons")
-    return any(sum(held.get(kind, 0) for held in stores) < seasons * need for kind, need in demanded(w, rung_id).items() if kind in GROWN_KINDS)
+    cover = grown_cover(w, rung_id)
+    return cover is not None and cover < w.fixtures.get("dearth_store_seasons")
 
 
 # ===========================================================================
@@ -8147,12 +8152,23 @@ def terms_to_hand(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def orders_ignored(w: World, p: Person) -> dict:
+    """`{other: suspicion}` of each person whose answers to orders of `p`'s own `p` has heard (`person_q.suspicions`), counting only the answers of those the order's seat commands (A-22),
+    amends by the deed and not the word, and no offer turned down."""
+    def counts(other, writ, kind):
+        rec = w.records.get(writ)
+        if is_amends(rec):      # amends are read from the deed: a word that one obeys pays nothing off, and one who refused aloud and then went defied nobody
+            return _made_amends(w, other, rec) if kind == COMPLIANCE_GIVEN else order_ignored_by(w, writ) is not None
+        return may_order(w, p.id, issuing_seat(w, writ), other, rec) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
+    return suspicions(p, counts)
+
+
 def recalls(w: World, p: Person) -> tuple:
     """THE RECALL OCCASION (B21.23, `06_FA_decree_binds` edit 4; rulings A-24, A-47), `vacancies`' shape: for each person `other`
     whose `person_q.suspicions` in `p`'s own ledger has reached `Fixtures recall_suspicion`, `other` (stamped `Person`) and each seat
     he holds that `may_dismiss` admits through one of `p`'s own seats (stamped `Office`), in that order, each person's seats by id.
     Suspicion counts only the answers of persons the writ's issuing seat commands (`commands`, the A-22 basis `writs_addressed`
-    asks): `admit` hands it the command basis, so a writ to someone the seat does not command enters no count. `()` at
+    asks): `orders_ignored` hands it the command basis, so a writ to someone the seat does not command enters no count. `()` at
     `recall_suspicion: None` (the revert), for a person with no seat of his own, and for nearly everyone else.
 
     ⚠ IT OPENS THE ISSUER'S QUESTION AND DECIDES NOTHING (A-24, A-47): the recall itself is `revoke`'s resistible draw, the fold's. It
@@ -8165,14 +8181,8 @@ def recalls(w: World, p: Person) -> tuple:
     mine = [t.object for t in w.seat_holds(p.id)]
     if not mine:
         return ()
-
-    def counts(other, writ, kind):
-        rec = w.records.get(writ)
-        if is_amends(rec):      # amends are read from the deed: a word that one obeys pays nothing off, and one who refused aloud and then went defied nobody
-            return _made_amends(w, other, rec) if kind == COMPLIANCE_GIVEN else order_ignored_by(w, writ) is not None
-        return may_order(w, p.id, issuing_seat(w, writ), other, rec) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
     out = []
-    for other, n in suspicions(p, counts).items():
+    for other, n in orders_ignored(w, p).items():
         if n < threshold or other not in w.persons:
             continue
         seats = sorted({t.object for t in w.seat_holds(other) if any(may_dismiss(w, p.id, s, w.offices[t.object]) for s in mine)})

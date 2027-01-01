@@ -775,7 +775,7 @@ open.**
 >    ENDED-edge set is a ratchet and is refused.**
 > 4. ONE EXCEPTION TO CLAUSE 2 (Jordan, J-4). One Query may compose, over the crowds of ONE town and
 >    never a crowd sworn to a seat, the heads of those whose OWN reading of a wrong by the same lord
->    over that town passes the bar. It is computed when asked and stored nowhere but in the dated reading of a season's close (§22, ⚠ AMENDED 2027-01-01), which nobody in play is told. Its one reader is
+>    over that town passes the bar. It is computed when asked and stored nowhere. Its one reader is
 >    the hardship crossing, which writes one Event when more than half of the town's heads pass and
 >    one when they no longer do. It reads the faded confidence only, so it is not monotone. It counts
 >    no named person. No second such Query exists. ⚠ AMENDED 2026-12-30 (Jordan approved the strife

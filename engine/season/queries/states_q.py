@@ -5,9 +5,8 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from ..data.rosters import FACTION_BY_PROP
 from ..data.states import FIGURES
-from ..decision.options import standing_of
+from ..decision.options import standing_gap
 from ..gaps import Unspecified
 from ..state.world import World
 from . import person_q, world_q
@@ -42,20 +41,24 @@ def _faith_divide_realm(w: World) -> dict:
     return {_realm(w): world_q.divide_of({c: sum(s.get(c, 0.0) * n for s, n in zip(shares, heads.values())) / total for c in creeds})} if total and creeds else {}
 
 
-def _fed(w: World) -> dict:
-    """`{town: (seasons of its need in its own stores, the share of its need that reaches nobody)}` of the towns that have people to feed."""
+def _hunger(w: World) -> dict:
+    """`{town: (band, the share of the next meal its stores would leave unfed)}`."""
     draw, out = world_q.subsistence_draw(w), {}
     for t in _towns(w):
-        need = sum(world_q.demanded(w, t, draw).values())
-        if need:
-            _band, cover, unmet = world_q.hunger(w, t, draw)
-            out[t] = float(cover), unmet / need
+        band, _cover, unmet = world_q.hunger(w, t, draw)
+        out[t] = band, unmet / sum(world_q.demanded(w, t, draw).values()) if unmet else 0
     return out
 
 
 def _towns_hungry(w: World) -> dict:
-    fed = _fed(w)
-    return {_realm(w): sum(short > 0 for _cover, short in fed.values()) / len(fed)} if fed else {}
+    """Of the towns somebody lives in, as `loop/matter.py::_hardship_crossings` counts them."""
+    bands = [band for band, _short in _hunger(w).values() if band != world_q.HUNGER_EMPTY]
+    return {_realm(w): bands.count(world_q.HUNGER_STARVING) / len(bands)} if bands else {}
+
+
+def _food_on_hand(w: World) -> dict:
+    draw = world_q.subsistence_draw(w)
+    return {t: float(cover) for t in _towns(w) if (cover := world_q.grown_cover(w, t, draw)) is not None}
 
 
 def _quiet_seasons(w: World) -> int:
@@ -65,7 +68,7 @@ def _quiet_seasons(w: World) -> int:
 
 def _towns_held(w: World) -> dict:
     held = [f for t in _towns(w) if (f := world_q.holder_faction_of(w, t)) is not None]
-    return {f: held.count(f) for f in FACTION_BY_PROP if f in held}
+    return {f: held.count(f) for f in sorted({*held})}
 
 
 def _unpaid(w: World) -> dict:
@@ -87,6 +90,12 @@ def _wrongs(w: World) -> dict:
     return out
 
 
+def _wrongs_by_own_side(w: World) -> dict:
+    """Of each officer, the heaviest grievance, by every part of it, against another officer of their own side (`person_q.officers_named`): what `decision/options.py::_betrays` weighs."""
+    return {p.id: worst for p in _named(w)
+            if (worst := max((person_q.grievance_against(p, h, w.fixtures, w.tick).total for h in person_q.officers_named(p, person_q.office_factions(p)) if h in w.persons), default=0)) > 0}
+
+
 #: each figure of `states.yaml` and its reader, `w -> {whose: value}`; what stands at its ordinary value (a whole building, nobody's wrong) is left out of the answer where the row is long
 READERS = {
     "faith_divide_realm": _faith_divide_realm,
@@ -96,19 +105,20 @@ READERS = {
     "towns_held": _towns_held,
     "coin": lambda w: {r: n for r, g in sorted(w.rungs.items()) if (n := (g.stores or {}).get(COIN)) is not None},
     "unpaid": _unpaid,
-    "food_missing": lambda w: {t: short for t, (_cover, short) in _fed(w).items() if short > 0},
-    "food_on_hand": lambda w: {t: cover for t, (cover, _short) in _fed(w).items()},
+    "food_missing": lambda w: {t: short for t, (_band, short) in _hunger(w).items() if short},
+    "food_on_hand": _food_on_hand,
     "people": lambda w: {t: world_q.population(w, t) for t in _towns(w)},
     "faith_divide": lambda w: {t: world_q.creed_divide(w, t) for t in _towns(w) if world_q.creed_shares(w, t)},
     "holder": lambda w: {t: world_q.holder_faction_of(w, t) for t in _towns(w)},
     "building": lambda w: {s: x.condition for s, x in sorted(w.sites.items()) if x.condition < w.fixtures.get("condition_scale")},
     "post": lambda w: {o: (held.subject, w.persons[held.subject].name) if (held := world_q.hold_force(w, o)) is not None else None for o in sorted(w.offices)},
     "case_waiting": _case_waiting,
-    "orders_ignored": lambda w: {p.id: n for p in _named(w) if (n := max(person_q.suspicions(p).values(), default=0)) > 0},
+    "orders_ignored": lambda w: {p.id: n for p in _named(w) if (n := max(world_q.orders_ignored(w, p).values(), default=0)) > 0},
     "health": lambda w: {p.id: p.body for p in _named(w) if p.body < w.fixtures.get("condition_scale")},
     "scars": lambda w: {p.id: n for p in _named(w) if (n := max(p.scar.values(), default=0)) > 0},
     "wrongs": _wrongs,
-    "standing": lambda w: {p.id: n for p in _named(w) if (n := standing_of(p, w.fixtures, w.tick)) > 0},
+    "wrongs_by_own_side": _wrongs_by_own_side,
+    "standing": lambda w: {p.id: n for p in _named(w) if (n := standing_gap(p, w.fixtures, w.tick))},
 }
 if (_odd := set(READERS) ^ set(FIGURES)):
     raise Unspecified(f"states {sorted(_odd)} have a row and no reader, or a reader and no row", "states.yaml -- figures", needs="one row and one reader each",
@@ -119,18 +129,3 @@ def season_reading(w: World) -> dict:
     """EVERY FIGURE AND EVERY TROUBLE THAT STANDS, as the world is now: `{"season", "figures": {state: {whose: value}}, "troubles": [(kind, place, sides, the Event that opened it, its season)]}`. Reads only."""
     return {"season": w.tick, "figures": {name: read(w) for name, read in READERS.items()},
             "troubles": [(t.kind, t.place, t.sides, t.opened, t.opened_season) for t in world_q.every_trouble(w) if t.closed_season is None]}
-
-
-def crossings(w: World) -> list:
-    """`[(season, state, whose, line, True where it was reached and False where it was left)]` between each two readings kept, for the figures whose row has a line."""
-    out = []
-    for before, after in zip(w.readings, w.readings[1:]):
-        for name, fig in FIGURES.items():
-            was, now = before["figures"].get(name, {}), after["figures"].get(name, {})
-            for whose in sorted({*was, *now}):
-                for line, at in fig.lines.items():
-                    at = at[0] / at[1] if isinstance(at, tuple) else at
-                    past = [(v >= at if fig.side == "up" else v <= at) if (v := r.get(whose)) is not None else False for r in (was, now)]
-                    if past[0] != past[1]:
-                        out.append((after["season"], name, whose, line, past[1]))
-    return out

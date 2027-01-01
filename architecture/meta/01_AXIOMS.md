@@ -305,7 +305,7 @@ capability and manufactures exactly that noise.
 ⚠ **IT BINDS THE CHARACTER, NEVER THE PLAYER.** Verbatim: *"their character is an avatar, which
 means that the player gets to retain their own beyond-game understanding even if the availabilities
 in game to act/react may be modified by how externalities have comported their character."* **No
-state is hidden from the player** (⚠ AMENDED 2027-01-01: what their character has not heard is, until they give the world up or it ends; Jordan, A-49 and ED-WR-0137, later than this line)**.** What narrows is the OPTION SET. The player may see plainly that
+state is hidden from the player** (⚠ AMENDED 2027-01-01: what their character has not heard is, until they give the world up or it ends; Jordan, A-49; ED-WR-0132 and ED-WR-0137, later than this line)**.** What narrows is the OPTION SET. The player may see plainly that
 their character has been misread and be unable to act as though they had not — and that gap is the
 game, not a confusion to be designed away.
 

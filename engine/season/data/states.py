@@ -35,6 +35,6 @@ def read_figures(text: str) -> dict:
 FIGURES = read_figures(files.STATES_YAML.read_text())
 
 
-def line(figure: str, name: str):
-    """The value of one line."""
+def state_line(figure: str, name: str):
+    """The value of one line. Called with two literal names, so `tools/export_sim_params.py` can read the same value from the same file."""
     return FIGURES[figure].lines[name]

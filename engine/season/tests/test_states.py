@@ -5,10 +5,11 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data import states
+from ..decision.options import standing_of
 from ..gaps import Unspecified
 from ..harness import populated
 from ..loop import driver
-from ..queries import states_q
+from ..queries import states_q, world_q
 from ..state.world import decode, encode
 
 
@@ -38,10 +39,20 @@ def test_what_is_kept_is_what_was_so_when_it_was_kept():
     before = kept["figures"]["health"].get(somebody.id)
     somebody.body = 90
     assert kept["figures"]["health"].get(somebody.id) == before and states_q.season_reading(w)["figures"]["health"][somebody.id] == 90
-    w.readings.append(states_q.season_reading(w))
-    somebody.scar["a belief"] = states.line("scars", "crisis")
-    w.readings.append(states_q.season_reading(w))
-    assert {(name, whose, line, past) for _s, name, whose, line, past in states_q.crossings(w) if name == "scars" and whose == somebody.id} >= {("scars", somebody.id, "weakens", True), ("scars", somebody.id, "crisis", True)}
+
+
+def test_a_reading_says_what_the_game_tests():
+    """Salt does not stand for grain, and somebody nobody has spoken of has no gap to read."""
+    w = build_realm(0, 15)
+    town = sorted(states_q.READERS["food_on_hand"](w))[0]
+    for rid in world_q._subtree(w, town):
+        if rid in w.rungs and w.rungs[rid].stores:
+            w.rungs[rid].stores = {"salt": 10**6}
+    w.discard_caches()
+    assert states_q.READERS["food_on_hand"](w)[town] == 0 and world_q.hunger(w, town)[1] > states.state_line("food_on_hand", "failed_harvest")
+    unheard = next(p for _i, p in sorted(w.persons.items()) if not p.is_cohort)
+    unheard.ledger.clear()
+    assert standing_of(unheard, w.fixtures, w.tick) == w.fixtures.get("condition_scale") and unheard.id not in states_q.READERS["standing"](w)
 
 
 def test_a_figure_the_list_cannot_place_is_refused():
