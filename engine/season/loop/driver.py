@@ -672,7 +672,8 @@ class SeasonDriver:
                                 _no.add(a.id)
                     else:
                         _acted.add(a.id)
-                for a in acts:
+                ids = {a.id for a in acts}
+                for a in (*acts, *(x for sc in todays.values() for x in sc.acts if x.id in _no and x.id not in ids)):      # those asked on the way round a town, too
                     if a.id in _acted and a.id not in _refused_acts and not put_off(a.payload) and not _may_recur(w, a):       # v17 M.D5: an order put off is still to be answered
                         done = w.acts.get(a.id) or a      # ED-IN-0609: a march from beyond the border is stored as the march on the pass, so the town aimed at is still to be marched on
                         _key = opportunity_key(done.verb, subject_of(done), done.payload)
@@ -712,6 +713,7 @@ class SeasonDriver:
             self.stamp_day(_mark, self.day)
             _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
+            settled_in(w, mint_token(w, WriteClass.INTERIOR), last == season_days(w.fixtures))
             self.stamp_day(_mark, last)             # what WITNESS logged (its deposits), at the stretch's end
             pending_matter = []
             n_events += len(happened)
@@ -761,7 +763,7 @@ from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa:
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
 from .strife_cards import tell_strife                                     # noqa: E402
-from .witness import keep_holders, witness                                              # noqa: E402
+from .witness import keep_holders, settled_in, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
 SeasonDriver.arrivals, SeasonDriver.fall_due = arrivals, fall_due

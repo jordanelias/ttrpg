@@ -27,7 +27,7 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, JOINED_KIND, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.world_q import (neighbours, HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
@@ -37,7 +37,7 @@ from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
 from ..data.geography import area_of, geography, place_rungs, provinces, ruins, territories, town_of
 from ..data.pursuits import temperament_pursuits
-from ..loop.census import _individuate, _seat_home
+from ..loop.census import _individuate, _seat_home, seed_acquaintances
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
 from ..loop.money import opening_purses
@@ -671,6 +671,14 @@ def _authored_lines(row: dict) -> tuple:
     return tuple(lines)
 
 
+def _authored_undecided(row: dict) -> tuple:
+    """`npcs.yaml`'s `undecided` for one roster row, `()` where it authors none: the quarrels (`rosters.yaml: political_axes`) they have taken no side in. Refused, naming the row, where one is no quarrel or listed twice."""
+    axes = row.get("undecided", ())
+    if not isinstance(axes, (list, tuple)) or len(set(map(str, axes))) != len(axes) or not set(map(str, axes)) <= set(site_roster("political_axes")):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} is undecided on {axes!r}", "ED-FA-0144", law="a quarrel somebody is undecided on is one of `rosters.yaml: political_axes`, listed once")
+    return tuple(axes)
+
+
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
                  **fields) -> Person:
     """PLACE ONE PERSON: the `Person`, its person `Rung`, the `contain` Tenure `t_<pid>_in` at `rung` and
@@ -848,14 +856,16 @@ HIGH_STATUS_FLOOR = "duchy"
 
 def acquaintance_pairs(w: World, seat_rows, authored: dict) -> list:
     """WHO KNOWS WHOM WHEN THE REALM STARTS (CR-81, `ED-IN-0318`): the sorted `(holder, known)` person-id pairs,
-    each directed, never a person with himself, from two sources and no other:
+    each directed, never a person with himself, from three sources and no other:
 
       (1) FACTION BELONGING -- every two members of one faction, membership read by `world_q.members` (the
           live `commit` to the faction's Proposition, §14.2's one route; `faction_holding` reads the same
           edge from the person's end);
       (2) HIGH STATUS -- every two holders of a high-status seat (`HIGH_STATUS_FLOOR`): an `offices.yaml`
           seat row (`seat_rows`, the rows this realm seated, through `authored`: row id -> Office id) whose
-          post is a title governing the floor's rung kind or a higher one, held at build (`_first_holder`).
+          post is a title governing the floor's rung kind or a higher one, held at build (`_first_holder`);
+      (3) NEIGHBOURS -- whoever lives in one town knows everybody of name who lives there (`world_q.neighbours`): before it, 112 of the cast's 236 town-mates
+          were strangers, and 22 of its 46 had nobody in their own town to call on. [ASSUMPTION; Jordan to correct]
 
     Chosen by data (the membership edge; a row's post and its title's rung kind), never by a name list.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] "know one another" is MUTUAL and
@@ -866,34 +876,8 @@ def acquaintance_pairs(w: World, seat_rows, authored: dict) -> list:
     high = sorted({h for row in seat_rows
                    if (dom := title_domain(row.get("post"))) is not None and RUNG_KINDS.index(dom) >= floor
                    and (h := _first_holder(w, authored.get(row["id"]))) is not None})
-    pairs = {(a, b) for g in groups + [high] for a in g for b in g if a != b}
+    pairs = {(a, b) for g in groups + [high] for a in g for b in g if a != b} | {(a, b) for a in w.persons for b in neighbours(w, a)}
     return sorted(pairs)
-
-
-def seed_acquaintances(w: World, pairs) -> list:
-    """WRITE EACH ACQUAINTANCE AS THE HOLDER'S OWN CLAIM (CR-81). For each `(holder, known)` pair the holder's
-    ledger takes a truthy `exists:Person` reading of the known person -- the first of `person_q.known_persons`'
-    three sources, the carrier CR-03's arm used (observed by `test_cr81_realm_acquaintances.py`):
-    no new carrier, no new Claim field, no roster of acquaintances (AX-2). Season 0, source `firsthand`, at
-    `confidence_default`. Returns the claim ids written, in pair order.
-    ⚠ A CLAIM AT `when` 0 RANKS LOWEST UNDER `state/ledgers.py::eviction_key` (`confidence * (when + 1)`), so
-    when a ledger reaches `ledger_cap` these are the first claims evicted, and `claim_decay_per_season` wears
-    them like any other. Written at build into empty ledgers, they evict nothing then.
-    [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] the added claims evict no claim
-    the base keeps. ⚠ FALSE ONCE A LEDGER REACHES `ledger_cap`: a base claim ranking below an acquaintance
-    claim (a lower `confidence * (when + 1)`) is evicted while the acquaintance claim stays. At the shipped
-    `ledger_cap` (CR-82, `ED-IN-0319`) no realm ledger reaches the cap early (`tests/test_cr82_ledger_retention.py`).
-    The acquaintance claims fade like any build-time claim: this is the ledger's forgetting rule
-    (`state/ledgers.py`, S20/S34) and is not special-cased; a DURABLE acquaintance would need a carrier
-    eviction does not reach, which is not ruled and is not built here."""
-    kind = KNOWN_PERSON_CLAIM["predicate"]
-    conf = w.fixtures.get("confidence_default")
-    written = []
-    for who, other in pairs:
-        cid = f"c_acq_{who}_{other}"
-        w.persons[who].ledger.append(Claim(cid, who, other, kind, 1, 0, "firsthand", conf, "own"))
-        written.append(cid)
-    return written
 
 
 def goal_named_seats(w: World) -> dict:
@@ -1769,7 +1753,7 @@ def with_tension(fixtures, tension):
     return fixtures
 
 
-def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
+def build_realm(seed: int = 0, cap: int | None = None,
                 goals: bool = True, goals_complete: bool = True, foreign: bool = True,
                 guards: bool = True, acquaintances: bool = True, cast_attributes: bool = True,
                 fixtures=None, wound: bool = True, tensions: bool = True, seed_holders: bool = True) -> World:
@@ -1836,14 +1820,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     a hidden default -- a run that quietly seated twenty people while reporting on a hundred and
     forty-three would be the confounded arm `CLAUDE.md` §0.1 pt 1 exists to refuse.
 
-    `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home and
-    whom or what they want something of. That file is the AUTHORITY on those fields once it exists; the sentence of the want is their registry row's aim.
-    `False` forces the derivation and is what `tools/export_npc_roster.py` calls to regenerate --
-    the one caller that must not read the file it is about to write.
-
-    ⚠ `institution_of` runs over EVERY case on every build, roster or not: the institution index is built from the cases. WHOM OR WHAT
-    EACH PERSON WANTS SOMETHING OF IS NEVER DERIVED: it is the roster's written `concerns` column, so a world built with `from_roster=False`
-    holds no want of anybody's own.
+    `engine/season/npcs.yaml` says each person's institution, home and whom or what they want something of; the sentence of the want is their registry row's aim.
+    A person whose case has no row yet is seated by `institution_of` and holds no want of their own: whom a want is about is written and never derived.
 
     ⚠ THE ROSTER IS READ, NOT MERELY SHIPPED. `04 §A.2:124` binds `data/` to RAISE on a
     declared-but-unread row and `01_AXIOMS.md` ID-13 calls such a thing *"a mechanism that does not
@@ -2065,12 +2043,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     cases = list(load_cases("NPC"))
     if cap is not None:
         cases = cases[:cap]
-    roster = None
-    if from_roster:
-        try:
-            roster = {r["case"]: r for r in (_load(ROSTER).get("npcs") or [])}
-        except FileNotFoundError:
-            roster = None
+    roster = {r["case"]: r for r in _load(ROSTER)["npcs"]}
     seats = ven["seats"]
     # The unaffiliated are spread over every `serves: []` building on the map, in settlement order,
     # so an unaffiliated life is somewhere ordinary and NOT all in one place.
@@ -2081,7 +2054,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     for case in cases:
         cid = str(case.get("id"))
         pid = f"p_{_slug(cid)}"
-        row = (roster or {}).get(cid)
+        row = roster.get(cid)
         inst = row.get("institution") if row else institution_of(case)
         home = None
         if row and row.get("home") in w.rungs:
@@ -2097,7 +2070,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             home = commons[n_common % len(commons)][1]
             n_common += 1
         # v9 IN-36: a person of a faction this world seated FOREIGN lives in that faction's place, over
-        # `npcs.yaml`'s home (the roster's home is the realm's derivation, which seats NPC-011 at Lowenskyst's
+        # `npcs.yaml`'s home (the roster's home seats NPC-011 at Lowenskyst's
         # barracks and the two others in Feldmark's commons -- the empire's persons are not in the realm).
         # `foreign_home` is empty unless `foreign=True`, so the control arm reads no faction here.
         if foreign_home:
@@ -2108,7 +2081,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), undecided=_authored_undecided(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw
@@ -2574,7 +2547,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # never dealt. Each want is a person's own OUGHT and `commit`; the sides ride the world as `Fixtures own_wants` (`data/goals.py::wants_of_rows`),
     # read person-side. Both wants are committed at the build and `world_q.ambitions` says which of the two a person holds now.
     wants = goals_data.wants_of_rows(
-        {f"p_{_slug(str(c.get('id')))}": ((roster or {}).get(str(c.get("id"))), cast.row(str(c.get("id"))) or {}) for c in cases},
+        {f"p_{_slug(str(c.get('id')))}": (roster.get(str(c.get("id"))), cast.row(str(c.get("id"))) or {}) for c in cases},
         lambda x: x if x in w.rungs else f"p_{_slug(str(x))}")
     held = []
     for want in wants:
@@ -2610,7 +2583,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     #
     # ⚠ LAST, AFTER THE WHOLE CASE-DERIVED CAST: every tie, membership, holding and office has
     # been decided before a cohort exists, so none of them can land on one, and
-    # `tools/export_npc_roster.py`'s derivation is untouched.
     # ⚠ AND AFTER THE DWELLINGS, because the ceiling reads `capacity`, which counts them.
     names = {settlement_rung_id(sid): str(s.get("name") or sid)
              for sid, s in geo["settlements"].items()}

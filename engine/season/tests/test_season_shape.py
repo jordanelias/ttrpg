@@ -8305,7 +8305,8 @@ def test_wb_the_control_arm_deposits_no_claim_in_the_grammar_and_the_live_arms_d
     _sitting = frozenset(SITTING_PREDICATES.values())
     # v17 M.C: NOR ARE THE ENDINGS (`exists:<Kind>` at 0), a third producer's (`loop/witness.py`, B11.60: a witness of an ending holds it in the words a requirement
     # reads), in every arm too; a season of ninety days reached the first one here, a Record destroyed.
-    _ended = lambda c: str(c.predicate).startswith("exists:") and c.value == 0
+    # FIELDWORK: nor who has come to know whom in their town (`loop/witness.py::settled_in`, `exists:Person` at 1), in every arm too.
+    _ended = lambda c: str(c.predicate).startswith("exists:") and c.value == 0 or c.id.startswith("c_acq_")
 
     def grammar_claims(mode):
         w = HL.build_world(0, DEFAULT_FIXTURES.sweep("observation_deposit_mode", mode))
@@ -8625,7 +8626,7 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
                          contest_max_depth=w.fixtures.get("contest_max_depth"))
             confs = [present_confidence(c.confidence, c.when, w.tick, rate) for p in w.persons.values() for c in p.ledger]
             ev = Counter(e.kind for e in w.log)
-            occ = sum(len(p.ledger) for p in w.persons.values())
+            occ = sum(not c.id.startswith("c_acq_") for p in w.persons.values() for c in p.ledger)       # who has come to know whom in their town is written by no Event (`loop/witness.py::settled_in`)
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
             fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), sum(buried))
             # THE INERTNESS CONTROL: the acts taken, which are what a rate would have to move to be moving a choice of act.
@@ -10378,9 +10379,7 @@ def test_the_npc_roster_is_read_and_not_merely_shipped(monkeypatch, tmp_path):
     # which is the point of `data/files.py`'s docstring (one anchor, checkable by grep).
     roster_path = files.REPO_ROOT / ROSTER
     assert roster_path.exists(), (
-        f"{ROSTER} is missing. Regenerate with `python tools/export_npc_roster.py --build`; "
-        "the harness falls back to deriving, so its absence is silent at runtime and is exactly "
-        "why it is asserted here")
+        f"{ROSTER} is missing: it is written by hand, and no realm is built without it")
 
     data = _yaml.safe_load(roster_path.read_text(encoding="utf-8"))
     rows = data["npcs"]
