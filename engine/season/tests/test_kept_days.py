@@ -235,13 +235,11 @@ def test_a_day_is_named_with_the_road_from_their_other_named_days_left_free(monk
 
 
 def test_a_case_nobody_there_may_judge_is_not_argued_and_waits_for_another_court(monkeypatch):
+    """A court is called over two cases. The one judge who comes may hear OUTSIDER's and not PARTY's."""
     w = _town(monkeypatch)
-    w.dates["d"] = {"id": "d", "venue": VENUE, "holder": "off_duke", "due_at": 0, "due_day": 1, "caller": DUKE, "called": (DUKE, PARTY), "list": (PARTY,)}
-    for item in world_q.docketed(w, PARTY):
-        item["date"] = "d"
-    w.persons[DUKE].ledger.append(Claim("c", DUKE, "d", "date.scheduled", True, 0, "told_by", 100, "own"))
-    w.discard_caches()
-    assert world_q.judges_at(w, "d", PARTY) == {DUKE} and world_q.sits_today(w, PARTY, 1)
-    _stands(w, DUKE, ELSEWHERE)
-    w.discard_caches()
-    assert not world_q.judges_at(w, "d", PARTY) and not world_q.sits_today(w, PARTY, 1)
+    whole = world_q.judges_at
+    monkeypatch.setattr(world_q, "judges_at", lambda w, did, matter: whole(w, did, matter) if matter != PARTY else set())
+    w.docket.append({**world_q.docketed(w, PARTY)[0], "matter": OUTSIDER})
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), (PARTY, 40, _act("sp", "speak", actor=PARTY, via=None, subject=PARTY)),
+              (OUTSIDER, 40, _act("so", "speak", actor=OUTSIDER, via=None, subject=OUTSIDER))])
+    assert [a.actor for a in w.acts if a.verb == "speak"] == [OUTSIDER] and PARTY in world_q.waiting_matters(w, VENUE)

@@ -6883,11 +6883,10 @@ def judges_at(w: World, did: str, matter: str) -> set:
 
 
 def sits_today(w: World, matter: Optional[str], day: int) -> bool:
-    """Is a matter on a called court's list heard on `day` of this season: not where the court was closed unheld, or has moved to another day, nor where nobody who came may judge it: it is not argued before those who
-    cannot rule on it, and waits for another court. A matter on no such list asks nothing."""
-    did = next((i["date"] for i in docketed(w, matter) if "list" in w.dates.get(i.get("date"), {})), None)
-    d = w.dates.get(did)
-    return d is None or (not d.get("closed") and (d["due_at"], due_day(d)) <= (w.tick, day) and bool(judges_at(w, did, matter)))
+    """Is a matter on a called court's list heard on `day` of this season: not where the court was closed unheld, or has moved to another day, nor where nobody who came may judge it (`unheard`, `calendar.fall_due`): it is
+    not argued before those who cannot rule on it, and waits for another court. A matter on no such list asks nothing."""
+    d = next((w.dates[i["date"]] for i in docketed(w, matter) if "list" in w.dates.get(i.get("date"), {})), None)
+    return d is None or (not d.get("closed") and matter not in d.get("unheard", ()) and (d["due_at"], due_day(d)) <= (w.tick, day))
 
 
 def clear_of_sittings(w: World, asker: str, asked: str, when: tuple, days: int) -> tuple:

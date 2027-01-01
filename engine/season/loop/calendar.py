@@ -297,7 +297,11 @@ def _without_their_caller(self, token: Token, day: int) -> list:
             continue
         caller, why = d["caller"], world_q.why_absent(w, d)
         matters = [i for i in w.docket if i.get("date") == did and i.get("matter") is not None]
-        judges = {x for i in matters for x in world_q.judges_at(w, did, i["matter"])}
+        bench = {i["matter"]: world_q.judges_at(w, did, i["matter"]) for i in matters}
+        judges = {x for there in bench.values() for x in there}
+        if judges and not all(bench.values()):       # asked before the day's meetings are taken up: one who agreed to meet somebody today is not at the court
+            w.step, w.frozen = Step.RESOLVE, False
+            w.write("Date", token, lambda d=d, bench=bench: d.update(unheard=tuple(m for m, there in bench.items() if not there)), record_kind="Date", fieldname="due_at", driver="Act", actor=caller)
         if caller in judges or (why is None and (judges or d.get("motion"))) or ("list" in d and not matters):       # held as it was called, or nothing is left to hear
             continue
         why, later = why or "no_judge", None
