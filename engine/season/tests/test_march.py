@@ -1556,6 +1556,7 @@ def test_no_claim_no_estimate():
     assert _chance(told) is not None
     other = _march_act("p_npc_013", _TARGET, "off_cardinal_prudence", "b2013o")
     assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
+    assert _chance(_told(_small_field(0, 2), strength=0.9), ("Unopposed",)) == 0 and _chance(_told(_small_field(0, 2), strength=0), ("Unopposed",)) == 1      # nine hundred men are not nobody
     assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
     assert _chance(told, ("Won", "Invested")) is None                                               # `march`'s own `Invested` is not the field's band
 

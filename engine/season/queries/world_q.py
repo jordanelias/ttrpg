@@ -5376,16 +5376,17 @@ def defenders(w: World, rung: str, faction: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def numbers_shown(w: World, rung: Optional[str]) -> tuple:
+def numbers_shown(w: World, rung: Optional[str], side: Optional[str] = None) -> tuple:
     """WHO MARCHES, step 1 (ED-SE-0124): WHAT ANYBODY WHO SEES THE TOWN `rung` STANDS IN LEARNS OF THE MEN WHO WOULD DEFEND IT, as `(Observation(town, strength:defenders, about how many),)`: whoever its holder's side would
-    have on the walls (`defenders`), or its own people where nobody holds it, in men (`host_men`) to one figure (936 is 900, 4,608 is 5,000). `()` where there is no town or nobody in it."""
+    have on the walls (`defenders`), or its own people where nobody holds it, in men (`host_men`) to one figure (936 is 900, 4,608 is 5,000), and 0 where there is nobody. `side` is whose men they are, where somebody else's stand
+    there against him (`field_defender`). `()` where there is no town."""
     town = settlement_at(w, rung) if rung in w.rungs else None
     if town is None:
         return ()
-    holder = holder_faction_of(w, town)
-    men = host_men(w, defenders(w, town, holder) if holder is not None else townsfolk(w, town), holder)
+    side = side or holder_faction_of(w, town)
+    men = host_men(w, defenders(w, town, side) if side is not None else townsfolk(w, town), side)
     step = 10 ** (len(str(men)) - 1)
-    return (Observation(town, STRENGTH_CLAIM, (2 * men + step) // (2 * step) * step),) if men else ()
+    return (Observation(town, STRENGTH_CLAIM, (2 * men + step) // (2 * step) * step),)
 
 
 def march_origin(w: World, person: str) -> Optional[str]:

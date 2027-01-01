@@ -802,7 +802,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
         strength = believed.get("strength")
         if strength is None:
             return dict(status="PARTY-GAP", why="the believer holds no claim of the defenders' strength", module=_PROVIDER)
-        other, empty = [], strength < 1
+        other, empty = [], strength <= 0
     if empty:
         return dict(status="ESTIMATED", module=_PROVIDER, samples=0, **{b: float(b == UNOPPOSED) for b in ESTIMATE_BANDS})
     entry, refusal = entry_for(_PRIZE, _PROVIDER)

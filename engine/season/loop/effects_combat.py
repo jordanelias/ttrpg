@@ -1214,7 +1214,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                               + tuple(Subject.entity("persons", pid, earns=loser_earns, fields=("under_way",))
                                       for pid in ((relieved.actor,) if relieved is not None and relieved.actor in w.persons else ()))
                               + tuple(Subject.entity("records", rid, earns=loser_earns, observed=seen) for rid, _new, seen in army_rows),
-                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome) + numbers_shown(w, target)), perform,
+                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome) + _numbers_met(w, a, target)), perform,
                   ending=entry, taken=frozenset(taken))
 
 
@@ -1240,6 +1240,13 @@ def _captor_seat(w: "World", a: "Act", target: str, winners: list, attacker_won:
     return min(found)[2:] if found else None
 
 
+def _numbers_met(w: "World", a: "Act", target: str) -> tuple:
+    """ED-SE-0124: WHAT WHOEVER LED `a` LEARNS OF THE MEN WHO MET THEM, for each town the march was on (a march on land is on every town held through it), as they stood before the field. Who meets a march is `field_defender`'s;
+    a relief meets the besiegers outside the walls, so it learns of the town's own side."""
+    foe = None if relief_of(w, seat_faction(w, a.via), target) is not None else field_defender(w, a.via, target)
+    return tuple(o for town in towns_shut_by(w, target) for o in numbers_shown(w, town, foe))
+
+
 def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
     """THE `Invested` BAND: AN ARMY THAT OUTNUMBERS THE MEN ON THE WALLS SHUTS THE TOWN IN. Its commander is in the middle of the siege from today (`Person.under_way` with no last day; `queries/world_q.py::at_work`), and
     that is all that is written: the walls are not worn and nobody is hurt or moved. What the siege does is read off it: the town is cut off (`world_q._beyond_towns`), the besiegers eat from
@@ -1253,7 +1260,7 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
     p, here = w.persons.get(a.actor), place_of(w, a.actor)
     if (p is None or here is None or not towns_shut_by(w, target)
             or host_men(w, parties.get("claimants") or (), seat_faction(w, a.via)) <= host_men(w, parties.get("subject_members") or (), field_defender(w, a.via, target))):
-        return short_of(a, "the army does not outnumber the men on the walls", *numbers_shown(w, target))      # he has stood before them and seen how many
+        return short_of(a, "the army does not outnumber the men on the walls", *_numbers_met(w, a, target))      # he has stood before them and seen how many
     u = p.under_way
     again = u is not None and u.until == NO_END
     if again and subject_of(u.act) == target:
@@ -1264,7 +1271,7 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
 
     def perform() -> None:
         p.under_way = sat
-    return Change((Subject.entity("persons", p.id, earns=_band_kind(INVESTED), fields=("under_way",), observed=numbers_shown(w, target)),), perform)
+    return Change((Subject.entity("persons", p.id, earns=_band_kind(INVESTED), fields=("under_way",), observed=_numbers_met(w, a, target)),), perform)
 
 
 def _band_kind(degree: str) -> str:

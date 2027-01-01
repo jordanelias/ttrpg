@@ -5279,6 +5279,7 @@ rosters:
       thing is the sight a good look gives), a number through the lossy-copy rule (`loop/witness.py::_told_value`); at `Failure` -- no row --
       none, and the reads the row's own cell made (the gating reads) are deposited at every band and on a refusal, as before.
       [ASSUMPTION; medium; Jordan to correct; revert: every look read at every finding band, `held_by` included.]
+      `strength` (ED-SE-0124) is a count already taken to one figure, so a Partial look shows it whole.
       B24.34 (ARCS item 4; [ASSUMPTION; medium; Jordan to correct; revert: drop `holds` from the three bands and from `look_reads`]): `holds` -- WHO HAS A
       RECORD IN HIS KEEPING, as a claim about the holder -- is listed at EVERY finding band, `Partial` included: the finder learns the person even
       where `held_by`, the same fact said of the Record, is withheld. That is two bands for one fact, kept because ARCS's gate reads `Partial` and the

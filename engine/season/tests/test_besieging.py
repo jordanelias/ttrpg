@@ -350,13 +350,21 @@ def test_who_sees_a_town_knows_about_how_many_would_defend_it():
     somebody who has seen nothing and been told nothing holds nothing."""
     from ..queries.person_q import STRENGTH_CLAIM, believed_strength
     from ..loop.effects_migration import arrived
+    from .test_order_faults import _stand
+    from .test_playable_inquiry import _look
     w, d = _world()
     knows = lambda p, town: believed_strength(w.persons[p], town, w.tick, w.fixtures.claim_decay())
     true = world_q.host_men(w, world_q.defenders(w, HAF_TOWN, HAFENMARK), HAFENMARK)
     shown, = world_q.numbers_shown(w, HAF_TOWN)
     assert (shown.subject, shown.predicate) == (HAF_TOWN, STRENGTH_CLAIM) and shown.value != true and abs(shown.value - true) <= 10 ** (len(str(true)) - 1) / 2
     assert not any(c.predicate == STRENGTH_CLAIM for p in w.persons.values() for c in p.ledger)
-    assert shown in arrived(w, KING, HAF_TOWN) and shown in world_q.WorldReader(w, KING).look(HAF_TOWN, "strength")
+    assert shown in arrived(w, KING, HAF_TOWN)
+    watcher = "p_npc_052"
+    _stand(w, watcher, HAF_TOWN)
+    _look(w, d, Act(id="a_watch", actor=watcher, verb="surveil", payload={"subject": HAF_TOWN}), "Success")
+    assert knows(watcher, HAF_TOWN) == shown.value, "who watches it learns"
+    with mock.patch.object(world_q, "defenders", lambda *_a: []):
+        assert [o.value for o in world_q.numbers_shown(w, HAF_TOWN)] == [0], "a town nobody would defend is seen to be so"
     bare = {p: w.persons[p].weight for p in world_q.townsfolk(w, HAF_TOWN)}
     for p in bare:
         w.persons[p].weight = 30                                    # more men on the walls than he has
@@ -364,7 +372,7 @@ def test_who_sees_a_town_knows_about_how_many_would_defend_it():
     w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000
     assert "march.refused" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     assert knows(KING, HAF_TOWN) == told.value > shown.value, "turned back from the walls, he has seen how many"
-    assert knows("p_npc_052", HAF_TOWN) is None, "who has neither seen it nor been told knows nothing"
+    assert knows("p_npc_036", HAF_TOWN) is None, "who has neither seen it nor been told knows nothing"
 
 
 def test_an_army_at_drill_leaves_it_to_relieve_a_town_of_its_own():
