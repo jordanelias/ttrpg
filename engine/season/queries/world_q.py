@@ -11361,7 +11361,6 @@ def _standing_hunger(w: World, town: Optional[str]):
 TOWN_REFUSED, RIOT_MADE, ROSE_PREDICATE = "town.refused", "riot.made", "rose"
 
 
-@kept_while_reading
 def _rose(w: World):
     """`(place in the log, Event, town)` for every Event by which a town rose, in order."""
     for i, e in w.log.of_kinds((RIOT_MADE, TOWN_REFUSED)):
@@ -11375,6 +11374,7 @@ def _rose(w: World):
             yield i, e, place
 
 
+@kept_while_reading
 def _risings(w: World, town: str) -> tuple:
     """THE EVENTS BY WHICH `town` ROSE, each with its place in the log, in order."""
     return tuple((i, e) for i, e, place in _rose(w) if place == town)
