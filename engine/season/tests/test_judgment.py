@@ -40,10 +40,11 @@ def _declares(w, cand, n=0):
 
 def test_the_church_judges_one_deed_and_whose_it_was_and_the_realm_hears():
     """The King levies on a town of the Duchess's. The Confessor, who has heard, may judge that deed; everybody else who has heard it may not. Judged, it is not judged again; people who knew nothing of it hear what he did; he
-    himself is told, and his house's people take it as a blow to his place. CONTROL: with no such news there is nothing to judge."""
+    himself is told, and his house's people take it as a blow to his place. CONTROL: with no such news there is nothing to judge, and news that he dismissed an officer is nothing to judge either."""
     w = build_realm(0)
     town = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == "fac_hafenmark")
-    assert _judgments(w, CONFESSOR) == [], "control"
+    _heard(w, CONFESSOR, KING, "tenure.revoked", DUKE)
+    assert _judgments(w, CONFESSOR) == [], "control, and nobody is judged for dismissing an officer"
     for who in (CONFESSOR, DUCHESS):
         _heard(w, who, KING, "requisition.taken", town, done=who == CONFESSOR)
     assert _judgments(w, DUCHESS) == []
@@ -73,7 +74,7 @@ def test_the_like_done_again_by_one_who_had_been_told_is_judged_as_that():
     (left,) = _judgments(w, CONFESSOR)
     assert AGAIN_KEY not in left[1].operands, "done before he was told"
     _declares(w, left[1], 1)
-    _heard(w, CONFESSOR, KING, "bond.refused", DUCHESS, 1)
+    _heard(w, CONFESSOR, KING, "commitment.ended", DUCHESS, 1)
     assert [c.operands.get(AGAIN_KEY) for _q, c in _judgments(w, CONFESSOR)] == [None]
     _heard(w, CONFESSOR, KING, "requisition.taken", DUCHESS, 2)
     assert [(c.operands["said"].predicate, c.operands.get(AGAIN_KEY)) for _q, c in _judgments(w, CONFESSOR)] == [("requisition.taken", True)], "and it comes before the other"
