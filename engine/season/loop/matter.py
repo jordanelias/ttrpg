@@ -1341,7 +1341,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # -- A FED BODY MENDS (B12b.14, `09_WR_provided_arcs` edit 2, `H-211`'s rising half) ----------
     # `body_mend` False is THE CONTROL: this block is skipped, no write, no crossing, the season is today's. True is the arm: a cohort whose
-    # RATION this season (units taken over units wanted, over its draw cells -- the outcome's own `draw.rows`, so the ration and the fall read one draw)
+    # RATION of bread this season (units taken over units wanted, over its draw cells -- the outcome's own `draw.rows`, so the ration and the fall read one draw)
     # exceeds one half steps UP by `body_step x (2 x ration - 1)`, to its ceiling `max(body, body_ceiling)` and no further (the `tend` heal's ceiling,
     # `loop/effects_combat.py`). UNDECIDED (6) reading (a): the fall above stays B12a's DRAWN loss and is not replaced by a signed step, so at a ration
     # of one half or less nothing is written here. The rise is written AFTER the falls on the body as the falls left it (a cohort that fell this season
@@ -1350,8 +1350,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     if w.fixtures.get("body_mend"):
         step = int(w.fixtures.get("body_step"))
         for row in sub.draw.rows:
-            want = sum(c[1] for c in row.cells)
-            take = sum(c[2] if c[0] in GROWN_KINDS else c[1] for c in row.cells)      # a want of salt slows nobody's mending (ED-SE-0122)
+            want, take = (sum(c[i] for c in row.cells if c[0] in GROWN_KINDS) for i in (1, 2))      # of bread: a want of salt slows nobody's mending, nor does salt mend (ED-SE-0122)
             person = w.persons.get(row.pid)
             if person is None or want <= 0 or 2 * take <= want:
                 continue

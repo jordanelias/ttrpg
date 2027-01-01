@@ -126,10 +126,11 @@ def test_a_declaration_shuts_no_town_and_an_army_that_marches_in_does(monkeypatc
 
 
 def test_a_crowd_past_its_food_goes_hungry_and_loses_people_until_it_is_fed():
-    """What reaches the town is held at twenty people's food a season. Forty go short; their bodies fail, then a quarter of them go each season, and it stops once the town is fed."""
+    """What reaches the town is held at twenty people's food a season. Forty, already weakened, go short; their bodies fail, then a quarter of them go each season, and it stops once the town is fed."""
     w = _growing(0.0, 40, 99, famine_loss=DEFAULT_FIXTURES.get("famine_loss"))
     d, crowd = SeasonDriver(w), w.persons[S.POPULACE]
     each = {k: n // crowd.weight for k, n in world_q.demanded(w, S.HUNGRY).items()}
+    crowd.body = 400      # already weakened: a want of bread alone (ED-SE-0122) takes longer to bring a sound crowd so low
 
     def season():
         for r in w.rungs.values():
