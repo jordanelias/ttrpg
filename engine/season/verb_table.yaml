@@ -2266,7 +2266,7 @@ verbs:
     source:      "v19 MOTION part 2"
   - verb:        "revoke"
     weighs_gap:  true
-    weighs_gap_note: "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post."
+    weighs_gap_note: "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post. And nobody does it for the pleasure of it: the doer's nature may speak against it and never for it."
     public:      false
     stratum:     "binding_decision"
     eligibility: ["remit:revoke"]
@@ -2771,7 +2771,7 @@ verbs:
     beneficiary: "subject"
     proceeds:    {row: conversation, form: abridged}
     proceeds_note: "B24p.16 (RD §D.1, R6): a telling is a passing word put to one man, abridged. Read by the seam (B24p.19), which deleted B05.25's interim `governing:` and `opposed_attribute:` from this row."
-    requires:    "the teller holds a claim on the subject, and the person told is with the teller"
+    requires:    "the teller holds a claim on the subject, and the person told is with the teller, or is written to"
     requires_typed:
       all:
         - form:      own_ledger
@@ -2791,11 +2791,11 @@ verbs:
       Partial:      []
       Failure:      []
     emits:
-      Overwhelming: ["news.told", "confidence.broken", "lie.called"]
-      Success:      ["news.told", "confidence.broken", "lie.called"]
-      Partial:      ["news.told", "confidence.broken", "lie.called"]
+      Overwhelming: ["news.told", "confidence.broken", "wrong.told", "lie.called"]
+      Success:      ["news.told", "confidence.broken", "wrong.told", "lie.called"]
+      Partial:      ["news.told", "confidence.broken", "wrong.told", "lie.called"]
       Failure:      ["news.untold", "lie.called"]
-    emits_note: "v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, the fold's one act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. At the shipped `telling_privacy` 0 no circle exists and the kind is never emitted."
+    emits_note: "v9 IN-18 `G6` (`H-197`, confidences): `confidence.broken` is DECLARED on every band that tells and EMITTED only when the act breaks a circle -- the teller holds the said claim under a `Claim.visibility` circle (a confided telling's deposit, `loop/witness.py::_circle_of`) and the addressee `to` is outside it (`loop/resolve.py::_confidence_broken`, an act-earned kind; `tell` writes nothing, so no effect earns it). Not on `Failure`: a telling the hearer did not take in told nothing. It adds no refusal route. FIELDWORK: it is held against the teller by whoever confided in them, asked or unasked (`rosters.yaml: harm_grades`). `wrong.told` rides the same bands and is kept only where the telling answers a question and says whose wrong something was (`loop/resolve.py::_wrong_told`)."
     contests_note: >-
       The prize is `a standing`, which is already rostered: loader invariant 9 (`04:467`) requires a
       verb's prize to be in the subsystem roster, and inventing a prize to dodge a ruling was considered
@@ -3243,7 +3243,7 @@ verbs:
     capability_note: "B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `train`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it."
     stratum:     "uncontested_material"
     eligibility: ["own"]
-    eligibility_note: "v9 IN-12 step 9 (#453 §9.4, the `train` row): `own` -- a person practises or teaches as himself; no office makes it eligible and capability GATES NOTHING here (#353 §9.2): the actor's own capability is read neither at formation nor at the fold."
+    eligibility_note: "v9 IN-12 step 9 (#453 §9.4, the `train` row): `own` -- a person practises or teaches as himself; no office makes it eligible and a person offers only what they have some rank in, and not to a pupil they believe their equal in it (ED-FA-0168, the one exception to #353 §9.2); the fold asks for a better teacher (ED-FA-0158)."
     beneficiary: "subject"
     governing:   [attr.social.attunement]
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
@@ -3265,7 +3265,7 @@ verbs:
           conjunct:  individual
     requires_typed_note: "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the `individual` conjunct and its refusal key): a population does not take an individual's acts (A-56), so a cohort forms no `train`; a hand-built cohort act is refused with the row's one kind. v9 IN-12 step 9 -- #453 §9.4's cell, verbatim in shape and `tend`'s: *`existence` of `subject` kind Person ∧ `relation` of `subject`, `with` (the pupil present, as `tend`'s cell)*. Two existing forms on existing stems (`with` is `ED-IN-0282`'s, world-only, so the person forms the Candidate and the fold refuses an absent pupil). A person stands with himself (`world_q.place_of` answers one place for both sides), so self-practice is admitted by the same cell."
     referent_class: Person
-    referent_class_note: "14-VM-B: FORMED ONLY ON A `Person`-CLASSED REFERENT -- the person the question he answers is about, himself included (`queries/world_q.py::own_referents_of_class`). The class removes the 39-of-85 formations on a Record, a place or a Proposition and claims no execution. The teacher's own skill is NOT read here: skill gates nothing (#353 §9.2, probe P11). REVERT: delete this column."
+    referent_class_note: "14-VM-B: FORMED ONLY ON A `Person`-CLASSED REFERENT -- the person the question he answers is about, himself included (`queries/world_q.py::own_referents_of_class`). The class removes the 39-of-85 formations on a Record, a place or a Proposition and claims no execution. Which skills are offered is `decision/options.py::opening_set`'s (ED-FA-0168). REVERT: delete this column."
     opposed_attribute: attr.spirit.will
     opposed_note: "B22.13: named because the loader asks it of every row on a `pool` prize (`data/verbs.py::_check_governing_attributes`); nobody stands opposite a lesson (`a task`), so it is read by nothing [ASSUMPTION; medium; Jordan to correct; basis: `move`'s, B22.08]."
     regard_sign: 1
@@ -3276,7 +3276,7 @@ verbs:
       Success:      ["Person.capability"]
       Partial:      []
       Failure:      []
-    writes_note: "B22.13 (14-VM-B Edit 1; v9 IN-12 step 9's `_eff_train`, #453 §9.4, K-20, K-21, kept): ONE RANK ON THE TWO UPPER BANDS (`raised_capability`, minting per `01_CORE_capability_authoring_surface.md` Edit 9): `loop/effects_combat.py::_eff_train` raises ONE skill of the subject by ONE whole point -- the skill the act carries as `kind` (`rosters.yaml: vocation_sourced`) -- and does not read the actor's own skill (#353 §9.2). Partial writes nothing and emits `training.practised`, a kind `queries/world_q.py::practice` counts as a good result for the LEARNER in the skill carried (CR-18's addend), so a lesson that did not take still leaves him readier. Failure: `training.fruitless`. At the ceiling of the skill's scale the effect declines (`train.refused`, the `write` clause). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
+    writes_note: "B22.13 (14-VM-B Edit 1; v9 IN-12 step 9's `_eff_train`, #453 §9.4, K-20, K-21, kept): ONE RANK ON THE TWO UPPER BANDS (`raised_capability`, minting per `01_CORE_capability_authoring_surface.md` Edit 9): `loop/effects_combat.py::_eff_train` raises ONE skill of the subject by ONE whole point -- the skill the act carries as `kind` (`rosters.yaml: vocation_sourced`) -- where the actor is the better of the two in it (ED-FA-0158). Partial writes nothing and emits `training.practised`, a kind `queries/world_q.py::practice` counts as a good result for the LEARNER in the skill carried (CR-18's addend), so a lesson that did not take still leaves him readier. Failure: `training.fruitless`. At the ceiling of the skill's scale the effect declines (`train.refused`, the `write` clause). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:
       Overwhelming: ["capability.raised"]
       Success:      ["capability.raised"]

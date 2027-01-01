@@ -283,7 +283,8 @@ the longest (LAWS is large, and PARISH follows it): **PARISH is the first card t
 
 ### PARISH · track: prompts, after LAWS · M · the first to slip
 - **Notice.** The Church has someone on the ground: a priest's post in each territory that has a church, filled by
-  the Church's head raising a local person, as any post-holder may. A priest can speak to a town on a question,
+  the Church's head or a cardinal raising a local person, as any post-holder may, and taken away by the head
+  alone. A priest can speak to a town on a question,
   and collects the tithe, which the Church asks of a lord for the land they hold and the lord pays or refuses.
 - **Run.** World 0: Church officers by place (today six sit in one town and one at the capital; the 41 places of
   worship are used only for upkeep); after, one in each territory with a church once raised. By hand: a tithe

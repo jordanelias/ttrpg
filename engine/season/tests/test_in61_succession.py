@@ -525,11 +525,12 @@ def test_a_confirmed_writ_is_his_and_an_unconfirmed_one_has_no_holder():
 
 # --- B32.33: A LANDED CLAIM LEAVES ITS BEATEN RIVALS A GRUDGE ------------------------------------
 
-def _grudges(w, winner):
-    """`{pid: rows}` of every living person's stance rows on `winner` at the field's grudge weight."""
+def _grudges(w, winner, before=()):
+    """`{pid: rows}` of every living person's stance rows on `winner` at the field's grudge weight, less the rows `before` (this reading, taken earlier) holds:
+    at seed 0 two people of Hafenmark begin with such a dislike of the Prince, which the opening tension over the succession gave their faction (`tensions.yaml: tension_royal_crisis`)."""
     gw = w.fixtures.get("field_grudge_weight")
     return {p.id: rows for p in w.persons.values()
-            for rows in ([r for r in p.stance if r[0] == winner and r[1] == -1.0 and r[2] == gw],) if rows}
+            for rows in ([r for r in p.stance if r[0] == winner and r[1] == -1.0 and r[2] == gw][len(dict(before).get(p.id, ())):],) if rows}
 
 
 def _at_failure(monkeypatch):
@@ -554,7 +555,8 @@ def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success)
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE]
                      and t.subject != heir and t.subject in w.persons})
     assert len(rivals) >= 2, rivals
-    assert _grudges(w, heir) == {}                                                       # CONTROL: no claim, no row
+    before = _grudges(w, heir)
+    assert not set(before) & set(rivals)                                                 # CONTROL: no claim, no rival's row
     w.step = Step.RESOLVE
     w.frozen = False
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="in61_grudge", actor=heir, verb="succeed", payload={"subject": THRONE})],
@@ -565,7 +567,7 @@ def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success)
     from .. import epistemic
     named = {s for e in out if e.kind == "succession.claimed" for s in epistemic.claim_subjects(w, e, w.fixtures.get("claim_subject_rule"))}
     assert named and not (named & set(rivals)), (named, rivals)           # `named` non-empty: the reader saw the Event's subjects
-    got = _grudges(w, heir)
+    got = _grudges(w, heir, before)
     assert sorted(got) == rivals and all(len(r) == 1 for r in got.values()), (got, rivals)
     fx = w.fixtures
     from ..queries import person_q as PQ

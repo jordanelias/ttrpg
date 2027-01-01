@@ -141,13 +141,15 @@ def test_no_row_of_the_audience_table_names_a_verb():
 _TELLER, _AT = "p_low", "Hh"          # `p_low` stands in `Hh`; `p_king` stands in `R`, `p_mid` in `Hh`
 
 
-def _tell_season(subject, hearer, **fx):
+def _tell_season(subject, hearer, jailed=False, **fx):
     """One season in which `_TELLER` (holding one claim, about `Hh`) is handed a `tell` of `subject` to `hearer` every time he is asked, and nobody
     else chooses anything. Returns the world and the refusal Events in log order."""
     fixtures = DEFAULT_FIXTURES
     for name, value in fx.items():
         fixtures = fixtures.sweep(name, value)
     w = P.tiny_world(fixtures)
+    if jailed:                                  # a prisoner sends no letter, so there is a refusal to look at
+        w.add_tenure(Tenure("t_held", _TELLER, "off_duke", "detain", since=0))
     d = SeasonDriver(w)
     w.persons[_TELLER].ledger.append(Claim("c_held", _TELLER, _AT, "stores:grain", 8, 0, "firsthand", 80, "own"))
     said = said_of(w.persons[_TELLER].ledger, subject, w.fixtures)
@@ -171,7 +173,7 @@ def test_a_with_refusal_deposits_absent_to_the_actor_only():
     CONTROL: a `tell` refused on `holds` (the teller holds nothing of the subject) deposits no `absent` claim -- the refusal is the same kind, the
     deciding read is not a `with` read."""
     for mode in ("actor", "total"):
-        w, refused = _tell_season(_AT, "p_king", observation_deposit_mode=mode)
+        w, refused = _tell_season(_AT, "p_king", jailed=True, observation_deposit_mode=mode)
         assert refused, f"{mode}: no refusal reached the log: the falsifier cannot see a deposit"
         got = _absent_claims(w)
         assert got, f"{mode}: the refused `with` conjunct deposited nothing"
@@ -190,7 +192,7 @@ def test_a_with_refusal_deposits_absent_to_the_actor_only():
 def test_a_with_refusal_deposits_no_absent_claim_at_none():
     """`none` is the control arm of `observation_deposit_mode`: the deposit block it gates is the `absent` claim's too, so the same refusal that leaves
     one at `actor` and `total` leaves none. The refusal itself is asserted, so the empty reading is an observation and not an absent run."""
-    w, refused = _tell_season(_AT, "p_king", observation_deposit_mode="none")
+    w, refused = _tell_season(_AT, "p_king", jailed=True, observation_deposit_mode="none")
     assert refused, "no refusal reached the log: the control cannot see a deposit"
     assert not _absent_claims(w), [(c.holder, c.subject) for c in _absent_claims(w)]
 
