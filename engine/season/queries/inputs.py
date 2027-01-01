@@ -1003,7 +1003,7 @@ DECIDE_ROLE = "combat.fight"
 @dataclass(frozen=True)
 class PlayHost:
     """THE HOST'S ONE OPTIONAL ARGUMENT for PLAYABLE (v10 REM-31, IN-46; A-25's *"a `game/` scene for which
-    the driver suspends"*). `SeasonDriver.season(..., host=)` threads it to ENCOUNTER alone, through
+    the driver suspends"*). `SeasonDriver.season(..., host=)` threads it to ENCOUNTER, and to RESOLVE for an act that opens a talk, through
     `_contest` and `seam/contest.py::contest` to the provider, the path `contest_max_depth` already takes.
       * `persons`  -- the ids the host plays. The mode is a PARTY TEST (`seam/wrappers/_entry.py::played_by`, where a played party's decider is chosen; `seam/wrappers/sigma.py` pre-filters its own speakers by `host.persons` first): a
                       scene either of whose parties is in this set is PLAYABLE for a role the host has a decider for; every other
@@ -1021,6 +1021,7 @@ class PlayHost:
     Nothing records the mode: no Event, id purpose, carrier or `RESOLVED` field names it."""
     persons: frozenset
     deciders: Mapping[str, Callable] = field(default_factory=dict)
+    asks: Optional[Callable[[str, Any, Any], bool]] = None      # `(person, Input, act) -> bool`: whether this talk is put to the player at all; where it is not, the person speaks for themselves, as with no host. `None`: always
 
     def decider_for(self, role: str) -> Optional[Callable]:
         """The host's decider for `role`, or `None` (the role is AUTOMATED for this host)."""

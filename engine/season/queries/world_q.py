@@ -44,7 +44,7 @@ from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution
 from ..data.rosters import HARM_GRADES, SEASONS_OF_YEAR, GOAL_DEEDS                    # ED-IN-0606: which aims at a place are ever finished with (`aim_state`)
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
-    KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
+    RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
@@ -58,7 +58,7 @@ from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, 
     task_share, NEWCOMER_PREFIX,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` folds
-from .clock import ClockEvent, clock_fold  # B21d.02: the one fold, and an Event as it reads one
+from .clock import NOBODYS, ClockEvent, clock_fold  # B21d.02: the one fold, and an Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead challenger's call-out is closed
@@ -80,7 +80,7 @@ from .person_q import present_persons     # whether a man asked a question still
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
-from .person_q import believed_dead, gave_up, heard_captive, heard_dead
+from .person_q import believed_dead, believed_gone, shown_false, gave_up, heard_captive, heard_dead
 from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
 from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN
@@ -116,7 +116,7 @@ from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
 from .person_q import CAPABILITY_CLAIM, HELD_BY_PREDICATE
 from .person_q import (
-    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
+    house_named, COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
 # v9 IN-57: `attention_key`'s tier 2 scores a deed claim by `deed_valence`, one owner per factor.
 from .person_q import (
@@ -6936,17 +6936,17 @@ def _aim_stands(w: World, p: Person, aim: str, held: list, at: Optional[int]) ->
         return True
     if want.after is not None:
         first = _goals.want(want.after, w.fixtures)
-        return want.after not in held or want_state(p, first) != "open"
-    return not any(getattr(_goals.want(o, w.fixtures), "after", None) == aim for o in held) or want_state(p, want) == "open"
+        return want.after not in held or want_state(p, first, w.fixtures) != "open"
+    return not any(getattr(_goals.want(o, w.fixtures), "after", None) == aim for o in held) or want_state(p, want, w.fixtures) == "open"
 
 
-def want_state(p: Person, want) -> str:
+def want_state(p: Person, want, fx) -> str:
     """`"open"`, `"met"` or `"lost"` for a want of `p`'s own (`data/goals.py::Want`), ON WHAT `p` BELIEVES (their own ledger, AX-2). A want with a
     `met:` seat or rung is met only when `p` believes its holder is whoever the want was written for; no death settles it. Any other is settled by
     a death: whom they are against is dead -- met; whom they are for is dead -- lost."""
     if want.met is not None:
         return "met" if believed_holder(p, want.met) == want.holder else "open"
-    if believed_dead(p, want.about):
+    if believed_dead(p, want.about, fx):
         return "met" if want.sign < 0 else "lost"
     return "open"
 
@@ -7145,7 +7145,7 @@ def aim_state(w: World, p: Person, prop) -> str:
     goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
         want = _goals.want(prop.id, w.fixtures)
-        return "open" if want is None else want_state(p, want)
+        return "open" if want is None else want_state(p, want, w.fixtures)
     rule = roster_map("goal_object_kinds", "aim").get(goal.object["kind"])
     if rule is None or goal.deeds is not None and not GOAL_DEEDS[goal.deeds].get("ends") or not _aim_rule(rule)(w, goal):      # ED-IN-0606: a place to be KEPT is never finished with
         return "open"
@@ -7178,30 +7178,10 @@ def seed_met(w: World) -> frozenset:
     return frozenset(_met_by(w, a) for p in w.persons.values() for a in ambitions(w, p) if aim_state(w, p, w.propositions[a]) == "met")
 
 
-# A `deed_doers` goal's referents are the doers it acts AGAINST: every authored form names them so --
-# "threats" (`against:`), "corruption" (`kinds:`), "heresy" (`engaging:`) -- and the row carries no
-# `stance:` of its own. So a goal engaging a pole without a `stance:` takes the opposed side.
-# [ASSUMPTION; medium; Jordan to correct -- v9 IN-70; revert: a goal with no `stance:` engages no side,
-# and the affiliation term reads 0 for every authored faction.]
-_DEED_DOERS_SIDE = -1
 
 
-def engaged_poles(faction: str, fx=None) -> tuple:
-    """THE AFFILIATION POLES A FACTION'S OWN GOALS ENGAGE, and the side each takes: `((affiliation,
-    sign), ...)` in `goals.yaml` order, one pair per goal (v9 IN-70's affiliation term). A goal engages
-    a pole when its `object:` is a `deed_doers` naming it (`engaging: <affiliation>`, IN-67's form); its
-    side is the goal's `stance:` where authored, else `_DEED_DOERS_SIDE`. `faction` is the faction's
-    NAME, as `goals.yaml`'s `org: {faction: ...}` and `data/goals.py::expected` key it; its bodies' and
-    seats' goals are theirs, not the faction's (`expected`'s scope). Then the faction's creed poles
-    (`rosters.yaml: factions.creed.poles`, B38.14), in roster order, each pair not already present; a faction
-    with none reads the goal pairs alone. [ASSUMPTION; medium; Jordan to correct; revert: drop the `creed`
-    pairs, the goal pairs alone]. Reads the one goals loader; no World. `fx` (B47.08): the world's `Fixtures`, whose drawn Tension rows are its goals too
-    (`data/goals.py::world_rows`)."""
-    pairs = tuple((g.object["engaging"], g.stance if g.stance is not None else _DEED_DOERS_SIDE)
-                  for g in _goals.world_rows(fx)
-                  if (g.org_kind, g.org) == ("faction", faction)
-                  and g.object["kind"] == "deed_doers" and "engaging" in g.object)
-    return pairs + tuple(pair for pair in (FACTION_CREED.get("poles") or {}).get(faction, {}).items() if pair not in pairs)
+
+engaged_poles = _goals.engaged_poles      # its owner is `data/goals.py`: it reads the goals and the roster, and no World
 
 
 #: B21b.08 (CP-T09-01): THE INDIFFERENCE POINT, NAMED ONCE -- `opinion_of`'s zero, every term's midpoint (`person_q.opinion`). The one sign test
@@ -7345,7 +7325,7 @@ def joinable(w: World, p: Person, heard: tuple) -> tuple:
     Proposition (`faction_props`, the roster's and an emerged one) of a faction he is not in -- passes iff `opinion_of(p, F) > max(INDIFFERENCE,
     opinion_of(p, own))`, `own` the best of his own factions' opinions and `INDIFFERENCE` for a person in none; so `commit` forms only on a creed he
     favours over his own. Every other Proposition, and a creed of a faction he is already in (`held_edge_declines` answers that one), passes
-    untouched and in order. Computed when asked, stored nowhere. Read by `questions_for` only: the term itself (`propositions_heard`) is unchanged."""
+    untouched and in order. Computed when asked, stored nowhere. Read by `questions_for`, and by `terms_in_hand` of an offer: the term itself (`propositions_heard`) is unchanged."""
     factions = faction_props(w)
     mine = own_factions(w, p)
     rivals = [o for o in heard if o in factions and o not in mine]
@@ -7515,7 +7495,7 @@ def house_then(w: World, x: Optional[str], when: int) -> Optional[str]:
     if x in FACTION_BY_PROP:
         return x
     when = max(when, 0)      # before the first season: as the world opens
-    ties = ((t.kind, t.object, t.since, t.until) for t in w.persons[x].tenures) if x in w.persons else w.estates.get(x, {}).get("ties", ())
+    ties = ((t.kind, t.object, t.since, t.until) for t in w.persons[x].tenures) if x in w.persons else (t[:4] for t in w.estates.get(x, {}).get("ties", ()))
     held = sorted((t for t in ties if t[2] <= when and (t[3] is None or t[3] >= when)), key=lambda t: (t[2], t[3] is None))
     for read in (lambda k, o: _HEADED.get(o) if k == "hold" else None, lambda k, o: o if k == "commit" and o in FACTION_BY_PROP else None,
                  lambda k, o: seat_faction(w, o) if k == "hold" and o in w.offices else None):
@@ -7860,32 +7840,96 @@ def _faction_at(w: World, pid: str, tick: int, factions) -> Optional[str]:
 
 def clock_events(w: World, events) -> list:
     """`events` (Events of `w.log`) AS A CLOCK READS THEM: one `queries/clock.py::ClockEvent` per Event an act caused (`causing_act`), in their order; an Event no act
-    caused is left out -- nobody did it, so it moves no clock (CR-89's falsifier). `actor_faction` is the faction of the causing act's actor at the Event's tick
-    (`_faction_at`); `against` is every faction the Event acted ON, read off `Event.changes` (the channel naming what it touched, `anchor_of`'s tier 2): for a changed
-    Tenure, its object where that is a faction Proposition (a commitment made or ended on a creed), else its subject's faction at the tick where the subject is not the
-    actor (the holder of a hold the Event closed, a man arrested); for a changed Person other than the actor, his faction at the tick
-    [ASSUMPTION; medium; Jordan to correct: the reading of `against` -- `rosters.yaml: tables.clocks`' note]. Read-only."""
+    caused is left out -- nobody did it, so it moves no clock (CR-89's falsifier). `actor_faction` is the side the causing act's actor was on at the Event's tick
+    (`_sides`); `against` is every side the Event acted ON, `NOBODYS` for a person of none, read off `Event.changes` (the channel naming what it touched, `anchor_of`'s tier 2)
+    and, for an answer to a paper, off whoever made the paper:
+      * a changed commitment on a creed, or on the Church's tithe: that faction -- but a pledge renewed by one already pledged acts on nobody;
+      * the one sentenced or arrested: his side, whatever the sentence made (an edge, a warrant, an order); a seat filled or a motion counted sentences nobody;
+      * any other changed Tenure of somebody not the actor (a post or land taken or given): his side -- but a post of his own side given him acts on nobody;
+      * a changed Person other than the actor: his side;
+      * an order obeyed or defied, a tithe refused, a plea granted: the side of whoever gave the order, asked the tithe or brought the plea. An offer turned down acts on nobody.
+    [ASSUMPTION; medium; Jordan to correct: each of these readings]. Read-only."""
     TRACE.query("clock_events", "resolver")
     factions = faction_props(w)
-    tenure = {t.id: t for t in w.tenures}
+    tenure = {t.id: t for t in w.tenures} | _edges_of_the_dead(w)
+    side, place = _sides(w, factions, tenure), {e.id: i for i, e in enumerate(w.log)}
     out = []
     for e in events:
         a = causing_act(w, e)
         if a is None:
             continue
-        t, against = e.emitted_at, set()
-        for c in e.changes:
-            edge = tenure.get(c.subject)
-            if edge is not None:
-                if edge.object in factions:
-                    against.add(edge.object)
-                elif edge.subject != a.actor:
-                    against.add(_faction_at(w, edge.subject, t, factions))
-            elif c.subject != a.actor and c.subject in w.persons:
-                against.add(_faction_at(w, c.subject, t, factions))
-        against.discard(None)
-        out.append(ClockEvent(e.id, t, e.kind, _faction_at(w, a.actor, t, factions), frozenset(against)))
+        at, against = place[e.id], set()
+        edges = [tenure[c.subject] for c in e.changes if c.subject in tenure]
+        for edge in edges:
+            creed = church_faction() if edge.object == TITHE_PROP else edge.object
+            if edge.kind == "commit" and creed in factions:
+                if not any(x is not edge and (x.subject, x.object) == (edge.subject, edge.object) for x in edges):      # the old pledge closed and the new one opened: a renewal
+                    against.add(creed)
+            elif edge.subject != a.actor and e.kind not in (DETERMINED_KIND, "arrest.made"):
+                theirs = side(edge.subject, at)
+                if not (e.kind == "tenure.opened" and seat_faction(w, edge.object) == theirs):
+                    against.add(theirs or NOBODYS)
+        if (judged := _judged(w, a, e, edges)) is not None:
+            against.add(side(judged, at) or NOBODYS)
+        against |= {side(c.subject, at) or NOBODYS for c in e.changes if c.subject != a.actor and c.subject in w.persons}
+        maker = _asked_by(w, a, e.kind)
+        if maker is not None and maker != a.actor:
+            against.add(side(maker, at) or NOBODYS)
+        out.append(ClockEvent(e.id, e.emitted_at, e.kind, side(a.actor, at), frozenset(against)))
     return out
+
+
+def _sides(w: World, factions, tenure: dict) -> Callable:
+    """`side(pid, at)`: WHOSE PERSON `pid` WAS WHEN THE EVENT AT PLACE `at` IN THE LOG WAS DONE: the faction pledged to, or, for one pledged to none or several, that of the one faction whose posts they held
+    (a parish priest is the Church's); `None` otherwise. By the log's order and not the season alone: one who loses a post on the first day and joins another house on the nineteenth lost it as who they were."""
+    opened, closed = {}, {}
+    for i, e in w.log.of_kinds(("commitment.made", "commitment.ended", "tenure.opened", "tenure.closed", "tenure.revoked")):
+        named = [tenure[c.subject] for c in e.changes if c.subject in tenure]
+        for n, t in enumerate(named):      # the Event of an opening names a pledge it closes first and the new one last; any other names what it closed
+            if e.kind in ("commitment.made", "tenure.opened") and not any((x.subject, x.object) == (t.subject, t.object) for x in named[n + 1:]):
+                opened.setdefault(t.id, i)
+            else:
+                closed.setdefault(t.id, i)
+    mine_of: dict = {}
+    for t in tenure.values():
+        if t.kind in ("commit", "hold"):
+            mine_of.setdefault(t.subject, []).append(t)
+    seasons = [e.emitted_at for e in w.log]
+
+    def stood(t, at: int) -> bool:
+        tick = seasons[at]
+        return (t.since < tick or t.since == tick and opened.get(t.id, -1) < at) and (t.until is None or tick < t.until or t.until == tick and closed.get(t.id, math.inf) >= at)      # closed by a death, which no Event of these names: they held it to the last
+
+    def side(pid: str, at: int) -> Optional[str]:
+        mine = [t for t in mine_of.get(pid, ()) if stood(t, at)]
+        for of in ({t.object for t in mine if t.kind == "commit" and t.object in factions}, {seat_faction(w, t.object) for t in mine if t.kind == "hold"} - {None}):
+            if len(of) == 1:
+                return next(iter(of))
+        return None
+    return side
+
+
+def _asked_by(w: World, a: Act, kind: str) -> Optional[str]:
+    """WHO MADE THE PAPER `a` ANSWERED, where the answer says how far they are heeded: an order's giver, the asker of a tithe refused, whoever brought a plea that was granted; else `None`."""
+    said = a.payload if isinstance(a.payload, dict) else {}
+    rid = said.get("plea") if kind == PLEA_GRANTED else said.get("subject") if kind in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, TERMS_DECLINED) else None
+    if rid not in w.records or kind == TERMS_DECLINED and w.records[rid].subject_matter.get(FORM_KEY) != TITHE_FORM:
+        return None
+    return maker_of(w, rid)      # alive or not: an answer given stays what it was
+
+
+def _judged(w: World, a: Act, e: Event, edges: list) -> Optional[str]:
+    """WHOM A SENTENCE OR AN ARREST FELL ON: the act's own subject, and not what it happened to open; `None` for any other kind, for a seat filled by a count and for a motion's resolution."""
+    if e.kind not in (DETERMINED_KIND, "arrest.made") or not isinstance(a.payload, dict):
+        return None
+    if any(x.kind == "hold" for x in edges) or any(w.records[c.subject].kind == RESOLUTION_KIND for c in e.changes if c.subject in w.records):
+        return None
+    return a.payload.get("subject")
+
+
+def _edges_of_the_dead(w: World) -> dict:
+    """`{tenure id: Tenure}` OF THE PLEDGES, POSTS AND LANDS OF THOSE WHO HAVE DIED, which leave `w.tenures` with them, off `World.estates`: what was done to them or by them does not change when they die."""
+    return {t[4]: Tenure(t[4], who, t[1], t[0], t[2], entry["tick"] if t[3] is None else t[3]) for who, entry in w.estates.items() for t in entry.get("ties", ()) if len(t) > 4}
 
 
 def clock(w: World, name: str, tick: Optional[int] = None) -> float:
@@ -8038,17 +8082,6 @@ def _class_as_asker_holds(w: World, ref, known: frozenset):
     return Person.__name__ if cls is None and ref in known else cls
 
 
-def _believed_gone(ledger) -> frozenset:
-    """THE PERSONS WHOSE NEWEST `exists:Person` CLAIM (`rosters.yaml: known_person_operands.claim`) IN `ledger` READS FALSE -- he was told, saw, or
-    was refused to learn that somebody is no more. `known_persons` reads the same claim's truthy half. A person he holds no such claim of is not gone."""
-    predicate = KNOWN_PERSON_CLAIM.get("predicate")
-    newest: dict = {}
-    for c in ledger:
-        if c.predicate == predicate and (c.subject not in newest or (c.when, c.lap) >= newest[c.subject][0]):
-            newest[c.subject] = ((c.when, c.lap), c.value)
-    return frozenset(s for s, (_, v) in newest.items() if not v)
-
-
 def vacancies(w: World, p: Person) -> tuple:
     """THE VACANT SEATS `p` MAY FILL (IN-53, H-207 'VACANCY AS NEED'), sorted by id: every Office his OWN ledger holds
     empty (`person_q.vacant_named` over `ledger_names`: the newest claim about it that says somebody came to hold it or
@@ -8155,7 +8188,7 @@ def _in_person(said: "dict | None") -> bool:
 def terms_in_hand(w: World, p: Person) -> tuple:
     """A PAPER PUT IN HIS HAND, OR SENT TO HIM, ASKS FOR AN ANSWER (v19 AGREEMENTS, DELIVERED; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the `terms_held` row]):
     for each paper of terms addressed to him, on his own live `hold` or read by post and never in his hand, that he has read and has neither answered nor refused, its TERMS (which `commit` answers: he gives his word) and the PAPER
-    (which `evade / defy` answers: he refuses it); holding it to think is doing neither. A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
+    (which `evade / defy` answers: he refuses it); holding it to think is doing neither. The terms of another house only where he may take them up (`joinable`, or family known to be in it). A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
     terms no older than his reading. Refused: his own lost or refused `commit` on them since. Void: the paper is gone from his hand, is no more, or is replaced by a
     newer one of its maker's on the same terms. It is refused the same way in hand or by post (`evade / defy`, v19 DECLINE, ASKED). His own edges and ledger; never the World's
     reading of who made it or whether it binds."""
@@ -8190,7 +8223,10 @@ def terms_in_hand(w: World, p: Person) -> tuple:
         failed = {(d.when, d.lap) for d in since if d.predicate in lost}      # it names him and no terms: the terms are what else that act taught him, at the same moment
         if any(_word_answers(w, t, c.when) for t in words) or any(d.subject == terms and (d.when, d.lap) in failed for d in since):
             continue
-        out.update((terms, c.subject))      # the paper: `evade / defy` answers it (v19 DECLINE)
+        out.add(c.subject)      # the paper: `evade / defy` answers it (v19 DECLINE)
+        # A HOUSE THEY THINK NO BETTER OF THAN THEIR OWN IS NOT TAKEN BECAUSE A LETTER ASKS (`joinable`'s rule, by the other road), unless family of theirs is known to be in it: they may still say no
+        if joinable(w, p, (terms,)) or any(house_named(p.ledger, t.object) == terms for t in p.tenures if t.kind == "kin" and t.live):
+            out.add(terms)
     return tuple(sorted(out))
 
 
@@ -11079,7 +11115,7 @@ def supplanters(w: World, p: Person) -> tuple:
         if gave_up(p, seat, t.until):
             continue
         who = believed_holder(p, seat)
-        if who is not None and who != p.id and who in w.persons and not believed_dead(p, who):
+        if who is not None and who != p.id and who in w.persons and not believed_dead(p, who, w.fixtures):
             out[who] = None
     return tuple(out)
 
@@ -11711,7 +11747,7 @@ def unfiled_matters(w: World, p: Person, matters: tuple, to: Optional[str] = Non
                 if believed_holder(p, s) in (None, h)}      # whom he has heard holds a post over his home; `holders_named` names the giver of a post beside who took it
 
     def gone(a):      # v19 PLEA: what HE has heard of the one he wrote to -- dead, out of the post, or taken (and held)
-        return a not in believed or believed_dead(p, a) or (restrained(w, a, DETAIN_KIND) and heard_captive(p.ledger, a))
+        return a not in believed or believed_dead(p, a, w.fixtures) or (restrained(w, a, DETAIN_KIND) and heard_captive(p.ledger, a))
 
     def stands(m, a):
         if a not in w.persons:      # dead, unknown to him: an unanswered paper still counts as asked
@@ -11790,7 +11826,7 @@ def _lords_named(w: World, p: Person, here: str, since: Optional[tuple] = None) 
     """THE PERSONS `p`'S OWN LEDGER NAMES AS HOLDING A SEAT OVER `here` (`seats_over`), less himself. With `since` (v19 STRAWS), also one he has heard died since then, as he knew the seat before that news."""
     before = [c for c in p.ledger if (c.when, c.lap) < since] if since else []
     named = {h for s in seats_over(w, here) for h in (*holders_named(p.ledger, s), believed_holder(p, s), *holders_named(before, s))}
-    return {h for h in named if h is not None and h != p.id and (h in w.persons or since is not None and heard_dead(p.ledger, h, since))}
+    return {h for h in named if h is not None and h != p.id and (h in w.persons or since is not None and heard_dead(p, h, since, w.fixtures))}
 
 
 def _old_matters(w: World, p: Person, here: str, floor: tuple) -> dict:
@@ -11810,9 +11846,9 @@ def _old_matters(w: World, p: Person, here: str, floor: tuple) -> dict:
         got, first = pleas_answered(w).get(rid, set()), _first_ask(rec)
         if _granted_after_all(got, first):
             continue
-        left = _left_unanswered(w, rid, lambda: not got and any(heard_dead(p.ledger, a, floor) for a in addressees_of(rec.subject_matter)))      # a dead lord holds nothing: it was left unanswered
+        left = _left_unanswered(w, rid, lambda: not got and any(heard_dead(p, a, floor, w.fixtures) for a in addressees_of(rec.subject_matter)))      # a dead lord holds nothing: it was left unanswered
         if REFUSED_PLEA in got or left:
-            out.update({a: rid for a in addressees_of(rec.subject_matter) if a != p.id and (a in w.persons or heard_dead(p.ledger, a, floor))})
+            out.update({a: rid for a in addressees_of(rec.subject_matter) if a != p.id and (a in w.persons or heard_dead(p, a, floor, w.fixtures))})
     return out
 
 
@@ -11837,7 +11873,7 @@ def strawed(w: World, p: Person, floor: tuple) -> tuple:
 
         def touches(c) -> bool:
             how = STRAWS[c.predicate]
-            if "lord" in how and c.subject == lord and heard_dead(p.ledger, lord, floor):
+            if "lord" in how and c.subject == lord and heard_dead(p, lord, floor, w.fixtures):
                 return True
             if "hand" in how and c.id in done and c.subject not in hands:
                 return True
@@ -12563,7 +12599,7 @@ def _card_last_order(w, p, k):
         if w.records[rid].kind != "dispensation" or minting_verb(w, rid) not in WRIT_MINTING_VERBS | {"warrant"}:
             continue
         giver, since = maker_of(w, rid), (made_at(w, rid) or 0, _made_day(w, rid))
-        if giver is None or giver == p.id or not (heard_dead(p.ledger, giver, since) or _heard_taken(w, p, giver, since)):
+        if giver is None or giver == p.id or not (heard_dead(p, giver, since, w.fixtures) or _heard_taken(w, p, giver, since)):
             continue
         out.append((_nearest(k["ties"], giver), (rid, *home_when_away(w, p)), ()))
     return out
@@ -13271,39 +13307,32 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     (v17 NEWS/5), each cell newly TOLD him that his own sighting of this season contradicts raises one about its teller (`q:liar:<the told claim>`). `[]` for a person to whom neither has
     landed, and at `record_gain` 0, where a contradicted teller reads neutral. ⚠ IT READS `p`'S OWN LEDGER AND WRITES NOTHING."""
     floor = landing_floor(w, since)
-    fresh = [c for c in p.ledger if c.firsthand and is_cell(c) and (c.when, c.lap) >= floor]
-    heard = [t for t in p.ledger if t.teller is not None and t.teller != p.id and is_cell(t) and (t.when, t.lap) >= floor]
-    if not fresh and not heard:
-        return []
+    told = [t for t in p.ledger if t.teller not in (None, p.id) and t.chain[0] != p.id and is_cell(t)]
+    fresh = [c for c in p.ledger if c.firsthand and is_cell(c) and (c.when, c.lap) >= floor] if told else []
     tick, below = w.tick, {}                  # `below`: teller -> is his record under neutral (read once per teller)
 
-    def caught(teller) -> bool:
-        if teller not in below:
-            below[teller] = record_of(p, teller, w.fixtures, tick) < 1.0
-        return below[teller]
+    def caught(t) -> bool:
+        """His own eyes show it false for when it was said to be so (`person_q.shown_false`), from somebody whose record with him is under neutral."""
+        if t.teller not in below:
+            below[t.teller] = record_of(p, t.teller, w.fixtures, tick) < 1.0
+        return below[t.teller] and shown_false(p, t)
     out, asked = [], set()
-    cells = {(c.subject, c.predicate) for c in fresh}
-    told = [t for t in p.ledger if t.teller is not None and t.teller != p.id and (t.subject, t.predicate) in cells]
     for c in fresh:
         tellers: list = []
         for t in told:
-            if (t.subject, t.predicate) == (c.subject, c.predicate) and contradicts(t, c) and caught(t.teller):
+            if contradicts(t, c) and caught(t):
                 asked.add(t.id)
-                if t.teller not in tellers:
-                    tellers.append(t.teller)
+                if t.chain[0] not in tellers:
+                    tellers.append(t.chain[0])       # LIES: who first said it, not an honest man who passed it on
         if tellers:
             out.append(Question(f"q:liar:{c.id}", "claim_landed", tuple(tellers), c.id))
-    # v17 NEWS/5: A LIE MET BY WHAT HE ALREADY SAW -- each newly told cell against his belief among his own firsthand claims of it observed no earlier than the season he
-    # heard it (a sighting of an earlier season may be stale, and an honest teller is not caught over it). A claim stores no time of observation, so neither a teller's own stale figure nor a
-    # change since the hearer looked, this season, is told apart from a lie.
+    # v17 NEWS/5: A LIE MET BY WHAT HE ALREADY SAW -- each newly told cell against his own looks.
     raised = set()      # one question to a teller and a cell, however many ways he told it
-    for t in heard:
-        if t.id in asked or (t.teller, t.subject, t.predicate) in raised:
+    for t in told:
+        if (t.when, t.lap) < floor or t.id in asked or (t.chain[0], t.subject, t.predicate) in raised or not caught(t):
             continue
-        mine = [c for c in p.ledger if c.firsthand and (c.subject, c.predicate) == (t.subject, t.predicate) and c.when >= t.when]
-        if mine and contradicts(t, LedgerReader(mine, tick=tick).belief_among()) and caught(t.teller):
-            raised.add((t.teller, t.subject, t.predicate))
-            out.append(Question(f"q:liar:{t.id}", "claim_landed", (t.teller,), t.id))
+        raised.add((t.chain[0], t.subject, t.predicate))
+        out.append(Question(f"q:liar:{t.id}", "claim_landed", (t.chain[0],), t.id))
     return out
 
 
@@ -13329,12 +13358,12 @@ def asked_questions(w: World, p: Person) -> tuple:
     asked = [c for c in p.ledger if c.predicate == ASKED_KIND and c.subject == p.id and c.when >= w.tick - 1 and not c.chain and c.doer != p.id]
     if not asked:
         return out, frozenset()
-    beside = set(present_persons(p.ledger, p.id)) - _believed_gone(p.ledger)
+    beside = set(present_persons(p.ledger, p.id)) - believed_gone(p, w.fixtures)
     for c in asked:
         act = _act_behind(w, c)
         if act is None or act.actor == p.id:
             continue
-        if act.actor not in beside or heard_dead(p.ledger, act.actor, (c.when, c.lap)):     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
+        if act.actor not in beside or heard_dead(p, act.actor, (c.when, c.lap), w.fixtures):     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
             continue
         pay = act.payload if isinstance(act.payload, dict) else {}
         on = pay.get(TOPIC_OPERAND) or p.id
@@ -13471,7 +13500,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (a death with no Event is the case): `_is_person_subject`.
     R = reach(w, p)
     floor = landing_floor(w, since)
-    gone = _believed_gone(p.ledger)
+    gone = believed_gone(p, w.fixtures)
     known = frozenset(known_persons(p.ledger, p.id))
     # v12 B25.14 (S2C §3): THE QUESTIONS HE WAS ASKED AND HAS NOT ANSWERED (`asked_questions`). The claim that raised each raises no `claim_landed` question beside it: one
     # claim, one question, and the asked one is about the topic, not about himself. REVERT: drop `asked`, the skip below and the `extend` after Q2.
