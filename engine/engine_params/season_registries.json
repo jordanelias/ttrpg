@@ -7288,6 +7288,9 @@
             },
             "order_unit": {
               "why": "v19 ROLLS (ED-IN-0615): a commander's own men"
+            },
+            "seize_place": {
+              "why": "`brute: seat` -- v19 A TOWN CAN FALL (ED-IN-0615): the field was the trial; keeping what one's army stands in is one's own decision"
             }
           }
         },
@@ -20067,24 +20070,15 @@
           "public": false,
           "regard_sign": -1,
           "regard_sign_note": "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`).",
-          "difficulty": "routine",
-          "difficulty_note": "B23.04 (MAT-D \u00a76): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_occupied_row_writes(verb, \"Tenure.since\")`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]",
-          "capability": "argue",
-          "capability_note": "ED-FA-0158 (`proposals/2027-01-01-skills/02_for_the_builder.md` \u00a73) [ASSUMPTION; Jordan to correct]: the one it is done to, or before, is won over.",
           "stratum": "contested_physical",
-          "contests": "a task",
-          "contests_note": "B23.04 (MAT-D \u00a76, A-66): the carrier of a seizure after a won march -- the field's fold writes no title; the aggressor may form this act (title), stay in occupation (no act), or withdraw. `a task`, `raze`'s shape: one draw, nobody opposite, the bands writing different cells. The draw is `H(world_seed, tick, actor, \"seize_place.task\")` (A-30).",
+          "brute": "seat",
+          "brute_note": "ED-IN-0615 (v19 A TOWN CAN FALL): the field decided who stands in the town; to keep it is then its commander's own decision and is not rolled. Who may is `requires` and the effect (`world_q.occupying_faction`, `may_take_in_person`).",
           "eligibility": [
             "remit:dispatch",
             "remit:issue"
           ],
           "eligibility_note": "v19 SIEGES AND SEIZURES (the coordinator: who may take a town rests on soldiers of theirs being in it, not on holding a seat that may issue papers): a commander's seat takes too, and is asked first. ED-FA-0122's leaver, who holds no seat, is not met here (JOINING's). Who may is then read off who is there (`world_q.may_take_in_person`).",
           "beneficiary": "none",
-          "governing": [
-            "attr.social.charisma"
-          ],
-          "opposed_attribute": "attr.spirit.will",
-          "governing_note": "B23.04: `seize`'s cells (B05.25) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "`seize`'s: the new holder is the actor, whom no operand carries.",
           "referent_class": "Occupied",
           "referent_class_note": "B23.04 (MAT-D \u00a76 row 1, B23.03): FORMED ONLY ON AN `Occupied`-CLASSED REFERENT -- `world_q.places_occupied` over `occupying_faction` (the one owner, `unheld=True` as `_seize_rung` asks it). The class is B22.30's; `raze`'s term (`towns_occupied`) stamps it too, so each row forms on the other's referents and its effect declines what its own licence does not admit. [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `places_occupied` and its term in `questions_for`.]",
@@ -20096,36 +20090,15 @@
             "conjunct": "authority"
           },
           "requires_typed_note": "B23.04 step 7 (v14 f5 D-18; GOVERN-047): ONE BASIS, `purview_or_occupation` (`data/requires.py`, read by `world_q.WorldReader`): the exercised seat's purview reaches the place (`purview`, `seize`'s) OR the seat's faction occupies it (`occupying_faction`, its one owner). With `purview` alone a rising faction that won a field and occupied a town outside its purview was refused at `authority` while `_seize_rung` would admit it. No lineage ruling restricts title to a lawful seat (ED-IN-0316 records none). The effect's own occupation test (`_seize_rung`) still guards the act. [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview`.]",
-          "writes": {
-            "Overwhelming": [
-              "Tenure.until",
-              "Tenure.since"
-            ],
-            "Success": [
-              "Tenure.until",
-              "Tenure.since"
-            ],
-            "Partial": [
-              "Site.condition"
-            ],
-            "Failure": []
-          },
-          "writes_note": "B23.04: at Overwhelming and Success `_seize_rung` writes `seize`'s pair -- the holder's `hold` and each seat on the place whose row carries `revocation: holder_of_rung` close (`world_q.seats_on`, B23.02; the seats stand vacant, U5d-LAND reading (i)) and the seizer's `hold` opens. At Partial each garrison Site of the place falls by `_fall` (`raze`'s Partial); Failure writes nothing.",
-          "emits": {
-            "Overwhelming": [
-              "rung.seized"
-            ],
-            "Success": [
-              "rung.seized"
-            ],
-            "Partial": [
-              "seize.resisted"
-            ],
-            "Failure": [
-              "seize.resisted"
-            ]
-          },
-          "emits_note": "B23.04: `rung.seized` is `seize`'s Rung-half kind (a second emitter, so unmapped in `KIND_VERB`, B22.31's precedent for `site.damaged`); `seize.resisted` (new) is the place's: the seizure failed, naming the actor (A-81).",
+          "writes": [
+            "Tenure.until",
+            "Tenure.since"
+          ],
+          "writes_note": "`_seize_rung`, `seize`'s pair: the holder's `hold` and each seat on the place whose row carries `revocation: holder_of_rung` close (`world_q.seats_on`; the seats stand vacant) and the taker's `hold` opens.",
+          "emits": [
+            "rung.seized"
+          ],
+          "emits_note": "`rung.seized` is `seize`'s Rung-half kind too, so it is unmapped in `KIND_VERB` (B22.31's precedent for `site.damaged`).",
           "emits_on_refusal": {
             "eligibility": [
               "seize.unauthorized"
@@ -20142,7 +20115,7 @@
           },
           "refusal_note": "B23.04: `seize`'s kinds, keyed per clause as `seize` keys them: the SEAT at `authority` (neither its purview reaches the place nor its faction occupies it), the WORLD at `write` (`_seize_rung` declined). [ASSUMPTION: the plan's flat `seize.refused`; keyed so the authority control reads `seize.unauthorized` as `seize` does.]",
           "grade": "assumption",
-          "grade_note": "an argued addition (B23.04, MAT-D \u00a76 and \u00a78; A-58, A-66, A-30, A-81): the effect is `_seize_rung`, unchanged in its licence.",
+          "grade_note": "an argued addition (B23.04, MAT-D \u00a76 and \u00a78; A-58, A-66): the effect is `_seize_rung`, unchanged in its licence.",
           "source": "B23.04 (the v12 master workplan, B23), on MAT-D \u00a76 row 1 and U5d-LAND D1"
         },
         {
