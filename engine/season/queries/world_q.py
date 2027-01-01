@@ -31,6 +31,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
+from ..data.rosters import SAFE_HOUSES             # ED-FA-0129: `ruler_spared`
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
@@ -126,7 +127,7 @@ from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds
 from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import _kin, thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
@@ -8233,6 +8234,32 @@ def _sworn_retainers(w: World, p: Person) -> list:
 
 #: One reader per `rosters.yaml: continuation_ties` member: `(w, p) -> [person id]`. The roster fixes WHICH ties
 #: and their ORDER; this fixes only what each one reads. `check_continuation_ties` refuses a mismatch.
+def _cause_on_record(w: World, pid: str) -> bool:
+    """IS THERE A CAUSE, ALREADY ON RECORD, FOR A RULER TO DIE AT ANOTHER'S HAND (ED-FA-0129): a plot against them laid at least `Fixtures.ruler_plot_seasons` ago, and still held by someone of their
+    household (their kin, or one who lives under their roof) or by a guard sworn to a seat of theirs. [ASSUMPTION; Jordan to correct: the one who strikes need not be in the plot.] The third cause,
+    capture in a war and a sentence, has no road to a death: no sentence kills."""
+    p, homes = w.persons[pid], residence_of(w)
+    household = _kin(p) | {q for q, r in homes.items() if q != pid and homes.get(pid) is not None and r == homes[pid]}
+    guards = {q for s in w.seat_holds(pid) for q in (t.subject for t in sworn_to(w, s.object) if t.sworn)}
+    laid = w.tick - w.fixtures.get("ruler_plot_seasons")
+    return any(is_plot(x) and x.subject == pid and x.when <= laid and set(plot_members(w, x.id)) & (household | guards) for x in w.propositions.values())
+
+
+def ruler_spared(w: World, pid: str, at_a_hand: bool) -> bool:
+    """WHETHER A DEATH DEALT TO `pid` NOW IS TO BE WITHHELD: they are largely immune (ED-FA-0129; `01_FOR_THE_BUILDER.md` section 4). For the first `Fixtures.ruler_safe_seasons`, whoever led one of
+    the three houses (`SAFE_HOUSES`) when the world began, against anything; after, whoever leads one now, against a death AT ANOTHER'S HAND with no cause on record -- illness and age reach them
+    again. All but never: `Fixtures.ruler_mortal_share` of such deaths take them still, one keyed draw a person a season. Read where a death is SETTLED and nowhere else: never by what anyone believes
+    the odds to be (`mortal_terms`), so nothing tells an attacker, or the player, that a ruler cannot die. Writes nothing."""
+    if pid not in w.persons:
+        return False
+    heads = {HEAD_SEAT[h] for h in SAFE_HOUSES if h in HEAD_SEAT}
+    if w.tick < w.fixtures.get("ruler_safe_seasons"):
+        safe = any(t.kind == "hold" and t.subject == pid and t.object in heads and t.since <= 0 for t in w.tenures)
+    else:
+        safe = at_a_hand and any((t := hold_force(w, s)) is not None and t.subject == pid for s in heads) and not _cause_on_record(w, pid)
+    return safe and draw_factory(w.world_seed, lambda: w.tick)(pid, "ruler_spared").random() >= w.fixtures.get("ruler_mortal_share")
+
+
 _TIE_READERS = {"sworn": _sworn_retainers, "heir_title": _heir_title_holders}
 
 

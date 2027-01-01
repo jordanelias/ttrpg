@@ -9618,6 +9618,16 @@
             ]
           }
         },
+        "safe_houses": {
+          "source": "JORDAN, ED-FA-0129 (2027-01-01), and `proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md` section 4 (ED-FA-0144).",
+          "open": false,
+          "note": "THE REALM'S THREE HOUSES, WHOSE LEADERS ARE LARGELY IMMUNE TO DEATH (`queries/world_q.py::ruler_spared`): `goal_deeds: houses` less the L\u00f6wenritter. A house's leader is the holder of its head seat (`factions.head_seat`), read and never named. The Confessor is not among them.",
+          "values": [
+            "Valorsmark",
+            "Hafenmark",
+            "Varfell"
+          ]
+        },
         "continuation_ties": {
           "source": "v10 CP-T02-06 (B10-10; M7 taken (b), `workplans/valoria_master_workplan_v11_part6.md` DECISION: *title, then oath*). The seated person's line CONTINUES or ENDS (`-02` \u00a72 CP-T02-06, P30 heir transfer, P42 a dead line).",
           "open": false,

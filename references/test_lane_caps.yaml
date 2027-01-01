@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4208
     warrants:
+      - batch: v19 rulers' safety (ED-FA-0129, 2027-01-01)
+        added: 3
+        behaviour: >-
+          the three rulers do not die of a dealt blow or an illness while they are largely immune; after eight seasons only an old plot lets a hand take one; what an attacker believes is unchanged
       - batch: v19 DRILL, the joined batch's mends (`ED-IN-0627`, 2027-01-01)
         added: 4
         behaviour: >-

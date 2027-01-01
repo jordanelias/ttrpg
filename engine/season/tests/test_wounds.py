@@ -16,7 +16,9 @@ from ..harness import probes as P
 from ..loop import effects_combat as C
 from ..loop.driver import SeasonDriver, mint_token
 from ..seam.contest import Resolution
-from ..state.carriers import Act, confined
+from ..seam.wrappers import combat
+from ..state.carriers import Act, Proposition, Tenure, confined
+from ..state.gate import PLOT_MOOD, PLOT_PREDICATE, sworn_to
 
 NEAR, BADLY, SOUND = 100, 500, 800      # the floors of `band_floors["body"]`
 ACTOR, SEAT, TARGET = "p_npc_036", "off_royal_marshal", "set_s_036"
@@ -124,3 +126,57 @@ def test_from_a_sick_bed_one_speaks_and_orders_and_does_nothing_that_takes_a_bod
     out = d.resolve(mint_token(w, WriteClass.ACTS), acts, 1)
     refused = {d.act_of[e.id].verb for e in out if e.kind == "act.ineligible"}
     assert refused == {"surveil", "train"}, (refused, [e.kind for e in out])
+
+
+# ED-FA-0129: THE THREE RULERS ARE LARGELY IMMUNE TO DEATH (`world_q.ruler_spared`).
+RULERS = ("p_npc_020", "p_npc_050", "p_npc_052")      # who leads the three houses as the realm is built: the rule reads the seats, this only names them for the reading
+
+
+def test_the_three_rulers_are_covered_by_rule_and_after_eight_seasons_only_from_a_hand_with_no_cause_on_record():
+    """For eight seasons the three are spared anything and nobody else is, the Confessor included; after, a death at another's hand only, and an old plot with one of their household in it ends that."""
+    w = build_realm(0)
+    w.fixtures = w.fixtures.sweep("ruler_mortal_share", 0.0)
+    who = lambda by_hand: tuple(p for p in sorted(w.persons) if world_q.ruler_spared(w, p, by_hand))
+    assert who(False) == who(True) == RULERS
+    w.tick = w.fixtures.get("ruler_safe_seasons")
+    assert who(True) == RULERS and who(False) == ()
+    king = RULERS[0]
+    mine = next(t.subject for s in w.seat_holds(king) for t in sworn_to(w, s.object) if t.sworn)
+    for age, spared in ((1, True), (w.fixtures.get("ruler_plot_seasons"), False)):      # a plot too fresh is no cause
+        w.propositions["plot:t"] = Proposition("plot:t", PLOT_MOOD, king, f"{PLOT_PREDICATE}:off_king", None, w.tick - age)
+        w.add_tenure(Tenure(f"t_plot_{age}", mine, "plot:t", "commit", since=w.tick - age))
+        assert world_q.ruler_spared(w, king, True) is spared, age
+
+
+def test_a_ruler_dealt_a_killing_blow_lives_and_the_odds_believed_are_not_touched():
+    """The same killing fights (`mortal_wound_ob` out of reach: every felled party dies) with the immunity and without. CONTROL: the other party dies either way, and the estimate an attacker reads is
+    the same number with the immunity as without it."""
+    w = build_realm(0)
+    w.fixtures = w.fixtures.sweep("mortal_wound_ob", {c: 99.0 for c in w.fixtures.get("mortal_wound_ob")})
+    king, other = RULERS[0], "p_npc_070"      # who fells the King to death in about a third of these fights
+    dealt = {}
+    for share in (0.0, 1.0):
+        w.fixtures = w.fixtures.sweep("ruler_mortal_share", share)
+        seen = {king: set(), other: set()}
+        for seed in range(60):
+            w.world_seed = seed
+            for pid, band in combat.resolve(w, [king, other], [], "the body", verb="fight").get("mortal", {}).items():
+                seen[pid].add(band)
+        dealt[share] = (seen, combat.fight_estimate(w, other, None, king, "fight"))
+    (kept, odds_kept), (taken, odds_taken) = dealt[0.0], dealt[1.0]
+    assert "fail" in taken[king] and "fail" not in kept[king], (taken, kept)
+    assert "fail" in taken[other] and "fail" in kept[other]
+    assert odds_kept == odds_taken
+
+
+def test_an_illness_that_kills_the_weakened_lays_a_ruler_low_and_takes_the_others():
+    w = build_realm(0)
+    w.fixtures = w.fixtures.sweep("ruler_mortal_share", 0.0)
+    w.fixtures = w.fixtures.sweep("illness_rate", 1.0)
+    w.fixtures = w.fixtures.sweep("mortal_wound_ob", {c: 99.0 for c in w.fixtures.get("mortal_wound_ob")})
+    named = [p for p, q in w.persons.items() if not q.is_cohort]
+    for pid in named:
+        w.persons[pid].body = 300      # weakened, and still so after the season's mending
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    assert all(p in w.persons for p in RULERS) and any(p not in w.persons for p in named), [p for p in named if p not in w.persons][:5]
