@@ -82,18 +82,19 @@ anything done by force, calling a court, laying a plot, pressing someone for a c
 - **Wrong if.** A person's own no (34, 32, 48 a season) drops by a third; courts that rule on nothing rise; decrees issued
   and orders obeyed stay a third lower over eight seasons (read this first); or acts that answer another person's keep falling.
 
-### HAVE IT OUT · track: seat, after FREE WORDS and STRAWS · M
+### HAVE IT OUT · track: fieldwork (built there as pressing, inside the visit) · M
 - **Notice.** You offer Hedda terms; she says no. That cost you a day. A week later you ride over to have it out: it goes
   back and forth until one of you gives way, neither has more to say, or the day is gone. Then she does something about
   it, and you may do one thing in return. It is over, and it is told as one story.
 - **Its parts, in order.** (1) A no from a person, or a silence on WAITING's list, reopens that matter once in the season,
-  at the price of a scene. **This is the one exception to REFUSALS' rule that a refused matter stays closed until there is
-  news of it.** (2) The sitting an argument already opens, at six turns a side where today it is one. (3) What each does
+  by pressing it inside a visit, as that visit's one press, at no price beyond the visit's own scene (`ED-FI-0060`). **This is the one exception to REFUSALS' rule that a refused matter stays closed until there is
+  news of it.** (2) Pressing's own row in `arrangements.yaml`, six turns a side; the `conversation` row keeps its one turn. (3) What each does
   about it: the other first, then the caller, one act each, only from the acts already listed as answers. Read play after
   (2) before building (3).
 - **Run.** By hand: an offer refused, then had out; the same with nobody refused (no scene on offer); the same with the
   other unwilling to meet (a day lost, no scene). Then three worlds, eight seasons, against one turn and no reopening.
-- **Owns.** `arrangements.yaml` (`turns`); `sigma.py::_rite_of`; `loop/deliberate.py::_closed_by_refusal`; WAITING's list,
+- **Waits for.** The visit (`proposals/2027-01-01-fieldwork-visit/`), then the answer given there and then.
+- **Owns.** Pressing's row in `arrangements.yaml`; `sigma.py::_rite_of`; `loop/deliberate.py::_closed_by_refusal`; WAITING's list,
   under one owner for play and page; the `proceeds:` cells of the pressed acts; for (3) one row of `occasion_answers`.
 - **Wrong if.** More than a third are cut off by time; the same side gives way four times in five; nine in ten end in
   agreement; fewer than one named person in five has a matter out in a season; or a stranger given the record cannot say
