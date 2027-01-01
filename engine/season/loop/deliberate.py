@@ -54,7 +54,6 @@ from ..queries import world_q
 from ..queries.person_q import filed_alike, news_since
 from ..seam.wrappers.sigma import believed_odds_query
 from ..state.carriers import Act, Person, in_custody, interior_of
-from ..state.containment import file_edges
 from ..state.world import World
 from ..trace_log import TRACE
 from .resolve import _canonical_order
@@ -99,7 +98,6 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     deciders: dict = {}                     # `{person: (the copy `decision/` was handed, his View)}`: what an answer below is asked of
     departs: set = set()                    # the scenes in which somebody sets out on a road
     spread: dict = {}                       # `{scene id: the days it takes}`
-    file_edges(w)
     w._in_parallel_map = True       # S51: WorkerThreadPool over persons. The one that pays.
     # v10 REM-31 (`04` PART D row 41a): `choose` -- and through it a PLAYABLE host's own callback, which may
     # block for its player's person (`harness/play_surface.py`) -- runs INSIDE this map. The map is a map only if

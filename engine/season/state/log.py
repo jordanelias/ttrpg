@@ -32,7 +32,7 @@ the world's gate (`probes.py::apparatus_receipt`), so the log verifies every cha
 older class is no route round it. It is still Python: a determined author with the gate in hand
 can open a window and mint. What it stops is the accident, not the adversary.
 """
-from typing import Any, Callable, Iterator, Optional
+from typing import Any, Callable, Collection, Iterator, Optional
 
 from ..gaps import Forbidden
 from .carriers import Event, Receipt
@@ -46,7 +46,7 @@ class EventLog:
     __slots__ = ("_events", "_ids", "_gate", "_act_ids", "_on_append", "_kinds", "_at", "_of_kind", "_naming", "_ended", "_graded", "_caused")
 
     def __init__(self, gate: Any = None, kinds: frozenset = frozenset(),
-                 act_ids: Optional[Callable[[], frozenset]] = None,
+                 act_ids: Optional[Callable[[], Collection]] = None,
                  on_append: Optional[Callable[[Event], None]] = None) -> None:
         self._events: list[Event] = []
         self._ids: dict[str, Event] = {}         # id -> the first Event logged with it (`has_id`, `by_id`)

@@ -2372,7 +2372,7 @@ class _Offer:
 
     def __init__(self, p: Person, granted: frozenset, foes: frozenset = frozenset()):
         self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
-        self.__dict__.update(once_as_they_stand(p, "offers", lambda: vars(_Standing(p))))      # one reading of themself, whatever the seat, the matter and the wars
+        self.__dict__.update(once_as_they_stand(p, ("offers", thought_to_hold, officers_named, holders_named), lambda: vars(_Standing(p))))      # one reading of themself by these readers, whatever the seat, the matter and the wars
 
 
 class _Standing:

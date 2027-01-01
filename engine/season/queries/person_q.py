@@ -1314,7 +1314,7 @@ def _is_paired(c) -> bool:
 
 
 class _Filed:
-    """ONE LEDGER'S CLAIMS AS THEY STOOD WHEN IT WAS ASKED, each part filed the first time something asks for it. Every list is in ledger order, and nobody writes into one."""
+    """ONE LEDGER'S CLAIMS, each part filed the first time something asks for it. Every list is in ledger order, and nobody but the filing writes into one, to add what has landed."""
 
     def __init__(self, claims, only_news: bool = False):
         self.claims = list(claims)
@@ -1744,9 +1744,9 @@ def filed_alike(copied: tuple, ledger: list) -> None:
 def _judgements(p) -> dict:
     """THE ANSWERS `p`'S OWN JUDGEMENT HAS ALREADY GIVEN, kept while nothing it rests on has moved, for a reading of `p` alone (`regard_parts`). It rests on the ledger (this filing, `_filed`'s comparison)
     and on the rest of the person such a reading may read (`once_as_they_stand`): who they are, their stance rows, pursuits, convictions, scars, manner, what they remember of the forgotten, and their ties, each tie
-    as it stands (`Tenure._v` counts its edits); and on how each deed leans, which a caller may sweep (`data/verbs.py: ALIGNMENT`). Every one is compared here at every ask, so no writer has to say that it wrote. A reading that comes to read another field of the person adds it here."""
+    as it stands (`Tenure._v` counts its edits, all but a payload re-stamped in place, `World._grant_remit`: a reading of `granted_acts`, `post` or `seat_rung` may not be kept so); and on what a caller may sweep: how each deed and pursuit leans (`data/verbs.py: ALIGNMENT`, `PURSUIT_PROJECTION`) and the goals of the file. Every one is compared here at every ask, so no writer has to say that it wrote. A reading that comes to read another field of the person adds it here."""
     filed = _filed(p.ledger)
-    stands = (_verbs.ALIGNMENT, p.id, tuple(p.stance), tuple(p.pursuits.items()), tuple(p.conviction.items()), tuple(p.scar.items()), tuple(p.manner_offset.items()), tuple(p.remembered.items()),
+    stands = (_verbs.ALIGNMENT, _verbs.PURSUIT_PROJECTION, _goals.goals(), p.id, tuple(p.stance), tuple(p.pursuits.items()), tuple(p.conviction.items()), tuple(p.scar.items()), tuple(p.manner_offset.items()), tuple(p.remembered.items()),
               tuple(p.tenures), tuple(t._v for t in p.tenures))
     if filed.stood != stands:
         filed.stood, filed.judged = stands, {}
@@ -1791,9 +1791,9 @@ if unfiled := [k for k, part in vars(_Filed).items() if isinstance(part, functoo
 
 
 #: THE FILINGS LAST MADE, `{id of the ledger: its filing}`: a person weighing hundreds of acts asks for his own each time, and his ledger does not change while he
-#: weighs. A filing holds its ledger, so no other list can come to its id. A cache: nothing in it is state.
+#: weighs. Each is kept with its ledger, so no other list can come to its id. A cache: nothing in it is state.
 _SEEN_KEPT: OrderedDict = OrderedDict()
-SEEN_KEPT_MOST = 2048     # [JUSTIFIED: a bound on memory, above the realm's hundred persons, each with the copy they choose by, the ordinary man others picture and the piles they sort for those they would tell; no result reads it]
+SEEN_KEPT_MOST = 2048     # [JUSTIFIED: a bound on memory, above the realm's hundred persons, each with the copy they choose by and the lists they pick what to tell from; no result reads it]
 
 
 def _newest_sighting(claims, newest: dict) -> dict:
@@ -3175,7 +3175,7 @@ def projected_axes(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD
     `hold` and `mass` are `Fixtures.scar_hold` and `scar_primary_mass` (B10.07): a reader that holds the fixtures passes both, so the weights it reads are shifted among the
     elements the writer (`loop/resolve.py::_scar_witnesses`) scars; a hand-built read with none gets the fixtures' control.
     The last projection is kept on the filing of `p`'s ledger with everything it was made of, compared at each ask."""
-    filed, made_of = _filed(p.ledger), (shift, hold, mass, *(tuple(held.items()) for held in (p.pursuits, p.conviction, p.scar, p.manner_offset)))
+    filed, made_of = _filed(p.ledger), (_verbs.PURSUIT_PROJECTION, shift, hold, mass, *(tuple(held.items()) for held in (p.pursuits, p.conviction, p.scar, p.manner_offset)))
     if filed.projected is None or filed.projected[0] != made_of:
         axes = to_axes(crisis_weights(p, shift, hold, mass))
         for axis, offset in p.manner_offset.items():

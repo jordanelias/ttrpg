@@ -74,7 +74,7 @@ def _view(w: "World") -> Optional["_LiveEdges"]:
         return kept[0] if kept is not None and kept[0].stamp == stamp else None
     kept = w.cache_at_barrier("live_edges", lambda: [None])
     if kept[0] is None or kept[0].stamp != stamp:
-        kept[0] = _LiveEdges(stamp, w.tenures)
+        kept[0] = _LiveEdges(stamp, list(w.tenures))      # a plain list: a world in play may be copied, and the store's own view refuses it
     return kept[0]
 
 
