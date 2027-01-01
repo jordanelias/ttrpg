@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: one's own word gives one a side (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody whose house takes no side in a quarrel, once pledged to one or having put out a paper for it, signs less readily for the other until they let it go; and nobody of the realm helps a foreign conquest for nothing
       - batch: a cause is weighed by whoever signs for it (ED-FA-0156, 2027-01-01)
         added: 1
         behaviour: >-
@@ -152,6 +156,10 @@ lanes:
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: no man sent home from an army at its floor (2027-01-01)
+        added: 1
+        behaviour: >-
+          an army at the least it may hold is offered no discharge, and a great one over its target still is
   engine:
     base: 1017
     warrants: []
