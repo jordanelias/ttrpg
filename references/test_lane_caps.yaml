@@ -13,6 +13,10 @@ lanes:
         added: 3
         behaviour: >-
           a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
+      - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          a lesson needs a better teacher and ends at trained; past that a rank comes of good work, one a year; seen work shows its doer's skill; people open the game knowing and misjudging one another's; a judge who knows the law makes more of the proof; every skill is drawn on somewhere
       - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
         added: 3
         behaviour: >-
