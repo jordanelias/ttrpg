@@ -1579,9 +1579,8 @@ rosters:
       A territory is occupied by an army standing AT it (`subtree_occupation_kinds`), and occupation is presence, so a
       `move` or a `migrate` that could seat a person at a territory would let one member of a faction walk onto a
       defended territory and seize it with no field. Both decline a destination of these kinds; a won or unopposed
-      `march` is the only act that writes presence there (`_eff_march`'s relocation). The `realm` is here because nobody
-      can stand in it short of a place within it: a journey to it has no end.
-    values: [territory, province, realm]
+      `march` is the only act that writes presence there (`_eff_march`'s relocation).
+    values: [territory, province]
 
   casus_grounds:
     source: "v12 B21b.13 (CR-91 (1), A-103, ED-IN-0317). The GROUNDS on which a person may utter a claim to a territory: a `utter` of mood `CLAIM` (`queries/world_q.py::CLAIM_MOOD`), `claim:<faction>:<rung>`."

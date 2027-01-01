@@ -42,7 +42,7 @@ def _moves(seed: int) -> tuple:
         w = build_realm(seed)
         w.fixtures = w.fixtures.sweep("season_laps", 2)      # of the shipped 5: who moves is chosen each round (READ at seed 2: 11 moves reached the effect, 3 of them journeys elsewhere)
         SeasonDriver(w).season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    return tuple(seen), frozenset(w.persons), frozenset(w.records), frozenset(r for r, rung in w.rungs.items() if rung.kind in ARRIVAL_ONLY_KINDS)
+    return tuple(seen), frozenset(w.persons), frozenset(w.records), frozenset(r for r in w.rungs if world_q.arrival_only(w, r))      # the rule itself, which excepts the place beyond the border: the Empire's people go home by it
 
 
 def test_move_forms_on_no_arrival_only_rung_and_march_still_forms_on_one():

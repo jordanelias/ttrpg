@@ -6923,11 +6923,10 @@
         },
         "arrival_only_kinds": {
           "source": "ED-IN-0306 phase 5. Which rung kinds a person is placed at ONLY by a `march`'s arrival.",
-          "note": "A territory is occupied by an army standing AT it (`subtree_occupation_kinds`), and occupation is presence, so a `move` or a `migrate` that could seat a person at a territory would let one member of a faction walk onto a defended territory and seize it with no field. Both decline a destination of these kinds; a won or unopposed `march` is the only act that writes presence there (`_eff_march`'s relocation). The `realm` is here because nobody can stand in it short of a place within it: a journey to it has no end.",
+          "note": "A territory is occupied by an army standing AT it (`subtree_occupation_kinds`), and occupation is presence, so a `move` or a `migrate` that could seat a person at a territory would let one member of a faction walk onto a defended territory and seize it with no field. Both decline a destination of these kinds; a won or unopposed `march` is the only act that writes presence there (`_eff_march`'s relocation).",
           "values": [
             "territory",
-            "province",
-            "realm"
+            "province"
           ]
         },
         "casus_grounds": {

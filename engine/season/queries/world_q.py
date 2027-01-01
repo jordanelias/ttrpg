@@ -10783,7 +10783,7 @@ def havens_among(w: World, p: Person, stamped: tuple, known: frozenset = frozens
     [ASSUMPTION; Jordan to correct: whoever knows of the realm from across the border knows its passes]; to anyone else it is nothing."""
     rungs = [o for o in stamped if _class_as_asker_holds(w, o, known) == "Rung"]
     ways_in = [town for town, _land in geo_data.altonian_passes() if town in w.rungs] if REALM_RUNG in rungs and beyond_border(w, place_of(w, p.id)) else []
-    return tuple(dict.fromkeys(o for o in rungs + ways_in if not arrival_only(w, o)))
+    return tuple(dict.fromkeys(o for o in rungs + ways_in if o != REALM_RUNG and not arrival_only(w, o)))
 
 
 def home_when_away(w: World, p: Person) -> tuple:
@@ -14109,7 +14109,7 @@ class WorldReader:
                 return UNKNOWN
             if subject == arg:
                 return False           # a node is not a path to itself
-            if beyond_border(self._w, subject) != beyond_border(self._w, arg):
+            if arg != REALM_RUNG and beyond_border(self._w, subject) != beyond_border(self._w, arg):
                 return True            # people cross the border (ED-IN-0609, ED-WR-0079: envoys and trade); which way in is the road's (`road_days`)
             return bool(set(self._ancestry(subject)) & set(self._ancestry(arg)))
         if stem == "held_by":
