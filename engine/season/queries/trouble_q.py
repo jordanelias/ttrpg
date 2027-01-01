@@ -20,7 +20,7 @@ from ..state.containment import ancestry
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, claim_titles, held_by_name, seat_faction, under_regency
 from ..state.ids import H
 from ..state.world import World
-from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted
+from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, REFUSING_ANSWERS, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted
 from .world_q import (
     CUT_OCCUPIER, CUT_OFF, CUT_SIEGE, DOCKET_VENUE, ERA_CONDITION_READERS, ERA_HUNGER, HUNGER_KIND, JUDGE_ASK, LEVY_TAKEN, PASSED_PLEA, PETITION_FILED,
     PETITION_RECORD_KIND, PLEA_PREDICATE, REFUSED_PLEA, ROSE_PREDICATE, SEAT_OPENING_KINDS, SEIZED_KIND, TOWN_REFUSED, Trouble, _SUCCESSION_REFUSED_KIND, _StrifeReading,
@@ -282,12 +282,48 @@ def _pleas(rd: _StrifeReading, _key) -> list:
     return sorted(out, key=lambda x: w.log.positions[x[1].id])
 
 
-def _plea_kind(w: World, rec, asker: Person, deaf: str) -> str:
-    """Which kind an unanswered plea is, each of one: ground the Church asks for; a crowd held lower by descent, asking one who is not of it; any other."""
-    lower = TROUBLE_KINDS["lower_plea"].line["asker"]
-    if faction_of(w, asker.id) == church_faction() and _petition_town(w, rec) is not None and any(True for _ in w.seat_holds(asker.id)):
-        return "church_asks"
-    return "lower_plea" if asker.is_cohort and asker.heritage == lower and getattr(w.persons.get(deaf), "heritage", None) != lower else "plea_unanswered"
+def _plea_kind(w: World, rec, asker: Person) -> str:
+    """Which kind an unanswered plea is, each of one: ground the Church asks for; any other."""
+    return "church_asks" if faction_of(w, asker.id) == church_faction() and _petition_town(w, rec) is not None and any(True for _ in w.seat_holds(asker.id)) else "plea_unanswered"
+
+
+def _tries(rd: _StrifeReading, _key) -> dict:
+    """`{petition: [the Events of each act done to answer it, whatever came of it]}`, in log order; a no is no try."""
+    out: dict = {}
+    for e in rd.w.log:
+        a = causing_act(rd.w, e)
+        rid = a.payload.get("plea") if a is not None and isinstance(a.payload, dict) and a.verb not in REFUSING_ANSWERS else None
+        if rid is not None:
+            out.setdefault(rid, []).append(e)
+    return out
+
+
+def _lower_plea(w, rd, now, line):
+    """A town's crowd held lower by descent left waiting by a lord who is not of it and who granted others the very thing they ask: one a town and lord for each time. It stands beside the plea itself (`plea_unanswered`), from when
+    both are so until the plea ends or the lord tries to answer it, barred or not. That a crowd of theirs asks for bread is no such thing by itself."""
+    at, pleas, tries = w.log.positions, rd.once("pleas", None, _pleas), rd.once("tries", None, _tries)
+    lower = {asker.id for _r, _m, asker, *_ in pleas if asker.heritage == line["asker"]}
+    for (deaf, town) in dict.fromkeys((x[3], x[4]) for x in pleas if x[2].is_cohort and x[2].id in lower and getattr(w.persons.get(x[3]), "heritage", None) != line["asker"]):
+        spells = []
+        for rec, made, asker, lord, home, ended in pleas:
+            if (lord, home) != (deaf, town) or asker.id not in lower or (ask := _first_ask(rec)) is None:
+                continue
+            granted = min((e for r, _m, other, x, *_ in pleas if x == deaf and other.id not in lower for e in tries.get(r.id, ()) if e.kind == PLEA_GRANTED and any(o.subject == r.id and o.value == ask for o in e.observed)),
+                          key=lambda e: at[e.id], default=None)
+            over = min((e for e in (ended, *tries.get(rec.id, ())) if e is not None), key=lambda e: at[e.id], default=None)
+            opened = None if granted is None else max(made, granted, key=lambda e: at[e.id])
+            if opened is not None and (over is None or at[over.id] > at[opened.id]):
+                spells.append((opened, over))
+        run = None
+        for opened, over in sorted(spells, key=lambda x: at[x[0].id]):
+            if run is not None and (run[1] is None or at[run[1].id] > at[opened.id]):
+                run = run[0], None if run[1] is None or over is None else max(run[1], over, key=lambda e: at[e.id])
+            else:
+                if run is not None:
+                    yield _t("lower_plea", town, (deaf,), *run)
+                run = opened, over
+        if run is not None:
+            yield _t("lower_plea", town, (deaf,), *run)
 
 
 def _plea_of(kind: str) -> Callable:
@@ -295,7 +331,7 @@ def _plea_of(kind: str) -> Callable:
         """One a town (or, for a person of name, a matter) and holder for each time any plea of it waited, from the first unanswered to the last answered; of persons of name, only from the second who asks one holder the same."""
         at, spells = w.log.positions, {}
         for rec, made, asker, deaf, town, ended in rd.once("pleas", None, _pleas):
-            if _plea_kind(w, rec, asker, deaf) != kind:
+            if _plea_kind(w, rec, asker) != kind:
                 continue
             key = (deaf, town) if asker.is_cohort or kind == "church_asks" else (deaf, _petition_terms(rec.subject_matter), "named")
             runs = spells.setdefault(key, [])
@@ -501,7 +537,7 @@ TROUBLE_READERS = {
     "uneven_levy": _uneven_levy, "dues_refused": _dues_refused, "plea_unanswered": _plea_of("plea_unanswered"), "case_waiting": _case_waiting,
     "seat_unobeyed": _seat_unobeyed, "oath_given_back": _oath_given_back, "blood": _blood, "not_given_up": _takings("not_given_up"), "fields_lost": _fields_lost,
     "war_gone_quiet": _war_gone_quiet, "still_held": _still_held, "church_took": _takings("church_took"), "church_asks": _plea_of("church_asks"),
-    "risen": _risen_town, "lower_plea": _plea_of("lower_plea"), "fed_short_abroad": _fed_short_abroad, "sentenced": _sentenced,
+    "risen": _risen_town, "lower_plea": _lower_plea, "fed_short_abroad": _fed_short_abroad, "sentenced": _sentenced,
 }
 FAILING_PLACE = "failing_place"
 KEPT_FROM_FOOD = "kept_from_food"

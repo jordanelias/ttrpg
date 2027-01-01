@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: troubles counted and compared (ED-FA-0156, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a region's rising keeps its end when the towns it counts settle; a plea is of those held lower only where another town was given what they asked, and a lord who tried and was barred is not deaf
       - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
         added: 2
         behaviour: >-

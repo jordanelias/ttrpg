@@ -177,7 +177,7 @@ def test_a_plea_and_the_rising_over_it_keep_their_ends_whatever_comes_after():
 
     def read(kind):
         return [t for t in _of(Q.every_trouble(w), kind) if t.place == town]
-    (plea,) = read("plea_unanswered") + read("lower_plea")
+    (plea,) = read("plea_unanswered")
     assert plea.closed is None and plea.sides == (lord,)
     _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(_answers(w, lord, "pet0")["evade / defy"].operands)))
     (refused,) = read(plea.kind)
@@ -193,6 +193,34 @@ def test_a_plea_and_the_rising_over_it_keep_their_ends_whatever_comes_after():
     w.log.append(Event(id="late", kind="plea.granted", changes=[], causes=[ROOT], emitted_at=rose + 5, observed=(Observation("pet0", W.PLEA_PREDICATE, asked),)))
     w.tick = rose + 5
     assert read("risen") == [over], "a grant long after moves no end"
-    w.persons[pid].heritage = "southern_einhir"
     del w.persons[lord]
-    assert [t.closed for t in read("lower_plea")] == [refused.closed], "the lord is dead, and the record still reads"
+    assert [t.closed for t in read("plea_unanswered")] == [refused.closed], "the lord is dead, and the record still reads"
+
+
+def test_a_plea_is_of_those_held_lower_where_another_town_was_given_what_they_asked():
+    """Two towns ask one lord for the same. That the southern one waits is no such thing by itself; that the other is given it, and they are not, is. It ends when he tries to answer, though he is barred. CONTROLS: a lord of their
+    own descent; a southern town given it too."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    south, other = next((a.id, b.id) for a in w.persons.values() for b in w.persons.values() if a.is_cohort and b.is_cohort and (lords := W.governors_named(w, a)) and lords[:1] == W.governors_named(w, b)[:1]
+                        and W.home_settlement(w, a.id) != W.home_settlement(w, b.id) and "northern" in (w.persons[lords[0]].heritage or "") and W.home_settlement(w, a.id) and W.home_settlement(w, b.id))
+    w.persons[south].heritage, w.persons[other].heritage = "southern_einhir", "northern_einhir"
+    lord = _plead(w, d, south, "pet_s")
+    assert _plead(w, d, other, "pet_o") == lord
+
+    def read():
+        return _of(Q.every_trouble(w), "lower_plea")
+    assert read() == [] and len(_of(Q.every_trouble(w), "plea_unanswered")) == 2, "who asks is not what is asked"
+    yes = next(c for v, c in _answers(w, lord, "pet_o").items() if v not in W.REFUSING_ANSWERS and c.operands.get("ask") == w.records["pet_o"].subject_matter["asks"][0])
+    kinds = _run(w, d, Act(id="yes", actor=lord, verb=yes.verb, payload=dict(yes.operands), via=yes.operands.get("via")))
+    assert "plea.granted" in kinds, kinds
+    (passed,) = read()
+    assert w.log.by_id(passed.opened).kind == "plea.granted" and passed.sides == (lord,) and passed.place == W.home_settlement(w, south) and passed.closed is None
+    for who, born in ((lord, "southern_einhir"), (other, "southern_einhir")):
+        was, w.persons[who].heritage = w.persons[who].heritage, born
+        assert read() == [], "the control"
+        w.persons[who].heritage = was
+    w.acts.append(Act("a_try", lord, yes.verb, payload={**yes.operands, "plea": "pet_s"}))
+    w.log.append(Event(id="barred", kind="act.refused", changes=[], causes=["a_try"], emitted_at=w.tick))
+    (tried,) = read()
+    assert tried.opened == passed.opened and tried.closed == "barred", "he tried, and was not deaf to them"
