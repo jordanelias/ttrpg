@@ -99,6 +99,8 @@ Against a questioner with none, 74 to 84. Put the two values on the debating and
 
 What those two do to a council between people of equal skill (800 sittings; 400 for the others): the motion carries 41 times in 100, where it carried 28; a sitting still lasts every turn it has; somebody is caught out in 57 sittings in 100 (45 before). Nobody is finished by it: where the other side is caught out first the mover wins 60, so the side caught out still wins 40. Somebody middling beats somebody better 39 in 100 (44 before). `rattle_gain` 4 alone left the speaker ahead (53); 8 alone gave 40, with somebody caught out in 84 sittings of 100.
 
+**In played worlds the motions carried do not rise.** Three worlds, four seasons: 11 carried with these settings, 10 without. Seven of the debates in those worlds replayed 200 times each, the votes counted each time: 62 in 100 carried with them, 64 without. Parliament votes, and a debate only adds to what each voter thinks already; the 28 to 41 above is one judge deciding. But who is good at what does tell: on one real motion the mover carries 98 as the good speaker and 90 as the good answerer without the settings, 80 and 93 with them. How often a mover who is caught out first recovers is unknown, since it hardly ever happens.
+
 Questioned by somebody good at finding out, the speaker gives way 44 times in 100 and the answerer 30 (with no settings of its own, as built); questioned by somebody with no such skill, 17 and 15. Whoever opens is at a disadvantage everywhere, as before.
 
 **Whose part is whose** (ED-FA-0147; agreed with session_01Ub36iMc3JfTGmMputamewY, 2027-01-01): a skill adds dice to the one acting; a feeling changes how this listener takes it. No skill frightens, and none adds liking or respect.
