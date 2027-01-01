@@ -33,7 +33,7 @@ from ..data.rosters import FORM_KEY                          # v12 B32.05: the `
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
 from ..queries.person_q import asks_back, offers_made, turned_down
-from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
+from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.instruments import ALSO_KEY, ANSWERS_KEY, TIE_FORMS, UNLESS_KEY, tie_of, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
@@ -742,6 +742,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # v19 OFFERS: NO PLEDGE TO HIS OWN POST -- a row that refuses it (`own_seat`) is not formed on a seat he holds himself
         own_posts = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live) if "own_seat" in row.refusals_by_clause else frozenset()
         for subject in refs:
+            if (f"{verb}{ERRAND_SEP}{subject}", "no_leave") in q.occasions:      # ED-FA-0144: they were refused it for want of Parliament's leave, and have none yet
+                continue
             if subject in own_posts:
                 if ruled is not None:
                     ruled.append((verb, subject, "own_seat"))
@@ -2423,10 +2425,10 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
 
 
 class _Offer:
-    """What one person reads to decide whether there is a reason to draw up a form for `to` on `subject`, through the seat whose grant is `granted`."""
+    """What one person reads to decide whether there is a reason to draw up a form for `to` on `subject`."""
 
-    def __init__(self, p: Person, granted: frozenset, foes: frozenset = frozenset()):
-        self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
+    def __init__(self, p: Person, foes: frozenset = frozenset()):
+        self.p, self.foes = p, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
         self.__dict__.update(once_as_they_stand(p, ("offers", thought_to_hold, officers_named, holders_named), lambda: vars(_Standing(p))))      # one reading of themself by these readers, whatever the seat, the matter and the wars
 
 
@@ -2467,9 +2469,6 @@ FORM_REASONS = {
     "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
     "head_accepting": lambda o, s, to: to in o.heads and _for_their_house(o, s),       # ED-FA-0144: between the two and about nothing else, so each head is asked once (`instruments.tie_of`)
     "to_lower_unsworn": _to_lower_unsworn,
-    "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
-    "rules_a_place": lambda o, s, to: bool(o.seats),
-    "commands_men": lambda o, s, to: "dispatch" in o.granted,
     "church_on_land": lambda o, s, to: s == TITHE_PROP and HEAD_SEAT.get(PARISH["faction"]) in o.seats and to not in o.ours,      # v19 PARISH: who holds land is the fan's (`q.flock`)
     "to_officer": lambda o, s, to: to in o.ours,
     "never": lambda o, s, to: False,
@@ -2504,7 +2503,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     seat = seat if seat is not None else exercised_seat(p, row)
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
-    offer = _Offer(p, granted, foes)
+    offer = _Offer(p, foes)
     # v19 WANTS: AN OFFER ALREADY MADE IS NOT MADE AGAIN to the same person on the same terms in the same form, answered or not (`rosters.yaml: offered_once`); it may be
     # again once the maker no longer holds their claim of it. [ASSUMPTION; Jordan to correct; revert: empty the roster]
     made = offers_made(p) if row.verb in OFFERED_ONCE else frozenset()

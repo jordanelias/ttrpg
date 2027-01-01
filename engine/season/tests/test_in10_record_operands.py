@@ -61,6 +61,7 @@ from ..queries import world_q
 from ..state.carriers import Act, Claim, Proposition, Question, Record, Tenure
 from ..state.ids import H
 
+from ._every_reason import every_reason
 from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_fi_referents import hears_of
 from .test_g3_not_yours import _gov_world as _gov_world_unheard, _hold
@@ -233,17 +234,18 @@ def _issue_world():
 PROP = "prop_s"
 
 
-def test_in10_issue_fans_over_known_persons_so_terms_and_executor_separate():
+def test_in10_issue_fans_over_known_persons_so_terms_and_executor_separate(monkeypatch):
+    every_reason(monkeypatch)
     w, _ = _issue_world()
     p = w.persons[DUKE]
     _knows(p, "p_mid", "p_low")
     _reads_sworn(p, "p_mid", "p_low")
     p.ledger.append(Claim("c_s", p.id, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
     q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"), (PROP, "Proposition.Deed")))
-    got = [c for c in _formed(w, DUKE, q) if c.verb == "issue" and c.operands.get("form") == "charter"]     # one form of the several (`test_instruments.py`); no decree is blank (v19 FORMS)
+    got = [c for c in _formed(w, DUKE, q) if c.verb == "issue" and c.operands.get("form") == "immunity"]     # one form of the several (`test_instruments.py`); no decree is blank (v19 FORMS)
     assert sorted(c.operands["to"] for c in got) == ["p_low", "p_mid"], got
     assert all(c.subject == c.operands["subject"] == PROP for c in got)
-    assert {act_key("issue", c.subject, c.operands) for c in got} == {f"{PROP}>p_low#charter", f"{PROP}>p_mid#charter"}
+    assert {act_key("issue", c.subject, c.operands) for c in got} == {f"{PROP}>p_low#immunity", f"{PROP}>p_mid#immunity"}
     assert VERB_TABLE["issue"].known_person_operands() == ("to",)
     # CONTROLS: knowing nobody forms no writ (an act with a hole); knowing them but holding
     # nothing on the terms forms none either (the `terms` conjunct's `said`).
@@ -256,24 +258,25 @@ def test_in10_issue_fans_over_known_persons_so_terms_and_executor_separate():
 
 
 def test_a_decree_orders_only_what_ought_to_be():
-    """DECREES: a thing held to be so (news, an outcome) is no matter of a decree. Classed by the Proposition's mood, so `issue` forms on the `OUGHT` one alone."""
+    """DECREES: a thing held to be so (news, an outcome) is no matter of a decree, and a plot is ordered in no open paper (ED-FA-0144), though its plotters think it ought to be. Classed by the Proposition's mood, so `issue` forms on the `OUGHT` one alone."""
     w, _ = _issue_world()
-    for pid, mood, said in (("prop_ought", "OUGHT", "keeps the roads"), ("prop_war", "WAR", ""), ("prop_holds", "HOLDS", "news.untold")):
+    for pid, mood, said in (("prop_ought", "OUGHT", "keeps the roads"), ("prop_war", "WAR", ""), ("prop_holds", "HOLDS", "news.untold"), ("plot:a:off_x:b", "OUGHT", "plot:off_x")):
         w.propositions[pid] = Proposition(pid, mood, DUKE, said, True, 0)
     w.propositions["prop_creed"] = Proposition("prop_creed", FACTION_CREED["mood"], DUKE, FACTION_CREED["predicate"], "Valorsmark", 0)     # a creed is belief, ordered of nobody
-    q = world_q._stamped(Question("q:s", "claim_landed", ("x",), None), ("prop_ought", "prop_war", "prop_holds", "prop_creed"), w)
+    q = world_q._stamped(Question("q:s", "claim_landed", ("x",), None), ("prop_ought", "prop_war", "prop_holds", "prop_creed", "plot:a:off_x:b"), w)
     assert VERB_TABLE["issue"].referents_of(q) == ("prop_ought", "prop_war"), q.classes
 
 
 @pytest.mark.usefixtures("writ_at_success")   # B21.56: the clauses and the mint, not the draw (D3's test)
-def test_in10_a_fanned_issue_folds_through_its_seat_to_a_writ_whose_terms_is_not_its_executor():
+def test_in10_a_fanned_issue_folds_through_its_seat_to_a_writ_whose_terms_is_not_its_executor(monkeypatch):
+    every_reason(monkeypatch)
     w, d = _issue_world()
     duke = w.persons[DUKE]
     _knows(duke, "p_mid")
     _reads_sworn(duke, "p_mid")
     duke.ledger.append(Claim("c_s", DUKE, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
     q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"), (PROP, "Proposition.Deed")))
-    (a,) = [a for a in _acts(w, DUKE, [c for c in _formed(w, DUKE, q) if c.operands.get("form") == "charter"]) if a.verb == "issue"]     # one form; no decree is blank (v19 FORMS)
+    (a,) = [a for a in _acts(w, DUKE, [c for c in _formed(w, DUKE, q) if c.operands.get("form") == "immunity"]) if a.verb == "issue"]     # one form; no decree is blank (v19 FORMS)
     assert a.via == SEAT, a                                       # the falsifier's `Act.via`
     # CONTROL, FIRST and one change (B-K close, LOG 9): the same act with no seat, folded before the
     # treatment so it shares nothing with it, is refused on the eligibility clause -- the seat is

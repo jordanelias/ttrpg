@@ -11096,14 +11096,14 @@ def restrained_on_seats(w: World, p: Person) -> tuple:
     return _restrained_under(w, p, RESTRAINED_REMIT_ACTS, RESTRAINT_KINDS)
 
 
-def rungs_lacking(w: World, p: Person) -> list:
+def rungs_lacking(w: World, p: Person) -> dict:
     """B50.02 (factored out of `matters_awaiting`, B24a.01's term; B50.01 (5.1) (a)): THE RUNGS HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed` leaves with
-    the actor, its subject the act's object, firsthand and his own doing) AND STILL LACKS (`consented`), each once, in the order his ledger holds them. What he may ask Parliament's leave for (`leave_open`)."""
+    the actor, its subject the act's object, firsthand and his own doing) AND STILL LACKS (`consented`), `{rung: the act}`, each once, in the order his ledger holds them. What he may ask Parliament's leave for (`leave_open`), and does not try again without it (`no_leave`)."""
     last: dict = {}                                                    # the act he was last refused on each rung: the one a request now would be for (`refusals`)
     for c in p.ledger:
         if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs and (c.subject not in last or c.when >= last[c.subject].when):
             last[c.subject] = c
-    return [s for s, c in last.items() if not consented(w, p.id, s, verb=KIND_VERB[c.predicate])]
+    return {s: KIND_VERB[c.predicate] for s, c in last.items() if not consented(w, p.id, s, verb=KIND_VERB[c.predicate])}
 
 
 def matters_awaiting(w: World, p: Person) -> tuple:
@@ -13624,7 +13624,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at", "duty_at", "muster_at", "hold_at", "drill_at", "see_at", "sent", "report",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in (*_PRIVATE_CARDS, *_OFFICE_CARDS)),      # v19 PRIVATE CARDS, OFFICE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
-    "deed_to_judge", "deed_to_judge_by", "canvass", "might_promise", "asked_back", "asked_back_with",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
+    "deed_to_judge", "deed_to_judge_by", "canvass", "might_promise", "asked_back", "asked_back_with", "no_leave",                                     # ED-FA-0144: the people a question of Parliament's is between, for one it is theirs to win or lose (`canvassing`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     "instructed", "dearth", "dearth_leave", "ruin", "ruin_preached",     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
@@ -13685,7 +13685,7 @@ def _class_pairs(w: World, o: str, known: frozenset = frozenset()) -> tuple:
     cls = _class_as_asker_holds(w, o, known)         # `known`: the asker's own persons (B44.03), so the stamp and `_of_stamped_class` read one class
     if cls == RECORD_CLASS:
         return ((o, cls), (o, record_subclass(w.records[o].kind)))
-    if cls == "Proposition" and w.propositions[o].mood in (OUGHT_MOOD, WAR_MOOD) and not is_faction_proposition(o, w.propositions[o]):      # a creed is about its leader, and belief is done on no command      # DECREES: and beside it, that it says something to be done -- what `issue` forms on
+    if cls == "Proposition" and w.propositions[o].mood in (OUGHT_MOOD, WAR_MOOD) and not is_faction_proposition(o, w.propositions[o]) and not o.startswith(f"{PLOT_PREDICATE}:"):      # a creed is about its leader, and belief is done on no command; nor is a plot ordered in an open paper (ED-FA-0144)      # DECREES: and beside it, that it says something to be done -- what `issue` forms on
         return ((o, cls), (o, DEED_CLASS))
     return ((o, cls),)
 
@@ -14671,6 +14671,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # ED-FA-0144, A YES ON A CONDITION: what each maker of an offer before them could promise, for a no that says what would make it a yes; and, for a maker told so, the offer they may send again. Named only.
     if out and (could := might_promise(w, p, terms_asking)):
         out[0] = _stamped(out[0], (), w, named=tuple((ERRAND_SEP.join(row), "might_promise") for row in could))
+    if out and (lacking := rungs_lacking(w, p)):      # ED-FA-0144: what they were told they have no leave for is not tried again until they have it
+        out[0] = _stamped(out[0], (), w, named=tuple((ERRAND_SEP.join((verb, land)), "no_leave") for land, verb in lacking.items()))
     if back := asked_back(w, p):
         if not out:
             out.append(Question(f"q:need:{back[0][1]}", "need", (), back[0][1]))

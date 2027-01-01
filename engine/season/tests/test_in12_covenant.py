@@ -267,7 +267,7 @@ def _said(w, pid, rec="rec:cv_c"):
     return [c.value for c in w.persons[pid].ledger if c.subject == rec and c.predicate == "content:dispensation"]
 
 
-def _draw(w, d, pid, form="farm", key="cv_c"):
+def _draw(w, d, pid, form="tribute", key="cv_c"):
     events = _resolve(w, d, Act(id=key, actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": form},
                                 form=MET if stand_together(w, DUKE, OTHER) else WROTE))     # drawn apart it is written, and what is written takes its road
     if stand_together(w, DUKE, OTHER):      # the maker's own `give`, as `pack_scenes` packs it behind the drawing (section 5's last test)
@@ -383,14 +383,14 @@ def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
     pid = _utter(w2, d2)
     assert _draw(w2, d2, pid) == ["covenant.offered"]
     assert _accepts(w2, d2, pid) == ["commitment.made"]
-    w2.tick += 2
+    w2.tick += 5          # a year and a season
     assert breaches(w2, w2.persons[DUKE]) == (OTHER,), "the maker reads the rent unpaid, which he can only do knowing the terms"
 
 
 @pytest.mark.parametrize("post", [False, True])
 def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     """ED-FA-0144. The head of a house swears homage to a lord of another, by a paper in hand or by post: both keep their word to it, it binds, and they are of their own house as before. CONTROLS: a second word with no second
-    paper is refused; no lease is made on a house, a yes to which would be to join it."""
+    paper is refused."""
     w, d = _world()
     if post:
         _move(w, OTHER, "R")
@@ -401,8 +401,6 @@ def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     w.add_tenure(Tenure("sworn", OTHER, "prop:own", "commit", since=0))
     w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
     w.tick += 1
-    for form in ("farm",) if post else ():
-        assert "covenant.offered" not in _draw(w, d, house, form=form, key=f"cv_{form}")
     assert _draw(w, d, house, form="homage") == ["covenant.offered"]
     tie = tie_of("homage", DUKE, OTHER)
     assert w.records["rec:cv_c"].subject_matter["terms"] == tie and w.propositions[tie].subject == DUKE

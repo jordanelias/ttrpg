@@ -330,6 +330,9 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
     if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject, fx.get("estimate_window_seasons")):
         return r
+    # ED-FA-0144: LAND GIVEN AWAY IS A TOWN LOST (`theirs_worth`), and the more they feel for it the more so; whoever they give it to only makes up for that. Never above nothing: what giving it is worth is its occasion's (a demand, a peace), as `peace_term`'s.
+    if gives_land(p, c):
+        return min(0.0, _bounded(regard(p, (c.operands or {}).get("to") or "", fx), clamp) - THEIRS_WORTH["town"] - max(0.0, r - own_worth(p, subject)))
     if HOME_CHANGED in row.emits:
         r -= own_worth(p, subject)
     return row.regard_sign * r
@@ -674,6 +677,11 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
 LAND_GIVEN = "rung.ceded"
 
 
+def gives_land(p: Person, c: Candidate) -> bool:
+    """Whether `c` hands over a place in `p`'s charge: `give` gives papers as well, and a paper is no land."""
+    return LAND_GIVEN in _ambition_kinds(c.verb) and any(t.kind == "hold" and t.live and c.subject in t.places for t in p.tenures)
+
+
 @functools.cache
 def _ambition_kinds(verb: str) -> frozenset:
     """The deeds of `verb` that can serve or hurt an ambition and are its doer's own (`rosters.yaml: goal_deeds`, `deed_touches`)."""
@@ -687,7 +695,7 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
     kinds = _ambition_kinds(c.verb)
     if kinds & DONE_FOR_SELF and c.subject not in SUCCESSIONS:          # a claim on a dead kinsman's book, or on a post of one's own house, is no bid for the throne
         return 0.0
-    if LAND_GIVEN in kinds and not any(t.kind == "hold" and t.live and c.subject in t.places for t in p.tenures):          # `give` gives papers as well, and a paper is no land
+    if LAND_GIVEN in kinds and not gives_land(p, c):
         kinds -= {LAND_GIVEN}
     if (c.operands or {}).get(CONDEMNS_KEY) is None:          # to speak of somebody is no judgment on them (`loop/resolve.py` emits it for a judgment alone)
         kinds -= {CONDEMNED_KIND}

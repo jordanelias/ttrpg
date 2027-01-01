@@ -35,7 +35,7 @@ TITHE_FORM = "tithe"                            # the one form with no clause: M
 _DUE_KEYS = frozenset({"by", "kind", "every", "to"})
 _FORBEAR_KEYS = frozenset({"by", "kind", "over"})
 #: the reasons a form is offered; `decision/options.py::FORM_REASONS` reads each, and is held to this set where it is built
-OFFERED_WHEN = frozenset({"war_other_side", "war_other_side_here", "head_accepting", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "church_on_land", "never"})
+OFFERED_WHEN = frozenset({"war_other_side", "war_other_side_here", "head_accepting", "to_lower_unsworn", "to_officer", "church_on_land", "never"})
 MADE_BY = frozenset({"issue", "covenant"})           # the verbs whose mint may name a form (`rosters.yaml: choice_sourced` fans `form` on exactly these)
 SIDES = frozenset({"grantor", "grantee"})            # the instrument's maker; each person its `to` names
 DUE_PLACES = frozenset({"grantor_rung", "grant_ground"})
@@ -172,7 +172,6 @@ PEACE_LETTER = "peace_letter"                 # the peace that is delivered; `pe
 PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows whose terms are a war: the fold and the chooser ask for them by name
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
-LEASE_FORM = "farm"
 HOMAGE_FORM = "homage"
 TIE_FORMS = (HOMAGE_FORM, ACCORD_FORM)          # ED-FA-0144: what rests on the two it is between and on nothing else
 
@@ -186,16 +185,17 @@ def is_tie(terms) -> bool:
     return isinstance(terms, str) and terms.startswith(tuple(f"{form}:" for form in TIE_FORMS))
 
 
-assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm` or `homage` row"
+assert {ACCORD_FORM, HOMAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord` or `homage` row"
 
 #: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
-#: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Any promise a form here already has a maker make to the one it is made with may be asked.
+#: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Which may be asked is `rosters.yaml: promise_signs`'s to say.
 UNLESS_KEY, ALSO_KEY, ANSWERS_KEY = "unless", "also", "answers"
 #: `PROMISED_DEED` is the one that is done and not forborne: to send them stores every year.
 PROMISED_DEED, GRANTEE_HOME = "transfer.made", "grantee_home"
-PROMISES = frozenset(c.kind for f in INSTRUMENTS.values() for c in f.forbears if c.by == "grantor" and c.over == "grantee") | {PROMISED_DEED}
-if set(PROMISE_SIGNS) != PROMISES or not all(PROMISE_SIGNS.values()):
-    raise SystemExit(f"rosters.yaml: `promise_signs` names {sorted(PROMISE_SIGNS)}, not each of {sorted(PROMISES)} with the news that would make somebody want it.")
+from .verbs import DEED_KINDS  # noqa: E402  -- as `_load` imports it
+PROMISES = frozenset(PROMISE_SIGNS)
+if PROMISED_DEED not in PROMISES or not PROMISES <= DEED_KINDS or not all(PROMISE_SIGNS.values()):
+    raise SystemExit(f"rosters.yaml: `promise_signs` names {sorted(PROMISE_SIGNS)}; each must be a deed kind with the news that would make somebody want it promised, and {PROMISED_DEED} one of them.")
 
 
 def owed(form: Form, content) -> tuple:
