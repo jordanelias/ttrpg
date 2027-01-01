@@ -1292,7 +1292,7 @@ def test_a_day_round_the_town_is_asked_and_answered_in_words():
             lines.extend(page.chose(taken))
             return taken
         asks = []
-        hands = SC.asking_hands(lambda: made[0], lambda prompt: (asks.append(prompt), reply(len(asks)))[1], lambda text: lines.extend(text.split("\n")))
+        hands = SC.own_hands(lambda: made[0], lambda prompt: "" if prompt.startswith("They say") else (asks.append(prompt), reply(len(asks)))[1], lambda text: lines.extend(text.split("\n")))
         r = SC.run("life", 0, 1, pick=pick, person="Peder Almstedt", hands=hands, on_build=lambda w: made.append(PS.Pages(w)))
         return r, lines, asks, made[0]
     r, lines, asks, page = played(True, lambda n: {1: "zz", 2: "0 1"}.get(n, "0"))
