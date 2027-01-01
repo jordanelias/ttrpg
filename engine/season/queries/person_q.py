@@ -48,8 +48,8 @@ from ..data import affiliations as _aff
 from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed
-from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, HOMAGE_PREDICATE
+from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, BROKEN_OATH
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -511,6 +511,35 @@ def takes_back(p: Person, key: str, fx, tick: int) -> Optional[tuple]:
     return best, next(iter(story.chain), None) if story is not None else None
 
 
+def oaths_kept(p: Person) -> frozenset:
+    """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn."""
+    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_PREDICATE}:"))
+
+
+def oaths_broken(p: Person, x: str) -> list:
+    """ED-FA-0144, HOMAGE IS A PROMISE AND NO BAR: the claims `p` holds of each deed `x` did to them, or to what they hold, that the two's homage has `x` swear not to do, while it stood as `p` knows it: from the yes on, for
+    a lord who has heard it, and until either's word is given up. Their own ledger and ties."""
+    deeds = None
+    out = []
+    for claims in _filed(p.ledger).papers.values():
+        content = content_said(claims[-1])
+        if not isinstance(content, dict) or content.get(FORM_KEY) not in BROKEN_OATH:
+            continue
+        lord, man = (str(content.get("terms")).split(":") + ["", ""])[1:3]
+        if {lord, man} != {p.id, x} or not any(t.kind == "commit" and t.live and t.object == content["terms"] for t in p.tenures):
+            continue
+        words = [(c.predicate, (c.when, c.lap)) for c in p.ledger if c.subject == content["terms"]]
+        sworn = min((at for kind, at in words if kind == "commitment.made"), default=None)
+        ended = min((at for kind, at in words if kind == "commitment.ended"), default=(math.inf, 0))
+        if sworn is None:
+            continue
+        mine = {p.id} | {y for t in p.tenures if t.kind == "hold" and t.live for y in (t.object, *t.places)}
+        kinds = {c.kind for c in INSTRUMENTS[content[FORM_KEY]].forbears if c.by == ("grantor" if x == lord else "grantee")}
+        deeds = list(attributed_deeds(p.ledger, x)) if deeds is None else deeds
+        out += [(c, BROKEN_OATH[content[FORM_KEY]]) for c in deeds if c.predicate in kinds and sworn <= (c.when, c.lap) < ended and not mine.isdisjoint((c.touched, c.subject))]
+    return out
+
+
 def _harms(p: Person, referent: str) -> tuple:
     """`(seen, told)`: WHAT `referent`'S HARMS TO `p` AND THEIRS COST THEM IN `p`'S EYES (ED-IN-0606), in stance steps at or below 0: for each kind of deed and each one it was done to, once, at its gravest,
     the kind's grade (`rosters.yaml: harm_grades`) by how dear that one was to `p` when it was done: 5 for `p` themself, else how much `p`'s own they were and how far liked (the written liking, never `regard`,
@@ -533,6 +562,11 @@ def _harms(p: Person, referent: str) -> tuple:
         cost = HARM_GRADES[kind] * dear * factor
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
+    marks = forgiven_since(p, referent)
+    for c, grade in oaths_broken(p, referent):
+        cost = grade * OWN_WORTH["self"] * _mark_factor(c, marks)
+        if cost > worst.get((c.predicate, _done_to(c)), (0.0, True))[0]:
+            worst[c.predicate, _done_to(c)] = (cost, bool(c.firsthand))
     judged = [HARM_GRADES[kind] * OWN_WORTH["friend"] * factor for kind, _to, factor in judged_wrongs(p, referent)]          # ED-FA-0144: each deed their own house has judged and that still stands weighs as if done to a friend
     return tuple(0.0 - ltr_sum([*(cost for cost, seen in worst.values() if seen is half), *(judged if not half else ())]) for half in (True, False))
 

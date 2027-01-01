@@ -117,6 +117,8 @@ def encounter(self, token: Token, events: list,
             continue
         sat = w.persons[a.actor].under_way if a.verb == "march" and sits_before(w, a.actor, subject_of(a)) else None
         produced = self._contest(w, token, a, contests, contest_max_depth, host)
+        if host is not None and host.ended is not None:
+            host.ended(a, produced)
         for e in produced:
             self.act_of[e.id] = a
         out.extend(produced)
