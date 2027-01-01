@@ -1,66 +1,69 @@
-# The Confessor and his Cardinals: how a Church comes to think it must rule
+# The Confessor and his Cardinals: how a Church comes to govern
 
 ## Status: PROPOSED and HELD, 2027-01-01. Nothing here is built. It answers your words in `ED-FA-0136`.
 
-**In short.** Arne Himlensendt never wants power. He judges, because that is a shepherd's duty. When a judgment is heard and nothing changes, the next is harsher. In the end he concludes that souls cannot be kept safe while others govern them, and that to go on refusing the burden would be the sin. Each Cardinal reaches that point for a different reason, at a different time, and one may never reach it.
+**In short.** The Church does not seize the realm on some day when its leader changes. It is already governing in small ways, because people bring it what the Crown does not answer. Each time the Crown or Parliament does wrong and the Church says so, and nothing is done, one more matter is taken to the Church instead. The belief that God means it to rule comes late, and it explains what is already half true. Each churchman holds it for his own reasons, and not all of them need to.
 
-## The man
+## Arne Himlensendt
 
 MODEL_LINE
 
-Sincerely devout, and wrong: not a cynic and not a schemer. He answers the Duchess's law by saying there is something above the law. His care and his suppression are the same act: he would send a school to the southern Einhir and call it mercy. The older papers say he would be *horrified* to see that he is drifting toward ruling. That stands, and it is what makes the turn worth watching: he must come to it against himself.
+He is a man with a full day: hospitals, alms, quarrels to settle. In the game as it runs, people brought him 42 pleas in four years of play and he granted half; the King granted one in six. Nobody made him a judge over lords. He is asked, he answers, and the answers are often good ones. That matters: **his judgments on the Crown should often be right.** A town was left hungry. An oath was broken. He also holds, just as calmly, that the old Einhir ways are a sickness to be cured. He does not feel these as two sides of himself.
 
-## Four steps, each taken because the last was not heeded
+What changes in him is his answer to one question: *whose task is this?* At first it is the King's, and he reminds him of it. Later it is the King's, and he does it until the King will. In the end it is his.
 
-| | what the Church does | what moves it on |
+## What the Church may do, from mild to severe
+
+Not a ladder that must be climbed rung by rung. He may begin with any of these, let a matter rest for a year, or do two at once.
+
+- **Asks** the King, a duke or Parliament in private.
+- **Judges**: names one deed before the people and says it was wrong.
+- **Takes up the matter itself**: feeds the town, hears the case.
+- **Sets a penance**, or keeps a lord from the rites.
+- **Withholds its blessing** from a claim, or its agreement from a vote; or gives its agreement to unseat a king.
+- **Holds that no law stands against God's**, and that its courts come first. From there its people take posts and, later, towns.
+
+**What makes the next one harsher:** the same wrong done again by someone who had heard the judgment. **What makes it milder:** a wrong put right; a Cardinal who speaks against him and is heard; a judgment of the Church's own that proves false.
+
+## Why each of them would want it
+
+*Each row starts from what is already written of the person. None of them is waiting to turn; each has a reason now, and a reason against.*
+
+| | for the Church ruling | against it |
 |---|---|---|
-| **1. Care** | alms, healing, settling disputes; asks the King and the dukes in private | they thank it and do nothing |
-| **2. Judgment** | names one deed of the Crown or of Parliament before the people, and calls it wrong | the same wrong again, by those who heard |
-| **3. Penalty** | asks penance; refuses rites; bars a lord from the faithful; withholds its blessing from a claim or a reign | the penalty is scorned, or made use of for somebody's gain |
-| **4. Rule** | holds that God's law binds the throne; its courts over lords; its own men in posts; at last, towns | |
+| **Himlensendt**, Confessor | faith: people are in danger and he can help | he was asked to tend them, and ruling takes him from it |
+| **Klapp**, Temperance, keeps the archive | duty to the record: the settlement after the war made the Church *co-sovereign* with the Crown, and he can show it. What others would call seizing, he calls keeping the terms | the same archive holds what the Church took part in burying |
+| **Jarnstal**, Fortitude, leads the Templars | he wants them answerable to no temporal lord | a Church that rules *is* a temporal lord, and his Templars become its town watch. He may be the one who refuses |
+| **Tormann**, Prudence, runs tithes and charity | power, in the plain sense of being able to get things done: with the realm's barns in his hands he would feed more people, and his accounts show it | he would have to answer for every hungry town, and not only for the alms |
+| **Olafsson**, Justice, leads the Inquisition | faith as he sees it: half-measures have let heresy live | rule brings open courts and other people's questions, and he uses the underworld for the Church. He would rather the Church be feared than answerable |
 
-Heeding a judgment slows the climb: a penance done, a law mended. It does not undo it, because each success also teaches him that judging works. That is the bind for the three rulers: obey and the Church grows, refuse and it hardens.
-
-## Who comes to it, and why
-
-| | moved most by | comes to it | would stop at |
-|---|---|---|---|
-| **Himlensendt**, the Confessor | faith, then duty | last of the willing, and without return | nothing, once he believes God asks it |
-| **Olafsson**, Justice | faith as severity, and power that shelters him: he hides dealings with the underworld | early | his own exposure |
-| **Jarnstal**, Fortitude | duty: the Church's arm should answer to no temporal lord | when the Crown commands or wrongs his Templars | harm to the defenceless |
-| **Tormann**, Prudence | power, as he sees it: order, land and revenue put to good use. The least devout of them | when it pays, and not before | what it would cost |
-| **Klapp**, Temperance | learning | perhaps never: he keeps the archive, and has read what it holds | being told to burn it |
-
-*So the Church can split as it climbs, and a player can work on any of the five.*
+So they do not divide into the devout and the corrupt. Two of the strongest arguments for rule come from the most scrupulous man and the most practical one, and the severest of them has good cause to hesitate. Which of them comes to it, and when, should differ from world to world.
 
 ## What it does to the three rulers
 
-- **The King** reigns by the Church's blessing of his father. Each judgment on the Crown spends some of that, and the Church's word is already half of what it takes to unseat him.
-- **The Duchess is the likeliest to lose control here.** She raises the Church while it serves her claim, and the same rise feeds a claim above hers. She needs its blessing and denies its right to judge her. To bless her is to crown someone who stands over the Church; to refuse is to show that blessing is a weapon. He will refuse, and the stronger she has made the Church, the more the refusal costs her.
-- **The Duke** is the heretic who proves the Church's point. He gains each time it overreaches, and is the first it will come for.
+- **The King** reigns by a settlement the Church signed. Its agreement is already needed to unseat him. Mending what he is judged for costs him little each time and adds up to a habit of asking leave.
+- **The Duchess** is the likeliest to lose control here. She raises the Church while it serves her claim, and the same rise feeds a claim above hers. She wants its blessing and denies its right to judge her; it need not refuse her outright to make her wait.
+- **The Duke** gains when it overreaches, and agrees with it, awkwardly, whenever it condemns the Crown for neglecting the south.
 - **Altonia** wants the Church strong, as a tool.
 
 ## What the game does today
 
-- Over a year in each of four worlds, **the Church judged no ruler**. The Confessor sent the three of them 43 petitions, and spent most of his acts on agreements and grants. What he proclaimed was nearly always about the Restoration's leader.
-- **He can already be decisive.** In one world he took the crown from the King after Parliament's vote.
-- **The Church's influence rises by the same amount every season** and nothing anyone does is moved by it.
-- **Its courts are busy with itself.** Of its cases, most were churchmen against Cardinals or other churchmen. It barred nobody from anything, in any world.
-- **The chairs:** all four Cardinals sit from the first day. By the year's end Cardinals had been stripped of their posts in three worlds of four, four times in all. All sixteen parish priests' posts begin empty; a year filled none of them in one world and at most three to five in the others. Without priests there is nobody to carry a judgment to the towns, so step 2 needs them.
-- His written aims are heresy and care. Ruling is in none of the five.
+Four worlds, a year each.
+
+- **The Church judged no ruler.** The Confessor sent the three of them 43 petitions. What he proclaimed was mostly about the Restoration's leader.
+- **Its courts are busy with itself**: most of its cases were against its own Cardinals and other churchmen. It barred nobody from anything.
+- **It can already be decisive.** In one world Parliament voted the King out and the Confessor took the crown away.
+- **Its posts empty.** Cardinals were stripped of theirs in three worlds of four. All sixteen parish priests' posts begin empty and at most five were filled. Priests would carry a judgment to the towns.
+- **Its influence** rises by the same amount every season and moves nobody.
 
 ## What would change
 
-1. **A judgment on a deed** (medium): the Church proclaims one named deed wrong, and who did it. Today it can proclaim things of a person. The one judged, and everyone who hears, then remembers it as a judgment.
-2. **Aims that move in steps** (small to medium). The game already lets an aim have stages, each passed by what the person has heard. This aim's stages are passed by judgments that were heard and not heeded, counted from each churchman's own memory, so each turns at his own time. It is the same rule for anybody.
-3. **Penalties** (medium): penance and barring from rites, on the plan already.
-4. **Influence as a result, never a trigger.** It shows how far the Church is obeyed. Nobody turns because a number is reached. It still gates the taking of towns, as you ruled in November.
-5. **Each Cardinal's reasons, written** (small).
+1. **A judgment on a deed** (medium): the Church proclaims one named deed wrong, and whose it was. Today it can only proclaim something about a person.
+2. **Each churchman remembers what was judged and whether it was mended** (small to medium), and how far he wants the Church to rule follows from that and from his own reasons, for and against. The same rule serves anyone with a long grievance.
+3. **Penance, and barring from rites** (medium): on the plan already.
+4. **Influence as a result, never a trigger.** It shows how far the Church is obeyed. It still gates the taking of towns, as you ruled in November.
+5. **Priests' posts filled** (waits on work in hand), and **each Cardinal's reasons written** (small).
 
-**How you would know it is wrong:** the Church wants to rule in the first year; or turns in the same season in every world; or never turns in eight seasons of being disregarded; or the five turn together; or a player cannot name the judgment that was ignored before each step.
+**How you would know it is wrong:** the Church wants to rule in the first year, or in the same season in every world; its judgments are always just, or always a pretext; the same Cardinal is first, or refuses, in every world; or a player cannot name the unmended wrongs behind it.
 
-## One thing to settle
-
-MODEL_Q
-
-**Taken unless you say otherwise:** the climb can be slowed and not turned back; the Confessor is not among those kept from death, and if he dies whoever the Cardinals elect takes the Church on by their own reasons, which may be faster.
+**Taken unless you say otherwise:** the Confessor is not among those kept from death. Whoever the Cardinals elect carries on by his own reasons. And since he is asked as often as he insists, a Crown that answered its people would leave the Church with less to do: that slows this more surely than any attack on it.
