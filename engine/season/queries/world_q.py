@@ -7599,41 +7599,40 @@ def _still_theirs(w: World, aim: Optional[str], target: str) -> bool:
 
 
 def _peaces(w: World) -> dict:
-    """`{war: (the season, the paper)}` for each war ended by a peace accepted between the two sides' heads (`_eff_commit`), for both of them."""
+    """`{war or demand: (the season, the paper)}` for each war, or demand, ended by a peace accepted between the two sides' heads (`_eff_commit`), for both of them."""
     return {x[2]: (x[0], c.subject) for _i, e in w.log.of_kinds((PEACE_ACCEPTED_KIND,)) for c in e.changes if c.subject in w.records
             for x in w.records[c.subject].stages if x[1] == ACCEPTED_STAGE}
 
 
-@kept_while_reading
-def _settlements(w: World) -> dict:
-    """`{the two powers: the season}` OF EACH DEMAND SETTLED WITHOUT A WAR (ED-FA-0127): a `settlement` on it that both heads keep their word on (`covenant_in_force`; one of them going back on it brings demand and quarrel back),
-    or the one who made it letting it drop (their `release` of it), for the power that still has what was asked."""
-    out: dict = {}
-    for d in (x for x in w.propositions.values() if x.mood == DEMAND_MOOD):
-        for rid in _covenants_on(w, d.id):
-            if w.records[rid].subject_matter.get(FORM_KEY) == SETTLEMENT_FORM and covenant_in_force(w, rid):
-                sides = {issuer_of(w, rid), *addressees_of(w.records[rid].subject_matter)}
-                when = max(t.since for t in edges_to(w, "commit", d.id) if t.live and t.subject in sides)
-                pair = frozenset(house_then(w, x, when) for x in sides)
-                out[pair] = max(out.get(pair, -1), when)
-        mine = [t for t in w.tenures if t.object == d.id and not t.live]
-        for t in (t for t in mine if t.kind == "hold"):
-            e = w.last_emission_of(TENURE_CLOSED, t.id, written=True)
-            e = w.log[w.log.positions[e]] if e is not None else None
-            if getattr(causing_act(w, e), "verb", None) == "release" and not {c.subject for c in e.changes} & {c.id for c in mine if c.kind == "commit"}:      # a word on a settlement taken back is no demand let drop
-                pair = frozenset((d.subject, faction_holding(w, d.value) if d.value in w.persons else holder_faction_of(w, d.value)))
-                out[pair] = max(out.get(pair, -1), t.until)
-    return out
+def _sides_of(x: Proposition) -> frozenset:
+    """The two powers a war, or a demand, is between: a demand's `value` is what was asked for and its `scope` who was asked."""
+    return frozenset((x.subject, x.scope if x.mood == DEMAND_MOOD else x.value))
 
 
 def _last_peace(w: World, a: str, b: str) -> int:
-    """The season the last peace between `a` and `b` was accepted in, or the last demand between them settled (`_settlements`), or -1."""
-    return max((_settlements(w).get(frozenset((a, b)), -1), *(when for war, (when, _paper) in _peaces(w).items() if {w.propositions[war].subject, w.propositions[war].value} == {a, b})))
+    """The season the last peace between `a` and `b` was accepted in, over a war or over a demand (`settlement_answered`), or -1."""
+    return max((when for what, (when, _paper) in _peaces(w).items() if _sides_of(w.propositions[what]) == {a, b}), default=-1)
+
+
+def _quarrel_since(w: World, own: str, target: str) -> int:
+    """The season `own`'s quarrel with `target` is counted from: their last peace, or the last demand `own` made of them that whoever made it let drop (their `release` of it, while of that house), which ends nothing of the other's. Or -1."""
+    dropped = (e.emitted_at for d in w.propositions.values() if d.mood == DEMAND_MOOD and (d.subject, d.scope) == (own, target) and (made := causing_act(w, w.first_event_naming(d.id))) is not None
+               for _i, e in w.log.of_kinds((TENURE_CLOSED,)) if (a := causing_act(w, e)) is not None and (a.verb, a.actor, subject_of(a)) == ("release", made.actor, d.id) and house_then(w, a.actor, e.emitted_at) == own)
+    return max((_last_peace(w, own, target), *dropped))
+
+
+def settlement_answered(w: World, pid: str, demand: str) -> Optional[str]:
+    """THE SETTLEMENT OF `demand` THAT A YES OF `pid`'S NOW ACCEPTS, or `None`: the newest drawn up by the head of one of its two powers for the head of the other, which has reached them, whose maker still keeps their word on it."""
+    d = w.propositions[demand]
+    if d.mood != DEMAND_MOOD or pid not in (heads := {head(w, f) for f in _sides_of(d)}) or at_war(w, d.subject, d.scope):
+        return None
+    return next((rid for rid in reversed(_covenants_on(w, demand)) if w.records[rid].subject_matter.get(FORM_KEY) == SETTLEMENT_FORM and addressees_of(w.records[rid].subject_matter) == (pid,)
+                 and (maker := issuer_of(w, rid)) in heads - {pid} and any(t.subject == maker and t.live for t in edges_to(w, "commit", demand)) and _reached_and_unrefused(w, rid, (pid,))), None)
 
 
 def demand_standing(w: World, own: str, target: str) -> Optional[Proposition]:
-    """The newest demand `own` has made of `target` since the last peace between them, for something `target` still has; or `None`."""
-    since = _last_peace(w, own, target)
+    """The newest demand `own` has made of `target` since the last peace between them, or since they let the last one drop, for something `target` still has; or `None`."""
+    since = _quarrel_since(w, own, target)
     return next((p for p in reversed(list(w.propositions.values())) if p.mood == DEMAND_MOOD and p.subject == own and p.when > since and _still_theirs(w, p.value, target)), None)
 
 
@@ -7848,7 +7847,7 @@ def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
     """THE QUARREL OF `own` WITH `target`, as its head `p` knows it: `((season heard, grade, claim id), ...)` in the order heard, one for each harm done, or ground gained (`gains_known`), by anyone of `target` to anyone, any place or any work of `own`, that `p`
     has heard of and not forgiven since the last peace between the two. A demand refused is no harm, or a house could build its own quarrel; nor is an offer of friendship refused (`SLIGHT_KINDS`), which costs liking alone. Each is read by the house they were of when it was heard (`house_then`, `held_then`). STATED LIMIT: a work
     pulled down is no longer anybody's, and is not read. A wrong from before the first season counts, dated below 0 (ED-FA-0151)."""
-    since = _last_peace(w, own, target)
+    since = _quarrel_since(w, own, target)
     since = -math.inf if since < 0 else since
 
     def ours(x, when, kind) -> bool:
@@ -10849,7 +10848,7 @@ def in_force(w: World, record) -> bool:
     covenant = form.made_by == "covenant"
     if (peace := _accepted_at(rec)) is not None:      # v19 WAR AND PEACE: a peace the two sides' heads made stands though nobody is pledged to the war any more, until a later war between the two
         war = w.propositions[peace[2]]
-        return not any(x.mood == WAR_MOOD and x.when > peace[0] and {x.subject, x.value} == {war.subject, war.value} for x in w.propositions.values())
+        return not any(x.mood == WAR_MOOD and x.when > peace[0] and _sides_of(x) == _sides_of(war) for x in w.propositions.values())
     if covenant and not covenant_in_force(w, rec.id):
         return False
     return _term_runs(w, form, made, lambda: covenant or a_stage_unmatured(w, rec))

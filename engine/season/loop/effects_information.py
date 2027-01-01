@@ -2333,6 +2333,8 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         did = f"demand:{a.id}"
         demand, kept = _mint_utterance(w, a.actor, did, world_q.DEMAND_MOOD, own, why, aim)
 
+        demand = replace(demand, scope=target)      # and of whom
+
         def ask() -> None:
             w.propositions[did] = demand
             w.add_tenure(kept)
@@ -2488,14 +2490,18 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]
+    settled = world_q.settlement_answered(w, a.actor, prop_id)      # ED-FA-0127: a yes to the other head's settlement of a demand ends it for both, as a peace does a war
+
     def give() -> None:
         for t in (*older, *left, *laid):
             t.until = w.tick
         for t in (nt, *handed):
             w.add_tenure(t)
+        if settled is not None:
+            w.records[settled].stages = [*w.records[settled].stages, (w.tick, ACCEPTED_STAGE, prop_id, a.id)]
     return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "commitment.ended") for t in left),     # a house left is left in the open
                    *(Subject.edge(t, "rung.ceded") for t in handed), *(Subject.edge(t, TENURE_CLOSED) for t in laid),                   # the post is heard empty, the land handed over
-                   Subject.edge(nt, "commitment.made")), give)
+                   *((Subject.entity("records", settled, earns="peace.accepted", fields=("stages",)),) if settled is not None else ()), Subject.edge(nt, "commitment.made")), give)
 
 
 @effect_for("tie")

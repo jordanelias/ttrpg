@@ -222,8 +222,8 @@ def test_a_march_on_the_others_town_breaks_the_peace_for_whoever_saw_it():
 
 
 def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
-    """The Duke has asked the Duchess for a town. Either may offer the other a settlement of it; once both have given their word the demand no longer stands and the wrongs before it build no quarrel, and if one goes back on it
-    both return. Whoever asked may also let it drop. Settling costs the Duke what he asked for, less the longer it has stood, and the Duchess nothing. CONTROLS: nobody but the two heads can; no other form is offered on it."""
+    """The Duke has asked the Duchess for a town. Either may offer the other a settlement of it; the other's yes ends it as a peace ends a war, whatever becomes of their word after, and the wrongs before it build no
+    quarrel. Whoever asked may also let it drop, settlement offered or not, which ends nothing the Duchess holds against his house. Settling costs the Duke what he asked for, less the longer it has stood, and the Duchess nothing. CONTROLS: nobody but the two heads can; no other form is offered on it."""
     w = build_realm(0)
     duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
     _wronged(w, DUKE, DUCHESS)
@@ -249,16 +249,19 @@ def test_a_demand_is_settled_by_the_two_heads_or_let_drop():
     w.add_tenure(Tenure("t_paper", DUKE, paper, "hold", w.tick))
     assert "commitment.made" in [e.kind for e in _fold(w, SeasonDriver(w), Act("a_yes", DUKE, "commit", payload={"subject": demand, "to": demand}))]
     assert Q.demand_standing(w, VAR, HAF) is None and Q.war_stage(w, duke, VAR, HAF) is None and Q.harms_between(w, duke, VAR, HAF) == () and Q.unsettled(w, duke) == ()
-    _fold(w, SeasonDriver(w), Act("a_no", DUCHESS, "release", payload={"subject": demand}))
-    assert Q.demand_standing(w, VAR, HAF).id == demand and Q.harms_between(w, duke, VAR, HAF), "she went back on it, and it stayed settled"
-    again = next(t for t in duke.tenures if t.object == demand and t.kind == "commit")
-    _fold(w, SeasonDriver(w), Act("a_back", DUKE, "release", payload={"subject": demand}))
-    assert not again.live and Q.demand_standing(w, VAR, HAF).id == demand, "he took back his word to settle, and that was read as letting the demand drop"
-    other = build_realm(0)
-    _wronged(other, DUKE, DUCHESS), _declare(other, DUKE, VAR, HAF)
-    w, duke, demand = other, other.persons[DUKE], Q.demand_standing(other, VAR, HAF).id
+    _fold(w, SeasonDriver(w), Act("a_back", DUCHESS, "release", payload={"subject": demand}))
+    w.discard_caches()
+    assert Q.demand_standing(w, VAR, HAF) is None and Q.harms_between(w, duke, VAR, HAF) == (), "her word broken is a wrong of its own, and no demand again"
+
+    w = build_realm(0)
+    duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
+    _wronged(w, DUCHESS, DUKE), _declare(w, DUCHESS, HAF, VAR), _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand, hers = Q.demand_standing(w, VAR, HAF).id, Q.demand_standing(w, HAF, VAR)
+    _fold(w, SeasonDriver(w), Act("a_offer", DUKE, "covenant", payload={"subject": demand, "to": DUCHESS, "form": "settlement"}, via=SEATS[VAR]))
     _fold(w, SeasonDriver(w), Act("a_drop", DUKE, "release", payload={"subject": demand}))
     assert Q.demand_standing(w, VAR, HAF) is None and Q.war_stage(w, duke, VAR, HAF) is None, "let drop, and it still stands"
+    assert hers is not None and Q.demand_standing(w, HAF, VAR) == hers and Q.harms_between(w, duchess, HAF, VAR), "he dropped his own demand, and hers went with it"
 
 
 def test_a_war_whose_aim_is_had_marches_nowhere_and_asks_for_its_end():

@@ -137,7 +137,7 @@ forms:
     grade:       assumption
     source:      "v17 part 2 card ACCORD; 11_time J2's default"
 
-  # ED-FA-0127: A DEMAND SETTLED WITHOUT A WAR. Drawn up by either head on the demand itself: while both keep their word it no longer stands, and the wrongs before it build no quarrel (`world_q._settlements`). What is given in
+  # ED-FA-0127: A DEMAND SETTLED WITHOUT A WAR. Drawn up by either head on the demand itself. The other head's yes ends it as a peace ends a war: it no longer stands, whoever heads either house later, and the wrongs before it build no quarrel (`world_q._last_peace`). What is given in
   # its place is the promise a maker may be asked to add (`data/instruments.py::ALSO_KEY`). Not an `accord`: that binds the other's land to the King's house. [ASSUMPTION; Jordan to correct: neither marches on the other]
   - id:          settlement
     made_by:     covenant
