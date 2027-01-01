@@ -25,6 +25,18 @@ lanes:
         added: 3
         behaviour: >-
           a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
+      - batch: FIELDWORK, who is to be met in a town (2027-01-01)
+        added: 9
+        behaviour: >-
+          people of name who live in one town know one another, and whoever comes to live there later knows them and is known, at once with a post there; somebody above whoever goes round a town may be asked for, and sees them, or one of theirs hears the question, or nobody does, guards notwithstanding, and nobody who has been asked enough; whoever is played in the typed game says whether a caller is seen
+      - batch: a lease joins nobody (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          a lease is offered on no house and on no plot, so a yes to one takes nobody out of their own house
+      - batch: a cause is weighed by whoever signs for it (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          nobody orders, offers or pledges for the other side's cause as readily as for their own, and the choice stays there
       - batch: whoever leads a house openly is known for it (2027-01-01)
         added: 2
         behaviour: >-
@@ -164,6 +176,10 @@ lanes:
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: no man sent home from an army at its floor (2027-01-01)
+        added: 1
+        behaviour: >-
+          an army at the least it may hold is offered no discharge, and a great one over its target still is
   engine:
     base: 1017
     warrants: []
