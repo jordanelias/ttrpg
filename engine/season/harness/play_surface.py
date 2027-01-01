@@ -82,7 +82,7 @@ from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, MET, NO, NO_END, REPLY, TALK, WROTE, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEASONS_OF_YEAR, SEEN_PREDICATE
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, OCCASION_ANSWERS, PERSON_DEMANDED, PERSON_DIED, SEEN_PREDICATE
 from ..data.instruments import ANSWERS_KEY
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, ASKED_KIND, KIND_VERB, TOPIC_OPERAND, VERB_TABLE, act_key, NOTHING_TO_GIVE, PLEADER_KEY
 from ..decision.budget import Allowance
@@ -90,7 +90,7 @@ from ..decision.choose import FollowUp, TERM_NAMES, _payload_of, spoken_for
 from ..decision.options import seat_of
 from ..decision.sheet import Picks, account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
-from .act_render import SOMEONE, Words, as_they, sentence as _sentence
+from .act_render import SOMEONE, Words, as_they, season_name, sentence as _sentence
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
@@ -792,7 +792,7 @@ class Pages:
         return Words(self.w, self.t, self.names, p)
 
     def season(self, tick: int) -> str:
-        return f"{SEASONS_OF_YEAR[tick % len(SEASONS_OF_YEAR)]} of year {tick // len(SEASONS_OF_YEAR)}"
+        return season_name(tick)
 
     def _read(self, sheet: Any) -> None:
         w, pid = self.w, sheet.person_id

@@ -7,7 +7,7 @@ them all: `every_trouble`, then which grew from which (`trouble_over`, `strife_o
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import Callable, Optional
+from typing import Callable, NamedTuple, Optional
 
 from ..data.requires import SHORTFALL_PREDICATE, STOCK_PREDICATE
 from ..data.rosters import DECLARED, DRAWN, FACTION_BY_PROP, GROWN_KINDS, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
@@ -20,20 +20,47 @@ from ..state.carriers import Person, subject_of
 from ..state.containment import ancestry
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, claim_titles, held_by_name, seat_faction, under_regency
 from ..state.ids import H
-from ..state.world import World
+from ..state.world import World, register_snapshot_type
 from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, REFUSING_ANSWERS, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted, is_dearth_claim
 from .world_q import (
     CUT_OCCUPIER, CUT_OFF, CUT_SIEGE, DOCKET_VENUE, ERA_CONDITION_READERS, ERA_HUNGER, HUNGER_KIND, JUDGE_ASK, LEVY_TAKEN, PASSED_PLEA, PETITION_FILED,
     PETITION_RECORD_KIND, PLEA_PREDICATE, REFUSED_PLEA, ROSE_PREDICATE, SEAT_OPENING_KINDS, SEIZED_KIND, TOWN_REFUSED, Trouble, _SUCCESSION_REFUSED_KIND, _StrifeReading,
     _WAR_KINDS, _deaths, _docketing_ref, _first_ask, _governor_at, _lapse_pairs, _matters_of, _petition_terms, _petition_town, _recorded_cause, _rising_end, _risings,
     _rose, _ruled, _towns_of, _trouble_rows, age_of, away, besiegers, court_of, cut_off_by, docketed, enclosing_province, event_place, faction_of, governing_hold,
-    harvest_tick, hold_force, holder_faction_of, home_settlement, is_offer, issuer_of, issuing_seat, petition_ignored_by, places_wanting, plea_closed, restraint_openers,
+    harvest_tick, head, hold_force, holder_faction_of, home_settlement, is_offer, issuer_of, issuing_seat, petition_ignored_by, places_wanting, plea_closed, restraint_openers,
     settlement_at, short_of_a_years_food, troubles
 )
 
 
+#: A STRIFE'S CARD, as `loop/strife_cards.py` tells it: one Event of this kind at the trouble's place, showing `(place, "strife:<kind>:<its sides, joined by +>", StrifeTold)`.
+STRIFE_TOLD, STRIFE_STEM = "strife.told", "strife"
+STANDS, OVER, MOMENT = "stands", "over", "moment"
+
+
+@register_snapshot_type
+class StrifeTold(NamedTuple):
+    """What a card says of the trouble its predicate names: whether it `stands`, is `over`, or was a `moment`; the season it opened; who holds the place, where they are no side of it; the last season to act in;
+    and the season and day it was told, by which one card is later than another however late it is heard, and by whatever mouth."""
+    state: str
+    since: int
+    lord: Optional[str]
+    by: Optional[int]
+    at: tuple
+
+
+def card_predicate(t) -> str:
+    return f"{STRIFE_STEM}:{t.kind}:{'+'.join(t.sides)}"
+
+
+def card_named(predicate) -> Optional[tuple]:
+    """`(kind, sides)` a card's predicate names, or `None` for any other."""
+    stem, _, rest = str(predicate).partition(":")
+    kind, _, sides = rest.partition(":")
+    return (kind, tuple(x for x in sides.split("+") if x)) if stem == STRIFE_STEM and kind in TROUBLE_KINDS else None
+
+
 # --- Strife decks S1: every kind of trouble (`states.yaml: troubles`), of which `world_q.troubles` reads the era's own ---------------------------------
-# NOTHING IN PLAY READS WHAT FOLLOWS: `harness/troubles.py` prints it, and the strife cards (S3) are its reader to come. A reader takes the World, one reading's memo, the season `now` it is
+# Play reads what follows once a stretch, to tell the strife cards (`loop/strife_cards.py`). A reader takes the World, one reading's memo, the season `now` it is
 # asked as of (`w.tick` inside a season; the season just closed, after one) and its row's `line`, and gives its `Trouble`s: those standing, and those of the log that have ended. A moment opens
 # and closes with its one Event. None is major. A STATED LIMIT for all: the store is today's, so what a dead person held or swore is read only where an Event names it.
 _FIELD_WON, _FIELD_LOST = (VERB_TABLE["march"].emits_at(b)[0] for b in (WON, LOST))
@@ -700,11 +727,17 @@ def strife_of(w: World, t: Trouble, rows: list) -> Trouble:
 def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -> list:
     """THE TROUBLES OF `rows` THAT `p` HAS HEARD OF, `[(Trouble, the season they heard)]`, from their own ledger alone: a claim, since it opened, that names what the opening Event was done to
     and says what the Event was or showed; for a thing that came so often, as many claims; for a hunger, that the place goes without. One counted over a land or a town is known only where
-    enough of what it counts is. One whose end they have not heard of is given as standing, whatever the world knows. STATED LIMIT: a claim that names only the doer is taken for this deed in the
+    enough of what it counts is. Or a strife's card told them (`card_named`), which names the trouble outright. One whose end they have not heard of is given as standing, whatever the world knows. STATED LIMIT: a claim that names only the doer is taken for this deed in the
     deed's own season and never after, since a later one may be of another."""
-    now, said = w.tick if now is None else now, {}
+    now, said, cards = w.tick if now is None else now, {}, {}
     for c in p.ledger:
         said.setdefault((c.subject, c.predicate), []).append(c.when)
+        if (named := card_named(c.predicate)) is not None:
+            cards.setdefault((c.subject, *named), []).append(c)
+
+    def card_of_it(t: Trouble) -> list:
+        """The cards told of `t` since it opened that they have heard, the latest told last."""
+        return sorted((c for c in cards.get((t.place, t.kind, t.sides), ()) if c.value.at[0] >= t.opened_season), key=lambda c: c.value.at)
     wanting, held = places_wanting(w, p, hungry=True), {t.id: t for t in w.tenures}
 
     def heard(event_id: str, t: Trouble, opening: bool) -> Optional[int]:
@@ -722,10 +755,28 @@ def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -
     out = []
     for t in rows:
         at = heard(t.opened, t, True) if t.kind not in _COUNTED_KINDS else None
+        told = card_of_it(t)
+        at = min((x for x in (at, *(c.when for c in told)) if x is not None), default=None)
         if at is not None:
-            ended = t.closed is not None and t.closed != t.opened and heard(t.closed, t, False) is None
+            moment = t.closed == t.opened and t.closed_season == t.opened_season
+            ended = t.closed is not None and not moment and not (told and told[-1].value.state == OVER) and (t.kind in _COUNTED_KINDS or t.closed == t.opened or heard(t.closed, t, False) is None)
             out.append((t._replace(closed=None, closed_season=None) if ended else t, at))
     known, wanted = [t for t, _ in out], {t[:2] for t in rows if t.kind in _COUNTED_KINDS}
+    had = {(t.kind, t.place, t.opened) for t, _ in out}
     since = {t.opened: at for t, at in reversed(out)}
     counted = [*_failing_places(w, known, now), *(t for kind in _COUNTED_KINDS if kind != FAILING_PLACE for t in _in_a_land(w, kind, known, now))] if wanted else []
-    return out + [(t, since[t.opened]) for t in counted if t[:2] in wanted]
+    return out + [(t, since[t.opened]) for t in counted if t[:2] in wanted and (t.kind, t.place, t.opened) not in had]
+
+
+def cards_kept(w: World, p: Person) -> frozenset:
+    """THE STRIFE CARDS `p` DOES NOT FORGET WHILE THE TROUBLE STANDS, as they have heard: of a place they hold, or of a trouble they, a seat of theirs or their own house if they head it are a side of. One told
+    them as over, or that was over as it happened, is forgotten like anything else. Ids of claims, as `world_q.harms_kept` gives them."""
+    newest: dict = {}
+    for c in p.ledger:
+        if card_named(c.predicate) is not None and c.value.at >= newest.get((c.subject, c.predicate), c).value.at:
+            newest[c.subject, c.predicate] = c
+    if not newest:
+        return frozenset()
+    mine = {p.id, *(h.object for h in w.seat_holds(p.id)), *(f for f in FACTION_BY_PROP if head(w, f) == p.id)}
+    return frozenset(c.id for c in newest.values() if c.value.state == STANDS and c.subject in w.rungs
+                     and (mine & set(card_named(c.predicate)[1]) or (held := governing_hold(w, c.subject)) is not None and held.subject == p.id))
