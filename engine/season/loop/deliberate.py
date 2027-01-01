@@ -51,7 +51,7 @@ from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key,
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
 from ..queries import world_q
-from ..queries.person_q import news_since
+from ..queries.person_q import filed_alike, news_since
 from ..seam.wrappers.sigma import believed_odds_query
 from ..state.carriers import Act, Person, in_custody, interior_of
 from ..state.world import World
@@ -154,6 +154,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # `ledger`, `tenures` and `stance` share the LIVE carriers, so a write THROUGH them lands on the store. `sense`, `believed_odds_query` and the act-actor check
         # below keep `p`: they are the host's, not `decision/`'s.
         me = interior_of(p, w.tick, w.fixtures.claim_decay())
+        filed_alike(me.ledger, p.ledger)
         # B38.74 (`30_GO_F` instruction 1): what the surfaces read, computed here beside the odds query (the World half) and handed to `assemble`:
         # the strands his ledger holds, `(year, season_of_year)` (`year = tick // len(SEASONS_OF_YEAR)`, `season_term`'s and `season_spell`'s reading),
         # and the head seats. None is read by `choose`.
@@ -193,6 +194,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             ridden = {opportunity_key(verb, court, {"subject": court, "to": court}) for verb in JOURNEY_VERBS}
             taken, closed = taken - ridden, {k for k in closed if k[0] not in ridden}
         deciders[p.id] = me, v
+        if self._follow is not None and self._follow(p.id) is not None:
+            self._minds[p.id] = v.questions          # FIELDWORK: what was on a player's mind as they chose, which is what they may raise on a visit
         # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
         # thing goes on around a meeting.
         gone = self._busy.get(p.id, set()) | {day for season, day in promised.get(p.id, ()) if season == w.tick}
@@ -356,12 +359,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         for p in others:
             ask_one(p)
 
-    self.meanwhile = ask_others
-    for p in order:
-        if p.id in self.seats:
-            ask_one(p)
-    self.meanwhile = None
-    ask_others()
+    with w.reading():                   # everyone asks the same places, seats, ties and public rooms of a world nobody writes in
+        self.meanwhile = ask_others
+        for p in order:
+            if p.id in self.seats:
+                ask_one(p)
+        self.meanwhile = None
+        ask_others()
     nth = {p.id: n for n, p in enumerate(order)}
     released_scenes = dict(sorted(released_scenes.items(), key=lambda kv: nth[kv[1].actor]))
     w._in_parallel_map = False

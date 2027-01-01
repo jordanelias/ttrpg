@@ -12,6 +12,8 @@ binds the seven steps onto `SeasonDriver` and owns `resolvable_verbs`.
 """
 from __future__ import annotations
 
+import gc
+from contextlib import contextmanager
 from copy import deepcopy
 from typing import Any, Callable, Optional
 
@@ -23,7 +25,7 @@ from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunit
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import a_stage_unmatured, causing_act
 from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
-from ..state.containment import home_map
+from ..state.containment import file_edges, home_map
 from ..state.gate import WARRANT_ACT, Token, may_warrant, purview_reaches
 from ..state.world import World
 from ..queries import cache, world_q
@@ -165,6 +167,19 @@ def _may_recur(w: World, a) -> bool:
     return row is not None and (world_q.SITS in row.writes or (row.how == "sitting" and bool(world_q.docketed(w, subject_of(a)))))
 
 
+@contextmanager
+def _unswept():
+    """A stretch in which Python does not go looking for dead loops of objects. Each sweep reads over everything the world holds and a season sets off thousands, while nearly all it lets go is freed
+    without one. Nothing in the game reads when memory is freed."""
+    was = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was:
+            gc.enable()
+
+
 class SeasonDriver:
     """S23. Six steps, four barriers. DELIBERATE is a MAP, not a barrier; CENSUS SHARES
     WITNESS'S JOIN. S40.3/S44.3: NO RUNG GETS A CLOCK -- there is exactly one `season()`."""
@@ -172,6 +187,8 @@ class SeasonDriver:
     def __init__(self, w: World):
         self._served_once: set = set()          # v19 ARREST: what an officer has already met in serving a warrant
         self._reply: Optional[Callable] = None    # FIELDWORK: how a played person answers a question put to them, this season's
+        self._minds: dict = {}
+        self._follow: Optional[Callable] = None   # FIELDWORK: a played person's own hand for what they ask next, by person id, this season's
         self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
@@ -477,11 +494,14 @@ class SeasonDriver:
         DELIBERATE passed when it made this call itself."""
         w = self.w
         world_q.practice_index(w)       # built here, before the choosing: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.sat_through(w)          # likewise
+        file_edges(w)                   # likewise
         with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
             return {p.id: questions_for(w, p, self._deliberated_at.get(p.id))
                     for p in w.persons.values()}
 
     # -- one season --------------------------------------------------------
+    @_unswept()
     def season(self, choose, question,
                actorless: Optional[list[Event]] = None,
                contest_max_depth: Optional[int] = None,
@@ -516,6 +536,7 @@ class SeasonDriver:
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
         self._reply = getattr(choose, "reply", None)
+        self._follow = getattr(choose, "follow", None)
         self._host = host
         w = self.w
         # ⚠⚠ **THE DEPTH CAP IS THE CALLER'S AND THE DRIVER MUST NOT FILL IT IN.** `H-87`'s
@@ -707,7 +728,7 @@ class SeasonDriver:
         # SEASON-LEVEL FIGURE and no Event carries a lap (`D-21`: the lap index is a driver
         # local; `Claim.lap` is the one carrier field, because `questions_for`'s `since` reads it).
         return dict(acts=n_acts, events=n_events, rounds=laps,
-                    deposits=deposits, hash=w.content_hash(), endings=endings, near=near)
+                    deposits=deposits, endings=endings, near=near)
 
 # ---------------------------------------------------------------------------
 # THE SEVEN STEPS, BOUND BACK ONTO THE CLASS (unit L5, ED-IN-0206; the seventh, `encounter`,

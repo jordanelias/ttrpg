@@ -853,7 +853,7 @@ def view(inp, st, mover, rng) -> View:
         pe = perceived(ev, acc, x, mover.bias if draws else 0.0, D)
         pp = None if p is None else _clip(perceived(p, acc, 0.1 * x, 0.1 * mover.bias, D), 0.0, 1.0)   # [canonical: V2 p2 §E -- a chance's tenth of the worth's error]
         opts.append(Option(mv, g, it, rel, round(pe, 2), None if pp is None else round(pp, 2), fr))
-    m_seen = _clip(perceived(_sg(mover.side) * mood(inp, st, mover), acc, 0.25 * xm, 0.0, D))   # [canonical: V2 p2 §E -- a quarter of the blur on a 0..1 reading]
+    m_seen = _mood_seen(inp, st, mover, acc, xm)
     intent = _clip(perceived(_wsum(T.stake) / 3.0 if T else 0.0, acc, 0.25 * xi, 0.0, D))   # [canonical: V2 p2 §E -- the mean of three channels]
     Po = _point(st, _d(st.live).get(mover.side))
     live_theirs = (P.id, P.ground, P.item, round(perceived(S, acc, 0.5 * xt, 0.0, D), 1)) if P else None   # [canonical: V2 p2 §E -- half the blur on a strength]
@@ -1175,12 +1175,28 @@ def p_carried(inp, track, board=0.0) -> float:
     return _wsum(band_odds(pool, obstacle(x)[0], net_boost(x.leverage, pool))[CARRIED:])
 
 
+def _mood_seen(inp, st, mover, acc, x) -> float:
+    """the room's lean toward the mover's side, as he reads it at accuracy `acc` and normal `x`."""
+    return _clip(perceived(_sg(mover.side) * mood(inp, st, mover), acc, 0.25 * x, 0.0, inp.dials))   # [canonical: V2 p2 §E -- a quarter of the blur on a 0..1 reading]
+
+
+def foreseen(inp, mover) -> tuple:
+    """`(his accuracy, the odds he sees)`: what `view` shows `mover` of the two before anybody has spoken, with no luck in his reading (every normal at its mean). The rest of a `View`,
+    what each thing he might say is worth, is not worked out: who prices a sitting before it is held asks no more."""
+    st, acc = start(inp), accuracy(inp.dials, mover.attunement, 0.0)
+    return acc, _odds_seen(inp, mover.side, _mood_seen(inp, st, mover, acc, 0.0), _lever(inp, st))
+
+
 def view_odds(inp, view) -> float:
     """what a chooser is shown (V2 p2 §E; B05.62): P(carried) before an ordinary bench at the track his believed mood implies, on the board's leverage as the close
     would read it before a judge who takes proof at its worth (`View.lever`, `_lever` with no judge: what this judge's law makes of it is not his to know, ED-FA-0158); no true attribute and no true start of anyone enters it. A `consent` has no draw, so none."""
     # the mood is signed toward the mover's own side, the track toward `for`: so `_sg(side)` between them (a departure from the running model,
     # sc2/engine.py:899, which reads the mood as the track and so shows an `against` mover the odds of his own defeat)
-    return 0.0 if inp.rite.close == "consent" else p_carried(inp, _sg(view.side) * view.mood * inp.dials["mood_scale"], view.lever)
+    return _odds_seen(inp, view.side, view.mood, view.lever)
+
+
+def _odds_seen(inp, side, mood_seen, lever) -> float:
+    return 0.0 if inp.rite.close == "consent" else p_carried(inp, _sg(side) * mood_seen * inp.dials["mood_scale"], lever)
 
 
 def card_odds(inp) -> Optional[float]:

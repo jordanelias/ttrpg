@@ -461,6 +461,7 @@ entries:
   event.army.ordered: {canonical: "unit ordered", category: event_kind, enforce: warn}
   event.army.drilled: {canonical: "unit drilled", category: event_kind, enforce: warn}
   event.army.recruited: {canonical: "troops recruited", category: event_kind, enforce: warn}
+  event.men.levied: {canonical: "men levied", category: event_kind, enforce: warn}
   event.assign.balked: {canonical: "assignment balked", category: event_kind, enforce: warn}
   event.dearth.began: {canonical: "dearth began", category: event_kind, enforce: warn}
   event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
@@ -472,6 +473,7 @@ entries:
   event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
   event.motion.carried: {canonical: "motion carried", category: event_kind, enforce: warn}
   event.motion.failed: {canonical: "motion failed", category: event_kind, enforce: warn}
+  event.throne.censured: {canonical: "throne censured", category: event_kind, enforce: warn}
   event.motion.lapsed: {canonical: "motion not counted", category: event_kind, enforce: warn}
   event.motion.refused: {canonical: "motion refused", category: event_kind, enforce: warn}
   event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}
@@ -601,6 +603,7 @@ entries:
   event.interrogation.refused: {canonical: "interrogation refused", category: event_kind, enforce: warn}
   event.interview.asked: {canonical: "questions asked", category: event_kind, enforce: warn}
   event.interview.declined: {canonical: "questions declined", category: event_kind, enforce: warn}
+  event.interview.pressed: {canonical: "pressed for an answer", category: event_kind, enforce: warn}
   event.interview.refused: {canonical: "questioning refused", category: event_kind, enforce: warn}
   event.interview.unknown: {canonical: "nothing known of it", category: event_kind, enforce: warn}
   event.issue.refused: {canonical: "decree refused", category: event_kind, enforce: warn}

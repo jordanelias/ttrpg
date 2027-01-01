@@ -2,6 +2,8 @@
 towns; a town is cut off only by what stands against it."""
 from __future__ import annotations
 
+from collections import Counter
+
 from engine.season import epistemic
 from engine.season.boot.realm import build_realm
 from engine.season.data.geography import area_of
@@ -104,3 +106,25 @@ def test_a_host_there_by_leave_keeps_no_field_open(monkeypatch):
     assert world_q.enemy_stands(w, land)
     monkeypatch.setattr(world_q, "_not_by_leave_or_trespass", lambda *_a: False)
     assert not world_q.enemy_stands(w, land)
+
+
+def test_halvardshelm_is_hafenmarks_and_the_dukes_first_province_is_broken_without_it():
+    """game-state. ED-SE-0119: held, governed and voted for by Hafenmark, southern Einhir two to one, a priest the Duchess raised in its church; the Duke has the province whole only with it."""
+    w = build_realm(0)
+    town, land, duchess, duke = "set_s_028", "terr_T11", "p_npc_050", "p_npc_052"
+    assert world_q.holder_faction_of(w, town) == HAFENMARK and world_q.town_votes(w)[town][0] == duchess
+    assert gate.may_fill(w, duchess, "off_duchess_hafenmark", w.offices["off_lord_terr_T11"])
+    assert not gate.may_fill(w, duke, "off_duke_varfell", w.offices["off_lord_terr_T11"])
+    priest_post = "off_priest_terr_T11"
+    priest = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == priest_post)
+    assert not gate.may_fill(w, priest, priest_post, w.offices["off_lord_terr_T11"]), "a priest names no lord"
+    people = Counter()
+    for p in world_q.townspeople(w, town):
+        people[p.heritage] += p.weight
+    assert people == {"southern_einhir": 8, "northern_einhir": 4}
+    assert world_q.flock(w, priest) and any(row[0] == duchess and row[1] > 0 for row in w.persons[priest].stance)
+    assert not any(c.id.startswith("c_vacant_") and (c.subject == priest_post or p.id == priest) for p in w.persons.values() for c in p.ledger), "the filled post was told of as empty, or the priest told of a post"
+    whole = world_q.provinces_of(w, "r_valoria")
+    assert whole["fac_varfell"] == ["prov_P7"] and whole[HAFENMARK] == ["prov_P4", "prov_P5"]
+    _hold(w, land).subject = duke
+    assert "prov_P6" in world_q.provinces_of(w, "r_valoria")["fac_varfell"]

@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 642,
-    "uncited": 520,
+    "total": 645,
+    "uncited": 523,
     "of_which_assumption_grade": 7
   },
-  "count": 642,
+  "count": 645,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 76,
+    "engine.season": 77,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 337,
+    "engine.season.settings": 339,
     "engine.season.realm": 11
   },
   "params": [
@@ -194,7 +194,7 @@
         ],
         "fac_varfell": [
           "off_duke_varfell",
-          8000,
+          6000,
           null
         ],
         "fac_hafenmark": [
@@ -962,11 +962,11 @@
     {
       "key": "engine.season.SEEN_KEPT_MOST",
       "name": "SEEN_KEPT_MOST",
-      "value": 256,
+      "value": 2048,
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/person_q.py",
-      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]",
+      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons, each with the copy they choose by and the lists they pick what to tell from; no result reads it]",
       "citation": null,
       "citation_grade": null
     },
@@ -1033,6 +1033,17 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "and the different seasons harm must have come in, so that one bad season is no build-up [ASSUMPTION; Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.WAR_MEANS",
+      "name": "WAR_MEANS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },
@@ -6735,6 +6746,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1361`, swept None (control) / minor (SHIPPED) / moderate",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.talk_patience",
+      "name": "talk_patience",
+      "value": 6,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.press_weighs",
+      "name": "press_weighs",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2425`, swept 0 (pressing changes nobody's answer, the control) / 1 (SHIPPED) / 3",
       "citation": null,
       "citation_grade": null
     },

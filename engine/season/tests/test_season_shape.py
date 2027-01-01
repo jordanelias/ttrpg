@@ -9141,10 +9141,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
                          "give": "a standing",
                          "warrant": "a standing",
-                         # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
+                         # v19 A TOWN CAN FALL (ED-IN-0615): `seize_place` left: the field was the trial, and keeping the town is its winner's own decision;
                          # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
                          # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band
-                         "seize_place": "a task", "destroy_record": "a task", "seize": "a task"}, (
+                         "destroy_record": "a task", "seize": "a task"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -9313,7 +9313,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # (`loop/matter.py`, B12a.10 and B12a.64) and the hunger severity draw and the ending draw (`queries/world_q.py`, B12a.61 and B12a.12). None resolves an act, a contest or an
     # inquiry, which is what `S27.2`'s refusal of a second resolver guards; they are the world's own keyed draws (`16_PESSIMIST_GAME_the_world_draws`). The set is EQUALITY, so a
     # third file that rolls turns this red as before.
-    WORLD_DRAWS = {"loop/matter.py", "queries/world_q.py"}
+    # ED-FA-0167: and how well each lord kept their town this season (`loop/keeping.py`), one keyed draw a season, which grades no act.
+    WORLD_DRAWS = {"loop/keeping.py", "loop/matter.py", "queries/world_q.py"}
     assert producers == WORLD_DRAWS, (
         f"the season package produces a margin in {sorted(producers)} (expected only the world draws in {sorted(WORLD_DRAWS)}). Since `31a` the host builds "
         "the typed input record and calls the module entry; the dice and the net are the module's (the "
@@ -9377,7 +9378,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
     assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"comply", "convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "pull_down", "shut", "transfer",
-        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
+        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit", "seize_place"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS; `seize_place`: v19 A TOWN CAN FALL (ED-SE-0121)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})
@@ -10051,11 +10052,13 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # beside it. A cohort is no NPC season loop, wants nothing, commits to nothing and belongs to no
     # faction, so the cast's invariants are asserted over `cast`, and the cohorts are counted
     # against their own file rather than folded into the NPC lane's count.
-    cast = {pid for pid, p in w.persons.items() if not p.is_cohort}
+    raised = {pid for pid in w.persons if pid.startswith("p_of_")}      # ED-SE-0119: whoever was raised to a post before the game, of no case
+    assert raised == {"p_of_off_priest_terr_T11"}
+    cast = {pid for pid, p in w.persons.items() if not p.is_cohort and pid not in raised}
     n_cast = len(cast)
     from ..boot.realm import guard_rows            # ED-IN-0317: `guards` ships ON, and a guard is a cohort (`cohorts.yaml: guards`) beside the settlements'
     authored = len(cohort_rows()) + len(guard_rows())
-    assert c["cohorts"] == authored and c["persons"] == n_cast + c["cohorts"], (
+    assert c["cohorts"] == authored and c["persons"] == n_cast + len(raised) + c["cohorts"], (
         f"{c['cohorts']} cohorts against {authored} authored rows")
     assert n_cast == len(load_cases("NPC")), (
         f"{n_cast} persons seated against {len(load_cases('NPC'))} NPC cases. One person "
@@ -10115,7 +10118,7 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # filing them under a plausible neighbour.
     assert factions_held, "no faction Propositions: `members`/`leaders`/`footprint` return nothing"
     member_edges = {t.subject for t in w.tenures
-                    if t.kind == "commit" and t.live and t.object in factions_held}
+                    if t.kind == "commit" and t.live and t.object in factions_held and t.subject not in raised}
     assert member_edges, "no `commit` edge points at a faction — membership is unbuilt"
     assert len(member_edges) + len(w._unplaced_cast) == n_cast, (
         f"{len(member_edges)} placed + {len(w._unplaced_cast)} unplaced != {n_cast} persons. "

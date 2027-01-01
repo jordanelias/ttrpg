@@ -16,7 +16,9 @@ meta:
   status: PROVISIONAL
 
 # ─── PROVINCES (7) ───
-# v19 PROVINCES part 3 (ED-SE-0112): a province is a fixed list of towns (their settlement ids). Himmelenger is in none. No hold is ever written on a province.
+# v19 PROVINCES part 3 (ED-SE-0112): a province is a fixed list of towns (their settlement ids), its chief town first. Himmelenger is in none. No hold is ever written on a province.
+# ED-SE-0119: Halvardshelm (S-028) is in the Sigurdshelm list and Hafenmark holds it, so that province is broken when the game begins: Varfell has two of its three towns. [ASSUMPTION; Jordan to correct: that
+# the old list stands and Hafenmark's own two are as they were]. Each list is joined by road: Sigurdshelm to Halvardshelm by the fjord, Sigurdshelm to Grauwald over the highland.
 provinces:
   P1: {name: Valorsplatz province, towns: [S-001, S-003, S-014]}
   P2: {name: Kronmark province,    towns: [S-004, S-006, S-007]}
@@ -177,7 +179,7 @@ areas:
     name: Halvardshelm
     wood: some
     iron: none
-    faction: Varfell
+    faction: Hafenmark
     region: Central Fjords
     sub: Central Fjords
     anchor: [440, 1280]
@@ -186,7 +188,7 @@ areas:
     spiritual_weight: 1
     proximity_calamity: 3
     settlements: [S-028, S-029, S-030]
-    description: Varfell central fjords. North-of-lake. Spartfell border contact.
+    description: Central fjords, held by Hafenmark and claimed by Varfell (ED-SE-0119). North-of-lake. Spartfell border contact.
   T12:
     name: Sigurdshelm
     wood: some
@@ -513,16 +515,16 @@ settlements:
     name: Halvardshelm
     territory: T11
     type: Town
-    controller: Varfell
+    controller: Hafenmark
     coords: [440, 1280]
     stats: [2, 0, 2]
-    description: Central fjord settlement.
+    description: Central fjord settlement. Hafenmark holds it and Varfell says it is wrongly held; its people are mostly southern Einhir (ED-SE-0119).
   S-029:
     place_of: S-028
     name: Geirsvik
     territory: T11
     type: Village
-    controller: Varfell
+    controller: Hafenmark
     coords: [400, 1240]
     stats: [1, 0, 2]
     description: Halvardshelm province spoke. Fjord-inlet fishing village, forms the Halvardshelm intra-province triangle with S-028/S-030.
@@ -531,7 +533,7 @@ settlements:
     name: Yrnastead
     territory: T11
     type: Village
-    controller: Varfell
+    controller: Hafenmark
     coords: [480, 1340]
     stats: [1, 0, 2]
     description: Halvardshelm province spoke. Norse-Einhir hillside stead.

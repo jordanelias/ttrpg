@@ -4342,7 +4342,7 @@ rows:
     tier:      1
     hole:      "WHICH OF THE LARDER'S KINDS AN ARMY ABROAD EATS. The ration is `subsistence_weight` cut to a list of kinds; no source gives the list but the one U5d_SE §4 ships."
     kind:      "PRODUCER"
-    owner:     "`queries/world_q.py::field_ration`, read by `seam/wrappers/mass_battle.py::provision_input` (the standing ration, `loop/matter.py`) and `world_q.unfed` (whether an army comes to the field hungry); the rule is `modules/settlements/provision.py::provision`"
+    owner:     "`queries/world_q.py::field_ration`, read by `world_q.army_larder` and `world_q.provision_input` (the standing ration, `loop/matter.py`, and `world_q.unfed`: whether an army comes to the field hungry); the rule is `modules/settlements/provision.py::provision`"
     grade:     "assumption"
     default:   "`(\"grain\",)` [ASSUMPTION; medium; Jordan to correct]. The store never bounds how many fight (decision A7): the switch that made it do so, `field_provisioning`, is deleted with its debit at the field."
     site:      "Fixtures field_ration_kinds (`data/fixtures.py`)"
@@ -4995,7 +4995,7 @@ rows:
 
   - id:        H-304
     tier:      1
-    hole:      "A STARVING COHORT RESTORES ITS BODY WHOLE BY RESTING, WITH NO FOOD EATEN (premise-check, larder). After a season in which every home larder is empty, `tend` on the cohort raises its body back to 1000. In build_realm seasons 37 of 37 cohorts were short at season 0 and 37 and 38 `body.tended` events followed in two seeds at 4 seasons; the empty-larder cohort in the scarce fixture tends itself in 6 of 8 seasons and is alive at 8, where the no-act control dies at tick 4. Hunger therefore costs nothing durable. The reading is pinned by a named test (`test_rem52s_fall_is_tended_by_30_of_37_while_the_seat_news_floods_oblige`)."
+    hole:      "CLOSED 2027-01-01: a crowd is tended only where the stores can give it its whole ration (B12b.42), and a town's crowd never by itself, only by a churchman where a church stands (v19 HOLY PLACES, #1107); none of 54 who went short is mended in their first season, at seeds 0, 1 and 2 (`test_cp_t03_08_tend_on_the_wounded.py::test_hunger_is_mended_by_food_and_not_by_care`). AS IT STOOD: A STARVING COHORT RESTORES ITS BODY WHOLE BY RESTING, WITH NO FOOD EATEN (premise-check, larder). After a season in which every home larder is empty, `tend` on the cohort raises its body back to 1000. In build_realm seasons 37 of 37 cohorts were short at season 0 and 37 and 38 `body.tended` events followed in two seeds at 4 seasons; the empty-larder cohort in the scarce fixture tends itself in 6 of 8 seasons and is alive at 8, where the no-act control dies at tick 4. Hunger therefore costs nothing durable. The reading is pinned by a named test (`test_rem52s_fall_is_tended_by_30_of_37_while_the_seat_news_floods_oblige`)."
     kind:      "MECHANISM"
     owner:     "`engine/season/loop/effects_combat.py` (`_eff_tend`); `modules/settlements/subsist.py` (`subsist`); `engine/season/harness/scarce.py`"
     grade:     "measured"
@@ -5485,14 +5485,14 @@ rows:
 
   - id:        H-414
     tier:      1
-    hole:      "HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS -- the weight on the `fit` term `decision/choose.py::score_terms` reads over a seating row's `to` operand (B04.22, `06_FA_office_capabilities` edit 4). Whom a conferrer seats was positional (every `confer(seat, to=*)` candidate tied on score and the stable sort seated the lowest-id person he knew, H-207). The term is his regard for the candidate (`queries/person_q.py::regard`) plus, where the seat's row names a skill (`offices.yaml` `capability:`, B04.21), the skill his OWN ledger holds of the candidate (`queries/person_q.py::believed_capability`). The design gives no number for the weight."
+    hole:      "HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS -- the weight on the `fit` term `decision/choose.py::score_terms` reads over a seating row's `to` operand (B04.22, `06_FA_office_capabilities` edit 4). Whom a conferrer seats was positional (every `confer(seat, to=*)` candidate tied on score and the stable sort seated the lowest-id person he knew, H-207). The term is his regard for the candidate (`queries/person_q.py::regard`) at this weight, plus, unweighted, how able at the post they believe the candidate to be (`decision/choose.py::able_at`, over `offices.yaml: post_kinds`; ED-FA-0158). The design gives no number for the weight."
     kind:      "NUMBER"
     owner:     "`engine/season/decision/choose.py::fit_term` -- the one read of the weight; `queries/person_q.py::believed_capability` -- the one read of a held claim of another's skill, shared with `seam/wrappers/sigma.py::believed_input`"
     grade:     "assumption"
-    default:   "0.5 -- SHIPPED by v14 B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0, THE CONTROL]: the conferrer seats the better-regarded of the persons he knows (`EV x1.md`'s `confer_fit_weight` row: it is the one operand reader that breaks same-seat ties, so it ships with the stakes term that makes `confer` chosen). At 0.0 the `fit` term is exactly 0.0 for every candidate and reads no ledger, so the conferrer seats positionally, as before; the believed-skill half of the term reads `None` for everyone until a writer of a claim of another's skill exists (no carrier in the suite), so at any weight today the term is regard alone"
+    default:   "0.5 -- SHIPPED by v14 B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0, THE CONTROL]: the conferrer seats the better-regarded of the persons he knows (`EV x1.md`'s `confer_fit_weight` row: it is the one operand reader that breaks same-seat ties, so it ships with the stakes term that makes `confer` chosen). At 0.0 the `fit` term is exactly 0.0 for every candidate and reads no ledger, so the conferrer seats positionally, as before: 0.0 turns off the whole term, believed ability with it"
     site:      "Fixtures confer_fit_weight, read ONLY by `decision/choose.py::fit_term`, the third term `score_terms` returns"
     sweep:     [0.0, 0.5, 1.0]
-    unblocks:  "whom a conferrer seats depending on the candidate: the higher-regard candidate seated at a non-zero weight; the candidate he believes holds the seat's skill, once a claim of another's skill can be held"
+    unblocks:  "whom a conferrer seats depending on the candidate: the higher-regard candidate seated at a non-zero weight; the candidate believed able at what the post asks for (ED-FA-0158)"
     cite:      "v14 B49.07: ships 0.5; FALSIFIER `engine/season/tests/test_occasion.py::test_the_conferee_is_not_the_alphabet` (WT-9: over twenty keyed draws the better-regarded of two known persons is seated first in at least 90%, swapping the regards swaps the result, and at 0.0 with no draw the lowest id is seated whoever he regards). FALSIFIER `engine/season/tests/test_fa_office_capabilities.py::test_confer_fit_weight_zero_is_positional` (a hand-built vacancy and two known candidates the conferrer regards differently: at 1.0 and 0.5 the higher-regard candidate heads the order, at 0.0 the lowest id he knows does, and removing his stance rows leaves the 0.0 order unchanged). CONTROL, `PYTHONHASHSEED=0`, read on `1d131a7` and on the tree with the term at 0.0: `build_realm(0)`'s build hash bf3064be8fe5830b8cb5e06ef93ee883 and its hash after two seasons 43e357fa5985101a1cd91435443f9d67 are equal before and after."
     source:    "workplan v12 B04.22 (`06_FA_office_capabilities` edit 4; ED-IN-0378: the believed half reads the claim `believed_input` already reads)"
 
@@ -7726,10 +7726,10 @@ rows:
     tier:      1
     hole:      "HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP. CP-T08-08 (AM-E-19): `Fixtures.upkeep_lead`, the window of `world_q.upkeep_due`. The card names the dial and no value; `None` (the source off) is its control and ships. A whole number of seasons, at least 1, refused at the reader: a `0` would pay only a term that has already lapsed."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.upkeep_lead` the one home. READERS: `engine/season/queries/world_q.py::upkeep_due`, `engine/season/epistemic.py::_ch_post_remit`"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.upkeep_lead` the one home. READERS: `engine/season/queries/world_q.py::upkeep_due`"
     grade:     "assumption"
-    default:   "None -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: None]: no `upkeep_due` question forms and the oath's news reaches no seat-holder through the widened clause, so every hash is as before; 1 and 2 are sweep arms, set by B98"
-    site:      "Fixtures upkeep_lead, read by `world_q.upkeep_due` once per seat-holder's question and by `epistemic._ch_post_remit` once per `duty.taken` Event; at None neither reads past the fixture"
+    default:   "None -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: None]: no `upkeep_due` question forms; so every hash is as before; 1 and 2 are sweep arms, set by B98"
+    site:      "Fixtures upkeep_lead, read by `world_q.upkeep_due` once per seat-holder's question; at None it reads nothing past the fixture"
     sweep:     ["None (the control, SHIPPED)", "1", "2"]
     unblocks:  "a stocked treasury paying its establishment by a chooser's act (R-04): CP-T08-08's realm reading, `term.renewed` > 0, at B98"
     cite:      "B12c.18. CONTROL: `engine/season/tests/test_upkeep_question.py::test_with_the_dial_off_the_source_forms_nothing` (and the seed-0 one-season hash equal at `None`)."
@@ -8758,7 +8758,7 @@ rows:
 
   - id:        H-1150
     tier:      1
-    hole:      "WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
+    hole:      "WHAT THE SOLDIERS OF A PLACE WEIGH AGAINST A RIOT IN IT (since v19 RISING the term reads `world_q.soldiers_in`, and walls count nothing). AS IT STOOD: WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.garrison_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_garrison_term`, the `garrison` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
@@ -8961,6 +8961,32 @@ rows:
     cite:      "`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25. [ASSUMPTION: the first value `minor` and the sweep `None` / `minor` / `moderate` -- basis: `LEVEL_SIGMA`'s smallest names; no source states them]. CONTROL: `None` -- a press brings no level. FALSIFIER: `engine/season/tests/test_questioning.py` -- a pressed interview's engagement share is above a calm one's and below 1 (a share, not a lock), and `calm` and `press` carry equal obstacle terms."
     source:    "workplan v16 R04.c7 (B26.01), H-1361..1380"
 
+  - id:        H-2424
+    tier:      1
+    hole:      "HOW MANY QUESTIONS SOMEBODY TAKES FROM ONE PERSON IN A DAY -- `talk_patience`, before what they feel about the asker adds to it or takes from it; one they would not answer counts twice."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.talk_patience` the one home. READER: `decision/choose.py::patience_for`, asked by `loop/resolve.py::_follow_ups`"
+    grade:     "assumption"
+    default:   "6 -- SHIPPED with the same day's follow-up question [ASSUMPTION; Jordan to correct]. Moves no world that nobody plays: only a played person asks again"
+    site:      "Fixtures talk_patience, read by `decision/choose.py::patience_for`"
+    sweep:     [1, 3, 6, 12]
+    unblocks:  "a player asking on what they have just been told, with an end to it that is the other person's"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 5, *A stranger gives you about six turns for the whole day (A)*. FALSIFIER: `engine/season/tests/test_fieldwork_follow_up.py`, where the one asked stops taking questions"
+    source:    "ED-IN-0631 (the design's approval)"
+
+  - id:        H-2425
+    tier:      1
+    hole:      "WHAT BEING BROUGHT ROUND WEIGHS -- `press_weighs`, in steps of regard: how strong a reason to answer a pressing is at its full, beside what the one pressed feels and wants."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.press_weighs` the one home. READER: `decision/choose.py::what_they_answer`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED with pressing [ASSUMPTION; Jordan to correct]. Moves a world only where somebody has been pressed"
+    site:      "Fixtures press_weighs, read by `decision/choose.py::what_they_answer`"
+    sweep:     [0.0, 1.0, 3.0]
+    unblocks:  "a refusal that may be changed by argument and is not settled by it"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 6, *What lands is weighed with everything else, and then they choose*. MEASURED over 304 refusals had out between people of one town as worlds 0 and 1 open, at 0.25, 1 and 3: whoever was brought round answered and whoever was pushed away (but 4 of 101 at 0.25) did not, because nobody there yet has feelings or a secret for it to weigh against. CONTROL: 0.0. FALSIFIER: `engine/season/tests/test_fieldwork_pressing.py`"
+    source:    "ED-IN-0631 (the design's approval)"
+
   - id:        H-1362
     tier:      1
     hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."
@@ -9080,14 +9106,14 @@ rows:
 
   - id:        H-1482
     tier:      1
-    hole:      "NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on the first-slate reader; on the common set (the test's own instrument, whose figures `attribute_top`'s effort settling leaves unmoved: re-read on the merged tree) it is 1.0, 1.0 and 0.5 at seeds 0, 1 and 2, so no single value is green at all three seeds."
+    hole:      "CLOSED 2027-01-01: the count took a person offered one option as decided, at every temperature. Over the readings that have a strict leader, 0.1 reads 156 of 250, 151 of 252 and 158 of 253 at seeds 0, 1 and 2, and 0.25 reads 111, 115 and 104, so H-96's rule, read over the readings the temperature can decide, picks 0.1, the value that ships (no two options tied in any of them). AS IT STOOD: NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on the first-slate reader; on the common set (the test's own instrument, whose figures `attribute_top`'s effort settling leaves unmoved: re-read on the merged tree) it is 1.0, 1.0 and 0.5 at seeds 0, 1 and 2, so no single value is green at all three seeds."
     kind:      "MECHANISM"
-    owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax` (red on the base; unchanged by this PR)"
+    owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax`"
     grade:     "measured"
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "a ruling on H-96's rule (on the first-slate reader it picks 0.0, the argmax whose alphabetical tie-break is the defect it remedies; on the common set it picks 1.0, 1.0 and 0.5 at seeds 0, 1 and 2); until then 0.1 ships and the `test_cr17` clause stays on the named-reds list"
+    unblocks:  "closed: nothing"
     cite:      "MEASURED 2026-12-16 on this branch's tree and on 74607db: the 9-value grid at seeds 0 1 2 through `decision_spread.read_decisions` (the test's own instrument) and, as a one-off, over each person's first slate. The tie and outvoted split of `Scene.decided` is not read here (no season was played for it)."
     source:    "workplan v16 R08.in/1 (open 74607db); S-R08.04's own rule: if no grid value reads green the temperature stays 0.1 and the grid reading goes to section 11"
 
@@ -9184,7 +9210,7 @@ rows:
 
   - id:        H-1204
     tier:      1
-    hole:      "ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
+    hole:      "PARTLY CLOSED 2027-01-01 (ED-IN-0638): her goal's first step waited on a court case naming the king, which no court may hear while he holds the throne (#805); it now waits on news of a motion against him, which reaches her in play. She petitions him and the lords now, with the news or without it, so nothing shows she acts because of it. AS IT STOOD: ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
     kind:      "MECHANISM"
     owner:     "`engine/season/data/verbs.py` and the seat rows' `remit_acts` (`issue` needs `remit:issue`); the `petition` referent class (`Complaint` only); `boot/realm.py::seed_seat_news`; the case runner's `harness/corpus_run.py::fold_prehistory` and `PREHISTORY_KEYS`"
     grade:     "measured"
@@ -9337,15 +9363,15 @@ rows:
 
   - id:        H-1688
     tier:      1
-    hole:      "PROVISIONAL-CONTENT: THE REALM'S THREE STANDING ENMITIES ARE MANDATORY GOAL STAGES. `goal_stages` gains `stages_restoration_evade_capture`, `stages_church_suppress_restoration` and `stages_hafenmark_church_influence_suppressed`, each the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
+    hole:      "PROVISIONAL-CONTENT: TWO OF THE REALM'S STANDING ENMITIES ARE MANDATORY GOAL STAGES. `goal_stages` gains `stages_restoration_evade_capture` and `stages_church_suppress_restoration` (a third, Hafenmark's against the Church, went with ED-FA-0144), each the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
     kind:      "CONTENT"
     owner:     "`engine/season/goals.yaml` (`goal_stages`)"
     grade:     "assumption"
-    default:   "the three rows"
+    default:   "the two rows"
     site:      "goals.yaml goal_stages"
     sweep:     []
     unblocks:  "R-06's goal-driven deliberation; Jordan's correction of which enmities press and what passes the first stage"
-    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the three rows at the end of goals.yaml, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686): ABLATED once on the integrated tree (current main 8be26571e + the pass, seed 0, two seasons, PYTHONHASHSEED=0): WITH this row need-org-goal deliberations 74, scenes about a goal 41, argue 46/38, conspire 57; WITHOUT it (goals.yaml from main) 10, 8, argue 57/46, conspire 73. `move`/`migrate` are the SAME with and without it (6/2 and 94-95/19-20): this row does not cause that shift (main alone reads move 9/2, migrate 81/2 since R04.c6/1). At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the two rows at the end of goals.yaml, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686): ABLATED once on the integrated tree (current main 8be26571e + the pass, seed 0, two seasons, PYTHONHASHSEED=0): WITH this row need-org-goal deliberations 74, scenes about a goal 41, argue 46/38, conspire 57; WITHOUT it (goals.yaml from main) 10, 8, argue 57/46, conspire 73. `move`/`migrate` are the SAME with and without it (6/2 and 94-95/19-20): this row does not cause that shift (main alone reads move 9/2, migrate 81/2 since R04.c6/1). At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
     source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
 
   - id:        H-1521
@@ -10085,6 +10111,8 @@ rows:
     site:      "Fixtures skill_seen, read by `loop/witness.py::_skill_shown`"
     sweep:     [null, [1, 4], [0, 5]]
     unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
 
   - id:        H-2436
     tier:      1
@@ -10096,6 +10124,8 @@ rows:
     site:      "Fixtures keeping_ob, read by `loop/keeping.py::keeping`"
     sweep:     ["plain", "routine", "demanding", "hard"]
     unblocks:  "a town kept well or badly by whoever holds it (ED-FA-0143)"
+    cite:      "ED-FA-0158 (Jordan: \"yes, approve the skills page for now\"); ED-FA-0167"
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 5.1"
 
   - id:        H-2437
     tier:      1
@@ -10107,8 +10137,8 @@ rows:
     site:      "`seam/wrappers/sigma.py::proceeding_input`, over the Fixtures of the same names (H-862, H-884, H-888)"
     sweep:     ["no settings", "rattle_gain 4", "rattle_gain 6, contempt_step 3", "rattle_gain 8"]
     unblocks:  "two debaters with opposite strengths, each on ground that suits them (ED-SC-0108)"
-    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
-    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+    cite:      "`engine/season/tests/test_sc_proceeding_host.py::test_two_debaters_with_opposite_strengths_each_lead_on_the_ground_that_suits_them` runs the shipped values; the sweep is recorded in the source."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 4"
 
 discharges:
   D1:   "row:H-01"

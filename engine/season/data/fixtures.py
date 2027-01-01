@@ -392,8 +392,8 @@ DEFAULT_FIXTURES = Fixtures(
     #
     # ⚠ THE VALUE IS CHOSEN ON A SWEEP BY A RULE, NOT ASSERTED: tau is the LARGEST grid value at
     # which REM-12's split (`harness/decision_spread.py --decisions`, the built realm) reads the
-    # sampler's top as the strict score leader in MORE THAN ONE HALF of the readings, among persons
-    # holding a pursuit vector, AND `test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_
+    # sampler's top as the strict score leader in MORE THAN ONE HALF of the readings that have one (a
+    # person offered one option is no reading: no temperature could change it), AND `test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_
     # temperature_control` passes. Between-world variety falls MONOTONICALLY with temperature,
     # because a hotter draw makes every world sample the same broad mixture.
     #
@@ -416,7 +416,7 @@ DEFAULT_FIXTURES = Fixtures(
     # ⚠ THE TEMPERATURE IS IN SCORE UNITS, AND SCORE MARGINS SCALE WITH `person_q.decisiveness` (the length of the
     # person's projected pursuit vector, shown on `decision/sheet.py::DevelopmentSheet`): the 46 persons holding a
     # question at round 0 of `build_realm(0)` read 0.14 to 0.89, so one temperature is a different draw for each.
-    # R08.in/1 (S-R08.04): re-read on the repaired slate, no value of the grid is green (`hole_register.yaml` H-1482), so 0.1 stands.
+    # R08.in/1 (S-R08.04): re-read 2027-01-01 over the readings with a strict leader, 0.1 is the grid's value again (`hole_register.yaml` H-1482).
     # [ASSUMPTION; medium; Jordan to correct; revert: choice_temperature 0.05, one re-pin] RE-DERIVED AT THE B12c CLOSE to 0.1 by Jordan's ruling (H-96's rule: the largest grid value at which the strict score leader tops more than one half of 498 readings; 0.1 reads 299 / 305 / 305 at seeds 0-2 after B12c.12, 0.25 reads 217 / 230 / 221, 0.05 reads 376 / 364 / 384 and was the largest only before B12c.12).
     # [JUSTIFIED: engine/season/hole_register.yaml H-96 -- `site: Fixtures choice_temperature`, graded `measured`; the alphabetical tie-break is the measured defect and this is the injected magnitude of its remedy, swept 0 / 0.01 / 0.02 / 0.03 / 0.05 / 0.1 / 0.25 / 0.5 / 1.0, the row's own `sweep:`]
     choice_temperature=0.1,
@@ -2105,6 +2105,14 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `None` and `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1361 -- `site: Fixtures press_level`, graded `assumption`; no document derives the level of one press, so it is injected at `minor` and swept None / minor / moderate]
     press_level="minor",              # `H-1361`, swept None (control) / minor (SHIPPED) / moderate
+    # `talk_patience`: how many questions somebody neither liked nor disliked takes from one person in a day (FIELDWORK; `decision/choose.py::patience_for`).
+    # [ASSUMPTION; Jordan to correct: the approved design's "about six turns for the whole day".]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2424 -- `site: Fixtures talk_patience`, graded `assumption`; the design says "about six" and marks it a guess]
+    talk_patience=6,                  # `H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12
+    # `press_weighs`: what being brought wholly round by a pressing is worth to the one pressed, in steps of regard, when they choose again whether to answer (`decision/choose.py::what_they_answer`).
+    # [ASSUMPTION; Jordan to correct: one step: it carries somebody who is cool toward the asker, and nobody who dislikes them.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2425 -- `site: Fixtures press_weighs`, graded `assumption`]
+    press_weighs=1.0,                 # `H-2425`, swept 0 (pressing changes nobody's answer, the control) / 1 (SHIPPED) / 3
     # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
     # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
     # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]
@@ -2188,7 +2196,7 @@ DEFAULT_FIXTURES = Fixtures(
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
     # B12c.18 (CP-T08-08 as AM-E-19 repairs it). HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP: a holder whose own ledger holds a `duty.taken` claim for a man sworn to a seat of his, whose
     # claimed season plus `oblige_term` falls within this many seasons of his newest claim and for whom he holds no later `term.renewed` claim, is asked the payment (`world_q.upkeep_due`: a `transfer` through the seat, from its rung, to where the
-    # man stands, for obligees x upkeep of the kind `default_store_kind`), and the oath's news reaches the holder of the seat it names (`epistemic._ch_post_remit`). `None` is the CONTROL and is SHIPPED: no question, no widened deposit, and every
+    # man stands, for obligees x upkeep of the kind `default_store_kind`). That the oath was sworn reaches the holder whatever this says (`loop/witness.py`). `None` is the CONTROL and is SHIPPED: no question, and every
     # hash is as before. Otherwise a whole number of seasons, at least 1 (refused at the reader). The flip is B98's.
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]

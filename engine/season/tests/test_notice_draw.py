@@ -97,8 +97,8 @@ def test_all_four_bands_occur(monkeypatch):
     seen: Counter = Counter()
 
     def spy(real):
-        def asked(w, pid, e, ch, trail=None):
-            band = real(w, pid, e, ch, trail)
+        def asked(w, pid, e, ch, trail=None, **kw):
+            band = real(w, pid, e, ch, trail, **kw)
             seen[band] += 1
             return band
         return asked
@@ -282,9 +282,9 @@ def test_a_telling_is_not_a_notice_draw(monkeypatch):
     asked = []
 
     def spy(real):
-        def seen(w, pid, e, ch, trail=None):
+        def seen(w, pid, e, ch, trail=None, **kw):
             asked.append(e.kind)
-            return real(w, pid, e, ch, trail)
+            return real(w, pid, e, ch, trail, **kw)
         return seen
 
     w = _realm_at_on(monkeypatch, spy)
@@ -327,7 +327,7 @@ def test_a_deed_in_secret_is_hidden_by_its_doers_deceit_and_may_reach_whoever_ke
     assert seen("p_mid") < plainly
     w.persons[FORGER].capability = {}
 
-    def heard(rank, lord=INVESTIGATOR, kinds=epistemic.COVERT_KINDS):
+    def heard(rank, lord=INVESTIGATOR, kinds=epistemic.COVERT_KINDS, aimed=False, **fx):
         monkeypatch.setattr(W.world_q, "lord_over", lambda _w, _rung: lord)
         monkeypatch.setattr(W, "COVERT_KINDS", kinds)
         out = 0
@@ -335,9 +335,12 @@ def test_a_deed_in_secret_is_hidden_by_its_doers_deceit_and_may_reach_whoever_ke
             def plant(w):
                 w.persons[INVESTIGATOR].capability = {"inquiry": rank}
                 monkeypatch.setattr(W, "observers_for", lambda w, e, mode, everyone: [pair for pair in epistemic.observers_for(w, e, mode, everyone) if pair[0] != INVESTIGATOR])
-            got, _d, done = _forged(ON, seed, plant=plant)
+            if aimed:
+                monkeypatch.setattr(N, "counterparty_of", lambda verb, payload: INVESTIGATOR)
+            got, _d, done = _forged(ON.sweep("fan_out_mode", fx["mode"]) if fx else ON, seed, plant=plant)
             out += any(c.predicate == done.kind and c.source == "inferred" for c in got.persons[INVESTIGATOR].ledger)
         return out
     able, untrained = heard(5), heard(0)
     assert able > untrained
-    assert heard(5, lord=None) == 0 and heard(5, kinds=frozenset()) == 0
+    assert heard(5, lord=None) == 0 and heard(5, kinds=frozenset()) == 0 and heard(5, mode="presence_only") == 0
+    assert heard(0, aimed=True) == untrained < 40            # that it was done against them tells them nothing by itself

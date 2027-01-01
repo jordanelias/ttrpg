@@ -41,6 +41,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.instruments import ALSO_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -61,9 +62,9 @@ from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_again
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, opening_kinds, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
-    content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
+    content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.states import state_line
@@ -78,7 +79,7 @@ from ..trace_log import TRACE
 from .budget import Allowance, days_taken, first_reply
 from .questions import assemble
 from ..data.verbs import CHOICE_SOURCED
-from ..data.verbs import ASKED_SOURCE, ASKER_CLASS
+from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND
 from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -174,8 +175,6 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it.
-HOLD_NEWS = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
 
 
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
@@ -200,7 +199,7 @@ def _sender_of(p: Person, seat: str, fx: "Fixtures", memo: Optional[dict]) -> st
         else:
             key = (said.when, said.lap)
             since = [c for c in p.ledger if (c.when, c.lap) > key]
-            if any(c.subject == seat and c.predicate in HOLD_NEWS for c in since):
+            if any(c.subject == seat and (c.predicate in opening_kinds(seat) or c.predicate in HOLD_CLOSE_KINDS) for c in since):
                 held = holders_named(since, seat)
             else:
                 held = () if heard_dead(p, said.value, key, fx) else (said.value,)
@@ -213,7 +212,7 @@ def _sender_of(p: Person, seat: str, fx: "Fixtures", memo: Optional[dict]) -> st
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
     `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject (or, for an act against a power, of its head seat), or the second side of a Record subject; on an answer to a writ, whoever
-    the person saw give it (`giver_seen`), else whoever their ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
+    the person saw give it (`giver_seen`), else whom its paper names (`giver_named`), else whoever their ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
     row = VERB_TABLE.get(c.verb)
@@ -232,6 +231,8 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
             return sent_by[0]
         # whoever they saw give the order gave it, whatever a rumour says since of who holds the post
         giver = giver_seen(p.ledger, own)
+        if giver in (None, p.id):      # nor whom the paper itself names
+            giver = giver_named(p.ledger, own)
         return giver if giver not in (None, p.id) else _sender_of(p, sent_by, fx, memo)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
@@ -308,8 +309,9 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     r = _bounded(memo[subject], clamp)
     offer = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)
     if isinstance(offer, tuple):      # v19 REGARD, ASKED: to what is thought of the maker ADD what is thought of the thing offered, and what its terms are worth to them
-        said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
-        r = _bounded(memo[subject] + regard(p, c.subject or "", fx) + terms_worth(p, said, offer[2]), clamp)
+        r = _bounded(offer_weighed(p, subject, c.subject or "", offer, fx), clamp)
+    if (also := (getattr(c, "operands", None) or {}).get(ALSO_KEY)) is not None:      # ED-FA-0144: an offer sent again with one more promise in it costs its maker that promise
+        r -= promise_cost(p, also, c.operands["to"], fx)
     if arm == "regard":
         return r
     # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.
@@ -792,7 +794,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
         slot = c.subject if row["slot"] == "subject" else (c.operands or {}).get(row["slot"])
         if slot != oid:
             continue
-        if c.verb in row["to_named"] and (c.operands or {}).get("to") not in q.told_to:      # v19: "tell the accused": said to anyone else it is ordinary talk
+        if c.verb in row["to_named"] and (c.operands or {}).get("to") not in dict(q.told_to).get((name, oid), ()):      # v19: "tell the accused": said to anyone else it is ordinary talk
             continue
         if row["once"] and (c.verb, oid) in q.card_done:      # v19: said or done once this season: the card stands, and doing it again is ordinary business
             continue
@@ -1036,6 +1038,7 @@ def settle_answers(ranked: list) -> list:
     out.decide = getattr(ranked, "decide", None)
     out.forgone_of = getattr(ranked, "forgone_of", None)
     out.leans = getattr(ranked, "leans", None)
+    out.visit = getattr(ranked, "visit", False)
     return out
 
 
@@ -1084,11 +1087,37 @@ def feeling_toward(p: Person, other: str, fx: "Fixtures") -> float:
     return (1.0 + gain) * share * _bounded(regard(p, other, fx), fx.get("stance_clamp"))
 
 
-def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None) -> Any:
+class FollowUp(NamedTuple):
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, and are pressed (once in a visit, ED-FI-0060)."""
+    who: str
+    on: str
+    press: bool = False
+
+
+def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:
+    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
+    [ASSUMPTION; medium; Jordan to correct]"""
+    c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on})
+    return score_total(score_terms(p, c, fx, deliberation_memo(p, fx), None, q)) > max(0.0, feeling_toward(p, other, fx))
+
+
+def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
+    """HOW MANY QUESTIONS `p` TAKES FROM SOMEBODY IN A DAY: `talk_patience`, and more or fewer by what they feel about them; one they would not answer wears them twice (`loop/resolve.py::_follow_ups`)."""
+    return max(1, fx.get("talk_patience") + round(feeling_toward(p, asker, fx)))
+
+
+def named_in(said: Any) -> tuple:
+    """WHAT AN ANSWER NAMES BESIDE WHAT WAS ASKED ABOUT, in the order heard: whose hand it was, who or what it touched, what it was said to be, and whom the speaker had it from."""
+    hand = getattr(said.pairing, "who", None)
+    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
+
+
+def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: Optional[float] = None) -> Any:
     """FIELDWORK (`proposals/2027-01-01-fieldwork-visit/` section 5): WHAT `p` SAYS, THERE AND THEN, TO `asker` WHO ASKS ABOUT `on`: a Candidate that tells them something or lies to them,
     `REFUSED`, or `UNKNOWN` where they remember nothing of it. Nobody rolls to answer (ED-IN-0615). The Candidates are the ones the question `asked` forms, scored and struck as any choice of
     theirs is; what they feel about the asker counts toward telling them the truth, and liking them against a lie (dislike is no reason for one), and saying nothing is worth nothing. It leans and is not certain, at the temperature of every other choice.
-    `pick(options)`, a played person's own hand, is given the same options and takes one.
+    `pick(options)`, a played person's own hand, is given the same options and takes one. `landed`, on [-1, 1]: how far being pressed on it has brought them round (`loop/resolve.py::_press`):
+    one reason to tell the truth among the rest, worth at its full what `press_weighs` steps of regard are. They choose afresh, so they may refuse again, or lie.
     [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" and a part of the truth are not formed yet]"""
     if not any(x.subject == on for x in p.ledger):
         return UNKNOWN
@@ -1099,7 +1128,9 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
         return UNKNOWN                  # what they remember of it is nothing anybody could pass on
     memo = deliberation_memo(p, fx)
     feels = feeling_toward(p, asker, fx)
-    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels) for x in cands}
+    gain, share = stance_scalers(fx)
+    brought = (1.0 + gain) * share * fx.get("press_weighs") * (landed or 0.0)
+    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels + brought) for x in cands}
     cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
     options = [*cands, REFUSED]
     if pick is not None and (taken := pick(tuple(options))) is not None:
@@ -1107,7 +1138,7 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
             raise Forbidden(f"{p.id} was asked about {on} and the answer was {taken!r}, which is none offered", "decision/choose.py::what_they_answer", needs="one of `options`, or `None`", law="FIELDWORK")
         return taken
     tau = fx.get("choice_temperature")
-    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}") if tau else 0.0)
+    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}{'' if landed is None else ':pressed'}") if tau else 0.0)
     return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
 
 
@@ -1612,6 +1643,7 @@ class Ranked(list):
     decide: Optional[Callable[[Candidate], str]] = None
     leans: Optional[Callable[[Candidate], bool]] = None         # v17 M.C: does the computed chooser lean to it (a score above 0)? `None` off a player's pick
     forgone_of: Optional[Callable[[Candidate, list], tuple]] = None
+    visit: bool = False     # FIELDWORK: a player means to go round the town, whomever they have named for it (`decision/sheet.py`)
     held: tuple = ()        # `((candidate, its terms), ...)`: what the person's own lines struck, best first, for the player's sheet, which still offers it (`decision/sheet.py`)
 
 
@@ -1808,10 +1840,13 @@ def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") ->
     if not owes:
         return ranked
     allow = Allowance.of(allow, fx)
-    written = [i for i, c in enumerate(ranked) if spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE]
-    owed = set(owes) & set(written)
+    def writes(c) -> bool:
+        return spends_form(allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form, c.verb) == WROTE
+
+    owed = {i for i in owes if writes(ranked[i])}
     if not owed:
         return ranked
+    written = [i for i, c in enumerate(ranked) if i in owed or writes(c)]
     out = Ranked(ranked)
     for slot, i in zip(written, [*(i for i in written if i in owed), *(i for i in written if i not in owed)]):
         out[slot] = ranked[i]
@@ -1876,6 +1911,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     aim up to fill his five. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
+    visit = visit or getattr(ranked, "visit", False)
     order = ranked              # as it was handed in: a second packing needs what it carries (`Ranked.leans`), which the filters below drop
     rule = fx.get("scene_packing_rule")
     require_member(

@@ -140,7 +140,7 @@ def _forget_commands(w, pid, strangers=False):
     return w
 
 
-def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command():
+def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command(monkeypatch):
     """G D2: a writ or an order is formed only on a man the sender reads as commanded, and the ones read here are commanded.
     The King reads p_npc_050 as sworn (`duty.taken`; the realm seeds the oath to `off_king`) and is offered a writ to no one
     else he knows; the Katepano reads p_npc_011 and is offered the order. Control: with nothing read neither forms a thing (the
@@ -150,10 +150,13 @@ def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command():
     assert "p_npc_050" in world_q.establishment_of(w, "off_king")
     assert _orders(_forget_commands(build_realm(1), "p_npc_020", strangers=True), "p_npc_020") == [], \
         "a writ formed on a man the King reads nothing of"
-    # CONTROL: it is the knowing that was stripped. He dislikes the Empire beside him from the first day (#1182), a reason to have his commanders drill, and as built he may order those he knows
+    # CONTROL: it is the knowing that was stripped. With a neighbour to fear, a reason to have his commanders drill, the King as built may order those he knows
     built = build_realm(1)
-    may = {m for m, *_ in world_q.drills_due(built, built.persons["p_npc_020"])}
-    assert may and may <= {a for v, a in _orders(built, "p_npc_020") if v == "dispatch"} and all(_commanded_by_a_seat(built, "p_npc_020", m) for m in may)
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "unfriendly_near", lambda *_a: True)
+        may = {x for x, *_ in world_q.drills_due(built, built.persons["p_npc_020"])}
+        assert may and may <= {a for v, a in _orders(built, "p_npc_020") if v == "dispatch"} and all(_commanded_by_a_seat(built, "p_npc_020", x) for x in may)
+        assert _orders(_forget_commands(build_realm(1), "p_npc_020", strangers=True), "p_npc_020") == []
     king = _orders(w, "p_npc_020", [("p_npc_050", "duty.taken")])
     assert [a for v, a in king if v == "issue"], "no writ formed to the man the King reads as sworn: the assertions below observe nothing"
     assert {a for v, a in king if v == "issue"} == {"p_npc_050"}      # an order may also go to those he only knows of, and every one is commanded (below)
