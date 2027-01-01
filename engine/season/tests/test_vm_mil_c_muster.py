@@ -224,3 +224,17 @@ def test_empty_mints_one_empty_army_per_faction_leader():
     assert armies and {r.subject_matter["faction"] for r in armies} <= waging and len(armies) == len({r.subject_matter["faction"] for r in armies}), "one per faction"
     assert all(not r.subject_matter["trained"] and not r.subject_matter["units"] for r in armies)
     assert all(world_q.army_of(w, r.subject_matter["faction"]) == r.id for r in armies), "each is held"
+
+
+def test_an_army_at_the_least_it_may_hold_has_no_man_to_spare_and_none_is_offered():
+    """game-state. The Church's army stands at the floor and over its peace target: it is offered no discharge, and one asked for by hand is refused. CONTROL: the same army with a thousand
+    men more has men to spare."""
+    w = build_realm(0)
+    rid, inquisitor = "army_fac_church_of_solmund_0", "p_npc_004"
+    rec = w.records[rid]
+    assert world_q.army_men(rec.subject_matter) == world_q.army_floor(), "premise: it stands at the floor"
+    assert rid not in dict(world_q.army_needs(w, w.persons[inquisitor]))["surplus"]
+    cohort = next(c for sf in rec.subject_matter["units"] for c, _n in sf["assigned"])
+    rec.subject_matter = {**rec.subject_matter, "trained": [*rec.subject_matter["trained"], [cohort, "levy", 1000]]}
+    w.discard_caches()
+    assert rid in dict(world_q.army_needs(w, w.persons[inquisitor]))["surplus"]

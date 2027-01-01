@@ -182,6 +182,18 @@ def test_a_lord_who_heard_his_harbour_was_damaged_knows_where_to_order_it_mended
     assert site.rung in world_q.worn_known(w, lord)
 
 
+def test_a_lord_who_heard_his_harbour_was_left_at_nothing_orders_nobody_to_mend_it():
+    """It is past mending (`_eff_restore`). CONTROLS: with the torn ground's pull off it is not, and a harbour left with little is not."""
+    for condition, pull, known in ((0, None, False), (0, 0, True), (1, None, True)):
+        w = _fresh()
+        if pull is not None:
+            w.fixtures = w.fixtures.sweep("lattice_coupling", pull)
+        site = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour")
+        lord = next(p for p in sorted(w.persons.values(), key=lambda p: p.id) if not p.is_cohort)
+        lord.ledger.append(Claim(id="c_worn", holder=lord.id, subject=site.id, predicate="condition.worn", value=condition, when=1, source="firsthand", confidence=1000, visibility="own"))
+        assert (site.rung in world_q.worn_known(w, lord)) is known, (condition, pull)
+
+
 def test_a_holder_hears_that_a_storm_wore_his_harbour_and_no_one_else_does():
     """A holder hears of the state of what he holds: the storm's fifth reaches the holder of the harbour's land wherever he stands. CONTROL: `site_news_step` 0, he is not told."""
     for step, told in ((200, True), (0, False)):
