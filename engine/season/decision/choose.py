@@ -42,7 +42,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.instruments import ALSO_KEY
-from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
+from ..data.verbs import CLEARED_KIND, CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -672,6 +672,8 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
         kinds -= {LAND_GIVEN}
     if (c.operands or {}).get(CONDEMNS_KEY) is None:          # to speak of somebody is no judgment on them (`loop/resolve.py` emits it for a judgment alone)
         kinds -= {CONDEMNED_KIND}
+    if (c.operands or {}).get(CLEARS_KEY) is None:
+        kinds -= {CLEARED_KIND}
     if not kinds:
         return 0.0
     about = [p.id] if kinds & DONE_FOR_SELF else sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})

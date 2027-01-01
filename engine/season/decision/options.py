@@ -22,7 +22,7 @@ from ..data.content import gravity, untried
 from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import AGAIN_KEY, CONDEMNS_KEY, DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.verbs import AGAIN_KEY, CLEARS_KEY, CONDEMNS_KEY, DENIES_KEY, NOT_SO, DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import ADMIT_ACT, HEAD_SEATS, faction_prop_id
@@ -73,7 +73,7 @@ from ..queries.person_q import (
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
-from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, bedridden, confined, fade_of, in_custody
+from ..state.carriers import Said, Act, Candidate, Claim, Person, Question, Record, View, bedridden, confined, fade_of, in_custody
 from ..trace_log import TRACE
 
 # v9 IN-12 step 7: THE CLASS A HELD WRIT RIDES THE QUESTION AS -- the carrier's own type name, which is
@@ -1164,6 +1164,15 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             doer = key.split(ERRAND_SEP)[0]
             if cid in mine:
                 out.append(Candidate("utter", doer, {"subject": doer, "said": deed_told(p, mine[cid], fx, tick), "mood": "HOLDS", CITES_KEY: (cid,), CONDEMNS_KEY: key, **({AGAIN_KEY: True} if again else {})}))
+        # A LIE SHOWN FALSE: to say before the people, as the judgment was given, that it was not so, by the word they now believe, and who first told the story (`world_q.judgments_to_take_back`)
+        for row in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "judgment_to_take_back_by"):
+            doer, key, (cid, teller) = row[0], ERRAND_SEP.join(row[:4]), row[4:]
+            if cid in mine:
+                out.append(Candidate("utter", doer, {"subject": doer, "said": cited_said(mine[cid]), "mood": "HOLDS", CITES_KEY: (cid,), CLEARS_KEY: key, **({LIE_AGAINST_KEY: teller} if teller else {})}))
+    for verb, judge, key in (i.split(ERRAND_SEP, 2) for i, name in q.occasions if name == "judged_falsely_by"):      # and, for the one judged or whoever saw it, to tell the judge so; the one who did it can only lie
+        if verb not in withheld and person_side_eligible(p, VERB_TABLE[verb]):
+            doer = key.split(ERRAND_SEP)[0]
+            out.append(Candidate(verb, doer, {"subject": doer, "to": judge, "said": Said(doer, NOT_SO, key, fx.get("confidence_default")), DENIES_KEY: key, **({LIE_GAIN_KEY: "hides", LIE_AGAINST_KEY: judge} if verb == "lie" else {})}))
     # ED-FA-0144, A YES ON A CONDITION: an offer of theirs that would be taken with one more promise may be sent once more, with it (`world_q.asked_back`)
     if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})

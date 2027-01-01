@@ -3,13 +3,15 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
-from ..data.verbs import AGAIN_KEY, CONDEMNED_KIND, CONDEMNS_KEY
+from ..data.verbs import AGAIN_KEY, CLEARED_KIND, CLEARS_KEY, CONDEMNED_KIND, CONDEMNS_KEY, DENIES_KEY, NOT_SO
 from ..decision.choose import house_term, occasion_of
 from ..epistemic import Seen
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q as Q
+from ..seam.contest import Resolution
 from ..state.carriers import Act, Candidate, Claim, Event, Tenure
 from .test_in10_record_operands import _formed
+from .test_in12_covenant import _move
 
 KING, DUCHESS, DUKE, CONFESSOR = "p_npc_020", "p_npc_050", "p_npc_052", "p_npc_021"
 
@@ -29,8 +31,14 @@ def _judgments(w, who):
 
 
 def _declares(w, cand, n=0):
+    return _acts(w, CONFESSOR, cand, n)
+
+
+def _acts(w, who, cand, n):
     d = SeasonDriver(w)
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [act := Act(f"a_judge{n}", CONFESSOR, "utter", payload=dict(cand.operands), day=1, form="met")], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    if cand.verb == "tell":          # whether they will hear him out is a draw of its own
+        d._contest = lambda w, token, a, *_a, **_k: d._fold(w, token, a, Resolution("Success", {}))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act := Act(f"a_judge{n}" if who == CONFESSOR else f"a_{who}{n}", who, cand.verb, payload=dict(cand.operands), day=1, form="met")], contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     d.act_of.update((e.id, act) for e in out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
@@ -172,3 +180,70 @@ def test_a_wrong_put_right_is_not_judged_and_the_next_is_not_the_same_wrong_agai
     w.tick += 1
     _heard(w, CONFESSOR, KING, "transfer.made", DUKE, 3)
     assert _judgments(w, CONFESSOR) == []
+
+
+def _told_a_lie(w, liar):
+    """The Confessor hears from `liar` that the King levied on a town of the Duchess's, which he did not, as sure of it as he was of such a lie in play (43), and judges him for it. The town."""
+    town = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == "fac_hafenmark")
+    w.persons[CONFESSOR].ledger.append(Claim("c_lie", CONFESSOR, KING, "requisition.taken", True, w.tick, "told_by", 43, "own", 0, chain=(liar,), touched=town))
+    w.discard_caches()
+    assert CONDEMNED_KIND in _declares(w, _judgments(w, CONFESSOR)[0][1])
+    return town
+
+
+def _answers(w, who, key):
+    return [(c, q) for q in Q.questions_for(w, w.persons[who]) for c in _formed(w, who, q) if (c.operands or {}).get(key)]
+
+
+def _denied(w, who, cand, n):
+    """`who` says to the Confessor, in the room, what `cand` says, through the fold and the witnessing: the kinds of what came of it."""
+    _move(w, who, Q.place_of(w, CONFESSOR))
+    return _acts(w, who, cand, n)
+
+
+def test_an_innocent_king_tells_the_confessor_so_is_believed_and_the_lie_falls_on_whoever_told_it():
+    """He did no such thing and can say so, once; the Confessor, who thinks better of him than of the one who told the tale, takes the judgment back before the people. Whoever hears that holds no wrong against the King and the lie
+    against its teller; a churchman who did not hear it still holds the wrong. CONTROL: the Duke, who saw nothing, has nothing to say."""
+    w = build_realm(0)
+    fx, liar, heard, deaf = w.fixtures, "p_npc_088", w.persons["p_npc_034"], w.persons["p_npc_038"]
+    w.persons[CONFESSOR].stance.append((KING, 1.0, 3.0))
+    _told_a_lie(w, liar)
+    assert _answers(w, DUKE, DENIES_KEY) == [] == _answers(w, CONFESSOR, CLEARS_KEY)
+    told = {(c.verb, c.operands["to"]) for c, _q in _answers(w, KING, DENIES_KEY)}
+    assert told == {("tell", CONFESSOR)}
+    cand, q = _answers(w, KING, DENIES_KEY)[0]
+    assert occasion_of(w.persons[KING], cand, q, fx)[1] == "judged_falsely"
+    assert "news.told" in _denied(w, KING, cand, 0)
+    assert _answers(w, KING, DENIES_KEY) == [], "said once"
+    back, _q = _answers(w, CONFESSOR, CLEARS_KEY)[0]
+    blame = lambda p: person_q.regard_parts(p, KING, fx).harmed
+    assert blame(heard) < 0.0 and blame(deaf) < 0.0
+    w.tick += 1
+    kept = list(deaf.ledger)
+    assert CLEARED_KIND in _declares(w, back, 1)
+    deaf.ledger[:] = kept
+    w.discard_caches()
+    assert blame(heard) == 0.0 > blame(deaf)
+    assert person_q.distrusts(heard, liar, fx) and not person_q.distrusts(deaf, liar, fx)
+    assert _answers(w, CONFESSOR, CLEARS_KEY) == [] == _judgments(w, CONFESSOR), "once, and not judged again on the same story"
+
+
+def test_an_innocent_king_whose_word_the_confessor_does_not_trust_is_not_cleared():
+    """The same, but the Confessor thinks ill of the King. CONTROL: with the King trusted he takes it back (the test above)."""
+    w = build_realm(0)
+    w.persons[CONFESSOR].stance.append((KING, -3.0, 3.0))
+    _told_a_lie(w, "p_npc_088")
+    cand, _q = _answers(w, KING, DENIES_KEY)[0]
+    assert "news.told" in _denied(w, KING, cand, 0)
+    assert any(c.predicate == NOT_SO for c in w.persons[CONFESSOR].ledger)
+    assert _answers(w, CONFESSOR, CLEARS_KEY) == []
+
+
+def test_a_king_who_did_it_can_only_lie_and_one_who_saw_it_done_by_another_can_say_so():
+    w = build_realm(0)
+    town = _told_a_lie(w, "p_npc_088")
+    w.persons[DUKE].ledger.append(Claim("c_saw", DUKE, "p_npc_088", "requisition.taken", True, w.tick, "firsthand", 100, "own", 0, touched=town))
+    w.persons[KING].ledger.append(Claim("c_did", KING, KING, "requisition.taken", True, w.tick, "firsthand", 100, "own", 0, doer=KING, touched=town))
+    w.discard_caches()
+    assert {c.verb for c, _q in _answers(w, DUKE, DENIES_KEY)} == {"tell"}
+    assert {c.verb for c, _q in _answers(w, KING, DENIES_KEY)} == {"lie"}
