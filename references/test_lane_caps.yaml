@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: a ruler does not judge the case they brought (`ED-SC-0110`, `ED-SC-0111`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          a king, duke or duchess is not on the bench of a case they brought and no post of theirs rules it; the justice they named does; with that post empty and nobody else to sit it waits, and the empty post comes before the ruler
       - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
         added: 1
         behaviour: >-
