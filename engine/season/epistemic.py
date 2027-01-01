@@ -52,7 +52,7 @@ from .data.rosters import (
 from .data.verbs import GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
-from .state.containment import ancestry, edge_named
+from .state.containment import ancestry, edge_named, kept_of_event
 from .state.gate import BENCH_BASIS, claim_titles, purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
@@ -578,6 +578,10 @@ def place_concealment(w: World, subject: Optional[str], pid: str) -> float:
 # RECIPIENT."* A channel that needed the emitter to name someone would be a different design.
 # ---------------------------------------------------------------------------
 
+def _placed(w: "World", e) -> Optional[str]:
+    return world_q.event_place(w, e, homes=cache.home_index(w))
+
+
 def _ch_co_located(w: "World", e, pid) -> bool:
     """⚠ READS THE BARRIER'S PRESENCE INDEX (`cache.presence_index`), NOT `world_q.presence` DIRECTLY,
     which would rebuild the answer with a full `w.tenures` scan for every (event, person) pair.
@@ -592,7 +596,7 @@ def _ch_co_located(w: "World", e, pid) -> bool:
     (`narrow < total`) could not tell a channel broken CLOSED from one working — §0.1 pt 2.
     `world_q.place_of` carries that order (its own docstring names the hazard) and adds the
     Record/Date limbs `ARCH §F.14` asked for."""
-    place = world_q.event_place(w, e, homes=cache.home_index(w))
+    place = kept_of_event(_placed, w, e)
     if place is None:
         return False
     then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
@@ -697,7 +701,7 @@ def _ch_witness_key(w: "World", e, pid) -> bool:
     # AND A PERSON WHOSE OWN LOCATION THE EVENT CLOSED, whom `co_located` places nowhere (`_location_closed`). It credits this channel's `claim_source`.
     if _location_closed(w, e, pid):
         return True
-    anchor = anchor_of(w, e)
+    anchor = kept_of_event(anchor_of, w, e)
     if anchor is None:
         return False
     if pid == anchor:
@@ -1038,7 +1042,7 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
     mine = _watches(w).get(pid)
     if not mine:
         return None
-    at = world_q.event_place(w, e, homes=cache.home_index(w))
+    at = kept_of_event(_placed, w, e)
     if at is None:
         return None
     above = ancestry(w, at)
@@ -1289,12 +1293,9 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]
     order = [c for c in WITNESS_CHANNELS if c in live]
-    out = []
-    for pid in everyone:
-        ch = next((c for c in order if CHANNEL_PREDICATES[c](w, e, pid)), None)
-        if ch is not None:
-            out.append((pid, ch))
-    return out
+    with w.reading():                # nobody's witnessing writes anything, so what each asks of the one Event is answered once
+        found = ((pid, next((c for c in order if CHANNEL_PREDICATES[c](w, e, pid)), None)) for pid in everyone)
+        return [(pid, ch) for pid, ch in found if ch is not None]
 
 
 NOTICE_ROLL = "social_contest.roll"      # [canonical: references/module_contracts.yaml §composition_roles social_contest.roll] the composition row whose module composes the obstacle and rolls one draw

@@ -1305,12 +1305,12 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     broken_of = {pid: broken_by(w.persons[pid], violated, hold, mass, reading) for pid in everyone}
     # A person can be vindicated only on a primary pursuit the act honours that he already holds a count on.
     healable_of = {pid: tuple(e for e in upheld_by(w.persons[pid], upheld, hold, mass) if w.persons[pid].scar.get(e, 0) > 0)
-                   for pid in everyone} if upheld else {}
+                   for pid in everyone if any(n > 0 for n in w.persons[pid].scar.values())} if upheld else {}
     if not any(broken_of.values()) and not any(healable_of.values()):
         return
     mode = w.fixtures.get("fan_out_mode")
     exclude_actor = bool(w.fixtures.get("scar_excludes_actor"))
-    w.discard_caches()
+    w.discard_caches(unless_ties_stand=True)
     # Only a person with something broken (or something to heal) can be scarred, so only they are asked whether they saw
     # it: `observers_for` judges each person alone and answers in the order it is given, so the
     # filtered list yields the same persons, in `everyone`'s order, as WITNESS's call would.

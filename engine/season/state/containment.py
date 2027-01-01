@@ -21,6 +21,7 @@ not change what the walk traces.
 from __future__ import annotations
 
 import functools
+import operator
 
 from typing import Optional
 
@@ -31,8 +32,8 @@ from ..trace_log import TRACE
 # and the import-cycle instrument counts a guarded import as an edge. The type is named as a string.
 
 
-#: The kinds `edges_of` and `edges_to` read off the view outside a parallel map: those asked inside loops (oaths and commitments beside seats and places).
-VIEWED = ("hold", "contain", "oblige", "commit")
+#: The kinds `edges_of` and `edges_to` read off the view outside a parallel map: those asked inside loops (oaths, commitments and restraints beside seats and places).
+VIEWED = ("hold", "contain", "oblige", "commit", "detain", "ban")
 
 
 class _LiveEdges:
@@ -43,16 +44,23 @@ class _LiveEdges:
     `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
 
     THE BOUND. The edges are filed by `(kind, subject)` (`by`), by `(kind, object)` (`to`), by `kind` (`all`) and by id (`ids`). Outside a
-    parallel map only `edges_of` and `edges_to` a `VIEWED` kind, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
+    parallel map only `edges_of` and `edges_to` a `VIEWED` kind, `edge_named` and `descendants`, read it; every other question scans the store there (`_frozen`). Any of these rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
     The game does neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand must discard."""
-    __slots__ = ("stamp", "by", "to", "all", "ids")
 
-    def __init__(self) -> None:
-        self.stamp = None
-        self.by: dict = {}
-        self.to: dict = {}
-        self.all: dict = {}
-        self.ids: dict = {}
+    def __init__(self, stamp: tuple, tenures) -> None:
+        self.stamp, self._tenures = stamp, tenures
+
+    def _filed(self, key) -> dict:
+        out: dict = {}
+        for t in self._tenures:
+            out.setdefault(key(t), []).append(t)
+        return out
+
+    # Each is filed when it is first asked for: a write that moves the stamp is mostly followed by a question from one end alone.
+    by = functools.cached_property(lambda self: self._filed(operator.attrgetter("kind", "subject")))
+    to = functools.cached_property(lambda self: self._filed(operator.attrgetter("kind", "object")))
+    all = functools.cached_property(lambda self: self._filed(operator.attrgetter("kind")))
+    ids = functools.cached_property(lambda self: {t.id: t for t in reversed(self._tenures)})      # the first of an id
 
 
 def _view(w: "World") -> Optional["_LiveEdges"]:
@@ -62,18 +70,18 @@ def _view(w: "World") -> Optional["_LiveEdges"]:
     view already built AND still carrying the current stamp is read (`World.barrier_cache_get` builds nothing)."""
     stamp = w.tenure_extent()
     if w.in_parallel_map:
-        view = w.barrier_cache_get("live_edges")
-        return view if view is not None and view.stamp == stamp else None
-    view = w.cache_at_barrier("live_edges", _LiveEdges)
-    if view.stamp != stamp:
-        view.by, view.to, view.all, view.ids = {}, {}, {}, {}
-        for t in w.tenures:
-            view.by.setdefault((t.kind, t.subject), []).append(t)
-            view.to.setdefault((t.kind, t.object), []).append(t)
-            view.all.setdefault(t.kind, []).append(t)
-            view.ids.setdefault(t.id, t)
-        view.stamp = stamp
-    return view
+        kept = w.barrier_cache_get("live_edges")
+        return kept[0] if kept is not None and kept[0].stamp == stamp else None
+    kept = w.cache_at_barrier("live_edges", lambda: [None])
+    if kept[0] is None or kept[0].stamp != stamp:
+        kept[0] = _LiveEdges(stamp, w.tenures)
+    return kept[0]
+
+
+def file_edges(w: "World") -> None:
+    """Every filing of the view made now, before a parallel map: nothing inside one builds anything."""
+    view = _view(w)
+    view.by, view.to, view.all, view.ids
 
 
 def _frozen(w: "World") -> Optional["_LiveEdges"]:
@@ -95,6 +103,16 @@ def kept_while_reading(fn):
         out = kept[key]
         return list(out) if type(out) is list else out
     return ask
+
+
+def kept_of_event(read, w, e):
+    """`read(w, e)`, worked out once for each Event inside `World.reading()` as `kept_while_reading` keeps a reading of ids: an Event is no key, so it is kept by which one it is, and held beside its answer."""
+    if w.kept is None:
+        return read(w, e)
+    key = read, id(e)
+    if key not in w.kept:
+        w.kept[key] = e, read(w, e)
+    return w.kept[key][1]
 
 
 def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
@@ -132,7 +150,7 @@ def edge_named(w: "World", tid: str) -> Optional["Tenure"]:
     """The Tenure with this id (the first in `w.tenures` order), or `None`. `notice.py::notice` asks it once per change for each pair that reaches its last test
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event through `epistemic._public_edge_ends`, and
     `hold_holder_news` makes the same lookup once more per change."""
-    view = _frozen(w)
+    view = _view(w)           # an id is never rewritten, so what moves no stamp moves no answer here
     return view.ids.get(tid) if view is not None else next((t for t in w.tenures if t.id == tid), None)
 
 

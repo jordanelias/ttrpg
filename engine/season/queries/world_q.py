@@ -6215,6 +6215,7 @@ def opened_by_acts(w: World, edges: tuple) -> dict:
     return out
 
 
+@kept_while_reading
 def establishment_of(w: World, office_id: str) -> list[str]:
     """§11 -- *"the named persons the office employs. Finite, contested, durable."* -- AS A QUERY
     OVER LIVE `oblige` TENURES, the persons obliged to this seat, in `w.tenures` order.
