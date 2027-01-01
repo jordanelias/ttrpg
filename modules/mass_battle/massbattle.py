@@ -31,7 +31,7 @@ from modules.mass_battle.percell import file_key
 from modules.mass_battle.resolution import tracing
 from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
-                                               build_unit as _build_oob_unit, validate_standing_orders, units_needed)
+                                               build_unit as _build_oob_unit, line_width, validate_standing_orders, units_needed)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
 from modules.mass_battle.terrain import (TERRAIN_DICE, WALLS, WALLS_DEFENDER_DR,
                                              river_crossed, terrain_row_for_territory)
@@ -455,7 +455,13 @@ def _cohort_namer(oob):
 _HEADCOUNT_LINE_TYPE = 'light_infantry'
 
 
-def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None):
+def _headcount_order(weight):
+    """The order of battle of a side that carries none: `_HEADCOUNT_LINE_TYPE` units, the line cut as every headcount side is (B17.16, `_cut`) and named `line`, `line_2`, ... `_oob_unit` says what sizes it."""
+    sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
+    return OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t) for i, t in enumerate(sizes)))
+
+
+def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None, wall=None):
     """The Army for a side when the field carries orders of battle (ED-IN-0306). `oob` None -> a single
     `_HEADCOUNT_LINE_TYPE` `UnitRow`, so both sides deploy by the same rule. Its size is the most the side's
     `weight` could put under arms, `under_arms_cap(weight)` (`troop_types/recruitment.py`), NOT the bare weight:
@@ -464,13 +470,8 @@ def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None):
     revert: `max(float(weight), _MIN_TROOPS)`, and a headcount side is a tenth the army it could muster.]
     Built with `faction` 'A'/'B', the engine's deployment convention, rather than `_weighted_unit`'s side names:
     the sides must start on opposite rows, which the single-line path's shared (8, 12) never needed. `foe` is the other side's order of battle
-    (None for a headcount side, which carries no missile arm), read by the approach rule of an `auto` formation."""
-    if oob is None:
-        # B17.16: the headcount line is cut into units as every headcount side is (`_cut`), named `line`, `line_2`, ...
-        sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
-        oob = OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t)
-                                  for i, t in enumerate(sizes)))
-    army = _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
+    (None for a headcount side, which carries no missile arm), read by the approach rule of an `auto` formation; `wall` is how wide it stands on a wall this side storms (`orderofbattle._waves`)."""
+    army = _build_oob_unit(oob or _headcount_order(weight), f'side_{side.lower()}', side, morale_start=morale_start, foe=foe, wall=wall)
     for unit in army.units:                  # v17 ARMY/3: the side's marshalled fall-back point, to each unit that carries no order of its own
         unit.orders = unit.orders or _retreat_orders(retreat_at)
     return army
@@ -729,6 +730,11 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=(()
     return on_window, taken, unresolved
 
 
+def _wall_strength(walls_dr):
+    """How strong a WALLS field's wall is, on `terrain.WALLS_DEFENDER_DR`'s scale: that much where nothing names it, 0 for one worn until it covers nobody (`field_walls_dr` times its condition, floored, so below a third), a breach."""
+    return WALLS_DEFENDER_DR if walls_dr is None else walls_dr
+
+
 def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None, interventions=(), officer_pools=((), ()), duel=None, duel_inputs=()):
     """`run_battle` plus the finished field's typed outcome (`_grade`; `resolve_field` is its only caller).
 
@@ -768,10 +774,10 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         # open field (cover 1), 1 a third of it. [ASSUMPTION: linear in the DR it replaces -- basis: the sweep's arms (3 / 0 / 1) must
         # still read the walled field, the open field and a weaker wall; reversible: this line]. `dr` is no longer touched: the
         # contact draw reads armour from the troop row, never a subtracted DR.
-        walls = WALLS_DEFENDER_DR if walls_dr is None else walls_dr
+        walls = _wall_strength(walls_dr)
         unit_b.cover = max(0.0, 1.0 - (1.0 - COVER_WALLS) * walls / WALLS_DEFENDER_DR)
-        # A MAN STORMING A STANDING WALL HAS ONE HAND FOR HIS WEAPON until it is carried where he storms it (`Unit.wall_carried`); the men on it use what they carry. A wall worn until it covers nobody (`walls` 0: `field_walls_dr` times its condition,
-        # floored, so below a third) is a breach, stormed as the open field is. [ASSUMPTION; Jordan to correct; revert: `climbing` False]
+        # A MAN STORMING A STANDING WALL HAS ONE HAND FOR HIS WEAPON until it is carried where he storms it (`Unit.wall_carried`); the men on it use what they carry. A breach (`_wall_strength` 0) is
+        # stormed as the open field is. [ASSUMPTION; Jordan to correct; revert: `climbing` False]
         unit_a.climbing = walls > 0
     else:
         off_d, def_d = TERRAIN_DICE.get(terrain, (0, 0))
@@ -1007,6 +1013,10 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     stance_a, stance_b = inp.stances
     morale_a = _morale_start(stance_a)
     morale_b = _morale_start(stance_b)
+    # No territory: `river_crossed` answers False and the lookup OPEN_FLAT. WALLS outranks a crossing
+    # (`terrain_row_for_territory`), so a fortified field does not derive one.
+    crossing = inp.fort_level <= 0 and river_crossed(inp.origin, inp.territory, geography=inp.geography)
+    terrain = terrain_row_for_territory(inp.territory, inp.fort_level, crossing, geography=inp.geography)
     oob_a, oob_b = inp.orders_of_battle or (None, None)
     armies = oob_a is not None or oob_b is not None
     # CP-T04-02: each side's standing order's role, `None` for a side holding none (`inp.orders` unset is both).
@@ -1031,7 +1041,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
         # ED-IN-0306: a side with an order of battle fights as that order says. Its headcounts are authoritative,
         # so `troops_a`/`troops_b` (the host's count) are not applied to it -- recruiting is what bounds an
         # order of battle's size (phase 2), and scaling it here would silently overrule that.
-        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b, retreat_a)
+        storm = {'wall': line_width(oob_b or _headcount_order(weight_b))} if terrain == WALLS and _wall_strength(inp.walls_dr) > 0 else {}
+        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b, retreat_a, **storm)
         unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a, retreat_b)
         # B17.03: an army's parts are its cohorts; a headcount side facing one names none.
         namers = tuple(None if oob is None else _cohort_namer(oob) for oob in (oob_a, oob_b))
@@ -1046,11 +1057,5 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
         if record is not None:
             army.commander = record
         army.obey_pool_add, army.obey_pool_floor, army.obey_task = inp.pool_add, inp.pool_floor, inp.obey_task
-    # No territory: `river_crossed` answers False and the lookup OPEN_FLAT. WALLS outranks a crossing
-    # (`terrain_row_for_territory`), so a fortified field does not derive one.
-    crossing = inp.fort_level <= 0 and river_crossed(inp.origin, inp.territory, geography=inp.geography)
-    return _run_and_grade(unit_a, unit_b,
-                          terrain_row_for_territory(inp.territory, inp.fort_level, crossing,
-                                                    geography=inp.geography),
-                          rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts, decide=decide,
+    return _run_and_grade(unit_a, unit_b, terrain, rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts, decide=decide,
                           interventions=inp.interventions, officer_pools=inp.officer_pools, duel=duel, duel_inputs=inp.duel_inputs)

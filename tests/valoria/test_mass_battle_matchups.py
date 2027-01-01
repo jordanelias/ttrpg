@@ -487,3 +487,28 @@ def test_a_wall_is_not_open_ground():
     assert in_the_open[0] and in_the_open[1] != 'front' and in_the_open[2] != 'F', in_the_open
     assert on_the_wall == (False, 'front', 'F')
     assert read(end)[1:] == in_the_open[1:] and folk.behind_wall(horse, [min(folk.cell_ids())])
+
+
+def test_a_wall_is_stormed_in_waves(monkeypatch):
+    """Game-state, lane mass_battle, < 5 s. The 30,312 a forced war sent against 6,057 townspeople: at their wall the three units of heavy foot go up first, all but as wide as the town's whole line, and each body of levy behind in a line of its own, no unit
+    standing in another. Through a breach, as in the open, every one of them stands in one row. Falsifier: `orderofbattle._waves` gives every unit 0, and the levy stand beside the foot, whose middle is 90 files off the town's."""
+    kit = (('cavalry', 920), ('cavalry', 900), ('crossbow', 1154), ('crossbow', 1130), ('heavy_infantry', 2237), ('heavy_infantry', 2234), ('heavy_infantry', 2233), ('levy', 9752), ('levy', 9752))
+    rows = OrderOfBattle(tuple(UnitRow(f'{t}-{i}', t, float(n)) for i, (t, n) in enumerate(kit)))
+    fields = []
+    monkeypatch.setattr(massbattle, '_run_and_grade', lambda a, b, *_a, **_k: fields.append((a, b)))
+    for walls in (3, 0):
+        massbattle.resolve_field(MassBattleInput(weights=((30.312,), (6.057,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE, orders_of_battle=(rows, None)))
+
+    def foot(army):
+        """Where each unit of the first line's foot stands: its front row, its first file and its last."""
+        at = [list(u.cell_positions().values()) for u in army.units if u.troop_type in ('heavy_infantry', 'levy')]
+        return [(min(r for r, _c in p), min(c for _r, c in p), max(c for _r, c in p)) for p in at]
+    (stormers, town), (through, _town) = fields
+    front = foot(stormers)
+    line = [c for u in town.units for _r, c in u.cell_positions().values()]
+    assert front[0][0] == front[1][0] == front[2][0] < front[3][0] < front[4][0]
+    assert abs((front[2][2] - front[0][1]) - (max(line) - min(line))) < 11 and abs((front[2][2] + front[0][1]) - (max(line) + min(line))) <= 2
+    assert abs((front[3][1] + front[3][2]) - (front[4][1] + front[4][2])) <= 2, 'each wave is centred on the one before'
+    stand = [p for u in stormers.units for p in u.cell_positions().values()]
+    assert len(set(stand)) == len(stand)
+    assert len({row for row, _lo, _hi in foot(through)}) == 1

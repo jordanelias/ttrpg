@@ -1216,7 +1216,7 @@ def stand_strain(unit_a, unit_b, pairs, t):
         for atom, cells in ((p['atom_a'], p['a_cells']), (p['atom_b'], p['b_cells'])):
             if cells:
                 engaged.setdefault(id(atom), set()).update(cells)
-                atom._fought = getattr(atom, '_fought', 0) or getattr(unit_a, '_bout', 0) or 1   # the first bout it came to blows in (`contact_draw._side_rolls`); an army holds while a formed unit of it has not fought (`Army.line_gone`)
+                atom._fought = True   # an army holds while a formed unit of it has not fought (`Army.line_gone`)
         for dfd, atk, mine, theirs in ((p['atom_a'], p['atom_b'], p['a_cells'], p['b_cells']), (p['atom_b'], p['atom_a'], p['b_cells'], p['a_cells'])):
             if not (dfd.routed or atk.routed or atk.disordered):
                 contacts.setdefault(id(dfd), []).append((atk, mine, theirs))

@@ -247,9 +247,8 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
         side_on_a, side_on_d = a_mods.get(c, 0.0) <= -0.5, mean_mod <= -0.5   # struck nearer the flank than the front: the other arm
         if not fight_a:
             continue
-        # a wall: where it is carried, the men who held it have no cover and the men who stormed it have both hands, for the blows of both. Until then the stormers strike one-handed, and are struck as men on a ladder only to the end of
-        # the bout in which their unit first came to blows; those still there after the lull are up (`ED-MB-0193`)
-        over = dfd.wall_carried(targets) if unit_atk.climbing else unit_d.climbing and (0 < getattr(dfd, '_fought', 0) < bout or atk.wall_carried([c]))
+        # a wall: where it is carried, the men who held it have no cover and the men who stormed it have both hands, for the blows of both
+        over = dfd.wall_carried(targets) if unit_atk.climbing else unit_d.climbing and atk.wall_carried([c])
         hand = hand_and_weapon(atk, side_on_a, over)[0]   # the arm it uses sets how far the ranks behind reach
         support = 1.0 + sum(m * _support_at(depth, atk.troop_type, hand) for depth, m in behind.get(c, ())) / troops[c]
         vec = contact_vector(dfd, unit_d, targets, d_share, atk, unit_atk, [c],
