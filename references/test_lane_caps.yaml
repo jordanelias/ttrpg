@@ -17,6 +17,10 @@ lanes:
         added: 3
         behaviour: >-
           each season's close keeps one reading that changes nothing in play; a reading kept does not move when the world does; food and standing are read as the game tests them
+      - batch: the whole record of a played world (`ED-WR-0132`, `ED-IN-0631`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          every act and every trouble that stood at a season's close is in the record, and reading it changes nothing; a line reached and left is seen, and a death is no recovery
       - batch: v19 player death (ED-WR-0137, 2027-01-01)
         added: 2
         behaviour: >-
