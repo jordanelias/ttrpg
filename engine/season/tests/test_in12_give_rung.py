@@ -28,8 +28,8 @@ from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its r
 
 pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
-GIVER, RECEIVER, FAR, OTHER = "p_low", "p_mid", "p_high", "p_other"
-RUNG = "S"                       # `tiny_world`'s settlement; p_high lives there, p_low and p_mid in `Hh`
+GIVER, RECEIVER, FAR, OTHER, DUKE = "p_low", "p_mid", "p_king", "p_other", "p_high"
+RUNG = "S"                       # `tiny_world`'s settlement; p_low and p_mid live in `Hh`, a hearth of it, and p_king in no town (FIELDWORK: whoever is in one's own town is found there)
 
 
 def _world(holder=GIVER):
@@ -85,7 +85,7 @@ def test_control_a_rung_give_without_hold_or_presence_is_refused():
         assert hold_force(w, RUNG) is None
 
     def control_a_receiver_who_is_not_present_is_refused():
-        """The row's `with` conjunct is unchanged by the widening: `p_high` stands in `S`, not in `Hh`."""
+        """The row's `with` conjunct is unchanged by the widening: `p_king` stands in the realm, in no town of the giver's."""
         w, d = _world()
         assert [e.kind for e in _give(w, d, RUNG, FAR)] == ["give.refused"]
         assert hold_force(w, RUNG).subject == GIVER
@@ -109,10 +109,10 @@ def test_a_seat_is_still_not_ceded_by_give():
             t.until = w.tick
     w.add_tenure(Tenure("t_close", OTHER, "S", "contain", since=0))
     holder = hold_force(w, "off_duke").subject
-    assert holder == FAR
-    out = _give(w, d, "off_duke", OTHER, actor=FAR, key="seat")
+    assert holder == DUKE
+    out = _give(w, d, "off_duke", OTHER, actor=DUKE, key="seat")
     assert [e.kind for e in out] == ["give.refused"], [e.kind for e in out]
-    assert hold_force(w, "off_duke").subject == FAR
+    assert hold_force(w, "off_duke").subject == DUKE
 
 
 def test_a_handed_record_still_earns_record_given_not_rung_ceded():

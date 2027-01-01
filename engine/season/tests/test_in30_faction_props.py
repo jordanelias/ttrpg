@@ -75,7 +75,7 @@ def _leave_utter_commit(w, d, founder, faction, predicate, tag):
         t.kind == "commit" and t.live and t.object == faction for t in w.persons[founder].tenures), kinds
     kinds = _fold(w, d, Act(id=f"{tag}_utter", actor=founder, verb="utter",
                             payload={"mood": R.FACTION_CREED["mood"], "subject": founder, "predicate": predicate, "value": founder}))
-    assert kinds == ["proposition.uttered"], kinds
+    assert kinds[0] == "proposition.uttered", kinds          # whether any believed him is a draw
     prop = f"prop:{tag}_utter"
     kinds = _fold(w, d, Act(id=f"{tag}_commit", actor=founder, verb="commit", payload={"subject": prop}))
     assert kinds == ["commitment.made"], kinds

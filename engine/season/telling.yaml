@@ -94,6 +94,7 @@ sentences:
   army.ordered: "{who} gave orders to {whom}"
   army.drilled: "{who} drilled men of {whom}"
   army.recruited: "{who} raised men for {whom}"
+  men.levied: "{who} took men of {whom} for soldiers"
   arrest.made: "{who} arrested {whom}"
   arrest.refused: "{who} was not able to arrest {whom}"
   arrest.resisted: "{whom} resisted arrest by {who}"
@@ -228,8 +229,7 @@ sentences:
   interrogation.refused: "{who} could not question {whom} under pressure"
   interview.asked: "{who} asked {whom} some questions"
   interview.declined: "{whom} would not answer {who}'s questions"
-  interview.disclosed: "{whom} told {who} something they had not meant to"
-  interview.pressed: "{who} pressed {whom} hard with questions"
+  interview.unknown: "{whom} could tell {who} nothing of it"
   interview.refused: "{who} could not put questions to {whom}"
   issue.refused: "{who} could not issue an order concerning {whom}"
   levy.shirked: "the levy on {whom} went unpaid"
@@ -268,6 +268,7 @@ sentences:
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
   motion.carried: "{who} counted the votes on {whom}, and the motion carried"
+  throne.censured: "most of the lords in Parliament voted to unseat the King, and he keeps the throne for now"
   motion.failed: "a motion {who} counted failed, and {whom} is named in it"
   motion.refused: "{who} could not bring a motion about {whom}"
   vote.for: "{who} voted for the motion about {whom}"
@@ -400,6 +401,7 @@ stems:
   stores: "{whom} has {value} in store"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
+  levied: "{value} men were taken from {whom} for soldiers"
   lacks: "{whom} has no {value}"
   card: "at {whom}, {value}"                                       # the card's own text
   war: "{whom} is at war with {value}"
@@ -408,6 +410,7 @@ stems:
   exists: "{whom} exists"
   order.held: "{whom} was kept: he held where he was sent"
   plea: "the petition about {whom} was answered: {value}"
+  unless: "{whom} would be agreed to if its maker also promised {value}"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"
@@ -452,6 +455,16 @@ demands:
   redress: "demanded {what} of {whom}, in redress for the harm done to them"
 
 # What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
+# ED-FA-0144: what somebody offered terms may ask of their maker besides, each after "promise" (`data/instruments.py::PROMISES`).
+promises:
+  case.opened: "to open no case against them"
+  march.declared: "not to march on them"
+  requisition.taken: "to take no stores from them"
+  rung.seized: "to seize no land of theirs"
+  tenure.closed: "not to put them out of what they hold"
+  transfer.made: "to send them stores every year"
+  tenure.opened: "to set nobody else over what is theirs"
+
 reasons:
   pursuit: "it served what they care about"
   stance: "of how they feel about those concerned"
@@ -500,6 +513,7 @@ occasions:
   tithe: "the land owed the church"
   tithe_refused: "a lord would not pay the church"
   suit: "a case of theirs was to be heard"
+  asked_back: "an offer of theirs would be taken with one more promise"
   terms_held: "terms had been put into their hand"
   terms_to_hand: "the one they drew terms for was at hand"
   own_hunger: "their people were hungry"
@@ -510,6 +524,7 @@ occasions:
   supplanted: "another held the seat that had been theirs"
   spoken_of: "they had heard they were spoken against"
   spoken_answer: "they had an answer for the one who said it"
+  canvass: "that one would have a vote in Parliament"
   last_straw: "it was one thing too many on top of what they already held"
   breach: "what had been granted them was broken"
   friend: "one they cared for had been taken, hurt or spoken against"
@@ -574,6 +589,7 @@ weights:
   war.declared: 90
   demand.made: 70
   person.died: 85
+  throne.censured: 80
   field.won: 80
   field.lost: 80
   place.surrendered: 75
@@ -647,6 +663,7 @@ unattributed:
   give.declined: "a gift of {whom} was declined"
   interview.refused: "questions could not be put to {whom}"
   interview.declined: "{whom} would not answer questions"
+  interview.unknown: "{whom} could tell nothing of what was asked"
   matter.determined: "judgment was given in the matter of {whom}"
   plot.refused: "a plot against {whom} could not be laid"
   field.won: "a battle was won that concerned {whom}"
@@ -666,6 +683,7 @@ unattributed:
   argument.won: "an argument about {whom} was won"
   argument.lost: "an argument about {whom} was lost"
   army.recruited: "men were raised for {whom}"
+  men.levied: "men were taken for soldiers from {whom}"
   arrest.made: "{whom} was arrested"
   capability.raised: "{whom} grew more skilled"
   challenge.issued: "{whom} was challenged"
@@ -713,7 +731,6 @@ unattributed:
   conceal.failed: "someone tried to go unrecognised and failed"
   duel.fought: "there was a duel, and {whom} was in it"
   interview.asked: "{whom} was asked some questions"
-  interview.pressed: "{whom} was pressed hard with questions"
   survey.failed: "an attempt to take stock of {whom} failed"
   training.fruitless: "practice with {whom} came to nothing"
   training.practised: "there was practice with {whom}"
@@ -792,6 +809,7 @@ choices:
   conspire: "plot with {to} against {whom}"
   construe: "put their own reading on {whom}"
   convene: "call a sitting at {whom}"
+  covenant@also: "offer {to} again the terms resting on {whom}, and also promise {how}"
   covenant: "offer {to} terms resting on {whom}"
   covenant@homage: "offer to take {to}'s homage for {whom}"
   covenant@land_grant: "offer {to} land under {whom}"
@@ -820,6 +838,7 @@ choices:
   dispatch@deed: "order {whom} to {how}"
   establish: "set up an office to govern {whom}"
   evade / defy: "refuse {whom}"
+  evade / defy@unless: "refuse {whom}, unless whoever offers it will also promise {how}"
   evade / defy@nothing_to_give: "answer {whom}: there is nothing to give"
   examine: "look closely at {whom}"
   fight: "set upon {whom}"
@@ -983,6 +1002,7 @@ endings:
   time: "The seasons asked for have been played"
   unfinished: "The seasons asked for have been played, and what they wanted is not yet done"
   fulfilled: "They have what they set out to have"
+  caught: "The bench has ruled against them"
   determined: "The bench has given its judgment"
   fled: "The trail leads out of reach"
   rests: "They have come to their own conclusion, and the matter rests there"
