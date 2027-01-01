@@ -25,7 +25,7 @@ from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
-from ..data.rosters import (
+from ..data.rosters import (HARM_GRADES, 
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
@@ -1083,7 +1083,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS or e.kind in HAND_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS or e.kind in HARM_GRADES) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
@@ -1298,8 +1298,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # witnessed`, which is what #353 §19.4 means by the substrate of the emergent-narrative
             # claim.
             _deposit(p, c, e)
-        # v19 WAR AND PEACE (ED-FA-0127): WORD TO THE HEAD OF A POWER OF A DEATH, A WOUND OR AN ARREST SAYS WHO DID IT, where it was done openly: a letter shows nobody the deed, and a wrong by nobody is no quarrel
-        if subjects and channel == DELIVERY_CHANNEL and e.kind in HAND_KINDS and pid in owed.get(e.id, ()) and (by := doer_known(w, e)) not in (None, pid) and world_q.heads_any(w, pid):
+        # v19 WAR AND PEACE (ED-FA-0127): WORD TO THE HEAD OF A POWER OF A DEATH, A WOUND OR AN ARREST NAMES THE HAND: those claims are about the one it was done to, a letter shows nobody the deed, and a wrong by nobody is no quarrel
+        if subjects and channel == DELIVERY_CHANNEL and e.kind in HAND_KINDS and pid in owed.get(e.id, ()) and world_q.heads_any(w, pid) and (by := doer_known(w, e)) not in (None, pid):
             for n, subj in enumerate(s for s in subjects if s != by):
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"hand:{e.id}:{n}"), pid, subj, HAND_PREDICATE, by, w.tick, src, conf, "own", e.day), e)
         # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q.deeds_judged_steps` reads it into his regard.

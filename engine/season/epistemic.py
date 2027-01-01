@@ -949,22 +949,24 @@ def doer_known(w: "World", e) -> Optional[str]:
 
 
 def _heads_hurt(w: "World", e, lords: set) -> set:
-    """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A GRAVE HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, a wound or worse): a leader hears what is done to their people, or no quarrel
-    could build between houses. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
-    act = causing_act(w, e)
-    if act is None or (HARM_GRADES.get(e.kind, 0) < world_q.WAR_STRAW_GRADE and e.kind != DUEL_FOUGHT):
+    """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, small ones too, for those are what a quarrel builds from): a leader hears what is
+    done to their people. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
+    if e.kind not in HARM_GRADES and e.kind != DUEL_FOUGHT or (act := causing_act(w, e)) is None:
         return set()
-    touched = DEED_TOUCHES.get(e.kind, {}).get("touched")
-    hurt = lords or {subject_of(act), *(c.subject for c in e.changes), *_the_dead(w, e), _named_role(w, e, act, touched) if touched else None}
-    mine = world_q.faction_holding(w, act.actor)
-    houses = {world_q.house_of(w, x) for x in hurt if x is not None and x != act.actor} - {mine, None}
+    row = DEED_TOUCHES.get(e.kind, {})
+
+    def named(role: str) -> Optional[str]:
+        return act.actor if role == "actor" else _named_role(w, e, act, role)
+    doer = named(row.get("doer", "actor"))      # a marriage refused is the deed of whoever was asked
+    hurt = lords or ({named(row["touched"])} if row else {subject_of(act), *(c.subject for c in e.changes), *_the_dead(w, e)})
+    houses = {world_q.house_then(w, x, e.emitted_at) for x in hurt if x is not None and x != doer} - {world_q.house_then(w, doer, e.emitted_at), None}
     return {h for f in houses if (h := world_q.head(w, f)) is not None}
 
 
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a post left empty (by a death, or a hold that closed), whoever may fill it; for a town taken, razed, entered or
-    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a grave harm, the head of the house it was done to (`_heads_hurt`). Empty for every other Event."""
+    besieged, whoever holds it and who judges there (`_lords_of`); for a person taken, whom a death of theirs would be owed to; and for a harm, the head of the house it was done to (`_heads_hurt`). Empty for every other Event."""
     lords: set = set()
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
         out = _close_to(w, e, {c.subject for c in e.changes if c.subject})

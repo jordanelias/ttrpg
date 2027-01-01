@@ -7371,30 +7371,35 @@ def heads_any(w: World, pid: str) -> bool:
     return any(head(w, f) == pid for f in FACTION_BY_PROP)
 
 
-def house_of(w: World, x: Optional[str]) -> Optional[str]:
-    """THE POWER `x` BELONGS TO: a person's, the dead's (by the seats they held, else whom they were sworn to, as the cascade recorded them), a place's holder's, a work's place's, or a power's own."""
-    if x in w.persons or x in w.propositions:
-        return faction_holding(w, x)
-    if x in w.sites:
-        x = w.sites[x].rung
-    if x in w.rungs:
-        return holder_faction_of(w, x)
-    left = w.estates.get(x, {})
-    return next((f for i in (*left.get("objects", ()), *left.get("bound", ())) if (f := seat_faction(w, i) if i in w.offices else faction_holding(w, i)) is not None), None)
+#: `{head seat: the power it heads}`.
+_HEADED = {HEAD_SEAT[name]: f for f, name in FACTION_BY_PROP.items() if name in HEAD_SEAT}
+
+
+def house_then(w: World, x: Optional[str], when: int) -> Optional[str]:
+    """WHICH POWER `x` BELONGED TO IN THE SEASON `when`, by their own ties: the one they headed, else the one they were sworn to, else (a stand-in) the one whose seat they held, the newest where several; the dead's,
+    as it was when they died; a place's or a work's, whoever holds it now; or a power's own. A harm is its doer's house's of that day: a captain who changes sides neither takes an old wrong with them nor wipes it out."""
+    if x in FACTION_BY_PROP:
+        return x
+    if x not in w.persons:
+        place = w.sites[x].rung if x in w.sites else x
+        return holder_faction_of(w, place) if place in w.rungs else w.estates.get(x, {}).get("house")
+    held = sorted((t for t in w.persons[x].tenures if t.kind in ("hold", "commit") and t.since <= when and (t.until is None or t.until >= when)), key=lambda t: (t.since, t.live))
+    for read in (lambda t: _HEADED.get(t.object) if t.kind == "hold" else None, lambda t: t.object if t.kind == "commit" and t.object in FACTION_BY_PROP else None,
+                 lambda t: seat_faction(w, t.object) if t.kind == "hold" and t.object in w.offices else None):
+        if found := [f for t in held if (f := read(t)) is not None]:
+            return found[-1]
+    return None
 
 
 def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
     """THE QUARREL OF `own` WITH `target`, as its head `p` knows it: `((season heard, grade, claim id), ...)` in the order heard, one for each harm done by anyone of `target` to anyone, any place or any work of `own`, that `p`
-    has heard of and not forgiven since the last peace between the two. What a house asked and was refused is no harm, or it could build its own quarrel. STATED LIMIT: read by where each belongs today."""
-    since, homes = _last_peace(w, own, target), {}
+    has heard of and not forgiven since the last peace between the two. What a house asked and was refused is no harm, or it could build its own quarrel. Each is read by the house they were of when it was heard (`house_then`)."""
+    since = _last_peace(w, own, target)
 
-    def home(x):
-        return homes.setdefault(x, house_of(w, x)) if x not in homes else homes[x]
-
-    def ours(x) -> bool:
+    def ours(x, when) -> bool:
         place = w.sites[x].rung if x in w.sites else x
-        return home(x) == own or place in w.rungs and _seized_from_faction(w, "", own, place)
-    out = {(c.when, HARM_GRADES[kind], c.id): (c.when, c.lap) for doer, kind, to, c in harms_known(p) if c.when > since and home(doer) == target and ours(to)}
+        return house_then(w, x, when) == own or place in w.rungs and _seized_from_faction(w, "", own, place)
+    out = {(c.when, HARM_GRADES[kind], c.id): (c.when, c.lap) for doer, kind, to, c in harms_known(p) if c.when > since and house_then(w, doer, c.when) == target and ours(to, c.when)}
     return tuple(sorted(out, key=lambda k: (out[k], k)))
 
 

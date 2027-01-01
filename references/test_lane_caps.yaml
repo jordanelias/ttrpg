@@ -9,6 +9,11 @@ lanes:
   season_loop:
     base: 4089
     warrants:
+      - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
+        added: 6
+        behaviour: >-
+          word of a harm done to one of a house reaches its head and says who did it (a wound, an arrest, a marriage refused, a post taken); a head remembers the harms a quarrel is built on; a harm is laid to the house its
+          doer was of that day
       - batch: workplan v19 PLANS (2026-12-30)
         added: 3
         behaviour: >-

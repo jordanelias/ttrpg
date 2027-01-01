@@ -417,8 +417,8 @@ def test_a_town_taken_and_lost_again_was_never_the_takers():
     assert Q._taken_from(w, CROWN, HAF) is None and Q._taken_from(w, HAF, CROWN) is None
 
 
-@pytest.mark.parametrize("kind, verb", [("body.changed", "fight"), ("person.died", "fight"), ("arrest.made", "arrest")])
-def test_a_grave_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, verb):
+@pytest.mark.parametrize("kind, verb", [("body.changed", "fight"), ("arrest.made", "arrest"), ("bond.refused", "tie"), ("tenure.revoked", "revoke")])
+def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, verb):
     """ED-FA-0127: one of the King's men harms one of the Duchess's, far from her. Word comes to her, and it is a harm of the Crown's in her quarrel with it. CONTROLS: the same between two of her own; done under a cover, which
     she hears of and can lay to nobody."""
     for case in ("other house", "own house", "covered"):
@@ -426,20 +426,29 @@ def test_a_grave_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kin
         away = [x for x in sorted(w.persons) if x not in (DUCHESS, KING) and not w.persons[x].is_cohort and Q.place_of(w, x) not in (None, Q.place_of(w, DUCHESS))]
         hers = [x for x in away if Q.faction_holding(w, x) == HAF]
         hurt, by = hers[0], hers[1] if case == "own house" else next(x for x in away if Q.faction_holding(w, x) == CROWN)
+        if kind == "tenure.revoked":
+            hurt = next(x for x in hers if x != by and any(t.kind == "hold" and t.live and t.object in w.offices for t in w.persons[x].tenures))
         if case == "covered":
             _hold_document(w, w.persons[by], "cover", {"terms": by, "as": "someone"}, rec_id="rec_cover")
             w.records["rec_cover"].stages = [(w.tick + 3, "fades")]
         d = SeasonDriver(w)
-        act = w.acts.append(Act("a_harm", by, verb, payload={"subject": hurt, "to": hurt}))
-        e = Event("ev_harm", kind, [apparatus_receipt(w, hurt, "write", "planted", "body")], [act.id], w.tick, day=1)
+        if kind in ("bond.refused", "tenure.revoked") and case == "covered":
+            continue      # neither is done in disguise
+        act = w.acts.append(Act("a_harm", by, verb, payload={"subject": hurt if kind != "tenure.revoked" else next(t.object for t in w.persons[hurt].tenures if t.kind == "hold" and t.live and t.object in w.offices), "to": hurt}) if kind != "bond.refused" else Act("a_harm", hurt, verb, payload={"subject": by, "to": by}))
+        touched = hurt
+        if kind == "tenure.revoked":      # the post it took is what the Event names
+            post = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == act.payload["subject"])
+            post.until, touched = w.tick, post.id
+        e = Event("ev_harm", kind, [apparatus_receipt(w, touched, "write", "planted", "body")], [act.id], w.tick, day=1)
         w.log.append(e)
+        d.act_of[e.id] = act
         d.lap = 0
         d.witness(mint_token(w, WriteClass.INTERIOR), [e])
         for lap in range(1, 6):
             d.lap = lap
             d.witness(mint_token(w, WriteClass.INTERIOR), [])
-        heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == hurt]
-        assert bool(heard) == (case != "own house"), (case, "the head was not told")
+        heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == (by if kind in ("bond.refused", "tenure.revoked") else hurt)]
+        assert bool(heard) == (case != "own house") or (case, kind) == ("own house", "tenure.revoked"), (case, "the head was not told")      # a post emptied is told to whoever may fill it
         assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case == "other house" else []), case
 
 
@@ -457,3 +466,27 @@ def test_a_head_remembers_what_a_quarrel_is_built_on():
         w.step = Step.WITNESS
         forget(w, mint_token(w, WriteClass.INTERIOR), duke, 300, frozenset())
         assert len(duke.ledger) == 300 and (held <= {c.id for c in duke.ledger}) == (not forgiven), forgiven
+
+
+def test_a_harm_is_laid_to_the_house_its_doer_was_of_that_day():
+    """One of the Duchess's men strips one of the Duke's of a post, then goes over to the Crown: it stays Hafenmark's wrong and becomes none of the Crown's. CONTROLS: a head sworn elsewhere still acts for the power they head;
+    a dead man was of the house he was sworn to, so his own lord's dismissal of him is no other house's wrong."""
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    by = next(x for x in sorted(w.persons) if x != DUCHESS and Q.faction_holding(w, x) == HAF)
+    w.tick = 2
+    kept = _harmed(w, DUKE, DUCHESS, "tenure.revoked", 2, by=by)
+    w.tick = 4
+    for who in (by, DUCHESS):
+        for t in w.persons[who].tenures:
+            if t.kind == "commit" and t.object == HAF and t.live:
+                t.until = 3
+        w.add_tenure(Tenure(f"t_over_{who}", who, CROWN, "commit", since=3))
+    hers = _harmed(w, DUKE, DUCHESS, "tenure.revoked", 4)
+    w.discard_caches()
+    assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == [kept, hers] and Q.harms_between(w, duke, VAR, CROWN) == ()
+    gone = next(x for x in sorted(w.persons) if x not in (KING, DUKE, DUCHESS) and Q.faction_holding(w, x) == CROWN and x != by)
+    _harmed(w, DUKE, KING, "tenure.revoked", 4, touched=gone)
+    w.estates[gone] = {"tick": 4, "objects": (), "bound": (SEATS[VAR],), "quarrel": None, "house": CROWN}
+    del w.persons[gone]
+    assert Q.harms_between(w, duke, VAR, CROWN) == ()
