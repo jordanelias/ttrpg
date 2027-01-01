@@ -2167,7 +2167,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     if name == MOOD_OPERAND:
         return UTTER_MOOD_BY_SOURCE.get(q.source)
     # v12 B25.14 (S2C §3): THE TOPIC AN INTERVIEW ASKS ABOUT (`on`) is the subject of the claim of his own his question is about (`q.about`), else the person
-    # questioned (`subject`). No free choice and no `requires_operands` member: the interviewee's `asked` question reads it off the act (`world_q.asked_questions`).
+    # questioned (`subject`). No free choice and no `requires_operands` member: the one asked answers about it, read off the act (`loop/resolve.py::_replies`).
     if name == TOPIC_OPERAND:
         about = _about_claim(p, q)
         return about.subject if about is not None and about.subject is not None else subject
@@ -2619,7 +2619,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         pardoner = next((h for man, h in (tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name in ("pardon_at", "tithe_over")) if man == subject), None) if row.verb == "petition" else None      # v19 STRAWS: a held man's release is asked of who holds him
         addressee = pardoner or petition_addressee(crown if (subject, "war_appeal") in q.occasions else q.referents_for(row.counterparty_class), subject)
         people = (addressee,) if addressee is not None else ()
-    # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW THAT ANSWERS ONE
+    # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `decision/choose.py::what_they_answer`), A ROW THAT ANSWERS ONE
     # (`tell`, `lie`: `rosters.yaml: occasion_answers`, `asked`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or
     # does not). Read off the class and the roster, never a verb or source name; a question carrying no `Asker` is untouched. A held Record adds no other addressee. No other row: a
     # question put to him does not keep him from handing over a paper or arguing with somebody else.

@@ -170,7 +170,7 @@ STEM_READS = {
 #: point read the sources as ONE union, as `CHANNEL_READS` does, and list them among the blind spots.
 QUESTION_SOURCE_READS = {
     "claim_landed": (("Person.claim_ledger", "+"),) + _TENURE,   # the landing, filtered by reach
-    "asked":        (("Person.claim_ledger", "+"),),              # v12 B25.14: his own `interview.asked` claim of this tick or the last, unanswered (`world_q.asked_questions`)
+    "asked":        (("Person.claim_ledger", "+"),),              # v12 B25.14: what he remembers of the topic he was asked about (`decision/choose.py::what_they_answer`)
     "need":         _TENURE + (("Proposition.exists", "?"),),    # a live `commit` to an OUGHT
 }
 
