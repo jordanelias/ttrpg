@@ -9,6 +9,8 @@ player is offered someone who is no adult, or a population row.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from ..data.matrix import Step, WriteClass
@@ -18,7 +20,7 @@ from ..harness.heir_hears import HEIR_SEAT, THRONE
 from ..harness.heir_hears import holder as _holder
 from ..harness.play_surface import carry_on, dispatching_chooser
 from ..boot.realm import build_realm
-from ..data.rosters import SUCCESSIONS
+from ..data.rosters import STAND_IN_PREFIX, SUCCESSIONS
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.matter import _die
 from ..queries import world_q
@@ -63,13 +65,6 @@ def _ties(reading):
     return [c.tie for c in reading]
 
 
-def _in_roster_order(**counts):
-    """The tie kinds a reading of `counts` (kind -> how many) must show: each ROSTER member that many times,
-    in `world_q.CONTINUATION_TIES` order as bound NOW (a test may patch it). No second list of kinds here."""
-    assert set(counts) <= set(world_q.CONTINUATION_TIES)
-    return [t for t in world_q.CONTINUATION_TIES for _ in range(counts.get(t, 0))]
-
-
 # --- THE QUERY -----------------------------------------------------------------------------------
 
 def _tied(reading):
@@ -99,6 +94,17 @@ def test_a_person_who_is_both_heir_and_sworn_is_read_once_at_the_earlier_tie():
     w.add_tenure(Tenure("t_cp0206_heir_sworn", heir, THRONE, "oblige", w.tick))
     mine = [c for c in world_q.continuations(w, w.persons[king]) if c.person == heir]
     assert [c.tie for c in mine] in (["kin"], ["heir_title"]), mine
+
+
+def test_a_friend_of_the_dead_is_shown_before_strangers():
+    """CONTROL: the same person is `anyone` until the dead was tied to them. A stand-in is never offered."""
+    w, king, heir, sworn = _realm(retainers=0)
+    who = next(x for x in world_q.playable(w) if {c.person: c.tie for c in world_q.continuations(w, w.persons[king])}.get(x) == "anyone")
+    w.add_tenure(Tenure("t_cp0206_friend", king, who, "tie", w.tick))
+    assert {c.person: c.tie for c in world_q.continuations(w, w.persons[king])}[who] == "friend"
+    stand_in = replace(w.persons[who], id=f"{STAND_IN_PREFIX}off_x#1")
+    w.persons[stand_in.id] = stand_in
+    assert stand_in.id not in world_q.playable(w)
 
 
 def test_only_a_living_named_adult_is_offered():
@@ -187,10 +193,9 @@ def test_an_imposed_oblige_is_a_sentence_and_is_not_offered_as_a_sworn_continuat
     edge.payload = {DETERMINED_BY: "act_sentence"}                  # the one retainer was sentenced, not sworn
     assert edge.subject == sworn[0] and edge.imposed
     tie = lambda: {c.person: c.tie for c in world_q.continuations(w, w.persons[king])}[sworn[0]]
-    kin = tie() == "kin"
-    assert kin or tie() == "anyone"                                  # sentenced: no sworn follower
+    assert tie() == "anyone", "fixture: the retainer is no kin of the king"      # sentenced: no sworn follower
     edge.payload = None                                              # the control: sworn, they are shown as one
-    assert kin or tie() == "sworn"
+    assert tie() == "sworn"
 
 
 def test_the_rebound_callback_plays_the_successor_through_a_real_season():

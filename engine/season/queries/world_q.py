@@ -85,7 +85,7 @@ from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
 from .person_q import own_station
-from .person_q import BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
+from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
 from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -8206,7 +8206,7 @@ def seats_named(w: World, p: Person, named: Optional[frozenset] = None) -> tuple
 
 
 class Continuation(NamedTuple):
-    """One person who could carry on a seated person's line, and BY WHICH TIE (`rosters.yaml:
+    """One person a player may take up when their character dies, and BY WHICH TIE to the dead (`rosters.yaml:
     continuation_ties`). `continuations` iterates the roster itself, and `check_continuation_ties` closes the roster
     against its readers at import, so a result tagged with an unrostered kind cannot be returned."""
     tie: str
@@ -8235,7 +8235,7 @@ def _sworn_retainers(w: World, p: Person) -> list:
 #: and their ORDER; this fixes only what each one reads. `check_continuation_ties` refuses a mismatch.
 def _kin_of(w: World, p: Person) -> list:
     """`kin`: those `p` is bound to by kinship, by their own edges or by what they hold of their own kin."""
-    return [*(t.object for t in p.tenures if t.kind == "kin" and t.live), *sorted(_filed(p.ledger).kin_and_sworn[0])]
+    return sorted(_kin(p))
 
 
 def _friends_of(w: World, p: Person) -> list:
@@ -8244,9 +8244,10 @@ def _friends_of(w: World, p: Person) -> list:
 
 
 def playable(w: World, p: "Person | None" = None) -> list:
-    """WHO A PLAYER MAY TAKE UP (ED-WR-0137): every living named person of age (no population row; `Fixtures.majority_years`), by id. Also the `anyone` tie's reader, so `p` is unread."""
+    """WHO A PLAYER MAY TAKE UP (ED-WR-0137): every living named person of age, by id -- no population row, no child (`Fixtures.majority_years`) and no stand-in, who is shown by a post and not
+    by a name and is gone when it is filled (ED-FA-0126). Also the `anyone` tie's reader, so `p` is unread."""
     grown = w.fixtures.get("majority_years") * len(SEASONS_OF_YEAR)
-    return sorted(pid for pid, q in w.persons.items() if not q.is_cohort and age_of(w, pid) >= grown)
+    return sorted(pid for pid, q in w.persons.items() if not q.is_cohort and not is_stand_in(pid) and age_of(w, pid) >= grown)
 
 
 def offer_at_death(w: World, last: Sequence) -> tuple:

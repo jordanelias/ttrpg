@@ -47,7 +47,7 @@ THE STDIO ENTRY POINT (GO.07e, `FORK:bab31c2c7:evidence/2026-12-14-state-of-the-
 
 is `serve`: JSON lines on stdout, one line back on stdin for each, `surface_trace`'s loop with the player on the pipe. A line is a deliberation (`deliberation_message`: the `Situation` and `Offer` as `wire` of
 the dataclasses, each row with its `index`, and `canonical`'s digest of both; with his calendar, what he sent and why the days stopped, v17 M.D10), a stretch they run on through, or somebody come to ask him for a
-day; `serve` says what each is answered with. The last line out is `{"end": true, "content_hash": ...}`.
+day; or that their character has died (`{"died", "offer"}`, answered `{"take": id}`); `serve` says what each is answered with. The last line out is `{"end": true, "content_hash": ...}`.
 
 THE SEAT'S IMPACT (v16 S-R04.c1.01) is `storybar.seat_impact(base, seat, control)`: two pick policies at one seat, the other persons' later acts compared on
 `storybar`'s `--remove` multiset, against a same-policy arm (must read 0) and a seatless arm (the same two policies at a person who holds no Office);
@@ -101,18 +101,19 @@ from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
 
 def carry_on(w: Any, overrides: MutableMapping[str, Callback], pid: str, last: Sequence,
-             pick: Callable[[Sequence], Any]) -> tuple:
+             pick: Callable[[Sequence], Any], taken: frozenset = frozenset()) -> tuple:
     """CP-T02-06, ED-WR-0137, THE RE-BIND: called by the client BETWEEN SEASONS for the seated person `pid`, with `last` the reading it took the season before (`()` at the first call). Returns
     `(pid_now, reading)`: the person the callback is bound to (`None` only where no named adult lives) and `world_q.continuations`' reading of them.
 
       * `pid` lives: the reading is refreshed and nothing is rebound.
       * `pid` is dead: the world goes on as it is and the player takes up another. The OFFER is `world_q.offer_at_death(w, last)`: kin, heirs, followers and friends of the dead first, then anyone.
-        `pick(offer)` is the PLAYER's choice (a `Continuation` of the offer); `overrides[pid]` is moved to them. A choice outside the offer is REFUSED.
+        `pick(offer)` is the PLAYER's choice (a `Continuation` of the offer); `overrides[pid]` is moved to them. A choice outside the offer is REFUSED. `taken` are those other players hold:
+        they are not offered.
 
     Writes nothing to the world: choosing one person or another changes nothing until that person next acts. The new character is shown their own memory and nothing of the dead's."""
     if pid in w.persons:
         return pid, continuations(w, w.persons[pid])
-    offer = offer_at_death(w, last)
+    offer = tuple(c for c in offer_at_death(w, last) if c.person not in taken)
     if not offer:
         overrides.pop(pid, None)
         return None, ()
@@ -388,7 +389,7 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
             continue
         for was in tuple(held):
             # one seat a person: whoever another player holds is not offered
-            now, reading = carry_on(w, overrides, was, tuple(c for c in held[was] if c.person not in held), lambda offer: take_up(w, was, tuple(c for c in offer if c.person not in held)))
+            now, reading = carry_on(w, overrides, was, held[was], lambda offer: take_up(w, was, offer), taken=frozenset(held) - {was})
             del held[was]
             if now is not None:
                 held[now] = reading
@@ -777,6 +778,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
     He is not stopped on a road, nor where nothing at all is asked of him (`View.question` is `None`): there he chooses nothing, and what would have stopped him does at the next opening.
     WHERE THEY RUN ON: `{"runs_on": {...}}`, and his kept picks are taken, or nothing where there are none. The reply is `{}`, or `{"halt": true}`: he is stopped here and asked.
+    WHERE HIS CHARACTER HAS DIED (ED-WR-0137), between seasons: `{"died": {"person", "season"}, "offer": [{"person", "name", "tie"}, ...]}`, the dead one's kin, heirs, followers and friends first, then
+    anyone else who may be taken up; the reply is `{"take": person id}`, one of those offered. Anything else ends the run refused.
     WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
@@ -875,7 +878,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     def take_up(w: Any, was: str, offer: Sequence) -> Any:
         need = '`{"take": person id}` of one offered'
         # names and how each stood to the dead, and nothing else of them: what they hold and want is theirs to learn once taken up
-        said = ask({"died": {"person": was, "season": w.tick}, "offer": [{"person": c.person, "name": w.persons[c.person].name, "tie": c.tie} for c in offer]}, need).get("take")
+        said = ask({"died": {"person": was, "season": w.tick - 1}, "offer": [{"person": c.person, "name": w.persons[c.person].name, "tie": c.tie} for c in offer]}, need).get("take")
         chosen = next((c for c in offer if c.person == said), None)
         if chosen is None:
             raise refused(said, "not one of those offered", need)

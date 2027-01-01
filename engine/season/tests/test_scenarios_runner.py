@@ -205,11 +205,11 @@ def test_a_dead_seat_is_offered_the_dead_ones_ties_and_then_anyone(monkeypatch):
 
     monkeypatch.setitem(SC.SCENARIOS, "life_dying", planted(False))
     offers = []
-    out = SC.run("life_dying", 0, 1, person=pid, tie=lambda offer: (offers.append(offer), offer[-1])[1])
+    out = SC.run("life_dying", 0, 2, person=pid, tie=lambda offer: (offers.append(offer), offer[-1])[1])
     assert len(offers) == 1 and offers[0][0] == ties[0] and offers[0][-1].tie == "anyone" and pid not in [c.person for c in offers[0]]
     assert out["passed"] == (pid, offers[0][-1].person) and out["seat"] == offers[0][-1].person and pid not in out["world"].persons
 
     state.clear()
     monkeypatch.setitem(SC.SCENARIOS, "life_dying", planted(True))
-    out = SC.run("life_dying", 0, 1, person=pid)
+    out = SC.run("life_dying", 0, 2, person=pid)
     assert (out["ending"], out["kind"], out["seat"], out["passed"]) == ("line_extinct", "lost", None, (pid,))

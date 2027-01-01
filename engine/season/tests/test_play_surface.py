@@ -498,7 +498,7 @@ def test_line_extinct_is_lost_and_a_victory_ends_it_for_any_seat(monkeypatch):
 
 
 # -- B38.77: the end reveal, gated on the run's ending (`IS-B3-GO-04`, A-49) ------------------------------------------------------------------------
-# GAME-STATE, lane season_loop. The refusal is observed on the built realm (no season played): the same call with the ending named (or the line dead) is the control that it can pass.
+# GAME-STATE, lane season_loop. The refusal is observed on the built realm (no season played): the same call with the ending named (or nobody left to play) is the control that it can pass.
 
 def test_reveal_opens_at_the_end_of_the_game_and_never_at_a_death():
     """A-49 as ED-WR-0137 amends it: with no ending it is REFUSED while anyone is left to play, a death of the whole line included; so is a line that is empty or names an id the world never held.
@@ -939,3 +939,64 @@ def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
     paper = {"the_paper": SimpleNamespace(subject_matter={"terms": "the_terms"})}
     held = SimpleNamespace(occasions=(("the_terms", "terms_held"), ("the_paper", "terms_held")))
     assert PS.asked_of((held,), paper) == (("terms_held", "the_terms"),)
+
+
+@pytest.mark.stretches(1)
+def test_the_pipe_offers_a_dead_players_friend_first_and_plays_whoever_is_taken(monkeypatch):
+    """ED-WR-0137 on the loop a client plays: the seat dies after the first season (planted as the matter step would kill them), the pipe says so with the season it happened in, offers their friend
+    first and no dead person, and the second season is the taken one's. CONTROL: an id not offered is refused."""
+    import json
+
+    from ..data.matrix import Step, WriteClass
+    from ..harness import play_surface as PS
+    from ..loop.driver import SeasonDriver, mint_token
+    from ..loop.matter import _die
+    from ..queries import world_q
+    from ..state.carriers import Tenure
+    probe = build_realm(0)
+    dead, friend = next((p, q) for p in world_q.playable(probe) if not [c for c in world_q.continuations(probe, probe.persons[p]) if c.tie != "anyone"]
+                        for q in world_q.playable(probe) if q != p)
+    real_build, real_season = PS.build_realm, SeasonDriver.season
+
+    def build(seed):
+        w = real_build(seed)
+        w.add_tenure(Tenure("t_pipe_friend", dead, friend, "tie", 0))
+        return w
+    monkeypatch.setattr(PS, "build_realm", build)
+
+    def play(take):
+        played = []
+
+        def season(self, *a, **k):
+            out = real_season(self, *a, **k)
+            played.append(self.w.tick)
+            if len(played) == 1:
+                self.w.step, self.w._emitted_by_write = Step.MATTER, []
+                _die(self.w, mint_token(self.w, WriteClass.MATTER), dead)
+            return out
+        monkeypatch.setattr(SeasonDriver, "season", season)
+        said: list = []
+
+        class Wire:
+            def write(self, s):
+                said.append(json.loads(s))
+
+            def flush(self):
+                pass
+
+            def readline(self):
+                m = said[-1]
+                if "died" in m:
+                    return json.dumps({"take": take(m["offer"])}) + "\n"
+                return '{"answer": null}\n' if "approach" in m else '{"halt": true}\n' if "runs_on" in m else '{"pick": []}\n'
+        wire = Wire()
+        PS.serve(0, 2, [dead], wire, wire)
+        return said
+
+    said = play(lambda offer: offer[0]["person"])
+    (died,) = [m for m in said if "died" in m]
+    assert died["died"] == {"person": dead, "season": 0}, died["died"]
+    assert died["offer"][0] == {"person": friend, "name": probe.persons[friend].name, "tie": "friend"} and dead not in [c["person"] for c in died["offer"]]
+    after = said[said.index(died) + 1:]
+    assert any(m.get("sheet", {}) and m.get("stretch", {}).get("season") == 1 for m in after) and said[-1].get("end"), said[-1].keys()
+    assert "refused" in play(lambda offer: "p_nobody")[-1]

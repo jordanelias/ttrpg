@@ -683,7 +683,7 @@ def play(seed: int, seasons: int, situation: Optional[str] = None, player: Optio
         unseated: list = []
 
         def ended_at(n: int) -> Optional[str]:
-            if not unseated and not w.seat_holds(player):
+            if not unseated and player in w.persons and not w.seat_holds(player):      # a death is no unseating (ED-WR-0137)
                 unseated.append(n)
             return _ending(w, n, seasons, unseated[0] if unseated else None, LINGER_AFTER_UNSEATED.get(situation, 0))
         res = _run(w, seasons, verbs, overrides, out, ended_at)
