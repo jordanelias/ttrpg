@@ -5289,9 +5289,9 @@ rosters:
       draw at `connection_chance`, which ships 0.6 (B98.06, H-458; at the control 0.0 no deposit carries it); a finder never reads it at any lower band). The earlier "better bands are
       identical" is struck.
     bands:
-      Overwhelming: [stratum, marks, who, why, condition, stores, held_by, content, holds]
-      Success:      [stratum, marks, who, condition, stores, held_by, content, holds]
-      Partial:      [stratum, marks, condition, stores, content, holds]
+      Overwhelming: [stratum, marks, who, why, condition, stores, strength, held_by, content, holds]
+      Success:      [stratum, marks, who, condition, stores, strength, held_by, content, holds]
+      Partial:      [stratum, marks, condition, stores, strength, content, holds]
 
   look_reads:
     source: >-
@@ -5300,7 +5300,7 @@ rosters:
     cite: "08_FI_03 §2; U5c_FI_residue §8"
     note: >-
       `condition` of a Site (`(site, condition, n)`); `stores` of a Rung (`(rung, stores:<kind>, n)` for each kind it holds; a Site's look
-      reads the rung it stands in); `held_by` of a Rung or a Record (`(thing, held_by:<holder>, True)` for each live `hold`); `content` of a
+      reads the rung it stands in); `strength` of a Rung (`(its town, strength:defenders, n)`, about how many men would defend it, ED-SE-0124); `held_by` of a Rung or a Record (`(thing, held_by:<holder>, True)` for each live `hold`); `content` of a
       Record (`(record, content:<kind>, <what it says>)`, the claim a holder's deposit mints, read without taking the hold). The answerer is
       `queries/world_q.py::WorldReader.look`, which dispatches on exactly these members and answers nothing for a subject of another class; a
       member no row's `observes:` names is a read nothing takes. Disjoint from `observation_terms` (the trail's terms), refused at load.
@@ -5308,7 +5308,7 @@ rosters:
       mask over a `seen` claim about a trail, and a look at a Record is not a trail; this roster is the one a look is listed in): `holds` of a Record
       (`(holder, holds, record)` for each live `hold` a PERSON has over it, the claim about the holder, held WITHOUT taking the hold). Named for its predicate, as
       every member is. A look never teaches a man a claim about himself (`loop/witness.py`).
-    values: [condition, stores, held_by, content, holds]
+    values: [condition, stores, strength, held_by, content, holds]
 
   covert_kinds:
     source: >-

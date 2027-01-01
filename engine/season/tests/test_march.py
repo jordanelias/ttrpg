@@ -1528,9 +1528,9 @@ def _truth(w):
 
 def _told(w, strength=None, walls=None, subject=_TARGET):
     """The Spymaster holds a claim of the target's defenders' strength (`STRENGTH_CLAIM`, troops) and, if given, of its walls (`WALLS_CLAIM`),
-    in his OWN ledger, as `B14.24`'s kit claims are held (no depositor exists today; the reading is what is built). Returns `w`."""
+    in his OWN ledger, as `B14.24`'s kit claims are held (a claim of the walls has no depositor today; the reading is what is built). Returns `w`."""
     from engine.season.state.carriers import Claim
-    for n, (predicate, value) in enumerate(((PQ.STRENGTH_CLAIM, strength), (PQ.WALLS_CLAIM, walls))):
+    for n, (predicate, value) in enumerate(((PQ.STRENGTH_CLAIM, None if strength is None else strength * 1000), (PQ.WALLS_CLAIM, walls))):      # the claim is in men, a thousand to a weight
         if value is not None:
             w.persons[_BELIEVER].ledger.append(Claim(f"c_b2013_{n}", _BELIEVER, subject, predicate, value, w.tick, "told", 5, "own"))
     return w

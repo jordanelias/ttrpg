@@ -43,7 +43,7 @@ from ..state.gate import (
 )
 from ..state.ids import draw_factory
 
-from ..queries.world_q import _may_close_custody, custody_seat, holds_against, place_of
+from ..queries.world_q import _may_close_custody, custody_seat, holds_against, numbers_shown, place_of
 from .effects_migration import _relocate, arrived, at_observed
 from .effects_shared import _detain_edge, _operand, _scaled, effect_for, short_of
 
@@ -1214,7 +1214,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                               + tuple(Subject.entity("persons", pid, earns=loser_earns, fields=("under_way",))
                                       for pid in ((relieved.actor,) if relieved is not None and relieved.actor in w.persons else ()))
                               + tuple(Subject.entity("records", rid, earns=loser_earns, observed=seen) for rid, _new, seen in army_rows),
-                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform,
+                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome) + numbers_shown(w, target)), perform,
                   ending=entry, taken=frozenset(taken))
 
 
@@ -1253,7 +1253,7 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
     p, here = w.persons.get(a.actor), place_of(w, a.actor)
     if (p is None or here is None or not towns_shut_by(w, target)
             or host_men(w, parties.get("claimants") or (), seat_faction(w, a.via)) <= host_men(w, parties.get("subject_members") or (), field_defender(w, a.via, target))):
-        return short_of(a, "the army does not outnumber the men on the walls")
+        return short_of(a, "the army does not outnumber the men on the walls", *numbers_shown(w, target))      # he has stood before them and seen how many
     u = p.under_way
     again = u is not None and u.until == NO_END
     if again and subject_of(u.act) == target:
@@ -1264,7 +1264,7 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
 
     def perform() -> None:
         p.under_way = sat
-    return Change((Subject.entity("persons", p.id, earns=_band_kind(INVESTED), fields=("under_way",)),), perform)
+    return Change((Subject.entity("persons", p.id, earns=_band_kind(INVESTED), fields=("under_way",), observed=numbers_shown(w, target)),), perform)
 
 
 def _band_kind(degree: str) -> str:

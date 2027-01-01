@@ -400,6 +400,7 @@ stems:
   seen: "{value} was seen at it with {whom}"
   held_by: "{whom} is held by {value}"
   stores: "{whom} has {value} in store"
+  strength: "about {value} men would defend {whom}"
   need: "{whom} needs {value}"
   shortfall: "{whom} is short by {value}"
   levied: "{value} men were taken from {whom} for soldiers"

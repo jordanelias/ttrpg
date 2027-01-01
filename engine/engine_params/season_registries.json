@@ -10437,6 +10437,7 @@
               "why",
               "condition",
               "stores",
+              "strength",
               "held_by",
               "content",
               "holds"
@@ -10447,6 +10448,7 @@
               "who",
               "condition",
               "stores",
+              "strength",
               "held_by",
               "content",
               "holds"
@@ -10456,6 +10458,7 @@
               "marks",
               "condition",
               "stores",
+              "strength",
               "content",
               "holds"
             ]
@@ -10464,10 +10467,11 @@
         "look_reads": {
           "source": "B11.71 (`08_FI_03` \u00a72, FRES \u00a78; C-24, R-35, H-218): THE READS A LOOK MAY TAKE -- the closed set a verb row's `observes:` entry names (`data/verbs.py::Look.read`) and a `finding_terms` band row lists. A read is named by the predicate stem it deposits under.",
           "cite": "08_FI_03 \u00a72; U5c_FI_residue \u00a78",
-          "note": "`condition` of a Site (`(site, condition, n)`); `stores` of a Rung (`(rung, stores:<kind>, n)` for each kind it holds; a Site's look reads the rung it stands in); `held_by` of a Rung or a Record (`(thing, held_by:<holder>, True)` for each live `hold`); `content` of a Record (`(record, content:<kind>, <what it says>)`, the claim a holder's deposit mints, read without taking the hold). The answerer is `queries/world_q.py::WorldReader.look`, which dispatches on exactly these members and answers nothing for a subject of another class; a member no row's `observes:` names is a read nothing takes. Disjoint from `observation_terms` (the trail's terms), refused at load. B24.34 (ARCS item 4; `12_ARCS_cited_evidence` named an `observation_terms` member `holder`, but `observation_terms` IS `epistemic.Seen`'s struct, a mask over a `seen` claim about a trail, and a look at a Record is not a trail; this roster is the one a look is listed in): `holds` of a Record (`(holder, holds, record)` for each live `hold` a PERSON has over it, the claim about the holder, held WITHOUT taking the hold). Named for its predicate, as every member is. A look never teaches a man a claim about himself (`loop/witness.py`).",
+          "note": "`condition` of a Site (`(site, condition, n)`); `stores` of a Rung (`(rung, stores:<kind>, n)` for each kind it holds; a Site's look reads the rung it stands in); `strength` of a Rung (`(its town, strength:defenders, n)`, about how many men would defend it, ED-SE-0124); `held_by` of a Rung or a Record (`(thing, held_by:<holder>, True)` for each live `hold`); `content` of a Record (`(record, content:<kind>, <what it says>)`, the claim a holder's deposit mints, read without taking the hold). The answerer is `queries/world_q.py::WorldReader.look`, which dispatches on exactly these members and answers nothing for a subject of another class; a member no row's `observes:` names is a read nothing takes. Disjoint from `observation_terms` (the trail's terms), refused at load. B24.34 (ARCS item 4; `12_ARCS_cited_evidence` named an `observation_terms` member `holder`, but `observation_terms` IS `epistemic.Seen`'s struct, a mask over a `seen` claim about a trail, and a look at a Record is not a trail; this roster is the one a look is listed in): `holds` of a Record (`(holder, holds, record)` for each live `hold` a PERSON has over it, the claim about the holder, held WITHOUT taking the hold). Named for its predicate, as every member is. A look never teaches a man a claim about himself (`loop/witness.py`).",
           "values": [
             "condition",
             "stores",
+            "strength",
             "held_by",
             "content",
             "holds"
@@ -20990,9 +20994,13 @@
             {
               "of": "subject",
               "read": "held_by"
+            },
+            {
+              "of": "subject",
+              "read": "strength"
             }
           ],
-          "observes_note": "B11.71 (`08_FI_03` \u00a72, FRES \u00a78; [ASSUMPTION; medium; Jordan to correct; revert: delete this column]): WHAT WATCHING A PLACE TEACHES -- the rung's `stores` and who holds it (`queries/world_q.py::WorldReader.look`, through `.looks`). Who is `with` the place is world-only and stays so (`WORLD_ONLY_STEMS`): it is no `look_reads` member. Non-gating; names what is looked at and never a band (`rosters.yaml: finding_terms`).",
+          "observes_note": "B11.71 (`08_FI_03` \u00a72, FRES \u00a78; [ASSUMPTION; medium; Jordan to correct; revert: delete this column]): WHAT WATCHING A PLACE TEACHES -- the rung's `stores`, who holds it, and about how many would defend it (`queries/world_q.py::WorldReader.look`, through `.looks`). Who is `with` the place is world-only and stays so (`WORLD_ONLY_STEMS`): it is no `look_reads` member. Non-gating; names what is looked at and never a band (`rosters.yaml: finding_terms`).",
           "source": "investigation_systems_v30.md:217; fieldwork_v30.md:296 (\u00a74.2), :320 (\u00a74.3)"
         },
         {
