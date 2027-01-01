@@ -22,7 +22,7 @@ from ..data.content import gravity, untried
 from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.verbs import AGAIN_KEY, CONDEMNS_KEY, DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import ADMIT_ACT, HEAD_SEATS, faction_prop_id
@@ -1126,6 +1126,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
+    # ED-FA-0144, A JUDGMENT ON A DEED: to say before the people whose it was and that it was wrong, by the claim they hold of it (`world_q.deeds_to_judge`)
+    if "utter" not in withheld and person_side_eligible(p, VERB_TABLE["utter"]):
+        mine = {c.id: c for c in p.ledger}
+        for cid, again, key in (i.split(ERRAND_SEP, 2) for i, name in q.occasions if name == "deed_to_judge_by"):
+            doer = key.split(ERRAND_SEP)[0]
+            if cid in mine:
+                out.append(Candidate("utter", doer, {"subject": doer, "said": cited_said(mine[cid]), "mood": "HOLDS", CITES_KEY: (cid,), CONDEMNS_KEY: key, **({AGAIN_KEY: True} if again else {})}))
     # ED-FA-0144, A YES ON A CONDITION: an offer of theirs that would be taken with one more promise may be sent once more, with it (`world_q.asked_back`)
     if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})

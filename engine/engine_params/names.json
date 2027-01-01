@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 520,
+  "count": 521,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -205,6 +205,7 @@
     "event.dearth.began": "dearth began",
     "event.dearth.ended": "dearth ended",
     "event.declare.refused": "declaration of war refused",
+    "event.deed.condemned": "deed condemned",
     "event.demand.made": "demand made",
     "event.destroy.refused": "record destruction refused",
     "event.destroy.seen": "destroying a record seen",
