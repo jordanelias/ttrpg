@@ -14,7 +14,7 @@ from ..state.carriers import Candidate
 # ----------------------------------------------------------------------------------------------------------------------------------------------
 
 # The source's six rows (`02_CHAR_relations_have_a_ground` edit 6), AUTHORED at BA1.08 on the shipped registry with the draft's weights.
-# [ASSUMPTION; low; Jordan to correct; basis: `IS-A-11` draft table (d), weight 4 where the source's words are absolute, else 3]
+# [ASSUMPTION; low; Jordan to correct; basis: `IS-A-11` draft table (d), weight 4 where the source's words are absolute, else 3; the three among the rulers 1 since ED-FA-0144]
 SIX = (("NPC-020", "NPC-032", "kin", 1, 4),         # Almud -> Lenneth
        ("NPC-032", "NPC-020", "kin", 1, 4),         # Lenneth -> Almud
        ("NPC-050", "NPC-020", "rivalry", -1, 1),    # Baralta -> Almud (ED-FA-0144: mild, each way among the three)

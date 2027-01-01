@@ -164,7 +164,7 @@ npcs:
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_cottage`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   concerns: r_valoria
   stance: for
-  second: {concerns: NPC-031, stance: for}
+  second: {concerns: NPC-031, stance: for}      # wakes only if the first is given up: a want about a place is never met. Torben is meanwhile their house's aim (`goal_crown_resist_altonia`)
 - case: NPC-021
   name: Arne Himlensendt
   age_years: 66   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Confessor

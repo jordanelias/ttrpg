@@ -739,7 +739,7 @@ incomplete.**
 | **the log** | itself, append-only | nothing else. Written by RESOLVE and MATTER, read by everyone |
 | **params** | **every exported constant** — the condition scale, `wear` per site kind, the obstacle floor, band coefficients, the ledger cap. **Never in prose and never in two files** | anything that varies per instance |
 | **the holder of a date** | its `ConveningCondition`s | — |
-| **Nobody** | **every aggregate**: faction, leaders, presence, density, footprint, norm, scale, reputation, needs, openings, entrenchment, coarse condition, sovereignty | — these are Queries, **stored nowhere** |
+| **Nobody** | **every aggregate**: faction, leaders, presence, density, footprint, norm, scale, reputation, needs, openings, entrenchment, coarse condition, sovereignty | — these are Queries, **stored nowhere**; a dated reading of a total, written once at a season's close and never edited, is a record of the past and may be kept; nothing in play reads it (⚠ AMENDED 2027-01-01, Jordan, ED-WR-0132, ED-IN-0631: `World.readings`) |
 
 ### §22.1 Why Nobody owns an aggregate
 
