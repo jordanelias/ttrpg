@@ -1019,19 +1019,22 @@ class Pages:
 
     def question(self, c: Any) -> str:
         """A question they may put (`choose.FollowUp`), as a phrase."""
-        return self.t.page["press" if c.press else "ask.above" if c.above else "ask"].format(who=self.words.name(c.who), whom=self._about(c))
+        return self.t.page["press.hint" if c.press and c.hints else "press" if c.press else "ask.above" if c.above else "ask"].format(who=self.words.name(c.who), whom=self._about(c))
 
     def _about(self, c: Any) -> str:
         """What a question is about: another's own doings, or whoever or whatever it names."""
         return "them" if c.on == self.pid else self.words.name(c.on) + ("'s own doings" if c.on == c.who else "")
 
     def answered(self, p: Any, asked: Any, heard: Any, options: Sequence, everything: bool = False) -> list:
-        """What came of the question they put, as they heard it, and what they may ask next. That an answer was false, or left something out, is nothing they could know, and nothing here says so."""
+        """What came of the question they put, as they heard it, and what they may ask next. That an answer was false, or left something out, is nothing they could know, and nothing here says so; what they noticed of
+        it (`HINT_KEY`, ED-FI-0061) is said, in the words their own memory keeps it in, and that they noticed nothing is not."""
         self.words, lines = self.words_for(p), []
         if asked is not None and not everything:
             who = self.words.name(subject_of(asked))
             said = self.words.fact(heard, self.words.name(p.id), who, "") if isinstance(heard, str) else f"{who} says that {self.words.said(heard)}"
-            lines = ["", _sentence(as_they(said, self.words.name(p.id)))]
+            about = asked.payload.get(TOPIC_OPERAND) or subject_of(asked)
+            hints = [self.t.stems[hint].format(value=who, whom="themself" if about == subject_of(asked) else self.words.name(about)) for hint in asked.payload.get(HINT_KEY, ())]
+            lines = ["", *(_sentence(as_they(x, self.words.name(p.id))) for x in (said, *hints))]
         return lines + self._some([self.question(c) for c in options], everything)
 
     def asked_about(self, p: Any, act: Any, options: Sequence, everything: bool = False) -> list:

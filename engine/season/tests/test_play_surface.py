@@ -1303,6 +1303,15 @@ def test_a_day_round_the_town_is_asked_and_answered_in_words():
     other = next(x for x in page.names if x != me.id)
     asks = page.answered(me, None, None, (PS.FollowUp(other, me.id), PS.FollowUp(other, me.id, True)))
     assert asks[1:] == [f"   [0] ask {page.names[other]} about them", f"   [1] have it out with {page.names[other]}, who would not speak of them"]
+    # what they noticed of an answer is said and names the matter as the question did; where they noticed nothing, nothing is said of it; and they may press on a hint though they were answered
+    third = next(x for x in page.names if x not in (me.id, other) and x in r["world"].persons)
+    def heard(about, *hints):
+        said = page.answered(me, NS(payload={"subject": other, "on": about, "hints": hints}), "interview.unknown", (PS.FollowUp(other, about, True, hints=hints),))
+        return said[2:said.index("They may:")], said[-1]
+    assert heard(third, "uneasy", "misfit") == ([f"{page.names[other]} was not easy when asked about {page.names[third]}.", f"What {page.names[other]} said about {page.names[third]} does not fit what they remember."],
+                                                f"   [0] press {page.names[other]} further about {page.names[third]}")
+    assert heard(other, "uneasy")[0] == [f"{page.names[other]} was not easy when asked about themself."] and heard(me.id, "uneasy")[0] == [f"{page.names[other]} was not easy when asked about them."]
+    assert heard(third)[0] == []
     put = page.asked_about(me, NS(actor=other, payload={"subject": me.id, "on": other}), (Candidate("tell", other, {"to": other, "said": None}), "refused"))
     assert put[1].startswith(f"{page.names[other]} asks them about ") and put[-1] == "   [1] say nothing of it"
     assert played(False, lambda n: "")[0]["hash"] == SC.run("life", 0, 1, person="Peder Almstedt")["hash"]

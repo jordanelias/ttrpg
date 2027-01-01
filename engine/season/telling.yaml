@@ -1016,6 +1016,7 @@ page:
   ask: "ask {who} about {whom}"
   ask.above: "ask to see {who}, who stands above them, about {whom}"
   press: "have it out with {who}, who would not speak of {whom}"
+  press.hint: "press {who} further about {whom}"      # somebody whose answer left them wondering, whether or not they gave one
   asked: "{who} asks them about {whom}"
   silent: "say nothing of it"
   lapsed: "Nothing came of it when they went to {what}"
