@@ -13,7 +13,7 @@ Every number here is `[ASSUMPTION; Jordan to correct]` unless it is marked *meas
 | the module already marks each speech `raises`, `answers` or `presses` | `proceeding.py::menu` |
 | no seat row names a `capability:`; nothing anywhere deposits a `capability:<skill>` claim, so `believed_capability` answers `None` for everybody | `person_q.py`, the comment above `CAPABILITY_CLAIM`; grep |
 | acts through a seat in one season: the 14 town lords together 8 (seed 0), 8 (seed 1); all seats about 170, mostly the King's and Confessor's `covenant` and `issue` | run |
-| lessons: `capability.raised` 33 and 27 times in two seasons, about 100 people | run, seeds 0 and 1. That is about 15 a season, or three ranks a head in 20 seasons. `_eff_train` does not read the teacher, and a step from 5 to 6 costs what 0 to 1 does |
+| lessons: `capability.raised` 33 and 27 times in two seasons, about 100 people | run, seeds 0 and 1. That is about 15 a season, or three ranks a head in 20 seasons. the teacher's rank widens the lesson's dice, but somebody with none can still teach, a pupil may pass their teacher, and a step from 5 to 6 costs what 0 to 1 does |
 | regard at build is 0 for most pairs, about 5 for a friend; a stranger of another house stands at -2, one in arms at -6 | run; `choose.py:486` |
 | chance of Success or better, a `routine` act nobody opposes: attribute 3 rank 0, 40 %; 3 and 3, 59 %; 5 and 5, 75 % | `sigma_leverage.band_odds` |
 
@@ -149,7 +149,7 @@ Examples, for a town's lord: Strand as a stranger, 2.9 - 2 = 0.9; a housemate wi
 
 **Where the belief comes from.** One claim a person and skill, `capability:<skill>`, its value the believed rank, 0 to 7; no claim is unknown, never 0. Read only through `believed_capability`. Session_01Ub36iMc3JfTGmMputamewY will read it for respect and builds none of it; ability must not enter `fit_term` a second time through respect.
 1. **At the start:** the people of one house about one another, off by one either way one time in three; any rank of 5, across the realm. So the three rulers know what the others are good at on the first day.
-2. **By seeing:** a witnessed act in a skill that ends Overwhelming or in Failure moves the witness's figure one step up or down. Somebody of whom they held nothing is put at 4 or at 1.
+2. **By seeing:** a witnessed act in a skill that ends Overwhelming or in Failure moves the witness's figure one step up or down. At the start nobody is known for `deceit`. Somebody of whom they held nothing is put at 4 or at 1.
 3. **By results:** a town's people and its lord's superior read the season's keeping the same way, at its two outer bands.
 4. **By telling:** as any claim travels, with its loss of certainty, and it can be a lie.
 
@@ -183,7 +183,8 @@ On `claude/big-four-cast` (its owner's to apply): `management` for Brask 4, Birg
 ## 7. Growth
 
 - A lesson lifts a pupil by one, to 3 at most, and only under somebody of higher rank.
-- From 3, by use alone: one rank for as many Success-or-better results in that skill, since the last rise, as the rank being reached. A season's ordinary work counts as one.
+- By doing the work: a rank for twice as many good results in a year as the rank being reached, never fewer than eight, and one such rise a year. So it can also be learned alone, slowly. (Built at two a rank: at one, as first written, the realm gained ranks as fast as before.) A season's ordinary work will count as one result.
+- Telling somebody a thing is no practice: `tell` names no skill, or whoever talks most would argue best.
 - Practice's passing bonus (`practice_cap`, 2 dice) stays.
 - Target: after 20 seasons at most one named person in eight holds 5 or more in any one skill.
 
