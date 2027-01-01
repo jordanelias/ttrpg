@@ -1,0 +1,102 @@
+"""WHOEVER CALLS A SITTING KEEPS ITS DAY. What was planned before the day was named gives way to it, what is chosen after is weighed against it, and a caller who does not come is heard of.
+
+The world is `test_courts.py`'s: the Duke judges at `VENUE`, a case waits there, and `ELSEWHERE` is a second town."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+from ..data.days import WORK, YES
+from ..data.matrix import WriteClass
+from ..decision import choose as C
+from ..loop.calendar import work_due
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q
+from ..state.carriers import Act, Candidate, Claim, Scene, Underway
+from .test_courts import ELSEWHERE, VENUE, _date, _judged, _play, _seat_a_judge, _stands, _town
+from .test_u7_remit import DUKE, OUTSIDER, PARTY, _act
+
+
+def _called(monkeypatch, due, at=ELSEWHERE, named=(0, 5)):
+    """A court the Duke, who stands at `at`, has called at `VENUE` for day `due`, one leg (a week) off."""
+    w = _town(monkeypatch, legs=1)
+    _stands(w, DUKE, at)
+    w.dates["d"] = {"id": "d", "venue": VENUE, "holder": "off_duke", "due_at": 0, "due_day": due, "caller": DUKE, "called": (DUKE, PARTY), "list": (PARTY,), "named_by": "cv", "named_at": named}
+    w.discard_caches()
+    return w
+
+
+@pytest.mark.parametrize("due,at,named,begins", [(30, ELSEWHERE, (0, 5), False), (60, ELSEWHERE, (0, 5), True), (30, VENUE, (0, 5), True), (30, ELSEWHERE, (0, -1), True)],
+                         ids=["too-long", "done-in-time", "where-the-court-sits", "day-known-when-chosen"])
+def test_long_work_planned_before_the_day_was_named_waits_where_it_would_keep_them_from_it(monkeypatch, due, at, named, begins):
+    w = _called(monkeypatch, due, at, named)
+    sc = Scene("sc", DUKE, [Act("a", DUKE, "research", payload={"subject": "S"}, form=WORK)], day=10, days=20)
+    kept, _ends, _given = work_due(w, mint_token(w, WriteClass.ACTS), 10, {"sc": sc}, {})
+    assert ("sc" in kept) is begins
+
+
+@pytest.mark.parametrize("score,due,leant", [(0.5, 24, False), (99.0, 24, True), (0.5, 80, True)], ids=["worth-less", "worth-more", "in-time"])
+def test_what_would_keep_them_from_it_is_weighed_and_not_barred(monkeypatch, score, due, leant):
+    w = _called(monkeypatch, due)
+    work, word = Candidate("research", "S", {}), Candidate("utter", "q", {})
+    ranked = C.Ranked([work, word])
+    ranked.score = lambda c: score if c is work else 0.1
+    ranked.leans = lambda c: ranked.score(c) > 0
+    allow = SimpleNamespace(named=True, reach=world_q.reach_query(w, w.persons[DUKE], {}))
+    out = C.road_to_court(ranked, None, w.persons[DUKE], allow, w.fixtures)
+    assert out.leans(work) is leant and out.leans(word)
+    assert set(map(id, out)) == {id(work), id(word)} and (out[0] is work) is leant, "it is still there to be picked"
+
+
+def test_a_meeting_agreed_before_the_day_was_named_moves_off_it(monkeypatch):
+    w = _called(monkeypatch, 30, VENUE)
+    clear = lambda on, days=1: world_q.clear_of_sittings(w, PARTY, DUKE, (0, on), days)
+    assert clear(29) == (0, 29) and clear(31) == (0, 33) and clear(28, 3) == (0, 33)
+    w.booked.append({"act": "x", "asker": PARTY, "asked": DUKE, "season": 0, "day": 33, "days": 1, "at": VENUE, "acts": [], "occasion": (), "forgone": ()})
+    assert clear(31) == (0, 34), "nor onto another meeting of theirs"
+
+
+def test_one_at_long_work_elsewhere_names_a_day_after_it(monkeypatch):
+    w = _town(monkeypatch, legs=1)
+    _stands(w, DUKE, ELSEWHERE)
+    first = lambda: world_q.earliest_sitting(w, DUKE, VENUE, (0, 5), [PARTY])
+    assert first() == (0, 26)
+    w.persons[DUKE].under_way = Underway(_act("long", "research", via=None, subject="S"), ELSEWHERE, ELSEWHERE, (0, 1), (0, 40))
+    assert first() == (0, 62), "asked again on day 55, and a week on the road"
+
+
+@pytest.mark.parametrize("second", [False, True], ids=["nobody-to-judge", "another-judge"])
+def test_a_caller_who_is_not_there_is_heard_of_and_the_court_put_off_or_held_without_them(monkeypatch, second):
+    w = _town(monkeypatch, legs=1)
+    if second:
+        _seat_a_judge(w, OUTSIDER)
+        _stands(w, OUTSIDER, VENUE)
+
+    def sent_off(w, d):
+        if d.day == 19:
+            _stands(w, DUKE, ELSEWHERE)
+            w.persons[DUKE].under_way = Underway(_act("long", "research", via=None, subject="S"), ELSEWHERE, ELSEWHERE, (0, 19), (0, 50))
+            w.discard_caches()
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), (PARTY, 19, _act("s", "survey", actor=PARTY, via=None, subject="x"))], watch=sent_off)
+    kind = "sitting.unkept" if second else "sitting.put_off"
+    told = [e for e in w.log if e.kind.startswith("sitting.")]
+    assert {(e.kind, e.day) for e in told if e.day == 40} == {(kind, 40)}
+    assert all(e.observed[0].subject == DUKE and e.observed[0].value == "working" for e in told if e.day == 40)
+    assert any(c.predicate == kind for c in w.persons[PARTY].ledger)
+    later = [d for d in w.dates.values() if d.get("adjourned_from")]
+    if second:
+        assert not later and (OUTSIDER, 40) in _judged(w)
+    else:
+        (new,) = later
+        assert (new["due_at"], new["due_day"]) > (0, 50) and new["list"] == (PARTY,) and not [j for j in _judged(w) if j[1] == 40]
+
+
+@pytest.mark.parametrize("caller,goes", [(DUKE, True), (OUTSIDER, False)], ids=["their-own-court", "another's"])
+def test_a_meeting_agreed_for_a_day_of_the_road_keeps_nobody_from_a_court_they_called(monkeypatch, caller, goes):
+    w = _called(monkeypatch, 30)
+    w.dates["d"].update(caller=caller, called=(caller, DUKE, PARTY))
+    w.persons[DUKE].ledger.append(Claim("c", DUKE, "d", "date.scheduled", True, 0, "told_by", 100, "own"))
+    w.booked.append({"act": "x", "asker": PARTY, "asked": DUKE, "season": 0, "day": 24, "days": 1, "at": ELSEWHERE, "acts": [], "occasion": (), "forgone": ()})
+    assert [did for did, _when in world_q.courts_of(w, w.persons[DUKE], (0, 19))] == ["d"] * goes

@@ -629,6 +629,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
         date["due_at"], date["due_day"] = due
+        date["named_by"], date["named_at"] = a.id, now
         date["caller"], date["called"], date["list"] = a.actor, tuple(dict.fromkeys([a.actor, *called])), listed
         date["convening_attached"] = True
         if rig > 0:
@@ -659,7 +660,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         if opened is None:
             return NO_CHANGE
         seat, plot = opened
-        new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "named_by": a.id, "convening_attached": True}
+        new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "named_by": a.id, "named_at": now, "convening_attached": True}
         if world_q.for_parliament(w, new):
             venue, due = next(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND), world_q.next_sitting(now)
             chair = [t.subject for off in w.offices.values() if off.revocation in CONCURRED_BASES and (t := hold_force(w, off.id)) is not None]

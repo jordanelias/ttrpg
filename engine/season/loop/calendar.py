@@ -17,7 +17,9 @@ from dataclasses import replace
 from ..data.days import FIRST_DAY, MET, NO_END, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.days import REPLY
 from ..data.matrix import Step
-from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST
+from ..data.requires import Observation
+from ..data.verbs import SITS, VERB_TABLE
+from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED, MOTION_QUORUM, SITTING_PUT_OFF, SITTING_UNKEPT, VOTE_UNCAST
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Act, Asked, Event, Scene, in_custody
@@ -65,6 +67,9 @@ def _reslot(w, item: dict, slot: dict) -> None:
 
 
 # -- LONG WORK (v17 M.D8) -- the ACTS token, at the head of each day the driver folds: `fall_due`'s departure from `04` §A.2's row for this module, and for its reason (CONVENTION) ------
+NO_DAY = (-1, FIRST_DAY)      # of a Date that does not say when it was named (one the world was built with)
+
+
 def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
     """v17 M.D8: `(the scenes of `day` that can happen, the acts of long work that ends today, {person: days he gives to others from today})`, before the day is folded.
 
@@ -89,10 +94,16 @@ def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
     if not held and not begins:
         return scenes, [], {}
     now, kept, given = (w.tick, day), {}, {}
+    opened = max(first for first, _last in (stretch_days(w.fixtures, n) for n in range(int(w.fixtures.get("season_laps")))) if first <= day)
+    fresh = {d["caller"] for d in w.dates.values() if d.get("named_at", NO_DAY) >= (w.tick, opened)}       # who has named a day in this stretch
     for pid, courts in sits.items():
         if held[pid].until >= now and any(when == now for _did, when in courts):          # he sits in the court of the place he works in, whether or not he judges anything there
             given.setdefault(pid, set()).update(range(day, day + world_q.COURT_DAYS))
+    calls = {sc.actor for sc in scenes.values() for a in sc.acts if SITS in VERB_TABLE[a.verb].writes and world_q.MOTION_KEY not in (a.payload or {})}
     for sid, sc in scenes.items():
+        # Long work chosen before he had named a day, which would keep him from it, waits: he weighs the two when he next chooses (`choose.road_to_court`).
+        if any(a.form == WORK for a in sc.acts) and (sc.actor in calls or sc.actor in fresh and world_q.works_past(w, sc.actor, now, sc.days)):
+            continue
         if sc.actor in held and held[sc.actor].until >= now:
             reach = world_q.reach_query(w, w.persons[sc.actor], {}, sits[sc.actor])
             if not all(reach(a.verb, a.payload, a.via).beside for a in sc.acts):
@@ -220,7 +231,7 @@ def due_days(w, first: int, last: int) -> set:
     ends = (day_from(w.fixtures, w.tick, p.under_way.until) for p in w.persons.values() if p.under_way is not None)       # v17 M.D8: the last day of long work
     meets = (day for p in w.persons.values() for day in world_q.gives_way(w, p))                   # the day an army on its road meets an enemy's
     sits = (when[1] for p in w.persons.values() if world_q.held_until(w, p) for _did, when in world_q.courts_of(w, p, (w.tick, first)) if when[0] == w.tick)         # a court calls a man from his long work for its days
-    motions = (due_day(d) for d in w.dates.values() if d.get("motion") and d["due_at"] == w.tick)     # v19 MOTION: a motion's day is folded to count it
+    motions = (due_day(d) for d in w.dates.values() if "named_by" in d and not d.get("closed") and d["due_at"] == w.tick)     # v19 MOTION: a motion's day is folded to count it, and a court's to see whether its caller came
     lands = (due[1] for _sent, _act, due in on_the_road(w) if due is not None and due[0] == w.tick)      # v19 TRANSFER: the day goods are due
     return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits, *motions, *lands) if first <= day <= last}
 
@@ -233,7 +244,9 @@ def fall_due(self, token: Token, day: int) -> tuple:
     died, is in custody, or does not stand where the other does, it lapses: `approach.lapsed`, which carries who was missing and why, spends nothing and takes no day."""
     w = self.w
     due = [b for b in w.booked if (b["season"], b["day"]) == (w.tick, day)]
+    unkept = _without_their_caller(self, token, day)
     events, scenes = _motions(self, day)
+    events = unkept + events
     if not due:
         return events, scenes
     w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
@@ -259,21 +272,56 @@ def fall_due(self, token: Token, day: int) -> tuple:
     return events, scenes
 
 
+def _tell(self, kind: str, did: str, d: dict, who, observed: tuple = ()) -> list:
+    """One Event of `kind` for each of `who`, about the Date `d`, citing the act that named its day (`loop/witness.py` hands each theirs)."""
+    w, asking, out = self.w, self.w.acts.get(d["named_by"]), []
+    for pid in dict.fromkeys(who):
+        e = Event(H(w.world_seed, w.tick, pid, f"{kind}:{did}"), kind, [], [asking.id], w.tick, observed=observed)
+        self.act_of[e.id], self._asked[e.id] = asking, pid
+        out.append(e)
+    return out
+
+
+def _without_their_caller(self, token: Token, day: int) -> list:
+    """THE SITTINGS OF `day` WHOSE CALLER IS NOT AT THEM. Where others who can judge the matter, or enough of a plot to be counted, have come, they hold it in the caller's place; where not, a caller who can
+    still come names it a new day, once, and word of the first day is word of the new one (`world_q.tells_of_sitting`); else it is not held, and its matters wait for another court. Everyone summoned learns
+    which, and why the caller was away. [ASSUMPTION; Jordan to correct: put off once, to the first day the caller can keep]"""
+    w, out = self.w, []
+    for did, d in list(w.dates.items()):
+        if (d["due_at"], due_day(d)) != (w.tick, day) or d.get("closed") or "named_by" not in d or world_q.for_parliament(w, d) or (why := world_q.why_absent(w, d["caller"], d["venue"])) is None:
+            continue
+        caller, old = d["caller"], [i for i in w.docket if i.get("date") == did]
+        if d.get("motion"):
+            held = sum(x in w.persons and world_q.motion_present(w, x, did) for x in d["called"]) >= MOTION_QUORUM
+        else:
+            held = any(x != caller and did in dict(world_q.courts_of(w, w.persons[x], (w.tick, day))) for i in old for x in world_q.judging_set(w, d["venue"], i["matter"]))
+        put_off = not held and why not in world_q.NOT_COMING and "adjourned_from" not in d
+        if put_off:
+            due = world_q.first_court_day(w, caller, world_q.earliest_sitting(w, caller, d["venue"], (w.tick, day), list(d["called"])))
+            new = H(w.world_seed, w.tick, caller, f"put_off:{did}")
+            # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
+            later = {**d, "id": new, "due_at": due[0], "due_day": due[1], "fired": False, "adjourned_from": (did,)}
+
+            def move(d=d, later=later, old=old) -> None:
+                d["closed"] = True
+                w.dates[later["id"]] = later
+                for item in old:
+                    item["date"] = later["id"]
+            w.step, w.frozen = Step.RESOLVE, False          # as `fall_due`'s own writes
+            w.write("Date", token, move, record_kind="Date", fieldname="due_at", driver="Act", actor=caller)
+            w.discard_caches()
+        out += _tell(self, SITTING_PUT_OFF if put_off else SITTING_UNKEPT, did, d, d["called"], (Observation(caller, SITTING_PUT_OFF if put_off else SITTING_UNKEPT, why),))
+    return out
+
+
 def _motions(self, day: int) -> tuple:
     """v19 MOTION: `(events, scenes)` of the motions named for `day`. A Scene is the `motion` act that counts one (`_eff_motion`): the mover's, or, for Parliament's, that of whoever presides, whether or not the mover is
     there; it has no `form`, so it spends nobody's five. The calendar draws nothing and chooses nothing. A day that cannot be counted -- the holder out of the seat, the plot over, its mover dead, held or still
     on the road; a leave no longer lacked; nobody free to preside -- is `motion.lapsed`, learned by the mover and by everyone in the plot, so no named day ends in silence. Each holder of towns with nobody named to vote for
     them is told the count went on without them (`vote.uncast`)."""
     w, events, out = self.w, [], []
-
-    def tell(kind, did, d, who) -> None:
-        asking = w.acts.get(d["named_by"])
-        for pid in dict.fromkeys(who):
-            e = Event(H(w.world_seed, w.tick, pid, f"{kind}:{did}"), kind, [], [asking.id], w.tick)
-            self.act_of[e.id], self._asked[e.id] = asking, pid
-            events.append(e)
     for did, d in w.dates.items():
-        if not d.get("motion") or (d["due_at"], due_day(d)) != (w.tick, day):
+        if not d.get("motion") or d.get("closed") or (d["due_at"], due_day(d)) != (w.tick, day):
             continue
         parliament = world_q.for_parliament(w, d)
         counter, via = (world_q.presiding(w, did) or (None, None)) if parliament else (d["caller"], None)
@@ -284,10 +332,10 @@ def _motions(self, day: int) -> tuple:
             stands = (count is not None and not in_custody(w.persons[counter].tenures) and not world_q.on_road(w.persons[counter], count) and world_q.motion_record(w, d["seat"], d["against"]) is not None
                       and world_q.plot_joined(w, w.persons[counter], d["against"]) is not None)
         if not stands:
-            tell(MOTION_LAPSED, did, d, (d["caller"], *(world_q.plot_members(w, d["motion"]) if d["motion"] in w.propositions else ())))
+            events += _tell(self, MOTION_LAPSED, did, d, (d["caller"], *(world_q.plot_members(w, d["motion"]) if d["motion"] in w.propositions else ())))
             continue
         if parliament:
-            tell(VOTE_UNCAST, did, d, sorted({head for head, voter, named in world_q.town_votes(w).values() if named and head is not None and (voter is None or not world_q.motion_present(w, voter, did))}))
+            events += _tell(self, VOTE_UNCAST, did, d, sorted({head for head, voter, named in world_q.town_votes(w).values() if named and head is not None and (voter is None or not world_q.motion_present(w, voter, did))}))
         sid = H(w.world_seed, w.tick, counter, f"scene:motion:{did}")
         out.append(Scene(sid, counter, [replace(count, scene=sid)], day=day))
     return events, out

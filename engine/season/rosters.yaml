@@ -2027,6 +2027,9 @@ rosters:
       motion_lapsed: "motion.lapsed"
       # v19 PARLIAMENT: a question was counted without the votes of towns whose holder had named nobody to cast them; that holder alone is told.
       vote_uncast: "vote.uncast"
+      # a sitting whose caller is not at it on its day: put off to a new one, or held by others or not at all without them; everyone summoned learns it, and why they were away.
+      sitting_put_off: "sitting.put_off"
+      sitting_unkept: "sitting.unkept"
 
   logged_kinds:
     source: >-

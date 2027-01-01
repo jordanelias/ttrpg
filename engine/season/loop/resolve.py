@@ -2254,10 +2254,11 @@ def resolve(self, token: Token, acts: list[Act],
 def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
     (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded.
+    The day is moved past a sitting either of them has called since it was agreed (`world_q.clear_of_sittings`).
     Where one of them has died or left before the day of asking, `approach.lapsed`, and it is no one's no."""
     missing = missing_from(w, a.actor, sc.asked.who, sc.asked.at)       # what was done on an earlier day may have parted them: then nobody was asked, and nothing was said
     if sc.asked.said == LATER and not missing:
-        season, day = sc.asked.when
+        season, day = world_q.clear_of_sittings(w, a.actor, sc.asked.who, sc.asked.when, sc.asked.days)
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
                                                           "days": sc.asked.days, "at": sc.asked.at, "acts": [replace(x) for x in sc.asked.acts],
                                                           "occasion": sc.occasion, "forgone": sc.forgone}),
