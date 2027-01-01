@@ -311,7 +311,7 @@ class Words:
                 written = written.partition(" -- ")[0]                    # what follows is the row's own note on how it is read
                 return f"the cause of {written}" if written in self.factions else f'the aim "{written}"'
         if str(p.predicate).startswith("plot:"):
-            return f"a plot against {self.office(str(p.predicate)[5:])}"
+            return f"a plot to unseat {self.name(p.subject)} from {self.office(str(p.predicate)[5:])}"
         if str(p.subject).startswith("prop:") and p.subject in self.w.propositions:       # talk of a thing said is named by the thing said
             return self.proposition(p.subject)
         return "the claim that " + self.claim(p.subject, p.predicate, p.value)
@@ -332,8 +332,7 @@ class Words:
         if kind == "petition":
             return f"a petition about {about('terms')}"
         if kind == "dispensation":
-            form = str(m.get("form") or "order").replace("_", " ")
-            return f"the {form} concerning {about('terms')}"
+            return (self.t.papers.get(m.get("form")) or self.t.papers["*"]).format(about=about("terms"))
         if kind == "case":
             return f"the case against {about('terms')}"
         if kind == "challenge":
@@ -408,6 +407,9 @@ class Words:
             return self.fact(str(predicate), whom, other, other) if did_it else self.fact(str(predicate), other, whom, "")
         if not who and self.reader is not None and f"{predicate}@either" in self.t.unattributed and not self._befell(str(predicate), subject):
             return self.t.unattributed[f"{predicate}@either"].format(whom=whom)
+        kind = "plot" if str(subject).startswith("plot:") else "paper" if str(subject).startswith("rec:") or subject in self.w.records else "post" if subject in self.w.offices else "said" if whom.startswith("the claim that ") else ""
+        if kind and f"{predicate}@{kind}" in self.t.unattributed:
+            return self.t.unattributed[f"{predicate}@{kind}"].format(who=who or SOMEONE, whom=whom.removeprefix("the claim that ") if kind == "said" else whom)
         if str(predicate) in self.t.sentences:
             if not who and subject in self.names and "{who}" in self.t.sentences[str(predicate)] and str(predicate) not in PAIRED_KINDS and str(predicate) not in self.t.unattributed and f"{predicate}@person" not in self.t.unattributed:
                 return self.fact(str(predicate), whom, "someone", "")       # an unpaired deed's claim is about the one who did it (H-192)
@@ -426,6 +428,10 @@ class Words:
             if value is False:
                 return f"{whom} is not held by {self.name(holder)}"
             return f"{whom} is held by {self.name(holder)}" if holder else f"{whom} is held by no one"
+        if stem in _GOODS and str(subject).startswith("terr_") and any(x.startswith("set_") and named == whom for x, named in self.places.items()):
+            whom = f"the country about {whom}"                                          # a town and the land it stands in bear one name and keep stores apart
+        if stem == "need" and value == 0:
+            return f"{whom} wants for no {rest.replace('_', ' ') or 'goods'}"
         if stem == "stores" and value == 0:
             return f"{whom} has no {rest.replace('_', ' ') or 'goods'} left"
         if stem == "present_at" and rest:                                            # it is about the place, and names who was there
@@ -435,7 +441,7 @@ class Words:
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")
         if stem in _GOODS:
-            v = f"{value} measure{'' if value == 1 else 's'} of {rest.replace('_', ' ') or 'goods'}"
+            v = f"{value} measure{'' if value == 1 else 's'} of {f'arms ({rest[5:]})' if rest.startswith('arms_') else rest.replace('_', ' ') or 'goods'}"
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
         return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
@@ -447,6 +453,10 @@ class Words:
         gone = stem == "exists" and not c.value
         if (stem in UNSAID and not gone) or not (c.predicate in self.t.sentences or stem in self.t.stems) or self.name(c.subject) in ("something", SOMEONE):
             return None
+        if c.lap < 0 and c.predicate in ("tenure.opened", "proposition.uttered") or (stem.startswith(("tenure.", "commitment.")) and str(c.subject).startswith("rec:")) or (stem.startswith("tenure.") and c.subject in self.w.propositions):
+            return None                                 # who came by what before the world began, told with no word of what; and a paper or a cause holds no post
+        if not row.own and self.name(c.subject) == "a paper":
+            return None                                 # that something befell some paper they have not read
         if gone and c.predicate == "exists:Person":
             return f"{self.name(c.subject)} is dead"
         e = link.get(c.id) if row.own else None
@@ -455,7 +465,19 @@ class Words:
             wrote = [x.subject for x in e.changes]                  # their own deed's claim is about themselves as often as about whom they did it to
             hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
             return self.act(act, e.kind, hurt, (hurt,))
+        if c.predicate in ("news.told", "news.untold") and c.teller is None and (told := self._told_them(p, link.get(c.id), c.predicate)):
+            return told
         return self.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if row.own else ""), c.touched)
+
+    def _told_them(self, p, event, kind: str) -> str:
+        """What was said to `p`'s own face or in a letter to them, where no claim of theirs says it already (they knew it, or did not believe it), `""` where it was not said to them. Whom the teller saw do
+        it is left out, for a hearer may not have caught it, and that it was a lie is never said."""
+        act = causing_act(self.w, event) if event is not None and event.kind == kind else None
+        d = act.payload if act is not None and isinstance(act.payload, dict) else {}
+        said = d.get("said")
+        if said is None or d.get("to") != p.id or act.actor == p.id or any(c.teller == act.actor and (c.subject, c.predicate) == (said.subject, said.predicate) for c in p.ledger):
+            return ""
+        return f"{self.name(act.actor)} told {self.name(p.id)} that {self.claim(said.subject, said.predicate, said.value, '', said.touched)}" + ("" if kind == "news.told" else ", and was not believed")
 
     def vague(self, text: str, p) -> bool:
         """Whether a sentence of `say`'s leaves out who or what, and is not about `p`."""
@@ -561,4 +583,5 @@ class Words:
         if kind in ("tenure.closed", "tenure.revoked"):                  # who lost it: the holder of the edge the act closed
             held = self.tenures.get(hurt)
             to = self.name(held.subject) if held is not None else "its holder"
-        return self.fact(kind, who, whom, to)
+        over = f" over {self.name(subject_of(act))}" if kind in ("argument.won", "argument.lost", "argument.held") and subject_of(act) in self.w.propositions and about != subject_of(act) else ""
+        return self.fact(kind, who, whom, to) + over
