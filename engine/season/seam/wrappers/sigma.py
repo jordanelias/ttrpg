@@ -100,6 +100,7 @@ from ...queries.person_q import (BEARING_PARTS, grievance_fade, OPINION_MAX, bel
 from ...queries.person_q import care as person_care
 from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
 from ...data.rosters import SUCCESSIONS, roster_map                                # B32.14: the claim's first listed title; the prize rows' `opposed_by:`
+from ...state.containment import kept_while_reading
 from ...state.gate import seat_on_parent_of                                        # B32.14: the rungs directly beneath a claimed seat's (the gate's one owner of the test)
 from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
@@ -865,10 +866,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _mends_a_fabric(verb):                                                   # B12c.07: a mending is made harder by how far down the fabric stands (OBS member 27)
         site = w.sites.get(subject)
         counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
-    if _occupied_row_writes(verb, "Rung.exists"):                               # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
+    if _razes(verb):                                                           # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
         counts.update(ruin=_fabric_standing(fx, w, subject))
-    if _occupied_row_writes(verb, "Tenure.since"):                              # B23.04: a seizure is made harder by the sworn weight at the place (OBS member 22, reused)
-        counts.update(watch=guard_weight(w, subject) if subject in w.rungs else 0)
     if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
         site = w.sites.get(subject)
         counts.update(watch=0 if site is None else guard_weight(w, site.rung))
@@ -1056,7 +1055,11 @@ def _paired(items) -> tuple:
     the matter's exhibits together (`proceeding_input`, B24's close R2), so a sitting's `answer`, agreement and corroboration read the same relation as the case file's. An item
     with no cell (a Record, a seat, an oath, a false word) is paired with nothing."""
     said = [Said(*it.cell, 0) if it.cell else None for it in items]
-    return tuple(replace(it, pairs=tuple((o.id, how) for o, b in zip(items, said) if o.id != it.id and a is not None and b is not None and (how := _relation(a, b)) is not None))
+    alike: dict = {}                     # the items of each cell: two of different cells stand in no relation (`_relation`)
+    for o, b in zip(items, said):
+        if b is not None:
+            alike.setdefault((b.subject, b.predicate), []).append((o.id, b))
+    return tuple(replace(it, pairs=() if a is None else tuple((oid, how) for oid, b in alike[a.subject, a.predicate] if oid != it.id and (how := _relation(a, b)) is not None))
                  for it, a in zip(items, said))
 
 
@@ -1247,15 +1250,11 @@ def _mends_a_fabric(verb: str) -> bool:
     return row is not None and row.referent_class == WORN_CLASS
 
 
-def _occupied_row_writes(verb: str, marker: str) -> bool:
-    """IS `verb`'S ROW OFFERED TO `Occupied` (`data/verbs.py::OCCUPIED_CLASS`) AND DOES IT DECLARE THE WRITE `marker`? `_mends_a_fabric`'s shape: read off the row's class and
-    declared writes, never a verb's name. The class is shared (B23.04), so the write tells the rows apart:
-      * `Rung.exists` -- a RAZING, the row that ends the Rung (B22.31): `ruin` (OBS member 27) is a term of its obstacle, read as the fabric that STANDS
-        ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]: `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one);
-      * `Tenure.since` -- a TAKING of title to a place its faction occupies (B23.04), the row that opens a `hold`: `watch` (OBS member 22, `world_q.guard_weight` of the place) is a
-        term of its obstacle [ASSUMPTION; medium; Jordan to correct; revert: drop the term]. Shipped at `watch_step` 0, the control, so the term reads 0 until it is tuned."""
+def _razes(verb: str) -> bool:
+    """IS `verb` A RAZING: its row offered to `Occupied` (`data/verbs.py::OCCUPIED_CLASS`) and ending the Rung (B22.31)? Read off the row, never a verb's name. `ruin` (OBS member 27) is then a term of its obstacle, read as the
+    fabric that STANDS ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]: `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one)."""
     row = VERB_TABLE.get(verb)
-    return row is not None and row.referent_class == OCCUPIED_CLASS and marker in row.writes
+    return row is not None and row.referent_class == OCCUPIED_CLASS and "Rung.exists" in row.writes
 
 
 def _fabric_standing(fx: Any, w: Any, rung: Any) -> int:
@@ -1279,8 +1278,8 @@ def _burns_a_paper(verb: str) -> bool:
 
 
 def _rises_at_a_place(verb: str) -> bool:
-    """DOES AN ACT OF `verb` RISE AGAINST A PLACE'S WALLS (v16 B38.84; B38.51 §1)? `_guards_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is
-    offered to `Restive` (`data/verbs.py::RESTIVE_CLASS`), so `garrison` (`world_q.fortification_of` of the subject rung) is a term of its obstacle and no other row's."""
+    """DOES AN ACT OF `verb` RISE AGAINST WHO HOLDS A PLACE (v16 B38.84; B38.51 §1)? `_guards_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is
+    offered to `Restive` (`data/verbs.py::RESTIVE_CLASS`), so `garrison` (`world_q.soldiers_in` of the subject rung) is a term of its obstacle and no other row's."""
     row = VERB_TABLE.get(verb)
     return row is not None and row.referent_class == RESTIVE_CLASS
 
@@ -2884,17 +2883,13 @@ def _resolve_proceeding(w: Any, claimants: list, rng: Draw, *, verb: str, subjec
                 settled_margin=band["settled_margin"], **held)
 
 
-class _NoNoise:
-    """The generator of a reading made without luck: every normal is its mean, counted as the module counts a normal (two uniforms). What
-    a chooser expects of his own reading; no season draw and nothing keyed."""
-    __slots__ = ("n",)
-
-    def __init__(self):
-        self.n = 0
-
-    def normal(self, mu: float, sigma: float) -> float:
-        self.n += 2
-        return mu
+@kept_while_reading
+def _ordinary(w: Any, pid: str) -> Any:
+    """`pid` as somebody sees them who knows nothing of them but what is public: an ordinary man (`_Believed`). Read, and never written into."""
+    shell = copy.copy(w.persons[pid])
+    shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = {}, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
+    shell.remembered, shell.capability = {}, {}
+    return shell
 
 
 class _Believed:
@@ -2905,6 +2900,10 @@ class _Believed:
 
     def __init__(self, w: Any, believer: Any, acc: float):
         self.w, self.believer, self.acc, self.shells = w, believer, acc, {}
+
+    def pictured(self) -> bool:
+        """Whether he holds a claim of an attribute of anyone he was asked to picture: all that `acc` moves."""
+        return any(shell.attributes for shell in self.shells.values())
 
     def get(self, pid: str, default: Any = None) -> Any:
         if pid == self.believer.id:
@@ -2917,10 +2916,10 @@ class _Believed:
                 said = believed_capability(self.believer, pid, name, self.w.tick, decay)
                 if said is not None:
                     held[name] = mid + self.acc * (float(said) - mid)
-            shell = copy.copy(self.w.persons[pid])
-            shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = held, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
-            shell.remembered = {}
-            shell.capability = {k: said for k in descriptors.CAPABILITIES if (said := believed_capability(self.believer, pid, k, self.w.tick, decay)) is not None}      # ED-FA-0158: his skill too is known only as it is believed
+            skill = {k: said for k in descriptors.CAPABILITIES if (said := believed_capability(self.believer, pid, k, self.w.tick, decay)) is not None}      # ED-FA-0158: his skill too is known only as it is believed
+            shell = _ordinary(self.w, pid)
+            if held or skill:
+                shell = replace(shell, attributes=held, capability=skill)
             self.shells[pid] = shell
         return self.shells[pid]
 
@@ -2961,19 +2960,21 @@ def believed_proceeding(w: Any, believer: Any, claimants: list, *, verb: str, su
     topic = subject if topic is None else topic
     filed = _filed_exhibits(w, verb, topic, believer)      # the case file as he knows it (B24.43's `_knows`), read once for the two passes below
 
-    def read(acc: float) -> tuple:
+    def read(seen: _Believed) -> tuple:
         inp, card_ = proceeding_input(w, [c for c in claimants if c in w.persons], verb=verb, subject=subject, topic=topic,
-                                      effort=effort, row=row, form=form, arranger=arranger, rig=rig, seen=_Believed(w, believer, acc), first_heard=first_heard,
+                                      effort=effort, row=row, form=form, arranger=arranger, rig=rig, seen=seen, first_heard=first_heard,
                                       cited=cited, answered_over=answered_over, knower=believer, exhibits=filed, act=act)
-        return inp, card_, mod.view(inp, mod.start(inp), who if (who := mod.who(inp, believer.id)).side else mod.lead(inp, "for"), _NoNoise())      # a man who only judges reads the mover's chance
+        return inp, card_, *mod.foreseen(inp, who if (who := mod.who(inp, believer.id)).side else mod.lead(inp, "for"))      # a man who only judges reads the mover's chance
     try:
-        inp, _, first = read(1.0)
-        inp, card_, seen = read(first.acc)
+        sure = _Believed(w, believer, 1.0)
+        inp, card_, acc, odds = read(sure)
+        if sure.pictured():                  # his accuracy reaches the room only through what he holds of somebody's attributes: where he holds nothing it is the same room
+            inp, card_, acc, odds = read(_Believed(w, believer, acc))
     except ValueError as refused:
         if not str(refused).startswith("refused[") or str(refused).startswith(_DATA_DEFECTS):
             raise                                # the fold's own reading (`_resolve_proceeding`): a data defect is raised, a room the game refuses has no odds
         return None
-    return None if inp.rite.close == "consent" else (seen.odds, card_.tilt)
+    return None if inp.rite.close == "consent" else (odds, card_.tilt)
 
 
 def arranged_by(w: Any, act: Any, topic: Optional[str]) -> tuple:

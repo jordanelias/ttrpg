@@ -1231,7 +1231,7 @@ def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
 
 
 WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(SITE_KINDS), set(MATERIALS))      # `build` alone reads it, and it builds sites
-PLANNABLE = tuple(roster("plannable"))      # v19 PLANS: the buildings a plan may be drawn for in play
+PLANNABLE = tuple(sorted(roster("plannable")))      # v19 PLANS: the buildings a plan may be drawn for in play
 if not set(PLANNABLE) <= set(WORKS_NEEDS):
     raise ValueError(f"`plannable` names {sorted(set(PLANNABLE) - set(WORKS_NEEDS))}, which `works_needs` cannot raise")
 
@@ -1796,6 +1796,8 @@ OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the ver
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
 OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
 PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
+QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
+SOFT_MEANS = {verb: tuple(at) for verb, at in roster_map("soft_means", "values").items()}
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
 GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that serve an ambition or hurt it
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
@@ -2728,6 +2730,11 @@ ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
 #: v19 JOINING: the factions that are a cause or a faith, not a house (`rosters.yaml: cause_templates`): a house's head converts to one in their seat.
 #: v19 JOINING: `{house: the house it serves}` (`rosters.yaml: factions.serves`).
 SERVES = roster_map("factions", "serves")
+#: `{house: the cast ids who lead it openly}` (`rosters.yaml: factions.openly_led_by`).
+OPENLY_LED_BY = roster_map("factions", "openly_led_by")
+for _name in OPENLY_LED_BY:
+    require_member(_name, FACTIONS, f"`factions.openly_led_by` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
+                   law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
 THEIRS_WORTH = roster_map("theirs_worth", "worth")

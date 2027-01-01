@@ -113,7 +113,10 @@ def slice2(seed: int) -> dict:
     d.resolve = recording_resolve
     choose = P.chooser(w, verbs=resolvable_verbs())
     depth = w.fixtures.get("contest_max_depth")
-    hashes = [d.season(choose, None, contest_max_depth=depth)["hash"] for _ in range(SEASONS)]
+    hashes = []
+    for _ in range(SEASONS):
+        d.season(choose, None, contest_max_depth=depth)
+        hashes.append(w.content_hash())
     return {"seasons": SEASONS, "season_hashes": hashes, "hash": hashes[-1], "events": len(w.log),
             "acts": sum(row[3] for row in days), "days": days}
 
