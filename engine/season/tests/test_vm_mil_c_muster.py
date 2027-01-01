@@ -113,10 +113,11 @@ def _formed_on(w, who, rid) -> set:
 
 
 @pytest.mark.flat_fold
-def test_a_commander_is_offered_only_the_orders_his_army_has_something_for():
+def test_a_commander_is_offered_only_the_orders_his_army_has_something_for(monkeypatch):
     """A commander knows what men he has: with an empty army he is offered the levy and no other order; with trained men waiting and no unit, forming one; with the unit formed, putting them in it; with an army at
     strength and in order, none, whatever he has read of it. Falsifier: an order offered that the fold then refuses for want of anything to do (forming and assigning were, every season)."""
     w, rid = _duke_with_army()
+    monkeypatch.setattr(world_q, "unfriendly_near", lambda *_a: False)      # he dislikes the Empire, which is beside him: a reason to drill, and its own test's (`test_vm_mil_d_order_of_battle.py`)
     assert _formed_on(w, DUKE, rid) == {"recruit"}
     cohort = _cohort(w)
     _folded(w, Act(id="s1", actor=DUKE, verb="recruit", payload={"subject": rid, "cohort": cohort, "troop_type": "levy", "count": 100}, via=DUKE_SEAT))

@@ -2278,21 +2278,6 @@ STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
 #: B38.57: who rules (`standing`) and what is the matter with the realm (`condition`), the two closed sets an era reads, in roster order.
 ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
 ERA_CONDITIONS = roster("era_conditions", ordered=True)
-
-
-class TroubleKind(NamedTuple):
-    """One row of `rosters.yaml: trouble_kinds.kinds`; its note says what each field means."""
-    deck: str
-    card: Optional[str]
-    clock: "int | str | None"
-    line: dict
-
-
-#: Strife decks S1: `{kind of trouble: TroubleKind}` in the file's order. A row naming no deck, or a field the class has not, is refused here.
-TROUBLE_KINDS = {k: TroubleKind(**row) for k, row in roster_map("trouble_kinds", "kinds").items()}
-for _k in TROUBLE_KINDS.values():
-    require_member(_k.deck, roster("trouble_kinds"), f"trouble kind of deck {_k.deck!r}", "strife decks S1", law="rosters.yaml -- trouble_kinds")
-del _k
 #: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
 STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
 #: B38.75: the kinds of a portent `decision/sheet.py::portents` reads, in the order it lists them (`rosters.yaml: portent_kinds`).
@@ -3165,6 +3150,7 @@ def check_capability_fixtures(fixtures: dict) -> None:
 # Events of named kinds and never stored. This loader keeps the rows' shape and refuses a bad one; what a row MEANS is the fold's,
 # `queries/clock.py::clock_fold`, and the attribution an Event carries into it is `queries/world_q.py::clock_events`'.
 # ---------------------------------------------------------------------------
+_OTHER_FACTION = "other"     # roster-exempt: this loader's own grammar too, whoever is not of the faction a feeder's other cell names (`queries/clock.py::OTHER`, the same word)
 _ANY_FACTION = "any"     # roster-exempt: this loader's own grammar, the token a feeder writes for "every faction" (no member is spelt here)
 
 
@@ -3211,6 +3197,8 @@ def _load_clocks(rows, kinds, factions) -> dict:
     def _faction(v, where):
         if v == _ANY_FACTION:
             return None
+        if v == _OTHER_FACTION:
+            return v
         if v not in factions:
             bad.append(f"{where}: {v!r} is neither `{_ANY_FACTION}` nor one of `rosters: factions` {sorted(factions)}")
             return None
@@ -3240,6 +3228,8 @@ def _load_clocks(rows, kinds, factions) -> dict:
                 bad.append(f"{where}: sign {f['sign']!r} is not +1 or -1")
             if not is_number(f["weight"]) or f["weight"] < 0:
                 bad.append(f"{where}: weight {f['weight']!r} is no number not below 0")
+            if _OTHER_FACTION in (f["actor_faction"], f["against"]) and {f["actor_faction"], f["against"]} <= {_ANY_FACTION, _OTHER_FACTION}:
+                bad.append(f"{where}: `{_OTHER_FACTION}` beside no faction: other than whom?")
             feeders.append(ClockFeeder(f["kind"], f["sign"], f["weight"], _faction(f["actor_faction"], where), _faction(f["against"], where)))
         bands = []
         for i, b in enumerate(row.get("bands") or ()):
@@ -3363,7 +3353,7 @@ OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() i
 def church_faction() -> Optional[str]:
     """THE CHURCH, structurally (v12 B21d.04's reading, moved here as its one owner at B21d.06): the faction Proposition id the `church_influence` row's
     feeders name as an actor's faction, read from the row and named nowhere in code; `None` where they name none (or several)."""
-    named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None}
+    named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None, _OTHER_FACTION}
     return next(iter(named)) if len(named) == 1 else None
 
 

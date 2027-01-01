@@ -5964,7 +5964,8 @@
         "mend",
         "attend",
         "muster",
-        "hold"
+        "hold",
+        "drill"
       ],
       "order_kinds": [
         {
@@ -6011,6 +6012,15 @@
             "person"
           ],
           "obeyed": "army.recruited: men are raised into the commander's army"
+        },
+        {
+          "id": "drill",
+          "deed": "order_unit",
+          "args": [
+            "person",
+            "place"
+          ],
+          "obeyed": "army.drilled: the commander gave a unit of his army a season's drill"
         }
       ]
     },
@@ -9294,16 +9304,18 @@
         },
         "theirs_worth": {
           "source": "proposals/2026-12-30-character-feeling/03_design.md change A (ED-IN-0606): how much a tie is somebody's own, in steps of feeling; `post` is change E's ten for a post of one's own.",
-          "note": "WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that house they would lay down, against kin of theirs they know to be in the other. Only the rows that reader takes. [ASSUMPTION; Jordan to correct]",
+          "note": "WHAT A PERSON WEIGHS BEFORE GOING TO ANOTHER HOUSE (v19 JOINING; `decision/choose.py::leaving_term`): the oath to their house's head (nothing where they think ill of the head), each post of that house they would lay down, against kin of theirs they know to be in the other. Only the rows that reader takes. [ASSUMPTION; Jordan to correct] `faith` (`person_q.faith_in`, -1 to 1 for a house): against, how much further the house they would join stands from their own faith than the one they leave; for, how far they share its faith, where the house they leave stands for a creed they no longer hold. Each point is worth what family there is worth. To share a house's faith is no reason to leave one's own, since nearly everybody shares the Church's.",
           "values": [
             "kin",
             "sworn_lord",
-            "post"
+            "post",
+            "faith"
           ],
           "worth": {
             "kin": 5,
             "sworn_lord": 3,
-            "post": 10
+            "post": 10,
+            "faith": 5
           }
         },
         "cause_templates": {
@@ -10771,408 +10783,6 @@
             "hunger"
           ]
         },
-        "trouble_kinds": {
-          "source": "Strife decks, card S1 (`proposals/2026-12-30-strife-decks/33_build_order.md`, 3.1; the states and their lines are its `30_deck_states.md`): every kind of trouble the game reads, and the kind of strife (deck) each belongs to. Read by `data/rosters.py::TROUBLE_KINDS`; the reader of each is a row of `queries/world_q.py::TROUBLE_READERS`, held to this list at import.",
-          "cite": "ED-WR-0126; ED-WR-0127",
-          "note": "`values` are the nine DECKS. One row a kind: `deck`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose plea and what part of a body's health the kind is about. NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn ground or a broken grant. [ASSUMPTION; Jordan to correct: every line]",
-          "values": [
-            "hunger",
-            "succession",
-            "dues",
-            "governance",
-            "foreign_rule",
-            "faith",
-            "rank",
-            "soldiers",
-            "persecution"
-          ],
-          "kinds": {
-            "hunger": {
-              "deck": "hunger",
-              "card": "The empty granary",
-              "clock": "recall_suspicion",
-              "line": {
-                "stood": 0
-              }
-            },
-            "dearth": {
-              "deck": "hunger",
-              "card": null,
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "hungry_land": {
-              "deck": "hunger",
-              "card": "The hungry province",
-              "clock": "recall_suspicion",
-              "line": {
-                "of": "hunger",
-                "over": [
-                  "territory",
-                  "duchy"
-                ],
-                "share": [
-                  0,
-                  1
-                ],
-                "least": 2
-              }
-            },
-            "hungry_realm": {
-              "deck": "hunger",
-              "card": "The realm goes short",
-              "clock": null,
-              "line": {
-                "of": "hunger",
-                "over": [
-                  "realm"
-                ],
-                "share": [
-                  1,
-                  6
-                ],
-                "least": 2
-              }
-            },
-            "lean_harvest": {
-              "deck": "hunger",
-              "card": "The lean year",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "kept_from_food": {
-              "deck": "hunger",
-              "card": "Whose granary is full",
-              "clock": "recall_suspicion",
-              "line": {
-                "stood": 1
-              }
-            },
-            "fever": {
-              "deck": "hunger",
-              "card": "The fever town",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "fever_carried": {
-              "deck": "hunger",
-              "card": "The fever road",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "failing_holder": {
-              "deck": "succession",
-              "card": "The holder is failing",
-              "clock": null,
-              "line": {
-                "stood": 0,
-                "below": [
-                  1,
-                  2
-                ]
-              }
-            },
-            "empty_chair": {
-              "deck": "succession",
-              "card": "The vacant chair",
-              "clock": 0,
-              "line": {
-                "stood": 0
-              }
-            },
-            "disputed_chair": {
-              "deck": "succession",
-              "card": "Two claimants",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "child_in_chair": {
-              "deck": "succession",
-              "card": "A child in the chair",
-              "clock": null,
-              "line": {
-                "stood": 1
-              }
-            },
-            "seats_unfilled": {
-              "deck": "succession",
-              "card": "Seats unfilled",
-              "clock": null,
-              "line": {
-                "of": "empty_chair",
-                "over": [
-                  "territory",
-                  "duchy"
-                ],
-                "share": [
-                  1,
-                  2
-                ],
-                "least": 2
-              }
-            },
-            "contested": {
-              "deck": "succession",
-              "card": "Two claimants",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "uneven_levy": {
-              "deck": "dues",
-              "card": "The uneven levy",
-              "clock": null,
-              "line": {
-                "many": 2,
-                "within": 4
-              }
-            },
-            "dues_refused": {
-              "deck": "dues",
-              "card": "The writ defied",
-              "clock": null,
-              "line": {
-                "stood": 1
-              }
-            },
-            "dues_withheld": {
-              "deck": "dues",
-              "card": "The dues withheld",
-              "clock": null,
-              "line": {
-                "of": "dues_refused",
-                "over": [
-                  "territory",
-                  "duchy"
-                ],
-                "share": [
-                  1,
-                  2
-                ],
-                "least": 2
-              }
-            },
-            "plea_unanswered": {
-              "deck": "governance",
-              "card": "Petitioners at the gate",
-              "clock": "recall_suspicion",
-              "line": {
-                "stood": 2
-              }
-            },
-            "land_unheard": {
-              "deck": "governance",
-              "card": "The province unheard",
-              "clock": "recall_suspicion",
-              "line": {
-                "of": "plea_unanswered",
-                "over": [
-                  "territory",
-                  "duchy"
-                ],
-                "share": [
-                  1,
-                  2
-                ],
-                "least": 2
-              }
-            },
-            "case_waiting": {
-              "deck": "governance",
-              "card": "The assize",
-              "clock": "docket_lapse",
-              "line": {
-                "stood": 2
-              }
-            },
-            "seat_unobeyed": {
-              "deck": "governance",
-              "card": "The writ defied",
-              "clock": null,
-              "line": {
-                "within": 4,
-                "least": 2
-              }
-            },
-            "oath_given_back": {
-              "deck": "governance",
-              "card": "The oath given back",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "blood": {
-              "deck": "governance",
-              "card": "Blood between two houses",
-              "clock": null,
-              "line": {
-                "stood": 2
-              }
-            },
-            "failing_place": {
-              "deck": "governance",
-              "card": "The failing town",
-              "clock": null,
-              "line": {
-                "stood": 0,
-                "least": 3
-              }
-            },
-            "occupation": {
-              "deck": "foreign_rule",
-              "card": "Under another's banner",
-              "clock": 0,
-              "line": {
-                "stood": 0
-              }
-            },
-            "land_held": {
-              "deck": "foreign_rule",
-              "card": "A province held",
-              "clock": null,
-              "line": {
-                "of": "occupation",
-                "over": [
-                  "territory",
-                  "duchy"
-                ],
-                "share": [
-                  1,
-                  2
-                ],
-                "least": 2
-              }
-            },
-            "not_given_up": {
-              "deck": "foreign_rule",
-              "card": "The town not given up",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "fields_lost": {
-              "deck": "foreign_rule",
-              "card": "The council of war",
-              "clock": null,
-              "line": {
-                "many": 2,
-                "within": 4
-              }
-            },
-            "war_gone_quiet": {
-              "deck": "foreign_rule",
-              "card": "Terms sought",
-              "clock": null,
-              "line": {
-                "stood": 2
-              }
-            },
-            "still_held": {
-              "deck": "foreign_rule",
-              "card": "The prisoners of the war",
-              "clock": null,
-              "line": {
-                "stood": 1
-              }
-            },
-            "civil_war": {
-              "deck": "foreign_rule",
-              "card": null,
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "foreign_war": {
-              "deck": "foreign_rule",
-              "card": null,
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "church_took": {
-              "deck": "faith",
-              "card": "The Church takes ground",
-              "clock": null,
-              "line": {
-                "stood": 0
-              }
-            },
-            "church_asks": {
-              "deck": "faith",
-              "card": "The Church asks for ground",
-              "clock": null,
-              "line": {
-                "stood": 1
-              }
-            },
-            "risen": {
-              "deck": "rank",
-              "card": "The town in arms",
-              "clock": "recall_suspicion",
-              "line": {
-                "stood": 0
-              }
-            },
-            "land_risen": {
-              "deck": "rank",
-              "card": "The province in arms",
-              "clock": null,
-              "line": {
-                "of": "risen",
-                "over": [
-                  "territory",
-                  "duchy"
-                ],
-                "share": [
-                  1,
-                  2
-                ],
-                "least": 2
-              }
-            },
-            "lower_plea": {
-              "deck": "rank",
-              "card": "The plea of those held lower",
-              "clock": "recall_suspicion",
-              "line": {
-                "stood": 2,
-                "asker": "southern_einhir"
-              }
-            },
-            "fed_short_abroad": {
-              "deck": "soldiers",
-              "card": "The long muster",
-              "clock": null,
-              "line": {
-                "stood": 2
-              }
-            },
-            "sentenced": {
-              "deck": "persecution",
-              "card": "The banned",
-              "clock": null,
-              "line": {
-                "many": 3,
-                "within": 4
-              }
-            }
-          }
-        },
         "strand_link_rules": {
           "source": "v16 B38.62 (`30_WR_C_strands_open_grow_join_conclude`, \"Instructions to code\" commit 1a step 2): which rule links a move to a strand. Read by `data/rosters.py::STRAND_LINK_RULES`; refused outside it where read (`queries/world_q.py::link_rule`).",
           "cite": "ED-WR-0067",
@@ -11293,6 +10903,9 @@
             "Record.dispensation": [
               "order.given",
               "matter.determined"
+            ],
+            "Record.resolution": [
+              "motion.carried"
             ],
             "Wounded": [
               "body.changed"
@@ -13555,7 +13168,7 @@
         "clocks": {
           "source": "`proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b) (the form, the feeder table, the band table); workplan v12 B21d.02 (Batch B21d-fa-arc's item B21d.02: `git log --grep 'Item: B21d.02'`; the plan block left the plan at the batch's expunge); the archived values, reference only: `ci_political_v30.md` \u00a72.1, \u00a72.3, \u00a72.4 (CI 0-100, start 28, +/-5 a season, the bands 40/55/65/80), `victory_v30.md:678` (60). The second clock it names, Turmoil, is deleted (v19 WAR AND PEACE).",
           "row": "H-633",
-          "note": "A ROW is one clock: `range: [lo, hi]`, `start`, `season_cap` (the most one season's Events move it either way; `null` uncapped), `feeders` and `bands`. The FOLD: from `start`, season by season (an Event's season is its `emitted_at`), add the signed weight of every feeder each Event matches, cap that season's sum at `season_cap` either way, then clamp the total to `range`. A FEEDER is `{kind, sign, weight, actor_faction, against}`: the Event's kind; `+1` raises, `-1` lowers; `weight` per Event; `actor_faction` the faction of the Event's causing act's actor AT THE EVENT'S TICK (his live membership `commit` then); `against` a faction the Event acted ON -- the faction whose `commit` edge it changed (a commitment made or ended on that creed), or the faction, at the tick, of a person other than the actor whose edge it changed (the holder of a hold it closed, the man arrested) [ASSUMPTION; medium; Jordan to correct: the reading of `against` -- basis: the source names the key and no reading; `Event.changes` is the one channel naming what an Event touched (`anchor_of`'s tier 2)]. `any` matches every Event of the kind. An Event no act caused is NOT COUNTED (nobody did it). No row names a person or seat. THE FEEDERS are the source's table as this shape can carry it. The shape has no venue, seat, soil or 'not' clause, so these rows read WIDER than the table [ASSUMPTION; medium; Jordan to correct]: CI's `office.established`, `remit.changed`, `case.opened`, `matter.determined` 'through a Church seat' read as by a Church member; `commitment.made` 'by a non-member' as any commitment to the Church creed; `petition.carried` 'to a Church seat' and `matter.determined` 'against a Church party at a secular venue' as acted on the Church; `proposition.uttered` 'of the Church creed' as uttered by a Church member; `arrest.made` 'through a secular seat' as any arrest of a Church member. NOT CARRIED: the source's peace or alliance row (its kind is marked UNVERIFIED there); a passive per-season increment; a stored phase or one-shot flag; the archived P = ((CI-60)/40)^3.3 (CR-90's reference only). Weights 1 per Event, CI start 28 and season cap 5: the archived values [ASSUMPTION; medium; Jordan to correct; revert: per-kind weights from the archived tables]. BANDS name a `Fixtures` field each (the threshold), in ascending order; no band triggers anything at B21d.02.",
+          "note": "A ROW is one clock: `range: [lo, hi]`, `start`, `season_cap` (the most one season's Events move it either way; `null` uncapped), `feeders` and `bands`. The FOLD: from `start`, season by season (an Event's season is its `emitted_at`), add the signed weight of every feeder each Event matches, cap that season's sum at `season_cap` either way, then clamp the total to `range`. A FEEDER is `{kind, sign, weight, actor_faction, against}`: the Event's kind; `+1` raises, `-1` lowers; `weight` per Event; `actor_faction` the faction of the Event's causing act's actor AT THE EVENT'S TICK (his live membership `commit` then); `against` a faction the Event acted ON -- the faction whose `commit` edge it changed (a commitment made or ended on that creed), or the faction, at the tick, of a person other than the actor whose edge it changed (the holder of a hold it closed, the man arrested) [ASSUMPTION; medium; Jordan to correct: the reading of `against` -- basis: the source names the key and no reading; `Event.changes` is the one channel naming what an Event touched (`anchor_of`'s tier 2)]. `any` matches every Event of the kind. An Event no act caused is NOT COUNTED (nobody did it). No row names a person or seat. `other`, in either cell, is whoever is not of the faction the other cell names: a deed inside one house moves no clock by it. What `against` holds for each kind is `world_q.clock_events`'. THE CHURCH'S INFLUENCE IS ITS HOLD ON PEOPLE OUTSIDE IT (ED-IN-0343 to 0345: a clock gathers up what happens). Until 2027-01-01 every row weighed 1 and its own business counted: the churchmen's proclamations alone came to 5 to 21 a season against a cap of 5, so it rose by 5 every season of every world. Now nothing a churchman does to or for the Church's own counts, nor its proclaiming its own creed, nor a pledge renewed. WHAT A WEIGHT MEANS [ASSUMPTION; Jordan to correct: each]: 1, one outsider's own answer to the Church, for it or against it (joining or leaving it, its order obeyed or defied, its tithe promised or refused, a plea it granted, a plea passed up to it, a crowd won by a sermon); 2, something done to somebody by judgment or by force, across the line either way (sentenced, arrested), and a churchman put into another house's post or out of it; 3, land taken or surrendered, and a ruler the Church unseats. NOT COUNTED: the hungry fed (a store sent names a place and not whose; the Church sent none outside its own land in twelve seasons), a case merely opened, a death (nobody did it), an offer turned down, land given by agreement (`rung.ceded` is also how whoever leaves a house hands its land back). CI start 28, range and season cap 5: the archived values [ASSUMPTION; medium; Jordan to correct]. BANDS name a `Fixtures` field each (the threshold), in ascending order; no band triggers anything yet.",
           "rows": {
             "church_influence": {
               "range": [
@@ -13566,78 +13179,8 @@
               "season_cap": 5,
               "feeders": [
                 {
-                  "kind": "rung.seized",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "Church of Solmund",
-                  "against": "any"
-                },
-                {
-                  "kind": "office.established",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "Church of Solmund",
-                  "against": "any"
-                },
-                {
-                  "kind": "remit.changed",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "Church of Solmund",
-                  "against": "any"
-                },
-                {
-                  "kind": "case.opened",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "Church of Solmund",
-                  "against": "any"
-                },
-                {
-                  "kind": "matter.determined",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "Church of Solmund",
-                  "against": "any"
-                },
-                {
                   "kind": "commitment.made",
                   "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "Church of Solmund"
-                },
-                {
-                  "kind": "petition.carried",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "Church of Solmund"
-                },
-                {
-                  "kind": "proposition.uttered",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "Church of Solmund",
-                  "against": "any"
-                },
-                {
-                  "kind": "rung.seized",
-                  "sign": -1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "Church of Solmund"
-                },
-                {
-                  "kind": "arrest.made",
-                  "sign": -1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "Church of Solmund"
-                },
-                {
-                  "kind": "matter.determined",
-                  "sign": -1,
                   "weight": 1,
                   "actor_faction": "any",
                   "against": "Church of Solmund"
@@ -13647,6 +13190,125 @@
                   "sign": -1,
                   "weight": 1,
                   "actor_faction": "any",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "compliance.given",
+                  "sign": 1,
+                  "weight": 1,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "compliance.withheld",
+                  "sign": -1,
+                  "weight": 1,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "terms.declined",
+                  "sign": -1,
+                  "weight": 1,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "plea.granted",
+                  "sign": 1,
+                  "weight": 1,
+                  "actor_faction": "Church of Solmund",
+                  "against": "other"
+                },
+                {
+                  "kind": "petition.carried",
+                  "sign": 1,
+                  "weight": 1,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "faith.moved",
+                  "sign": 1,
+                  "weight": 1,
+                  "actor_faction": "Church of Solmund",
+                  "against": "other"
+                },
+                {
+                  "kind": "matter.determined",
+                  "sign": 1,
+                  "weight": 2,
+                  "actor_faction": "Church of Solmund",
+                  "against": "other"
+                },
+                {
+                  "kind": "matter.determined",
+                  "sign": -1,
+                  "weight": 2,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "arrest.made",
+                  "sign": 1,
+                  "weight": 2,
+                  "actor_faction": "Church of Solmund",
+                  "against": "other"
+                },
+                {
+                  "kind": "arrest.made",
+                  "sign": -1,
+                  "weight": 2,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "tenure.opened",
+                  "sign": 1,
+                  "weight": 2,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "tenure.revoked",
+                  "sign": -1,
+                  "weight": 2,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "tenure.revoked",
+                  "sign": 1,
+                  "weight": 3,
+                  "actor_faction": "Church of Solmund",
+                  "against": "other"
+                },
+                {
+                  "kind": "place.surrendered",
+                  "sign": 1,
+                  "weight": 3,
+                  "actor_faction": "other",
+                  "against": "Church of Solmund"
+                },
+                {
+                  "kind": "place.surrendered",
+                  "sign": -1,
+                  "weight": 3,
+                  "actor_faction": "Church of Solmund",
+                  "against": "other"
+                },
+                {
+                  "kind": "rung.seized",
+                  "sign": 1,
+                  "weight": 3,
+                  "actor_faction": "Church of Solmund",
+                  "against": "any"
+                },
+                {
+                  "kind": "rung.seized",
+                  "sign": -1,
+                  "weight": 3,
+                  "actor_faction": "other",
                   "against": "Church of Solmund"
                 }
               ],
@@ -13951,6 +13613,403 @@
           "side": "up",
           "feeds": "",
           "then": "crossed either way, they are asked what to do about it"
+        }
+      },
+      "decks": [
+        "hunger",
+        "succession",
+        "dues",
+        "governance",
+        "foreign_rule",
+        "faith",
+        "rank",
+        "soldiers",
+        "persecution"
+      ],
+      "troubles": {
+        "hunger": {
+          "deck": "hunger",
+          "card": "The empty granary",
+          "clock": "recall_suspicion",
+          "line": {
+            "stood": 0
+          }
+        },
+        "dearth": {
+          "deck": "hunger",
+          "card": null,
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "hungry_land": {
+          "deck": "hunger",
+          "card": "The hungry province",
+          "clock": "recall_suspicion",
+          "line": {
+            "of": "hunger",
+            "over": [
+              "territory",
+              "duchy"
+            ],
+            "share": [
+              0,
+              1
+            ],
+            "least": 2
+          }
+        },
+        "hungry_realm": {
+          "deck": "hunger",
+          "card": "The realm goes short",
+          "clock": null,
+          "line": {
+            "of": "hunger",
+            "over": [
+              "realm"
+            ],
+            "share": [
+              1,
+              6
+            ],
+            "least": 2
+          }
+        },
+        "lean_harvest": {
+          "deck": "hunger",
+          "card": "The lean year",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "kept_from_food": {
+          "deck": "hunger",
+          "card": "Whose granary is full",
+          "clock": "recall_suspicion",
+          "line": {
+            "stood": 1
+          }
+        },
+        "fever": {
+          "deck": "hunger",
+          "card": "The fever town",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "fever_carried": {
+          "deck": "hunger",
+          "card": "The fever road",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "failing_holder": {
+          "deck": "succession",
+          "card": "The holder is failing",
+          "clock": null,
+          "line": {
+            "stood": 0,
+            "below": [
+              1,
+              2
+            ]
+          }
+        },
+        "empty_chair": {
+          "deck": "succession",
+          "card": "The vacant chair",
+          "clock": 0,
+          "line": {
+            "stood": 0
+          }
+        },
+        "disputed_chair": {
+          "deck": "succession",
+          "card": "Two claimants",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "child_in_chair": {
+          "deck": "succession",
+          "card": "A child in the chair",
+          "clock": null,
+          "line": {
+            "stood": 1
+          }
+        },
+        "seats_unfilled": {
+          "deck": "succession",
+          "card": "Seats unfilled",
+          "clock": null,
+          "line": {
+            "of": "empty_chair",
+            "over": [
+              "territory",
+              "duchy"
+            ],
+            "share": [
+              1,
+              2
+            ],
+            "least": 2
+          }
+        },
+        "contested": {
+          "deck": "succession",
+          "card": "Two claimants",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "uneven_levy": {
+          "deck": "dues",
+          "card": "The uneven levy",
+          "clock": null,
+          "line": {
+            "many": 2,
+            "within": 4
+          }
+        },
+        "dues_refused": {
+          "deck": "dues",
+          "card": "The writ defied",
+          "clock": null,
+          "line": {
+            "stood": 1
+          }
+        },
+        "dues_withheld": {
+          "deck": "dues",
+          "card": "The dues withheld",
+          "clock": null,
+          "line": {
+            "of": "dues_refused",
+            "over": [
+              "territory",
+              "duchy"
+            ],
+            "share": [
+              1,
+              2
+            ],
+            "least": 2
+          }
+        },
+        "plea_unanswered": {
+          "deck": "governance",
+          "card": "Petitioners at the gate",
+          "clock": "recall_suspicion",
+          "line": {
+            "stood": 2
+          }
+        },
+        "land_unheard": {
+          "deck": "governance",
+          "card": "The province unheard",
+          "clock": "recall_suspicion",
+          "line": {
+            "of": "plea_unanswered",
+            "over": [
+              "territory",
+              "duchy"
+            ],
+            "share": [
+              1,
+              2
+            ],
+            "least": 2
+          }
+        },
+        "case_waiting": {
+          "deck": "governance",
+          "card": "The assize",
+          "clock": "docket_lapse",
+          "line": {
+            "stood": 2
+          }
+        },
+        "seat_unobeyed": {
+          "deck": "governance",
+          "card": "The writ defied",
+          "clock": null,
+          "line": {
+            "within": 4,
+            "least": 2
+          }
+        },
+        "oath_given_back": {
+          "deck": "governance",
+          "card": "The oath given back",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "blood": {
+          "deck": "governance",
+          "card": "Blood between two houses",
+          "clock": null,
+          "line": {
+            "stood": 2
+          }
+        },
+        "failing_place": {
+          "deck": "governance",
+          "card": "The failing town",
+          "clock": null,
+          "line": {
+            "stood": 0,
+            "least": 3
+          }
+        },
+        "occupation": {
+          "deck": "foreign_rule",
+          "card": "Under another's banner",
+          "clock": 0,
+          "line": {
+            "stood": 0
+          }
+        },
+        "land_held": {
+          "deck": "foreign_rule",
+          "card": "A province held",
+          "clock": null,
+          "line": {
+            "of": "occupation",
+            "over": [
+              "territory",
+              "duchy"
+            ],
+            "share": [
+              1,
+              2
+            ],
+            "least": 2
+          }
+        },
+        "not_given_up": {
+          "deck": "foreign_rule",
+          "card": "The town not given up",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "fields_lost": {
+          "deck": "foreign_rule",
+          "card": "The council of war",
+          "clock": null,
+          "line": {
+            "many": 2,
+            "within": 4
+          }
+        },
+        "war_gone_quiet": {
+          "deck": "foreign_rule",
+          "card": "Terms sought",
+          "clock": null,
+          "line": {
+            "stood": 2
+          }
+        },
+        "still_held": {
+          "deck": "foreign_rule",
+          "card": "The prisoners of the war",
+          "clock": null,
+          "line": {
+            "stood": 1
+          }
+        },
+        "civil_war": {
+          "deck": "foreign_rule",
+          "card": null,
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "foreign_war": {
+          "deck": "foreign_rule",
+          "card": null,
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "church_took": {
+          "deck": "faith",
+          "card": "The Church takes ground",
+          "clock": null,
+          "line": {
+            "stood": 0
+          }
+        },
+        "church_asks": {
+          "deck": "faith",
+          "card": "The Church asks for ground",
+          "clock": null,
+          "line": {
+            "stood": 1
+          }
+        },
+        "risen": {
+          "deck": "rank",
+          "card": "The town in arms",
+          "clock": "recall_suspicion",
+          "line": {
+            "stood": 0
+          }
+        },
+        "land_risen": {
+          "deck": "rank",
+          "card": "The province in arms",
+          "clock": null,
+          "line": {
+            "of": "risen",
+            "over": [
+              "territory",
+              "duchy"
+            ],
+            "share": [
+              1,
+              2
+            ],
+            "least": 2
+          }
+        },
+        "lower_plea": {
+          "deck": "rank",
+          "card": "The plea of those held lower",
+          "clock": "recall_suspicion",
+          "line": {
+            "stood": 2,
+            "asker": "southern_einhir"
+          }
+        },
+        "fed_short_abroad": {
+          "deck": "soldiers",
+          "card": "The long muster",
+          "clock": null,
+          "line": {
+            "stood": 2
+          }
+        },
+        "sentenced": {
+          "deck": "persecution",
+          "card": "The banned",
+          "clock": null,
+          "line": {
+            "many": 3,
+            "within": 4
+          }
         }
       }
     },
@@ -16719,16 +16778,18 @@
           "regard_sign_note": "ED-IN-0606: it neither helps nor harms the one it is about.",
           "stratum": "binding_decision",
           "eligibility": [
-            "remit:dispatch"
+            "remit:dispatch",
+            "remit:issue"
           ],
+          "eligibility_note": "ED-IN-0622: an instruction to do something is an order, so whoever may put one in writing may give one: a town's lord, the Confessor, the steward. [ASSUMPTION; Jordan to correct]",
           "beneficiary": "none",
           "counterparty": "subject",
           "brute": "seat",
-          "brute_note": "`remit:dispatch`; *\"their own choose decides\"* (row `writes_note`)",
+          "brute_note": "`remit:dispatch` or `remit:issue`; *\"their own choose decides\"* (row `writes_note`)",
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "an order is given TO the named person and taken FOR the issuing remit; the remit is an Office and no Candidate carries it.",
           "referent_class": "Person",
-          "referent_class_note": "v10 REM-28 (B10-06, AM-A-14, [ASSUMPTION; medium; Jordan to correct]): THE NAMED PERSON. FORMED ONLY ON A `Person`-CLASSED REFERENT -- the plain referent of the question he answers that is a person or a cohort (`queries/world_q.py::own_referents_of_class`, REM-21's term, stamps it through `_stamped`, as `open_case` and `petition` use it: `Person` is not `occasion_only`, and a person's own `person`-kind rung is a `Person` there, `World.class_of`) -- and `decision/options.py::opening_set` then forms on the classed ids alone (IN-53 D1's partition), `subject` binding it through the unchanged referent rule (`_derive_operand`), so `subject` never binds a rung, a Record or a Site. `loop/predicates.py::_req_dispatch` is the fold's reader of the referent: the named person exists (`subject` in `w.persons`) AND the seat he is sent by commands him (B21.21, `queries/world_q.py::commands`, the basis `issue` asks: his sworn man, the holder of a seat it may revoke, or an unseated person in its land) -- B21.57 (`IS-B3-FA-05`, CP-T09-08; [ASSUMPTION; medium; Jordan to correct; revert: `writes: []`, delete `_eff_dispatch`, `rosters.yaml: proclaimed`'s `dispatch` and `comply`'s write]): THE ROW DEPOSITS THE ORDER -- `loop/effects_governance.py::_eff_dispatch` mints a `dispensation` addressed to the man, `at` the destination operand `dest` (a Rung `_req_dispatch` holds inside the seat's purview; a muster names none), of the kind its `deed` names (an order with none is refused), and the row moves nobody: the man's own `comply` relocates him (A-24). No contest sits on the row (`14_VERBS_BINDING_D` UNDECIDED (U2): a draw on the sender's act beside the man's own answer would be two ladders for one quantity), so `contests:` is not added and `grade: ruled` stands. B21.55 (14_VERBS_BINDING_D commit D2, A-22; [ASSUMPTION; medium; Jordan to correct; revert: empty `rosters.yaml: command_declines`]): FORMATION ASKS THE SAME RULE PERSON-SIDE. `decision/options.py::operand_bags` forms a `dispatch` only on a `subject` the sender can read as commanded (`queries/person_q.py::commanded_read`, the men his ledger names as sworn and the holders it names of other seats; `VerbRow.commanded_operand` reads the row off `rosters.yaml: command_declines`, one body with `issue`'s `to` fan), so no order is offered to a stranger the fold would refuse and nobody orders himself; what he cannot read stays the fold's refusal. THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY: this row's eligibility (`remit:dispatch`) and its cell are unchanged; whom a seat may order is `commands`, at formation by what the sender reads and at the fold by the world. THE LIMIT, STATED: `dispatch` is an UNTYPED PREDICATE row, so a refusal records no `observed` read -- REM-11 files its refusals under 'other', and REM-22's test shape for the typed rows (a refusal on an `exists:<kind>` read) cannot observe it; the kind failure is read off the predicate's own refusal clause (REM-14's `_refuse` trace) and `tests/test_referent_class_stamps.py` holds the untyped row to that. The class is shared with `open_case` and `petition` and moves no derived set: `DECLARED_CLASSES` already holds `Person`, and `RUNG_REMIT_ACTS` reads `Rung` rows alone. A computed `dispatch` forms only on an id `World.class_of` holds, so `person.demanded` (SE-01's census individuation trigger, `loop/census.py`) is reachable only by a hand-built act. REVERT: delete this column.",
+          "referent_class_note": "v10 REM-28 (B10-06, AM-A-14, [ASSUMPTION; medium; Jordan to correct]): THE NAMED PERSON. FORMED ONLY ON A `Person`-CLASSED REFERENT -- the plain referent of the question he answers that is a person or a cohort (`queries/world_q.py::own_referents_of_class`, REM-21's term, stamps it through `_stamped`, as `open_case` and `petition` use it: `Person` is not `occasion_only`, and a person's own `person`-kind rung is a `Person` there, `World.class_of`) -- and `decision/options.py::opening_set` then forms on the classed ids alone (IN-53 D1's partition), `subject` binding it through the unchanged referent rule (`_derive_operand`), so `subject` never binds a rung, a Record or a Site. `loop/predicates.py::_req_dispatch` is the fold's reader of the referent: the named person exists (`subject` in `w.persons`) AND the seat he is sent by commands him (B21.21, `queries/world_q.py::commands`, the basis `issue` asks: his sworn man, the holder of a seat it may revoke, or an unseated person in its land) -- B21.57 (`IS-B3-FA-05`, CP-T09-08; [ASSUMPTION; medium; Jordan to correct; revert: `writes: []`, delete `_eff_dispatch`, `rosters.yaml: proclaimed`'s `dispatch` and `comply`'s write]): THE ROW DEPOSITS THE ORDER -- `loop/effects_governance.py::_eff_dispatch` mints a `dispensation` addressed to the man, `at` the destination operand `dest` (a Rung `_req_dispatch` holds inside the seat's purview; a muster names none), of the kind its `deed` names (an order with none is refused), and the row moves nobody: the man's own `comply` relocates him (A-24). No contest sits on the row (`14_VERBS_BINDING_D` UNDECIDED (U2): a draw on the sender's act beside the man's own answer would be two ladders for one quantity), so `contests:` is not added and `grade: ruled` stands. B21.55 (14_VERBS_BINDING_D commit D2, A-22; [ASSUMPTION; medium; Jordan to correct; revert: empty `rosters.yaml: command_declines`]): FORMATION ASKS THE SAME RULE PERSON-SIDE. `decision/options.py::operand_bags` forms a `dispatch` only on a `subject` the sender can read as commanded (`queries/person_q.py::commanded_read`, the men his ledger names as sworn and the holders it names of other seats, and whoever an errand was found for, `world_q.men_to_order`; `VerbRow.commanded_operand` reads the row off `rosters.yaml: command_declines`, one body with `issue`'s `to` fan), so no order is offered to a stranger the fold would refuse and nobody orders himself; what he cannot read stays the fold's refusal. THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY: this row's eligibility and its cell are unchanged; whom a seat may order is `commands`, at formation by what the sender reads and at the fold by the world. THE LIMIT, STATED: `dispatch` is an UNTYPED PREDICATE row, so a refusal records no `observed` read -- REM-11 files its refusals under 'other', and REM-22's test shape for the typed rows (a refusal on an `exists:<kind>` read) cannot observe it; the kind failure is read off the predicate's own refusal clause (REM-14's `_refuse` trace) and `tests/test_referent_class_stamps.py` holds the untyped row to that. The class is shared with `open_case` and `petition` and moves no derived set: `DECLARED_CLASSES` already holds `Person`, and `RUNG_REMIT_ACTS` reads `Rung` rows alone. A computed `dispatch` forms only on an id `World.class_of` holds, so `person.demanded` (SE-01's census individuation trigger, `loop/census.py`) is reachable only by a hand-built act. REVERT: delete this column.",
           "requires": "the named person exists, the seat he is sent by commands him, the order names its deed, a destination, where it names one, lies inside the seat's purview, and its errand still stands",
           "writes": [
             "Record.exists"
@@ -21419,7 +21480,8 @@
           ],
           "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the footing the wars he has heard of want, which comes before any drill. v19 ROLLS: no die and no band; every field is set. Where the commander has a unit to drill (`world_q.unit_to_drill`, `ED-IN-0627`) the act that names nothing is that season's drill instead, one step (`armyrecord.drill`).",
           "emits": [
-            "army.ordered"
+            "army.ordered",
+            "army.drilled"
           ],
           "emits_on_refusal": {
             "army": [
@@ -22094,7 +22156,7 @@
           "class": "ACTS",
           "social": "true",
           "by": "ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_unit` (`loop/effects_army.py`) replace an `army` Record's content with the one `modules/mass_battle/armyrecord.py` returns for that command, so the row that said `subject_matter` is written once, inside `(Record, exists)`'s gate, no longer holds for this kind. Every other kind stays write-once: each effect declines a Record that is not an `army`. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the four verbs, and mint an army afresh for every change.]",
-          "emits": "`army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.disbanded` \u00b7 `army.discharged`"
+          "emits": "`army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.drilled` \u00b7 `army.disbanded` \u00b7 `army.discharged`"
         },
         {
           "kind": "Rung",
