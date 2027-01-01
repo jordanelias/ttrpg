@@ -25,7 +25,7 @@ from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
-from ..data.rosters import (
+from ..data.rosters import (HARM_GRADES, 
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
@@ -54,12 +54,12 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import CAPABILITY_CLAIM, believed_capability, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import CAPABILITY_CLAIM, believed_capability, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said, subject_of
@@ -678,7 +678,7 @@ def forget(w, token, p, cap: int, cited) -> None:
     a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each person and faction the leaving claims
     bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
-    rank = held_longer(p, cited, w.tick, world_q.wars_heard_over(w, p))
+    rank = held_longer(p, frozenset(cited) | world_q.harms_kept(w, p), w.tick, world_q.wars_heard_over(w, p))
     going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
     referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
     rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "scar_hold", "scar_primary_mass",
@@ -1094,7 +1094,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS or e.kind in HARM_GRADES) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
@@ -1310,6 +1310,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # witnessed`, which is what #353 §19.4 means by the substrate of the emergent-narrative
             # claim.
             _deposit(p, c, e)
+        # v19 WAR AND PEACE (ED-FA-0127): WORD TO THE HEAD OF A POWER OF A DEATH, A WOUND OR AN ARREST NAMES THE HAND: those claims are about the one it was done to, a letter, or the talk of the town, shows nobody the deed, and a wrong by nobody is no quarrel
+        if subjects and e.kind in HAND_KINDS and pid in owed.get(e.id, ()) and world_q.heads_any(w, pid) and (by := doer_known(w, e)) not in (None, pid):
+            for n, subj in enumerate(s for s in subjects if s != by):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"hand:{e.id}:{n}"), pid, subj, HAND_PREDICATE, by, w.tick, src, conf, "own", e.day), e)
         # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q.deeds_judged_steps` reads it into his regard.
         if lost and pid == (actor if lost[1] == _anchor else lost[1]):      # a covered loser knows he lost
             c = Claim(H(w.world_seed, w.tick, pid, f"bested:{e.id}"), pid, lost[0], BESTED, True, w.tick, src, conf, "own", e.day, doer=doer, touched=pid)

@@ -7,8 +7,33 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4208
+    base: 4202
     warrants:
+      - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
+        added: 7
+        behaviour: >-
+          word of a harm done to one of a house reaches its head and says who did it (a wound, an arrest, a marriage refused, a post taken); a head remembers the harms a quarrel is built on; a harm is laid to the house its
+          doer was of that day; wrongs from before the first day build a quarrel and tip none
+      - batch: the Empire's people cross the border (`ED-IN-0609`, `ED-WR-0079`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          an Altonian who has heard of the realm is offered the two pass towns, sets out, and may go home; the road across the border runs by a pass and is priced the way it is gone; a ruined pass town stops no traveller
+      - batch: a trouble records its end (`ED-IN-0631`, 2027-01-01, landed by #1165)
+        added: 4
+        behaviour: >-
+          a trouble is still read after it ends; a failing holder is dated from the first fall until they mend; a case stops waiting when it is given a day or judged; a plea and the rising over it keep their ends
+      - batch: the list of states and the season's reading (`ED-WR-0132`, `ED-IN-0631`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          each season's close keeps one reading that changes nothing in play; a reading kept does not move when the world does; food and standing are read as the game tests them
+      - batch: the whole record of a played world (`ED-WR-0132`, `ED-IN-0631`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          every act and every trouble that stood at a season's close is in the record, and reading it changes nothing; a line reached and left is seen, and a death is no recovery
+      - batch: v19 player death (ED-WR-0137, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a dead player's friend is shown before strangers and a stand-in never; the pipe offers the choice at a death and plays whoever is taken
       - batch: v19 DRILL, the joined batch's mends (`ED-IN-0627`, 2027-01-01)
         added: 4
         behaviour: >-
@@ -17,6 +42,10 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
+        added: 10
+        behaviour: >-
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
       - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
         added: 8
         behaviour: >-
