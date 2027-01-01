@@ -148,7 +148,7 @@ def test_somebody_sent_for_before_is_asked_before_anybody_new_is_sent_for():
 
 
 def test_whoever_comes_forward_is_good_at_a_part_of_the_post_and_whoever_sent_for_them_knows_about_how_good():
-    """ED-FA-0167's page: one or two of the skills the post asks for, mostly 1 to 3; the sender's own claim of each, now and then one off, and of a secret one nothing. CONTROL: at `None` they are drawn a life whatever the post."""
+    """ED-FA-0158's page: one or two of the skills the post asks for, mostly 1 to 3; the sender's own claim of each, now and then one off, and of a secret one nothing. CONTROL: at `None` they are drawn a life whatever the post."""
     from engine.substrate.descriptors import capability
 
     from ..data.rosters import post_skills
