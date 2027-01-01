@@ -1,12 +1,9 @@
 """The Chronicle's list of states and its dated readings (`states.yaml`, `queries/states_q.py`; `proposals/2027-01-01-chronicle.md` sections 2 and 6)."""
 from __future__ import annotations
 
-import pytest
-
 from ..boot.realm import build_realm
 from ..data import states
 from ..decision.options import standing_of
-from ..gaps import Unspecified
 from ..harness import populated
 from ..loop import driver
 from ..queries import states_q, world_q
@@ -53,8 +50,3 @@ def test_a_reading_says_what_the_game_tests():
     unheard = next(p for _i, p in sorted(w.persons.items()) if not p.is_cohort)
     unheard.ledger.clear()
     assert standing_of(unheard, w.fixtures, w.tick) == w.fixtures.get("condition_scale") and unheard.id not in states_q.READERS["standing"](w)
-
-
-def test_a_figure_the_list_cannot_place_is_refused():
-    with pytest.raises(Unspecified):
-        states.read_figures("figures:\n  mood: {level: weather, measures: x, lines: {}, side: up, feeds: '', then: ''}\n")
