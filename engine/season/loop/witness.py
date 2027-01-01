@@ -1410,7 +1410,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day, topic))
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
         # FIELDWORK (ED-FI-0061): AND WHOEVER ASKED KEEPS WHAT THEY NOTICED OF THE ANSWER (`loop/resolve.py::_replies`), which puts the matter on their mind again.
-        if obs_mode != "none" and only is None and asking is not None and asking.actor == pid and e.kind == ASKED_KIND:
+        if obs_mode != "none" and only is None and asking is not None and asking.actor == pid and asking.verb == KIND_VERB[ASKED_KIND] and e.degree is not None:      # asked, or pressed
             about = asking.payload.get(TOPIC_OPERAND) or asking.payload["subject"]
             for hint in asking.payload.get(HINT_KEY, ()):
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"{hint}:{asking.id}"), pid, about, hint, asking.payload["subject"], w.tick, src, conf, "own", e.day), e)

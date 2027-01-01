@@ -4422,28 +4422,31 @@ def unease(p: Person, hearer: str, on: str, said: "Optional[Said]", false: bool,
     """FIELDWORK (ED-FI-0061): HOW UNEASY `p` IS, 0 TO 1, AS THEY ANSWER `hearer` ABOUT `on`: the largest of
       * what they keep back, or have just given up: what telling the worst of it costs them (`telling_costs`);
       * a lie, the less the better they are at deceit;
-      * the matter itself, where what they tell is a harm done to them or to somebody dear: the graver, and the dearer, the more;
-      * who is listening: `hearer`, or one of `there`, by how ill they think of them, or, for half as much at most, how far that one's office stands above their own: a great person's question
-        makes anybody a little uneasy, and that is no news of the matter.
+      * the matter itself: what they tell is a harm done to them or to somebody dear, the graver and the dearer the more; or it is somebody whose office stands above theirs, the further the more, and half as much at most;
+      * who is listening, `hearer` or one of `there`: how ill they think of them.
     So the honest may be uneasy, and a practised liar with nothing at stake is not. Their own memory and ties. `said`: what they told, or `None`. [ASSUMPTION; medium; Jordan to correct]"""
     worst = [x for x in (None if false else said, said_of(p.ledger, on, fx, p, tick=tick), wrong_known(p, on, hearer)) if x is not None]
     kept = max((telling_costs(p, hearer, x) for x in worst), default=0.0) / OWN_WORTH["self"]
     lie = 1.0 - (p.capability or {}).get("deceit", 0) / CAPABILITIES["deceit"].ceiling if false else 0.0
     hurt = None if said is None or false or said.predicate not in HARM_GRADES else _done_to(said)
     dread = 0.0 if hurt is None else HARM_GRADES[said.predicate] / max(HARM_GRADES.values()) * how_dear(p, hurt) / OWN_WORTH["self"]
-    own = own_station(p)
-    fear = max(max((named_station(p.ledger, x) - own) / (2 * (len(RUNG_KINDS) - 1)), -stance_toward(p, x) / OWN_WORTH["self"]) for x in (hearer, *there))
-    return max(0.0, min(1.0, max(kept, lie, dread, fear)))
+    theirs = max((seat_rank(seat) for seat in {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.value == on} if believed_holder(p, seat) == on), default=0)      # by who is believed to sit, as whom one may call on is (`world_q.officers_heard_of`)
+    mighty = (theirs - own_station(p)) / (2 * (len(RUNG_KINDS) - 1)) if on != p.id else 0.0
+    fear = max(-stance_toward(p, x) for x in (hearer, *there)) / OWN_WORTH["self"]
+    return max(0.0, min(1.0, max(kept, lie, dread, mighty, fear)))
 
 
 def misfits(p: Person, on: str, teller: str, said: "Optional[Said]") -> bool:
-    """FIELDWORK (ED-FI-0061): DOES WHAT `teller` ANSWERED ABOUT `on` NOT FIT WHAT `p` REMEMBERS: it says otherwise than something they have seen or been told of the same season (`contradicts`, `shown_false`), or it
+    """FIELDWORK (ED-FI-0061): DOES WHAT `teller` ANSWERED ABOUT `on` NOT FIT WHAT `p` REMEMBERS: it says otherwise than their own eyes (`shown_false`), or than a later look they have heard of the same season (`contradicts`: what was so before may have changed since), or it
     passes over a wrong they know `on` did. Which of the two is right it does not say. `said` is `None` where the teller said they knew nothing. Their own memory alone."""
     known = (listed_wrong(p.ledger, on) or (None,))[0]
     if known is not None and teller not in known.chain and (said is None or said[:3] != known[:3]):
         return True
-    return said is not None and (shown_false(p, said, getattr(said.pairing, "who", None))
-                                 or said.as_of is not None and any(contradicts(c, said) and c.seen_at[0] == said.as_of[0] and c.chain[-1:] != (teller,) for c in _filed(p.ledger).cell(said.subject, said.predicate)))
+    if said is None:
+        return False
+    return shown_false(p, said, getattr(said.pairing, "who", None)) or (
+        is_cell(said) and said.predicate != KNOWN_PERSON_CLAIM.get("predicate") and said.as_of is not None
+        and any(contradicts(c, said) and c.seen_at >= tuple(said.as_of) and c.seen_at[0] == said.as_of[0] and c.chain[-1:] != (teller,) for c in _filed(p.ledger).cell(said.subject, said.predicate)))
 
 
 def forgery_spent(p: Person) -> "Callable":

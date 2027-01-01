@@ -45,6 +45,18 @@ def test_an_honest_answer_is_uneasy_before_somebody_feared():
     assert uneasy("p_mid") == uneasy(ASKER, ("p_mid",)) > 0 == uneasy(ASKER)
 
 
+def test_an_honest_answer_about_the_mighty_is_uneasy():
+    """A trifle about whoever holds the highest seat, told truly by one with no office. CONTROL: the same of a stranger with none; and the mighty one's asking about a trifle makes nobody uneasy."""
+    from ..data.rosters import SEAT_ROW_BY_ID, seat_rank
+    seat = max(SEAT_ROW_BY_ID, key=seat_rank)
+    w, _d, p = _knowing(STRANGER)
+    said = said_of(p.ledger, STRANGER, w.fixtures, p)
+    uneasy = lambda hearer, on: unease(p, hearer, on, said, False, w.fixtures)
+    assert uneasy(ASKER, STRANGER) == 0
+    p.ledger.append(Claim("c_king", TOLD_BY, seat, "held_by", "p_king", 0, "told_by", 90, "own"))
+    assert 0 < uneasy(ASKER, "p_king") <= 0.5 and uneasy("p_king", STRANGER) == 0
+
+
 def test_what_does_not_fit():
     """It passes over a wrong the hearer knows of, or says otherwise than they were told. CONTROL: it does not where it says the same, and the hearer is never told of what they do not hold."""
     w, _d, p = _knowing(FRIEND)
@@ -59,6 +71,9 @@ def test_what_does_not_fit():
     assert misfits(asker, "Hh", TOLD_BY, said)
     asker.ledger[-1] = Claim("c_same", ASKER, "Hh", "stores:grain", 8, 0, "told_by", 90, "own", chain=("p_mid",))
     assert not misfits(asker, "Hh", TOLD_BY, said)
+    asker.ledger[-1] = Claim("c_before", ASKER, "Hh", "stores:grain", 3, 0, "told_by", 90, "own", 2, chain=("p_mid",))
+    later = said_of([Claim("c_late", TOLD_BY, "Hh", "stores:grain", 8, 0, "firsthand", 90, "own", 50)], "Hh", w.fixtures)
+    assert not misfits(asker, "Hh", TOLD_BY, later), "what they remember is older, and it may have changed"
 
 
 def test_the_better_reader_notices_more_and_nobody_notices_nothing():
@@ -71,7 +86,24 @@ def test_the_better_reader_notices_more_and_nobody_notices_nothing():
     low, middle, high = share(1), share(4), share(7)
     assert 0 < low < 0.25 < 0.4 < middle < 0.6 < 0.75 < high < 1
     assert share(7, there=0.0) == 0 and share(7, there=0.4) < 0.5
-    assert noticed(w, ASKER, "k1", "attunement", 1.0) == noticed(w, ASKER, "k1", "attunement", 1.0), "asking again gives no other chance"
+
+
+def test_asking_again_gives_no_other_chance():
+    """Ten questions to one person on one matter are noticed alike; of ten people asked, some are noticed and some not. Each is an act of its own, through the answer itself."""
+    def hints(who, n):
+        w, d, p = _knowing(who)
+        d._reply = lambda p_, asked, options: "unknown"
+        from ..loop.resolve import _replies
+        got = []
+        for k in range(n):
+            a = Act(f"a_{k}", ASKER, "interview", payload={"subject": TOLD_BY, "on": who}, day=1, form="met")
+            w.acts.append(a)
+            _replies(d, w, mint_token(w, WriteClass.ACTS), a)
+            got.append(a.payload.get(HINT_KEY, ()))
+        return got
+    assert len(set(hints(FRIEND, 10))) == 1
+    w, _d, _p = _knowing(FRIEND)
+    assert {noticed(w, ASKER, f"uneasy:{who}:Hh", "attunement", 1.0) for who in map(str, range(10))} == {True, False}
 
 
 def _asked(monkeypatch, notices, says="unknown"):
@@ -109,12 +141,20 @@ def test_a_doubted_word_is_believed_less(monkeypatch):
 
 
 def test_a_hint_may_be_pressed_on(monkeypatch):
-    """Somebody who says they know nothing, and was seen to be uneasy, may be had out with as one who refused may. CONTROL: where nothing was noticed there is nothing to press."""
+    """Somebody who gave an answer, and was seen to be uneasy, may be had out with as one who refused may, and what is noticed then is kept as well. CONTROL: where nothing was noticed there is nothing to press."""
     from ..decision.choose import FollowUp
     from ..loop import resolve as R
     from .test_fieldwork_follow_up import _script, _sitting
+    pressing = FollowUp(TOLD_BY, "Hh", press=True, hints=(UNEASY,))
     for notices, pressable in (((), False), ({"attunement"}, True)):
-        monkeypatch.setattr(R, "noticed", lambda w, who, key, attribute, there: attribute in notices)
-        hand = _script()
-        _sitting(hand, says="tell", knows=[])
-        assert (FollowUp(TOLD_BY, "Hh", press=True) in hand.seen[0][2]) is pressable
+        monkeypatch.setattr(R, "noticed", lambda w, who, key, attribute, there: bool(there) and attribute in notices)
+        hand = _script(*[pressing] * pressable)
+        w, d, out = _sitting(hand, says="tell", thinks_ill=3)
+        assert (pressing in hand.seen[0][2]) is pressable and any(o.press for o in hand.seen[0][2]) is pressable
+    pressed = [e for e in out if e.kind == "interview.pressed"]
+    assert pressed and d.act_of[pressed[0].id].payload[HINT_KEY] == (UNEASY,)
+    w.log.extend(out)
+    w.step = Step.WITNESS
+    w.persons[ASKER].ledger.clear()
+    d.witness(mint_token(w, WriteClass.INTERIOR), pressed)
+    assert [(c.subject, c.value) for c in w.persons[ASKER].ledger if c.predicate == UNEASY] == [("Hh", TOLD_BY)]

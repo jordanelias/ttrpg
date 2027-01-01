@@ -1791,7 +1791,7 @@ def _replies(self, w: "World", token: Token, a: Act, landed: Optional[float] = N
 
 
 def _press(self, w: "World", token: Token, a: Act, lead: Act, sc: Any) -> list:
-    """FIELDWORK (ED-FI-0060; HAVE IT OUT): `a` WAS REFUSED, AND THE ONE WHO ASKED HAS IT OUT WITH THEM: the sitting `arrangements.yaml: pressing`, a played person making
+    """FIELDWORK (ED-FI-0060; HAVE IT OUT): `a` WAS REFUSED, OR ITS ANSWER GAVE A HINT, AND THE ONE WHO ASKED HAS IT OUT WITH THEM: the sitting `arrangements.yaml: pressing`, a played person making
     their own moves (`_host`). Nothing is decided by it: the one pressed chooses again what to answer, and how far it brought them round is one reason among theirs. `[]` where no such sitting can be
     held. Once in a visit, once in a season on one matter with one person, and whoever was pressed is asked nothing more that day (`_follow_ups`)."""
     who, on = a.payload["subject"], a.payload.get(TOPIC_OPERAND) or a.payload["subject"]
@@ -1838,7 +1838,7 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
         named.update(dict.fromkeys(x for x in (() if said is None else named_in(said))
                                    if x != a.actor and (x in known or x in said.chain or w.class_of(x) is not None)))       # somebody who has died unheard of is asked about like anybody
         if (heard == ASKED_ANSWERS[WILL_NOT_SAY] or q.payload.get(HINT_KEY)) and not pressed(q.payload) and (PRESS, who, on) not in self._realised.get(a.actor, ()):
-            refused[FollowUp(who, on, True)] = q
+            refused[FollowUp(who, on, True, hints=q.payload.get(HINT_KEY, ()))] = q
         if events[0].kind == ASKED_KIND:
             met.setdefault(who)
             worn[who] = worn.get(who, 0) + (2 if heard == ASKED_ANSWERS[WILL_NOT_SAY] else 1)
