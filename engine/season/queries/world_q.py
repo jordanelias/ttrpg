@@ -124,7 +124,7 @@ from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
-from .person_q import _last_moved, is_news      # ORDERS: what one sent to see has learned since he came
+from .person_q import _last_moved, hunted, is_news      # ORDERS: what one sent to see has learned since he came
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
@@ -1116,7 +1116,8 @@ def accused_before(w: World, p: Person) -> tuple:
     live = (d["matter"] for d in w.docket if d.get("matter") is not None)
     head = realm_head_seat(w)
     crowned = None if head is None else hold_force(w, head)
-    return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons
+    after = hunted(p, w.tick)      # one officer at a time: nobody else is sent for whom they already have somebody out to take, until they hear how it went or a season has gone by
+    return tuple(m for m in dict.fromkeys(live) if m in found and m not in after and m != p.id and m in w.persons
                  and (crowned is None or m != crowned.subject) and not restrained(w, m, DETAIN_KIND)
                  and any(sits_over(w, seat, place_of(w, m), m) for seat in benches))
 

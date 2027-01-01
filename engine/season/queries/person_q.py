@@ -163,6 +163,17 @@ def answers_had(p: Person) -> dict:
     return out
 
 
+def hunted(p: Person, tick: int) -> frozenset:
+    """THE PEOPLE `p` HAS SOMEBODY OUT TO ARREST, as `p` remembers: named by a warrant of `p`'s own, of this season or the last, that `p` has not heard was refused, nor heard since of any arrest of them tried."""
+    out = {c.subject: (said.get("terms"), (c.when, c.lap)) for c in p.ledger if tick - c.when <= 1 and (said := content_said(c)) and said.get("by") == p.id and said.get("warrant")}
+    over = {c.subject for c in p.ledger if c.subject in out and c.predicate == COMPLIANCE_WITHHELD}
+    last = {}
+    for c in p.ledger:
+        if c.predicate.startswith("arrest."):
+            last[c.subject] = max((c.when, c.lap), last.get(c.subject, (c.when, c.lap)))
+    return frozenset(x for rid, (x, since) in out.items() if rid not in over and not last.get(x, (-1, 0)) > since)
+
+
 def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:

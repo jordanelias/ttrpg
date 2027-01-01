@@ -66,3 +66,21 @@ def test_a_lord_remembers_how_their_orders_were_answered_for_a_year():
     king.ledger += [Claim("c_o", KING, "rec:else", "content:dispensation", {"terms": "x", "to": [DUKE], "by": VOSS}, 0, "told_by", 100, "own"), Claim("c_oa", KING, "rec:else", "compliance.withheld", True, 0, "told_by", 100, "own")]
     kept = lambda tick: {c.id for c in king.ledger if c.subject in ("rec:w1", "rec:else") and person_q.held_longer(king, frozenset(), tick)(c) == 2}
     assert kept(3) == {"c_p1", "c_a1"} and kept(4) == set()
+
+
+def test_no_second_officer_is_sent_after_somebody_until_word_comes_of_the_first():
+    """He is out after them from the paper on. ENDS: his refusal, word of an arrest tried since, or a season gone by. CONTROLS: word of one tried before the paper; another lord's warrant."""
+    w = build_realm(0)
+    king, x = w.persons[KING], "x"
+    tried = lambda when, lap: Claim(f"c_t{when}{lap}", KING, x, "arrest.refused", True, when, "told_by", 100, "own", lap=lap)
+    _charged(king, 1, DUKE, "compliance.given", when=1)
+    paper = king.ledger[-2]
+    assert person_q.hunted(king, 1) == person_q.hunted(king, 2) == {x} and not person_q.hunted(king, 3)
+    king.ledger.append(tried(0, 5))
+    assert person_q.hunted(king, 1) == {x}, "CONTROL: tried before"
+    king.ledger.append(tried(1, paper.lap + 1))
+    assert not person_q.hunted(king, 1)
+    _charged(king, 2, DUKE, "compliance.withheld", when=2)
+    assert not person_q.hunted(king, 2), "he refused"
+    king.ledger.append(Claim("c_o", KING, "rec:o", "content:dispensation", {"terms": "y", "to": [DUKE], "warrant": True, "by": VOSS}, 2, "told_by", 100, "own"))
+    assert not person_q.hunted(king, 2), "CONTROL: another's warrant"

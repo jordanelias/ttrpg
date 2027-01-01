@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: ONE AT A TIME (after `ED-IN-0622`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a lord with an officer out after somebody sends no second one until they hear how it went or a season has gone by
       - batch: THE COURT'S REACH (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-
