@@ -59,15 +59,17 @@ def _fight(params, field, sid, seed):
 
 def test_no_two_bodies_interpenetrate_and_the_armies_fight(params, loaded):
     tol = _tolerance(params)
-    # one turning unit's own men may stand a tenth into one another (Jordan, 2026-12-27); friends of two units and enemies never
+    # one turning unit's own men may stand a tenth into one another (Jordan, 2026-12-27); friends of two units and enemies never,
+    # but that a man in flight slips back between his friends (v19 part 11, GROUND), which the instrument reads apart
     allowed = {'same_sub': _SAME_UNIT_SLACK + tol, 'same_side': tol, 'cross': tol}
-    battles = ticks = 0
+    battles = ticks = slipped = 0
     for sid in SCENARIOS:
         for seed in SEEDS:
             row = _fight(params, loaded, sid, seed)
             battles += 1
             ticks += row['result']['turns']
-            depth = row['max_depth']
+            depth = {k: d for k, d in row['max_depth'].items() if k != 'in_flight'}
+            slipped = max(slipped, row['max_depth']['in_flight'])
             assert set(depth) == set(allowed) and all(depth[k] <= allowed[k] for k in allowed), (sid, seed, depth)
             # the armies moved and fought: freezing them would also leave no overlap
             assert row['first_contact_tick'] is not None, (sid, seed, 'never reached contact')
@@ -76,6 +78,7 @@ def test_no_two_bodies_interpenetrate_and_the_armies_fight(params, loaded):
             idle = 0.29 if sid == 'S01_mirror_lines' else 0.25   # there archers with no arrows left wait behind the line for a commander's call (card RESERVES): it reads 27 to 28 in 100
             assert row['idle_subunit_ticks'] <= idle * max(1, row['live_subunit_ticks']), (sid, seed, 'formations froze')
     assert battles == len(SCENARIOS) * len(SEEDS) and ticks >= 4 * battles
+    assert slipped > tol, 'no broken man passed a friend: the exception was never met, and the rest may be measuring nothing new'
 
 
 def test_the_check_sees_overlap_when_the_mechanisms_are_off(params, loaded, monkeypatch):
