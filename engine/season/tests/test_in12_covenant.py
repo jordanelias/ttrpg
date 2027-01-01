@@ -405,6 +405,10 @@ def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     tie = tie_of("homage", DUKE, OTHER)
     assert w.records["rec:cv_c"].subject_matter["terms"] == tie and w.propositions[tie].subject == DUKE
     assert not covenant_in_force(w, "rec:cv_c") and _commits_formed(w, tie) and _commits_formed(w, house) == []
+    stranger = w.persons[next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))]          # who has heard of it is not offered to swear somebody else's oath
+    stranger.ledger.append(Claim("c_tie", stranger.id, tie, "commitment.made", True, w.tick, "told_by", 100, "own"))
+    offered = lambda p: {c.verb for q in questions_for(w, w.persons[OTHER]) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.subject == tie}
+    assert "commit" in offered(w.persons[OTHER]) and "commit" not in offered(stranger)
     assert _accepts(w, d, tie) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c")
     assert _live(w, OTHER, "prop:own").count("commit") == 1 and "commit" not in _live(w, OTHER, house)
