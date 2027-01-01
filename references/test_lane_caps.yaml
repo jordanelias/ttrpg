@@ -54,6 +54,10 @@ lanes:
         added: 10
         behaviour: >-
           no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: favour follows use (`ED-FA-0144`, 2027-01-01, #1199)
+        added: 2
+        behaviour: >-
+          a post-holder of a house that uses somebody favours or opposes them by the last thing they did to it, and turns within a season; whoever was tried knows who sentenced them and who let them off
   engine:
     base: 1017
     warrants: []
