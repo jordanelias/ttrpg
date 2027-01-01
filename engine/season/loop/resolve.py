@@ -1896,10 +1896,10 @@ def _sees_them(self, w: "World", a: Act, call: FollowUp) -> bool:
 
 
 def _at_the_door(self, w: "World", token: Token, a: Act, who: str, sc: Any, asked: frozenset = frozenset()) -> tuple:
-    """FIELDWORK: `who` WOULD NOT SEE WHOEVER ASKED (`a`, a question): ONE OF THEIRS HEARS IT INSTEAD (`world_q.speaks_for`), if somebody is there and has not been asked it (`asked`). `(their question, its Events)`, or
+    """FIELDWORK: `who` WOULD NOT SEE WHOEVER ASKED (`a`, a question): ONE OF THEIRS HEARS IT INSTEAD (`world_q.answers_the_door`), if somebody is there and has not been asked it (`asked`). `(their question, its Events)`, or
     `(None, [])`. Only where `who` stands above the one asking: an equal's no is an equal's no."""
     on = a.payload.get(TOPIC_OPERAND) or a.payload["subject"]
-    other = world_q.speaks_for(w, who, a.actor) if a.actor in w.persons and who in world_q.officers_heard_of(w, w.persons[a.actor]) else None
+    other = world_q.answers_the_door(w, who, a.actor) if a.actor in w.persons and who in world_q.officers_heard_of(w, w.persons[a.actor]) else None
     if other is None or (other, on) in asked:
         return None, []
     q = _next_question(w, a, other, on, sc)

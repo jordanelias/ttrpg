@@ -6580,7 +6580,7 @@ def about_town(w: World, pid: str, heard: Iterable[str] = (), above: bool = Fals
     return tuple(x for x in dict.fromkeys((*heard, *known_persons(w.persons[pid].ledger, pid), *sorted(over))) if x != pid and x in w.persons and (x in over) == above and not w.persons[x].is_cohort and in_the_same_town(w, pid, x))
 
 
-def speaks_for(w: World, who: str, asker: str) -> Optional[str]:
+def answers_the_door(w: World, who: str, asker: str) -> Optional[str]:
     """FIELDWORK: WHO ANSWERS AT THE DOOR FOR `who`, when they will not see `asker`: somebody of theirs about the same place, one sworn to a seat of theirs before one of their house, the first in id
     order, and nobody `asker` takes to stand above them too; `None` where nobody is."""
     seats = {t.object for t in w.persons[who].tenures if t.kind == "hold" and t.live}
