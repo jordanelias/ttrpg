@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: how a king is unseated (`ED-FA-0119`, `ED-FA-0144`, 2027-01-01, #1201)
+        added: 5
+        behaviour: >-
+          the King has a season to mend a wrong before it moves anybody against the throne, and one forgiven lends no age to another; the first count against him carries nothing while the houses are at peace, a later one may, and one may in war
       - batch: favour follows use (`ED-FA-0144`, 2027-01-01, #1199)
         added: 2
         behaviour: >-

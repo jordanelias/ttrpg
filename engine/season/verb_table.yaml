@@ -2253,7 +2253,7 @@ verbs:
     requires_typed_note: "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it."
     writes:      ["Date.due_at", "ConveningCondition.attached", "Record.exists", "Tenure.since", "Tenure.until", "Person.stance"]
     writes_note: "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges. v19 PARLIAMENT: a carried count on a post of the realm ends its holder's hold."
-    emits:       ["date.scheduled", "motion.carried", "motion.failed", "vote.for", "vote.against", "vote.grant", "vote.deny", "tenure.closed"]
+    emits:       ["date.scheduled", "motion.carried", "motion.failed", "vote.for", "vote.against", "vote.grant", "vote.deny", "tenure.closed", "throne.censured"]
     borrows:     ["date.scheduled", "tenure.closed"]
     emits_on_refusal: ["motion.refused"]
     grade:       "assumption"

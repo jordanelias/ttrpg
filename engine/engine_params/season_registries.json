@@ -19413,7 +19413,8 @@
             "vote.against",
             "vote.grant",
             "vote.deny",
-            "tenure.closed"
+            "tenure.closed",
+            "throne.censured"
           ],
           "borrows": [
             "date.scheduled",
