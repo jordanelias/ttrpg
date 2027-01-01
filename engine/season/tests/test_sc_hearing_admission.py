@@ -116,7 +116,7 @@ def test_admission_follows_the_citing_band_over_200_seeds():
         claim_w, rec_w = r["derived"]
         assert band in BANDS and len(stages) == (0 if band == "Failure" else 2), (seed, band, stages)
         seen[band] = seen.get(band, 0) + 1
-        for st, ref, base in zip(stages, (Said(G.ACCUSED, DEED, True, 100), r["rec"]), (claim_w, rec_w)):
+        for st, ref, base in zip(stages, (Said(G.ACCUSED, DEED, True, 100, as_of=(0, 0)), r["rec"]), (claim_w, rec_w)):
             assert st[0] == 1 and st[2] == "for", (seed, st)                                           # the tick and the speaker's side
             assert is_filed(st) and st[1] == "filed" and st[3] == "fact" and st[4] == ref and st[7] == "sp0", (seed, st)
             assert st[5] == (base * 0.5 if band == "Partial" else base), (seed, band, st)             # the half is read for Partial, nowhere else

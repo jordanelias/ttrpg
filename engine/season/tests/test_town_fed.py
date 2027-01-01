@@ -7,7 +7,6 @@ from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..harness import scarce as S
-from ..harness.spans import report
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT
@@ -89,7 +88,7 @@ def test_a_town_attacked_is_cut_off_beside_full_farms_and_says_so(monkeypatch):
     _barrier(w, d)
     assert body and all(w.persons[p].body < was for p, was in body.items()), "a town cut off lost nothing by it"
     assert all(o.subject == FIELD for e in w.log for o in e.observed if str(o.predicate).startswith("shortfall:") and e.kind == "body.changed"), "short at a store that is full"
-    assert f"hunger: {FIELD} (cut off by war)" in [x.name for x in report(w).of("strife")], "the report of the realm's troubles does not say why"
+    assert world_q._recorded_cause(w, FIELD) == world_q.CUT_OFF, "the record of the town's hunger does not say why"
     assert world_q._beyond_towns(w)[FIELD], "the beaten host went home and the roads are still shut"
     assert not world_q.cut_off_by(w, FIELD)
 
