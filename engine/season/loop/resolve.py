@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..gaps import InstrumentDefect
 from ..data.arrangements import ARRANGEMENTS, counted
 from ..data.fixtures import SITE_YIELD
-from ..data.rosters import (BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (WRITTEN_TELLINGS, BED_VERBS, CUSTODY_REFUSED_BY_ROW, CUSTODY_VERBS, DETAIN_KIND, WHERE_REFUSED, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
@@ -562,7 +562,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None, a.sent_to if a.form in LETTERS and a.verb in world_q.WRITTEN_TELLINGS else None), binding_from_act(a))
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None, a.sent_to if a.form in LETTERS and a.verb in WRITTEN_TELLINGS else None), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -1876,7 +1876,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         return out
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
-    if world_q.word_for(w, a) is not None:      # GO AND SEE: and so is the word a lord sent for: an answer, and nobody stands against it
+    # LETTERS, GO AND SEE: and so is what is told by letter, since two who are apart have no talk, and the word a lord sent for, which is an answer. The reader weighs it by what they think of the teller
+    if a.form in LETTERS and a.verb in WRITTEN_TELLINGS or world_q.word_for(w, a) is not None:
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
         raise Forbidden(

@@ -3340,6 +3340,8 @@ ERRAND_SEP = "|"
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.
 OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
+#: LETTERS: the rows that tell something, true or a lie: what answers a question put to somebody. They may be written (`loop/resolve.py`, `loop/post.py`).
+WRITTEN_TELLINGS = frozenset(OCCASION_ANSWERS["asked"]["answered_by"])
 #: v19 STRAWS: the one list of straws, `{Event kind: how a claim of it touches a lord or town}` (`queries/world_q.py::strawed`, which holds it to the Event kinds).
 STRAWS = {k: frozenset(v) for k, v in roster_map("straws", "kinds").items()}
 #: v14 B49.02: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows (`narrows: true`): the verb forms only on ids his question carries

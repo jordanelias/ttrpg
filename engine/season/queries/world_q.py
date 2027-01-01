@@ -17173,10 +17173,6 @@ _ASKING = frozenset(VERB_TABLE["interview"].emits)
 _NO_FINDING = _ASKING | {k for v in OCCASION_ANSWERS["report"]["answered_by"] for k in VERB_TABLE[v].emits} | {SEEN_PREDICATE, ABSENT_PREDICATE}
 
 
-#: LETTERS: what may be told by letter: something true or a lie. Read by whoever it is sent to when the post brings it (`loop/post.py`), and held as told by its writer.
-WRITTEN_TELLINGS = frozenset(OCCASION_ANSWERS["asked"]["answered_by"])
-
-
 def word_for(w: World, a) -> Optional[str]:
     """GO AND SEE: WHO ASKED FOR THE WORD THE ACT `a` BRINGS: the giver of the order to see that it answers (`WORD_KEY`), where it is said or written to them and the order still runs; else `None`.
     It is an answer, so nobody rolls for it (ED-IN-0615)."""

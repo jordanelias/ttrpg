@@ -42,7 +42,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, WORD_KEY, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
+    STAND_IN_MOVES, is_stand_in, COHORT_PREFIX, AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, WORD_KEY, WRITTEN_TELLINGS, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, FACTION_BY_PROP, require_member, CUSTODY_VERBS,
 )
 from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
@@ -87,7 +87,6 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ASKED_FOR = frozenset(OCCASION_ANSWERS.get("sent", {}).get("answered_by", ()))      # ORDERS: what one sent to see does there
-_REPORTS = frozenset(OCCASION_ANSWERS.get("report", {}).get("answered_by", ()))      # and how he sends word of it
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
 _MUSTER_ORDER = "muster"            # ORDERS: a commander told to call men together (`muster_at` stamps); no place, no march
 _ATTEND_ORDER = "attend"            # ORDERS: a man called to a sitting (`duty_at` stamps)
@@ -371,6 +370,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
     drills = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "drill_at")}
     sees = {(man, seat): (town, about) for man, town, about, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "see_at")}
+    told_to = tuple(dict.fromkeys((x, who) for (_occasion, x), people in q.told_to for who in people))
     words = {(x, giver): found for x, giver, found, _order in q.words}      # GO AND SEE: whom he owes word of whom, and what he has found
     stand_in = is_stand_in(p.id)      # ED-FA-0126: the post's ordinary work and nothing else
     for verb, row in sorted(VERB_TABLE.items()):
@@ -880,8 +880,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
             if fanned is not None:      # v19 HOLY PLACES, PARISH: at his pulpit the crowds, and for a tithe the lords, are whom he may address
-                if verb in _REPORTS:      # GO AND SEE: whoever sent him, by letter where they are not here (`world_q.word_for`)
-                    fanned = tuple(dict.fromkeys((*fanned, *(giver for x, giver, *_ in q.words if x == subject))))
+                if verb in WRITTEN_TELLINGS and told_to:      # LETTERS: whoever the matter is to be told to (`Question.told_to`), by letter where they are not here
+                    fanned = tuple(dict.fromkeys((*fanned, *(who for x, who in told_to if x == subject and who != p.id))))
                 for asked, whom, spoken in q.flock:
                     if subject == asked and spoken == _hears_by_presence(row):
                         fanned = tuple(dict.fromkeys((*fanned, *whom))) if spoken else whom      # a tithe is asked of who holds land and nobody else
@@ -891,7 +891,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
-                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone or (subject, ops.get("to")) in words]
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone or verb in WRITTEN_TELLINGS and (subject, ops.get("to")) in told_to]
             if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
                 bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
@@ -904,7 +904,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if arresters is None:
                     arresters = _named_on(p, _ARREST_SEATS) - _named_on(p, HEAD_SEATS[:1]) - {p.id}
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in arresters and ops.get("to") != subject]
-            if words and verb in _REPORTS:      # GO AND SEE: the telling says which order it answers, and no other telling is word of it
+            if words and verb in WRITTEN_TELLINGS:      # GO AND SEE: the telling says which order it answers, and no other telling is word of it
                 bagged = [(st, {**ops, WORD_KEY: order} if (order := next((o for x, g, _f, o in q.words if (x, g) == (subject, ops.get("to"))), None)) else ops) for st, ops in bagged]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
