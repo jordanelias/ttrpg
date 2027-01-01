@@ -1097,7 +1097,8 @@ rosters:
       `marks[]` records about a person, which is the corpus's own list of what is readable off
       someone. Open, because a claim may assert something `marks[]` does not record.
       B26.01 adds `questioned_about`: the one firsthand claim a questioned man holds of being asked, `(questioner, questioned_about, <the act's question subject>)` (`loop/witness.py`).
-    values: [heritage, grade, church_standing, office, residence, questioned_about]
+      ED-FI-0061 adds `uneasy` and `misfit`: what whoever asked noticed of the answer, `(the matter, uneasy|misfit, whoever answered)`, their own impression and never passed on.
+    values: [heritage, grade, church_standing, office, residence, questioned_about, uneasy, misfit]
 
   view_builder_rules:
     source: "#353 §18 `:623` — \"at most K claim ids from the holder's OWN ledger -- built, not filtered\""
