@@ -172,7 +172,7 @@ def test_a_bench_seat_modifier_is_one_level_for_its_own_bench_only():
             bare_there = sigma.contest_input(w, [speaker, party], verb="arrest",subject=party, room=away)
             assert there.leverage == bare_there.leverage, (seat, away, there.leverage, bare_there.leverage)
             foreign += 1
-    assert checked == len(set(authored) & set(holder)) == 25 and foreign >= 5, (checked, foreign)   # SEA-2 adds the four electors' seats; v19 OFFICIALS the 14 lord seats
+    assert checked == len(set(authored) & set(holder)) == 24 and foreign >= 5, (checked, foreign)   # ED-SE-0119: 24 of the 25, nobody being in Halvardshelm's yet. SEA-2 adds the four electors' seats; v19 OFFICIALS the 14 lord seats
     other = next(s for s in sorted(rosters.SEAT_ROW_BY_ID) if s not in benches and s in holder)     # a seat that is no bench brings nothing
     speaker = holder[other]
     party = next(p for p in sorted(w.persons) if p != speaker)
