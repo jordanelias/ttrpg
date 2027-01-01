@@ -10882,7 +10882,8 @@ def unfiled_matters(w: World, p: Person, matters: tuple, to: Optional[str] = Non
     """`matters` LESS THE ONES HE HAS FILED AND HIS LORD HOLDS STILL UNANSWERED (the tail of `complaints_held`, one owner now that B51.04's `aggrieved` matters read it too).
     v12 B25.24: A MATTER HE HAS FILED TO ITS LORD, WHICH THE LORD HOLDS STILL UNANSWERED, IS NOT RAISED AGAIN: his own ledger records the filing (a petition content
     claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms, or the letter has not reached him. An answered or lost one is raised anew.
-    The lord is `to` where the caller names one (a plea for pardon goes to the custody holder), else the one `petition_addressee` picks."""
+    The lord is `to` where the caller names one (a plea for pardon goes to the custody holder), else anyone he wrote to about it whom he has not heard is gone, so a successor is asked only
+    by one who has heard."""
     if not matters:
         return matters
     filed = {(_petition_terms(content_said(c)), a): c.subject for c in p.ledger
@@ -10894,13 +10895,20 @@ def unfiled_matters(w: World, p: Person, matters: tuple, to: Optional[str] = Non
     def on_its_way(m, lord):
         made = w.first_event_naming(filed[m, lord]) if sent else None
         return made is not None and not sent.isdisjoint({(made.id, lord), (made.id, None)})
-    lords, still = governors_named(w, p), {}
-    def held_by(a):
+    lords, still, here = governors_named(w, p), {}, containing_rung_of(p)
+    believed = {h for s in (seats_over(w, here) if here is not None else ()) for h in holders_named(p.ledger, s)}      # whom he has heard holds a post over his home
+
+    def gone(a):      # v19 PLEA: what HE has heard of the one he wrote to -- dead, out of the post, or taken (and held)
+        return a not in believed or believed_dead(p, a) or (restrained(w, a, DETAIN_KIND) and heard_captive(p.ledger, a))
+
+    def stands(m, a):
+        if a not in w.persons:      # dead, unknown to him: an unanswered paper still counts as asked
+            return filed[m, a] not in pleas_answered(w) or on_its_way(m, a)
         if a not in still:
-            still[a] = tuple(_petition_terms(w.records[r].subject_matter) for r in pleas_held(w, w.persons[a]) if not grant_failed(w, r)) if a in w.persons else ()
-        return still[a]
+            still[a] = tuple(_petition_terms(w.records[r].subject_matter) for r in pleas_held(w, w.persons[a]) if not grant_failed(w, r))
+        return m in still[a] or on_its_way(m, a)
     return tuple(m for m in matters
-                 if (lord := to or petition_addressee(lords, m)) is None or (m, lord) not in filed or not (m in held_by(lord) or on_its_way(m, lord)))
+                 if (to or petition_addressee(lords, m)) is None or not any(stands(m, a) for t, a in filed if t == m and (a == to if to else not gone(a))))
 
 
 def governors_named(w: World, p: Person) -> tuple:

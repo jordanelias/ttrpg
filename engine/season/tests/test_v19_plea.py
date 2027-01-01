@@ -375,3 +375,33 @@ def test_a_lord_who_can_give_nothing_sends_the_plea_up_and_the_town_hears(monkey
     assert set(bare) == {"evade / defy"}, bare
     _run(w, d, Act(id="bare", actor=lord, verb="evade / defy", payload=dict(bare["evade / defy"].operands)))
     assert [c.value for c in w.persons[other].ledger if c.subject == "pet2" and c.predicate == W.PLEA_WHY] == ["nothing_to_give"]
+
+
+@pytest.mark.parametrize("dead", [False, True])
+def test_a_town_asks_again_of_the_successor_it_has_heard_of(dead):
+    """game-state. A lord dead or out of the post: the asker who has heard asks the successor and is answered. CONTROL: one who has not heard does not ask again, of them or of anyone above."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    p = w.persons[pid]
+    here = W.containing_rung_of(p)
+    old = _plead(w, d, pid, "pet")
+    new = next(x for x in sorted(w.persons) if x != pid and not w.persons[x].is_cohort and not w.seat_holds(x))
+    held = list(w.seat_holds(old))
+    for t in held:
+        w.persons[old].tenures.remove(t)
+        w.add_tenure(replace(t, subject=new, id=f"{t.id}_next"))
+    if dead:
+        del w.persons[old]
+    w.discard_caches()
+    assert W.unfiled_matters(w, p, (here,)) == (), "nobody has told them: the old paper still stands"
+    for t in held:
+        p.ledger.append(Claim(f"c_shut_{t.object}", pid, t.object, "tenure.closed", True, 1, "told_by", 100, "own", lap=1))
+        for who in (t.object, new):
+            p.ledger.append(Claim(f"c_open_{t.object}_{who}", pid, who, "tenure.opened", True, 1, "told_by", 100, "own", lap=2))
+    assert W.governors_named(w, p)[0] == new and W.unfiled_matters(w, p, (here,)) == (here,)
+    w.tick += 1
+    assert _plead(w, d, pid, "pet_again") == new
+    no = _answers(w, new, "pet_again")["evade / defy"]
+    _run(w, d, Act(id="no", actor=new, verb="evade / defy", payload=dict(no.operands)))
+    assert _heard(w, pid, "pet_again") == [W.REFUSED_PLEA]
