@@ -27,7 +27,7 @@ from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, in_custody, subject_of
-from ..state.gate import (held_ruler, CONCURRED_BASES, CONFIRMED_BASES, COUNTED_BASIS, NO_CHANGE, TENURE_CLOSED, Change, Subject, carried_seats, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
+from ..state.gate import (held_ruler, titles_held, CONCURRED_BASES, CONFIRMED_BASES, COUNTED_BASIS, NO_CHANGE, TENURE_CLOSED, Change, Subject, carried_seats, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -220,7 +220,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # who takes the throne keeps his duchy, a consort whose seat still carries a grant keeps hers. Every such title is the licence
     # of the opened seats (`tenure_write_basis`'s claim arm counts a title not laid down as still held). A kin heir claims by no title.
     mine = w.seat_holds(a.actor)
-    seats = claimable_seats(w, a.actor, {t.object for t in mine})
+    seats = claimable_seats(w, a.actor, titles_held(w, a.actor))
     # B21.02: the ban is asked per seat opened, as `_eff_confer` asks it (`_req_succeed` asks only the named seat's rung)
     seats = tuple(s for s in seats if not restrained(w, a.actor, BAN_KIND, at=w.offices[s].rung))
     if seat not in seats:
@@ -234,6 +234,8 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         term = Term(ends, a.id)
     if held_ruler(w, seat) is not None:     # the rule of somebody who is held is kept for them, and by nobody's title: it ends when they are free (`loop/matter.py`)
         seats, term = (seat,), Term(w.tick, a.id)
+    else:
+        seats = tuple(s for s in seats if held_ruler(w, s) is None)
     titles = {t for s in seats for t in claim_titles(w, s)}
     held = [t for t in mine if t.object in titles and passes_a_seat(w.offices[t.object])] if term is None else []
     opened = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)

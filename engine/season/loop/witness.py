@@ -62,7 +62,7 @@ from ..queries import cache, trouble_q, world_q
 from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import present_persons
 from ..data.verbs import CONDEMNED_KIND
-from ..queries.person_q import _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND     # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import TENURE_OPENED, _filed, known_persons, FORGED_KIND, LIE_CALLED, distrusts, doubted, paper_word, rests_on_paper, CAPABILITY_CLAIM, believed_capability, shown_false, COMPLIANCE_DEFERRED, DUTY_OATHS, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance, oaths_kept, RELEASE_KIND     # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.containment import ancestry, edge_named
@@ -1379,10 +1379,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 did = (*did, did[1])
             if did and did[0] is not None and did[1] is not None and did[0] not in subjects:
                 subjects = list(subjects) + [did[0]]
+        back = world_q.rule_given_back(w, e) if subjects else None      # a rule kept for somebody held, given back: told as their post taken up again
+        if back is not None:
+            subjects, did, lost = list(back), None, None
         about = [(s, None if did is None else did[1] if s == did[0] else s if s == did[3] and did[2] else None) for s in subjects]
         if did and isinstance(did[1], tuple):      # a deed done to several: one claim of each, and one of its doer for each
             about = [(s, s if s in did[1] and did[2] else None) for s in subjects if s != did[0]] + [(did[0], x) for x in did[1] if did[0] is not None]
-        if did and e.kind == world_q.ARREST_KIND and (lord := world_q.taken_for(w, e)) not in (None, pid, did[0], did[1]):      # an arrest is the officer's deed and the deed of whoever they took them for
+        if did and e.kind == world_q.ARREST_KIND and (lord := world_q.taken_for(w, e)) not in (None, pid, did[0], did[1]) and not masked:      # an arrest is the officer's deed and the deed of whoever they took them for
             about.append((lord, did[1]))
         for n, (subj, touched) in enumerate(about):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
@@ -1398,7 +1401,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.kind == LIE_CALLED and did is not None and subj == did[0] and did[1] not in (None, pid) and (_word := (_act.payload or {}).get("said")) is not None and any(
                     k.firsthand and (k.subject, k.predicate, k.value, k.touched) == (_word.subject, _word.predicate, _word.value, _word.touched) for k in p.ledger):
                 continue            # FORGERIES: who saw for themself that it was so makes nothing of its teller being called a liar
-            c = Claim(cid, pid, subj, what, True, w.tick, src, conf, "own", e.day,
+            c = Claim(cid, pid, subj, what if back is None else TENURE_OPENED, True, w.tick, src, conf, "own", e.day,
                       doer=doer, touched=touched)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)

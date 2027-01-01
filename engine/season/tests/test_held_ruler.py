@@ -7,7 +7,7 @@ from ..data.rosters import faction_prop_id
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, Record, Tenure
 from ..state.ids import ROOT
-from ..state.gate import _seat_grants, held_ruler, may_keep
+from ..state.gate import _seat_grants, held_ruler, may_claim, may_keep, titles_held
 from ..data.matrix import Step
 from . import test_sentence as T
 
@@ -29,7 +29,13 @@ def _claims(w, d, who, day=1):
 
 def _matter(w, d):
     w.step = Step.MATTER
-    d.matter(T.mint_token(w, T.WriteClass.MATTER), [])
+    events = d.matter(T.mint_token(w, T.WriteClass.MATTER), [])
+    w.discard_caches()
+    return events
+
+
+def _rules_for_her(w, d, nxt):
+    assert any("succession.claimed" in [e.kind for e in _claims(w, d, nxt, day)] for day in range(1, 9))
     w.discard_caches()
 
 
@@ -56,7 +62,9 @@ def test_the_rule_kept_lapses_once_the_head_is_free_or_dead_and_not_before():
     """The seat is empty after a captive's death, and whoever may claim it may; it is their own again after a release."""
     for freed in (True, False):
         w, d, nxt = _taken()
-        assert any("succession.claimed" in [e.kind for e in _claims(w, d, nxt, day)] for day in range(1, 9))
+        votes = {t: v for t, (h, v, _n) in world_q.town_votes(w).items() if h == DUCHESS}
+        _rules_for_her(w, d, nxt)
+        assert votes == {t: v for t, (h, v, _n) in world_q.town_votes(w).items() if h == DUCHESS}, "her towns vote as they did"
         keeper = lambda: any(t.object == SEAT and t.live for t in w.persons[nxt].tenures)
         _matter(w, d)
         assert keeper(), "CONTROL: she is held still"
@@ -65,8 +73,34 @@ def test_the_rule_kept_lapses_once_the_head_is_free_or_dead_and_not_before():
         else:
             w.write("exists", T.mint_token(w, T.WriteClass.MATTER), lambda: w.remove_person(DUCHESS), record_kind="Person", fieldname="exists", driver="Event", emits="person.died", subject=DUCHESS, causes=[ROOT])
         w.discard_caches()
-        _matter(w, d)
+        if not freed:
+            claims = {t for p in w.persons.values() if p.id != nxt for t in [p.id] if may_claim(w, p.id, w.offices[SEAT], titles_held(w, p.id))}
+            assert claims, "her heirs need not wait for the season to turn"
+        ended = [e for e in _matter(w, d) if e.kind == "tenure.closed"]
+        assert all((world_q.rule_given_back(w, e) == (SEAT, DUCHESS)) is freed for e in ended) and ended
         assert not keeper() and (getattr(world_q.hold_force(w, SEAT), "subject", None) == (DUCHESS if freed else None))
+
+
+def test_whoever_keeps_it_and_is_taken_too_gives_way_to_the_next():
+    w, d, nxt = _taken()
+    _rules_for_her(w, d, nxt)
+    w.add_tenure(Tenure("t_held2", nxt, "off_king", "detain", since=w.tick))
+    w.discard_caches()
+    _matter(w, d)
+    after = [p for p in w.persons if may_keep(w, p, SEAT)]
+    assert len(after) == 1 and after[0] not in (nxt, DUCHESS)
+
+
+def test_word_that_the_rule_is_given_back_leaves_nobody_thinking_the_seat_empty():
+    w, d, nxt = _taken()
+    _rules_for_her(w, d, nxt)
+    next(t for t in w.tenures if t.id == "t_held").until = w.tick
+    w.discard_caches()
+    ended = [e for e in _matter(w, d) if e.kind == "tenure.closed"]
+    d.day = 1
+    d.witness(T.mint_token(w, T.WriteClass.INTERIOR), ended)
+    told = [p for p in w.persons.values() if any(c.subject == SEAT and c.predicate == person_q.TENURE_OPENED and c.when == w.tick for c in p.ledger)]
+    assert told and not any(person_q.vacant_named(p.ledger, SEAT) for p in told) and all(DUCHESS in person_q.holders_named(p.ledger, SEAT) for p in told)
 
 
 def test_taking_the_head_of_a_house_is_laid_to_whoever_it_was_done_for_and_told_to_their_house():

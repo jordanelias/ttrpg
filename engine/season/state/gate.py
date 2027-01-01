@@ -892,24 +892,24 @@ def held_ruler(w: "World", seat: str) -> Optional[str]:
     """THE HEAD OF A HOUSE WHO SITS IN `seat` AND IS IN CUSTODY, or `None`. Custody suspends and does not vacate (B21.11): the post stays theirs."""
     if seat not in HEAD_SEATS:
         return None
-    return next((t.subject for t in edges_to(w, "hold", seat) if t.live and t.term is None and t.subject in w.persons and in_custody(w.persons[t.subject].tenures)), None)
+    return next((t.subject for t in edges_to(w, "hold", seat) if t.live and not t.kept and t.subject in w.persons and in_custody(w.persons[t.subject].tenures)), None)
 
 
 def keeps_for(w: "World", t: Tenure) -> Optional[str]:
-    """WHOSE RULE THE `hold` `t` KEEPS WHILE THEY ARE HELD, or `None` for a hold that keeps nobody's: a termed hold of a head seat beside the hold of its own head."""
-    if t.kind != "hold" or t.term is None or t.object not in HEAD_SEATS:
+    """WHOSE RULE THE `hold` `t` KEEPS WHILE THEY ARE HELD (`Tenure.kept`), or `None` for a hold that keeps nobody's."""
+    if not t.kept:
         return None
     return next((o.subject for o in edges_to(w, "hold", t.object) if o is not t and o.live and o.subject != t.subject), None)
 
 
 def may_keep(w: "World", actor: Optional[str], seat: str, besides: Optional[Tenure] = None) -> bool:
-    """MAY `actor` RULE IN THE PLACE OF THE HEAD OF A HOUSE WHO IS HELD (`held_ruler`)? Whoever stands next in the house and is at liberty (`_next_in_line`), and only while nobody does yet.
+    """MAY `actor` RULE IN THE PLACE OF THE HEAD OF A HOUSE WHO IS HELD (`held_ruler`)? Whoever stands next in the house and is at liberty, of age and not barred (`_next_in_line`), and only while nobody does yet.
     [ASSUMPTION; Jordan to correct: who stands next is who would take up their quarrel if they died, kin aside where the post is elected]"""
     who = held_ruler(w, seat)
     if who is None or any(t is not besides and t.live and t.subject != who for t in edges_to(w, "hold", seat)):
         return False
-    held = {p.id for p in w.persons.values() if in_custody(p.tenures)}
-    return actor is not None and actor == _next_in_line(w, who, held, (seat,), by_blood=w.offices[seat].conferral != "elected")
+    unfit = {p.id for p in w.persons.values() if in_custody(p.tenures) or ban_reaches(w, p.id, w.offices[seat].rung) or under_regency(w, p.id)}
+    return actor is not None and actor == _next_in_line(w, who, unfit, (seat,), by_blood=w.offices[seat].conferral != "elected")
 
 
 def heir_of(w: "World", dead: str, obj: str, order: tuple = ESTATE_HEIR_ORDER) -> Optional[str]:
@@ -1035,8 +1035,13 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
         return False
     if under_regency(w, actor) or _gave_up(w, actor, off.id):
         return False
-    return not any(t is not besides and t.kind == "hold" and t.object == off.id and t.live
+    return not any(t is not besides and t.kind == "hold" and t.object == off.id and t.live and not t.kept      # whoever kept it for somebody who has died bars nobody
                    for t in w.tenures)
+
+
+def titles_held(w: "World", actor: str) -> set:
+    """THE SEATS `actor` MAY CLAIM BY: those they hold as their own, and none they keep for another (`Tenure.kept`)."""
+    return {t.object for t in w.seat_holds(actor) if not t.kept}
 
 
 def held_by_name(w: "World", seat: str, besides: Optional[Tenure] = None) -> bool:
@@ -2169,7 +2174,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # B21.60: A SEAT IS HELD BY AN INDIVIDUAL -- `may_sit` of the subject of the opened seat-`hold`, on both openings (`claim`'s subject
     # is the actor, `conferral`'s the conferee). An existing edge's payload re-grant (`establish`'s re-stamp) opens no seat-hold: unchanged.
     if opened and owner == actor and may_sit(w, t.subject) and may_claim(
-            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if t.term is not None or not passes_a_seat(w.offices[s.object])},
+            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if not s.kept and (t.term is not None or not passes_a_seat(w.offices[s.object]))},
             besides=t):
         return CLAIM
     # B21.69 (`IS-B3-FA-07`, A-105): A REDUCTION OF A SITTING HOLDER'S GRANT IS A PARTIAL REVOCATION. A re-stamp of a live seat-`hold` that is
@@ -2562,7 +2567,7 @@ def death_subjects(w: "World", who: str, earns, fields: Optional[tuple] = None) 
     own = (earns,) if isinstance(earns, str) else tuple(earns or ())
     person = Subject.entity("persons", who, earns=tuple(dict.fromkeys(own + (PERSON_DIED,))),
                             fields=fields)
-    return (person,) + tuple(Subject.seat(t) for t in w.seat_holds(who))
+    return (person,) + tuple(Subject.seat(t) for t in w.seat_holds(who) if not t.kept)      # a seat they kept for another falls empty for nobody
 
 
 def own_kinds(declared) -> tuple:

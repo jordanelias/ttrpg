@@ -1084,7 +1084,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # `tenure.closed`. [ASSUMPTION; medium; Jordan to correct; revert: `emits="tenure.closed"` for every edge here,
     # `duty.lapsed` struck from `write_matrix.yaml`'s (Tenure, until) `emits:` and from `strife_kinds.lists.never`.]
     for t in sorted((t for t in w.tenures if t.live and t.term is not None
-                     and t.term.matures_at <= w.tick and not (keeps_for(w, t) is not None and held_ruler(w, t.object) is not None)),      # a captive's rule is kept for them until they are free
+                     and t.term.matures_at <= w.tick and not (keeps_for(w, t) is not None and held_ruler(w, t.object) is not None and not world_q.held_in_place(w, t.subject))),      # a captive's rule is kept for them until they are free, or whoever keeps it is taken too
                     key=lambda t: (t.id, t.subject, t.object)):
         w.write("until", token,
                 lambda t=t: setattr(t, "until", w.tick),

@@ -4676,7 +4676,7 @@ def town_votes(w: World) -> dict:
     (`names_voter`). A paper is read only while its drawer holds the town; one whose person is dead, or holds the land themselves, names nobody. [ASSUMPTION; Jordan to correct: a lord votes for
     every town on his land until each town has land of its own]"""
     lords = {off.rung: off.id for off in w.offices.values() if lord_seat(w, off)}
-    crowned = {t.subject for off in w.offices.values() if RUNG_KINDS.index(TITLE_DOMAINS.get(off.post, RUNG_KINDS[0])) >= RUNG_KINDS.index(DUCHY_KIND) and (t := hold_force(w, off.id)) is not None}
+    crowned = {t.subject for off in w.offices.values() if RUNG_KINDS.index(TITLE_DOMAINS.get(off.post, RUNG_KINDS[0])) >= RUNG_KINDS.index(DUCHY_KIND) for t in edges_to(w, "hold", off.id) if t.live and not t.kept}
     papers = {(p[0], p[1]): p[2] for rid in w.records if (p := names_voter(w, rid)) is not None}      # in the order they were made: the newest is kept
     out = {}
     for town in sorted(r for r, g in w.rungs.items() if g.kind == SETTLEMENT_KIND):
@@ -9267,9 +9267,16 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
 
 
 def taken_for(w: World, e: Event) -> Optional[str]:
-    """IN WHOSE NAME SOMEBODY WAS ARRESTED: whoever sits in the seat the custody `e` opened is held for, or `None`."""
+    """IN WHOSE NAME SOMEBODY WAS ARRESTED: whoever sat, when it was done, in the seat the custody `e` opened is held for, or `None`."""
     seat = next((t.object for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kind == DETAIN_KIND), None)
-    return getattr(hold_force(w, seat), "subject", None) if seat in w.offices else None
+    return next((t.subject for t in sorted(edges_to(w, "hold", seat), key=lambda t: (-t.since, t.kept)) if t.since <= e.emitted_at and (t.until is None or t.until >= e.emitted_at)), None) if seat in w.offices else None
+
+
+def rule_given_back(w: World, e: Event) -> Optional[tuple]:
+    """`(the seat, whose it is)` WHERE `e` IS THE END OF A RULE KEPT FOR SOMEBODY WHO STILL HAS THE SEAT (`Tenure.kept`), else `None`: it is told as their coming back to it, and no seat falls empty."""
+    t = next((t for c in e.changes if (t := edge_named(w, c.subject)) is not None and t.kept), None) if e.kind == TENURE_CLOSED else None
+    own = None if t is None else next((o.subject for o in edges_to(w, "hold", t.object) if o.live and not o.kept), None)
+    return None if own is None else (t.object, own)
 
 
 def warrant_issuers(w: World, actor: str, wanted) -> tuple:
@@ -10621,6 +10628,8 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
             given = None if e.kind == COMMITMENT_MADE_KIND else i
         elif e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED):
             named, t = _seat_named(rd, e, via)
+            if t is not None and t.kept:          # a captive's rule kept for them is no change of ruler
+                continue
             a = causing_act(w, e)
             d = a.payload if a is not None and isinstance(a.payload, dict) else {}
             about = (d.get("office") or d.get("subject")) == via          # a taker or leaver whose edge left the store with them is read off the act
@@ -10698,8 +10707,7 @@ def head(w: World, prop: str) -> "str | None":
     seat = HEAD_SEAT.get(FACTION_BY_PROP.get(prop))
     if seat is None:
         return None
-    held = [t for t in edges_to(w, "hold", seat) if t.live]
-    return None if not held else hold_force(w, seat).subject if len(held) > 1 else held[-1].subject      # two: a captive ruler's seat, and whoever keeps it
+    return getattr(hold_force(w, seat), "subject", None)
 
 
 def _word_answers(w: World, t: Tenure, drawn: int, day: int = 0) -> bool:
@@ -13004,8 +13012,8 @@ def heirs_named(w: World, p: Person) -> tuple:
     `succeed` still forms and the fold refuses it), and one who has not heard forms none. And the seat of a captive ruler they stand next to (`may_keep`), once they have heard of the taking. `vacancies` serves a conferrer only, so no producer
     gave a claimant his seat as an occasion. `()` for a man holding no seat while no death is recorded (a kin heir needs none). Resolver-side and read-only: it supplies seat IDS, which
     `questions_for` stamps as the occasion `heir` (`rosters.yaml: rosters.occasion_answers`: `succeed` answers it)."""
-    titles = {t.object for t in p.tenures if t.kind == "hold" and t.live}
-    kept = tuple(s for s in HEAD_SEATS if s in w.offices and may_keep(w, p.id, s) and any(c.subject == held_ruler(w, s) and (c.predicate in CAPTIVE_KINDS or c.predicate == DETAIN_KIND) for c in p.ledger))
+    titles = {t.object for t in p.tenures if t.kind == "hold" and t.live and not t.kept}
+    kept = tuple(s for s in HEAD_SEATS if s in w.offices and may_keep(w, p.id, s) and any(c.subject == held_ruler(w, s) and (c.predicate in CAPTIVE_KINDS and c.touched in (None, c.subject) or c.predicate == DETAIN_KIND) for c in p.ledger))
     if not titles and not w.estates:       # no title and nobody's heir: nothing to claim
         return kept
     return tuple(s for s in claimable_seats(w, p.id, titles) if s in kept or vacant_named(p.ledger, s))
@@ -16158,7 +16166,7 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
     for i, e in enumerate(w.log):
         if e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED):
             named, t = _seat_named(rd, e, seat)
-            if not named:
+            if not named or t is not None and t.kept:          # a captive's rule kept for them is no change of ruler
                 continue
             if e.kind == TENURE_CLOSED and t is not None and holder is not None and t.subject != holder:
                 continue                                     # the closing of a hold the replay's holder does not hold (a conferral's displaced one, named after the new opening)
