@@ -19,7 +19,7 @@ def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_not
     d = V.record(w)
     assert (w.content_hash(), len(w.log)) == before
 
-    packed = V.page(d).partition('type="text/plain">')[2].partition("</script>")[0]
+    packed = V.page(d, V.PAGE).partition('type="text/plain">')[2].partition("</script>")[0]
     assert json.loads(gzip.decompress(base64.b64decode(packed))) == json.loads(json.dumps(d, default=str))      # the page holds all of it
 
     told = {a["who"] for a in d["acts"].values()}

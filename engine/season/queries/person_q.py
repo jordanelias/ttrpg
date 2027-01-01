@@ -48,7 +48,7 @@ from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, convicti
 from ..data.instruments import PEACE_LETTER
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
+from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
 from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
@@ -476,9 +476,9 @@ def _member_of(p: Person) -> frozenset:
     return office_factions(p) | {FACTION_BY_PROP[t.object] for t in p.tenures if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP}
 
 
-def _sat(p: Person, seat: str, before=None) -> tuple:
+def _sat(p: Person, seat: str, before=None, guess: bool = True) -> tuple:
     """WHO SAT IN `seat` WHEN A DEED WAS DONE, AS `p`'S LEDGER HAS IT: whoever last came to hold it by `before` (a claim's `(when, lap)`; `None`, now) and had not left it or died sooner. Where `p` had not yet
-    heard who, whoever they have heard of since. The one who gave the post is not its holder (`holders_named` names both)."""
+    heard who, whoever they have heard of since (`guess`). The one who gave the post is not its holder (`holders_named` names both)."""
     filed = _filed(p.ledger)
     out: list = []
     for key, names in reversed(filed.seated.get(seat, ())):
@@ -488,7 +488,7 @@ def _sat(p: Person, seat: str, before=None) -> tuple:
             out += [x for x in names if not any(key < end and (before is None or end < before) for end in filed.died.get(x, ()))]
         if key != before:             # a post given at that very moment: whoever lost it held it too
             break
-    return tuple(dict.fromkeys(out)) if out or before is None else _sat(p, seat)
+    return tuple(dict.fromkeys(out)) if out or before is None or not guess else _sat(p, seat)
 
 
 def _houses_of(p: Person, x: str, before=None) -> frozenset:
@@ -554,16 +554,30 @@ def _broke_first(p: Person, goal, house: str, x: str, fx, before) -> bool:
 
 
 def _touched_by(p: Person, c) -> Optional[str]:
-    """Whom a deed was done to: what its claim says (`_done_to`), or `p` themself for one done to its holder. A post closed counts only as the oath given up that names its lord: a dismissal is told by its own kind."""
+    """Whom a deed was done to: what its claim says (`_done_to`), `p` themself for one done to its holder, or its doer for one done for themself. A post closed counts only as the oath given up that names its lord: a dismissal is told by its own kind."""
     if done_to_holder(c):
         return p.id
-    return c.touched if c.predicate == TENURE_CLOSED else _done_to(c)
+    return c.touched if c.predicate == TENURE_CLOSED else c.subject if c.predicate in DONE_FOR_SELF else _done_to(c)
+
+
+def _claimed_for(p: Person, doer: str, before=None) -> frozenset:
+    """FOR WHICH HOUSES `doer` CLAIMED THE THRONE (ED-FA-0144): those whose seats `p`'s ledger had them in just before (`before`, the claim's `(when, lap)`), never guessed from what they came to hold by it; none where
+    what was claimed was no throne (a seat `successions` names), but a dead kinsman's book or a post of their own house. Their own houses, for a claim `p` weighs (`None`: the chooser asks only of a throne) or made."""
+    if before is not None and not any(key == before and doer in names for seat in SUCCESSIONS for key, names in _filed(p.ledger).seated.get(seat, ())):
+        return frozenset()
+    if doer == p.id:
+        return _member_of(p)
+    just = before and (before[0], before[1] - 0.5)
+    return frozenset(house for house, seats in SEATS_OF_FACTION.items() if any(doer in _sat(p, seat, just, guess=False) for seat in seats))
 
 
 def ambition_side(p: Person, goal, kinds: frozenset, doer: str, x: str, fx, before=None) -> int:
     """ED-IN-0606: DOES A DEED OF `kinds`, DONE BY `doer` TO `x`, SERVE THE GOAL (1), HURT IT (-1) OR NEITHER (0), AS FAR AS `p` KNOWS whom it touches. The kinds are the goal's `deeds:` row's
-    (`rosters.yaml: goal_deeds`, whose note is the rule). `before` is when it was done, `None` for one being weighed. Their own ledger, tenures and the map; no World."""
+    (`rosters.yaml: goal_deeds`, whose note is the rule). `before` is when it was done, `None` for one being weighed. A claim made on the throne (`DONE_FOR_SELF`) serves the house its maker stood for just before it
+    (`_claimed_for`), so a duke who takes it has served the duchy's aim and not the Crown's. Their own ledger, tenures and the map; no World."""
     row = GOAL_DEEDS[goal.deeds]
+    if not kinds.isdisjoint(DONE_FOR_SELF):
+        return int(not kinds.isdisjoint(row.get("serves", ())) and org_faction(goal.org_kind, goal.org) in _claimed_for(p, doer, before))
     arms, serves, hurts = (not kinds.isdisjoint(row.get(at, ())) for at in ("arms", "serves", "hurts"))
     house = org_faction(goal.org_kind, goal.org)
     if not (arms or serves or hurts) or not _bears_on(p, goal, house, doer, x, fx, before):
@@ -1254,6 +1268,7 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 # the same lap being read as the deed's doer.
 _HOLY = frozenset(roster_list("goal_deeds", "holy"))
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
+DONE_FOR_SELF = frozenset(k for k, row in DEED_TOUCHES.items() if row["touched"] == "actor")          # ED-FA-0144: a claim made on a seat; `epistemic.deed_touch` stamps none of them
 if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
     raise ValueError(f"rosters.yaml: harm_grades names kinds whose claims say nobody was harmed: {sorted(unsaid)}; each needs a `deed_touches` row (ED-IN-0606)")
 WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}

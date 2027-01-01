@@ -2,33 +2,29 @@
 
 A reader over a finished World. It changes nothing in it, no choice consults it, and it knows everything that is so, whoever knows it in the world: it is for the director and for development, and is
 closed to a player in play (A-49). What happened is read off the log and the act store; how things stood at each season's close is read off the dated readings (`World.readings`), never worked out again.
-`record(w, names)` gives it as plain data, and `page(data)` as one page that needs nothing else (`whole_view.html`, which holds every word that is the page's own).
+`record(w, names)` gives it as plain data, and `record_page.page` makes one page of it that needs nothing else (`whole_view.html`, which holds every word that is the page's own).
 
 `python -m engine.season.harness.whole_view --seed 1 --seasons 4 --out FILE.html`
 """
 from __future__ import annotations
 
 import argparse
-import base64
-import gzip
-import json
 from collections import defaultdict
 from pathlib import Path
 from typing import Optional
 
-from ..boot.realm import build_realm
 from ..data import tensions
-from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR, TROUBLE_KINDS
-from ..data.states import FIGURES
-from ..queries import states_q, world_q
+from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR
+from ..data.states import FIGURES, TROUBLE_KINDS
+from ..queries import states_q, trouble_q, world_q
 from ..state.carriers import subject_of
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
-from . import storybar as SB
 from .act_render import Words
+from .known import beside
+from .record_page import page, played
 
 PAGE = Path(__file__).with_suffix(".html")
-DATA_MARK = "__DATA__"
 
 #: The figure a write moves, by the field written: what lets a crossing name the act that made it. A figure worked out from many things at once has none.
 MOVED_BY = {"body": "health", "scar": "scars", "condition": "building"}
@@ -142,15 +138,15 @@ def _acts(w, words: Words) -> tuple:
 def _troubles(w, words: Words, item_of: dict) -> list:
     """Every trouble the record holds, each with the one it grew from (`root`), and any that stood at a season's close and that the record no longer shows, marked `lost` with the last season it stood."""
     why = {e.id: o.value for e in w.log for o in e.observed if o.predicate == world_q.HUNGER_CAUSE}
-    rows = world_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
+    rows = trouble_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
     key = lambda t: (t.kind, t.place, t.sides, t.opened)
     at = {key(t): i for i, t in enumerate(rows)}
     out = []
     for t in rows:
-        row, over = TROUBLE_KINDS[t.kind], world_q.trouble_over(w, t, rows)
+        row, over = TROUBLE_KINDS[t.kind], trouble_q.trouble_over(w, t, rows)
         out.append({"kind": t.kind, "deck": row.deck, "card": row.card, "place": t.place, "sides": list(t.sides), "opened": t.opened_season, "closed": t.closed_season,
-                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": world_q.past_line(t, w.tick - 1), "line_season": world_q.line_season(t),
-                    "deadline": world_q.deadline_of(w, t), "root": at[key(world_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
+                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": trouble_q.past_line(t, w.tick - 1), "line_season": trouble_q.line_season(t),
+                    "deadline": trouble_q.deadline_of(w, t), "root": at[key(trouble_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
     last: dict = {}
     for r in w.readings:
         for kind, place, sides, opened, season in r["troubles"]:
@@ -186,27 +182,19 @@ def record(w, names: Optional[dict] = None) -> dict:
             "places": {r: {"kind": g.kind, "above": above[r]} for r, g in w.rungs.items()}, "people": people, "names": {x: words.name(x) for x in sorted(map(str, shown))}}
 
 
-def page(data: dict) -> str:
-    """The page with `data` packed in it, which the page unpacks as it opens: a record says the same names and reasons thousands of times over, so packed it is about a sixth of the size."""
-    packed = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).encode(), mtime=0)
-    return PAGE.read_text(encoding="utf-8").replace(DATA_MARK, base64.b64encode(packed).decode())
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m engine.season.harness.whole_view", description="Play a world with nobody at the seat and write its whole record as one page.")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--seasons", type=int, required=True)
     ap.add_argument("--cap", type=int, default=None, help="build_realm's cast cap; omitted, the full realm")
+    ap.add_argument("--lived", nargs="+", metavar="PERSON", help="whom a player has been in it: the world is taken as given up, and what they believed is set beside what was so")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    w = build_realm(args.seed, args.cap)
-    names: dict = {}
-
-    def seen(world, *_):
-        names.update({pid: p.name for pid, p in world.persons.items() if p.name})
-    seen(w)
-    SB.drive(args.seed, args.seasons, "off", on_season=seen, world=w)
-    args.out.write_text(page(record(w, names)), encoding="utf-8")
+    w, names = played(args.seed, args.seasons, args.cap)
+    data = record(w, names)
+    if args.lived:
+        data["believed"] = beside(w, tuple(args.lived), "given up", Words(w, CH.telling(), names))
+    args.out.write_text(page(data, PAGE), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB")
     return 0
 

@@ -15,7 +15,7 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, AMOUNT_SHARE_KEY, MOTION_QUORUM
+from ..data.rosters import SUCCESSIONS, BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, AMOUNT_SHARE_KEY, MOTION_QUORUM
 from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.requires import Observation
 from ..data.verbs import VERB_TABLE
@@ -250,6 +250,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                      and t.subject != a.actor and t.subject in w.persons
                      and any(may_claim(w, t.subject, w.offices[s], {t.object}) for s in seats)})     # v19: only a person who could have claimed is beaten (not a warded child, not officers a kin heir shut out)
     grudge = (a.actor, -1.0, w.fixtures.get("field_grudge_weight"))
+    again = any(t.kind == "hold" and t.subject == a.actor and t.object in SUCCESSIONS for t in w.tenures)          # they have won the throne or its duchy before
 
     def perform() -> None:
         for t in held:
@@ -257,7 +258,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         for nt in opened:
             w.add_tenure(nt)
         for pid in rivals:
-            if grudge not in (w.persons[pid].stance or []):          # v19 (CRT-056): one grudge for one winner, however many claims
+            if not again or grudge not in (w.persons[pid].stance or []):          # v19 (CRT-056): one grudge for one winner, however many claims; a dislike they began with may look the same, and is none (ED-FA-0144)
                 w.persons[pid].stance = list(w.persons[pid].stance or []) + [grudge]
     # ⚠ THE RIVALS' STANCE ROWS ARE WRITTEN IN `perform` AND NAMED BY NO SUBJECT. A person named on a Change earns the Event's kind and WITNESS deposits
     # `(person, succession.claimed)` for him under `claim_subject_rule: both`, which `holders_named` reads as his opening the seat (measured: the four beaten
