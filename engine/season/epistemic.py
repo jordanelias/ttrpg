@@ -51,7 +51,7 @@ from .data.rosters import (
     WITNESS_CHANNELS, require_member, roster, shown_post)
 
 AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
-from .data.verbs import WISH_STEM, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import WISH_STEM, DOCKETING_KINDS, SCHEDULED_KIND, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -822,6 +822,8 @@ def _ch_reach(w: "World", e, pid) -> bool:
     reach = _reach_of(w, e.kind)
     if reach is None:
         return False
+    if _for_parliament(w, e):
+        reach = world_q.REALM_KIND
     if (aims := aims_given_up(w, e)):           # ED-IN-0635: no news of the realm
         if not _told_of_aim(w, pid, aims):
             return False
@@ -1003,7 +1005,7 @@ def told_of(w: "World", e) -> frozenset:
         about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
         out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
     else:
-        out = set()
+        out = _served(w, e)
     out = out | _heads_hurt(w, e, lords)
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
 
@@ -1158,7 +1160,38 @@ def _told_of_aim(w: "World", pid: str, aims: tuple) -> bool:
 
 def announced(w: "World", e: "Event") -> bool:
     """IS `e` ITSELF ANNOUNCED TO THE REALM: of a kind that is (`realm_news`), and not the giving up of an aim of one's own (`aims_given_up`)."""
-    return realm_news(e.kind) and not aims_given_up(w, e)
+    return _for_parliament(w, e) or realm_news(e.kind) and not aims_given_up(w, e)
+
+
+def _for_parliament(w: "World", e: "Event") -> bool:
+    """Is `e` the calling of a sitting of Parliament, a Date that holds a motion? The realm hears of it."""
+    return e.kind == SCHEDULED_KIND and any("motion" in w.dates.get(c.subject, {}) for c in e.changes)
+
+
+#: ED-IN-0637: the kinds served by name on those they concern, whatever else the town hears.
+COURT_KINDS = frozenset(DOCKETING_KINDS) | {"matter.dismissed", "matter.undetermined", "matter.voided", SCHEDULED_KIND}
+
+
+def _served(w: "World", e: "Event") -> set:
+    """ON WHOM `e` IS SERVED BY NAME: a warrant, on whoever it is addressed to, never on the one it is for; a court's business, on the one whose matter it is, whoever brought it and the judges of that court; a term
+    of service run out, on the one sworn and the holder of the seat they served."""
+    act = causing_act(w, e)
+    if e.kind == "warrant.issued":
+        said = [r.subject_matter for c in e.changes if (r := w.records.get(c.subject)) is not None]
+        return {a for sm in said for a in addressees_of(sm)} - {sm.get("terms") for sm in said}
+    if e.kind == "duty.lapsed":
+        edges = [t for c in e.changes if (t := edge_named(w, c.subject)) is not None]
+        return {t.subject for t in edges} | {h.subject for t in edges if (h := world_q.hold_force(w, t.object)) is not None}
+    if e.kind not in COURT_KINDS or _for_parliament(w, e):
+        return set()
+    dates = {c.subject for c in e.changes if c.subject in w.dates}
+    named = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else anchor_of(w, e)
+    matters = {d["matter"] for d in w.docket if d.get("date") in dates} | {world_q.carried_matter(w, named) if named in w.records else named}
+    out = set()
+    for m in matters - {None}:
+        court = world_q.court_of(w, m)
+        out |= {m, world_q.bringer_of(w, m)} | (set(world_q.judging_set(w, court, m)) if court is not None else set())
+    return out
 
 
 def _event_reach(rows: dict) -> dict:

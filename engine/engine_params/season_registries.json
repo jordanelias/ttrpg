@@ -6237,9 +6237,14 @@
             "riot.made": "realm",
             "riot.put_down": "realm",
             "site.built": "settlement",
-            "duty.lapsed": "realm",
+            "duty.lapsed": "settlement",
             "from_strife": "settlement",
-            "matter.docketed": "realm"
+            "matter.docketed": "settlement",
+            "matter.dismissed": "settlement",
+            "matter.undetermined": "settlement",
+            "matter.voided": "settlement",
+            "date.scheduled": "settlement",
+            "office.unrecognised": "settlement"
           }
         },
         "town_news": {
@@ -6247,7 +6252,14 @@
           "open": false,
           "note": "KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.",
           "values": [
-            "site.built"
+            "site.built",
+            "matter.docketed",
+            "matter.dismissed",
+            "matter.undetermined",
+            "matter.voided",
+            "date.scheduled",
+            "office.unrecognised",
+            "duty.lapsed"
           ]
         },
         "matter_docketing_kinds": {
@@ -6371,6 +6383,7 @@
             "dispensation.ignored",
             "rung.ceded",
             "warrant.ignored",
+            "warrant.issued",
             "tenure.payload_set"
           ]
         },

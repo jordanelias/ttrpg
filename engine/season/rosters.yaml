@@ -480,7 +480,7 @@ rosters:
       riot.made: realm
       riot.put_down: realm
       site.built: settlement     # SITES: a new building is town news, measured from where it stands (`town_news`), however far off its builder was
-      duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
+      duty.lapsed: settlement    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
       # and `arrest.made` among them, which `from_unrest` does not) to the settlement, so its residents hold a claim of it and `world_q.flows_known` / `flow_stakes` reach more than the one or
       # two persons who stood there (measured at the design: 6 to 9 openers a four-season run left 0 to 1 persons holding a strand). Read only while `Fixtures strife_reach` is on
@@ -488,7 +488,14 @@ rosters:
       # be one). `arrest.made` rides here (B51.21 adds no row). The reach is measured from `world_q.event_place`, the actor's place: right for a refusal, a season late for a taking from afar.
       # [ASSUMPTION; medium; Jordan to correct; revert: `Fixtures strife_reach` False, or delete this row]
       from_strife: settlement   # H-1143
-      matter.docketed: realm
+      # ED-IN-0637: A COURT'S DAILY BUSINESS, A TERM OF SERVICE RUN OUT AND A FOUNDING NOBODY ACCEPTED are news of the town they happened in, and are served by name on whom they concern (`epistemic.py::_served`);
+      # a sitting of Parliament is the realm's (`epistemic.py::announced`). A warrant is no news at all: it is served on whoever is to carry it out (`unannounced_kinds`).
+      matter.docketed: settlement
+      matter.dismissed: settlement
+      matter.undetermined: settlement
+      matter.voided: settlement
+      date.scheduled: settlement
+      office.unrecognised: settlement
 
   town_news:
     source: "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]"
@@ -497,7 +504,7 @@ rosters:
       KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a
       resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not
       do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.
-    values: [site.built]
+    values: [site.built, matter.docketed, matter.dismissed, matter.undetermined, matter.voided, date.scheduled, office.unrecognised, duty.lapsed]      # ED-IN-0637: those after the first are measured from where they happened
 
   matter_docketing_kinds:
     source: "S-R04.c3.01 (workplan v16 §7.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)"
@@ -569,7 +576,7 @@ rosters:
       (`dispensation.ignored`) is not announced before anyone has read it; land changing hands (`rung.ceded`) is a private gift as often as a house taking back its own (v19 JOINING,
       which put it on `release`; the leaving itself is still announced). Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
-    values: [pursuit.moved, dispensation.ignored, rung.ceded, warrant.ignored, tenure.payload_set]
+    values: [pursuit.moved, dispensation.ignored, rung.ceded, warrant.ignored, warrant.issued, tenure.payload_set]
     # ED-IN-0635: `warrant.ignored` is a writer's failed writ, as `dispensation.ignored` is; `tenure.payload_set` is the seat's holders' grants written again at its founding, which `office.established` already tells.
 
   aim_told_kinds:
