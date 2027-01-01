@@ -53,7 +53,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told_of, doer_known, taken_place, quarrel_heir, announced, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -781,6 +781,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
         (pid, e, ch) for e in events
         if not changes_only_held_claims(w, e, held, mode) and (mode == "total" or e.kind not in APPROACH_KINDS)
         for pid, ch in observers_for(w, e, mode, everyone)]
+    # ED-IN-0635: A COMMITMENT LET GO is two Events over one write (`tenure.closed`, `commitment.ended`); whoever both reach hears of it once, as the second, and draws once to notice it. Where the first
+    # also ends something else (a post left with a house) it is its own news. Not under `total`, which fans every Event to everyone.
+    if mode != "total":
+        let_go = {e.causes[0]: (e.id, {c.subject for c in e.changes}) for e in events if e.kind == RELEASE_KIND and e.causes}
+        once = {e.id: let_go[e.causes[0]][0] for e in events if e.kind == TENURE_CLOSED and e.causes and e.causes[0] in let_go and {c.subject for c in e.changes} <= let_go[e.causes[0]][1]}
+        reached = {(pid, e.id) for pid, e, _ch in fan}
+        fan = [(pid, e, ch) for pid, e, ch in fan if e.id not in once or (pid, once[e.id]) not in reached]
     # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`notice.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
     # `noticed` is `{(pid, event id): band}` for the pairs that drew; a Failure leaves the fan -- he was there and did not see; a later telling can still reach him -- and a Partial
     # deposits the deed with the hand withheld (below); `notice_trail` is the reason trail, written on each of his deposits' `observed`. A telling is no deed SEEN: its hearer
@@ -796,7 +803,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
-            elif realm_news(e.kind) or town_news(w, e, pid):            # NEWS (v19), SITES: who missed the deed still hears it in their town, as news and not as something seen
+            elif announced(w, e) or town_news(w, e, pid):            # NEWS (v19), SITES: who missed the deed still hears it in their town, as news and not as something seen
                 del noticed[(pid, e.id)]
                 notice_trail.pop((pid, e.id), None)
                 missed_deed.add((pid, e.id))
@@ -1176,10 +1183,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
     twin = {r.id: c.id for r in seen_events if r.kind == REVOKED_KIND for c in seen_events if c.kind == TENURE_CLOSED and c.causes == r.causes}
     reached = {(pid, e.id) for pid, e, _c in fan}
     doubled = {(pid, eid) for pid, eid in reached if eid in twin and (pid, twin[eid]) in reached}
-    # ED-IN-0635: A COMMITMENT LET GO is two Events over one write (`tenure.closed`, `commitment.ended`); whoever both reach hears of it once, as the second. Where the first also ends something else (a post left with a house) it is its own news.
-    let_go = {(e.causes[:1] and e.causes[0]): (e.id, {c.subject for c in e.changes}) for e in seen_events if e.kind == RELEASE_KIND}
-    once = {c.id: let_go[c.causes[0]][0] for c in seen_events if c.kind == TENURE_CLOSED and c.causes and c.causes[0] in let_go and {x.subject for x in c.changes} <= let_go[c.causes[0]][1]}
-    fan = [(pid, e, ch) for pid, e, ch in fan if e.id not in once or (pid, once[e.id]) not in reached]
     taken_up = {e.id: got for e in {e.id: e for _p, e, _c in fan}.values() if (got := quarrel_heir(w, e))}      # AFTERMATH (v19): read before the parallel map
     # ORDERS `mend`: WHAT THE GIVER KNOWS IS WORN AT THE PLACE, per order newly read -- `{Record id: (giver, his claims)}`, read here, before the parallel map, since it reads his ledger.
     mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
@@ -1253,7 +1256,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # B11.58 (CP-T06-09): a channel that shows `who` files a covered deed under the actor, not the alias (`deposit_anchor`).
         # B11.66: A PARTIAL NOTICE KEEPS THE DEED AND NOT THE HAND (`_found_claims`' Partial shape): the anchor is not filed under the actor and the claim about the anchor is dropped.
         # v12 B26.15: AND A CHANNEL WHOSE OWN MASK WITHHELD THE HAND (`hand_masked`, above) keeps the deed and not the hand, the same shape.
-        masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not realm_news(e.kind)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
+        masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not announced(w, e)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
         masked = masked or (channel == "reach" and e.kind in STRIFE_REACH and e.kind in COVERT_KINDS)      # v19 STRAWS (BND-039): a town hears of covert damage (`sabotage`'s), not whose hand
         hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
         subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS else

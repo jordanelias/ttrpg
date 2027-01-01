@@ -51,11 +51,11 @@ from .data.rosters import (
     WITNESS_CHANNELS, require_member, roster, shown_post)
 
 AIM_TOLD_KINDS = frozenset(roster("aim_told_kinds"))
-from .data.verbs import GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import WISH_STEM, GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
-from .state.gate import BENCH_BASIS, claim_titles, purview_reaches
+from .state.gate import BENCH_BASIS, is_plot, claim_titles, purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
@@ -1141,8 +1141,19 @@ def aims_given_up(w: "World", e: "Event") -> tuple:
 
 
 def _told_of_aim(w: "World", pid: str, aims: tuple) -> bool:
-    """Does `pid` hold word of one of `aims` from the person whose it was: a telling that began with them, or their own saying or plotting of it, heard?"""
-    return any(c.subject == aim and ((c.chain and c.chain[0] == who) or c.predicate in AIM_TOLD_KINDS) for who, aim in aims for c in w.persons[pid].ledger)
+    """Had `pid` word of one of `aims` from the person whose it was: they are in the same plot; or hold a telling of it that began with them, of the Proposition itself or of what it says (what an
+    argument won leaves, `loop/witness.py::_argued_point`); or heard it uttered, where the utterance was theirs (they hold the Proposition as its maker)?"""
+    for who, aim in aims:
+        prop = w.propositions[aim]
+        if is_plot(prop) and any(t.kind == "commit" and t.live and t.object == aim for t in w.persons[pid].tenures):
+            return True
+        points = {(prop.subject, prop.predicate), (prop.subject, f"{WISH_STEM}:{prop.predicate}")}
+        for c in w.persons[pid].ledger:
+            if c.chain and c.chain[0] == who and (c.subject == aim or (c.subject, c.predicate) in points):
+                return True
+            if c.subject == aim and c.predicate in AIM_TOLD_KINDS and any(t.kind == "hold" and t.object == aim for t in w.persons[who].tenures):
+                return True
+    return False
 
 
 def announced(w: "World", e: "Event") -> bool:
