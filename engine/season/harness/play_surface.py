@@ -95,7 +95,7 @@ from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
+from ..queries.person_q import known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -1277,9 +1277,10 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         for f in kept.ended:                # told once in `fates`; kept here for the row
             said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
         refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
-        # FIELDWORK: whom they could call on first, going round the town, and on what; nobody where they have no scene left for it
-        free = [x for x in world_q.about_town(w, pid) if not sheet.budget.done(KIND_VERB[ASKED_KIND], {"subject": x}, None)] if int(sheet.budget) > 0 else []
-        round_calls = [FollowUp(x, t) for x in free for t in world_q.matters(w, sheet.view.questions)]
+        # FIELDWORK: whom they could call on first, going round the town, and on what; nobody where they have no scene or no day left for it
+        can = int(sheet.budget) > 0 and not sheet.budget.away and sheet.budget.held < sheet.budget.day <= sheet.budget.last
+        free = [x for x in world_q.about_town(w, pid) if not sheet.budget.done(KIND_VERB[ASKED_KIND], {"subject": x}, None)] if can else []
+        round_calls = [FollowUp(x, t) for x in free for t in world_q.matters(w, sheet.view.questions, frozenset(known_persons(seen[0].ledger, pid)))]
         reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "calls": {"who": free, "on": list(dict.fromkeys(c.on for c in round_calls))}, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(w, p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, p, off, asked), "waiting": wire(kept.asks),
                      "shut": wire(world_q.shut_heard(w, w.persons[pid])),     # v19 RISING: the towns that will not answer him, and what each asked
@@ -1288,9 +1289,9 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         books[pid] = kept = replace(kept, ended=())
         if reply.get("halt"):
             halted.add(pid)
-        if "pick" not in reply:
+        if "pick" not in reply and reply.get("calls") is None:
             return mine
-        chosen = reply["pick"]
+        chosen = reply.get("pick", mine)
         if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
             raise refused(reply, "`pick` is not a list of row indices", needs)
         if len(set(chosen)) != len(chosen) or not all(0 <= i < len(sheet.candidates) for i in chosen):

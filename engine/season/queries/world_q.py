@@ -6553,9 +6553,10 @@ def about_town(w: World, pid: str, heard: Iterable[str] = ()) -> tuple:
     return tuple(x for x in dict.fromkeys((*heard, *known_persons(w.persons[pid].ledger, pid))) if x != pid and x in w.persons and x not in above and not w.persons[x].is_cohort and in_the_same_town(w, pid, x))
 
 
-def matters(w: World, questions: Iterable[Question]) -> tuple:
-    """FIELDWORK: WHAT SOMEBODY WOULD RAISE WITH ANOTHER: what the `questions` on their mind are about, the most pressing first, as many as they hold in view."""
-    return tuple(dict.fromkeys(q.referents[0] for q in list(questions)[:w.fixtures.get("view_k")] if q.referents and w.class_of(q.referents[0]) is not None))
+def matters(w: World, questions: Iterable[Question], known: frozenset) -> tuple:
+    """FIELDWORK: WHAT SOMEBODY WOULD RAISE WITH ANOTHER: what the `questions` on their mind are about, the most pressing first, as many as they hold in view. `known`: whom they know of,
+    since one of them may have died without their hearing."""
+    return tuple(dict.fromkeys(q.referents[0] for q in list(questions)[:w.fixtures.get("view_k")] if q.referents and _class_as_asker_holds(w, q.referents[0], known) is not None))
 
 
 def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
