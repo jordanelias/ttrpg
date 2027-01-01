@@ -178,6 +178,7 @@ def written_armies(w) -> None:
                 for i in range(units[t]):
                     rec = module(ArmyCommand(rec, "form", {"name": f"{t}-{i + 1}", "troop_type": t}))
             rec = module(ArmyCommand(module(ArmyCommand(rec, "assign", {})), "order", {}))
+            rec = {**rec, "units": tuple({k: v for k, v in u.items() if k != "drill"} for u in rec["units"])}      # as raised, neither raw nor trained (`ED-IN-0627`)
             w.records[rid].subject_matter = {**rec, "footing": "peace"}
     finally:
         w.fixtures = drawn

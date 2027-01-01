@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 634,
-    "uncited": 512,
+    "total": 633,
+    "uncited": 511,
     "of_which_assumption_grade": 7
   },
-  "count": 634,
+  "count": 633,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 75,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 330,
+    "engine.season.settings": 329,
     "engine.season.realm": 11
   },
   "params": [
@@ -4590,17 +4590,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-360`, swept off (control) / engine (SHIPPED)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.field_provisioning",
-      "name": "field_provisioning",
-      "value": false,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-241`, swept False (SHIPPED, the control, the class default) / True (the store-fed arm) / True on empty treasuries",
       "citation": null,
       "citation_grade": null
     },

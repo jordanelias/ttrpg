@@ -1033,24 +1033,16 @@ DEFAULT_FIXTURES = Fixtures(
     # winner is not written), and is the control. Read by `loop/effects_combat.py::_eff_march`, which refuses any other
     # string (`rosters.yaml` `field_winner_casualty_arms`).
     field_winner_casualties="engine",  # `H-360`, swept off (control) / engine (SHIPPED)
-    # v9 IN-52 (`H-241`). THE LEVY-TO-FIELD FEED'S ARM [ASSUMPTION LF-1..LF-3, delegated-ruled,
-    # `_part5` §J.2]: `True` bounds each side's fielded troops by its treasury at the field's ration
-    # (`modules/settlements/provision.py`) and debits what the field eats (`_eff_march`); `False` is the
-    # CONTROL, THE CLASS DEFAULT -- every field is Σ weight, as before the feed. B12b.47 BUILT THE RATION'S KINDS (`field_ration_kinds`, below) and
-    # FLIPPED THE ARM IN THE SHIPPED REALM; B22.36 REVERTED THAT FLIP (`REALM_SWEEP` below sets False): the levy decides a field's size again. THE CLASS DEFAULT
-    # STAYS False because ON, the B12b.24 refusal fires at every world built with no stocked treasury (hand-built and case worlds), 350 reds in 35
-    # of the 58 test files that construct one (`hole_register.yaml` H-241's cite). Injection site: `REALM_SWEEP`/`REALM_FIXTURES`, read by `seam/wrappers/mass_battle.py::provision_input`.
-    field_provisioning=False,  # `H-241`, swept False (SHIPPED, the control, the class default) / True (the store-fed arm) / True on empty treasuries
     # B22.16 (`07_SE_campaign_supply_and_muster` (d), (e); R-SE-34, `H-212`). A STANDING RATION: `True` feeds an army that stands on another faction's land (`world_q.away`) from the treasury of the
     # march that took it there (`loop/matter.py`, `settlements.provision`, the field's own entry on the same stock) and takes its weight units off the cohort's own larder draw
     # (`world_q._larder_parts`), so a head eats once; `False` (the control) is the larder as it was, the army fed by its cohort at home and by nobody abroad. B98.55 FLIPPED IT ON (a declared mover).
     # [ASSUMPTION; medium; Jordan to correct; revert: `False`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-212 -- `site: Fixtures standing_ration`, graded `assumption`; the source states the on arm and its conservation (a head eats once), and B98.55 turned it on]
     standing_ration=True,     # `H-212`, swept False (the control) / True (SHIPPED, B98.55) / True on an empty treasury
-    # U5d_SE §4 (`H-241`). WHICH OF THE LARDER'S KINDS A FIELD EATS: the ration the field reads (`world_q.field_ration`) is
-    # `subsistence_weight` cut to the kinds listed here -- a kind bounds a field only if this lists it AND `subsistence_weight`
-    # weights it. SHIPPED `("grain",)`: a grain-only treasury fields troops; `("grain", "salt")` is the larder's whole ration
-    # (a treasury short of salt fields nobody) and is the control. Read only under `field_provisioning`: OFF in a hand-built world and (B22.36) in the shipped realm.
+    # U5d_SE §4 (`H-241`). WHICH OF THE LARDER'S KINDS AN ARMY ABROAD EATS: its ration (`world_q.field_ration`) is
+    # `subsistence_weight` cut to the kinds listed here -- a kind is eaten only if this lists it AND `subsistence_weight`
+    # weights it. SHIPPED `("grain",)`: a store of grain alone feeds the army; `("grain", "salt")` is the larder's whole ration
+    # (a store short of salt feeds nobody) and is the control.
     # [JUSTIFIED: engine/season/hole_register.yaml H-241 -- `site: Fixtures field_ration_kinds`, graded `assumption`; U5d_SE §4 ships the list at `["grain"]` and the source gives no other value]
     field_ration_kinds=("grain",),  # `H-241`, swept ("grain",) (SHIPPED) / ("grain", "salt") (the larder's whole ration, control)
     # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed, and whom the victor's seat may muster,
@@ -2331,13 +2323,8 @@ SUBSISTENCE_X1 = {"grain": 2, "salt": 1}
 #: `H-424`'s two arms by name, the shipped one first: `calibrated` is `DEFAULT_FIXTURES`' own table (one copy), `control` is `DIFFICULTY_OB_CONTROL`.
 DIFFICULTY_OB_ARMS = {"calibrated": DEFAULT_FIXTURES.get("difficulty_ob"), "control": DIFFICULTY_OB_CONTROL}
 
-#: B12b.47 (`H-241`, IN-52's flip): THE SHIPPED REALM'S FIXTURES, named once. `DEFAULT_FIXTURES` keeps `field_provisioning` False (every hand-built,
-#: test and case world reads the control); the uncapped `boot/realm.py::build_realm` reads this. Named here (after `CLOSED_ARMS`, which `sweep` reads)
-#: so that a reader of a shipped-realm snapshot (`state/world.py::decode`, whose default stays `DEFAULT_FIXTURES`) can hand the fixtures the snapshot
-#: was encoded under. B22.36 (`H-241`, f5 D-19): THE LEVY DECIDES A FIELD'S SIZE AGAIN -- the one override is set to the class default, False, because at True a fought field's
-#: size was each side's own treasury over the ration (8 v 8 at every weight) and the King fielded 0. [ASSUMPTION; Jordan to correct; revert: `REALM_SWEEP = ("field_provisioning", True)`]
-REALM_SWEEP = ("field_provisioning", False)    # the one override the shipped realm makes of the default (`build_realm` applies it to the module's `DEFAULT_FIXTURES` at call time, so a test that patches that name still steers the build)
-REALM_FIXTURES = DEFAULT_FIXTURES.sweep(*REALM_SWEEP)
+#: THE SHIPPED REALM'S FIXTURES, by name: the defaults. A reader of a shipped-realm snapshot hands them to `state/world.py::decode`.
+REALM_FIXTURES = DEFAULT_FIXTURES
 #: the hand-built tests' control arm as a Fixtures value (`DEFAULT_FIXTURES` at the x1 per-head weights): one sweep, not one per test file.
 X1_FIXTURES = DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)
 

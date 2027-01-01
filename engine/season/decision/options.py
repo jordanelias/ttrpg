@@ -62,7 +62,7 @@ from ..state.containment import lives_in      # reads the person's own edges; `p
 from ..queries.person_q import stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
-    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
+    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
@@ -969,9 +969,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         ruled.append((verb, subject, said_no[0]))
                 if contradicted:
                     continue
-                # B22.21, B22.25 (`rosters.yaml: army_asks`; G-04: no typed conjunct can carry it): AN ARMY VERB IS NOT FORMED ON AN ARMY HIS OWN LEDGER SAYS HAS NOTHING FOR IT TO DO -- the stem the row names
-                # (`muster_room`, `unformed`, ...) read `False` of it, the Observation his last act's Event deposited. No belief is no decline.
-                if verb in ARMY_ASKS and belief_denies(p, subject, ARMY_ASKS[verb], weigh=weigh, tick=tick, decay=decay, fades=fades):
+                # AN ARMY ORDER IS OFFERED ONLY ON AN ARMY WITH SOMETHING FOR IT TO DO (`rosters.yaml: army_asks`): the commander knows his own men (`world_q.army_needs`), and men still to drill are a thing to do (`ED-IN-0627`).
+                if verb in ARMY_ASKS and (subject, ARMY_ASKS[verb]) not in q.occasions and not (verb == "order_unit" and (subject, "drill") in q.occasions):
                     continue
                 # WHAT THE TELLER WILL SAY IS DECIDED HERE, AT CHOOSE, AND RIDES THE ACT (`T1`,
                 # `workplans/2026-10-01-telling-workplan.md`): a row whose typed cell holds a NAMED

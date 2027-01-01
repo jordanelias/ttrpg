@@ -30,7 +30,7 @@ from .. import manifest
 from ..data.verbs import VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER
 from ..queries.world_q import (
-    field_defender, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of,
+    at_drill, field_defender, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act
@@ -137,7 +137,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
         claimants = [p for p in claimants if not held_in_place(w, p)]
         # WAR/4: A MARCH NEEDS MEN. A host of people of name alone is nobody: the row's empty-army refusal answers it
-        if not may_march(w, faction, claimants):
+        # `ED-IN-0627`: nor does an army at drill set out this season (one already on its road is `host`, above)
+        if not may_march(w, faction, claimants) or at_drill(w, faction, claimants):
             claimants = []
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a
