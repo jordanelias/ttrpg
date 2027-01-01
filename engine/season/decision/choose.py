@@ -1887,7 +1887,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if away and not (r.form == SITTING and not r.days):
             wait(c)
             continue
-        if r.days and not r.beside and held >= day and n < len(ranked):
+        if (r.days or r.walks) and not r.beside and held >= day and n < len(ranked):
             waiting.append(c)
             continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
@@ -1935,7 +1935,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
         a = act(carried, r.form, None)
         days = days_taken([a], [r])
-        at, free, holds = take_days(day, held, days, r.form, r.beside)
+        at, free, holds = take_days(day, held, days, r.form, r.beside, r.walks)
         if days and r.form != WORK and not r.leaves and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
             if need == 1:
@@ -1948,7 +1948,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             if at + days - 1 > allow.end:
                 wait(c)
                 continue
-        if days and at > allow.last:
+        if (days or r.walks) and at > allow.last:      # a walk takes no day and is still made in one: after his last, it would be folded before that day's business
             wait(c)                      # his days in this stretch are gone, or his work has them: it waits
             continue
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)

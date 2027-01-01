@@ -324,3 +324,14 @@ def test_one_seed_twice_gives_one_hash():
         _drive(w, [(WHO, 3, _move(NEAR)), (STAYS, 60, _move(FAR, who=STAYS))])
         return w.content_hash()
     assert run() == run()
+
+
+def test_a_walk_inside_one_town_takes_no_day_and_one_a_day_is_made(monkeypatch):
+    """ED-IN-0629 (Jordan): a walk takes no day, so the road taken after it is set out on the same day; a second walk chosen for that day waits."""
+    _band(monkeypatch, "Success")
+    w = _world()
+    for rid in ("h1", "h2"):
+        w.rungs[rid] = Rung(rid, "hearth")
+        w.add_tenure(Tenure(f"in_{rid}", rid, HOME, "contain", since=0))
+    _drive(w, [(WHO, 2, _move("h1")), (WHO, 2, _move("h2")), (WHO, 2, _move(NEAR, verb="migrate"))])
+    assert _events(w, "travel.moved", "travel.set_out") == [("travel.moved", 0, 2), ("travel.set_out", 0, 2)]
