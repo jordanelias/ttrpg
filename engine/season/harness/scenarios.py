@@ -444,7 +444,7 @@ COLD_SEASONS = 4        # [canonical: proposals/2026-11-12-subsystem-audit-suite
 #: `08_FI_07` §2.0's Cut A verb set, with `examine` (B11.72) and `reconstruct` (B11.73) added as their items landed. The chooser draws from it for everyone.
 CUT_A_VERBS = frozenset({"research", "surveil", "petition", "carry", "open_case", "tell", "lie", "give", "survey", "create_record", "forge",
                          "conceal", "utter", "commit", "move", "examine", "reconstruct"})
-INQUIRY_KINDS = {"determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
+INQUIRY_KINDS = {"caught": "lost", "determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
 
 
 def disposed(w: World) -> list:
@@ -466,7 +466,8 @@ def concluded(w: World, investigator: Optional[str]) -> list:
 
 def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
     """THE INQUIRY'S ENDING, the first true of (`08_FI_03` §5; computed, stored nowhere), or `None`:
-      * `determined` -- a live disposal edge on the bench's seat names a person (`disposed`);
+      * `caught`     -- a live disposal edge on the bench's seat names the seated person (a successor may be the forger);
+      * `determined` -- such an edge names anyone else (`disposed`);
       * `fled`       -- the forger's place is outside `world_q.reach` of the investigator (the forger has no place at all once he leaves the world);
       * `rests`      -- the investigator holds a `concluded:` claim. The source's second clause, *"and his season budget is spent"*, is true at every reading
                         the runner takes (it reads an ending between seasons, once the season's budget is gone), so no budget is read here; its
@@ -474,8 +475,9 @@ def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
       * `cold`       -- `COLD_SEASONS` seasons have passed since the case opened (`CASE_OPENS`).
     A dead investigator with nobody to take up (`investigator` is `None`, or no longer in the world) leaves `fled` and `rests` unread, and `cold`
     still reads, so the run ends rather than running to the cap seatless."""
-    if disposed(w):
-        return "determined"
+    ruled = disposed(w)
+    if ruled:
+        return "caught" if investigator in ruled else "determined"
     p = w.persons.get(investigator)
     if p is not None:
         if world_q.home_of(w).get(INQUIRY_FORGER) not in world_q.reach(w, p):

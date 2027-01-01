@@ -818,6 +818,10 @@ DEFAULT_FIXTURES = Fixtures(
     age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]
     # v19 SUCCESSION: THE AGE OF MAJORITY, in years. Under it a child with a living regent claims no seat, and the regent's claim runs to that day
     # (`state/gate.py::regency_ends`). [ASSUMPTION; Jordan to correct]
+    # ED-FA-0129, ED-FA-0144. HOW LONG THE THREE RULERS ARE LARGELY IMMUNE, HOW OFTEN A DEATH STILL TAKES ONE WHILE THEY ARE, AND HOW OLD A PLOT MUST BE LATER (`queries/world_q.py::ruler_spared`).
+    ruler_safe_seasons=8,              # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, eight seasons]
+    ruler_plot_seasons=4,              # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, a plot laid four seasons before]
+    ruler_mortal_share=0.01,           # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, "all but never kills"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]
     majority_years=state_line("age", "of_age"),                 # [JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]
     newcomers_max=94,                  # [JUSTIFIED: evidence/2026-12-27-v19-basis/decisions/decisions_c.md section 4, A-44's "about 94 generated persons"]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
@@ -2082,6 +2086,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `None` and `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1361 -- `site: Fixtures press_level`, graded `assumption`; no document derives the level of one press, so it is injected at `minor` and swept None / minor / moderate]
     press_level="minor",              # `H-1361`, swept None (control) / minor (SHIPPED) / moderate
+    # `talk_patience`: how many questions somebody neither liked nor disliked takes from one person in a day (FIELDWORK; `decision/choose.py::patience_for`).
+    # [ASSUMPTION; Jordan to correct: the approved design's "about six turns for the whole day".]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2424 -- `site: Fixtures talk_patience`, graded `assumption`; the design says "about six" and marks it a guess]
+    talk_patience=6,                  # `H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12
     # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
     # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
     # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]
