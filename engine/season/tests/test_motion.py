@@ -271,6 +271,10 @@ def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_le
     heard = {c.subject for c in w.persons[king].ledger if c.predicate in ("vote.for", "vote.against")}
     assert voters <= heard, f"how these voted never reached the man it was against: {voters - heard}"
     assert any(c.verb == "revoke" and c.subject == CROWN for q in Q.questions_for(w, w.persons[confessor]) for c in _formed(w, confessor, q))
+    carrying = next(e.id for e in w.log if e.kind == "motion.carried")
+    asked = next(q for q in Q.questions_for(w, w.persons[confessor]) if (CROWN, "carried") in q.occasions)
+    because = [resolve._opening_of(w, Act("a_why", confessor, "revoke", payload={"subject": x}, via="off_confessor"), asked, x, "carried") for x in (CROWN, king)]
+    assert because == [[carrying], [carrying]], "what a carried motion licenses names the motion as its cause"
     assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["tenure.closed", "tenure.revoked"] and drawn == []
     assert {t.object for t in w.seat_holds(king)} == seats - {CROWN} and seats - {CROWN} and king in w.persons
 
