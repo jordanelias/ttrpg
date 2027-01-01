@@ -112,6 +112,8 @@ def test_the_winner_settles_the_town_before_he_marches_on(monkeypatch):
     monkeypatch.setattr(world_q, "war_fields", lambda w_, p: ("set_s_018",))
     me = w.persons[ACTOR]
     assert world_q.held_by_his_town(w, me) and world_q.fields_in_reach(w, me) == ()
+    (home,) = world_q.way_home(w, me)
+    assert home != TOWN and world_q.holder_faction_of(w, home) == CROWN, "he may lead them home instead"
     assert _drawn(w) == [("rung.seized", None)]
     w.discard_caches()
     assert not world_q.held_by_his_town(w, me) and "set_s_018" in world_q.fields_in_reach(w, me)

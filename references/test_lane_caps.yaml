@@ -18,9 +18,9 @@ lanes:
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
       - batch: v19 A TOWN CAN FALL (`ED-SE-0120`, 2027-01-01)
-        added: 2
+        added: 3
         behaviour: >-
-          who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
+          an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
   engine:
     base: 1017
     warrants: []

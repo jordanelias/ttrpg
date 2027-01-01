@@ -194,7 +194,7 @@ def test_a_besieger_is_fed_as_his_town_is_and_goes_home_when_it_has_nothing():
         assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN) and world_q.besiegers(w)
         line = [r for r, _there in world_q.army_larder(w, treasury)]
         assert line[0] == treasury and line[1] == world_q.march_origin(w, KING) and HAF_TOWN not in line
-        assert all(world_q.holder_faction_of(w, r) != HAFENMARK or not world_q.at_war(w, CROWN, HAFENMARK) for r in line if w.rungs[r].kind == "settlement")
+        assert len(line) > 2 and {world_q.holder_faction_of(w, r) for r in line[1:]} == {CROWN}, "its own side's towns alone feed it"
         if bare:
             for r in line:
                 w.rungs[r].stores["grain"] = 0
@@ -204,6 +204,19 @@ def test_a_besieger_is_fed_as_his_town_is_and_goes_home_when_it_has_nothing():
         assert world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK
 
 
+def test_an_army_with_a_town_taken_behind_it_is_cut_off(monkeypatch):
+    """game-state. The road from the town the besieger set out from is closed by an enemy's town on it: his own towns feed him no longer, and only the store he brought does. Control: the same siege with the road open."""
+    w, d = _world()
+    treasury = w.offices[DUKE_SEAT].rung
+    _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert len(world_q.army_larder(w, treasury)) > 1
+    base, real = world_q.march_origin(w, KING), world_q.route
+    monkeypatch.setattr(world_q, "route", lambda w_, a, b, *x, **k: ([a, "set_s_018", b], 2) if (a, b) == (base, HAF_TOWN) else real(w_, a, b, *x, **k))      # FIXTURE EDIT, NAMED: the road goes by a Hafenmark town
+    monkeypatch.setattr(world_q, "at_war", lambda w_, a, b: {a, b} == {CROWN, HAFENMARK})
+    w.discard_caches()
+    assert [r for r, _there in world_q.army_larder(w, treasury)] == [treasury]
+
+
 def test_a_besieger_may_choose_to_storm_from_his_camp(war_at_will):
     """game-state (v19 A TOWN CAN FALL). Sitting before the walls in a war, the commander is offered one march on the town, the storm, and no second siege of it. Falsifier: he was offered no march on his own siege at all."""
     w, d = _world()
@@ -211,7 +224,7 @@ def test_a_besieger_may_choose_to_storm_from_his_camp(war_at_will):
     _season(w, d, {KING: Act("m_war", KING, "declare", payload={"subject": HAFENMARK}, via=KING_SEAT)})
     _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     king = w.persons[KING]
-    assert world_q.sits_before(w, KING, HAF_TOWN) and world_q.held_by_his_siege(w, king) and world_q.fields_in_reach(w, king) == (HAF_TOWN,)
+    assert world_q.sits_before(w, KING, HAF_TOWN) and world_q.held_by_his_siege(w, king) and HAF_TOWN not in world_q.fields_in_reach(w, king)
     me = interior_of(king, w.tick, w.fixtures.claim_decay())                     # what the chooser is handed
     postures = {c.operands.get("posture") for q in world_q.questions_for(w, king) for c in O.opening_set(me, assemble(king, q, 12), q, w.fixtures) if c.verb == "march" and c.subject == HAF_TOWN}
     assert postures == {"storm"}
