@@ -61,7 +61,7 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -209,7 +209,7 @@ def _sender_of(p: Person, seat: str, memo: Optional[dict]) -> str:
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
     `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject (or, for an act against a power, of its head seat), or the second side of a Record subject; on an answer to a writ, whoever
-    the person's ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
+    the person saw give it (`giver_seen`), else whoever their ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
     row = VERB_TABLE.get(c.verb)
@@ -222,7 +222,11 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
     if sent_by is not None:
         # v19 REGARD: an offer of terms names its maker, not a seat (`(maker, paper, predicate)`, `world_q.questions_for`): regarded as they are
-        return sent_by[0] if isinstance(sent_by, tuple) else _sender_of(p, sent_by, memo)      # `(maker, paper, predicate)`
+        if isinstance(sent_by, tuple):      # `(maker, paper, predicate)`
+            return sent_by[0]
+        # whoever they saw give the order gave it, whatever a rumour says since of who holds the post
+        giver = giver_seen(p.ledger, own)
+        return giver if giver not in (None, p.id) else _sender_of(p, sent_by, memo)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -1445,6 +1449,22 @@ def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
     return best if best and leans[best] > 0 else ""
 
 
+def spoken_for(p: Person, c: "Candidate", terms: tuple, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> list:
+    """WHAT SPOKE FOR `c`, each term of `spoke` by its own name where it has one (`pursuit:justice`, `stance:harmed`, `occasion:vacancy`, `house`): the labels `Act.decided` is
+    stamped with, and the hint a player is shown beside a choice (`harness/play_surface.py::Pages`). `terms` is `c`'s own `score_terms` tuple on the question `q`."""
+    memo = {} if memo is None else memo
+    said = spoke(terms)
+    if "pursuit" in said and (name := cared_for(p, c, fx)):
+        said[said.index("pursuit")] = f"pursuit:{name}"
+    if "stance" in said and (name := felt_for(p, c, fx, memo)):
+        said[said.index("stance")] = f"stance:{name}"
+    if "aim" in said and house_term(p, c, fx, memo, None) > 0:
+        said[said.index("aim")] = "house"
+    if "occasion" in said:
+        said[said.index("occasion")] = "occasion:" + occasion_of(p, c, q, fx, memo)[1]
+    return said
+
+
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:
     """WHICH TERM DECIDED A TOP: THE ONE OWNER OF THE ATTRIBUTION RULE (B09.13; it was `harness/decision_spread.py::attribute_top`'s,
     moved here beside `score_order` so a reader of what the chooser saw -- the `watch` hook -- and the one that re-scores a
@@ -1659,16 +1679,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             held = next((x for x in order if x is c), None) or next((x for x in order if (x.verb, x.subject) == (c.verb, c.subject)), None)
             if held is None:
                 return ""
-            said = spoke(_terms[id(held)])
-            if "pursuit" in said and (name := cared_for(p, held, fx)):
-                said[said.index("pursuit")] = f"pursuit:{name}"
-            if "stance" in said and (name := felt_for(p, held, fx, memo)):
-                said[said.index("stance")] = f"stance:{name}"
-            if "aim" in said and house_term(p, held, fx, memo, None) > 0:
-                said[said.index("aim")] = "house"
-            if "occasion" in said:
-                said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
-            return "+".join(said)
+            return "+".join(spoken_for(p, held, _terms[id(held)], q, fx, memo))
 
         def forgone_of(lead: Candidate, chunk: list) -> tuple:
             # B10.24: a STRUCK candidate that out-scored the Scene's lead (what he gave up for what he did), and any marked one that
