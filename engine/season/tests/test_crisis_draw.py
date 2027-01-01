@@ -36,8 +36,15 @@ def test_off_reproduces_conviction_after_crisis():
     c, d = compatible_pairs()[0]
     checked = 0
     # FOLD: the stronger of two incompatible creeds in crisis is the one taken (today's `max`), its intensity going to the other, clamped.
-    after, delta = PQ.conviction_after_crisis(_person({a: 4, b: 2}, {a: 3, b: 3}))
+    after, delta = PQ.conviction_after_crisis(_person({a: 4, b: 3}, {a: 3, b: 3}))
     assert (after, delta) == ({b: 5}, {})
+    checked += 1
+    # NO HEIR: the other is a creed he stands AGAINST, a trace of it below the midpoint (the King's own sheet: the Church 3, the old faith 2). He stays as he is at `any`, loses his
+    # own creed at `stands` (nothing else is held), and becomes a believer in the other at neither.
+    king = {a: 3, b: 2}
+    assert PQ.conviction_after_crisis(_person(king, {a: 3})) == (king, {})
+    assert PQ.conviction_after_crisis(_person(king, {a: 3}), reading="stands") == ({b: 2}, {})
+    assert PQ.conviction_after_crisis(_person(king, {a: 3}), band="Failure") == ({a: 1, b: 2}, {})
     checked += 1
     # DESTROYED: nothing else is held.
     assert PQ.conviction_after_crisis(_person({a: 3}, {a: 3})) == ({}, {})
@@ -47,15 +54,15 @@ def test_off_reproduces_conviction_after_crisis():
     assert PQ.conviction_after_crisis(_person(held, {c: 3})) == (held, {})
     checked += 1
     # `among` bounds the crisis to the creeds the act just scarred: a creed at the threshold that was not scarred is not in crisis.
-    assert PQ.conviction_after_crisis(_person({a: 4, b: 2}, {a: 3}), among=frozenset({b})) == ({a: 4, b: 2}, {})
+    assert PQ.conviction_after_crisis(_person({a: 4, b: 3}, {a: 3}), among=frozenset({b})) == ({a: 4, b: 3}, {})
     checked += 1
-    assert checked >= 4
+    assert checked >= 5
 
 
 def test_lowest_intensity_creed_is_the_one_in_crisis_for_shared_column():
     """Where the shared column scars every held creed alike, the lowest-intensity creed is the one in crisis and folds into the stronger."""
     a, b = incompatible_pairs()[0]
-    held, scar = {a: 4, b: 2}, {a: 3, b: 3}
+    held, scar = {a: 4, b: 3}, {a: 3, b: 3}
     shared, _ = PQ.conviction_after_crisis(_person(held, scar), shared=True)
     assert shared == {a: 5}, "the weaker creed must be the one that drops"
     # the control: a per-affiliation cell keeps the draft's direction (the stronger creed in crisis), the same person
@@ -80,7 +87,7 @@ def test_each_band_writes_what_its_table_row_says():
     assert PQ.conviction_after_crisis(_person({c: 5, d: 2}, scar), band=BAND["Overwhelming"])[0] == {c: 5, d: 2}, "clamped at the ceiling"
     assert PQ.conviction_after_crisis(_person({c: 1, d: 2}, scar), band=BAND["Partial"])[0] == {c: 0, d: 2}, "a held rejection, not a drop"
     assert PQ.conviction_after_crisis(_person({c: 1, d: 2}, scar), band=BAND["Failure"])[0] == {c: 0, d: 2}, "floored at 0"
-    assert PQ.conviction_after_crisis(_person({a: 3, b: 2}, {a: 3, b: 3}), band=BAND["Failure"]) == ({b: 5}, {}), "Failure folds first"
+    assert PQ.conviction_after_crisis(_person({a: 4, b: 3}, {a: 3, b: 3}), band=BAND["Failure"]) == ({b: 5}, {}), "Failure folds first"
     assert PQ.conviction_after_crisis(_person({c: 3}, {c: 3}), band=BAND["Failure"]) == ({}, {}), "Failure destroys where nothing else is held"
 
 

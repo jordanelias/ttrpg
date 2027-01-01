@@ -9189,7 +9189,7 @@
         },
         "held_readings": {
           "source": "B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.",
-          "note": "THE ARMS OF `Fixtures.held_reading`, read by `queries/person_q.py::stands_for`, the one owner of which affiliations a person holds for every yes-or-no question (is he commensurate with another, does his own set strain, can this act scar him, which creed can a crisis fold into). `any` is the CONTROL: every key stored above zero, the reading before this roster. `stands` is the affiliations he stands for: `conviction_stand(p, a) > 0`, an intensity above the scale's midpoint. A reading outside this set is refused where it is read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
+          "note": "THE ARMS OF `Fixtures.held_reading`, read by `queries/person_q.py::stands_for`, the one owner of which affiliations a person holds for every yes-or-no question (is he commensurate with another, does his own set strain, can this act scar him); a crisis folds only into a creed he stands for, under either arm. `any` is the CONTROL: every key stored above zero, the reading before this roster. `stands` is the affiliations he stands for: `conviction_stand(p, a) > 0`, an intensity above the scale's midpoint. A reading outside this set is refused where it is read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
           "values": [
             "any",
             "stands"
@@ -9629,13 +9629,16 @@
           ]
         },
         "continuation_ties": {
-          "source": "v10 CP-T02-06 (B10-10; M7 taken (b), `workplans/valoria_master_workplan_v11_part6.md` DECISION: *title, then oath*). The seated person's line CONTINUES or ENDS (`-02` \u00a72 CP-T02-06, P30 heir transfer, P42 a dead line).",
+          "source": "JORDAN, ED-WR-0137 (2027-01-01): \"you can also resume play as a close friend if your character dies. or you can just choose another character in that world to play [...] world persists, player's place in world depends on character they're inhabiting\". `proposals/2026-12-30-named-deaths.md`, *When the player's character dies*.",
           "open": false,
           "ordered": true,
-          "note": "WHO MAY CARRY ON A SEATED PERSON'S LINE WHEN HE DIES, AND IN WHAT ORDER THEY ARE OFFERED -- a closed ORDERED roster (the order is semantic: `ordered: true`). `heir_title`: the holders of the `successions` titles of a seat the person holds (the registry above; the list's order is the offer's only). `sworn`: a person with a live `oblige` to a seat the person holds (`state/gate.py::sworn_to`, the one walk `establishment_of` composes on). A person who is both is offered once, at the earlier tie. WHAT EACH TIE MEANS IS CODE: `queries/world_q.py::_TIE_READERS`, one reader per member; `check_continuation_ties` REFUSES AT IMPORT a member with no reader and a reader with no member, and `continuations` iterates this roster, so a `Continuation` tagged with a kind off this list is never returned. THE CLIENT HOLDS NO COPY: which persons may be chosen is a game fact, so `harness/play_surface.py::carry_on` offers `world_q.continuations`' answer and nothing it composed itself. `follower` (a live `commit` to a Proposition the person made) was in the design's draft and is NOT taken; appending it is one member here and one reader there. [ASSUMPTION; medium; Jordan to correct; revert: bind to the first living tie in this order without offering a choice (`carry_on` takes `offer[0]`), or drop `sworn`, or append `follower`.]",
+          "note": "IN WHAT ORDER THE PEOPLE A PLAYER MAY TAKE UP ARE SHOWN when their character dies -- a closed ORDERED roster (`ordered: true`). It decides the ORDER only: every living named person of age may be taken up (`queries/world_q.py::playable`). `kin`: the dead person's kin. `heir_title`: the holders of the `successions` titles of a seat they held. `sworn`: those with a live `oblige` to such a seat (`state/gate.py::sworn_to`). `friend`: those bound to them by a `tie` or `knot`. `anyone`: everybody else. A person who is several is shown once, at the earliest. WHAT EACH TIE MEANS IS CODE: `queries/world_q.py::_TIE_READERS`, one reader per member, refused at import otherwise. THE CLIENT HOLDS NO COPY: `harness/play_surface.py::carry_on` offers `world_q.offer_at_death`'s answer. [ASSUMPTION; medium; Jordan to correct: the order among kin, heirs, followers and friends.]",
           "values": [
+            "kin",
             "heir_title",
-            "sworn"
+            "sworn",
+            "friend",
+            "anyone"
           ]
         },
         "revocation_bases": {
@@ -12443,7 +12446,7 @@
         },
         "crisis_bands": {
           "source": "`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_CHAR_A_a_crisis_of_faith_is_drawn_and_told.md` \"The resolution, decided\" 3 (the four-band table, copied), \"Exact edits, by owner\" (row `rosters.yaml`); workplan v12 B10.13.",
-          "note": "Overwhelming -- FAITH RENEWED, the one outflow the count has: `intensity: 1` (the reader clamps at the ceiling) and `scar: zero` (the count on `x` resets to 0). [ASSUMPTION; Jordan to correct: that renewal gives one step and clears the count -- basis: the source's \"faith renewed\"; no figure beyond +1.] Success -- HE HOLDS: nothing on the intensity, and `scar: threshold_less_one` (the count is set to the threshold less one, so it will take another wound to test him again). [ASSUMPTION; Jordan to correct: that one wound, not two, tests him again -- basis: the source's \"another wound to test him again\".] Partial -- HE WAVERS, recoverable by the Overwhelming band of a later test: `intensity: -1` (a creed at 1 goes to a held rejection, 0). [ASSUMPTION; Jordan to correct: one step down, no change to the count -- basis: the source's \"recoverable\".] Failure -- HE BREAKS, TODAY'S BRANCH: `branch: fold_else_destroy_else_minus_two` (FOLD into the highest-intensity incompatible co-held creed, else DESTROYED where nothing else is held, else -- something compatible is held -- intensity -2 floored at 0). The third arm replaces the unbuilt RESTABILISE branch of `conviction_after_crisis`, so no person in crisis is a no-op; `conviction_map`'s closed spine is kept (integers, clamped), so no rounding rule is needed. [ASSUMPTION; Jordan to correct: the -2 and the floor at 0 -- basis: the source's \"intensity -2 floored at 0\".] The write NAMES (`zero`, `threshold_less_one`, `fold_else_destroy_else_minus_two`) are read by B10.14's reader; a name it does not know is its refusal.",
+          "note": "Overwhelming -- FAITH RENEWED, the one outflow the count has: `intensity: 1` (the reader clamps at the ceiling) and `scar: zero` (the count on `x` resets to 0). [ASSUMPTION; Jordan to correct: that renewal gives one step and clears the count -- basis: the source's \"faith renewed\"; no figure beyond +1.] Success -- HE HOLDS: nothing on the intensity, and `scar: threshold_less_one` (the count is set to the threshold less one, so it will take another wound to test him again). [ASSUMPTION; Jordan to correct: that one wound, not two, tests him again -- basis: the source's \"another wound to test him again\".] Partial -- HE WAVERS, recoverable by the Overwhelming band of a later test: `intensity: -1` (a creed at 1 goes to a held rejection, 0). [ASSUMPTION; Jordan to correct: one step down, no change to the count -- basis: the source's \"recoverable\".] Failure -- HE BREAKS, TODAY'S BRANCH: `branch: fold_else_destroy_else_minus_two` (FOLD into the strongest incompatible creed he stands for, else DESTROYED where nothing else is held, else -- something else is held -- intensity -2 floored at 0). The third arm replaces the unbuilt RESTABILISE branch of `conviction_after_crisis`, so no person in crisis is a no-op; `conviction_map`'s closed spine is kept (integers, clamped), so no rounding rule is needed. [ASSUMPTION; Jordan to correct: the -2 and the floor at 0 -- basis: the source's \"intensity -2 floored at 0\".] The write NAMES (`zero`, `threshold_less_one`, `fold_else_destroy_else_minus_two`) are read by B10.14's reader; a name it does not know is its refusal.",
           "bands": {
             "Overwhelming": [
               {
@@ -13642,6 +13645,213 @@
               ]
             }
           }
+        }
+      }
+    },
+    "engine/season/states.yaml": {
+      "figures": {
+        "faith_divide_realm": {
+          "level": "realm",
+          "measures": "how divided the realm's townspeople are between the faith's two creeds: 0 agreed, 2 an even split",
+          "lines": {},
+          "side": "up",
+          "feeds": "the era, question 1",
+          "then": "the question opens, or closes"
+        },
+        "church_influence": {
+          "level": "realm",
+          "measures": "the Church's influence, 0 to 100",
+          "lines": {
+            "assertive": 40,
+            "reach": 55,
+            "mass_seizure": 60,
+            "dominant": 65,
+            "ascendant": 80
+          },
+          "side": "up",
+          "feeds": "the era, question 6; faith",
+          "then": "it reports; from mass_seizure its head is to be allowed to claim land (ED-IN-0343, not built)"
+        },
+        "towns_hungry": {
+          "level": "realm",
+          "measures": "the share of peopled towns whose next meal is short",
+          "lines": {
+            "dearth_ends": [
+              1,
+              4
+            ],
+            "dearth_begins": [
+              1,
+              2
+            ]
+          },
+          "side": "up",
+          "feeds": "hunger; the ending",
+          "then": "dearth bars the ending"
+        },
+        "quiet_seasons": {
+          "level": "realm",
+          "measures": "seasons since the last great trouble ended, 0 while one stands",
+          "lines": {
+            "settled": 2
+          },
+          "side": "up",
+          "feeds": "the ending",
+          "then": "the ending may be reached, if as long has passed since any town or oath changed hands"
+        },
+        "towns_held": {
+          "level": "house",
+          "measures": "towns held",
+          "lines": {},
+          "side": "up",
+          "feeds": "the era, question 5; the ending",
+          "then": "the ending, where every town is one house's and the realm is quiet"
+        },
+        "coin": {
+          "level": "store",
+          "measures": "coin in a chest",
+          "lines": {},
+          "side": "down",
+          "feeds": "dues",
+          "then": "nothing by itself"
+        },
+        "unpaid": {
+          "level": "army",
+          "measures": "seasons running a company has gone without pay",
+          "lines": {
+            "goes_home": 2
+          },
+          "side": "up",
+          "feeds": "soldiers",
+          "then": "it goes home"
+        },
+        "food_missing": {
+          "level": "town",
+          "measures": "the share of its next meal that the stores it eats from would leave unfed",
+          "lines": {},
+          "side": "up",
+          "feeds": "hunger",
+          "then": "above nothing at all, hunger begins"
+        },
+        "food_on_hand": {
+          "level": "town",
+          "measures": "seasons of its own need in its own stores, of the grown food it has least of",
+          "lines": {
+            "failed_harvest": 2
+          },
+          "side": "down",
+          "feeds": "hunger",
+          "then": "after bad weather, the harvest counts as failed"
+        },
+        "people": {
+          "level": "town",
+          "measures": "heads living there",
+          "lines": {},
+          "side": "down",
+          "feeds": "hunger",
+          "then": "nothing yet"
+        },
+        "faith_divide": {
+          "level": "town",
+          "measures": "how divided the town is between the faith's two creeds, 0 to 2",
+          "lines": {},
+          "side": "up",
+          "feeds": "faith; the era, question 1",
+          "then": "nothing yet"
+        },
+        "holder": {
+          "level": "town",
+          "measures": "the house that holds the town",
+          "lines": {},
+          "side": "up",
+          "feeds": "strangers' rule",
+          "then": "a figure of record"
+        },
+        "building": {
+          "level": "building",
+          "measures": "the state of a building, 0 to 1000",
+          "lines": {},
+          "side": "down",
+          "feeds": "hunger",
+          "then": "by its kind's floors (`rosters.yaml: band_floors`), a use is shut until it is mended"
+        },
+        "post": {
+          "level": "post",
+          "measures": "who holds the post",
+          "lines": {},
+          "side": "up",
+          "feeds": "succession",
+          "then": "a figure of record"
+        },
+        "case_waiting": {
+          "level": "court",
+          "measures": "seasons a matter has been before a court undecided",
+          "lines": {
+            "lapses": 4
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "it lapses as the next season opens"
+        },
+        "orders_ignored": {
+          "level": "person",
+          "measures": "seasons in which a superior has heard that one officer ignored an order they had to obey, less the seasons in which they obeyed",
+          "lines": {
+            "asked": 3
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "the superior is asked whether to dismiss them"
+        },
+        "health": {
+          "level": "person",
+          "measures": "health, 0 to 1000",
+          "lines": {},
+          "side": "down",
+          "feeds": "succession, for a holder",
+          "then": "by the body's floors (`rosters.yaml: band_floors`), one scene fewer at each"
+        },
+        "scars": {
+          "level": "person",
+          "measures": "wounds to the belief most wounded",
+          "lines": {
+            "weakens": 2,
+            "crisis": 3
+          },
+          "side": "up",
+          "feeds": "",
+          "then": "the belief weakens; then they must face it"
+        },
+        "wrongs": {
+          "level": "person",
+          "measures": "the weight of what the lord over them they hold most against did to them, as it has faded",
+          "lines": {
+            "complains": 1.0
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "they may complain of that lord; of an officer of their own side, only from the line that lifts their duty"
+        },
+        "wrongs_by_own_side": {
+          "level": "person",
+          "measures": "what an officer holds against the officer of their own side they hold most against: wrongs, a grudge and a rival creed",
+          "lines": {
+            "duty_lifts": 2.0,
+            "duty_to_head_lifts": 3.0
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "above the line, they may act against that officer; against the head of their side, above the second"
+        },
+        "standing": {
+          "level": "person",
+          "measures": "the gap between what others say of them and what they know of themselves, 0 to 1000",
+          "lines": {
+            "asked": 500
+          },
+          "side": "up",
+          "feeds": "",
+          "then": "crossed either way, they are asked what to do about it"
         }
       }
     },

@@ -351,7 +351,7 @@ def test_the_three_field_entries_print_one_hash(capsys):
     assert record["status"] == "RESOLVED" and record["degree"] in FIELD_BANDS, record["status"]
     assert record["content_hash"] == built.content_hash(), "`scene` stages the built world: the march is recorded and nothing is folded"
     runs = {}
-    for name, entry, argv in (("play_surface", PS.main, ["--seed", "0", "--person", FS.seat(built), "--scenario", "field"]),
+    for name, entry, argv in (("play_surface", PS.main, ["--seed", "0", "--person", FS.seat(built), "--scenario", "field", "--developer"]),
                               ("field_scene", FS.main, ["--seed", "0", "--policy", "auto", "--seasons", "1"])):
         assert entry(argv) == 0
         lines = capsys.readouterr().out.splitlines()
