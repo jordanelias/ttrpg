@@ -364,7 +364,7 @@ def test_in62_arm_0_holds_one_vector_one_conviction_and_reads_no_goals_file():
 
 def _first_stretch_alone(monkeypatch, stretches: int = 1):
     """A season cut after its first `stretches` rounds of choosing: the shipped season's days 1 to 18 (of 90 in 5), or 1 to 36, and nothing after."""
-    for fx in (DEFAULT_FIXTURES, REALM_FIXTURES):
+    for fx in {id(f): f for f in (DEFAULT_FIXTURES, REALM_FIXTURES)}.values():      # the realm's settings are the default ones, cut once
         whole = [stretch_days(fx, 0), fx.get("season_laps")]
         monkeypatch.setitem(fx._v, "season_days", stretch_days(fx, stretches - 1)[1])
         monkeypatch.setitem(fx._v, "season_laps", stretches)

@@ -18,7 +18,7 @@ A spoken command is a hand-built act -- what the menu builds. A person who holds
 the band the act's draw landed in (`res.degree`, as a member of the dice engine's `Degree`) reaches the module as `args['band']`
 (an effect is reached only on a won draw: a failed one is the row's `draw` refusal, written by the fold, nothing here).
 EVERY ARMY EVENT carries what the commander may now read of the army (`ARMY_STATE_STEMS`, read from `world_q.army_state` of the
-record as the act leaves it), so his belief follows his own acts and `rosters.yaml: army_asks` declines the verb he knows has nothing to do.
+record as the act leaves it). He is offered only the verbs his army has something for (`world_q.army_needs`), read off the army and not off this.
 
 G4 -- WHAT EACH NAMES: THE ARMY RECORD, whole, earning the row's one emitted kind. A command that leaves the record
 as it was (the only way the named subject could fail to move) is declined, not written.
@@ -235,17 +235,17 @@ def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Ch
     """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target`, `standing_orders` and `post` (a post of the army's formation; B20.10: a doctrine's row names one)
     (`((trigger, behaviour), ...)`, the closed sets `battle_orders.json` exports; a field the payload leaves out is unchanged), and (B20.17) its `officer`, a person of the
     faction (`faction_officers`, handed to the module as the fact the closed set is), or the army's `strategy` alone, or the unit it rides with, `commander_post`, alone, or (B22.24) its `footing` or
-    `doctrine` alone. Naming none, he drills the unit `world_q.unit_to_drill` names, where it names one (`ED-IN-0627`: a season's drill, one step); else the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
+    `doctrine` alone. Naming none, he drills the unit `world_q.unit_to_drill` names, where it names one (`ED-IN-0627`: a season's drill, one step); else the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the wars he has heard of want (`world_q.footing_wanted`), which comes before the drill."""
     args = _payload(a, "name", "role", "posture", "target", "standing_orders", "post", "officer", "strategy", "commander_post", "footing", "doctrine")
     rec = _army(w, a)
     if rec is None:
         return NO_CHANGE
-    at_war = world_q.at_war_anywhere(w, rec.subject_matter["faction"])
-    war_footing_first = at_war and rec.subject_matter.get("footing") != "war"           # a war come upon him is made ready for before anybody is drilled
-    if not args and not war_footing_first and (unit := world_q.unit_to_drill(w, w.persons[a.actor], rec.id)) is not None:       # `ED-IN-0627`: a season's drill
+    footing = world_q.footing_wanted(w, a.actor, rec.subject_matter["faction"])
+    settled = rec.subject_matter.get("footing", "peace") == footing           # a war is made ready for, and an army stood down after one, before anybody is drilled
+    if not args and settled and (unit := world_q.unit_to_drill(w, w.persons[a.actor], rec.id)) is not None:       # `ED-IN-0627`: a season's drill
         return _apply(w, a, "drill", {"name": unit, "tick": w.tick}, "army.ordered", res)
     if not args:
-        args = {"footing_wanted": "war" if at_war else "peace"}
+        args = {"footing_wanted": footing}
     if "officer" in args:
         args["persons"] = faction_officers(w, rec.subject_matter["faction"])
     return _apply(w, a, "order", args, "army.ordered", res)

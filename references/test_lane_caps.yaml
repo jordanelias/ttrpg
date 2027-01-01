@@ -8,7 +8,11 @@
 lanes:
   season_loop:
     base: 4208
-    warrants: []
+    warrants:
+      - batch: v19 DRILL, the joined batch's mends (`ED-IN-0627`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          an army left at war strength is stood down before anybody drills; nobody drills before a besieged town; no order is offered for a war the commander has not heard of; one who sets his army to drill plans no march with it
   engine:
     base: 1017
     warrants: []
@@ -16,8 +20,12 @@ lanes:
     base: 490
     warrants: []
   mass_battle:
-    base: 435
-    warrants: []
+    base: 433
+    warrants:
+      - batch: workplan v19 DRILL (`ED-IN-0627`, 2026-12-30)
+        added: 2
+        behaviour: >-
+          A season's drill makes a unit steadier, a battle only one that was raw, a third of new men costs it a step; drilled levies beat undrilled ones more often than not.
   social_contest:
     base: 0
     warrants: []

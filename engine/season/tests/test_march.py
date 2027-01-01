@@ -1864,11 +1864,11 @@ def test_an_army_comes_to_its_next_field_tired_and_a_day_of_rest_mends_thirty(mo
     assert _entered(w, 1) == (1.0, 1.0)
 
 
-def _marched(w, lead, begun, until, n="m_road"):
+def _marched(w, lead, begun, until, n="m_road", met="siege.pressed"):
     """The log and the acts a march of `lead`'s from day `begun` to day `until` leaves."""
     from engine.season.state.carriers import Event
     act = w.acts.append(Act(id=n, actor=lead, verb="march", payload={"subject": _ATARGET}, via="off_royal_marshal"))
-    for kind, day in (("march.declared", begun), ("siege.pressed", until)):
+    for kind, day in (("march.declared", begun), (met, until)):
         w.log.append(Event(f"{n}:{kind}", kind, [], [act.id], w.tick, day=day))
 
 
@@ -1886,6 +1886,8 @@ def test_a_long_march_tires_an_army_until_it_has_rested_a_day_and_marching_is_no
     assert [_entered(w, day)[0] for day in (65, 66)] == [0.95, 1.0]
     _marched(w, lead, 70, 80, "m_short")
     assert _entered(w, 80)[0] == 1.0, "the control: a march of one leg tires nobody"
+    _marched(w, lead, 81, 88, "m_back", met="travel.turned_back")
+    assert world_q.roads_marched(w, lead)[0] == ((w.tick, 81), (w.tick, 88)), "a march turned back on its road was marched all the same"
     _marched(w, host, 48, 88, "m_host")
     assert _entered(w, 88)[1] == 0.85, "the army marched on is as tired by its own road"
 

@@ -14,7 +14,8 @@ from engine.season.harness import military_menu as MM
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.seam.wrappers import mass_battle as MB
-from engine.season.state.carriers import Act, Underway
+from engine.season.data.days import NO_END
+from engine.season.state.carriers import Act, Claim, Proposition, Underway
 
 
 # by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
@@ -91,10 +92,10 @@ def test_the_four_stems_read_army_state():
 
 @pytest.mark.flat_fold
 def test_a_war_sets_the_footing_the_order_step_brings_the_army_to(monkeypatch):
-    """`off_doctrine` is also true where the army's footing is not the one its faction's war wants, and the order step sets it (`footing_wanted`, `world_q.at_war_anywhere`)."""
+    """`off_doctrine` is also true where the army's footing is not the one a war its commander has heard of wants, and the order step sets it (`world_q.footing_wanted`)."""
     w, rid = _army()
     assert _state(w, rid)["off_doctrine"] is False and _rec(w, rid)["footing"] == "peace"
-    monkeypatch.setattr(world_q, "at_war_anywhere", lambda w, f: True)
+    monkeypatch.setattr(world_q, "footing_wanted", lambda *_a: "war")
     assert _state(w, rid)["off_doctrine"] is True
     assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _rec(w, rid)["footing"] == "war" and _state(w, rid)["off_doctrine"] is False
 
@@ -225,18 +226,78 @@ def test_a_commander_who_fears_a_neighbour_spends_the_season_drilling_a_unit(mon
     with monkeypatch.context() as m:
         m.setattr(world_q, "settlement_at", lambda w_, r: "set_s_031" if r == world_q.place_of(w, DUKE) else "set_s_026")
         assert world_q.armies_to_drill(w, duke) == (), "he is in another town"
+    w.records[rid].subject_matter = {**base, "units": [{**u, "last_field": (w.tick, 1, 1.0)} for u in base["units"]]}
+    assert world_q.armies_to_drill(w, duke) == (), "the unit has fought this season"
+    w.records[rid].subject_matter = base
     march = Act(id="d_march", actor=DUKE, verb="march", payload={"subject": "set_s_016"}, via=DUKE_SEAT)
     assert sides_of(w, march, "set_s_016", "a field")[0], "control: his men can march"
     with undrawn(w):
         assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
     assert _rec(w, rid)["units"][0].get("drill", 0) == 0 and world_q.armies_to_drill(w, duke) == ()
     assert sides_of(w, march, "set_s_016", "a field")[0] == [], "men at drill do not march"
-    assert world_q.fields_in_reach(w, duke) == (), "and he is offered no march that would be refused"
+    assert world_q.fields_in_reach(w, duke) == () and world_q.army_at_drill(w, duke), "and he is offered no march that would be refused"
     setattr(duke, "under_way", Underway(march, None, "set_s_026", (w.tick, 1), (w.tick, 11), to="set_s_016"))
     assert sides_of(w, march, "set_s_016", "a field")[0] == [DUKE], "one already on its road comes up all the same"
     duke.under_way = None
     w.tick += 1
-    assert world_q.armies_to_drill(w, duke) == (rid,) and sides_of(w, march, "set_s_016", "a field")[0], "the next season is another"
+    assert world_q.armies_to_drill(w, duke) == (rid,) and sides_of(w, march, "set_s_016", "a field")[0] and not world_q.army_at_drill(w, duke), "the next season is another"
+
+
+def test_an_army_still_on_a_war_footing_is_stood_down_before_anybody_is_drilled(monkeypatch):
+    """A commander who fears a neighbour, his army left at war strength by a war that is over: his order stands it down, and only the next one drills. THE FALSIFIER: the drill first, which kept an army at war strength until all were trained."""
+    w, rid, base = _ready_to_drill(monkeypatch)
+    w.records[rid].subject_matter = {**base, "footing": "war"}
+    with undrawn(w):
+        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
+        assert _rec(w, rid)["footing"] == "peace" and _rec(w, rid)["units"][0]["drill"] == -1
+        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _rec(w, rid)["units"][0].get("drill", 0) == 0
+
+
+def test_a_commander_before_a_town_drills_nobody_though_his_men_come_from_where_he_lives(monkeypatch):
+    """He set out from his men's own town and sits before another: nobody drills, or the siege could neither storm nor relieve that season. Control: the same man at home does."""
+    w, rid, _base = _ready_to_drill(monkeypatch)
+    duke = w.persons[DUKE]
+    assert world_q.armies_to_drill(w, duke) == (rid,)
+    march = Act(id="d_siege", actor=DUKE, verb="march", payload={"subject": "set_s_016"}, via=DUKE_SEAT)
+    duke.under_way = Underway(march, world_q.place_of(w, DUKE), world_q.place_of(w, DUKE), (w.tick, 1), NO_END)
+    assert world_q.holder_faction_of(w, "set_s_016") != VARFELL and world_q.armies_to_drill(w, duke) == ()
+
+
+def test_a_commander_is_offered_no_order_for_a_war_he_has_not_heard_of(monkeypatch):
+    """ED-WR-0124. A war stands and no word has reached him: his army has nothing for an order to do, and an order he gives makes nothing ready. Once he has heard, both."""
+    w, rid = _army()
+    duke = w.persons[DUKE]
+    w.propositions["war_x"] = Proposition("war_x", world_q.WAR_MOOD, VARFELL, "war", "fac_hafenmark", 0)
+    monkeypatch.setattr(world_q, "_war_waged", lambda _w, _p: True)
+    asks = lambda: dict(world_q.army_needs(w, duke))["off_doctrine"]
+    with undrawn(w):
+        assert asks() == () and [e.kind for e in _step(w, rid, "order_unit")] == ["order_unit.refused"] and _rec(w, rid)["footing"] == "peace"
+        duke.ledger.append(Claim("c_war", DUKE, "war_x", "war.declared", True, w.tick, "told_by", 100, "own"))
+        assert asks() == (rid,) and [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _rec(w, rid)["footing"] == "war"
+
+
+def test_one_who_sets_his_army_to_drill_plans_no_march_with_it():
+    """In one stretch a commander plans the drill or the march, whichever he would sooner do, for the drill would refuse the march. Control: an order that is no drill leaves him the march; a player's own picks are all theirs."""
+    from types import SimpleNamespace
+
+    from engine.season.data.days import OWN, Reach
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
+    from engine.season.decision.budget import Allowance
+    from engine.season.decision.choose import Candidate, Ranked, pack_scenes
+    from engine.season.state.carriers import Person
+
+    drill, march = Candidate("order_unit", "army_x"), Candidate("march", "set_s_016")
+
+    def planned(order, occasions, computed=True):
+        ranked = Ranked(order)
+        ranked.leans = (lambda c: True) if computed else None
+        allow = Allowance(5, wrote=5, day=1, last=90, end=90, reach=lambda verb, payload, via: Reach(OWN, 1, None))
+        asked = SimpleNamespace(occasions=occasions, told_to=(), card_done=())
+        return [a.verb for sc in pack_scenes(Person("p_me"), ranked, allow, DEFAULT_FIXTURES, lambda *a: ":".join(a), asked) for a in sc.acts]
+
+    due = (("army_x", "drill"),)
+    assert planned([drill, march], due) == ["order_unit"] and planned([march, drill], due) == ["march"]
+    assert planned([drill, march], ()) == ["order_unit", "march"] == planned([drill, march], due, computed=False)
 
 
 def test_what_a_commander_fears_is_a_power_he_dislikes_beside_his_own_land_or_a_war(monkeypatch):
