@@ -27,10 +27,9 @@ def _world(grain_rate: int = 100, salt_rate: int = 0):
     return w, {"grain": grain_rate, "salt": salt_rate}
 
 
-def _matter(w, monkeypatch, rates: dict, kept: int = 100):
-    """`kept`: how well the place was kept this season, per cent of the kind's rate (`loop/keeping.py`)."""
+def _matter(w, monkeypatch, rates: dict):
     from ..loop import matter
-    monkeypatch.setattr(matter, "kept_share", lambda *_: kept)
+    monkeypatch.setattr(matter, "keeping", lambda _w: {})      # ED-FA-0158: the kinds' own rates, however the place was kept
     for kind, rate in rates.items():
         monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], kind, rate)
     w.tick += 1
@@ -90,12 +89,20 @@ def test_every_stock_report_on_a_spoiling_rung_reads_the_level_it_ends_the_seaso
 
 
 def test_what_is_reported_of_a_stock_is_what_a_season_well_or_badly_kept_leaves(monkeypatch):
-    """ED-FA-0158: the reports made before the spoiling foretell it at the rate the place was kept, so nobody over it holds a figure it does not have."""
+    """ED-FA-0158: the reports made before the spoiling foretell it at the rate the place was kept, so nobody over it holds a figure it does not have. A realm of fifteen, whose towns eat and then lose some to rot."""
+    from ..boot.realm import build_realm
+    from ..loop import matter
+    from ..loop.keeping import keeping
     left = []
-    for kept in (20, 200):
-        w, rates = _world()
-        stores, emitted = _matter(w, monkeypatch, rates, kept)
-        said = {o.value for e in emitted for o in e.observed or () if (o.subject, o.predicate) == (LARDER, "stores:grain")}
-        assert said == {w.rungs[LARDER].stores["grain"]}
-        left.append(w.rungs[LARDER].stores["grain"])
+    for band in ("Overwhelming", "Failure"):
+        w = build_realm(0, 15)
+        monkeypatch.setattr(matter, "keeping", lambda w: {land: k._replace(band=band) for land, k in keeping(w).items()})
+        said: dict = {}
+        for e in SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), []):
+            for o in e.observed or ():
+                if o.predicate == "stores:grain":
+                    said.setdefault(o.subject, []).append(o.value)
+        assert max(map(len, said.values())) > 1, "no stock was reported both before and after the spoiling"
+        assert all(set(values) == {w.rungs[r].stores["grain"]} for r, values in said.items())
+        left.append(sum(values[-1] for values in said.values()))
     assert left[0] > left[1]
