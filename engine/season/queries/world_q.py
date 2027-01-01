@@ -4399,7 +4399,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
     holders are committed"); either's `release` closes it. A peace grants none, nor does any paper between two who fight on the two sides of the war it names: their
     commits are to the war and no consent to the paper. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
     TRACE.query("passage_granted", "resolver")
-    pair = {faction, holder_faction}
+    pair, named = {faction, holder_faction}, {faction, rung, march_place(w, rung), hold_rung(w, rung)}
     for rid, rec in w.records.items():          # an any-reading: the order of the records cannot move the answer
         if rec.kind != "dispensation":
             continue
@@ -4407,7 +4407,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         if not isinstance(content, dict) or content.get(FORM_KEY) in PEACE_FORMS:      # a peace offers to end a war: the oaths on its terms are the war's
             continue
         terms = w.propositions.get(content.get("terms"))
-        if terms is None or not ({terms.subject, terms.value} & {faction, rung, march_place(w, rung), hold_rung(w, rung)}):
+        if terms is None or not ({terms.subject, terms.value} & named):
             continue
         maker = _creating_act(w, rid)
         if getattr(maker, "verb", None) != "covenant":
