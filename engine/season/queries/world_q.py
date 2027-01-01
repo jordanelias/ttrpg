@@ -57,7 +57,7 @@ from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, 
     roster, roster_map, CONSENT_RUNG_KINDS, factions_compatible, SERVES, OCCASION_ANSWERS, STRAWS, COVERT_KINDS,
     task_share, NEWCOMER_PREFIX,
 )
-from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
+from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` folds
 from .clock import ClockEvent, clock_fold  # B21d.02: the one fold, and an Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
@@ -7791,16 +7791,6 @@ def clock(w: World, name: str, tick: Optional[int] = None) -> float:
     kinds = {f.kind for f in row.feeders}
     logged = [e for e in w.log if e.kind in kinds and (tick is None or e.emitted_at <= tick)]
     return clock_fold(clock_events(w, logged), row)
-
-
-def clock_events_by_claim(w: World) -> dict:
-    """`{claim id: ClockEvent}` -- FOR EACH CLAIM WITNESS DEPOSITED, THE EVENT IT WAS DEPOSITED FROM, attributed (`clock_events`), where that Event is act-caused and of a
-    kind some clock's feeder names. A Claim carries no Event id; the log does: every deposit emits `claim.deposited`, its change the claim's id and its first cause the
-    witnessed Event (`loop/witness.py::_deposit`). Built once for a reader of many persons (`person_q.believed_clock`'s `of_claim`). Read-only."""
-    TRACE.query("clock_events_by_claim", "resolver")
-    kinds = {f.kind for row in clock_rows().values() for f in row.feeders}
-    fed = {e.id: e for e in w.log if e.kind in kinds}
-    return _by_claim(w, {ce.event: ce for ce in clock_events(w, fed.values())})
 
 
 def _by_claim(w: World, read: dict) -> dict:

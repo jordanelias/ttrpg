@@ -12,7 +12,6 @@ from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act
 
 from ._dispatch_realm import realm_seating_dispatch
-from .test_cp_t09_declare import _fold
 from .test_march import _occupy, _seize_kinds
 import pytest
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
