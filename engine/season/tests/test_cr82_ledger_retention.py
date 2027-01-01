@@ -27,6 +27,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.verbs import DEED_KINDS
 from ..harness import storybar
+from ..loop.matter import _die
 from ..loop import witness
 from ..queries import person_q, world_q
 from ..queries.person_q import PAIRED_KINDS
@@ -148,7 +149,8 @@ def test_an_idle_sight_is_forgotten_before_who_struck_them():
     idle = [claim(f"idle{i}", seen_idly, SEEN_PREDICATE, Seen(stratum="speech", who=seen_idly), when=3, lap=i) for i in range(30)]
     news = [claim(f"news{i}", stranger, "news.told", when=2, lap=i) for i in range(5)]
     p.ledger[:] = [*keeps, *others, *news, *idle]
-    w.remove_person(mate)          # the housemate has died since: the house still counts its dead
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), mate)          # the housemate has died since: the house still counts its dead
     w.step = Step.WITNESS
     token = mint_token(w, WriteClass.INTERIOR)
     left = lambda: {c.id for c in p.ledger}
