@@ -7314,13 +7314,13 @@ def _town_wanted(w: World, p: Person, own: str, target: str) -> Optional[tuple]:
 
 
 def war_ground(w: World, p: Person, own: str, target: str) -> Optional[tuple]:
-    """`(what, why)`: WHAT `p`, HEAD OF `own`, WOULD GO TO WAR WITH `target` FOR (ED-FA-0112, 0121; ED-SE-0114), a place or a person, and the `DEMAND_REASONS` word for it; or `None`, no reason. In this order: a place taken from them;
-    what they have already demanded; whoever of `target` took from them or killed one of theirs (`takers_heard`, `bereaved_by`: their own ledger); a place `own` has claimed; else a town (`_town_wanted`).
+    """`(what, why)`: WHAT `p`, HEAD OF `own`, WOULD GO TO WAR WITH `target` FOR (ED-FA-0112, 0121; ED-SE-0114), a place or a person, and the `DEMAND_REASONS` word for it; or `None`, no reason. In this order: what they have already demanded;
+    a place taken from them; whoever of `target` took from them or killed one of theirs (`takers_heard`, `bereaved_by`: their own ledger); a place `own` has claimed; else a town (`_town_wanted`).
     It says WHAT, never whether: that is the quarrel's (`built_up`). NOT READ: an ambition about a place, which says neither to take it nor to keep it. [ASSUMPTION; Jordan to correct: the order]"""
+    if (asked := demand_standing(w, own, target)) is not None:      # a war is for what was asked and refused, whatever has been taken since
+        return asked.value, asked.predicate
     if (lost := _taken_from(w, own, target)) is not None:
         return lost, "taken"
-    if (asked := demand_standing(w, own, target)) is not None:
-        return asked.value, asked.predicate
     wronged = next((x for x in (*takers_heard(w, p), *bereaved_by(w, p)) if _still_theirs(w, x, target)), None)
     if wronged is not None:
         return wronged, "wrong"
@@ -7379,33 +7379,46 @@ _HEADED = {HEAD_SEAT[name]: f for f, name in FACTION_BY_PROP.items() if name in 
 
 
 def house_then(w: World, x: Optional[str], when: int) -> Optional[str]:
-    """WHICH POWER `x` BELONGED TO IN THE SEASON `when`, by their own ties: the one they headed, else the one they were sworn to, else (a stand-in) the one whose seat they held, the newest where several; the dead's,
-    as it was when they died; a place's or a work's, whoever holds it now; or a power's own. A harm is its doer's house's of that day: a captain who changes sides neither takes an old wrong with them nor wipes it out."""
+    """WHICH POWER THE PERSON `x`, living or dead, BELONGED TO IN THE SEASON `when`, by their own ties: the one they headed, else the one they were sworn to, else (a stand-in) the one whose seat they held, the newest
+    where several; or a power's own. A harm is its doer's house's of that day: a captain who changes sides neither takes an old wrong with them nor wipes it out. One who goes over is of the new house that same season,
+    so their going is that house's doing."""
     if x in FACTION_BY_PROP:
         return x
-    if x not in w.persons:
-        place = w.sites[x].rung if x in w.sites else x
-        return holder_faction_of(w, place) if place in w.rungs else w.estates.get(x, {}).get("house")
     when = max(when, 0)      # before the first season: as the world opens
-    held = sorted((t for t in w.persons[x].tenures if t.kind in ("hold", "commit") and t.since <= when and (t.until is None or t.until >= when)), key=lambda t: (t.since, t.live))
-    for read in (lambda t: _HEADED.get(t.object) if t.kind == "hold" else None, lambda t: t.object if t.kind == "commit" and t.object in FACTION_BY_PROP else None,
-                 lambda t: seat_faction(w, t.object) if t.kind == "hold" and t.object in w.offices else None):
-        if found := [f for t in held if (f := read(t)) is not None]:
+    ties = ((t.kind, t.object, t.since, t.until) for t in w.persons[x].tenures) if x in w.persons else w.estates.get(x, {}).get("ties", ())
+    held = sorted((t for t in ties if t[2] <= when and (t[3] is None or t[3] >= when)), key=lambda t: (t[2], t[3] is None))
+    for read in (lambda k, o: _HEADED.get(o) if k == "hold" else None, lambda k, o: o if k == "commit" and o in FACTION_BY_PROP else None,
+                 lambda k, o: seat_faction(w, o) if k == "hold" and o in w.offices else None):
+        if found := [f for k, o, _since, _until in held if (f := read(k, o)) is not None]:
             return found[-1]
     return None
 
 
+def held_then(w: World, place: str, when: int) -> frozenset:
+    """THE POWERS WHOSE `place` WAS IN THE SEASON `when`: by the holds on it then, else on the land above it. Two where it changed hands that season, for it was the loser's when it was taken. Whoever holds it today where no hold of
+    that season is left to read (its holder has died)."""
+    when = max(when, 0)
+    holds = [t for t in w.tenures if t.kind == "hold" and t.since <= when and (t.until is None or t.until >= when)]
+    for r in ancestry(w, place):
+        if found := {house_then(w, t.subject, when) for t in holds if t.object == r} - {None}:
+            return frozenset(found)
+    return frozenset({holder_faction_of(w, place)} - {None})
+
+
 def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
     """THE QUARREL OF `own` WITH `target`, as its head `p` knows it: `((season heard, grade, claim id), ...)` in the order heard, one for each harm done by anyone of `target` to anyone, any place or any work of `own`, that `p`
-    has heard of and not forgiven since the last peace between the two. What a house asked and was refused is no harm, or it could build its own quarrel. Each is read by the house they were of when it was heard (`house_then`). A wrong from before the first season counts, dated below 0 (ED-FA-0151)."""
+    has heard of and not forgiven since the last peace between the two. A demand refused is no harm, or a house could build its own quarrel. Each is read by the house they were of when it was heard (`house_then`, `held_then`). STATED LIMIT: a work
+    pulled down is no longer anybody's, and is not read. A wrong from before the first season counts, dated below 0 (ED-FA-0151)."""
     since = _last_peace(w, own, target)
     since = -math.inf if since < 0 else since
 
     def ours(x, when, kind) -> bool:
+        if x in w.persons or x in w.estates or x in FACTION_BY_PROP:      # a person is a rung too: read as a person
+            return house_then(w, x, when) == own
         place = w.sites[x].rung if x in w.sites else x
-        if kind == SEIZED_KIND and when < 0:      # before the first season no log says whose it was: the head's own word that it was taken does
+        if kind == SEIZED_KIND and (when < 0 or place not in w.rungs):      # lost before the first season, or razed: nothing says whose it was but the word sent to its lord that it was taken
             return True
-        return house_then(w, x, when) == own or place in w.rungs and _seized_from_faction(w, "", own, place)
+        return place in w.rungs and own in held_then(w, place, when)
     out = {(c.when, HARM_GRADES[kind], c.id): (c.when, c.lap) for doer, kind, to, c in harms_known(p) if c.when > since and house_then(w, doer, c.when) == target and ours(to, c.when, kind)}
     return tuple(sorted(out, key=lambda k: (out[k], k)))
 
@@ -7427,8 +7440,8 @@ def built_up(w: World, harms: tuple) -> bool:
 
 
 def last_straw(w: World, harms: tuple, asked: Proposition) -> Optional[tuple]:
-    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm as grave as `WAR_STRAW_GRADE`, heard this season or the last and since the demand `asked`; or `None`, and a built-up quarrel opens no war."""
-    fresh = next((i for when, grade, i in reversed(harms) if grade >= WAR_STRAW_GRADE and when >= max(w.tick - 1, asked.when)), None)
+    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm as grave as `WAR_STRAW_GRADE`, heard this season or the last, and in a later season than the demand `asked`; or `None`, and a built-up quarrel opens no war."""
+    fresh = next((i for when, grade, i in reversed(harms) if grade >= WAR_STRAW_GRADE and when >= max(w.tick - 1, asked.when + 1)), None)
     return None if fresh is None or fresh == harms[0][2] else (fresh, harms[0][2])
 
 

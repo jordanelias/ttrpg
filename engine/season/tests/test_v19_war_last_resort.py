@@ -136,12 +136,15 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
 
 
 @pytest.mark.usefixtures("before_the_walls")
-def test_a_town_taken_by_force_is_no_war_by_itself():
+def test_a_town_taken_by_force_is_no_war_by_itself(monkeypatch):
     """ED-FA-0127: the Crown has taken two Hafenmark towns. That begins a quarrel and opens no war. Once the harms have built up over a year the Duchess may ask for a town back, and what tips it is a fresh one."""
     w = _seized()
     assert _declare(w, DUCHESS, HAF, CROWN) == ["declare.refused"] and Q.quarrels(w, w.persons[DUCHESS])[0] == ()
     _go_to_war(w, DUCHESS, HAF, CROWN)
     (war,) = _wars(w)
+    with monkeypatch.context() as m:
+        m.setattr(Q, "_taken_from", lambda w_, o, t: "set_s_001")
+        assert Q.war_ground(w, w.persons[DUCHESS], HAF, CROWN)[0] == Q.demand_standing(w, HAF, CROWN).value, "a war for a town that was never asked for"
     assert war.scope in (TOWN, OTHER) and Q.war_fields(w, w.persons[DUCHESS]) == (war.scope,) and Q.demand_standing(w, HAF, CROWN).predicate == "taken"
     _peace(w, war.id, DUCHESS, KING, HAF)
     assert not Q.at_war(w, HAF, CROWN)
@@ -421,8 +424,14 @@ def test_a_town_taken_and_lost_again_was_never_the_takers():
 def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, verb):
     """ED-FA-0127: one of the King's men harms one of the Duchess's, far from her. Word comes to her, and it is a harm of the Crown's in her quarrel with it. CONTROLS: the same between two of her own; done under a cover, which
     she hears of and can lay to nobody."""
-    for case in ("other house", "own house", "covered"):
+    for case in ("other house", "own house", "covered", "her own town"):
         w = build_realm(0)
+        if case == "her own town":
+            for who in [x for x in w.persons if x != DUCHESS and not w.persons[x].is_cohort and Q.faction_holding(w, x) in (HAF, CROWN) and x != KING]:
+                for t in w.persons[who].tenures:
+                    if t.kind == "contain" and t.live:
+                        t.object = Q.settlement_at(w, Q.place_of(w, DUCHESS))      # in the town, not in the room
+            w.discard_caches()
         away = [x for x in sorted(w.persons) if x not in (DUCHESS, KING) and not w.persons[x].is_cohort and Q.place_of(w, x) not in (None, Q.place_of(w, DUCHESS))]
         hers = [x for x in away if Q.faction_holding(w, x) == HAF]
         hurt, by = hers[0], hers[1] if case == "own house" else next(x for x in away if Q.faction_holding(w, x) == CROWN)
@@ -449,7 +458,7 @@ def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, ver
             d.witness(mint_token(w, WriteClass.INTERIOR), [])
         heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == (by if kind in ("bond.refused", "tenure.revoked") else hurt)]
         assert bool(heard) == (case != "own house") or (case, kind) == ("own house", "tenure.revoked"), (case, "the head was not told")      # a post emptied is told to whoever may fill it
-        assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case == "other house" else []), case
+        assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case in ("other house", "her own town") else []), case
 
 
 def test_a_head_remembers_what_a_quarrel_is_built_on():
@@ -487,9 +496,20 @@ def test_a_harm_is_laid_to_the_house_its_doer_was_of_that_day():
     assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == [kept, hers] and Q.harms_between(w, duke, VAR, CROWN) == ()
     gone = next(x for x in sorted(w.persons) if x not in (KING, DUKE, DUCHESS) and Q.faction_holding(w, x) == CROWN and x != by)
     _harmed(w, DUKE, KING, "tenure.revoked", 4, touched=gone)
-    w.estates[gone] = {"tick": 4, "objects": (), "bound": (SEATS[VAR],), "quarrel": None, "house": CROWN}
+    w.estates[gone] = {"tick": 4, "objects": (), "bound": (SEATS[VAR],), "quarrel": None, "ties": (("commit", HAF, 0, 2), ("commit", CROWN, 2, None))}
     del w.persons[gone]
     assert Q.harms_between(w, duke, VAR, CROWN) == ()
+    assert (Q.house_then(w, gone, 1), Q.house_then(w, gone, 5)) == (HAF, CROWN), "the dead are read season by season"
+    lost = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == VAR)
+    for n, (at, place) in enumerate(((2, lost), (6, lost), (6, "town_razed"))):      # a levy on his town; the same once another has held it; word that a town since razed was taken
+        duke.ledger.append(Claim(f"c_town{n}", DUKE, DUCHESS if n < 2 else place, "requisition.taken" if n < 2 else "town.taken", True if n < 2 else DUCHESS, at, "told_by", 100, "own", touched=place if n < 2 else None))
+    for t in w.tenures:
+        if t.kind == "hold" and t.live and t.object in (lost, *Q.ancestry(w, lost)):
+            t.until = 4
+    w.add_tenure(Tenure("t_lost", KING, Q.hold_rung(w, lost), "hold", since=4))
+    w.tick = 7
+    w.discard_caches()
+    assert {i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)} == {kept, hers, "c_town0", "c_town2"}
 
 
 def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
@@ -505,6 +525,9 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
         assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
         demand = Q.demand_standing(w, VAR, HAF)
         assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None
+        _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
+        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None, "a harm of the demand's own season tipped it"
+        w.tick += 1
         straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
         assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
     w = build_realm(0)      # a town lost before the first day, which no seizure in the log records: the Duke's own word that it was taken says it was his

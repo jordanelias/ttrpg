@@ -950,7 +950,7 @@ def doer_known(w: "World", e) -> Optional[str]:
 
 def _heads_hurt(w: "World", e, lords: set) -> set:
     """v19 WAR AND PEACE (ED-FA-0127): THE HEAD OF EACH HOUSE A HARM WAS DONE TO by someone of another (`rosters.yaml: harm_grades`, small ones too, for those are what a quarrel builds from): a leader hears what is
-    done to their people. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
+    done to their people. A work damaged is not sent: whoever did it did not sign it. `lords` is whose a taken place was. A duel accepted is owed to them too, so that what it cost is known for no wrong."""
     if e.kind not in HARM_GRADES and e.kind != DUEL_FOUGHT or (act := causing_act(w, e)) is None:
         return set()
     row = DEED_TOUCHES.get(e.kind, {})
@@ -959,7 +959,7 @@ def _heads_hurt(w: "World", e, lords: set) -> set:
         return act.actor if role == "actor" else _named_role(w, e, act, role)
     doer = named(row.get("doer", "actor"))      # a marriage refused is the deed of whoever was asked
     hurt = lords or ({named(row["touched"])} if row else {subject_of(act), *(c.subject for c in e.changes), *_the_dead(w, e)})
-    houses = {world_q.house_then(w, x, e.emitted_at) for x in hurt if x is not None and x != doer} - {world_q.house_then(w, doer, e.emitted_at), None}
+    houses = {world_q.house_then(w, x, e.emitted_at) for x in hurt if x is not None and x != doer and x not in w.sites} - {world_q.house_then(w, doer, e.emitted_at), None}
     return {h for f in houses if (h := world_q.head(w, f)) is not None}
 
 

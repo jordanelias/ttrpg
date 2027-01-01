@@ -1425,10 +1425,10 @@ class World:
         if quarrel is not None:
             heir = _gate.quarrel_heir_of(self, who, quarrel[0], tuple(o for o in estate if o in self.offices))
             quarrel = None if heir is None else (heir, quarrel[1])
-        sworn = [t for t in self.tenures if t.subject == who and t.kind == "commit" and t.live and t.object in FACTION_BY_PROP]
-        house = max(sworn, key=lambda t: (t.since, t.id)).object if sworn else None      # v19 WAR AND PEACE: and whose they were
-        if (estate or bound or quarrel or house) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
-            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel, "house": house}
+        ties = tuple((t.kind, t.object, t.since, t.until) for t in self.persons[who].tenures      # v19 WAR AND PEACE: and whose they were, season by season (`world_q.house_then`)
+                     if t.kind == "commit" and t.object in FACTION_BY_PROP or t.kind == "hold" and t.object in self.offices)
+        if (estate or bound or quarrel or ties) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
+            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel, "ties": ties}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:

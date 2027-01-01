@@ -1298,8 +1298,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # witnessed`, which is what #353 §19.4 means by the substrate of the emergent-narrative
             # claim.
             _deposit(p, c, e)
-        # v19 WAR AND PEACE (ED-FA-0127): WORD TO THE HEAD OF A POWER OF A DEATH, A WOUND OR AN ARREST NAMES THE HAND: those claims are about the one it was done to, a letter shows nobody the deed, and a wrong by nobody is no quarrel
-        if subjects and channel == DELIVERY_CHANNEL and e.kind in HAND_KINDS and pid in owed.get(e.id, ()) and world_q.heads_any(w, pid) and (by := doer_known(w, e)) not in (None, pid):
+        # v19 WAR AND PEACE (ED-FA-0127): WORD TO THE HEAD OF A POWER OF A DEATH, A WOUND OR AN ARREST NAMES THE HAND: those claims are about the one it was done to, a letter, or the talk of the town, shows nobody the deed, and a wrong by nobody is no quarrel
+        if subjects and e.kind in HAND_KINDS and pid in owed.get(e.id, ()) and world_q.heads_any(w, pid) and (by := doer_known(w, e)) not in (None, pid):
             for n, subj in enumerate(s for s in subjects if s != by):
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"hand:{e.id}:{n}"), pid, subj, HAND_PREDICATE, by, w.tick, src, conf, "own", e.day), e)
         # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q.deeds_judged_steps` reads it into his regard.
