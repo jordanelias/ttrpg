@@ -1642,6 +1642,7 @@ SUCCESSIONS = {str(k): ((str(v),) if isinstance(v, str) else tuple(str(t) for t 
 # (`rosters.yaml: continuation_ties`, ORDERED). The reader per member is `queries/world_q.py::_TIE_READERS`,
 # cross-checked there at import (`data/` may not import `queries/`, `SUCCESSIONS`' reason).
 CONTINUATION_TIES = roster("continuation_ties", ordered=True)
+SAFE_HOUSES = tuple(sorted(roster("safe_houses")))     # ED-FA-0129: the three houses whose leaders are largely immune to death (`world_q.ruler_spared`)
 # r2 `05` RULED (b), `ARCH F.17`: HOW A SEAT TAKES ON THOSE WHO SERVE IT, the
 # third basis beside the two above and bound the same way. `Office.__post_init__` refuses a value
 # off it; `loop/predicates.py::_req_oblige` admits an `oblige` only to a seat whose `binds` is on it.
@@ -1794,6 +1795,7 @@ PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # tol
 OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the verbs whose offer is not made twice
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
 OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
+PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
 GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that serve an ambition or hurt it
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
@@ -2497,7 +2499,7 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
         law="B12b.19 -- a share is a part of a stock handed over (A-56); a member no arithmetic can apply would be a choice nothing performs")
-# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interview` and `interrogate` carry as a choice.
+# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interrogate` carries as a choice.
 # Ordered, because `choice_sourced` fans the Candidates in this order; exactly `calm` (the default and the control: no level) and `press`. Refused at import for any other roster.
 QUESTIONING_LEVELS = roster("questioning_levels", ordered=True)
 QUESTIONING_KEY = "questioning"

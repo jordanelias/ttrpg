@@ -41,6 +41,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.instruments import ALSO_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -61,9 +62,9 @@ from ..queries.person_q import (faith_in, cause_against, crisis_weights, wrong_s
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
-    content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
+    content_said, offer_weighed, promise_cost, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.states import state_line
@@ -76,6 +77,9 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
+from .questions import assemble
+from ..data.verbs import CHOICE_SOURCED
+from ..data.verbs import ASKED_SOURCE, ASKER_CLASS
 from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -210,7 +214,7 @@ def _sender_of(p: Person, seat: str, fx: "Fixtures", memo: Optional[dict]) -> st
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
     `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject (or, for an act against a power, of its head seat), or the second side of a Record subject; on an answer to a writ, whoever
-    the person saw give it (`giver_seen`), else whoever their ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
+    the person saw give it (`giver_seen`), else whom its paper names (`giver_named`), else whoever their ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
     row = VERB_TABLE.get(c.verb)
@@ -229,6 +233,8 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
             return sent_by[0]
         # whoever they saw give the order gave it, whatever a rumour says since of who holds the post
         giver = giver_seen(p.ledger, own)
+        if giver in (None, p.id):      # nor whom the paper itself names
+            giver = giver_named(p.ledger, own)
         return giver if giver not in (None, p.id) else _sender_of(p, sent_by, fx, memo)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
@@ -305,8 +311,9 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     r = _bounded(memo[subject], clamp)
     offer = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)
     if isinstance(offer, tuple):      # v19 REGARD, ASKED: to what is thought of the maker ADD what is thought of the thing offered, and what its terms are worth to them
-        said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
-        r = _bounded(memo[subject] + regard(p, c.subject or "", fx) + terms_worth(p, said, offer[2]), clamp)
+        r = _bounded(offer_weighed(p, subject, c.subject or "", offer, fx), clamp)
+    if (also := (getattr(c, "operands", None) or {}).get(ALSO_KEY)) is not None:      # ED-FA-0144: an offer sent again with one more promise in it costs its maker that promise
+        r -= promise_cost(p, also, c.operands["to"], fx)
     if arm == "regard":
         return r
     # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.
@@ -783,7 +790,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
         slot = c.subject if row["slot"] == "subject" else (c.operands or {}).get(row["slot"])
         if slot != oid:
             continue
-        if c.verb in row["to_named"] and (c.operands or {}).get("to") not in q.told_to:      # v19: "tell the accused": said to anyone else it is ordinary talk
+        if c.verb in row["to_named"] and (c.operands or {}).get("to") not in dict(q.told_to).get((name, oid), ()):      # v19: "tell the accused": said to anyone else it is ordinary talk
             continue
         if row["once"] and (c.verb, oid) in q.card_done:      # v19: said or done once this season: the card stands, and doing it again is ordinary business
             continue
@@ -1032,6 +1039,7 @@ def settle_answers(ranked: list) -> list:
     out.decide = getattr(ranked, "decide", None)
     out.forgone_of = getattr(ranked, "forgone_of", None)
     out.leans = getattr(ranked, "leans", None)
+    out.visit = getattr(ranked, "visit", False)
     return out
 
 
@@ -1052,8 +1060,7 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
         return NO
     memo[_ANSWERING] = True
     terms = score_terms(p, c, fx, memo)
-    gain, share = stance_scalers(fx)
-    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
+    toward = feeling_toward(p, act.actor, fx) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
     return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
 
 
@@ -1065,17 +1072,70 @@ def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
     memo[_ANSWERING] = True
     writ, issuer = act.payload["serving"], act.payload.get("issuer")
     go, stay = (score_total(score_terms(p, Candidate(verb, writ, {}), fx, memo)) for verb in ("comply", "evade / defy"))
-    gain, share = stance_scalers(fx)
-    go += sum((1.0 + gain) * share * _bounded(regard(p, who, fx), fx.get("stance_clamp")) for who in (act.actor, issuer) if who is not None)
+    go += sum(feeling_toward(p, who, fx) for who in (act.actor, issuer) if who is not None)
     if stay <= go:
         return YES
     return YES if act.payload.get("outnumbered") and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
 
 
+REFUSED, UNKNOWN = "refused", "unknown"      # what a person asked may do beside saying something: say they will not, or that they do not know
+
+
+def feeling_toward(p: Person, other: str, fx: "Fixtures") -> float:
+    """WHAT `p` FEELS ABOUT SOMEBODY THEY ARE FACE TO FACE WITH, in the units of a score: today their regard, as `answer_request` weighs it. The one place a conversation reads a feeling
+    (ED-FA-0147: fear and respect join here)."""
+    gain, share = stance_scalers(fx)
+    return (1.0 + gain) * share * _bounded(regard(p, other, fx), fx.get("stance_clamp"))
+
+
+class FollowUp(NamedTuple):
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`."""
+    who: str
+    on: str
+
+
+def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
+    """HOW MANY QUESTIONS `p` TAKES FROM SOMEBODY IN A DAY: `talk_patience`, and more or fewer by what they feel about them; one they would not answer wears them twice (`loop/resolve.py::_follow_ups`)."""
+    return max(1, fx.get("talk_patience") + round(feeling_toward(p, asker, fx)))
+
+
+def named_in(said: Any) -> tuple:
+    """WHAT AN ANSWER NAMES BESIDE WHAT WAS ASKED ABOUT, in the order heard: whose hand it was, who or what it touched, what it was said to be, and whom the speaker had it from."""
+    hand = getattr(said.pairing, "who", None)
+    return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
+
+
+def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None) -> Any:
+    """FIELDWORK (`proposals/2027-01-01-fieldwork-visit/` section 5): WHAT `p` SAYS, THERE AND THEN, TO `asker` WHO ASKS ABOUT `on`: a Candidate that tells them something or lies to them,
+    `REFUSED`, or `UNKNOWN` where they remember nothing of it. Nobody rolls to answer (ED-IN-0615). The Candidates are the ones the question `asked` forms, scored and struck as any choice of
+    theirs is; what they feel about the asker counts toward telling them the truth, and liking them against a lie (dislike is no reason for one), and saying nothing is worth nothing. It leans and is not certain, at the temperature of every other choice.
+    `pick(options)`, a played person's own hand, is given the same options and takes one.
+    [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" and a part of the truth are not formed yet]"""
+    if not any(x.subject == on for x in p.ledger):
+        return UNKNOWN
+    q = Question(f"q:asked:{asker}:{on}", ASKED_SOURCE, (on,), None, classes=((asker, ASKER_CLASS),))
+    v = assemble(p, q, fx.get("view_k"), questions=(q,))
+    cands = [x for x in opening_set(p, v, q, fx) if "said" in CHOICE_SOURCED.get(x.verb, ()) and (x.operands or {}).get("to") == asker]
+    if not cands:
+        return UNKNOWN                  # what they remember of it is nothing anybody could pass on
+    memo = deliberation_memo(p, fx)
+    feels = feeling_toward(p, asker, fx)
+    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels) for x in cands}
+    cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
+    options = [*cands, REFUSED]
+    if pick is not None and (taken := pick(tuple(options))) is not None:
+        if taken not in options:
+            raise Forbidden(f"{p.id} was asked about {on} and the answer was {taken!r}, which is none offered", "decision/choose.py::what_they_answer", needs="one of `options`, or `None`", law="FIELDWORK")
+        return taken
+    tau = fx.get("choice_temperature")
+    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}") if tau else 0.0)
+    return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
+
+
 class Request(NamedTuple):
     """One approach, as `settle_requests` reads it: the Scene that makes it, who asks whom, the days of the season it would take, and what was said. `many`: a cohort was asked, which is
     many people, so it gives no day of its own and puts nobody off. `hears`: how many callers the one asked hears in a day (v17 M.D4)."""
-    scene: str
+    scene: Any              # the Scene's id, or of a visit `(its id, whom it asks)`
     asker: str
     asked: str
     days: tuple
@@ -1573,6 +1633,7 @@ class Ranked(list):
     decide: Optional[Callable[[Candidate], str]] = None
     leans: Optional[Callable[[Candidate], bool]] = None         # v17 M.C: does the computed chooser lean to it (a score above 0)? `None` off a player's pick
     forgone_of: Optional[Callable[[Candidate, list], tuple]] = None
+    visit: bool = False     # FIELDWORK: a player means to go round the town, whomever they have named for it (`decision/sheet.py`)
     held: tuple = ()        # `((candidate, its terms), ...)`: what the person's own lines struck, best first, for the player's sheet, which still offers it (`decision/sheet.py`)
 
 
@@ -1802,8 +1863,11 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
     return d or None
 
 
+VISIT = "visit"       # `pack_scenes`' name for the one scene a day about a whole town is
+
+
 def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
-                occasion: Optional["Question"] = None) -> list:
+                occasion: Optional["Question"] = None, visit: bool = False) -> list:
     """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting or a day about the place already packed.
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
@@ -1815,6 +1879,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         a word to someone he has heard holds an office is a meeting (`queries/world_q.py::reach_query`);
       * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once, or none where he had promised them (M.D6).
 
+      * A VISIT (ED-FI-0059, Jordan: every conversation of a town in one day, for one of his five): where he would speak to as many people of the town he is in as a meeting holds things
+        (`Reach.visits`: nobody above him, nothing marked `scene`), he goes round it in a day instead. It holds any number of them, and with each as much as a meeting would, but he presses one person once in it (ED-FI-0060, `VerbRow.presses`). The stretch is
+        then packed again so (`visit`). [ASSUMPTION; Jordan to correct: three people make it worth a scene];
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
         for each such day, and what else he would do waits until it ends, and is packed last (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
 
@@ -1831,6 +1898,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     aim up to fill his five. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
+    visit = visit or getattr(ranked, "visit", False)
+    order = ranked              # as it was handed in: a second packing needs what it carries (`Ranked.leans`), which the filters below drop
     rule = fx.get("scene_packing_rule")
     require_member(
         rule,
@@ -1896,6 +1965,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
+    spoken: dict = {}                    # whom of the town he would speak to -> how much of a meeting it fills
 
     standing: dict = {}                  # `house_standing`'s memo
     answers: dict = {}      # `occasion_of`'s memo: the question's occasions a verb answers, read once a packing
@@ -1953,13 +2023,18 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             waiting.append(c)
             continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
-        together = (SITTING, r.court) if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
+        rounds = visit and r.visits and (VISIT in joins or left[MET] > 0)
+        if rounds and (spoken.get(r.other, 0) + need > width or VERB_TABLE[c.verb].presses and VISIT in joins and any(VERB_TABLE[x.verb].presses for x in joins[VISIT].lead)):
+            rounds = False               # ED-FI-0060: one press in a visit, and with each person a meeting's worth; what is past that is a meeting of its own
+        if r.visits:
+            spoken[r.other] = spoken.get(r.other, 0) + need
+        together = VISIT if rounds else (SITTING, r.court) if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
-        if r.form == SMALL and (sc is None or sc.slots + need > width):
+        if r.form == SMALL and not rounds and (sc is None or sc.slots + need > width):
             sc = joins.get(SMALL)        # no meeting of theirs has room for it: the day he goes about the place he is in
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
-        if sc is not None and sc.slots + need <= width:
+        if sc is not None and (rounds or sc.slots + need <= width):
             # v19 FREE WORDS: a marked act joining a small meeting makes it a scene, if he has one left
             turns = r.form == MET and VERB_TABLE[c.verb].scene and not any(VERB_TABLE[x.verb].scene for x in sc.lead)
             if turns and left[MET] <= 0:
@@ -1974,14 +2049,14 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             if turns:
                 left[MET] -= 1
                 left[TALK] += 1
-            sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
+            sc.acts.append(act(c, r.form, None if rounds or sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
             packed |= keys
             continue
-        spend = spends_form(r.form, c.verb)
+        spend = MET if rounds else spends_form(r.form, c.verb)
         plea = (c.operands or {}).get("plea")
         if plea is not None and spend == WROTE:      # v19 PLEA (Jordan: letters are capped, they do not eat what a person may do): an owed answer takes none of the five, and a petition gets one
             if plea in replied:
@@ -2026,9 +2101,11 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if r.form == ORDER:
             ordered.add((c.verb, c.subject))
         if (together is not None or r.form == SMALL) and width > 1:
-            joins[SMALL if r.form == SMALL else together] = sc
+            joins[SMALL if r.form == SMALL and not rounds else together] = sc
         if r.leaves and not away:
             away, gone = True, sc
+    if not visit and 1 < width <= len(spoken) and int(allow) > 0:
+        return pack_scenes(p, order, allow, fx, mint, occasion, visit=True)
     for sc in scenes:
         for a, c in zip(sc.acts, (sc.first, *sc.lead[1:])):
             a.decided = "" if decide is None else decide(c)
@@ -2037,7 +2114,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
-                  forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead)) for n, sc in enumerate(scenes)]
+                  forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead), visit=sc is joins.get(VISIT)) for n, sc in enumerate(scenes)]
 
 
 class _Packed:

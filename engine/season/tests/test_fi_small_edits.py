@@ -69,14 +69,14 @@ def test_inquiry_refused_is_split_from_finding_none():
     checked = 0
     for verb in INQUIRIES:
         row = VERB_TABLE[verb]
-        # v12 B25.14 (S2C §3): `interview` is drawn now (`contests: "a standing"`) and refuses with its own kind, `interview.refused`, which is undeposited too;
-        # its `Failure` is `interview.declined`, a deed both parties hold (A-81), not a finding.
-        refused, failed = (("interview.refused", "interview.declined") if verb == "interview" else ("inquiry.refused", "finding.none"))
+        # v12 B25.14 (S2C §3): `interview` refuses with its own kind, `interview.refused`, which is undeposited too;
+        # its `Failure` kinds are what one who was asked says instead of an answer, deeds both parties hold (A-81), not a finding.
+        refused, failed = (("interview.refused", ("interview.declined", "interview.unknown")) if verb == "interview" else ("inquiry.refused", ("finding.none",)))
         assert set(row.emits_on_refusal) == {refused}, (verb, row.emits_on_refusal)   # the refusal union, no `draw` kind
         checked += 1
         if row.emits_by_degree:                      # the graded rows keep their `Failure` kind
             # v12 B26.15: a failed `surveil` also shows the watcher (`watcher.seen`).
-            assert row.emits_at("Failure") == (failed,) + (("watcher.seen",) if verb == "surveil" else ()), verb
+            assert row.emits_at("Failure") == failed + (("watcher.seen",) if verb == "surveil" else ()), verb
             checked += 1
     assert checked >= 10 and {"inquiry.refused", "finding.none"} <= set(EVENT_KINDS) and {"inquiry.refused", "interview.refused"} <= UNDEPOSITED_KINDS
 

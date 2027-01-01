@@ -6,6 +6,7 @@ from __future__ import annotations
 from ..boot.realm import build_realm, draw_tension
 from ..data import tensions
 from ..harness import arms
+from ..queries.world_q import presence_map
 from ..state.carriers import Act
 
 
@@ -34,9 +35,11 @@ def test_a_card_removed_shuffled_or_its_drawing_swapped_changes_the_world_and_is
 
 def test_a_lesson_learned_moves_the_next_chance_and_the_same_success_twice_moves_none():
     w = build_realm(0)
-    actor, bystander = sorted(p for p in w.persons if w.persons[p].weight == 1)[:2]
+    actor, teacher = next(who[:2] for who in ([x for x in there if w.persons[x].weight == 1] for there in presence_map(w).values()) if len(who) > 1)
+    bystander = next(p for p in sorted(w.persons) if w.persons[p].weight == 1 and p not in (actor, teacher))
+    w.persons[actor].capability, w.persons[teacher].capability = {}, {"arms": 5}      # a lesson needs a better teacher (ED-FA-0158)
     # v19 ROLLS: the lesson is in `arms`; a first lesson in `argue` moved only `challenge`'s odds, and no die is thrown for one now.
-    lesson = Act(id="measure-lesson", actor=actor, verb="train", payload={"subject": actor, "kind": "arms"})
+    lesson = Act(id="measure-lesson", actor=teacher, verb="train", payload={"subject": actor, "kind": "arms"})
     got = arms.act_effect(w, lesson, 1, (actor, None, bystander))
     assert got["landed"], got
     assert got["control_points"] == 0 and got["control_offers"] == 0 and got["control_hash_equal"]
