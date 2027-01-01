@@ -10,10 +10,12 @@ from unittest import mock
 from engine.season.tests._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
 from engine.season.boot.chooser import chooser
 from engine.season.boot.realm import build_realm
+from engine.season.decision import assemble
+from engine.season.decision import options as O
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import world_q
 from engine.season.queries.world_q import WAR_MOOD
-from engine.season.state.carriers import Act, Claim, Event, Said
+from engine.season.state.carriers import Act, Claim, Event, Said, interior_of
 from engine.season.data.matrix import WriteClass
 from engine.season.loop.driver import mint_token
 from engine.season.state.ids import H
@@ -182,13 +184,37 @@ def test_the_holders_relief_breaks_a_siege():
     assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, CROWN_TOWN) == CROWN
 
 
-def test_a_besieger_his_treasury_cannot_feed_goes_home():
-    """game-state. With no grain in the march's treasury the siege is lifted at the next season's accounts, and the town keeps its holder. Control: the season before, it stood."""
+def test_a_besieger_is_fed_as_his_town_is_and_goes_home_when_it_has_nothing():
+    """game-state (v19 A TOWN CAN FALL). The march's seat has an empty store: while his side's towns have grain past their people's own need the siege stands into the next season, and what the army ate is gone from them and
+    from no enemy's. Control, one change: nothing to spare in those towns, and the siege is lifted at the season's accounts, the town keeping its holder. Falsifier: an army fed from the seat's store alone went home in both."""
+    for bare in (False, True):
+        w, d = _world()
+        treasury = w.offices[DUKE_SEAT].rung
+        w.rungs[treasury].stores["grain"] = 0
+        assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN) and world_q.besiegers(w)
+        line = [r for r, _there in world_q.army_larder(w, treasury)]
+        assert line[0] == treasury and line[1] == world_q.march_origin(w, KING) and HAF_TOWN not in line
+        assert all(world_q.holder_faction_of(w, r) != HAFENMARK or not world_q.at_war(w, CROWN, HAFENMARK) for r in line if w.rungs[r].kind == "settlement")
+        if bare:
+            for r in line:
+                w.rungs[r].stores["grain"] = 0
+        assert world_q.unfed(w, KING) is bare
+        kinds = _season(w, d)
+        assert ("travel.turned_back" in kinds) is bare and bool(world_q.besiegers(w)) is not bare
+        assert world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK
+
+
+def test_a_besieger_may_choose_to_storm_from_his_camp(war_at_will):
+    """game-state (v19 A TOWN CAN FALL). Sitting before the walls in a war, the commander is offered one march on the town, the storm, and no second siege of it. Falsifier: he was offered no march on his own siege at all."""
     w, d = _world()
-    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 0
-    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN) and world_q.besiegers(w)
-    assert "travel.turned_back" in _season(w, d)
-    assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000
+    _season(w, d, {KING: Act("m_war", KING, "declare", payload={"subject": HAFENMARK}, via=KING_SEAT)})
+    _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    king = w.persons[KING]
+    assert world_q.sits_before(w, KING, HAF_TOWN) and world_q.held_by_his_siege(w, king) and world_q.fields_in_reach(w, king) == (HAF_TOWN,)
+    me = interior_of(king, w.tick, w.fixtures.claim_decay())                     # what the chooser is handed
+    postures = {c.operands.get("posture") for q in world_q.questions_for(w, king) for c in O.opening_set(me, assemble(king, q, 12), q, w.fixtures) if c.verb == "march" and c.subject == HAF_TOWN}
+    assert postures == {"storm"}
 
 
 def test_the_townsfolk_beside_an_army_at_home_are_cut_by_their_whole_loss(monkeypatch):

@@ -9129,10 +9129,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
                          "give": "a standing",
                          "warrant": "a standing",
-                         # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
+                         # v19 A TOWN CAN FALL (ED-IN-0615): `seize_place` left: the field was the trial, and keeping the town is its winner's own decision;
                          # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
                          # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band
-                         "seize_place": "a task", "destroy_record": "a task", "seize": "a task"}, (
+                         "destroy_record": "a task", "seize": "a task"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "

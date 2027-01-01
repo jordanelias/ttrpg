@@ -56,9 +56,9 @@ from ..queries.world_q import (asker_of, works_under_way,
     reception,
     covenant_asks,
     _warrant_custody_seat,
-    may_take_in_person, occupying_faction, place_seizable_by, hold_rung,
+    may_take_in_person, occupying_faction, hold_rung,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
+    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD, war_called,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
@@ -89,7 +89,6 @@ from ..state.gate import (
 from ..state.ids import H
 
 from .effects_shared import _new_oblige_term, _operand, effect_for
-from .effects_economy import _fall                       # B23.04: `seize_place`'s Partial, `raze`'s formula
 
 # v9 SC-02 `22b` step 24: the kind a pursuit write earns, read off its matrix row (`write_matrix.yaml`
 # `(Person, pursuits)`, `emits:`), never spelt here; a row emitting other than one kind fails at import.
@@ -1998,30 +1997,11 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     return _take_hold(w, a, land, held, _SEIZED_RUNG, seats=seats)
 
 
-# B23.04: the kind a resisted seizure earns, `seize_place`'s Partial band read off its row (never spelt here).
-_SEIZE_RESISTED, = VERB_TABLE["seize_place"].emits_by_degree[DEGREE_LABEL[Degree.PARTIAL]]
-
-
 @effect_for("seize_place")
 def _eff_seize_place(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """B23.04 (MAT-D §6, the Rung half; A-58, A-66): A SEAT TAKES THE PLACE ITS FACTION OCCUPIES, ONE DRAW OVER FOUR BANDS (`contests: "a task"`, `raze`'s shape). At
-    Overwhelming and Success (and a flat fold, `res` None) it is `_seize_rung`, the one tail: the seizer's `hold` opens, the holder's closes, and each seat
-    anchored on the place itself whose row carries `revocation: holder_of_rung` closes with it (`seats_on`, B23.02; the seats stand vacant; a seat on a rung beneath is not carried). At Partial each garrison Site of the place
-    (`world_q.garrison_sites`, the one owner) falls by `_fall` (`raze`'s Partial; `_fall` already scales by the band), on the licence its Success would pass
-    (`place_seizable_by`: an occupier the seat's purview does not carry to a place's own hold is refused title, so it damages nothing either): the place resisted. Failure is the fold's (`seize.resisted`, no Change). A place the seat's faction holds is declined, as `_seize_rung` declines it."""
-    rid = _operand(a, "subject")
-    if res is None or res.degree != DEGREE_LABEL[Degree.PARTIAL]:
-        return _seize_rung(w, a, rid)
-    if place_seizable_by(w, a.via, rid) is None or not may_take_in_person(w, a.via, a.actor, rid):
-        return NO_CHANGE
-    falls = [(s, n) for s in garrison_sites(w, rid) if (n := _fall(w, s, res)) > 0]
-    if not falls:
-        return NO_CHANGE
-
-    def perform() -> None:
-        for s, n in falls:
-            s.condition = max(0, s.condition - n)
-    return Change(tuple(Subject.entity("sites", s.id, earns=_SEIZE_RESISTED, fields=("condition",)) for s, _ in falls), perform)
+    """B23.04 (MAT-D §6, the Rung half; A-58, A-66): A SEAT TAKES THE PLACE ITS FACTION OCCUPIES. `_seize_rung` whole: the seizer's `hold` opens, the holder's closes, and each seat anchored on the
+    place itself whose row carries `revocation: holder_of_rung` closes with it (`seats_on`, B23.02; the seats stand vacant; a seat on a rung beneath is not carried). No die (ED-IN-0615): the field was the trial."""
+    return _seize_rung(w, a, _operand(a, "subject"))
 
 
 _SURRENDERED = VERB_TABLE["surrender"].emits[0]

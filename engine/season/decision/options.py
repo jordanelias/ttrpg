@@ -2354,7 +2354,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
         bags = _form_fan(p, row, bags, seat, fx=fx, tick=tick, foes=foes)
     elif CLASS_SOURCED[row.verb] == "Unvoiced":      # v19 PARLIAMENT: a paper naming who votes for a town takes no form, and says what it is
         bags = [{**b, NAMES_VOTE_KEY: True} for b in bags]
-    return _amount_of_share(p, row, _fed_postures(p, bags, fx, seat), fx, seat)
+    return _amount_of_share(p, row, _siege_postures(bags, q), fx, seat)
 
 
 class _Offer:
@@ -2526,14 +2526,11 @@ def _known_want(p: Person, place, kind: str) -> int:
 _LEVY_TAKEN = VERB_TABLE["requisition"].emits[0]     # what one who sees a levy made holds about the two stores it touched
 
 
-def _fed_postures(p: Person, bags: list, fx: "Fixtures", seat: Optional[str]) -> list:
-    """v19 SIEGES: NOBODY SITS DOWN BEFORE WALLS WHO KNOWS THE STORE CANNOT FEED HIM. The besiegers eat from the marching seat's store (`treasury_of`); where his newest news says it holds nothing past what it is
-    already asked (`_spare`), `besiege` is no choice of his: he storms, or does not march. No news of it, no bar. [ASSUMPTION; Jordan to correct]"""
-    if not any(b.get(MARCH_POSTURE_KEY) == BESIEGE for b in bags):
-        return bags
-    treasury = treasury_of(p, seat if seat is not None else "")
-    heard = _spare(p, treasury, fx.get("default_store_kind")) if treasury is not None else None
-    return bags if heard is None or heard[1] > 0 else [b for b in bags if b.get(MARCH_POSTURE_KEY) != BESIEGE]
+def _siege_postures(bags: list, q: "Question") -> list:
+    """v19 A TOWN CAN FALL: BEFORE WALLS HE ALREADY SITS AT (the occasion `camp`), THE ONE MARCH LEFT TO MAKE IS THE STORM: to besiege again is no act. (v19 SIEGES barred a siege to whoever knew the marching seat's store
+    empty; an army is no longer fed from that store alone, `world_q.army_larder`.)"""
+    camp = {i for i, name in (q.occasions if q is not None else ()) if name == "camp"}
+    return [b for b in bags if b.get(MARCH_POSTURE_KEY) != BESIEGE or b.get("subject") not in camp]
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:

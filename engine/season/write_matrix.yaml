@@ -351,7 +351,7 @@ rows:
     # What a person is in the middle of (`state/carriers.py::Underway`). v17 M.D8: long work, which emits nothing: it is known by what it makes, on its last day, and one that ends early by what ended it.
     # M.D1: a journey, written at RESOLVE by the act that begins it, and by `loop/calendar.py::arrivals` on the day it ends, in RESOLVE's class: the end of that act.
     # M.D7: `ENC`: an army sets out, stands on its field and sits down before a place at ENCOUNTER (`loop/encounter.py`), where its march is fought.
-    # `MAT`: a besieger whose march's treasury cannot feed him goes home (`loop/matter.py::_standing_ration`).
+    # `MAT`: a besieger who cannot be fed goes home (`loop/matter.py::_standing_ration`).
     steps:   [MAT, RES, ENC]
     class:   "MATTER/ACTS"
     social:  "false"
