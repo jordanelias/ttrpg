@@ -126,7 +126,7 @@ def test_a_commander_is_offered_only_the_orders_his_army_has_something_for(monke
         assert [e.kind for e in _folded(w, Act(id=verb, actor=DUKE, verb=verb, payload={"subject": rid}, via=None))] == [kind]
     assert _formed_on(w, DUKE, rid) <= {"recruit"}, "no man waits and no unit is wanted"
     w.records[rid].subject_matter = _armyrecord().new(VARFELL)
-    assert [e.kind for e in _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))] == ["army.recruited"]
+    assert [e.kind for e in _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))] == ["army.recruited", "men.levied"]
     assert "recruit" not in _formed_on(w, DUKE, rid), "raised to its strength, though he has read nothing of it"
 
 

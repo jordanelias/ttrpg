@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
+from ..data.instruments import ALSO_KEY, UNLESS_KEY
 from ..data.verbs import counterparty_of
 from engine.substrate.names import CANONICAL
 
@@ -332,7 +333,9 @@ class Words:
         if kind == "petition":
             return f"a petition about {about('terms')}"
         if kind == "dispensation":
-            return (self.t.papers.get(m.get("form")) or self.t.papers["*"]).format(about=about("terms"))
+            called = (self.t.papers.get(m.get("form") or ("warrant" if m.get("warrant") else "*")) or self.t.papers["*"]).format(about=about("terms"))
+            touched = [self.name(x) for x in m.get("touches") or () if x != m.get("terms")]
+            return (f"{self.name(m['by'])}'s {called.removeprefix('the ')}" if m.get("by") else called) + (f", to raise men from {' and '.join(touched)}" if touched else "")
         if kind == "case":
             return f"the case against {about('terms')}"
         if kind == "challenge":
@@ -436,10 +439,14 @@ class Words:
             return (self.t.stems["present_at"] if value else self.t.stems["absent"]).format(whom=v, value=whom)
         if stem == "card" and value:
             v = next((c.text for c in tensions_data.deck() if c.id == rest), "something befell the place")
+        if stem == UNLESS_KEY:
+            v = self.t.promises.get(value, v)
         if stem == "plea":
             v = {world_q.REFUSED_PLEA: "it was refused", world_q.PASSED_PLEA: "it was sent on to one above"}.get(value, "it was granted")
         if stem in _GOODS:
             v = f"{value} measure{'' if value == 1 else 's'} of {f'arms ({rest[5:]})' if rest.startswith('arms_') else rest.replace('_', ' ') or 'goods'}"
+        if stem == "capability":                        # never the number [ASSUMPTION; low; Jordan to correct: where some skill becomes great skill]
+            v = f"{'great' if value >= 4 else 'some' if value else 'no'} skill in {'argument' if rest == 'argue' else rest.replace('_', ' ')}"
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
         return (self.t.stems["*"] if value is False else self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
@@ -463,23 +470,27 @@ class Words:
             wrote = [x.subject for x in e.changes]                  # their own deed's claim is about themselves as often as about whom they did it to
             hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
             return self.act(act, e.kind, hurt, (hurt,))
-        if c.predicate in ("news.told", "news.untold") and c.teller is None and (told := self._told_them(p, link.get(c.id), c.predicate)):
+        if c.predicate in ("news.told", "news.untold") and c.teller is None and (told := self._told_them(p, c, link.get(c.id))):
             return told
         return self.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if row.own else ""), c.touched)
 
-    def _told_them(self, p, event, kind: str) -> str:
-        """What was said to `p`'s own face or in a letter to them, where no claim of theirs says it already (they knew it, or did not believe it), `""` where it was not said to them. Whom the teller saw do
+    def _told_them(self, p, c, event) -> str:
+        """What was said to `p`'s own face or in a letter to them, where no claim of theirs says it already (they knew it, or did not believe it), `""` where it was not said to them, or they no longer hold who it was that spoke to them that day. Whom the teller saw do
         it is left out, for a hearer may not have caught it, and that it was a lie is never said."""
-        act = causing_act(self.w, event) if event is not None and event.kind == kind else None
+        act = causing_act(self.w, event) if event is not None and event.kind == c.predicate else None
         d = act.payload if act is not None and isinstance(act.payload, dict) else {}
         said = d.get("said")
-        if said is None or d.get("to") != p.id or act.actor == p.id or any(c.teller == act.actor and (c.subject, c.predicate) == (said.subject, said.predicate) for c in p.ledger):
+        if act is not None and not any((x.when, x.lap) == (c.when, c.lap) and act.actor == getattr(x.value, "who", None) for x in p.ledger):
             return ""
-        return f"{self.name(act.actor)} told {self.name(p.id)} that {self.claim(said.subject, said.predicate, said.value, '', said.touched)}" + ("" if kind == "news.told" else ", and was not believed")
+        if said is None or d.get("to") != p.id or act.actor == p.id or any(x.teller == act.actor and (x.subject, x.predicate) == (said.subject, said.predicate) for x in p.ledger):
+            return ""
+        return f"{self.name(act.actor)} told {self.name(p.id)}{'' if c.predicate == 'news.told' else ', who did not believe it,'} that {self.claim(said.subject, said.predicate, said.value, '', said.touched)}"
 
     def vague(self, text: str, p) -> bool:
         """Whether a sentence of `say`'s leaves out who or what, and is not about `p`."""
-        return bool(VAGUE.search(text)) and self.name(p.id) not in text
+        me = re.escape(self.name(p.id))
+        text = re.sub(rf"^.+? told {me}(?:, who did not believe it,)? that ", "", text)          # whom it was said to is no part of what it says
+        return bool(VAGUE.search(text)) and not re.search(me, text)
 
     def _befell(self, kind: str, subject) -> bool:
         """Whether the reader can tell that a death or a wound befell `subject`, who may be claimed for having dealt it: they hold that the one is dead, or saw such a thing
@@ -503,9 +514,11 @@ class Words:
         template = next((text for key, text in self.t.choices.items() if key.startswith(f"{verb}@") and key.partition("@")[2] in carried), self.t.choices[verb])
         name = lambda x: "themselves" if x == me else self.name(x)
         plan = (ops.get("subject_matter") or {}).get("plan")
-        how = f"a {plan}" if plan else ORDERS[ops["deed"]].format(self.name(ops.get("dest"))) if ops.get("deed") in ORDERS else ", ".join(ops[k] for k in MANNERS if isinstance(ops.get(k), str))
+        promise = ops.get(UNLESS_KEY) or ops.get(ALSO_KEY)
+        how = self.t.promises[promise] if promise else f"a {plan}" if plan else ORDERS[ops["deed"]].format(self.name(ops.get("dest"))) if ops.get("deed") in ORDERS else ", ".join(ops[k] for k in MANNERS if isinstance(ops.get(k), str))
         said = ops.get("said")
-        return template.format(whom=name(subject), to=name(ops.get("to")) if ops.get("to") else "someone", how=how.replace("_", " "), said="" if said is None else self.said(said)) + (", in confidence" if ops.get("in_confidence") is True else "")
+        text = template.format(whom=name(subject), to=name(ops.get("to")) if ops.get("to") else "someone", how=how.replace("_", " "), said="" if said is None else self.said(said)) + (", in confidence" if ops.get("in_confidence") is True else "")
+        return as_they(text, self.name(me)) if me in self.names else text                     # a cause or a paper may name them
 
     def because(self, labels) -> list:
         """What spoke for an act, one clause a label (`decision/choose.py::spoken_for`; `Act.decided`, split)."""
