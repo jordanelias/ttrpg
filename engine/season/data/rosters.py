@@ -1548,6 +1548,23 @@ GROUNDS = _load_grounds(_roster_rows("grounds"))
 PROCEEDING_ENDS = roster("proceeding_ends", ordered=True)
 ISSUE_RUNGS = _load_issue_rungs(_roster_rows("issue_rungs"), GROUNDS)
 PROCEEDING_MOVES = _load_proceeding_moves(_roster_rows("proceeding_moves"), tuple(ISSUE_RUNGS))     # after the rungs: a `capability:` map is keyed by them (B24.04)
+PLAIN_RUNG = "fact"      # an `ISSUE_RUNGS` member: what a talk with no issue ladder is about: the thing said, and nobody disputes what a word means
+
+
+def _move_skills(moves: dict) -> dict:
+    """WHICH SKILL A SPEECH DRAWS ON (ED-FA-0158): `{what the speaker does: {the rung argued: skill}}`, for the four things that roll; `None` is a sitting with no issue ladder, read at `PLAIN_RUNG`. An argument
+    that answers a point and an answer to an exhibit are one skill, `answer`'s."""
+    out = {}
+    for does, move in (("raises", "argue"), ("answers", "answer"), ("presses", "press"), ("impugns", "impugn")):
+        cell = moves[move]["capability"]
+        by_rung = dict(cell) if isinstance(cell, dict) else dict.fromkeys(ISSUE_RUNGS, cell)
+        out[does] = {**by_rung, None: by_rung[PLAIN_RUNG]}
+    return out
+
+
+MOVE_SKILLS = _move_skills(PROCEEDING_MOVES)
+#: making a case, and meeting one, in plain talk
+ARGUING_SKILL, ANSWERING_SKILL = MOVE_SKILLS["raises"][None], MOVE_SKILLS["answers"][None]
 AUTHORITIES = roster("authorities", ordered=True)
 AUTHORITY_BY_FACTION = _load_authority_by_faction(roster_map("authorities", "by_faction"), AUTHORITIES, roster("factions"),
                                                   roster_map("role_templates", "by_faction"))

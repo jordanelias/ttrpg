@@ -13,7 +13,7 @@ from engine.season.queries.inputs import Cond, Input, Present, Rite, Sitting
 
 def _p(pid, side=None, decides=False, weight=1):
     return Present(id=pid, weight=weight, side=side, decides=decides, focus=4.0, reason=4.0, attunement=4.0,
-                   presence=4.0, grace=4.0, will=4.0, rank=0.0)
+                   presence=4.0, grace=4.0, will=4.0)
 
 
 def _rite(close="bench", turns=2, moves=(("for", ("argue", "rest")), ("against", ("argue", "rest")))):

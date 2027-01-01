@@ -38,7 +38,7 @@ from .requires import (
     CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
-from .rosters import (
+from .rosters import (MOVE_SKILLS,
     CHALLENGE_KIND,
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
     FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
@@ -1889,7 +1889,7 @@ QUANTITY_STEMS = _quantity_stems(VERB_TABLE)
 # verb, not the skill (`inquiry` serves `examine`, `surveil` and `research`, which rely on different attributes). The skill row's
 # `base:` and `opposed_by:` columns, and `VOCATION_ATTRIBUTE` and `VOCATION_OPPOSED_BY` read off them, are deleted.
 VERB_CAPABILITY = {row.verb: row.capability for row in VERB_TABLE.values() if row.capability not in ("", "none")}
-VOCATIONS = frozenset(VERB_CAPABILITY.values())
+VOCATIONS = frozenset((*VERB_CAPABILITY.values(), *(skill for does in MOVE_SKILLS.values() for skill in does.values())))      # what can be taught: the skill of any act, and of any move in a sitting (ED-FA-0158)
 #: The verbs that give a verdict: their band says whether the matter carried, never how well it was judged, so every verdict given is practice (ED-FA-0158).
 VERDICT_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.contests == "a verdict")
 #: The verbs that are only ever a word in passing (every proceeding they open is abridged): no practice in the skill they roll, or whoever talks most would argue best (ED-FA-0158).

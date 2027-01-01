@@ -5014,20 +5014,19 @@ rosters:
       the hearing's `present`, `answer`, `impugn` and the bench's `rule`, `adjourn` to THIS roster, never a second one; `descends: true`
       (optional, a bool) says a yield also descends one rung of a type that has an issue ladder (`concede`'s). The sitting reads `descends`
       and the hearing's five rows; a rite lists the moves it admits, and the `default` and `inquisition` rites name them.
-      `capability` is a skill id, or a map from EACH `issue_rungs` member to one: the rung argued is what is in issue (D-U1-03), so `argue`
-      and `answer` draw on `law` on a rung of procedure or definition and on `argue` on one of fact or justification. A drawing move carries
-      one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A map's rungs are read at the
-      first rung of a rite's `issues` only (`sigma.py`, `rite.issues[0]`); `sigma._rank_key` reads the single-id rows.
-      [ASSUMPTION; Jordan to correct: every drawing move reads one skill at a rung, `press` and `impugn` too -- basis: ED-FA-0158's page (what a law or treaty means suits who knows the
-      law); `Present.rank` is one number a sitting; revert: `argue` on those two rows, and no rite may open on `definition`.]
+      `capability` is a skill id, or a map from EACH `issue_rungs` member to one: the rung argued is what is in issue (D-U1-03), so every
+      drawing move draws on `law` on a rung of procedure or definition; on one of fact or justification `argue` draws on `argue`, the rest on `rebut` (ED-FA-0158). A drawing move carries
+      one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A sitting with no issue ladder is read at `fact`.
+      An `argue` that answers the other side's point draws on `answer`'s skill, and one that raises a new point on its own. Whoever a speech is meant to move, and whoever is pressed, stand against it with `answer`'s skill too, and so does whoever an
+      act that draws on `argue` is done to outside any sitting (`sigma._resisting_skill`). The module reads the skill at the rung being argued, by what the speaker does (`proceeding.rank`). [ASSUMPTION; Jordan to correct]
     rows:
       - {id: argue,   effect: track,   draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
-      - {id: press,   effect: strike,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
+      - {id: press,   effect: strike,  draw: true,  capability: {procedure: law, definition: law, fact: rebut, justification: rebut}}
       - {id: concede, effect: yield,   draw: false, descends: true}
       - {id: rest,    effect: none,    draw: false}
       - {id: present, effect: exhibit, draw: false}
-      - {id: answer,  effect: answer,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
-      - {id: impugn,  effect: impugn,  draw: true,  capability: {procedure: law, definition: law, fact: argue, justification: argue}}
+      - {id: answer,  effect: answer,  draw: true,  capability: {procedure: law, definition: law, fact: rebut, justification: rebut}}
+      - {id: impugn,  effect: impugn,  draw: true,  capability: {procedure: law, definition: law, fact: rebut, justification: rebut}}
       - {id: rule,    effect: rule,    draw: false}
       - {id: adjourn, effect: adjourn, draw: false}
 
