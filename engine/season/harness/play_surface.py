@@ -95,6 +95,8 @@ from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
+from ..queries.inputs import Choice, PlayHost
+from ..seam.wrappers.sigma import PROCEEDING_ROLE
 from ..queries.person_q import known_persons, COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
@@ -337,7 +339,7 @@ class SurfaceRow:
 def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
                   on_build: Optional[Callable[[Any], None]] = None, on_drive: Optional[Callable[[SeasonDriver], None]] = None,
                   answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True,
-                  reply: Optional[Callable[[Any, Any, tuple], Any]] = None, follow: Optional[Callable[[Any, Any, Any, tuple], Any]] = None,
+                  reply: Optional[Callable[[Any, Any, tuple], Any]] = None, follow: Optional[Callable[[Any, Any, Any, tuple], Any]] = None, turn: Optional[Callable[[Any], Any]] = None,
                   take_up: Optional[Callable[[Any, str, Sequence], Any]] = None) -> tuple:
     """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
@@ -386,7 +388,9 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
     choose = dispatching_chooser(auto, overrides)
     held = {pid: continuations(w, w.persons[pid]) for pid in seats}
     for n in range(seasons):
-        d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        # FIELDWORK: a pressing is argued turn by turn by whoever plays either side of it (`turn`)
+        host = None if turn is None else PlayHost(frozenset(held), deciders={PROCEEDING_ROLE: turn}, asks=lambda pid, inp, act: act is not None and act.verb == KIND_VERB[ASKED_KIND])
+        d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"), host=host)
         if take_up is None or n + 1 == seasons:
             continue
         for was in tuple(held):
@@ -1211,6 +1215,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     scene and one day on it, and after that first question he is asked what next (`follow_up`), anybody there and on anything he has heard, until he leaves it.
     WHERE HE HAS JUST BEEN ANSWERED (FIELDWORK): `{"follow_up": {"from", "about", "heard", "asks": [{"who", "on", "press"}, ...]}}`: what was said to him (or the kind of Event that came instead), and what he may ask
     next. The reply is `{"ask": index}`, or `null` to leave it there.
+    WHERE HE PRESSES SOMEBODY, OR IS PRESSED (FIELDWORK, ED-FI-0060): a `follow_up`'s `asks` may hold one with `press: true`, on what somebody would not say. It is argued turn by turn: `{"turn": {...}}`, a
+    `View` with its `options` (`move`, `ground`, `item`, `relation`, and what he makes of each). The reply is `{"move": index}`, or `null` to leave that turn to himself.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
     v19 MEANWHILE: a seated person is asked first, and between a line going out and its reply being read everyone else chooses (`SeasonDriver.meanwhile`), so a client that reads its
@@ -1323,6 +1329,13 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             raise refused(n, "no such answer", '`{"say": index | null}`')
         return None if n is None else options[n]
 
+    def turn(view: Any) -> Any:
+        need = '`{"move": index | null}`'
+        n = ask({"turn": wire(view)}, need).get("move")
+        if n is not None and not (type(n) is int and 0 <= n < len(view.options)):
+            raise refused(n, "no such move", need)
+        return None if n is None else Choice(*(getattr(view.options[n], k) for k in Choice._fields))
+
     def follow(p: Any, asked: Any, heard: Any, options: tuple) -> Any:
         who, need = None if asked is None else asked.payload["subject"], '`{"ask": index | null}`'
         n = ask({"follow_up": {"person": p.id, "from": who, "about": None if asked is None else asked.payload.get(TOPIC_OPERAND) or who, "season": built[0].tick, "heard": heard if heard is None or isinstance(heard, str) else wire(heard._asdict()), "asks": [o._asdict() for o in options]}}, need).get("ask")
@@ -1340,7 +1353,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         return chosen
 
     try:
-        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, reply=reply, follow=follow, record=False, take_up=take_up)
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, reply=reply, follow=follow, turn=turn, record=False, take_up=take_up)
     except Forbidden as e:
         if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
             raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick

@@ -1724,7 +1724,7 @@ def _sequence_refusal(self, w: "World", a: Act, *in_hand: list) -> list:
 _HANDED_BAND = DEGREE_LABEL[Degree.SUCCESS]
 
 
-def _replies(self, w: "World", token: Token, a: Act, landed: float = 0.0) -> list:
+def _replies(self, w: "World", token: Token, a: Act, landed: Optional[float] = None) -> list:
     """FIELDWORK: THE ONE ASKED ANSWERS IN THE SAME SITTING (`decision/choose.py::what_they_answer`; a played person's own `reply`). What they say is an act of theirs like any telling or
     lie, formed by the asking (`Act.prompt`, the fold's `formed`), and it is done once chosen: it takes no draw and none of their five. `interview.declined` where they will not say,
     `interview.unknown` where they know nothing of it."""
@@ -1743,22 +1743,25 @@ def _replies(self, w: "World", token: Token, a: Act, landed: float = 0.0) -> lis
 def _press(self, w: "World", token: Token, a: Act, lead: Act, sc: Any) -> list:
     """FIELDWORK (ED-FI-0060; HAVE IT OUT): `a` WAS REFUSED, AND THE ONE WHO ASKED HAS IT OUT WITH THEM: the sitting `arrangements.yaml: pressing`, a played person making
     their own moves (`_host`). Nothing is decided by it: the one pressed chooses again what to answer, and how far it brought them round is one reason among theirs. `[]` where no such sitting can be
-    held. Once in a visit, and whoever was pressed is asked nothing more that day (`_follow_ups`)."""
+    held. Once in a visit, once in a season on one matter with one person, and whoever was pressed is asked nothing more that day (`_follow_ups`)."""
     who, on = a.payload["subject"], a.payload.get(TOPIC_OPERAND) or a.payload["subject"]
     q = Act(H(w.world_seed, w.tick, a.actor, f"presses:{a.id}"), a.actor, a.verb, payload={"subject": who, TOPIC_OPERAND: on, QUESTIONING_KEY: PRESS}, day=a.day, form=SMALL, prompt=lead.id, scene=sc.id)
-    held = sit(w, q, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{q.id}"), topic=on, parties=(a.actor, who), proceeds=(ARRANGEMENTS["pressing"], "full", None, None), host=self._host)
+    held = sit(w, q, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{q.id}"), topic=on, parties=(a.actor, who), proceeds=(ARRANGEMENTS["pressing"], "full", None, None),
+               host=self._host) if self._admits(w, q, VERB_TABLE[q.verb])[0] else None        # they may have died, been taken or gone since they were asked
     if held is None:
         return []
     w.acts.append(q)
     sc.acts.append(q)
+    self._realised.setdefault(a.actor, set()).add((PRESS, who, on))
     out = self._fold(w, token, q, Resolution(DEGREE_LABEL[Degree.PARTIAL], {k: held[k] for k in _SITTING_KEYS}), formed=lead.id)
-    out += _replies(self, w, token, q, landed=beats[-1].mood if (beats := held["proceeding"].beats) else 0.0)        # the one pressed is the only one who decides, so the room's lean is theirs
+    moved = (dict(held["proceeding"].state.tracks)[who] - dict(held["starts"])[who]) / w.fixtures.get("mood_scale")       # theirs alone, whoever stands by: how far it took them from where they stood
+    out += _replies(self, w, token, q, landed=max(-1.0, min(1.0, moved)))
     for e in out:
         self.act_of.setdefault(e.id, q)
     return out
 
 
-def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = None) -> list:
+def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = None, may_press: bool = False) -> list:
     """FIELDWORK, THE SAME DAY'S FOLLOW-UP: A PLAYED PERSON WHO HAS JUST BEEN ANSWERED MAY ASK AGAIN, until they stop or nobody has the patience. In an ordinary meeting, whoever they are with, on what
     the answers have named. Going round a town (`sc`, a visit), anybody about it, on that and on the matters of their own. `a` is the act it follows, `done` each question already put and what came
     of it, `[(act, its Events)]`. Each is an `interview` of its own, part of the meeting it follows: it takes no day and none of their five.
@@ -1773,7 +1776,7 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
     turned_away = set(sc.noes) if sc is not None else set()
     met, asked, worn, named, more = {}, set(), {}, {}, []
     last, heard = None, None
-    refused, may_press = {}, sc is not None and not any(VERB_TABLE[x.verb].presses for x in sc.acts)        # one press in a visit, an argument or this
+    refused: dict = {}          # `may_press`: the visit has not had its one press, an argument or this
 
     def note(q: Act, events: list) -> None:
         nonlocal last, heard
@@ -1784,7 +1787,7 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
         named.setdefault(on)
         named.update(dict.fromkeys(x for x in (() if said is None else named_in(said))
                                    if x != a.actor and (x in known or x in said.chain or w.class_of(x) is not None)))       # somebody who has died unheard of is asked about like anybody
-        if heard == ASKED_ANSWERS[WILL_NOT_SAY] and not pressed(q.payload):
+        if heard == ASKED_ANSWERS[WILL_NOT_SAY] and not pressed(q.payload) and (PRESS, who, on) not in self._realised.get(a.actor, ()):
             refused[FollowUp(who, on, True)] = q
         if events[0].kind == ASKED_KIND:
             met.setdefault(who)
@@ -1805,9 +1808,9 @@ def _follow_ups(self, w: "World", token: Token, a: Act, done: list, sc: Any = No
         if taken not in options:
             raise Forbidden(f"{a.actor} asked {taken!r} next, which is none offered", "loop/resolve.py::_follow_ups", needs="one of `options`, or `None`", law="FIELDWORK")
         if taken.press:
-            may_press = False
-            events = _press(self, w, token, refused[taken], a, sc)
+            events = _press(self, w, token, refused.pop(taken), a, sc)
             if events:
+                may_press = False
                 note(self.act_of[events[0].id], events)
                 more += events
             continue
@@ -2332,11 +2335,13 @@ def resolve(self, token: Token, acts: list[Act],
         if sc is None or not sc.visit:
             continue
         done = [(q, got) for q in sc.acts if q.verb == KIND_VERB[ASKED_KIND] and (got := [e for e in out if (x := self.act_of.get(e.id)) is not None and q.id in (x.id, x.prompt)])]
+        may_press = not any(e.degree is not None and (x := self.act_of.get(e.id)) is not None and x.scene == sc.id and VERB_TABLE[x.verb].presses for e in out)       # an argument it held
         if self._follow is not None and self._follow(sc.actor) is not None:
-            out.extend(_follow_ups(self, w, token, sc.acts[0], done, sc))
-        elif sc.actor in w.persons and not held_in_place(w, sc.actor) and not any(VERB_TABLE[x.verb].presses for x in sc.acts):
+            out.extend(_follow_ups(self, w, token, sc.acts[0], done, sc, may_press))
+        elif may_press and sc.actor in w.persons and not held_in_place(w, sc.actor) and sc.actor not in getattr(self._host, "persons", ()):        # a player presses by their own choice
             me = interior_of(w.persons[sc.actor], w.tick, w.fixtures.claim_decay())
-            q = next((q for q, got in done if got[-1].kind == ASKED_ANSWERS[WILL_NOT_SAY] and presses(me, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"], sc.occasion, w.fixtures)), None)
+            q = next((q for q, got in done if got[-1].kind == ASKED_ANSWERS[WILL_NOT_SAY] and (PRESS, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"]) not in self._realised.get(sc.actor, ())
+                      and presses(me, q.payload["subject"], q.payload.get(TOPIC_OPERAND) or q.payload["subject"], sc.occasion, w.fixtures)), None)
             out.extend(_press(self, w, token, q, sc.acts[0], sc) if q is not None else ())
 
     # B08.05 (`RIVAL` 3): THE REASON AN ACT FOLDED WHERE IT DID RIDES ITS EVENTS -- the net of the precedence draw that placed it, as a read
