@@ -57,7 +57,7 @@ lanes:
       - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
         added: 1
         behaviour: >-
-          of those who have heard of one of two strifes, only those with a town, a tie, a wrong or a waiting plea in common share anything with it; one of the same house, and one who has not heard, do not
+          of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
   engine:
     base: 1017
     warrants: []
