@@ -173,7 +173,15 @@ PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows who
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
 LEASE_FORM = "farm"
-assert {ACCORD_FORM, LEASE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord` or `farm` row"
+HOMAGE_FORM, HOMAGE_PREDICATE = "homage", "homage"
+
+
+def homage_to(lord: str) -> str:
+    """ED-FA-0144: WHAT HOMAGE RESTS ON, the Proposition that one is `lord`'s sworn man: one for each who takes homage, and no house, so a yes ties one person to another and moves nobody from theirs."""
+    return f"{HOMAGE_PREDICATE}:{lord}"
+
+
+assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm` or `homage` row"
 
 #: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
 #: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Any promise a form here already has a maker make to the one it is made with may be asked.

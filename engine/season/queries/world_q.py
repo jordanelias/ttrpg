@@ -117,7 +117,7 @@ from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
 from .person_q import CAPABILITY_CLAIM, HELD_BY_PREDICATE
 from .person_q import (
-    house_named, COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
+    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
 # v9 IN-57: `attention_key`'s tier 2 scores a deed claim by `deed_valence`, one owner per factor.
 from .person_q import (
@@ -8427,7 +8427,7 @@ def _in_person(said: "dict | None") -> bool:
 def terms_in_hand(w: World, p: Person) -> tuple:
     """A PAPER PUT IN HIS HAND, OR SENT TO HIM, ASKS FOR AN ANSWER (v19 AGREEMENTS, DELIVERED; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the `terms_held` row]):
     for each paper of terms addressed to him, on his own live `hold` or read by post and never in his hand, that he has read and has neither answered nor refused, its TERMS (which `commit` answers: he gives his word) and the PAPER
-    (which `evade / defy` answers: he refuses it); holding it to think is doing neither. The terms of another house only where he may take them up (`joinable`, or family known to be in it). A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
+    (which `evade / defy` answers: he refuses it); holding it to think is doing neither. A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
     terms no older than his reading. Refused: his own lost or refused `commit` on them since. Void: the paper is gone from his hand, is no more, or is replaced by a
     newer one of its maker's on the same terms. It is refused the same way in hand or by post (`evade / defy`, v19 DECLINE, ASKED). His own edges and ledger; never the World's
     reading of who made it or whether it binds."""
@@ -8462,10 +8462,7 @@ def terms_in_hand(w: World, p: Person) -> tuple:
         failed = {(d.when, d.lap) for d in since if d.predicate in lost}      # it names him and no terms: the terms are what else that act taught him, at the same moment
         if any(_word_answers(w, t, c.when) for t in words) or any(d.subject == terms and (d.when, d.lap) in failed for d in since):
             continue
-        out.add(c.subject)      # the paper: `evade / defy` answers it (v19 DECLINE)
-        # A HOUSE THEY THINK NO BETTER OF THAN THEIR OWN IS NOT TAKEN BECAUSE A LETTER ASKS (`joinable`'s rule, by the other road), unless family of theirs is known to be in it: they may still say no
-        if joinable(w, p, (terms,)) or any(house_named(p.ledger, t.object) == terms for t in p.tenures if t.kind == "kin" and t.live):
-            out.add(terms)
+        out |= {c.subject, terms}      # the paper: `evade / defy` answers it (v19 DECLINE); what it rests on, never a house (ED-FA-0144): `commit`
     return tuple(sorted(out))
 
 

@@ -39,6 +39,8 @@ import dataclasses
 
 import pytest
 
+from ..data.instruments import homage_to
+
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, HEAD_SEATS, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
@@ -105,7 +107,7 @@ def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_has_align
     assert row.eligibility == ("remit:issue",), "an `own` alternative would let anyone mint a treaty (K-14)"
     assert row.beneficiary == "to" and row.counterparty == "to"
     assert row.stratum == "social", "a `binding_decision` row's kinds are chronicled by kind"
-    assert row.writes == ("Record.exists", "Record.stages", "Tenure.since")
+    assert row.writes == ("Record.exists", "Record.stages", "Proposition.exists", "Tenure.since")
     assert row.emits == ("covenant.offered",)
     assert "covenant" in resolvable_verbs()
     assert "covenant" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
@@ -385,52 +387,30 @@ def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
     assert breaches(w2, w2.persons[DUKE]) == (OTHER,), "the maker reads the rent unpaid, which he can only do knowing the terms"
 
 
-def test_a_sworn_mans_renewed_word_on_his_houses_homage_binds():
-    """game-state. He swore to the house a season ago: handed homage on it, he is offered `commit` again, and the renewed word puts it in force. CONTROL: with no paper in his hand a second word is refused."""
+@pytest.mark.parametrize("post", [False, True])
+def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
+    """ED-FA-0144. The head of a house swears homage to a lord of another, by a paper in hand or by post: both keep their word to it, it binds, and they are of their own house as before. CONTROLS: a second word with no second
+    paper is refused; no lease and no accord is made on a house, a yes to which would be to join it."""
     w, d = _world()
-    pid = _utter(w, d)
-    w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
-    w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
-    w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))      # a creed's homage is drawn by one of its own: his membership is his word
+    if post:
+        _move(w, OTHER, "R")
+    house = _utter(w, d)
+    w.propositions[house] = dataclasses.replace(w.propositions[house], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
+    own = dataclasses.replace(w.propositions[house], id="prop:own", subject=OTHER)
+    w.propositions["prop:own"] = own
+    w.add_tenure(Tenure("sworn", OTHER, "prop:own", "commit", since=0))
+    w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
     w.tick += 1
-    assert _accepts(w, d, pid) == ["commitment.refused"]
-    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
-    assert covenant_in_force(w, "rec:cv_c") == 0.0, "the older word is no answer to the paper"
-    assert _commits_formed(w, pid), "the renewed word is not offered him"
-    assert _accepts(w, d, pid) == ["commitment.made"]
-    assert covenant_in_force(w, "rec:cv_c") > 0 and _live(w, OTHER, pid).count("commit") == 1
-
-    w, d = _world()          # v19 DELIVERED: the same where the paper came to him by post
-    _move(w, OTHER, "R")
-    pid = _utter(w, d)
-    w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
-    w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
-    w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))
-    w.tick += 1
-    for form in ("farm", "accord"):          # ED-FA-0144: on a house founded in play neither is made, or a yes to it would be to join
-        assert "covenant.offered" not in _draw(w, d, pid, form=form, key=f"cv_{form}")
-    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
-    assert hold_force(w, "rec:cv_c").subject == DUKE
-    assert _commits_formed(w, pid), "the renewed word is not offered him"
-    assert _accepts(w, d, pid) == ["commitment.made"]
-    assert covenant_in_force(w, "rec:cv_c") > 0 and _live(w, OTHER, pid).count("commit") == 1
-
-
-def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
-    """game-state. Joining a house needs an admission, which homage is not. CONTROL: a man of the house, or one of no known house, is offered it."""
-    mine, other = sorted(FACTION_BY_PROP)[:2]
-    row = VERB_TABLE["covenant"]
-    joined = sorted(_COMMIT_OPEN_KINDS)[0]
-    for their, offered in ((other, False), (mine, True), (None, True)):
-        w, _d = _world()
-        duke = w.persons[DUKE]
-        duke.tenures.append(Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0))      # v19 FORMS: homage goes to a man who stands lower, so the maker stands high
-        if their is not None:          # what he witnessed: OTHER giving his word, to that house
-            duke.ledger += [Claim("k", DUKE, OTHER, joined, True, 0, "firsthand", 100, "own"), Claim("k2", DUKE, their, joined, True, 0, "firsthand", 100, "own")]
-        assert "homage" not in [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)], "a maker outside the house offers it none"
-        duke.tenures.append(Tenure("own", DUKE, mine, "commit", since=0))
-        forms = [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)]
-        assert ("homage" in forms) is offered, (their, forms)
+    for form in ("farm", "accord") if post else ():
+        assert "covenant.offered" not in _draw(w, d, house, form=form, key=f"cv_{form}")
+    assert _draw(w, d, house, form="homage") == ["covenant.offered"]
+    tie = homage_to(DUKE)
+    assert w.records["rec:cv_c"].subject_matter["terms"] == tie and w.propositions[tie].subject == DUKE
+    assert not covenant_in_force(w, "rec:cv_c") and _commits_formed(w, tie) and _commits_formed(w, house) == []
+    assert _accepts(w, d, tie) == ["commitment.made"]
+    assert covenant_in_force(w, "rec:cv_c")
+    assert _live(w, OTHER, "prop:own").count("commit") == 1 and "commit" not in _live(w, OTHER, house)
+    assert _accepts(w, d, tie) == ["commitment.refused"]
 
 
 def test_an_offer_already_made_is_not_made_again_to_the_same_person():

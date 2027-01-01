@@ -4022,6 +4022,11 @@
           ],
           "forbears": [
             {
+              "by": "grantee",
+              "kind": "march.declared",
+              "over": "grantor"
+            },
+            {
               "by": "grantor",
               "kind": "tenure.closed",
               "over": "grantee"
@@ -16647,6 +16652,7 @@
           "writes": [
             "Record.exists",
             "Record.stages",
+            "Proposition.exists",
             "Tenure.since"
           ],
           "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. `_eff_covenant` mints the `dispensation` with no `force` (read as `Success`, `world_q.covenant_in_force`) and binds its maker.",

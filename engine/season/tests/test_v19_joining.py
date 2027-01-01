@@ -259,10 +259,11 @@ def test_a_believer_is_held_back_from_an_enemy_creed_and_one_who_has_turned_is_d
     assert steps(duke, old)["faith"] == 0, "a lord left their own house for a movement because they share its faith"
 
 
-def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeypatch):
-    """`joinable`'s rule by the other road: a Cardinal's offer of the Church, put in the hand of a leader of the Restoration, asks him for an answer (he may refuse it) and its terms ask only where he thinks
-    better of the Church than of his own. FALSIFIER: the terms ask one who favours his own house, as they did in season 2 of every world."""
+def test_a_letter_of_homage_asks_for_a_yes_that_leaves_them_in_their_own_house():
+    """ED-FA-0144. A Cardinal's offer of homage, put in the hand of a leader of the Restoration: he may say yes or no whatever he thinks of the Church, and a yes leaves him in the Restoration. CONTROL: nothing in the letter asks him to
+    join the Church."""
     from .test_in10_record_operands import _resolve
+    from ..data.instruments import homage_to
     church, who, cardinal = "fac_church_of_solmund", "p_npc_041", "p_npc_013"
     w = build_realm(1)
     w.step, w.frozen = Step.RESOLVE, False
@@ -274,19 +275,9 @@ def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeyp
     w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
     w.discard_caches()
     d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
-    assert world_q.terms_in_hand(w, p) == ("rec:letter",), "a yes was asked of him"
-    w.add_tenure(type(held)("t_kin", who, cardinal, "kin", w.tick))      # family he knows to be of it: then the yes is open to him, whatever he thinks of the house
+    tie = homage_to(cardinal)
+    assert set(world_q.terms_in_hand(w, p)) == {tie, "rec:letter"}
+    house = world_q.faction_of(w, who)
+    assert "commitment.made" in [e.kind for e in _resolve(w, d, Act(id="yes", actor=who, verb="commit", payload={"subject": tie}))]
     w.discard_caches()
-    assert world_q.house_named(p.ledger, cardinal) == church and set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}
-    next(t for t in p.tenures if t.id == "t_kin").until = w.tick
-    w.discard_caches()
-    assert world_q.terms_in_hand(w, p) == ("rec:letter",)
-    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
-    mine = next(t for t in p.tenures if t.kind == "commit" and t.live and t.object == "fac_restoration_movement")
-    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 0.1)
-    assert church not in world_q.terms_in_hand(w, p), "no better than his own"
-    mine.until = w.tick
-    w.discard_caches()
-    assert church in world_q.terms_in_hand(w, p), "one of no house may say yes to a house they think at all well of"
-    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
-    assert set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}, "control: nobody could ever be won over by letter"
+    assert world_q.faction_of(w, who) == house != church

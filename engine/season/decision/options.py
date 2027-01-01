@@ -35,7 +35,7 @@ from ..data.rosters import OFFERED_ONCE
 from ..queries.person_q import asks_back, offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import ALSO_KEY, ANSWERS_KEY, UNLESS_KEY, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, HOMAGE_FORM, UNLESS_KEY, homage_to, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -2411,11 +2411,9 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
 
 
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
-    """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction. v19 AGREEMENTS: NOR ON A HOUSE TO SOMEONE THE MAKER'S OWN LEDGER GIVES ANOTHER
-    (`faction_named`: joining takes an admission, which homage is not), and only by one of the house -- without the maker's own word the paper is never in force.
-    HOMAGE IS A PERSON'S, ON THE MAKER'S HOUSE: what a vassal owes and is owed is to it, so no other matter is its terms, and no company swears."""
-    if (subject not in FACTION_BY_PROP or faction_named(o.p.ledger, to) not in (None, subject)
-            or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+    """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction, of whatever house they are: it is done to the maker, and a yes moves nobody from theirs (ED-FA-0144, `instruments.homage_to`).
+    Only by one of the house they speak for, and on no other matter; no company swears."""
+    if (subject not in FACTION_BY_PROP or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
         return False
     if to is not None and to.startswith(COHORT_PREFIX):
         return False
@@ -2478,7 +2476,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
                          for a in addressees_of(s))
     return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
             and (b.get("subject") != TITHE_PROP or INSTRUMENTS[f].offered_when == "church_on_land")      # v19 PARISH: the tithe's question is drawn up as a tithe and nothing else
-            and (f, b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
+            and (f, homage_to(p.id) if f == HOMAGE_FORM and b.get("subject") in FACTION_BY_PROP else b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:

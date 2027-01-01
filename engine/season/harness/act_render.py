@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
-from ..data.instruments import ALSO_KEY, UNLESS_KEY
+from ..data.instruments import HOMAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
 from ..data.verbs import counterparty_of
 from engine.substrate.names import CANONICAL
 
@@ -303,6 +303,8 @@ class Words:
         if str(pid).startswith("fac_"):                 # a faction's own line: its name is the value or the subject
             faction = p.value if isinstance(p.value, str) else str(p.subject)
             return f"the {faction}" if faction in self.t.with_the else faction
+        if p.predicate == HOMAGE_PREDICATE:
+            return f"homage to {self.name(p.subject)}"
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:

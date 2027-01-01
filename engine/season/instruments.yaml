@@ -56,6 +56,7 @@ forms:
     due:
       - {by: grantee, kind: transfer.made, every: once, to: grantor_rung}     # a relief to the lord's rung [ASSUMPTION: "at each succession of either seat" read as once a making; a succession re-makes it; revert: delete this clause]
     forbears:
+      - {by: grantee, kind: march.declared,    over: grantor}                 # ED-FA-0144: the sworn man does not march on his lord [ASSUMPTION; Jordan to correct]
       - {by: grantor, kind: tenure.closed,     over: grantee}                 # the lord does not revoke the man
       - {by: grantor, kind: rung.seized,       over: grantee}
       - {by: grantor, kind: requisition.taken, over: grantee}

@@ -143,7 +143,7 @@ lanes:
       - batch: no lease is offered (ED-FA-0144)
         added: 1
         behaviour: >-
-          while no paper can name a town no lease is offered, so a yes to one takes nobody out of their own house and owes no rent for nothing
+          while no paper can name a town no lease is offered, so a yes to one takes nobody out of their own house and owes no rent for nothing; and homage ties one person to another and moves nobody from their house
   engine:
     base: 1017
     warrants: []
