@@ -69,6 +69,7 @@ from ..data.instruments import TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS
 from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
+from ..data.states import state_line      # the Chronicle: a line no setting varies
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
@@ -3003,19 +3004,23 @@ def cut_off_by(w: World, town: str) -> tuple:
     return tuple(dict.fromkeys(out))
 
 
-def short_of_a_years_food(w: World) -> set:
-    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): the grown food held where a town draws (its own stock, the towns
-    and lords' stores `_beyond_towns` reaches for it) is less than a year of what all who eat at those towns ask. A town cut off has only its own."""
+def food_within_reach(w: World) -> dict:
+    """`{town: seasons}` OF GROWN FOOD HELD WHERE A TOWN DRAWS (its own stock, the towns and lords' stores `_beyond_towns` reaches for it), against what all who eat at those towns ask in a season;
+    a town where nobody asks for any is left out. A town cut off has only its own."""
     draw, reach = subsistence_draw(w), _beyond_towns(w)
-    year = {t: len(SEASONS_OF_YEAR) * sum(n for k, n in demanded(w, t, draw).items() if k in GROWN_KINDS) for t in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND)}
-    out = set()
-    for town in year:
+    need = {t: sum(n for k, n in demanded(w, t, draw).items() if k in GROWN_KINDS) for t in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND)}
+    out = {}
+    for town in need:
         pool = {town, *(reach.get(town, ancestry(w, town)) or ())}
-        under = pool.union(*(descendants(w, r) for r in pool & year.keys()))
-        held = sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS)
-        if held < sum(year[r] for r in pool & year.keys()):
-            out.add(town)
+        under = pool.union(*(descendants(w, r) for r in pool & need.keys()))
+        if asked := sum(need[r] for r in pool & need.keys()):
+            out[town] = Fraction(sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS), asked)
     return out
+
+
+def short_of_a_years_food(w: World) -> set:
+    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): `food_within_reach` below the line the list of states gives it."""
+    return {town for town, seasons in food_within_reach(w).items() if seasons < state_line("food_within_reach", "a_year")}
 
 
 #: Why a town goes hungry, `hunger_cause`'s answers: food war keeps from it, a harbour broken, a harvest that failed, a late ship, hands short at its sites, or more mouths than the land in reach feeds.

@@ -13733,6 +13733,16 @@
           "feeds": "hunger",
           "then": "after bad weather, the harvest counts as failed"
         },
+        "food_within_reach": {
+          "level": "town",
+          "measures": "seasons of grown food in the stores it may draw on, its own among them, for all who draw on them",
+          "lines": {
+            "a_year": 4
+          },
+          "side": "down",
+          "feeds": "hunger",
+          "then": "below the line, no births at the harvest"
+        },
         "people": {
           "level": "town",
           "measures": "heads living there",
@@ -13793,6 +13803,16 @@
           "feeds": "governance",
           "then": "the superior is asked whether to dismiss them"
         },
+        "oath_age": {
+          "level": "person",
+          "measures": "seasons an oath of service has run since it was given or renewed; one given on probation starts halfway, one renewed early stands below 0",
+          "lines": {
+            "lapses": 4
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "the oath lapses"
+        },
         "health": {
           "level": "person",
           "measures": "health, 0 to 1000",
@@ -13832,6 +13852,46 @@
           "side": "up",
           "feeds": "governance",
           "then": "above the line, they may act against that officer; against the head of their side, above the second"
+        },
+        "bodily_wrong": {
+          "level": "person",
+          "measures": "the worst single unanswered death or wound anyone did to them or their kin, as it was done",
+          "lines": {
+            "serious": 1.5
+          },
+          "side": "up",
+          "feeds": "governance",
+          "then": "they may call that person out to fight to blood"
+        },
+        "hatred": {
+          "level": "person",
+          "measures": "how far they are set against the person they are most set against, 0 to -1",
+          "lines": {
+            "may_kill": -0.16
+          },
+          "side": "down",
+          "feeds": "",
+          "then": "with a reason as well, they may try to kill them"
+        },
+        "ill_will": {
+          "level": "person",
+          "measures": "the regard of a side's head for the other head they regard least, where it is below nothing",
+          "lines": {
+            "ground_to_march": -5.0
+          },
+          "side": "down",
+          "feeds": "war",
+          "then": "below the line, it is a ground to march"
+        },
+        "age": {
+          "level": "person",
+          "measures": "years of age",
+          "lines": {
+            "of_age": 16
+          },
+          "side": "up",
+          "feeds": "succession",
+          "then": "they may hold a post without a regent"
         },
         "standing": {
           "level": "person",
