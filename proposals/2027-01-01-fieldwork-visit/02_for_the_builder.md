@@ -1,6 +1,6 @@
 # The visit and the conversation: for the builder
 
-## Status: with `01_the_visit_and_the_conversation.md`: approved as to its two choices (`ED-FI-0060`, `ED-FI-0061`), NOT BUILT. Reference: what the design reuses, cuts and adds, and what it rests on.
+## Status: APPROVED with `01_the_visit_and_the_conversation.md` (`ED-IN-0631`). NOT YET BUILT. Reference: what the design reuses, cuts and adds, and what it rests on.
 
 Code read at `main` 213115d1d (rulings at 0f172337). "Read" means by reading; "ran" means executed.
 

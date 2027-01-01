@@ -1,6 +1,6 @@
 # The visit and the conversation
 
-## Status: APPROVED as to the two choices in section 12 (`ED-FI-0060`, qualified by `ED-FI-0061`; Jordan, 2027-01-01). NOT BUILT; building waits for Jordan's word. It also follows `ED-FI-0057` to `ED-FI-0059` and `ED-WR-0131`. Every line marked (A) is still a guess.
+## Status: APPROVED (`ED-IN-0631`, Jordan, 2027-01-01; its two choices `ED-FI-0060`, qualified by `ED-FI-0061`). NOT YET BUILT. It also follows `ED-FI-0057` to `ED-FI-0059` and `ED-WR-0131`. Every line marked (A) is still a guess.
 **(A)** marks a guess of mine for you to correct. Every number is one.
 
 ## 1. In short
