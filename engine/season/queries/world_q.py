@@ -7612,10 +7612,20 @@ def quarrels(w: World, p: Person) -> tuple:
                 act.append(target)
             elif stage == WAR_APPEAL:
                 appeal.append(demand_standing(w, own, target).id)
-    held = {f for f in FACTION_BY_PROP if (h := head(w, f)) in w.persons and in_custody(w.persons[h].tenures)}
-    spent = [x.id for x in w.propositions.values() if x.mood == WAR_MOOD and (speaks_for(w, p.id, x.subject) or speaks_for(w, p.id, x.value)) and _war_waged(w, x)
-             and ({x.subject, x.value} & held or w.tick - x.when >= WAR_WEARY or (x.scope is not None and not _still_theirs(w, x.scope, x.value)))]
+    spent = [x.id for x in w.propositions.values() if x.mood == WAR_MOOD and (speaks_for(w, p.id, x.subject) or speaks_for(w, p.id, x.value)) and _war_waged(w, x) and _war_spent(w, x)]
     return tuple(act), tuple(appeal), tuple(spent)
+
+
+def _war_spent(w: World, x: Proposition) -> bool:
+    """IS THE WAR `x` ONE TO BE ENDED: a side's head is in custody, or it has stood `WAR_WEARY` seasons, or what it was declared for is no longer to be had of the other side."""
+    return (w.tick - x.when >= WAR_WEARY or (x.scope is not None and not _still_theirs(w, x.scope, x.value))
+            or any(h in w.persons and in_custody(w.persons[h].tenures) for h in (head(w, x.subject), head(w, x.value))))
+
+
+def _peace_costs(w: World, x: Proposition, own: str) -> bool:
+    """WOULD PEACE IN THE WAR `x` COST THE POWER `own` SOMETHING: what it went to war for and has not got, or a place the other side took from it and holds. A peace leaves each with what they hold."""
+    foe = x.value if x.subject == own else x.subject
+    return (own == x.subject and x.scope is not None and _still_theirs(w, x.scope, foe)) or _taken_from(w, own, foe) is not None
 
 
 def war_targets(w: World, p: Person, heard: tuple) -> tuple:
@@ -8121,7 +8131,9 @@ def peace_offered(w: World, p: Person) -> tuple:
     `peace_offered` row]): each war of his own live `commit` for which he holds a peace addressed to him (the paper on his `hold`, or a letter's text in his ledger,
     `peace_letters`), v19 WAR AND PEACE: and, for the head of either side, each war of their power's, sworn to or not; or his ledger holds a claim that a peace on it was accepted (`PEACE_ACCEPTED_KIND`). His own edges and ledger; the store only says which of them are wars."""
     wars = {t.object for t in p.tenures if t.kind == "commit" and t.live and getattr(w.propositions.get(t.object), "mood", None) == WAR_MOOD}
-    wars |= {x.id for x in w.propositions.values() if x.mood == WAR_MOOD and p.id in (head(w, x.subject), head(w, x.value)) and _war_waged(w, x)}
+    led = {x.id: x for x in w.propositions.values() if x.mood == WAR_MOOD and p.id in (head(w, x.subject), head(w, x.value)) and _war_waged(w, x)}
+    # A HEAD WEIGHS THE TERMS: one who would lose by stopping has no reason to until the war is one to be ended, as with offering peace (`_war_spent`). [ASSUMPTION; Jordan to correct]
+    wars = {i for i in wars | led.keys() if i not in led or _war_spent(w, led[i]) or not _peace_costs(w, led[i], led[i].subject if head(w, led[i].subject) == p.id else led[i].value)}
     if not wars:
         return ()
     accepted = {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}     # the claim names the `commit` given up, not the war

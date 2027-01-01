@@ -372,6 +372,33 @@ def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
     assert not asked()
 
 
+@pytest.mark.usefixtures("before_the_walls")
+def test_a_head_weighs_what_a_peace_would_cost_them():
+    """The Duchess went to war for a town the Crown took. Offered peace at once she has no reason to say yes, for the Crown would keep it. CONTROLS: two seasons on she has; or with the King taken; the King, whom peace
+    costs nothing, has from the first; until a town of his is taken from him."""
+    w = _seized()
+    d = SeasonDriver(w)
+    _go_to_war(w, DUCHESS, HAF, CROWN)
+    (war,) = _wars(w)
+    d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
+    for who, to, own in ((KING, DUCHESS, CROWN), (DUCHESS, KING, HAF)):
+        (paper,) = _fold(w, d, Act(f"a_letter_{to}", who, "covenant", payload={"subject": war.id, "to": to, "form": "peace_letter"}, via=SEATS[own]))
+        rid = next(c.subject for c in paper.changes if c.subject in w.records)
+        w.persons[to].ledger.append(_content_claim(f"c_letter_{to}", to, rid, "dispensation", {"terms": war.id, "to": [to], "at": None, "force": None, "form": "peace_letter"}))
+    duchess, king = w.persons[DUCHESS], w.persons[KING]
+    assert Q.peace_offered(w, duchess) == () and Q.peace_offered(w, king) == (war.id,)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(Q, "_taken_from", lambda _w, own, _target: TOWN if own == CROWN else None)
+        assert Q.peace_offered(w, king) == ()
+    held = Tenure("t_held", KING, TOWN, "detain", since=w.tick)
+    w.add_tenure(held)
+    assert Q.peace_offered(w, duchess) == (war.id,)
+    held.until = w.tick
+    assert Q.peace_offered(w, duchess) == ()
+    w.tick += Q.WAR_WEARY
+    assert Q.peace_offered(w, duchess) == (war.id,)
+
+
 def test_a_head_who_holds_another_powers_seat_declares_through_their_own():
     """The Duke also commands the Riskbreakers, who are the Loewenritter's: the demand goes out through a seat of Varfell's, or it is refused. CONTROL: for giving orders to soldiers both seats serve."""
     w = build_realm(0)

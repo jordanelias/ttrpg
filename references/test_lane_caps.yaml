@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4202
     warrants:
+      - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a head offered a peace that would leave a lost town or the war's aim with the enemy has no reason to take it until the war is two seasons old or a ruler is held
       - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
         added: 7
         behaviour: >-
