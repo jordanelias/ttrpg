@@ -7383,6 +7383,7 @@ def house_then(w: World, x: Optional[str], when: int) -> Optional[str]:
     if x not in w.persons:
         place = w.sites[x].rung if x in w.sites else x
         return holder_faction_of(w, place) if place in w.rungs else w.estates.get(x, {}).get("house")
+    when = max(when, 0)      # before the first season: as the world opens
     held = sorted((t for t in w.persons[x].tenures if t.kind in ("hold", "commit") and t.since <= when and (t.until is None or t.until >= when)), key=lambda t: (t.since, t.live))
     for read in (lambda t: _HEADED.get(t.object) if t.kind == "hold" else None, lambda t: t.object if t.kind == "commit" and t.object in FACTION_BY_PROP else None,
                  lambda t: seat_faction(w, t.object) if t.kind == "hold" and t.object in w.offices else None):
@@ -7393,8 +7394,9 @@ def house_then(w: World, x: Optional[str], when: int) -> Optional[str]:
 
 def harms_between(w: World, p: Person, own: str, target: str) -> tuple:
     """THE QUARREL OF `own` WITH `target`, as its head `p` knows it: `((season heard, grade, claim id), ...)` in the order heard, one for each harm done by anyone of `target` to anyone, any place or any work of `own`, that `p`
-    has heard of and not forgiven since the last peace between the two. What a house asked and was refused is no harm, or it could build its own quarrel. Each is read by the house they were of when it was heard (`house_then`)."""
+    has heard of and not forgiven since the last peace between the two. What a house asked and was refused is no harm, or it could build its own quarrel. Each is read by the house they were of when it was heard (`house_then`). A wrong from before the first season counts, dated below 0 (ED-FA-0151)."""
     since = _last_peace(w, own, target)
+    since = -math.inf if since < 0 else since
 
     def ours(x, when) -> bool:
         place = w.sites[x].rung if x in w.sites else x

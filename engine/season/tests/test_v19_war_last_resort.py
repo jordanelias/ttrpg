@@ -490,3 +490,20 @@ def test_a_harm_is_laid_to_the_house_its_doer_was_of_that_day():
     w.estates[gone] = {"tick": 4, "objects": (), "bound": (SEATS[VAR],), "quarrel": None, "house": CROWN}
     del w.persons[gone]
     assert Q.harms_between(w, duke, VAR, CROWN) == ()
+
+
+def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
+    """ED-FA-0151: two small wrongs laid down before the world began, a year and half a year back, are a quarrel built up on the first day: a demand may be made. They are no last straw; a fresh grave one is. CONTROL: a single old wrong."""
+    for before in ((-4, -2), (-4,)):
+        w = build_realm(0)
+        duke, year = w.persons[DUKE], Q.WAR_BUILD
+        for when in before:
+            _harmed(w, DUKE, DUCHESS, "tenure.revoked", when * year // 4)
+        assert Q.quarrels(w, duke)[0] == ((HAF,) if len(before) == 2 else ()), before
+        if len(before) == 1:
+            continue
+        assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+        demand = Q.demand_standing(w, VAR, HAF)
+        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None
+        straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
+        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
