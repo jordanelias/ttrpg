@@ -2,7 +2,7 @@
 
 ## Status: RECORD ONLY. Nothing here is in the game, and merging this page ratifies nothing. Rulings: `ED-IN-0615`, `ED-IN-0618`, `ED-IN-0619` (Jordan, 2026-12-30). Every number is an assumption, for Jordan to correct.
 
-**The build was lost on 2027-01-01 with the container it was made in, never having been pushed. This page is what it is to be rebuilt from.** It is written from the session's own notes. The crisis function below is copied from a printout of the code; everything else is from summaries, and there is no diff.
+**The build was lost with the container it was made in, never having been pushed; this was found on 2027-01-01. This page is what it is to be rebuilt from.** It is written from the session's own notes. The crisis function below is copied from a printout of the code; everything else is from summaries, and there is no diff.
 
 ## What it was for
 
