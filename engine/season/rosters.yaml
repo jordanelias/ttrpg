@@ -5747,6 +5747,7 @@ rosters:
       # a worn site by the last thing that wore it (`fabric_news.lowers`); a man under restraint by what put him there; a restive town as a town in need is.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete the nine rows]
       Record.dispensation: [order.given, matter.determined]
+      Record.resolution:   [motion.carried]    # what a carried motion licenses is done because it carried (ED-WR-0132: an act names its cause)
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
