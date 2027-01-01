@@ -462,8 +462,8 @@ reasons in 1.1.
   shown only what your character has heard; the whole is shown at the end.
 - **Run.** Three worlds, four seasons: RETELLING's retold season, from the chronicle as it stands and as this card
   leaves it, with the sizes shuffled among events as the placebo. Today the chronicle prints the single deepest
-  chain and picks by rarity; there is no name for a trouble beyond the era's condition; a story is named by the
-  kind of event that opened it; and the column for stories in the reader of spans is empty. Control: the unchanged
+  chain and picks by rarity; there is no name for a trouble beyond the era's condition; and a story is named by the
+  kind of event that opened it. Control: the unchanged
   chronicle, same worlds, same readers.
 - **Owns.** `telling.yaml`: names for troubles by kind, place and sides, and for the called cards (no name is a
   person's; the name is put in at the telling); one function, `queries/world_q.py::event_size` (the rank of the
@@ -483,8 +483,8 @@ reasons in 1.1.
 - **Rows.** None. **Moves:** no world's results; the stored pages do.
 
 **What the other cards of the plan already show, unchanged.** WORDS: what was said, as a sentence, and what
-prompted an act. PAGE: what waits on you and what calls for you. ENDING: the four parts. LONG PLAY's reader of
-spans gains the story column and, with this amendment, reports each season how many wars, plots and troubles began.
+prompted an act. PAGE: what waits on you and what calls for you. ENDING: the four parts. LONG PLAY's whole
+record gains each story it does not name and, with this amendment, reports each season how many wars, plots and troubles began.
 
 ---
 

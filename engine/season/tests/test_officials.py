@@ -25,8 +25,8 @@ def _benches(w):
     return {w.offices[t.object].scope_rung for t in w.tenures if t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices}
 
 
-#: v19 PROVINCES: Königsbrück, Goldenfurt, Saltbrück and Sundfjord start with no lord of their own.
-_NO_LORD = ["terr_T18", "terr_T19", "terr_T20", "terr_T21"]
+#: v19 PROVINCES: Königsbrück, Goldenfurt, Saltbrück and Sundfjord start with no lord of their own.  ED-SE-0119: and Halvardshelm.
+_NO_LORD = ["terr_T11", "terr_T18", "terr_T19", "terr_T20", "terr_T21"]
 
 
 def test_every_held_territory_has_a_bench_of_its_own():

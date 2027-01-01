@@ -3808,15 +3808,15 @@ rows:
 
   - id:        H-198
     tier:      1
-    hole:      "DECEPTION (telling `G7`) -- THE DEED LIE: a teller may lie on a cell value (H-357, CR-27), but a deed claim is `(x, <kind>, True)` and no deposit ever holds it False, so a lie about a deed can never be told or caught"
+    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of, a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there whose own eyes show it false, where he reads it as a lie"
     kind:      "RULING"
-    owner:     "`queries/person_q.py::said_of`, at the field-less `ABSENT: H-198 deception` marker"
-    grade:     "absent"
-    default:   "none"
-    site:      ""
+    owner:     "`queries/person_q.py::lies_worth_telling`, `::shown_false`, `::distrusts`; `loop/resolve.py::_lie_called_by`"
+    grade:     "assumption"
+    default:   "[ASSUMPTION; Jordan to correct]: the three gains and their conditions; each worth one step in the choice; one step of ill regard makes a teller doubted; whoever was heard called a liar is given no credit while it is remembered"
+    site:      "queries/person_q.py::lies_worth_telling; decision/choose.py::_toward_arm"
     sweep:     []
-    unblocks:  "a liar whose caught lies cost them credit -- `record` (`H-183`) already prices it: `test_t6_a_teller_contradicted_twice_weighs_less_than_one_confirmed_twice` is §5's G7 falsifier ('after two caught lies, the liar's record is below an honest teller's') and passes with no lie mechanism, so that falsifier cannot observe a lie rule's failure"
-    cite:      "RULE (i), THE CELL LIE, BUILT AT v11 CR-27 UNDER H-357 (`lie_said_of`; M9 taken (a)); RULE (ii), THE DEED LIE, STAYS UNBUILT and the `ABSENT` marker in `said_of` stands for it (trigger: a deposit that can hold a deed `False` and a reader that pairs it). The text below is the record as of v9 IN-18. TRIGGER MET (M0a > 0; G2 and G3 built at v9 IN-18, 2026-10-09). NOT BUILT: §5's falsifier observes `record`, which T6 built and which passes today, so a lie rule built here would land with no falsifier able to fail on it -- the gate rule ('a field lands only with its reader and its falsifier'). THE LADDER (`CLAUDE.md` section 0): not superseded; not irrelevant; no design document gives when or what a person lies; no precedent; architecture (5): two defensible lie rules (alter a held cell value vs. assert an unheld deed) lead to different games and the second can never be caught by the shipped deposits, so nothing is chosen here. Rule (ii) HELD on its own trigger (a deed deposit that can hold `False`); rule (i) is M9 (a), built; no ruling owed (B44.08)"
+    unblocks:  "a lie to win a post or a favour, which is not built"
+    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`. A lie about a deed is that deed told with another hand, not a deed held `False`. LIMITS: an amount that truly changed within the season makes an honest word of it look false to whoever looked that season (`shown_false`), and so does a garbled copy read before the reader looked; who holds a seat is not weighed by trust (`believed_holder_claim`)."
     source:    "v9 IN-18 G7 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §5, `ED-IN-0282`, 2026-10-09"
   - id:        H-199
     tier:      1
@@ -4342,7 +4342,7 @@ rows:
     tier:      1
     hole:      "WHICH OF THE LARDER'S KINDS AN ARMY ABROAD EATS. The ration is `subsistence_weight` cut to a list of kinds; no source gives the list but the one U5d_SE §4 ships."
     kind:      "PRODUCER"
-    owner:     "`queries/world_q.py::field_ration`, read by `seam/wrappers/mass_battle.py::provision_input` (the standing ration, `loop/matter.py`) and `world_q.unfed` (whether an army comes to the field hungry); the rule is `modules/settlements/provision.py::provision`"
+    owner:     "`queries/world_q.py::field_ration`, read by `world_q.army_larder` and `world_q.provision_input` (the standing ration, `loop/matter.py`, and `world_q.unfed`: whether an army comes to the field hungry); the rule is `modules/settlements/provision.py::provision`"
     grade:     "assumption"
     default:   "`(\"grain\",)` [ASSUMPTION; medium; Jordan to correct]. The store never bounds how many fight (decision A7): the switch that made it do so, `field_provisioning`, is deleted with its debit at the field."
     site:      "Fixtures field_ration_kinds (`data/fixtures.py`)"
@@ -4995,7 +4995,7 @@ rows:
 
   - id:        H-304
     tier:      1
-    hole:      "A STARVING COHORT RESTORES ITS BODY WHOLE BY RESTING, WITH NO FOOD EATEN (premise-check, larder). After a season in which every home larder is empty, `tend` on the cohort raises its body back to 1000. In build_realm seasons 37 of 37 cohorts were short at season 0 and 37 and 38 `body.tended` events followed in two seeds at 4 seasons; the empty-larder cohort in the scarce fixture tends itself in 6 of 8 seasons and is alive at 8, where the no-act control dies at tick 4. Hunger therefore costs nothing durable. The reading is pinned by a named test (`test_rem52s_fall_is_tended_by_30_of_37_while_the_seat_news_floods_oblige`)."
+    hole:      "CLOSED 2027-01-01: a crowd is tended only where the stores can give it its whole ration (B12b.42), and a town's crowd never by itself, only by a churchman where a church stands (v19 HOLY PLACES, #1107); none of 54 who went short is mended in their first season, at seeds 0, 1 and 2 (`test_cp_t03_08_tend_on_the_wounded.py::test_hunger_is_mended_by_food_and_not_by_care`). AS IT STOOD: A STARVING COHORT RESTORES ITS BODY WHOLE BY RESTING, WITH NO FOOD EATEN (premise-check, larder). After a season in which every home larder is empty, `tend` on the cohort raises its body back to 1000. In build_realm seasons 37 of 37 cohorts were short at season 0 and 37 and 38 `body.tended` events followed in two seeds at 4 seasons; the empty-larder cohort in the scarce fixture tends itself in 6 of 8 seasons and is alive at 8, where the no-act control dies at tick 4. Hunger therefore costs nothing durable. The reading is pinned by a named test (`test_rem52s_fall_is_tended_by_30_of_37_while_the_seat_news_floods_oblige`)."
     kind:      "MECHANISM"
     owner:     "`engine/season/loop/effects_combat.py` (`_eff_tend`); `modules/settlements/subsist.py` (`subsist`); `engine/season/harness/scarce.py`"
     grade:     "measured"
@@ -5357,7 +5357,7 @@ rows:
     site:      "Fixtures lie_offered, read by `decision/options.py::opening_set` for each row in `rosters.yaml: lie_verbs` (formation only; `loop/driver.py::resolvable_verbs()` does not read it)"
     sweep:     [false, true]
     unblocks:  "a liar whose caught lies cost him credit: `record` (`H-183`) now meets a told claim that contradicts what the hearer holds firsthand; CP-T06-05's false replies (`lie`, `lie_said_of`); R-05's `lie` execution"
-    cite:      "BUILT at CR-27 (B10-13). The DEED lie (H-198 rule (ii)) stays unbuilt: no deposit can hold a deed `False` and no reader pairs one, so `lie_said_of` draws from cell claims only. `lie` emits `tell`'s kinds and no `lie.*` kind, so `news.told`, `news.untold`, `tell.refused` and `confidence.broken` have two emitters and the three deed kinds among them join `PAIRED_KINDS` (`data/verbs.py::_derive_kind_verb`); none carries an authored `deed:<kind>` cell. `lie` has no `verb_capability` row, so it rolls at `pool_default` against `obstacle_default` while `tell` rolls at its faculty (CR-20 and CR-96 never reach a lie, and `train` cannot raise it; adding `lie: copying` is a data edit and a declared mover, not taken); `tell` and `lie` are separate opportunities (`opportunity_key`), so a teller may tell and lie about one cell to one hearer in a season. The plan's premise that CR-21 celled `tell` was false (`tell` is `uncelled:`); `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`. Falsifier and control: `engine/season/tests/test_cr27_lie.py`"
+    cite:      "BUILT at CR-27 (B10-13). What is offered is what gains its teller something since LIES (H-198); `lie_said_of` gives the false amount. `lie` emits `tell`'s kinds and `lie.called`, so `news.told`, `news.untold`, `tell.refused` and `confidence.broken` have two emitters and the three deed kinds among them join `PAIRED_KINDS` (`data/verbs.py::_derive_kind_verb`); none carries an authored `deed:<kind>` cell. `lie` has no `verb_capability` row, so it rolls at `pool_default` against `obstacle_default` while `tell` rolls at its faculty (CR-20 and CR-96 never reach a lie, and `train` cannot raise it; adding `lie: copying` is a data edit and a declared mover, not taken); `tell` and `lie` are separate opportunities (`opportunity_key`), so a teller may tell and lie about one cell to one hearer in a season. The plan's premise that CR-21 celled `tell` was false (`tell` is `uncelled:`); `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`. Falsifier and control: `engine/season/tests/test_cr27_lie.py`"
     source:    "v11 CR-27 (B10-13), `workplans/valoria_master_workplan_v11_part4.md` CR-27; M9 taken (a), `workplans/valoria_master_workplan_v11_part6.md`"
   - id:        H-358
     tier:      1
@@ -7594,13 +7594,13 @@ rows:
 
   - id:        H-633
     tier:      1
-    hole:      "THE CHURCH INFLUENCE CLOCK'S VALUES ARE THE ARCHIVED ONES, NOT MEASURED. Church Influence 0-100, start 28, season cap +/-5; every feeder weight 1 per Event; the bands CI 40 assertive, 55 reach, 60 mass seizure, 65 dominant, 80 ascendant. The feeder rows read WIDER than the source's table where its clauses (through a seat, at a venue, on realm soil, by a non-member) have no column in the feeder shape, and `against` is read off the Event's changes (`world_q.clock_events`); the source's peace row is not carried (its kind is UNVERIFIED there). Nothing reads a clock or a band at B21d.02, so no run moves."
+    hole:      "THE CHURCH INFLUENCE CLOCK'S VALUES ARE THE ARCHIVED ONES, NOT MEASURED. Church Influence 0-100, start 28, season cap +/-5; the bands CI 40 assertive, 55 reach, 60 mass seizure, 65 dominant, 80 ascendant. The weights (1 an outsider's own answer to the Church, 2 a thing done to somebody by judgment or force, 3 land or a ruler unseated) are [ASSUMPTION; Jordan to correct], set by what they mean and not toward a figure; the Church's own business counts for nothing (2027-01-01: it had filled the cap in every season of every world). Read by the list of states and the whole view alone, so no run moves."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body, not B98's); B21d.06 to B21d.09 build and flip the band triggers on CR-90's reading"
     grade:     "assumption"
     default:   "the archived values above [ASSUMPTION; medium; Jordan to correct; revert: per-kind weights from the archived tables (CR-89), and for a band the archived threshold it names]"
     site:      "`engine/season/rosters.yaml: tables.clocks` (range, start, season_cap, feeders' weight) and `engine/season/data/fixtures.py::Fixtures` ci_assertive, ci_reach, ci_mass_seizure, ci_dominant, ci_ascendant; folded by `queries/clock.py::clock_fold`"
-    sweep:     ["every feeder weight 0 (the control: each clock at its start)", "every feeder weight 1 (SHIPPED)", "every feeder weight 2"]
+    sweep:     ["every feeder weight 0 (the control: each clock at its start)", "the weights by meaning, 1, 2 and 3 (SHIPPED)", "every feeder weight 1"]
     unblocks:  "B21d.04 (CR-90's instrument reads each band's first crossing), B21d.06 (each band's trigger)"
     cite:      "CR-89 commit (1) (`proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b)); ED-IN-0343, ED-IN-0345; archived: ci_political_v30.md §2.1, §2.3, §2.4; victory_v30.md:678; peninsular_strain_v30.md §4.3. CONTROL: `engine/season/tests/test_cr89_clocks.py::test_every_weight_zero_reproduces_the_start_values`."
     source:    "workplan v12 B21d.02 (B21d's H block slot 1)"
@@ -7726,10 +7726,10 @@ rows:
     tier:      1
     hole:      "HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP. CP-T08-08 (AM-E-19): `Fixtures.upkeep_lead`, the window of `world_q.upkeep_due`. The card names the dial and no value; `None` (the source off) is its control and ships. A whole number of seasons, at least 1, refused at the reader: a `0` would pay only a term that has already lapsed."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.upkeep_lead` the one home. READERS: `engine/season/queries/world_q.py::upkeep_due`, `engine/season/epistemic.py::_ch_post_remit`"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.upkeep_lead` the one home. READERS: `engine/season/queries/world_q.py::upkeep_due`"
     grade:     "assumption"
-    default:   "None -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: None]: no `upkeep_due` question forms and the oath's news reaches no seat-holder through the widened clause, so every hash is as before; 1 and 2 are sweep arms, set by B98"
-    site:      "Fixtures upkeep_lead, read by `world_q.upkeep_due` once per seat-holder's question and by `epistemic._ch_post_remit` once per `duty.taken` Event; at None neither reads past the fixture"
+    default:   "None -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: None]: no `upkeep_due` question forms; so every hash is as before; 1 and 2 are sweep arms, set by B98"
+    site:      "Fixtures upkeep_lead, read by `world_q.upkeep_due` once per seat-holder's question; at None it reads nothing past the fixture"
     sweep:     ["None (the control, SHIPPED)", "1", "2"]
     unblocks:  "a stocked treasury paying its establishment by a chooser's act (R-04): CP-T08-08's realm reading, `term.renewed` > 0, at B98"
     cite:      "B12c.18. CONTROL: `engine/season/tests/test_upkeep_question.py::test_with_the_dial_off_the_source_forms_nothing` (and the seed-0 one-season hash equal at `None`)."
@@ -8758,7 +8758,7 @@ rows:
 
   - id:        H-1150
     tier:      1
-    hole:      "WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
+    hole:      "WHAT THE SOLDIERS OF A PLACE WEIGH AGAINST A RIOT IN IT (since v19 RISING the term reads `world_q.soldiers_in`, and walls count nothing). AS IT STOOD: WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.garrison_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_garrison_term`, the `garrison` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
@@ -8961,6 +8961,19 @@ rows:
     cite:      "`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25. [ASSUMPTION: the first value `minor` and the sweep `None` / `minor` / `moderate` -- basis: `LEVEL_SIGMA`'s smallest names; no source states them]. CONTROL: `None` -- a press brings no level. FALSIFIER: `engine/season/tests/test_questioning.py` -- a pressed interview's engagement share is above a calm one's and below 1 (a share, not a lock), and `calm` and `press` carry equal obstacle terms."
     source:    "workplan v16 R04.c7 (B26.01), H-1361..1380"
 
+  - id:        H-2424
+    tier:      1
+    hole:      "HOW MANY QUESTIONS SOMEBODY TAKES FROM ONE PERSON IN A DAY -- `talk_patience`, before what they feel about the asker adds to it or takes from it; one they would not answer counts twice."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.talk_patience` the one home. READER: `decision/choose.py::patience_for`, asked by `loop/resolve.py::_follow_ups`"
+    grade:     "assumption"
+    default:   "6 -- SHIPPED with the same day's follow-up question [ASSUMPTION; Jordan to correct]. Moves no world that nobody plays: only a played person asks again"
+    site:      "Fixtures talk_patience, read by `decision/choose.py::patience_for`"
+    sweep:     [1, 3, 6, 12]
+    unblocks:  "a player asking on what they have just been told, with an end to it that is the other person's"
+    cite:      "`proposals/2027-01-01-fieldwork-visit/01_the_visit_and_the_conversation.md` section 5, *A stranger gives you about six turns for the whole day (A)*. FALSIFIER: `engine/season/tests/test_fieldwork_follow_up.py`, where the one asked stops taking questions"
+    source:    "ED-IN-0631 (the design's approval)"
+
   - id:        H-1362
     tier:      1
     hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."
@@ -9080,14 +9093,14 @@ rows:
 
   - id:        H-1482
     tier:      1
-    hole:      "NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on the first-slate reader; on the common set (the test's own instrument, whose figures `attribute_top`'s effort settling leaves unmoved: re-read on the merged tree) it is 1.0, 1.0 and 0.5 at seeds 0, 1 and 2, so no single value is green at all three seeds."
+    hole:      "CLOSED 2027-01-01: the count took a person offered one option as decided, at every temperature. Over the readings that have a strict leader, 0.1 reads 156 of 250, 151 of 252 and 158 of 253 at seeds 0, 1 and 2, and 0.25 reads 111, 115 and 104, so H-96's rule, read over the readings the temperature can decide, picks 0.1, the value that ships (no two options tied in any of them). AS IT STOOD: NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on the first-slate reader; on the common set (the test's own instrument, whose figures `attribute_top`'s effort settling leaves unmoved: re-read on the merged tree) it is 1.0, 1.0 and 0.5 at seeds 0, 1 and 2, so no single value is green at all three seeds."
     kind:      "MECHANISM"
-    owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax` (red on the base; unchanged by this PR)"
+    owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax`"
     grade:     "measured"
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "a ruling on H-96's rule (on the first-slate reader it picks 0.0, the argmax whose alphabetical tie-break is the defect it remedies; on the common set it picks 1.0, 1.0 and 0.5 at seeds 0, 1 and 2); until then 0.1 ships and the `test_cr17` clause stays on the named-reds list"
+    unblocks:  "closed: nothing"
     cite:      "MEASURED 2026-12-16 on this branch's tree and on 74607db: the 9-value grid at seeds 0 1 2 through `decision_spread.read_decisions` (the test's own instrument) and, as a one-off, over each person's first slate. The tie and outvoted split of `Scene.decided` is not read here (no season was played for it)."
     source:    "workplan v16 R08.in/1 (open 74607db); S-R08.04's own rule: if no grid value reads green the temperature stays 0.1 and the grid reading goes to section 11"
 
@@ -10022,6 +10035,71 @@ rows:
     unblocks:  "a `mend` order: `worn_known` of a seat's holder"
     cite:      "`engine/season/tests/test_vm_mat_a_mending.py` runs the shipped value. No sweep run."
     source:    "workplan v19, ORDERS"
+
+  - id:        H-2431
+    tier:      1
+    hole:      "HOW FAR A LESSON TAKES SOMEBODY. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.lesson_ceiling` the one home"
+    grade:     "assumption"
+    default:   "3 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures lesson_ceiling, read by `loop/effects_combat.py::_eff_train and ::_grown`"
+    sweep:     [2, 3, 7]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2432
+    tier:      1
+    hole:      "HOW MUCH GOOD WORK A RANK TAKES. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.rise_by_use` the one home"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures rise_by_use, read by `loop/resolve.py::_learns_by_doing`"
+    sweep:     [0, 1, 2]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2433
+    tier:      1
+    hole:      "HOW MUCH MORE A JUDGE WHO KNOWS THE LAW MAKES OF THE PROOF. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.judge_law` the one home"
+    grade:     "assumption"
+    default:   "(0.7, 0.1) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures judge_law, read by `modules/social_contest/proceeding.py::_lever, through Input.dials`"
+    sweep:     [[1.0, 0.0], [0.7, 0.1], [0.4, 0.2]]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2434
+    tier:      1
+    hole:      "WHAT PEOPLE KNOW OF ONE ANOTHER'S SKILL AS THE WORLD IS MADE. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.skill_known` the one home"
+    grade:     "assumption"
+    default:   "(5, 1/3) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures skill_known, read by `boot/realm.py::seed_skill_knowledge`"
+    sweep:     [null, [5, 0.3333], [4, 0.5]]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2435
+    tier:      1
+    hole:      "WHAT SEEING SOMEBODY'S WORK TELLS OF THEIR SKILL. The page Jordan approved (ED-FA-0158) marks the number a guess."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.skill_seen` the one home"
+    grade:     "assumption"
+    default:   "(1, 4) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures skill_seen, read by `loop/witness.py::_skill_shown`"
+    sweep:     [null, [1, 4], [0, 5]]
+    unblocks:  "people better and worse at what they do (ED-FA-0143)"
+    cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
 
 discharges:
   D1:   "row:H-01"

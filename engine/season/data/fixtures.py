@@ -392,8 +392,8 @@ DEFAULT_FIXTURES = Fixtures(
     #
     # ⚠ THE VALUE IS CHOSEN ON A SWEEP BY A RULE, NOT ASSERTED: tau is the LARGEST grid value at
     # which REM-12's split (`harness/decision_spread.py --decisions`, the built realm) reads the
-    # sampler's top as the strict score leader in MORE THAN ONE HALF of the readings, among persons
-    # holding a pursuit vector, AND `test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_
+    # sampler's top as the strict score leader in MORE THAN ONE HALF of the readings that have one (a
+    # person offered one option is no reading: no temperature could change it), AND `test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_
     # temperature_control` passes. Between-world variety falls MONOTONICALLY with temperature,
     # because a hotter draw makes every world sample the same broad mixture.
     #
@@ -416,7 +416,7 @@ DEFAULT_FIXTURES = Fixtures(
     # ⚠ THE TEMPERATURE IS IN SCORE UNITS, AND SCORE MARGINS SCALE WITH `person_q.decisiveness` (the length of the
     # person's projected pursuit vector, shown on `decision/sheet.py::DevelopmentSheet`): the 46 persons holding a
     # question at round 0 of `build_realm(0)` read 0.14 to 0.89, so one temperature is a different draw for each.
-    # R08.in/1 (S-R08.04): re-read on the repaired slate, no value of the grid is green (`hole_register.yaml` H-1482), so 0.1 stands.
+    # R08.in/1 (S-R08.04): re-read 2027-01-01 over the readings with a strict leader, 0.1 is the grid's value again (`hole_register.yaml` H-1482).
     # [ASSUMPTION; medium; Jordan to correct; revert: choice_temperature 0.05, one re-pin] RE-DERIVED AT THE B12c CLOSE to 0.1 by Jordan's ruling (H-96's rule: the largest grid value at which the strict score leader tops more than one half of 498 readings; 0.1 reads 299 / 305 / 305 at seeds 0-2 after B12c.12, 0.25 reads 217 / 230 / 221, 0.05 reads 376 / 364 / 384 and was the largest only before B12c.12).
     # [JUSTIFIED: engine/season/hole_register.yaml H-96 -- `site: Fixtures choice_temperature`, graded `measured`; the alphabetical tie-break is the measured defect and this is the injected magnitude of its remedy, swept 0 / 0.01 / 0.02 / 0.03 / 0.05 / 0.1 / 0.25 / 0.5 / 1.0, the row's own `sweep:`]
     choice_temperature=0.1,
@@ -818,6 +818,10 @@ DEFAULT_FIXTURES = Fixtures(
     age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]
     # v19 SUCCESSION: THE AGE OF MAJORITY, in years. Under it a child with a living regent claims no seat, and the regent's claim runs to that day
     # (`state/gate.py::regency_ends`). [ASSUMPTION; Jordan to correct]
+    # ED-FA-0129, ED-FA-0144. HOW LONG THE THREE RULERS ARE LARGELY IMMUNE, HOW OFTEN A DEATH STILL TAKES ONE WHILE THEY ARE, AND HOW OLD A PLOT MUST BE LATER (`queries/world_q.py::ruler_spared`).
+    ruler_safe_seasons=8,              # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, eight seasons]
+    ruler_plot_seasons=4,              # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, a plot laid four seasons before]
+    ruler_mortal_share=0.01,           # [JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, "all but never kills"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]
     majority_years=state_line("age", "of_age"),                 # [JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]
     newcomers_max=94,                  # [JUSTIFIED: evidence/2026-12-27-v19-basis/decisions/decisions_c.md section 4, A-44's "about 94 generated persons"]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
@@ -932,6 +936,22 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: 0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2386 -- `site: Fixtures site_news_step`, graded `assumption`; no document sets it, so it is injected and swept 0 / 100 / 200]
     site_news_step=200,                # `H-2386`, swept 0 / 100 / 200 (SHIPPED)
+    # ---- what people are good at (ED-FA-0158, `proposals/2027-01-01-skills/`): every number of it is here, and the list of skills is `references/descriptor_registry.yaml: capabilities`.
+    # `lesson_ceiling`: the rank a lesson lifts to; above it a rank comes of the work (`resolve._learns_by_doing`), and of a fight survived once a year. [ASSUMPTION; Jordan to correct; revert: 7]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2431 -- site: Fixtures lesson_ceiling, graded `assumption`; the approved page gives 3 as a guess, swept 2 / 3 / 7]
+    lesson_ceiling=3,                  # `H-2431`, swept 2 / 3 (SHIPPED) / 7 (any rank can be taught)
+    # `rise_by_use`: good results a year asked for each rank of the rank being reached. 0: nobody learns by doing, the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2432 -- site: Fixtures rise_by_use, graded `assumption`; no document gives it; at 1 the realm gained as many ranks as it did before lessons had limits, swept 0 / 1 / 2]
+    rise_by_use=2,                     # `H-2432`, swept 0 (control) / 1 / 2 (SHIPPED)
+    # `judge_law`: what a judge makes of the proof, `(at no rank in law, for each rank)`, a share of what it is worth; `(1.0, 0.0)` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2433 -- site: Fixtures judge_law, graded `assumption`; the builder's page gives 0.7 and 0.1, swept (1, 0) / (0.7, 0.1) / (0.4, 0.2)]
+    judge_law=(0.7, 0.1),              # `H-2433`, swept (1.0, 0.0) (control) / (0.7, 0.1) (SHIPPED) / (0.4, 0.2)
+    # `skill_known`: what people know of one another's skill as the world is made, `(the rank known across the realm, the chance a housemate has it one off)`; `None` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2434 -- site: Fixtures skill_known, graded `assumption`; the builder's page gives 5 and one in three, swept None / (5, 1/3) / (4, 1/2)]
+    skill_known=(5, 1 / 3),            # `H-2434`, swept None (control) / (5, 1/3) (SHIPPED) / (4, 1/2)
+    # `skill_seen`: the rank a stranger is put at on seen work, `(done badly, done very well)`; known already, the figure moves one. `None` the control. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2435 -- site: Fixtures skill_seen, graded `assumption`; the builder's page gives 1 and 4, swept None / (1, 4) / (0, 5)]
+    skill_seen=(1, 4),                 # `H-2435`, swept None (control) / (1, 4) (SHIPPED) / (0, 5)
     # B12a.64: THE OBSTACLE'S BASE, what holds a strained Site before any sound fabric beside it is counted (each Site of its own territory standing in its top band adds one).
     # The pool and the base were sized on the whole-dice sampler: re-read at the joint calibration of A-5/A-6 before the weight leaves 0.
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
@@ -1435,7 +1455,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-156 -- the formation-policy row; (a) and (b) are both defensible and lead to different corpora; B26.10 ships (b) on the narrow `Damning` stamp, and (a) is the declared control]
     # B26.06 (`16_PESSIMIST_FI_D`, A-81): `reconstruct` and `thread_read` ship withheld because each carries NO typed write at any band (`verb_table.yaml`: `writes: []`), so a formed act leaves a still scene and nothing else.
     # Each product removes its row in the same change that gives it a graded band with a write: `reconstruct` -- B26.13 (the conclusion is a committed assertion); `thread_read` -- B35's `14_VERBS_PHYSICAL_D` (it reads a bond or a hazard).
-    # `interview` is NOT withheld: B26.01 gave it a graded band with a write (`Person.stance` at the three engaged bands, the cost of a press).
+    # `interview` is NOT withheld: what it leaves is the answer of whoever is asked (FIELDWORK, `loop/resolve.py::_replies`).
     # B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` LEAVES THE HOLD. Its winning bands deposit the conclusion to its maker (`loop/witness.py`, a `concluded:<kind>` claim in his
     # ledger, the act's product), and it forms only where his own ledger names a doer (`decision/options.py::opening_set` declines a subject with no conclusion), so no formed act is a
     # still scene. [ASSUMPTION; medium; Jordan to correct: a ledger deposit counts as the product B26.06's rule asks for; revert: add `reconstruct` back.]
@@ -2077,11 +2097,15 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-671 -- `site: Fixtures lean_level`, graded `assumption`; no document derives the level of one commit, so it is injected at `minor` and swept None / minor / moderate]
     lean_level="minor",               # `H-671`, swept None (control) / minor (SHIPPED) / moderate
-    # `press_level`: the `LEVEL_SIGMA` name of one press (B26.01; `19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10): a questioner whose `interview` or `interrogate` carries `questioning: press` rolls with one
+    # `press_level`: the `LEVEL_SIGMA` name of one press (B26.01; `19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10): a questioner whose `interrogate` carries `questioning: press` rolls with one
     # of these for him (`advantage_sources: approach`, a mu-shift; nothing lowers an obstacle, A-25; the level against an answering `lie` is not built, a `lie` proceeds). `None` is the control: no press brings a level.
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `None` and `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1361 -- `site: Fixtures press_level`, graded `assumption`; no document derives the level of one press, so it is injected at `minor` and swept None / minor / moderate]
     press_level="minor",              # `H-1361`, swept None (control) / minor (SHIPPED) / moderate
+    # `talk_patience`: how many questions somebody neither liked nor disliked takes from one person in a day (FIELDWORK; `decision/choose.py::patience_for`).
+    # [ASSUMPTION; Jordan to correct: the approved design's "about six turns for the whole day".]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2424 -- `site: Fixtures talk_patience`, graded `assumption`; the design says "about six" and marks it a guess]
+    talk_patience=6,                  # `H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12
     # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
     # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
     # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]
@@ -2165,7 +2189,7 @@ DEFAULT_FIXTURES = Fixtures(
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
     # B12c.18 (CP-T08-08 as AM-E-19 repairs it). HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP: a holder whose own ledger holds a `duty.taken` claim for a man sworn to a seat of his, whose
     # claimed season plus `oblige_term` falls within this many seasons of his newest claim and for whom he holds no later `term.renewed` claim, is asked the payment (`world_q.upkeep_due`: a `transfer` through the seat, from its rung, to where the
-    # man stands, for obligees x upkeep of the kind `default_store_kind`), and the oath's news reaches the holder of the seat it names (`epistemic._ch_post_remit`). `None` is the CONTROL and is SHIPPED: no question, no widened deposit, and every
+    # man stands, for obligees x upkeep of the kind `default_store_kind`). That the oath was sworn reaches the holder whatever this says (`loop/witness.py`). `None` is the CONTROL and is SHIPPED: no question, and every
     # hash is as before. Otherwise a whole number of seasons, at least 1 (refused at the reader). The flip is B98's.
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]

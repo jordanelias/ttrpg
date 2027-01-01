@@ -18,7 +18,7 @@ from ..state.carriers import Act, Tenure, View
 from ..decision import assemble, opening_set
 from ..decision.choose import occasion_of
 from .test_cp_t02_06_continuations import _kill
-from .test_motion import _fold, _saw, _wronged
+from .test_motion import _failed_once, _fold, _saw, _wronged
 
 KING, DUCHESS, DUKE = "p_npc_020", "p_npc_050", "p_npc_052"
 REICHARD, HOLDAR, HELJASON = "p_npc_037", "p_npc_073", "p_npc_071"
@@ -69,10 +69,10 @@ def _everyone_heard(w, did, but=()):
 def test_each_town_of_the_duchies_has_one_vote_and_nobody_else_sits():
     w = build_realm(0)
     votes = Q.town_votes(w)
-    assert Counter(head for head, _v, _n in votes.values()) == {KING: 8, DUCHESS: 5, DUKE: 5}
+    assert Counter(head for head, _v, _n in votes.values()) == {KING: 8, DUCHESS: 6, DUKE: 4}
     assert all(voter is not None and voter != head for head, voter, _n in votes.values())
     held = Q.votes_held(w)
-    assert held == {REICHARD: 4, "p_npc_072": 3, "p_npc_074": 3, **{x: 1 for x in ("p_npc_033", MARSHAL, "p_npc_009", "p_npc_083", HELJASON, "p_npc_081", HOLDAR, "p_npc_082")}}
+    assert held == {REICHARD: 4, "p_npc_072": 4, "p_npc_074": 3, **{x: 1 for x in ("p_npc_033", MARSHAL, "p_npc_009", "p_npc_083", HELJASON, "p_npc_081", HOLDAR)}}
     assert Q.members_of(w) == tuple(sorted(held)) and max(held.values()) * 3 <= sum(held.values())
     seated = {t.object: t.subject for x in w.persons for t in w.seat_holds(x)}
     for post in ("off_king", "off_widow_regent", "off_heir", "off_confessor", "off_cardinal_justice", "off_parliamentary_clerk", "off_guard_captain", "off_guild_leader"):
@@ -165,7 +165,7 @@ def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weig
     assert side(sworn) == "against"
     _wronged(w, sworn, KING)
     assert side(sworn) == "for", "sworn to the King and wronged by him: redress first, whatever they feel for him"
-    other = "p_npc_082"
+    other = HELJASON
     _likes(w, other, HOLDAR, 9.0), _wronged(w, other, HOLDAR)
     assert side(other) == "against", "one only the mover has wronged votes against what they ask"
     monkeypatch.setattr(Q, "wronged_or_unheard", lambda *_a: True)
@@ -193,6 +193,7 @@ def test_the_day_counts_a_question_without_its_mover_and_only_those_who_heard_an
     for x in (HOLDAR, HELJASON, "p_npc_074", "p_npc_081", "p_npc_082"):
         _wronged(w, x, KING)
     d, did = _moves(w, HOLDAR, KING)
+    _failed_once(w, KING)      # the first count against a king carries nothing
     q = w.dates[did]
     assert (q["due_at"], q["due_day"]) == Q.next_sitting((0, 1)) and set(Q.members_of(w)) | {KING} == set(q["called"])
     _held(w, HOLDAR, "p_npc_083")
@@ -202,7 +203,7 @@ def test_the_day_counts_a_question_without_its_mover_and_only_those_who_heard_an
     votes = w.dates[did]["votes"]
     assert votes and HOLDAR not in votes and "p_npc_083" not in votes and KING not in votes
     assert {HELJASON, "p_npc_074"} <= {x for x, s in votes.items() if s == "for"}
-    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed"))
+    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed", "throne.censured"))
     chair = next(a for a in (w.acts.get(c) for c in counted.causes) if a is not None).actor
     assert chair in Q.members_of(w) and chair not in (KING, HOLDAR), "the King is a party, so a member presides"
     ayes = sum(w.dates[did]["cast"][x] for x, s in votes.items() if s == "for")
@@ -242,15 +243,15 @@ def test_a_tie_fails_and_leaves_the_post(monkeypatch):
     w = build_realm(0)
     _wronged(w, HOLDAR, MARSHAL)
     d, did = _moves(w, HOLDAR, MARSHAL)
-    lean = {"p_npc_081": 1.0, "p_npc_082": -1.0}
+    lean = {"p_npc_081": 1.0, HELJASON: -1.0}
     for x in Q.members_of(w):
         if x not in (HOLDAR, MARSHAL):
             _likes(w, x, MARSHAL, 0.0), _likes(w, x, HOLDAR, 0.0)
             _likes(w, x, HOLDAR, Q.regard(w.persons[x], MARSHAL, w.fixtures) - Q.regard(w.persons[x], HOLDAR, w.fixtures) + lean.get(x, 0.0))
     for x in Q.members_of(w):
-        assert Q.motion_side(w, x, did) == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", "p_npc_082": "against"}.get(x), x
+        assert Q.motion_side(w, x, did) == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", HELJASON: "against"}.get(x), x
     _to_the_sitting(w, d, did)
-    assert w.dates[did]["votes"] == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", "p_npc_082": "against"} and w.dates[did].get("failed") is not None
+    assert w.dates[did]["votes"] == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", HELJASON: "against"} and w.dates[did].get("failed") is not None
     assert Q.hold_force(w, MARSHAL_SEAT).subject == MARSHAL
 
 
@@ -292,7 +293,7 @@ def test_a_head_who_names_nobody_loses_the_votes_and_is_told():
     w.discard_caches()
     before = sum(Q.votes_held(w).values())
     _to_the_sitting(w, d, did)
-    assert before == 16
+    assert before == 15      # eighteen, less the three towns she holds herself
     assert any(c.predicate == "vote.uncast" for c in w.persons[DUCHESS].ledger)
     assert not any(c.predicate == "vote.uncast" for x in (KING, DUKE) for c in w.persons[x].ledger), "those who named somebody are told nothing"
 
@@ -334,7 +335,7 @@ def test_a_question_is_argued_first_and_what_is_said_brings_over_the_sworn_but_n
     assert REICHARD in Q.sworn_men(w, "off_king") and {stood[REICHARD], date["votes"][REICHARD]} == {"for", "against"}, (stood, moved, date["votes"])
     assert (date["votes"][REICHARD] == "for") == (moved[REICHARD] > 0), "to the side that won him"
     assert date["votes"][HOLDAR] == stood[HOLDAR] == "for"
-    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed"))
+    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed", "throne.censured"))
     assert {(b.mover, b.side) for b in Q.ending_beats(counted)} == {(HOLDAR, "for"), (KING, "against")} and all(b.move != "rest" for b in Q.ending_beats(counted)), "the debate is written on the count"
     w, date, stood, moved = _debated_count(monkeypatch, before=lambda w: (lean(lambda w: -9.0)(w), _wronged(w, REICHARD, KING)))
     assert moved[REICHARD] and stood[REICHARD] == date["votes"][REICHARD] == "for"
@@ -346,7 +347,7 @@ def test_one_side_alone_still_speaks_and_where_neither_can_the_count_is_as_it_wa
     _w, _date, _stood, moved = _debated_count(monkeypatch, held=(HOLDAR,))
     assert KING in moved and HOLDAR not in moved and len(moved) > 5
     w, _date, _stood, moved = _debated_count(monkeypatch, after=lambda w: _kill(w, HOLDAR))
-    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed"))
+    counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed", "throne.censured"))
     assert {(b.mover, b.side) for b in Q.ending_beats(counted)} == {(KING, "against")} and moved[REICHARD], "a dead mover: whoever is at stake still speaks, on their own side"
     w, date, stood, moved = _debated_count(monkeypatch, held=(HOLDAR, KING))
     assert moved == {} and date["votes"] == {x: s for x, s in stood.items() if s}

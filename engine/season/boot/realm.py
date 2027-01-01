@@ -21,21 +21,23 @@ from copy import deepcopy
 from functools import cache
 from collections import Counter, defaultdict
 
+from engine.substrate.descriptors import capability
 from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (GOAL_DEEDS, SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (GOAL_DEEDS, NEWCOMER_PREFIX, SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
 from ..data.geography import area_of, geography, place_rungs, provinces, ruins, territories, town_of
 from ..data.pursuits import temperament_pursuits
+from ..loop.census import _individuate, _seat_home
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
 from ..loop.money import opening_purses
@@ -1004,6 +1006,21 @@ def seat_parish_questions(w: World) -> None:
         w.propositions[q["id"]] = Proposition(q["id"], "HOLDS", head.rung, q["predicate"], q["value"], 0)
 
 
+def seat_the_raised(w: World, rows) -> None:
+    """ED-SE-0119: A POST WHOSE ROW NAMES WHO HAD SOMEBODY PUT IN IT BEFORE THE GAME BEGAN (`raised_by:`), filled as play fills an empty one: somebody of its place is raised to it
+    (`census._individuate`) and thinks well of whoever raised them; but they have been there a while, so they live in the town and belong to the post's house. After the crowds, whose descent and names they take. A raiser the cast did not build leaves it empty."""
+    for row in rows:
+        by = f"p_{_slug(str(row.get('raised_by')))}"
+        if row.get("raised_by") is None or by not in w.persons or row["id"] not in w.offices:
+            continue
+        pid, home = f"{NEWCOMER_PREFIX}{row['id']}", _seat_home(w, row["id"], None)
+        _individuate(w, pid, home, by)
+        w.persons[pid].pursuits = seed_pursuits(w.world_seed, row["id"], pid)      # a person of no registry row wants things too (ED-FA-0142), drawn as such a one's are
+        house = faction_prop_id(w.offices[row["id"]].faction)
+        for name, obj, kind in (("home", home, RESIDE_KIND), ("member", house, "commit"), ("hold", row["id"], "hold")):
+            w.add_tenure(Tenure(f"t_{pid}_{name}", pid, obj, kind, 0))
+
+
 def seat_shrines(w: World) -> None:
     """v19 HOLY PLACES: THE OLD FAITH'S SHRINES, AS BUILDINGS. One `shrine` Site at every town with a crowd that stands for the old faith (`person_q.stands_for`'s `stands` reading). No
     town is named; a shrine has no owner of its own, so it is held by whoever holds the ground (`faction_q.owner_of`). [ASSUMPTION; Jordan to correct: where they stand]"""
@@ -1065,13 +1082,14 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
                                                   content_value(w.records[rid].subject_matter), when, CHANNEL_CLAIM_SOURCE["co_located"], conf, "own"))
             written.append(f"c_seed_{holder}_{claim.id}")
     founded = sorted(SEAT_FOUNDING_KINDS)[0]
-    vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices)
+    filled = {t.object for t in w.tenures if t.kind == "hold" and t.live}      # a null holder whose post somebody was raised to is no vacancy
+    vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices and r["id"] not in filled)
     held = {pid: {t.object for t in w.seat_holds(pid)} for pid in sorted(w.persons)} if vacant else {}
     for seat in vacant:
         off = w.offices[seat]
         for pid, seats in held.items():
             # a seat above it (`purview_reaches`, `may_fill`'s own walk), or a claim to it by a title they hold (`may_claim`)
-            if any(heads_parish(w, v, off) if is_parish(off) else purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
+            if any(heads_parish(w, v, off) if is_parish(off) else not is_parish(w.offices[v]) and purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
                 tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
     return written
 
@@ -1203,6 +1221,31 @@ def seed_command_knowledge(w: World) -> list:
             p.ledger.append(Claim(cid, lord, o.object, o.kind, o.subject, o.since, "firsthand", conf, "own"))
             written.append(cid)
     return written + seed_acquaintances(w, missing)
+
+
+def seed_skill_knowledge(w: World) -> None:
+    """WHAT PEOPLE KNOW OF ONE ANOTHER'S SKILL AS THE WORLD IS MADE (ED-FA-0158): of a housemate (one faction's `commit`, `members`) each skill held, one off either way by
+    `Fixtures skill_known`'s chance; of anybody, a rank as high as its first figure. Each is the holder's own claim `capability:<skill>` (`person_q.believed_capability`), old news as
+    `seed_held_by`'s are, and it may be wrong. A cohort neither holds nor is known for a skill."""
+    arm = w.fixtures.get("skill_known")
+    if arm is None:
+        return
+    famed, chance = arm
+    conf, when, source = w.fixtures.get("confidence_default"), landing_floor(w)[0] - 1, CHANNEL_CLAIM_SOURCE["reach"]
+    draw = draw_factory(w.world_seed, lambda: w.tick)
+    houses = [set(members(w, faction_prop_id(f))) for f in sorted(FACTIONS) if faction_prop_id(f) in w.propositions]
+    people = [p for _, p in sorted(w.persons.items()) if not p.is_cohort]
+    for p in people:
+        for other in people:
+            if other is p:
+                continue
+            near = any(p.id in h and other.id in h for h in houses)
+            for skill, rank in sorted((other.capability or {}).items()):
+                if capability(skill).secret or not near and rank < famed:
+                    continue
+                roll = draw(p.id, f"skill_known:{other.id}:{skill}").random() if near and rank < famed else 1.0
+                said = rank if roll >= chance else max(1, rank - 1) if roll < chance / 2 else rank + 1
+                p.ledger.append(Claim(f"c_skill_{p.id}_{other.id}_{skill}", p.id, other.id, CAPABILITY_CLAIM + skill, said, when, source, conf, "own", -1))
 
 
 def seed_relations(w: World, relations) -> list:
@@ -1801,7 +1844,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     _index_anchor(w, anchors, True, realm)
 
     # ED-SE-0112: A TERRITORY IS ONE TOWN AND ITS LAND, and a PROVINCE is a fixed list of towns, built as a rung over their territories (`geography.provinces`).
-    # A town in no province (Himmelenger, a ruin's land) sits directly under its duchy or the realm. No hold is ever written on a province.
+    # A town in no province (Himmelenger, a ruin's land), or on the list of one another power's chief town heads (Halvardshelm, ED-SE-0120), sits directly under its duchy or the realm. No hold is ever written on a province.
     #
     # **THREE DUCHIES, NOT TWO.** The ruling carries PP-726's duchy tier unchanged: *"3 duchies,
     # unchanged ownership: Almud/Valorsmark, Baralta/Hafenmark, Vaynard/Varfell."* The Crown's duchy
@@ -1822,6 +1865,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         duchy_of[fac_name] = did
         _index_anchor(w, anchors, fac_name, did)
 
+    # ED-SE-0119: a listed town held by another power than the province's chief town hangs under its OWN duchy, whose ruler governs it; it stays on the list (`geography.province_lands`).
     over: dict = {}                                      # territory code -> the province rung over it
     lands = territories()                                # (territory code, old area code, name)
     area_by_code = {code: area for code, area, _name in lands}
@@ -1829,8 +1873,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         rid = province_rung_id(pid)
         w.rungs[rid] = Rung(rid, "province")
         _index_anchor(w, anchors, pid, rid)
-        w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(cast.resolve_faction(geo["areas"][area_by_code[codes[0]]].get("faction")), realm), "contain", 0))
-        over.update(dict.fromkeys(codes, rid))
+        power = {code: cast.resolve_faction(geo["areas"][area_by_code[code]].get("faction")) for code in codes}
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(power[codes[0]], realm), "contain", 0))
+        over.update({code: rid for code in codes if power[code] == power[codes[0]]})
     for tid, area, _name in lands:
         rid = territory_rung_id(tid)                    # one owner: data/rosters.py
         w.rungs[rid] = Rung(rid, "territory")
@@ -2545,6 +2590,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
              for sid, s in geo["settlements"].items()}
     temps = temperament_rows()
     seat_cohorts(w, cohort_rows(), names, temps)
+    seat_the_raised(w, seat_rows)
     seat_shrines(w)
     # v9 IN-36 (IN-60's content): AFTER the population cohorts, so a guard never lands on a population row's
     # id or capacity read, and AFTER the seats, whose holders it is posted beside. `guards=False` seats none.
@@ -2577,6 +2623,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
     # acquaintance exists, so only the sworn men he does not already know are made known.
     seed_command_knowledge(w)
+    seed_skill_knowledge(w)
     # B10.65 (`U5a` edit 3): WHAT EACH PERSON BELIEVES OF HIMSELF, once everybody and every acquaintance is seated; a cast row's `unaware:` marks are the claims left out.
     seed_self_knowledge(w, marks)
     # v11 CP-T03-03: THE ARMS A RUNG IS BUILT HOLDING (`rosters.yaml: arms_at_build`), the last-but-one write. The

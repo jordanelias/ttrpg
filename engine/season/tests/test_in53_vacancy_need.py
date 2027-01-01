@@ -540,6 +540,7 @@ def _the_king_dies(route):
             p.born = w.tick
         w.persons[king].born = w.tick - 101
         w.persons[king].body = 100
+        w.fixtures = w.fixtures.sweep("ruler_mortal_share", 1.0)      # ED-FA-0129: the King is all but never taken in the first eight seasons; this holder may die of it
         w.fixtures = (w.fixtures.sweep("age_step", 0.01).sweep("age_onset", 0)
                       .sweep("mortal_wound_ob", {**w.fixtures.get("mortal_wound_ob"), "spell": 99.0}))
         assert world_q.body_hazard(w, king) == 1.0

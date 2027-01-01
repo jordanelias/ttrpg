@@ -15,7 +15,7 @@ from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Act, Scene
+from ..state.carriers import Act, Scene, Tenure
 
 GUILDS = "fac_guilds"
 
@@ -77,6 +77,24 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     assert not land(duke) and not {t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live} & set(posts), land(duke)
     assert all(world_q.holder_faction_of(w, r) == "fac_varfell" for r in had), [world_q.holder_faction_of(w, r) for r in had]
 
+    # A HEAD WHO TAKES UP A CAUSE keeps their seat, and the land they hold stays their house's: a king sworn to the Church does not hand it his towns
+    w = build_realm(0)
+    king, church = "p_npc_020", "fac_church_of_solmund"
+    had = land(king)
+    towns = lambda f: sum(world_q.holder_faction_of(w, r) == f for r in w.rungs if w.rungs[r].kind == "territory")
+    before = towns("fac_valorsmark"), towns(church)
+    home, votes = world_q.home_settlement(w, king), world_q.town_votes(w)
+    assert king in world_q.mustered(w, home, "fac_valorsmark"), "premise"
+    assert had and "commitment.made" in _commit(w, king, church, "p_npc_021", 40)
+    assert {t.object for t in w.persons[king].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")} == {church}, "premise: sworn to the Church alone"
+    assert land(king) == had and (towns("fac_valorsmark"), towns(church)) == before, (before, towns("fac_valorsmark"), towns(church))
+    assert world_q.town_votes(w) == votes, "the house's votes went over with the oath"
+    assert king in world_q.mustered(w, home, "fac_valorsmark") and king not in world_q.mustered(w, home, church), "the king is in arms for the Church, or for nobody"
+    assert world_q.sworn_faction(w, king) == church, "and for the law he rules by, he is the Church's"
+    next(t for t in w.persons[king].tenures if t.kind == "commit" and t.live and t.object == church).until = w.tick      # he gives that word up too, and is sworn to nobody
+    w.discard_caches()
+    assert (towns("fac_valorsmark"), towns(church)) == before, "a head sworn to nobody lost their house its land"
+
 
 def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
     """C4: the refusal of a `confer` on someone not yet there calls them into being, at the seat's place, a friend of whoever raised them; then the same `confer` seats them."""
@@ -120,6 +138,12 @@ def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
     assert fills(seat) - {holder} <= told_of(w, left), "whoever may fill it is not owed the news"
     # a death's closure names the seat and not the hold (`state/gate.py`, `Subject.seat`)
     assert fills(seat) - {holder} <= told_of(w, SimpleNamespace(kind="tenure.closed", changes=[SimpleNamespace(subject=seat)])), "a post a death emptied is told to nobody"
+    # and when somebody has the post again, as when another lord filled it while they were away; a post nobody sits in is not "filled"
+    filled = SimpleNamespace(kind="tenure.opened", changes=[SimpleNamespace(subject=seat)])
+    assert not told_of(w, filled), "CONTROL: nobody sits in it"
+    w.add_tenure(Tenure("t_new", next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)), seat, "hold", w.tick))
+    w.discard_caches()
+    assert fills(seat) - {holder} <= told_of(w, filled), "whoever may fill it never hears who has it"
     assert not realm_news("rung.ceded"), "a private gift of land rides to every town"
 
 
@@ -210,3 +234,59 @@ def test_a_head_counts_their_own_house_when_asked_to_leave_it():
             t.until = w.tick
     w.discard_caches()
     assert cost("fac_valorsmark") == house, "a head no longer sworn to their house paid nothing to leave it"
+
+
+def test_a_believer_is_held_back_from_an_enemy_creed_and_one_who_has_turned_is_drawn_to_it():
+    """One measure both ways: what a joining costs is how much further the house joined stands from their faith than the house left. The record says faith where it was faith.
+    FALSIFIERS: the old faith's believer and the same person with no faith at all pay alike; one whose faith has turned from their house is not drawn away by it; a lord who only shares a creed is."""
+    from ..decision.choose import felt_for, leaving_steps
+    w = build_realm(0)
+    church, old = "fac_church_of_solmund", "fac_restoration_movement"
+    joins = lambda to: SimpleNamespace(verb="commit", subject=to, operands={})
+    steps = lambda p, to: leaving_steps(p, joins(to), w.fixtures, {})
+    for house, other, own_faith, their_faith in ((old, church, "einhir_restoration", "solmund_orthodoxy"), (church, old, "solmund_orthodoxy", "einhir_restoration")):
+        p = next(w.persons[x] for x in sorted(world_q.members(w, house)) if not w.persons[x].is_cohort and not any(t.kind == "kin" for t in w.persons[x].tenures))
+        p.conviction = {own_faith: 5}
+        believing = steps(p, other)
+        p.conviction = {}
+        faithless = steps(p, other)
+        assert believing["faith"] < 0 == faithless["faith"] and believing["sworn_lord"] == faithless["sworn_lord"], (house, believing, faithless)
+        p.conviction = {their_faith: 5}
+        assert steps(p, other)["faith"] > 0 and felt_for(p, joins(other), w.fixtures, {}) == "faith", (house, steps(p, other))
+    p.conviction = {"solmund_orthodoxy": 5}      # a churchman still: a house of no creed is a step away from what he believes, and no more than that
+    assert steps(p, old)["faith"] <= steps(p, "fac_guilds")["faith"] < 0
+    duke = w.persons[world_q.hold_force(w, "off_duke_varfell").subject]
+    assert steps(duke, old)["faith"] == 0, "a lord left their own house for a movement because they share its faith"
+
+
+def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeypatch):
+    """`joinable`'s rule by the other road: a Cardinal's offer of the Church, put in the hand of a leader of the Restoration, asks him for an answer (he may refuse it) and its terms ask only where he thinks
+    better of the Church than of his own. FALSIFIER: the terms ask one who favours his own house, as they did in season 2 of every world."""
+    from .test_in10_record_operands import _resolve
+    church, who, cardinal = "fac_church_of_solmund", "p_npc_041", "p_npc_013"
+    w = build_realm(1)
+    w.step, w.frozen = Step.RESOLVE, False
+    d, p = SeasonDriver(w), w.persons[who]
+    offer = Act(id="letter", actor=cardinal, verb="covenant", via="off_cardinal_prudence", payload={"subject": church, "to": who, "form": "homage"}, form=WROTE)
+    assert "covenant.offered" in [e.kind for e in _resolve(w, d, offer)]
+    held = next(t for t in w.tenures if t.kind == "hold" and t.object == "rec:letter" and t.live)
+    held.until = w.tick
+    w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
+    w.discard_caches()
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
+    assert world_q.terms_in_hand(w, p) == ("rec:letter",), "a yes was asked of him"
+    w.add_tenure(type(held)("t_kin", who, cardinal, "kin", w.tick))      # family he knows to be of it: then the yes is open to him, whatever he thinks of the house
+    w.discard_caches()
+    assert world_q.house_named(p.ledger, cardinal) == church and set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}
+    next(t for t in p.tenures if t.id == "t_kin").until = w.tick
+    w.discard_caches()
+    assert world_q.terms_in_hand(w, p) == ("rec:letter",)
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
+    mine = next(t for t in p.tenures if t.kind == "commit" and t.live and t.object == "fac_restoration_movement")
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 0.1)
+    assert church not in world_q.terms_in_hand(w, p), "no better than his own"
+    mine.until = w.tick
+    w.discard_caches()
+    assert church in world_q.terms_in_hand(w, p), "one of no house may say yes to a house they think at all well of"
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
+    assert set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}, "control: nobody could ever be won over by letter"

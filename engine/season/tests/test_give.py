@@ -326,8 +326,8 @@ def test_a_closure_that_is_not_the_actors_own_licenses_nothing():
 
 def test_a_non_co_located_give_is_refused_and_a_co_located_one_executes():
     w, d, rid = _at_resolve()
-    assert w.persons[FAR] is not None
-    out = _give(w, d, rid, FAR, key="far")
+    assert w.persons["p_king"] is not None          # in no town: whoever is in the giver's town is found there (FIELDWORK)
+    out = _give(w, d, rid, "p_king", key="far")
     assert [e.kind for e in out] == ["give.refused"], [e.kind for e in out]
     assert hold_force(w, rid).subject == GIVER and len(_holds_on(w, rid)) == 1
     # CONTROL: the same Record, to a person standing in the giver's hearth
