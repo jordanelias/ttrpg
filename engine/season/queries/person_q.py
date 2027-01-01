@@ -153,7 +153,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -183,6 +183,8 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
 
     def rank(c) -> int:
         if id(c) in served:
+            return 2
+        if c.predicate in POST_DECLINED_KINDS and c.doer == p.id and c.when >= tick - len(SEASONS_OF_YEAR):      # who turned a post down, for as long as they are not asked again (`declined_post`)
             return 2
         if c.predicate == WAR_DECLARED_KIND and (c.when, c.lap, c.chain) not in past:
             return 2

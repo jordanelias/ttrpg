@@ -17,7 +17,7 @@ from ..loop.driver import SeasonDriver
 from ..loop.predicates import _req_confer
 from ..data.rosters import APPROACH_REFUSED, church_creed
 from ..queries import world_q
-from ..queries.person_q import declined_post, holders_named, stands_for, vacant_named
+from ..queries.person_q import declined_post, held_longer, holders_named, stands_for, vacant_named
 from ..state.carriers import Act, Candidate, Claim, Scene
 from ..decision import assemble
 from .test_fa_office_capabilities import _OFFICE, _vacancy_world
@@ -122,6 +122,8 @@ def test_two_refusals_of_one_day_are_told_apart():
     p = w.persons[king]
     assert len({c.lap for c in p.ledger if c.predicate == "confer.declined"}) == 1, "fixture: one day"
     assert [declined_post(p, seat) for seat, _ in offers] == [{who} for _, who in offers]
+    no = [c for c in p.ledger if c.predicate == "confer.declined" and c.doer == king and c.touched]
+    assert no and {held_longer(p, frozenset(), no[0].when + 4)(c) for c in no} == {2} and {held_longer(p, frozenset(), no[0].when + 5)(c) for c in no} < {0, 1}, "a full memory forgets a refusal before its year is out, or keeps it after"
     assert any(c.predicate == "confer.put_off" for c in p.ledger) and not declined_post(p, "off_riskbreaker_commander"), "not yet is no refusal"
 
 

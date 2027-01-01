@@ -6881,7 +6881,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-2431`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
+      "note": "`H-2440`, swept 0 (control) / 0.5 / 1 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },

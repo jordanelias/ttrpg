@@ -966,6 +966,7 @@ def seat_the_raised(w: World, rows) -> None:
             continue
         pid, home = f"{NEWCOMER_PREFIX}{row['id']}", _seat_home(w, row["id"], None)
         _individuate(w, pid, home, by)
+        w.persons[pid].ledger.clear()      # who rules them they are told with everyone else (`seed_held_by`)
         house = faction_prop_id(w.offices[row["id"]].faction)
         for name, obj, kind in (("member", house, "commit"), ("hold", row["id"], "hold")):
             w.add_tenure(Tenure(f"t_{pid}_{name}", pid, obj, kind, 0))
@@ -1081,8 +1082,7 @@ def seed_held_by(w: World) -> None:
                 w.persons[pid].ledger.append(Claim(cid, pid, seat, HELD_BY_PREDICATE, held[seat], when, source, conf, "own"))
     for pid in sorted(w.persons):
         if (home := homes.get(pid)) is not None:
-            known = {c.id for c in w.persons[pid].ledger}      # somebody raised to a post before the game began was told as they came (`seat_the_raised`)
-            w.persons[pid].ledger.extend(c for c in rulers_known(w, pid, home) if c.id not in known)
+            w.persons[pid].ledger.extend(rulers_known(w, pid, home))
 
 
 def seed_worn_sites(w: World) -> None:
