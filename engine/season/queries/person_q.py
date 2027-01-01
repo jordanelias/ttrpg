@@ -45,7 +45,7 @@ from ..data import affiliations as _aff
 from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.instruments import PEACE_LETTER
+from ..data.instruments import ACCORD_FORM, PEACE_LETTER
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -761,6 +761,7 @@ def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
 
 
 TENURE_CLOSED = "tenure.closed"             # a hold, an oath or a commitment ended
+LAND_BOUND = "rung.ceded"                   # what an accord does with the giver's land, as a deed (`terms_worth`)
 RELEASE_KIND = "commitment.ended"           # `release`'s kind: a commitment let go (`data/verbs.py` holds its row)
 GIVEN_UP_KINDS = frozenset(("commit", "oblige", "hold", "tie", "knot", "succeed"))     # the edges `release` closes, by kind
 
@@ -884,7 +885,7 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
         if c.predicate == RELEASE_KIND:
             if given is None:
                 given = _released_touching(p)
-            if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())) and c.touched not in {t.object for t in p.tenures if t.live}:
+            if c.touched != p.id and all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())) and c.touched not in {t.object for t in p.tenures if t.live}:
                 continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
         row = DEED_TOUCHES.get(c.predicate, {}) if c.touched is not None else {}
         if row.get("weigh") == "kindness" or not row.get("wrong", True):
@@ -2141,11 +2142,12 @@ def _lean(axis_w: dict, kind: str) -> float:
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
 
 
-def terms_worth(p: Person, content, predicate) -> float:
+def terms_worth(p: Person, content, predicate, maker, fx) -> float:
     """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
     sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's,
     counted once however often it falls (by the year, rent made refusal the commoner answer to a lease); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
-    What an `accord` asks, land bound, is no clause, so it reads here as all gift. `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
+    ED-FA-0144: A PROMISE COSTS WHAT IT COMMITS THE GIVER TO. An `accord` binds the giver's land to its `maker`'s house, which no clause says, so it is weighed as land made over; and whatever is asked is weighed
+    too by what it would do for or against the aims of `p`'s house, done for the maker (`ambition_pull`). `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
     form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
     if form is None:
         return 0.0
@@ -2153,7 +2155,8 @@ def terms_worth(p: Person, content, predicate) -> float:
 
     def weighs(kind: str) -> float:
         return max(0.0, 1.0 - _lean(axes, kind))
-    asked = ltr_sum(weighs(c.kind) for c in form.due if c.by == "grantee")
+    asks = [c.kind for c in form.due if c.by == "grantee"] + [LAND_BOUND] * (form.id == ACCORD_FORM)
+    asked = ltr_sum(map(weighs, asks)) - ambition_pull(p, frozenset(asks), (maker,), fx)
     given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
     against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
     return given - asked - against

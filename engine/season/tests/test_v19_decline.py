@@ -122,7 +122,7 @@ def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one()
     p.manner_offset = {}
     def lease(pursuit):     # the same lease, weighed by what each lives for: rent is a transfer, which wealth leans toward
         p.pursuits = {pursuit: 1.0}
-        return terms_worth(p, {FORM_KEY: "farm"}, None)
+        return terms_worth(p, {FORM_KEY: "farm"}, None, DUKE, w.fixtures)
     assert lease("wealth") > lease("honour")
 
     w, d = _world()     # the same maker asks again on the same terms: the newer paper replaces the older, which can be neither accepted nor refused

@@ -15,7 +15,9 @@ from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH, options
 from ..harness.populated import build_realm
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import world_q as Q
+from ..epistemic import deed_touch
+from ..queries import person_q, world_q as Q
+from ..queries.person_q import terms_worth
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Candidate, Person, Proposition, Tenure
 
@@ -303,3 +305,36 @@ def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothi
         assert heads[0] == heads[1], "the order of the list decided which way led"
         led[heads[0]] += 1
     assert led["homage"] > led["farm"] > 20, f"the better way must lead more often and the other still sometimes: {led}"
+
+
+def test_a_promise_costs_what_it_commits_the_giver_to():
+    """ED-FA-0144. Accepting the King binds one's land to his house: for a duchess whose house would have the throne that is a loss, for one of his own it is a gain, and for somebody of no house it is land for peace and neither.
+    Accepting homage, which asks a gift and binds nothing to him, costs her no aim."""
+    w = build_realm(0)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[h]).subject for h in ("Valorsmark", "Hafenmark"))
+    sworn = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in person_q.SEATS_OF_FACTION["Valorsmark"] and t.subject != king)
+
+    def worth(who, form="accord"):
+        return terms_worth(w.persons[who], {"form": form}, None, king, w.fixtures)
+    nobody = next(p.id for p in w.persons.values() if not p.is_cohort and not person_q._member_of(p))
+    assert worth(duchess) < worth(nobody) < worth(sworn), (worth(duchess), worth(nobody), worth(sworn))
+    assert worth(duchess) < worth(duchess, "homage")
+
+
+@pytest.mark.parametrize("leaver", ["acceptor", "maker"])
+def test_letting_an_agreement_go_wrongs_the_one_it_was_made_with(leaver):
+    """ED-FA-0144. Whichever side goes back on it, the other holds a broken promise against them. CONTROL: once one side has left, nobody is wronged by the other leaving too."""
+    w = _accord()
+    d = SeasonDriver(w)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[h]).subject for h in ("Valorsmark", "Hafenmark"))
+    goes, stays = (duchess, king) if leaver == "acceptor" else (king, duchess)
+
+    def lets_go(who, other):
+        act = Act(f"a_rel_{who}", who, "release", payload={"subject": "prop_accord"})
+        w.step, w.frozen = Step.RESOLVE, False
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+        w.log.extend(out)
+        e = next(e for e in out if e.kind == "commitment.ended")
+        return deed_touch(w, e, act, who)
+    assert lets_go(goes, stays)[:2] == (goes, stays)
+    assert lets_go(stays, goes) is None

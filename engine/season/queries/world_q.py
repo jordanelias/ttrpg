@@ -10139,6 +10139,22 @@ def instrument_of(w: World, record_id) -> "Optional[Form]":
     return INSTRUMENTS.get(content.get(FORM_KEY))
 
 
+def promised_to(w: World, word: Tenure) -> Optional[str]:
+    """ED-FA-0144: WHOM THE `commit` `word`, NOW LET GO, WAS A PROMISE TO: the other side of an agreement on its terms, its maker or a person it names, who still keeps their own word on it; `None` where it bound nobody (an
+    offer not yet answered, or one the other side left first). A war and the peace that ends it are not read here. [ASSUMPTION; Jordan to correct: of several, the first it names]"""
+    if getattr(w.propositions.get(word.object), "mood", None) == WAR_MOOD:
+        return None
+    words = {t.subject: t for t in edges_to(w, "commit", word.object) if t.live and t.subject != word.subject}
+    for rid in _covenants_on(w, word.object):
+        named, maker = addressees_of(w.records[rid].subject_matter), issuer_of(w, rid)
+        answers = lambda t: _word_answers(w, t, made_at(w, rid), _made_day(w, rid))
+        if word.subject in named and maker in words and answers(word):
+            return maker
+        if word.subject == maker and (kept_by := next((x for x in named if x in words and answers(words[x])), None)) is not None:
+            return kept_by
+    return None
+
+
 def bound_to(w: World, faction: str) -> tuple:
     """THE TERRITORIES BOUND TO `faction` BY AN ACCORD IN FORCE (ACCORD, v17 part 2 S7), sorted; `()` for nearly every faction. `faction` must be that of the person holding
     the realm's highest office (`realm_head_seat`), who drew the accord up; each addressee who heads their own faction keeps their lands, and those lands -- the territories

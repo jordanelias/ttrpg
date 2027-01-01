@@ -303,7 +303,7 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     offer = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)
     if isinstance(offer, tuple):      # v19 REGARD, ASKED: to what is thought of the maker ADD what is thought of the thing offered, and what its terms are worth to them
         said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
-        r = _bounded(memo[subject] + regard(p, c.subject or "", fx) + terms_worth(p, said, offer[2]), clamp)
+        r = _bounded(memo[subject] + regard(p, c.subject or "", fx) + terms_worth(p, said, offer[2], offer[0], fx), clamp)
     if arm == "regard":
         return r
     # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.

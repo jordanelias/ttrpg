@@ -340,6 +340,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return next((t.subject for t in edges("hold") if t.until is not None), None)
     if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
         return next((t.object for t in edges("commit") if is_faction_proposition(t.object)), None)
+    if role == "promised":                        # ED-FA-0144: whom a released `commit` was a promise to: that faction, else the other side of the agreement it made binding
+        return _named_role(w, e, act, "house") or next((x for t in edges("commit") if (x := world_q.promised_to(w, t)) is not None), None)
     if role == "lord":                            # the one a released oath was sworn to: the seat's holder, else the seat
         seat = next((t.object for t in edges("oblige")), None)
         return None if seat is None else held(seat) or seat
