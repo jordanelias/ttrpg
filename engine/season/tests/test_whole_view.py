@@ -14,8 +14,8 @@ from ..queries import world_q as Q
 
 
 def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_nothing():
-    w = build_realm(0, 15)
-    populated.run(2, 0, w=w)
+    w = build_realm(39, 15)      # a world with a trouble standing in it
+    populated.run(2, 39, w=w)
     before = w.content_hash(), len(w.log)
     d = V.record(w)
     assert (w.content_hash(), len(w.log)) == before

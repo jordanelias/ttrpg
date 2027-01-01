@@ -1,5 +1,4 @@
-"""B04.18 -- THE ONE SOCIAL SKILL: `law` (ED-IN-0378: the social contest's V2 governs; `insight`, `deception` and
-`rhetoric` are not created).
+"""B04.18 -- `law` (ED-IN-0378: the social contest's V2 governs; `insight` and `rhetoric` are not created; `deceit` since ED-FA-0158).
 
 `references/descriptor_registry.yaml: capabilities.rows` is the one definition of a skill; the leaf reader
 `engine/substrate/descriptors.py::CAPABILITIES` reads it from `engine/engine_params/descriptors.json`.
@@ -27,7 +26,7 @@ def test_each_rolled_move_draws_on_the_skill_its_rung_names():
     moves = R.PROCEEDING_MOVES
     assert moves["argue"]["capability"] == moves["answer"]["capability"] == _BY_RUNG          # answer is a rolled move: argue's map (D-02)
     assert set(_BY_RUNG) == set(_RUNGS) and set(_BY_RUNG.values()) <= set(descriptors.CAPABILITIES)
-    assert moves["impugn"]["capability"] == "argue"                                          # an attack on a source, made to the room
+    assert moves["impugn"]["capability"] == moves["press"]["capability"] == _BY_RUNG          # ED-FA-0158: every drawing move reads one skill at a rung
     assert [m for m, r in moves.items() if not r["draw"]] == ["concede", "rest", "present", "rule", "adjourn"]
     assert not [m for m, r in moves.items() if not r["draw"] and "capability" in r]          # a draw-free move names no skill
 

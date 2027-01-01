@@ -82,8 +82,8 @@ capabilities:
     argue:   {kind: skill, gloss: "Makes a case to someone's face and moves them by it.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20); ED-IN-0350"}
     inquiry: {kind: skill, gloss: "Finds things out: from a record, a place or a watched person.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20)"}
     arms:    {kind: skill, gloss: "Fights with a weapon in hand.", untrained: default, grows_by: [train, practice, use], scale: [0, 7], trained_at: [barracks, garrison], source: "rosters.yaml vocation_attribute (CR-20); CP-T03-04 (iv)"}
-    # `law` is the one social skill defined (B04.18, ED-IN-0378): `insight` and `deception` are not created, `rhetoric` is not created (D-U1-03).
-    law:     {kind: skill, gloss: "Knows and applies the rules of a forum: procedure, definition, precedent.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "05_SC_hearing_capabilities (SC-B3); D-U1-03; U1 §5 (FA's `judgment` is `law`)"}
+    # `insight` (Attunement reads a person, ED-IN-0378) and `rhetoric` (D-U1-03: it differs from `argue` in audience alone) are not created.
+    law:     {kind: skill, resisted: false, gloss: "Knows and applies the rules of a forum: procedure, definition, precedent.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "05_SC_hearing_capabilities (SC-B3); D-U1-03; U1 §5 (FA's `judgment` is `law`)"}
     # `healing` (B15.07, U1-C item 3: the row lands with its first use, a co-located ally's level FOR the mortal-wound draw, `rosters.yaml:
     # capability_uses` site `mortal`; `tend` reads it later, B12c/B16). No `base:`: a skill names no attribute (B05.25), the verb row does.
     healing: {kind: skill, gloss: "Tends a wound or a sickness so the body recovers.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "U1 §2 (PC, tend); B15.07 [ASSUMPTION: the gloss; tend's verb row names its governing attribute]"}
@@ -91,6 +91,12 @@ capabilities:
     # `seam/wrappers/mass_battle.py::command_record`. No `base:` and no `opposed_by:` (the export refuses both, B05.25: a skill names no attribute): the governing
     # attributes are two `edge` rows at the `field` site (Presence, Reason) and nothing opposes an order -- the task's difficulty does (`MassBattleInput.obey_task`).
     command: {kind: skill, gloss: "Gets a body of armed men to do what was ordered, when it was ordered.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "A-59; Jordan directive 2026-06-02 (Charisma primary, Cognition secondary); 27_MB_A §1"}
+    # `resisted: false`: knowing the law, or how to run a store, makes nobody harder to command or to hide from.
+    # `management` and `deceit` (the skills page Jordan approved, `proposals/2027-01-01-skills/`). `deceit` is what `deception` was to be (ED-IN-0378 dropped it for want of a
+    # draw that detects a lie; ED-FI-0061 supplies one): it hides, and never makes a lie more persuasive (a lie stays an `argue`). `management` is no pursuit: `stewardship` is care of
+    # the dependent. `rebut`, the page's tenth, lands with the contest's reader of it, so no row here moves nothing.
+    management: {kind: skill, resisted: false, gloss: "Runs stores, works, accounts and orders so that little is lost and things get done.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "ED-FA-0158"}
+    deceit:  {kind: skill, secret: true, resisted: false, gloss: "Keeps a false thing looking true: a cover, a hidden paper, a lie.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "ED-FA-0158"}
 
 # TRAITS -- what a person IS MOVED BY, DEFINED ONCE (B04.07; U1 §2a, A-98 (4), A-107: a roster separate from `capabilities`).
 # A trait is held or not (scale [0, 1]) and never gives dice. `seated_by` is the ONE `resonant_style` value of
