@@ -1,0 +1,35 @@
+"""`harness/whole_view.py`, the whole record of a played world (`proposals/2027-01-01-chronicle.md` sections 1 and 6)."""
+from __future__ import annotations
+
+from ..boot.realm import build_realm
+from ..data.states import state_line
+from ..harness import populated
+from ..harness import whole_view as V
+
+
+def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_nothing():
+    w = build_realm(0, 15)
+    populated.run(2, 0, w=w)
+    before = w.content_hash(), len(w.log)
+    d = V.record(w)
+    assert (w.content_hash(), len(w.log)) == before
+
+    told = {a["who"] for a in d["acts"].values()}
+    assert {a.id for a in V.CH._act_of(w).values()} <= set(d["acts"]) and len(told) > 5
+    assert all(u in d["acts"] for a in d["acts"].values() for u in a["led"])                # every step back leads somewhere
+    assert all(0 <= t["opened"] < w.tick for t in d["troubles"])
+    shown = {(t["kind"], t["place"], tuple(t["sides"])) for t in d["troubles"]}
+    assert shown >= {t[:3] for r in w.readings for t in r["troubles"]}
+    assert all(d["troubles"][t["root"]]["root"] == t["root"] for t in d["troubles"]) and shown
+    assert all(t["opener"] in d["acts"] for t in d["troubles"] if t["opener"])
+
+
+def test_a_line_reached_and_left_is_seen_and_a_death_is_no_recovery():
+    """Two people past a line at one close: at the next, one has healed and one is gone."""
+    at = state_line("scars", "crisis")
+    w = build_realm(0, 15)
+    figures = {f: {} for f in V.FIGURES}
+    w.readings = [{"season": s, "troubles": [], "figures": {**figures, "age": age, "scars": scars}} for s, age, scars in (
+        (-1, {"a": 30, "b": 30}, {}), (0, {"a": 30, "b": 30}, {"a": at, "b": at}), (1, {"a": 30}, {}))]
+    seen = [(whose, i, past) for f, whose, line, i, past, _by in V.crossings(w) if (f, line) == ("scars", "crisis")]
+    assert seen == [("a", 1, True), ("b", 1, True), ("a", 2, False)]
