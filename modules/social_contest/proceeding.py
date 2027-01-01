@@ -298,13 +298,16 @@ def _counted(inp, board) -> tuple:
     return _ruled(inp, board, inp.exhibits)[0]
 
 
-def _lever(inp, st) -> float:
-    """THE BOARD ON THE CLOSING DRAW'S LEVERAGE CHANNEL (HEAR_B "How a sitting runs" 4; A-25): one `proof_level` per whole unit of the standing weight toward
+def _lever(inp, st, judge=None) -> float:
+    """(ED-FA-0158) `judge`, where one decides: what he makes of the proof by his rank in law (`dials["judge_law"]`, a share of its worth); `None`, and a judge whose `law` is unread, its worth whole.
+    THE BOARD ON THE CLOSING DRAW'S LEVERAGE CHANNEL (HEAR_B "How a sitting runs" 4; A-25): one `proof_level` per whole unit of the standing weight toward
     `for` (nearest whole, an exact half down) less one per whole unit toward `against` -- `roll.standing_levels`, the same counter the roll's own exhibits are read with (B24.21: the net was once truncated here, two ladders for one quantity). The standing weight is the board's items and the matter's filed exhibits together (`_counted`; B24.20: the exhibits' `proofs` levels reach a sitting's
     close, as they reach the single roll). It reaches the leverage and never the obstacle: nothing favourable is subtracted. `0.0` for an empty board and an empty case file, whatever the settings."""
     D = inp.dials
     n_for, n_against = standing_levels(_counted(inp, st.board), "for")      # the roll's own counter (B24.21): one rounding for one quantity
-    return _lv(D["proof_level"]) * (n_for - n_against)
+    worth = _lv(D["proof_level"]) * (n_for - n_against)
+    none, each = D["judge_law"]
+    return worth if judge is None or judge.law is None else worth * (none + each * judge.law)
 
 
 def mood(inp, st, viewer=None) -> float:
@@ -633,7 +636,7 @@ def speech(inp, st, mover, voice, h, ground, it, relation, *, press_on=None, abr
         - D["repeat_step"] * _d(st.used).get((mover.side, it.id if it else ground), 0)
     sig = _lv(D["fit_level"]) * _weight(inp, st, ground) * f + D["esteem_step"] * esteem(inp, st, voice) * 2.0 * (1.0 - v) \
         + (rl * _lv(D["answer_level"]) if relation == "answers" else 0.0) \
-        + (_sg(mover.side) * _lever(inp, st) if abridged else 0.0)    # B24's close (R1): the abridged speech IS the close, so what counts on it (`_lever`) is its leverage, toward the speaker
+        + (_sg(mover.side) * _lever(inp, st, h) if abridged else 0.0)    # B24's close (R1): the abridged speech IS the close, so what counts on it (`_lever`) is its leverage, toward the speaker
     return pool, sig, _record(inp, pool, h.will + h.rank, sig, D["answer_ob"] if over is not None else r.difficulty if abridged else 0.0,
                               _operands(inp, voice, c, foe, abridged=abridged, over=over, first=first or (abridged and inp.first_heard)))
 
@@ -1165,7 +1168,7 @@ def p_carried(inp, track, board=0.0) -> float:
 
 def view_odds(inp, view) -> float:
     """what a chooser is shown (V2 p2 §E; B05.62): P(carried) before an ordinary bench at the track his believed mood implies, on the board's leverage as the close
-    would read it (`View.lever`, `_lever`: one ladder with `_close` and `_judge_view`, R12); no true attribute and no true start of anyone enters it. A `consent` has no draw, so none."""
+    would read it before a judge who takes proof at its worth (`View.lever`, `_lever` with no judge: what this judge's law makes of it is not his to know, ED-FA-0158); no true attribute and no true start of anyone enters it. A `consent` has no draw, so none."""
     # the mood is signed toward the mover's own side, the track toward `for`: so `_sg(side)` between them (a departure from the running model,
     # sc2/engine.py:899, which reads the mood as the track and so shows an `against` mover the odds of his own defeat)
     return 0.0 if inp.rite.close == "consent" else p_carried(inp, _sg(view.side) * view.mood * inp.dials["mood_scale"], view.lever)
@@ -1184,19 +1187,19 @@ def card_odds(inp) -> Optional[float]:
     ds, bearer = _seats(inp), lead(inp, r.bears)
     charged = bearer is not None and _reply(inp, _other(r.bears)) == "must"
     quiet = {d.id: d.start - (_sg(r.bears) * silence_cost(inp, d, None, bearer) if charged else 0.0) for d in ds}
-    board = _lever(inp, start(inp))
+    board = {d.id: _lever(inp, start(inp), d) for d in ds}
     if r.close == "bench":
-        return p_carried(inp, quiet[ds[0].id], board)
+        return p_carried(inp, quiet[ds[0].id], board[ds[0].id])
     if r.close == "declared":
         q = min(len(ds), r.quorum or 1)
         dist = [1.0]                                                    # P(k seats carry), seat by seat
         for d in ds:
-            p = p_carried(inp, quiet[d.id], board)
+            p = p_carried(inp, quiet[d.id], board[d.id])
             dist = [(dist[k] if k < len(dist) else 0.0) * (1.0 - p) + (dist[k - 1] * p if k > 0 else 0.0) for k in range(len(dist) + 1)]
         return _wsum(dist[q:])
     pool, x = close_record(inp, 0.0)
     W = _wsum(d.weight for d in ds)
-    mu = MU_PER_DIE * pool - obstacle(x)[0] + _wsum(d.weight * net_boost(D["track_step"] * quiet[d.id] + board, pool) for d in ds) / W
+    mu = MU_PER_DIE * pool - obstacle(x)[0] + _wsum(d.weight * net_boost(D["track_step"] * quiet[d.id] + board[d.id], pool) for d in ds) / W
     sd = SD_PER_DIE * math.sqrt(pool) * math.sqrt(_wsum(d.weight ** 2 for d in ds)) / W
     return 1.0 - phi(((dice_engine.BAND_FLOORS["success"] - 0.5) / dice_engine.MARGIN_SCALE - mu) / sd)    # the ladder's edge for Success, as `band_odds` reads it
 
@@ -1210,7 +1213,7 @@ def _judge_view(inp, st, d, track) -> JudgeView:
     tells = tuple((p.id, round(read * max(0.0, -_sg(p.side) * p.believes), 2),
                    round(read * min(1.0, cond[p.id].strain + 0.5 * cond[p.id].rattles), 2))     # [ASSUMPTION; Jordan to correct: discomfort is strain plus half a rattle, as the running model reads it (sc2/engine.py:502)]
                   for p in inp.room if p.side and p.id != d.id)
-    return JudgeView(d.id, track, p_carried(inp, track, _lever(inp, st)), tuple(st.points), tells)
+    return JudgeView(d.id, track, p_carried(inp, track, _lever(inp, st, d)), tuple(st.points), tells)
 
 
 def _abridged(inp, beats, margins=()) -> tuple:
@@ -1240,9 +1243,9 @@ def _close(inp, st, rng, rulings=None, *, beats=(), margins=()) -> tuple:
         return (), ()
     if r.close == "exchange":
         return _abridged(inp, beats, margins), ()
-    T, seats, n0, out, ruled, board = _d(st.tracks), _seats(inp), rng.n, [], [], _lever(inp, st)
+    T, seats, n0, out, ruled = _d(st.tracks), _seats(inp), rng.n, [], []
     for k, d in enumerate(seats):
-        pool, x = close_record(inp, T[d.id], board)
+        pool, x = close_record(inp, T[d.id], _lever(inp, st, d))
         ob, terms = obstacle(x)
         net = _roll(pool, _z(rng)) + net_boost(x.leverage, pool)
         if (k == 0 or r.close != "bench") and rulings and d.id in rulings:
