@@ -22,7 +22,7 @@ The four standing issues have a page and a session of their own; what was measur
 
 **What makes a card weigh towards a demand** is strife's rule, unchanged: a wrong done to the house, in two seasons, the first at least a year before. Cards 2, 9 and 15 carry that, **at different ages**, so that not every quarrel is ripe on the first day: 9 at four and two seasons before (a demand may be made in the first season), 15 at three and two (from the second), 2 at three and one (from the second). Card 11 carries one old wrong. Card 7 is close to a court, and not to a demand, since the Church holds no house's quarrel. The others are a memory on both sides and one aim.
 
-**To stand as a trouble on the first day** a card needs a dated event in the log, which the card's form cannot lay down; `harness/corpus_run.py::fold_prehistory` can, and puts the acts through the real rules. Cards that would then meet a strife card's conditions: 6 and 10 (a plea unanswered: *The plea of those held lower*), 9 (a holder dismissed who still lives: *Two claimants*), 11 (*the oath given back*), 12 and 7 (*the Church asks*). The Chronicle session asks for the same event, so that the record has a true "since when". **Recommended:** build the deck first with memories, wrongs and aims; lay down the events when the strife cards can be played.
+**To stand as a trouble on the first day** a card needs a dated event in the log, which the card's form cannot lay down; `harness/corpus_run.py::fold_prehistory` can, and puts the acts through the real rules. Cards that would then meet a strife card's conditions: 6 and 10 (a plea unanswered: *The plea of those held lower*), 9 (a holder dismissed who still lives: *Two claimants*), 11 (*the oath given back*), 12 and 7 (*the Church asks*). The Chronicle session asks for the same event, so that the record has a true "since when". **Recommended, after the trial:** give every card marked *letters sent* one real paper, a plea already put to the other side and unanswered, laid down that way. In the trial such a card, as a memory and an aim alone, mostly lay unused; a plea is something the other must answer, and an unanswered one is a wrong the game already knows.
 
 **Facts taken from what exists:** Lowenskyst is the pass and the garrison; Goldenfurt has the tolled ford; Stillhelm is southern and the Crown's; Gransol has the Duchess's court, harbour and Parliament; Grauwald is the Einhir heritage site where Vedel copies suppressed texts and Askeland teaches; canon has Altonia destroy records, direct trade since 238, a Crown consecrated by the Church and "the Crown is first among equals". **Invented:** each card's event, date and sum; and that the Duchess's courts rest on an Altonian charter.
 
@@ -41,7 +41,23 @@ Card 1 follows Jordan's own scene in its matter. The other ten rest on no case.
 
 ## 4. The trial
 
-<!-- TRIAL -->
+On a scratch copy of `claude/strife-decks` (`c953e8be1`), cards written as above, without papers. It stands on the old base: no faith mend (#1157) and not the rulers' new rows. Nothing of it is in the repository.
+
+| | world | dealt | what came of it |
+|---|---|---|---|
+| **First deal**, four seasons, 5 and 13 still in, 2 and 9 both ripe on the first day | 0 | 5, 9, 12, 15 | the Duke demands of the King in season 1; his motion to unseat the King fails in season 2 |
+| | 1 | 2, 3, 9, 15 | the Duchess and the Duke both demand of the King in season 1 |
+| | 2 | 2, 5, 10, 11 | the Duchess demands of the King in season 1 |
+| **Second deal**, three seasons, as proposed now | 0 | 2, 3, 12, 14 | the Duchess may demand of the King from season 2, and has not |
+| | 1 | 1, 4, 10, 15 | the Duke demands of the Duchess in season 2, and is to carry it to the King |
+| | 2 | 1, 3, 8, 9 | the Duke demands of the King in season 1 |
+| **No cards**, four seasons | 0, 1 | | no demand |
+
+No war in any. No card was settled. By the end of the first season the feelings among the three were within a step of the same world without cards.
+
+**Which cards were taken up.** Counted as acts that name a card's aim. Those whose aim is the King's or the Confessor's (4, 11, 12) drew dozens of offers and pledges each, for those two offer much. Of those held by the Duke or the Duchess, the ones with two old wrongs brought demands in five of the six deals. The others (1, 3, 8, 10, 14) were named by nobody, but for 3 in the first deal, where the King had an aim in it too. Hence the papers, above.
+
+**Not shown:** what the King answers to a demand; anything past the fourth season; whether a card can be settled. Three worlds a deal is few.
 
 ## 5. Wrong if
 

@@ -49,6 +49,8 @@ Her oath to the King. Halvardshelm, between the Duchess and the Duke (designed e
 | **Duchess, Duke** | 10 | | | | | 1, 15 | | | 15 | 10 |
 | **with the Church** | | 8 | | 7, 8, 12, 13 | 12 | | 12 | 12 | | 7 |
 
+**Tried** on a copy of the game, three worlds, three seasons each. In two, a ruler made a formal demand of another within two seasons: the Duke of the King, and the Duke of the Duchess. In the third, the Duchess had cause to and has not. The same worlds without cards saw none. There was no war and nothing was settled in that time. Five of the cards lay quiet, because a memory gives nobody anything to answer. So each card marked *letters sent* is to begin with a real plea that the other has not answered.
+
 ## For you
 
 1. **Are these the right quarrels?** Strike, change or add any. *Taken otherwise: all fifteen.*
