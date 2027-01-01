@@ -6888,7 +6888,7 @@ def ambitions(w: World, p: Person, at: Optional[int] = None) -> list:
     were opened, each once. Plan position `17`; `R-06`'s *"a READ over it"*. A belief is a `commit`
     to an OUGHT, not a field (`04` PART D row 44), so this READS the edge and keeps nothing: it is
     computed when asked and never stored. `at` reads the edges as they stood in that season,
-    released since or not (`harness/spans.py`); every decision passes none and reads the live ones.
+    released since or not (`harness/whole_view.py`); every decision passes none and reads the live ones.
 
     ⚠ IT LIVES HERE, NOT IN `person_q`, BECAUSE IT READS A STORE. A `commit` edge's object is only
     an id, and the same edge kind also binds a person to a faction, a treaty and a WAR, so the edge
