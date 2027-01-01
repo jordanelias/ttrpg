@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: NOT ALONE (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          nobody is offered the emptying of a post that is not theirs to empty, nor a case against whoever they know is before a court already
       - batch: WHOM TO CHARGE (after `ED-IN-0622`, 2027-01-01)
         added: 2
         behaviour: >-

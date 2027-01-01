@@ -6527,6 +6527,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return answers_waiting(w, p)
 
     @functools.cache
+    def listed() -> frozenset:
+        return frozenset(m for _c, ms in _docketed_in_ledger(w, p) for m in ms)
+
+    @functools.cache
     def owed_word() -> frozenset:
         return frozenset((giver, x) for _rid, x, giver, _asked, found in sent_to_see(w, p) if found)
 
@@ -6546,6 +6550,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return r._replace(shut=True)
         # LETTERS: an argument is two people answering each other, so none is had by letter; and a prisoner speaks to whoever comes, and sends none
         if r.form in LETTERS and (verb == "argue" or verb in WRITTEN_TELLINGS and in_custody(p.tenures)):
+            return r._replace(shut=True)
+        of = payload.get("subject") if isinstance(payload, dict) else None
+        # NOT ALONE: who may empty a post is public law, and what land is theirs they know; and nobody brings a case against whoever they have heard is already before a court and not yet judged
+        if verb == "revoke" and of in w.offices and not may_revoke(w, p.id, via, w.offices[of]) or verb == "open_case" and (of in listed() or bringer_of(w, of) == p.id):
             return r._replace(shut=True)
         if named is not None and strands(verb, payload, r):
             return r._replace(shut=True)
