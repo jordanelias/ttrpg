@@ -443,8 +443,8 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
     not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The latest Event
     of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
     What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
-    v19 WORDS (WLD-021): TWO OCCASIONS ARE OPENED BY SOMETHING OTHER THAN THE MAN THEY ARE ON, so the occasion's NAME (`name`, else the one on `thing` this verb answers) decides:
-    a `warrant` by the writing of the warrant that names him, an `errand` to mend by the last wear or damage to a producing Site of the place it is for (the other orders' errands cite nothing). Neither falls back to the man's own last change."""
+    v19 WORDS (WLD-021): THREE OCCASIONS ARE OPENED BY SOMETHING OTHER THAN THE MAN THEY ARE ON, so the occasion's NAME (`name`, else the one on `thing` this verb answers) decides:
+    a `warrant` by the writing of the warrant that names him, a `carried` by the motion that carried against his holding, an `errand` to mend by the last wear or damage to a producing Site of the place it is for (the other orders' errands cite nothing). Neither falls back to the man's own last change."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
     # HEAR/2: A RULING ON A MAN HIS QUESTION WAS NOT ABOUT IS PROMPTED BY WHAT PUT THE CHOSEN PAPER BEFORE HIS ROOM: the docketing names the paper and not the man, so no roster row on `Party` could find it.
@@ -452,9 +452,14 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
         docked = docketing_event_of(w, paper)
         return [docked] if docked is not None else []
     name = name or next((n for i, n in occ.occasions if i == thing and a.verb in OCCASION_ANSWERS.get(n, {}).get("answered_by", ())), None)
-    if name in ("warrant", "errand"):
+    if name == "recall" and (thing, "carried") in occ.occasions:
+        name = "carried"                                    # both are answered by the one act, and it is the motion that lets it be done
+    if name in ("warrant", "errand", "carried"):
         if name == "warrant":
             about, kinds = warrants_for(w, a.actor, thing, a.verb), STANDING_OCCASION_OPENED_BY["Record"]
+        elif name == "carried":                             # the motion stands against the holding of the seat the act names
+            about = tuple(world_q.MOTION_RECORD + t.id for t in edges_to(w, "hold", thing))
+            kinds = STANDING_OCCASION_OPENED_BY["Record.resolution"]
         else:                                               # an order to mend names the place (`decision/options.py::_errand_order`): its worn Sites opened the errand
             d = a.payload if isinstance(a.payload, dict) else {}
             about = tuple(s.id for s in w.sites.values() if s.rung == d.get("dest") and SITE_YIELD.get(s.kind)) if d.get("deed") == "mend" else ()
