@@ -406,6 +406,8 @@ class Words:
             other = self.name(touched)
             if str(predicate) in ("tenure.revoked", "tenure.opened"):
                 return self.fact(str(predicate), whom, "a post", other)
+            if moved := self.t.unattributed.get(f"{predicate}@{'against' if touched in self.names else 'leave'}"):      # a motion: to unseat a person, or for leave over land
+                return moved.format(who=whom, whom=other)
             did_it = DEED_TOUCHES.get(str(predicate), {}).get("doer", "actor") == "actor"      # a yielding or a refusal is the deed of the one the act was done to
             return self.fact(str(predicate), whom, other, other) if did_it else self.fact(str(predicate), other, whom, "")
         if not who and self.reader is not None and f"{predicate}@either" in self.t.unattributed and not self._befell(str(predicate), subject):
