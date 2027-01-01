@@ -11861,6 +11861,17 @@
               "covenant"
             ]
           },
+          "demand_refused": {
+            "answered_by": [
+              "petition",
+              "motion",
+              "open_case",
+              "requisition",
+              "recruit",
+              "revoke"
+            ],
+            "steps": 0
+          },
           "demanded": {
             "answered_by": [
               "surrender"

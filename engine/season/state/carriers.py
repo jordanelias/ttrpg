@@ -649,6 +649,7 @@ class Question:
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
     peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
     settles: tuple = field(default=(), metadata={"unhashed": True})      # `((demand, seasons stood), ...)`: each standing demand of their own (`world_q.unsettled`), what an agreement on it gives up
+    demand_adds: tuple = field(default=(), metadata={"unhashed": True})      # `((verb, id, steps), ...)`: what a demand refused adds to acts against the other house, and to yielding (`world_q.presses`)
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:

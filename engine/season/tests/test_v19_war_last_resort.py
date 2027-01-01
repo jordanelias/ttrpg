@@ -20,7 +20,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
-from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Record, Tenure, Term, interior_of
+from ..state.carriers import Act, Candidate, Claim, Event, Proposition, Question, Record, Tenure, Term, interior_of
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_command_basis import _move
 from .test_cp_t09_declare import _fold
@@ -148,6 +148,35 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
     for t in (demand.value, *others):
         duke.ledger.append(Claim(f"c_told_{t}", DUKE, t, "seen", True, w.tick, "firsthand", 100, "own"))
     assert others and set(Q.field_occasions(w, duke)) == {demand.value}, "the side that declared may march on whatever town it has heard of"
+
+
+def test_a_demand_refused_goes_on_pressing_both_houses_and_waiting_wins_no_town(monkeypatch):
+    """The Duke has asked the Duchess for a town and had no answer. Each season it stands it adds to what either could already do about the other, a word or a case first and a post taken back only later; raising men is one
+    of them. It adds nothing to giving the town up until the Duke's house has done hers some harm since. CONTROLS: the season it is made; a third house's people; forgiven; at war."""
+    w = build_realm(0)
+    duke, duchess = w.persons[DUKE], w.persons[DUCHESS]
+    _wronged(w, DUKE, DUCHESS)
+    seat = next(t.object for t in w.seat_holds(KING) if t.object in w.offices)
+    about = {(DUCHESS, "Complaint"), (DUCHESS, "Accusable"), (DUKE, "Accusable"), (KING, "Accusable"), (seat, "Office")}
+    assert Q.presses(w, duke, about) == (), "nothing has been asked"
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    asked = Q.demand_standing(w, VAR, HAF)
+    assert Q.presses(w, duke, about) == (), "pressed in the season it was asked"
+    w.tick += 1
+    assert Q.presses(w, duke, about) == (("open_case", DUCHESS, 1.0), ("petition", DUCHESS, 1.0)) and Q.presses(w, duchess, about) == (("open_case", DUKE, 1.0),)
+    w.tick += 2
+    assert dict((v, s) for v, _x, s in Q.presses(w, duke, about)) == {"open_case": 3.0, "petition": 3.0}, "it did not grow"
+    assert Q._harm_of("revoke") == 2 > Q._harm_of("motion") > Q._harm_of("open_case") == 0.0
+    q = Question("q:x", "need", (DUCHESS,), DUCHESS, demand_adds=(("open_case", DUCHESS, 3.0),))
+    case = Candidate("open_case", DUCHESS, {"subject": DUCHESS})
+    assert choose.occasion_of(duke, case, q, w.fixtures) == (DUCHESS, "demand_refused", 3.0) and choose.occasion_of(duke, case, replace(q, demand_adds=()), w.fixtures) is None
+    straw = _harmed(w, DUCHESS, DUKE, "tenure.revoked", w.tick)
+    assert ("surrender", asked.value, 2) in Q.presses(w, duchess, about) and straw, "pressed on, she has no more reason to yield"
+    with monkeypatch.context() as war:
+        war.setattr(Q, "at_war", lambda *_: True)
+        assert Q.presses(w, duke, about) == ()
+    duke.stance = [*duke.stance, (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
+    assert Q.presses(w, duke, about) == () == Q.presses(w, duchess, about), "forgiven, and still pressed"
 
 
 @pytest.mark.usefixtures("before_the_walls")

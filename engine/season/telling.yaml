@@ -571,6 +571,7 @@ occasions:
   peace_offered: "peace had been offered"
   war_aim: "their house had a quarrel of a year with another power"
   unsettled: "a demand still stood between their house and another"
+  demand_refused: "a demand between their house and another stood refused"
   war_means: "the quarrel had come to the edge of war, and other ways of settling it had not been tried"
   war_appeal: "their demand had not been met, and the King could be asked"
   war_spent: "a war had gone on long enough to seek terms"

@@ -8552,6 +8552,59 @@ def peace_terms(w: World, p: Person, wars: tuple) -> tuple:
     return tuple(out)
 
 
+def _pressed_since(w: World, asked: Proposition, asker: str, other: str) -> Optional[int]:
+    """THE SEASON FROM WHICH THE REFUSED DEMAND `asked`, MADE BY `asker` OF `other`, HAS PRESSED ON BOTH, or `None` where it does not: it stands unanswered only while the asker's own quarrel is built up (to forgive the
+    other ends it) and there is no war. A bargain in force between the two heads starts the count again from the season it was made. [ASSUMPTION; Jordan to correct]"""
+    heads = head(w, asker), head(w, other)
+    if None in heads or heads[0] == heads[1] or at_war(w, asker, other) or not built_up(w, harms_between(w, w.persons[heads[0]], asker, other)):
+        return None
+    kept = [made_at(w, rid) for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and issuer_of(w, rid) in heads
+            and {issuer_of(w, rid), *addressees_of(rec.subject_matter)} == set(heads) and covenant_in_force(w, rid)]
+    return max((asked.when, *kept))
+
+
+def _harm_of(verb: str) -> float:
+    """HOW GRAVE A HARM, OR HOW FAR A GAIN ON A HOUSE, AN ACT OF `verb` CAN DO IT, by the worst of what its row emits; `0.0` for one that harms nobody."""
+    row = VERB_TABLE[verb]
+    return max((g.get(k, 0.0) for k in {*(row.emits or ()), *(k for ks in (row.emits_by_degree or {}).values() for k in ks)} for g in (HARM_GRADES, QUARREL_GAINS)), default=0.0)
+
+
+def presses(w: World, p: Person, classes) -> tuple:
+    """A REFUSED DEMAND GOES ON PRESSING BOTH HOUSES: `((verb, id, steps), ...)`, what it adds, in occasion steps, to each act `rosters.yaml: occasion_answers` lists under `demand_refused` that a head `p` could already do (`classes`, the ids
+    their questions carry for it) to the other house: to its people, its posts and its stores, and to raise their own men. It grows a step for each season the demand stands (`_pressed_since`), up to what an occasion is worth, less what the act itself
+    does to the other (`_harm_of`): so a word, a case or a motion is thought of first and a post taken later, and each is still weighed with what it costs them. And to giving up what is asked of them it adds the harm the asker's house
+    has done theirs since it asked, never the mere waiting: nobody gets a town by asking. `()` for who heads nothing."""
+    worth: dict = {}
+    for own in (f for f in FACTION_BY_PROP if head(w, f) == p.id):
+        for other in (f for f in FACTION_BY_PROP if f != own):
+            for asker, house in ((own, other), (other, own)):
+                asked = demand_standing(w, asker, house)
+                since = _pressed_since(w, asked, asker, house) if asked is not None else None
+                if since is None or since >= w.tick:
+                    continue
+                stood = min(float(w.tick - since), w.fixtures.get("occasion_steps"))
+                for verb in OCCASION_ANSWERS["demand_refused"]["answered_by"]:
+                    steps = stood - _harm_of(verb)
+                    for x in {i for i, c in classes if c == VERB_TABLE[verb].referent_class} if steps > 0 else ():
+                        if _presses_on(w, p, verb, x, other) and steps > worth.get((verb, x), 0.0):
+                            worth[verb, x] = steps
+                if house == own and (done := ltr_sum(g for when, g, _i in harms_between(w, p, own, asker) if when > asked.when)):
+                    worth["surrender", asked.value] = done
+    return tuple((*k, v) for k, v in sorted(worth.items()))
+
+
+def _presses_on(w: World, p: Person, verb: str, x: str, other: str) -> bool:
+    """Would `verb` on `x`, by `p`, press on the house `other`: one of its people, a post one of them sits in that `p` may take back, land of its own that `p` may levy; or `p`'s own army, with men still to raise?"""
+    if x in w.offices:
+        sits = hold_force(w, x)
+        return sits is not None and faction_holding(w, sits.subject) == other and any(may_dismiss(w, p.id, t.object, w.offices[x]) for t in w.seat_holds(p.id))
+    if x in w.persons:
+        return faction_holding(w, x) == other
+    if x in w.rungs:
+        return holder_faction_of(w, x) == other and consented(w, p.id, x, verb=verb)
+    return x in dict(army_needs(w, p)).get("muster_room", ())
+
+
 def _in_person(said: "dict | None") -> bool:
     """Is a paper saying `said` of a form made only with both there (`instruments.yaml: in_person`)? Its text alone, however it came, stands for no paper in his hand."""
     form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
@@ -13529,7 +13582,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
 OCCASION_TERMS = (
     *ARMY_STATE_STEMS,      # what an army he commands has for an order to do (`army_needs`)
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "war_spent", "unsettled", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "war_aim", "war_appeal", "war_means", "demand_refused", "war_spent", "unsettled", "demanded", "homeward", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "settlement", "haven",
@@ -14664,6 +14717,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[0] = replace(out[0], occasions=tuple(dict.fromkeys(out[0].occasions + pairs if office else pairs + out[0].occasions)))
     if out and (given_up := tuple((d, stood) for d, _other, stood, made in between if made)):      # ED-FA-0127: what settling a demand of their own, or letting it drop, gives up
         out[0] = replace(out[0], settles=given_up)
+    # ED-FA-0127: AND WHAT A REFUSED DEMAND ADDS to what they could do about the other house (`Question.demand_adds`).
+    if out and heads_any(w, p.id) and (pressing := presses(w, p, {pair for q in out for pair in q.classes})):
+        out = [replace(q, demand_adds=pressing) for q in out]
     # v19 ROLLS: AND WHAT EACH PROPOSITION ASKED ABOUT SAYS (`Question.sworn`), so a word against his own lean weighs in the choice of it.
     return [replace(q, sworn=said) if (said := tuple((i, w.propositions[i].predicate) for i in dict.fromkeys((*q.referents, *(i for i, _ in q.classes))) if i in w.propositions)) else q for q in out]
 

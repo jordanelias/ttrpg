@@ -808,9 +808,9 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
     `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
     and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
     `Fixtures.estimate_window_seasons` that `stability`'s callers read: the claim about the candidate's own referent, never the question's). Returns `(id, name, steps)`,
-    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`, as many times over as there are reasons (`Question.pressed`); `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
+    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`, as many times over as there are reasons (`Question.pressed`), and what a refused demand adds to it (`_demand_adds`), which is an occasion by itself where no other is met; `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
     common worth are fixtures. Reads the person's own ledger only (AX-2)."""
-    if q is None or not q.occasions:
+    if q is None or not (q.occasions or q.demand_adds):
         return None
     memo = {} if memo is None else memo
     asked = memo.get(("occasions", c.verb))         # the question's occasions this verb answers, read once a deliberation: `(q, them)`
@@ -828,8 +828,13 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
                 cl.subject == oid and str(cl.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                 for cl in recent_claims(p.ledger, fx.get("estimate_window_seasons"))):
             continue
-        return oid, name, (fx.get("occasion_steps") if row["steps"] is None else row["steps"]) * max(0, dict(q.pressed).get((name, oid), 1))
-    return None
+        return oid, name, (fx.get("occasion_steps") if row["steps"] is None else row["steps"]) * max(0, dict(q.pressed).get((name, oid), 1)) + _demand_adds(c, q)
+    return (c.subject, "demand_refused", steps) if (steps := _demand_adds(c, q)) else None
+
+
+def _demand_adds(c: Candidate, q: Question) -> float:
+    """What a demand refused adds to `c` (`world_q.demand_adds`), in occasion steps."""
+    return next((steps for verb, x, steps in q.demand_adds if verb == c.verb and x == c.subject), 0.0)
 
 
 def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
