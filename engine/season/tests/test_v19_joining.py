@@ -251,5 +251,11 @@ def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeyp
     w.discard_caches()
     d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
     assert world_q.terms_in_hand(w, p) == ("rec:letter",), "a yes was asked of him"
+    w.add_tenure(type(held)("t_kin", who, cardinal, "kin", w.tick))      # family he knows to be of it: then the yes is open to him, whatever he thinks of the house
+    w.discard_caches()
+    assert world_q.house_named(p.ledger, cardinal) == church and set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}
+    next(t for t in p.tenures if t.id == "t_kin").until = w.tick
+    w.discard_caches()
+    assert world_q.terms_in_hand(w, p) == ("rec:letter",)
     monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
     assert set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}, "control: nobody could ever be won over by letter"
