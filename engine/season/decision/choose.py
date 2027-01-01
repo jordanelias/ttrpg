@@ -67,12 +67,8 @@ from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_again
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
-<<<<<<< HEAD
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
-=======
 from ..data.states import state_line
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, NEWCOMER_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
->>>>>>> origin/main
+from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
