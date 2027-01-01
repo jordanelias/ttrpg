@@ -294,7 +294,8 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form, warrant, order, amends, names_vote]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
+      # `by`: the person who gave an order, beside the seat it was given through; `touches`: whom the deed it asks is done to, persons or towns. An empty list says nobody, no key that the paper does not say.
+      dispensation: [form, warrant, order, amends, names_vote, by, touches]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told

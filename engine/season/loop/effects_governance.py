@@ -66,7 +66,9 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second."""
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed")}, _seat_rung(w, a))
+    # mustering is done to the towns the commander would draw men from; the other deeds are done to nobody
+    towns = sorted({t for c, *_ in world_q.levy_cohorts(w, man) if (t := world_q.settlement_at(w, world_q.lives_in(w.persons[c]))) is not None}) if d.get("deed") == "muster" else []
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed"), "by": a.actor, "touches": towns}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":

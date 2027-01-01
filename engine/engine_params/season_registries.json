@@ -6136,7 +6136,9 @@
               "warrant",
               "order",
               "amends",
-              "names_vote"
+              "names_vote",
+              "by",
+              "touches"
             ],
             "case": [
               "offence",

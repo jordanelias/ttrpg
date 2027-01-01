@@ -4,6 +4,7 @@ from __future__ import annotations
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..decision import opening_set
+from ..loop import predicates
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Claim, View
@@ -110,3 +111,16 @@ def test_the_empire_is_feared_where_its_passes_open(monkeypatch):
     for bar, feared in ((-1.0, True), (1.0, False)):
         monkeypatch.setattr(world_q, "opinion_of", lambda _w, _p, f: bar if f == "fac_altonia" else 1.0)
         assert world_q.unfriendly_near(w, duchess, "fac_hafenmark") is feared
+
+
+def test_an_order_says_who_gave_it_and_whom_it_touches(monkeypatch):
+    """The paper names its giver beside the seat, and the towns a muster takes men from; the one told reads both in the text that reaches them. An order that harms nobody says so, which is not the same as not saying."""
+    w, _rid, d = _told(monkeypatch)
+    monkeypatch.undo()
+    monkeypatch.setattr(world_q, "levy_cohorts", lambda *_a: (("cohort_set_s_026", 1, {}), ("cohort_set_s_031", 1, {})))
+    monkeypatch.setattr(predicates, "order_stands", lambda *_a: True)      # no war is on, which is all a muster is for
+    assert _do(w, d, Act(id="o1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "deed": "muster"})) == ["order.given"]
+    assert _do(w, d, Act(id="o2", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUKE, "dest": TOWN, "deed": "drill"})) == ["order.given"]
+    paper = lambda rid: w.records[rid].subject_matter
+    assert paper("rec:o1")["by"] == paper("rec:o2")["by"] == KING
+    assert paper("rec:o1")["touches"] == [TOWN, "set_s_031"] and paper("rec:o2")["touches"] == []
