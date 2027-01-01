@@ -14,6 +14,14 @@ lanes:
         behaviour: >-
           a forged letter says what turns its reader, is believed or seen through as the work and the reader are good, and is given up with its giver blamed when found out; an honest teller may be called a liar by one who
           believes otherwise, which who saw it so makes nothing of; no word of a secret deed goes to the head of a house
+      - batch: a burned plea is not forgotten (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a town's plea whose paper its lord burns keeps its opening and ends with the burning
+      - batch: v19 A TOWN CAN FALL (`ED-SE-0121`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
       - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
         added: 8
         behaviour: >-
@@ -105,6 +113,10 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: the disputed town (`ED-SE-0120`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          Halvardshelm is held, governed and voted for by Hafenmark with its people and priest as ruled, and the Duke's first province is whole only with it
       - batch: v19 ORDERS THAT MOVE PEOPLE, the order to drill (`ED-IN-0622`, `ED-IN-0627`, 2027-01-01)
         added: 5
         behaviour: >-
@@ -117,7 +129,10 @@ lanes:
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: the news of a sentence says on whom it was passed (`ED-SC-0109`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          whoever only hears of a sentence or an arrest holds it of the one it was done to and not of the judge or the officer; many sentences of one person count as one; one judgment is one deed of the judge; an arrest by nobody known is a lead; three condemned are three wrongs
       - batch: FIELDWORK, the same day's follow-up (`ED-IN-0631`, 2027-01-01)
         added: 7
         behaviour: >-
@@ -126,6 +141,10 @@ lanes:
         added: 19
         behaviour: >-
           a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
+      - batch: being gained on (`ED-FA-0144`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
   engine:
     base: 1017
     warrants: []

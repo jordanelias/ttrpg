@@ -80,7 +80,7 @@ from ...data import rosters
 from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, STORM, UNOPPOSED, WON, require_member
 from ...decision.decider import TERM_NAMES, decides_for, make_decider
 from ...loop.sides import sides_of
-from ...queries.inputs import SQUAD_ROWS, ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput, SquadInput, SquadMember
+from ...queries.inputs import SQUAD_ROWS, ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, SquadInput, SquadMember
 from ...queries import person_q
 from ...queries.person_q import stance_toward
 from ...queries import world_q
@@ -496,14 +496,6 @@ def _tolerated(w: Any, act: Any, rung: str, subject: Optional[str]) -> bool:
     if mine is None or subject is None or subject != world_q.holder_faction_of(w, rung) or world_q.at_war(w, mine, subject):
         return False
     return dict(world_q.arrival_entry(w, act.id, act.actor, rung, mine)).get(world_q.ENTRY_TAG) == world_q.ENTRY_TRESPASS
-
-
-def provision_input(w: Any, weight: int, treasury: str, eaten: tuple = ()) -> ProvisionInput:
-    """THE PROJECTION `settlements.provision` reads, for the armies abroad that eat from `treasury`: their weight units, its `Rung.stores` in their own order less what has already been `eaten` from it
-    (`((kind, units), ...)`; no floor is applied, the entry feeds 0 on a store below none), and the ration (`world_q.field_ration`) sorted by kind. Read-only."""
-    less = dict(eaten)
-    stores = tuple((kind, units - less.get(kind, 0)) for kind, units in (w.rungs[treasury].stores or {}).items())
-    return ProvisionInput(weight, stores, tuple(sorted(world_q.field_ration(w).items())))
 
 
 def _fielded_by(inp: MassBattleInput) -> tuple:
