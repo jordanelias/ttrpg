@@ -7746,7 +7746,7 @@ def unsettled(w: World, p: Person) -> tuple:
 WAR_BUILD = len(SEASONS_OF_YEAR)      # the seasons since the first harm before a quarrel has built up: a year. [Jordan, 2027-01-01: "with the build-up and last straw", put as at least a year]
 WAR_HARM_SEASONS = 2   # and the different seasons harm must have come in, so that one bad season is no build-up [ASSUMPTION; Jordan to correct]
 WAR_MEANS = 2          # the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]
-WAR_STRAW_GRADE = 1    # the least grave harm that can be the last straw (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]
+WAR_STRAW_GRADE = 1    # the least grave harm that can be the last straw in the first year a demand stands (`rosters.yaml: harm_grades`): a wound, a siege, a seizure, a death [ASSUMPTION; Jordan to correct]
 
 
 def heads_any(w: World, pid: str) -> bool:
@@ -7878,9 +7878,11 @@ def built_up(w: World, harms: tuple) -> bool:
     return bool(harms) and w.tick - harms[0][0] >= WAR_BUILD and len({when for when, _grade, _id in harms}) >= WAR_HARM_SEASONS
 
 
-def last_straw(w: World, harms: tuple, asked: Proposition) -> Optional[tuple]:
-    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm as grave as `WAR_STRAW_GRADE`, heard this season or the last, and in a later season than the demand `asked`; or `None`, and a built-up quarrel opens no war."""
-    fresh = next((i for when, grade, i in reversed(harms) if grade >= WAR_STRAW_GRADE and when >= max(w.tick - 1, asked.when + 1)), None)
+def last_straw(w: World, p: Person, harms: tuple, asked: Proposition) -> Optional[tuple]:
+    """`(the straw, the first harm it was piled on)`, claim ids: the newest harm `p` heard of this season or the last, and in a later season than the demand `asked`; or `None`, and a built-up quarrel opens no war. It must be as grave as
+    `WAR_STRAW_GRADE` until the demand has stood refused for a year (`WAR_BUILD`), and from then any fresh wrong will do, for a last straw is a small thing on a large pile; ground gained on them quietly (`QUARREL_GAINS`) builds and never tips."""
+    heavy, kinds = w.tick - asked.when < WAR_BUILD, {c.id: c.predicate for c in p.ledger}
+    fresh = next((i for when, grade, i in reversed(harms) if when >= max(w.tick - 1, asked.when + 1) and (grade >= WAR_STRAW_GRADE or not heavy and kinds.get(i) not in QUARREL_GAINS)), None)
     return None if fresh is None or fresh == harms[0][2] else (fresh, harms[0][2])
 
 
@@ -7928,7 +7930,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
         return WAR_ASK
     if _king_apart(w, own, target) not in (None, p.id) and not _king_asked(w, asked.id, w.tick):
         return None if _king_asked(w, asked.id, w.tick + 1) else WAR_APPEAL
-    if asked.when >= w.tick or last_straw(w, harms, asked) is None:
+    if asked.when >= w.tick or last_straw(w, p, harms, asked) is None:
         return None
     return WAR_OPEN if _struck_first(p, harms) or len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else WAR_MEANS_OWED
 
@@ -7936,7 +7938,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
 def war_straws(w: World, p: Person, targets) -> tuple:
     """`((target, the last straw, the first harm), ...)` for each of `targets` that `p` may now declare war on: what the telling says tipped them (`Question.straws`)."""
     return tuple((t, *tipped) for own in declares_for(w, p) for t in targets if war_stage(w, p, own, t) == WAR_OPEN
-                 and (asked := demand_standing(w, own, t)) is not None and (tipped := last_straw(w, harms_between(w, p, own, t), asked)) is not None)
+                 and (asked := demand_standing(w, own, t)) is not None and (tipped := last_straw(w, p, harms_between(w, p, own, t), asked)) is not None)
 
 
 def war_foes(w: World, p: Person) -> tuple:
@@ -8593,13 +8595,18 @@ def presses(w: World, p: Person, classes) -> tuple:
     return tuple((*k, v) for k, v in sorted(worth.items()))
 
 
+def _told_no_court(w: World, accuser: str, accused: str) -> bool:
+    """Does a case file of `accuser`'s on `accused` say that no court may sit on them (`_eff_open_case`'s `unheard`), so that another is refused?"""
+    return any(r.kind == CASE_KIND and isinstance(r.subject_matter, dict) and (r.subject_matter.get("accuser"), r.subject_matter.get("terms")) == (accuser, accused) and r.subject_matter.get("unheard") for r in w.records.values())
+
+
 def _presses_on(w: World, p: Person, verb: str, x: str, other: str) -> bool:
     """Would `verb` on `x`, by `p`, press on the house `other`: one of its people, a post one of them sits in that `p` may take back, land of its own that `p` may levy; or `p`'s own army, with men still to raise?"""
     if x in w.offices:
         sits = hold_force(w, x)
         return sits is not None and faction_holding(w, sits.subject) == other and any(may_dismiss(w, p.id, t.object, w.offices[x]) for t in w.seat_holds(p.id))
     if x in w.persons:
-        return faction_holding(w, x) == other
+        return faction_holding(w, x) == other and not (verb == "open_case" and _told_no_court(w, p.id, x))
     if x in w.rungs:
         return holder_faction_of(w, x) == other and consented(w, p.id, x, verb=verb)
     return x in dict(army_needs(w, p)).get("muster_room", ())

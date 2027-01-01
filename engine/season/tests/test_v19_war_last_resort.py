@@ -170,6 +170,8 @@ def test_a_demand_refused_goes_on_pressing_both_houses_and_waiting_wins_no_town(
     q = Question("q:x", "need", (DUCHESS,), DUCHESS, demand_adds=(("open_case", DUCHESS, 3.0),))
     case = Candidate("open_case", DUCHESS, {"subject": DUCHESS})
     assert choose.occasion_of(duke, case, q, w.fixtures) == (DUCHESS, "demand_refused", 3.0) and choose.occasion_of(duke, case, replace(q, demand_adds=()), w.fixtures) is None
+    w.records["rec_no_court"] = Record("rec_no_court", TOWN, "case", subject_matter={"terms": DUCHESS, "accuser": DUKE, "charge": None, "arrangement": None, "unheard": "no court"})
+    assert dict((v, s) for v, _x, s in Q.presses(w, duke, about)) == {"petition": 3.0}, "pressed to a case he has been told no court will hear"
     straw = _harmed(w, DUCHESS, DUKE, "tenure.revoked", w.tick)
     assert ("surrender", asked.value, 2) in Q.presses(w, duchess, about) and straw, "pressed on, she has no more reason to yield"
     with monkeypatch.context() as war:
@@ -680,12 +682,12 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
             continue
         assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
         demand = Q.demand_standing(w, VAR, HAF)
-        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None
+        assert Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand) is None
         _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
-        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None, "a harm of the demand's own season tipped it"
+        assert Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand) is None, "a harm of the demand's own season tipped it"
         w.tick += 1
         straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
-        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
+        assert Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
     w = build_realm(0)      # a town lost before the first day, which no seizure in the log records: the Duke's own word that it was taken says it was his
     duke, kept = w.persons[DUKE], len(Q.harms_between(w, w.persons[DUKE], VAR, HAF))
     assert Q.holder_faction_of(w, TOWN) == HAF and kept == 0
@@ -694,6 +696,33 @@ def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
     assert Q.war_ground(w, duke, VAR, HAF) == (TOWN, "claim"), "the town lost is not the one asked for"
     duke.ledger.append(Claim("c_later", DUKE, TOWN, "town.taken", DUCHESS, 0, "told_by", 100, "own"))      # CONTROL: in play the log says whose it was, and this was never his
     assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == ["c_lost"]
+
+
+def test_once_a_demand_has_stood_a_year_any_fresh_wrong_is_the_last_straw():
+    """ED-FA-0127: a last straw is a small thing on a large pile. In the first year a demand stands only a grave wrong tips it; after that a promise broken does. CONTROLS: an old one does not, nor a motion carried against him,
+    which is a loss and no wrong, nor friendship refused."""
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    _wronged(w, DUKE, DUCHESS)
+    assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+    demand = Q.demand_standing(w, VAR, HAF)
+
+    def tipped():
+        return Q.last_straw(w, duke, Q.harms_between(w, duke, VAR, HAF), demand)
+    w.tick = demand.when + Q.WAR_BUILD - 1
+    small = _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick)
+    assert tipped() is None, "a small wrong tipped it before the year was out"
+    w.tick += 1
+    assert tipped()[0] == small
+    w.tick += 1
+    assert tipped() is None, "a wrong two seasons old tipped it"
+    _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick)
+    chair = "p_npc_037"      # a motion the Duchess moved against him, counted by another
+    w.dates["d_m"] = {"id": "d_m", "holder": None, "caller": DUCHESS, "motion": "off_lord_treasurer", "seat": "off_lord_treasurer", "leave": None, "against": DUKE, "named_by": "a_x", "convening_attached": True,
+                      "venue": next(r for r, g in w.rungs.items() if g.kind == "realm"), "due_at": w.tick, "due_day": 1, "called": (DUKE, DUCHESS), "votes": {}, "cast": {}, "carried": w.tick}
+    _heard(w, DUKE, Act("a_count", chair, "motion", payload={"subject": DUKE, Q.MOTION_KEY: "d_m"}, day=1), "motion.carried", "d_m", ("d_m",), "carried")
+    assert Q.harms_between(w, duke, VAR, HAF)[-1][2] == "c_carried"
+    assert tipped() is None
 
 
 def _heard(w, who, act, kind, subject, changes, n, causes=()):
