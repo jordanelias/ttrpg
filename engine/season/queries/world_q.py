@@ -76,7 +76,6 @@ from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import harms_known, instrument_ground, instrument_parties, kept
-from .person_q import present_persons     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
@@ -111,7 +110,6 @@ from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED          # B28.02: the 
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND, CHALLENGE_OVER, CITATION_LAPSED_KIND   # B28.33: and what an unanswered citation reads as; B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
 from ..data.verbs import RIPE_CLASS, UNVOICED_CLASS                # v19 MOTION, PARLIAMENT
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
-from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
 from .person_q import HELD_BY_PREDICATE
@@ -1934,6 +1932,8 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     homes = then or homes
     a = causing_act(w, e)
     who = a.actor if a is not None else anchor_of(w, e)
+    if a is not None and a.at is not None:
+        return a.at                 # FIELDWORK: where the one they called on was, or where the question was put
     if who in then:
         return then[who]
     if a is not None:
@@ -6429,6 +6429,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         sworn = w.offices.get(payload.get("subject")) if verb == "oblige" and isinstance(payload, dict) else None
         if sworn is not None and stands_over(w, p.id, sworn):      # no oath is offered to one the swearer's own seat already stands over
             return r._replace(shut=True)
+        row = VERB_TABLE.get(verb)
+        if (row is not None and via is None and r.days <= 1 and r.form in (MET, SMALL) and row.how in ("person", "either") and not row.scene and (row.counterparty or row.how == "person")
+                and r.other in w.persons and r.other != p.id and r.other not in officers and mine is not None and town(r.other) == mine):
+            r = r._replace(visits=True)
         # v17 M.D9 (X8), NEWS (v19): who holds an office above the speaker's is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
             return r
@@ -6527,6 +6531,19 @@ def in_the_same_town(w: World, a: str, b: str) -> bool:
     """Can two living persons be face to face today: both stand somewhere (one on a road stands nowhere, M.D1), and no road lies between the two places (the same rung, or one settlement)."""
     here, there = place_of(w, a), place_of(w, b)
     return here is not None and there is not None and road_days(w, here, there) == 0
+
+
+def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str]) -> Optional[str]:
+    """FIELDWORK (ED-IN-0630: walking inside a town is free): WHERE `who` GOES TO SPEAK TO `other`, AND COMES BACK FROM -- the place `other` is at, elsewhere in the town `who` is in; `None`
+    where the act is not one done with somebody (`how` of `person` or `either`: force needs them in one spot; `utter` names whom it is OF and is said to whoever is by), they are in one
+    place already or in no one town, `who` is a crowd or cannot leave where they are, or may not enter there. Read as the act is done; `Act.at` keeps it. [ASSUMPTION; Jordan to correct: they go back, so a word with somebody moves nobody.]"""
+    row = VERB_TABLE.get(verb)
+    if row is None or row.how not in ("person", "either") or not (row.counterparty or row.how == "person") or who == other or who not in w.persons or other not in w.persons or w.persons[who].is_cohort:
+        return None
+    here, there = place_of(w, who), place_of(w, other)
+    if here is None or there is None or here == there or gathered(w, here) != gathered(w, there):
+        return None
+    return there if not held_in_place(w, who) and admits_audience(w, who, there) else None
 
 
 def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
@@ -13229,13 +13246,10 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     def key(q: Question) -> tuple:
         tie = (_SOURCE_ORDER[q.source], q.id)
         # WANTS: HIS OWN WANT OPENS HIS SEASON, UNLESS HE IS CALLED TO SOMETHING OR SOMETHING WAS JUST DONE TO HIM. The calls and the wrong stand in slot -1 above it
-        # (0 summons, 1 a question put to him, 2 a matter docketed before his bench, 3 a wrong to himself, 4 the want). `opening`: his first deliberation of the season, and a want of
+        # (0 summons, 2 a matter docketed before his bench, 3 a wrong to himself, 4 the want). `opening`: his first deliberation of the season, and a want of
         # his own stands among the questions; otherwise the five tiers are as they were.
         if q.source == "need" and q.about in own_wants:
             return (-1, 4.0) + tie
-        # v17 PROMPTS/2: A QUESTION PUT TO HIM COMES JUST BELOW A SITTING HE MUST JUDGE (the summons' `-inf`) and above every ambition (salience is in [-1, +1]).
-        if q.source == ASKED_SOURCE:
-            return (-1, 1.0) + tie if own_wants else (0, -2.0) + tie
         # Salience orders WITHIN tiers 0, 2 and 3, descending (second slot is ascending); across tiers the
         # first slot decides, so no salience lifts a question over another tier's.
         if q.source == "need":
@@ -13359,52 +13373,6 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     return out
 
 
-def asked_questions(w: World, p: Person) -> tuple:
-    """v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3; CP-T06-05 [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `questions_for`]):
-    A PERSON ASKED A QUESTION ATTENDS TO IT. For each `interview.asked` claim (`ASKED_KIND`) his own ledger holds OF HIMSELF, deposited this tick or the last
-    (a question put on day 88 is otherwise never heard), firsthand and not of his own act, and NOT YET ANSWERED (v17 PROMPTS/2: no claim of his own doing
-    that he told or lied about the topic, `news.told`/`news.untold`, since [ASSUMPTION; medium; Jordan to correct; revert: the `answered` skip and `w.tick - 1`]), one Question `q:asked:<claim id>` of source `asked`, about the claim, whose plain referent is the TOPIC the interview carried (`TOPIC_OPERAND`,
-    fixed at the asker's CHOOSE by `decision/options.py::_derive_operand`; else himself) and which carries the man who asked as `Asker` -- the act's actor -- so
-    a row that answers a question (`tell`, `lie`: `rosters.yaml: occasion_answers`) fans to the asker alone (`decision/options.py::operand_bags`): he answers him by his own `tell` or `lie`, each its own draw,
-    or keeps silent. The claim is the generic event-kind deposit (`(him, interview.asked, True)`, `loop/witness.py`, not edited), which names neither; the act it
-    reports names both, and is read as `standing_crossed` reads a crossing's causes: the claim's `claim.deposited` Event, the witnessed Event among its causes, the
-    act among that one's (`causing_act`). What he reads is what was put to his face -- who asked and about what -- never the asker's ledger.
-    RETURNS `(questions, superseded)`: `superseded` is the ids of every claim THE ASKING ACT'S EVENTS deposited in him (the `interview.asked` claim itself, the
-    `seen` of the rung he was asked at, an observation read, the `interview.pressed` or `interview.disclosed` beside it), which
-    `questions_for` raises no `claim_landed` question on -- THE ACT THAT ASKED HIM RAISES ONE QUESTION IN HIM, THE ASKED ONE. Without it the `seen` of his own home rung, a tier-1 question (`attention_key`: his own tenure's object) the asking itself deposits,
-    outranks the asked question at every deliberation and he never answers (measured at the build: the CP-T06-05 world, 0 of 40 draws; S2C §3's own words, *a
-    person asked a question attends to it*). A bystander's questions are untouched. [ASSUMPTION; medium; Jordan to correct; revert: `superseded` empty -- the
-    asked question then stands beside the claim questions.] `([], frozenset())` for a person who holds no open question (none asked this tick or the last, or all answered).
-    ⚠ READS HIS OWN LEDGER AND THE LOG, AND WRITES NOTHING."""
-    out: list = []
-    acts: set = set()
-    asked = [c for c in p.ledger if c.predicate == ASKED_KIND and c.subject == p.id and c.when >= w.tick - 1 and not c.chain and c.doer != p.id]
-    if not asked:
-        return out, frozenset()
-    beside = set(present_persons(p.ledger, p.id)) - believed_gone(p, w.fixtures)
-    for c in asked:
-        act = _act_behind(w, c)
-        if act is None or act.actor == p.id:
-            continue
-        if act.actor not in beside or heard_dead(p, act.actor, (c.when, c.lap), w.fixtures):     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
-            continue
-        pay = act.payload if isinstance(act.payload, dict) else {}
-        on = pay.get(TOPIC_OPERAND) or p.id
-        # an answer is a telling he landed after he next chose (`next_opening`, v17 M.C): one of the same stretch was chosen before he heard the question. And a man who holds no claim on the
-        # topic cannot answer (`tell`'s and `lie`'s cell), so no question is raised that would only hold his attention.
-        if not any(a.subject == on for a in p.ledger) or any(a.doer == p.id and a.subject == on and a.predicate in ("news.told", "news.untold") and (a.when, a.lap) >= next_opening(w.fixtures, (c.when, c.lap)) for a in p.ledger):
-            continue
-        out.append(Question(f"q:asked:{c.id}", ASKED_SOURCE, (on,), c.id, classes=((act.actor, ASKER_CLASS),)))
-        acts.add(act.id)
-    if not out:
-        return out, frozenset()
-    heard_ids = {e.id for e in w.log if not acts.isdisjoint(e.causes)}
-    mine = {c.id for c in p.ledger}
-    superseded = frozenset(ch.subject for e in w.log if e.kind == "claim.deposited" and not heard_ids.isdisjoint(e.causes)
-                           for ch in e.changes if ch.subject in mine)
-    return out, superseded | {q.about for q in out}
-
-
 def talked_of(w: World, p: Person, floor: tuple) -> tuple:
     """WHO HAS TOLD `p` OF HIMSELF IN A WAY HE COUNTS AGAINST THE TELLER (v19 STRAWS, "spoken of"), each once: the teller (`Claim.chain[-1]`) of each claim about him that landed
     since `floor`, of a deed of his own that he leans against (`person_q.deed_valence` over his projected pursuits). Praise, a denial (a falsy value), a paired deed (there he is the
@@ -13525,9 +13493,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     floor = landing_floor(w, since)
     gone = believed_gone(p, w.fixtures)
     known = frozenset(known_persons(p.ledger, p.id))
-    # v12 B25.14 (S2C §3): THE QUESTIONS HE WAS ASKED AND HAS NOT ANSWERED (`asked_questions`). The claim that raised each raises no `claim_landed` question beside it: one
-    # claim, one question, and the asked one is about the topic, not about himself. REVERT: drop `asked`, the skip below and the `extend` after Q2.
-    asked, asked_ids = asked_questions(w, p)
     opinions: dict = {}                    # `opinion_referents`' per-call memo of `opinion_of` by faction
     wound_doers: list = []                 # B21b.12 (b): the doers of the wounds that turned him toward a faction (`grievance_creeds`)
     for c in p.ledger:
@@ -13535,7 +13500,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             continue
         # B11.83: WHAT A REFUSED `with` TAUGHT HIM -- THAT A MAN WAS NOT WHERE HE STOOD (`rosters.yaml: absence_claim`) -- IS NOT NEWS TO DELIBERATE ABOUT HIM: a
         # question on the absent man is one he forms the same refused act on (`test_t4_a_with_read_is_observed_and_never_deposited...`'s own ground for the `with` read).
-        if c.predicate == ABSENT_PREDICATE or c.id in asked_ids:
+        if c.predicate == ABSENT_PREDICATE:
             continue
         if _is_person_subject(w, c.subject, known):
             admitted = c.subject not in gone or any(x in R for x in named(c))
@@ -13568,9 +13533,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v12 B11.78 (`08_FI_03` §4): ITS SIBLING -- A TELLER WHOSE WORD A FRESH FIRSTHAND CELL CONTRADICTS, AND WHOSE RECORD WITH HIM IS UNDER NEUTRAL, IS A QUESTION ABOUT HIM
     # (`contradicted_tellers`). Still `claim_landed`; no source added. REVERT: drop these two lines.
     out.extend(contradicted_tellers(w, p, since))
-    # v12 B25.14 (S2C §3): AND THE QUESTIONS PUT TO HIM, source `asked` (`asked_questions`, read above), each stamped `asked` on its topic (v17 PROMPTS/2). `attention_key` puts
-    # them just below a summons. REVERT: drop this line.
-    out.extend(_stamped(q, (), w, named=tuple((r, "asked") for r in q.referents)) for q in asked)
 
     # Q4 -- `need`. A live `commit` Tenure whose object is an OUGHT Proposition is a STANDING
     # question: it recurs every season until the commitment ends, which is what makes an NPC with
@@ -14155,12 +14117,6 @@ def occasioned_by(w: "World", q: Optional["Question"]) -> list:
             if ev is not None and ev.kind == STANDING_CROSSED:
                 return [about]
         return []
-    if q.source == ASKED_SOURCE:
-        # v12 B25.14: an asked question is about the `interview.asked` claim he holds, so its occasion is what caused that claim's deposit (the act that
-        # asked him, through the witnessed Event), as a `claim_landed` question's is the deposit's causes.
-        dep = w.last_emission_of("claim.deposited", about)
-        dep_ev = event_by_id(w, dep) if dep is not None else None
-        return [x for x in (dep_ev.causes or []) if x != ROOT] if dep_ev is not None else []
     # ⚠ NOT A BARE `else`, AND STILL DEFENCE IN DEPTH RATHER THAN THE FIRST GATE. An undeclared
     # source reaching here would otherwise need a branch nobody wrote, which the polarity `ID-5`
     # refuses: zero evidence maps to the verdict AGAINST the thing measured, never to a quiet
@@ -14326,6 +14282,8 @@ class WorldReader:
             here, there = place_of(w, subject), place_of(w, arg)
             if here is not None and here != there and is_townspeople(w, subject) and subject in flock(w, arg):
                 return True            # v19 HOLY PLACES: the church's man speaks to and tends his town's crowds from its church, wherever in the town he stands
+            if here is not None and here != there and calls_on(w, self._verb, arg, subject) is not None:
+                return True            # FIELDWORK: they go to where the other is, in the town they are both in
             return UNKNOWN if here is None or there is None else here == there
         if stem == "audience":
             # v9 IN-59 (b) (RS-26): MAY THE ACTOR (`arg`) ENTER THE RUNG `subject` -- `with`'s shape,
