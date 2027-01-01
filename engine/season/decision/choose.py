@@ -62,7 +62,7 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    DEED_TOUCHES, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
+    DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
@@ -622,7 +622,7 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
     kinds = _ambition_kinds(c.verb)
     if not kinds:
         return 0.0
-    about = sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
+    about = [p.id] if kinds & DONE_FOR_SELF else sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
     if ("house", kinds, *about) not in memo:
         memo["house", kinds, *about] = ambition_pull(p, kinds, about, fx)
     steps = memo["house", kinds, *about]

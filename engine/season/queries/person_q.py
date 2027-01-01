@@ -531,16 +531,19 @@ def _broke_first(p: Person, goal, house: str, x: str, fx, before) -> bool:
 
 
 def _touched_by(p: Person, c) -> Optional[str]:
-    """Whom a deed was done to: what its claim says (`_done_to`), or `p` themself for one done to its holder. A post closed counts only as the oath given up that names its lord: a dismissal is told by its own kind."""
+    """Whom a deed was done to: what its claim says (`_done_to`), `p` themself for one done to its holder, or its doer for one done for themself. A post closed counts only as the oath given up that names its lord: a dismissal is told by its own kind."""
     if done_to_holder(c):
         return p.id
-    return c.touched if c.predicate == TENURE_CLOSED else _done_to(c)
+    return c.touched if c.predicate == TENURE_CLOSED else c.subject if c.predicate in DONE_FOR_SELF else _done_to(c)
 
 
 def ambition_side(p: Person, goal, kinds: frozenset, doer: str, x: str, fx, before=None) -> int:
     """ED-IN-0606: DOES A DEED OF `kinds`, DONE BY `doer` TO `x`, SERVE THE GOAL (1), HURT IT (-1) OR NEITHER (0), AS FAR AS `p` KNOWS whom it touches. The kinds are the goal's `deeds:` row's
-    (`rosters.yaml: goal_deeds`, whose note is the rule). `before` is when it was done, `None` for one being weighed. Their own ledger, tenures and the map; no World."""
+    (`rosters.yaml: goal_deeds`, whose note is the rule). `before` is when it was done, `None` for one being weighed. A deed done for oneself (`DONE_FOR_SELF`) serves the house its doer stood for just before it,
+    so a duke who takes the throne has served the duchy's aim and not the Crown's. Their own ledger, tenures and the map; no World."""
     row = GOAL_DEEDS[goal.deeds]
+    if not kinds.isdisjoint(DONE_FOR_SELF):
+        return int(not kinds.isdisjoint(row.get("serves", ())) and org_faction(goal.org_kind, goal.org) in _houses_of(p, doer, before and (before[0], before[1] - 0.5)))
     arms, serves, hurts = (not kinds.isdisjoint(row.get(at, ())) for at in ("arms", "serves", "hurts"))
     house = org_faction(goal.org_kind, goal.org)
     if not (arms or serves or hurts) or not _bears_on(p, goal, house, doer, x, fx, before):
@@ -1208,6 +1211,7 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 # the same lap being read as the deed's doer.
 _HOLY = frozenset(roster_list("goal_deeds", "holy"))
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
+DONE_FOR_SELF = frozenset(k for k, row in DEED_TOUCHES.items() if row["touched"] == "actor")          # ED-FA-0144: a claim made on a seat; `epistemic.deed_touch` stamps none of them
 if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
     raise ValueError(f"rosters.yaml: harm_grades names kinds whose claims say nobody was harmed: {sorted(unsaid)}; each needs a `deed_touches` row (ED-IN-0606)")
 WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}

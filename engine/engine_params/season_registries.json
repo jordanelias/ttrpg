@@ -8406,7 +8406,7 @@
         },
         "goal_deeds": {
           "source": "ED-IN-0606, ED-IN-0611 (Jordan, 2026-12-30): `proposals/2026-12-30-character-feeling/06_house_ambitions.md`, `07_axes.md`",
-          "note": "THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows. `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between one of them and the King; `to_head` lists kinds that count only toward the head of the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.] The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one. NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place sacked, damaged or raised (each names its town and not the building).",
+          "note": "THE KINDS OF DEED THAT SERVE AN AMBITION OR HURT IT, by the name a goal's `deeds:` gives; read by `person_q.ambition_side`. The deed must also touch what the goal is about, as far as the person knows. `serves` and `hurts` hold whoever does it. `arms` are deeds of war at a place: they serve a `take` when the house's own people do them, and hurt a place that is to be kept when others do. `any` says whom a row looks for where the goal has no object: `realm`, a deed between two lords or post-holders of different houses of `houses`, or between one of them and the King; `to_head` lists kinds that count only toward the head of the house (an oath taken to the King or broken with him, never his to a lord). `own`, a deed to the house itself, its post-holders or a holy place. A CLAIM ON AN EMPTY SEAT is made for the claimant, so it serves the house they stood for when they made it, and land given to whoever heads a house serves that house (ED-FA-0144). FOOD AND TENDING ARE ON NO ROW THAT LIES ON AN AXIS, but for Edeyja's: alms are no revival. A hurt done to one who had hurt the same ambition first is none. [ASSUMPTION; Jordan to correct: every kind listed, and that forgiving counts only between lords.] The Church's two aims at heretics carry no `deeds:` until there is a deed of heresy: today whoever is known to have kept a vow would be one. NO DEED YET FOR: teaching or preaching a faith, arguing for one (an argument does not say what it was for), a duchy leaving the realm, a third person reconciling two lords, a plea granted, a peace made, a holy place sacked, damaged or raised (each names its town and not the building).",
           "values": [
             "rule",
             "against",
@@ -8422,7 +8422,9 @@
             "rule": {
               "serves": [
                 "duty.taken",
-                "detention.ended"
+                "detention.ended",
+                "rung.ceded",
+                "succession.claimed"
               ],
               "hurts": [
                 "person.died",
@@ -9189,7 +9191,7 @@
         },
         "held_readings": {
           "source": "B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.",
-          "note": "THE ARMS OF `Fixtures.held_reading`, read by `queries/person_q.py::stands_for`, the one owner of which affiliations a person holds for every yes-or-no question (is he commensurate with another, does his own set strain, can this act scar him, which creed can a crisis fold into). `any` is the CONTROL: every key stored above zero, the reading before this roster. `stands` is the affiliations he stands for: `conviction_stand(p, a) > 0`, an intensity above the scale's midpoint. A reading outside this set is refused where it is read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
+          "note": "THE ARMS OF `Fixtures.held_reading`, read by `queries/person_q.py::stands_for`, the one owner of which affiliations a person holds for every yes-or-no question (is he commensurate with another, does his own set strain, can this act scar him); a crisis folds only into a creed he stands for, under either arm. `any` is the CONTROL: every key stored above zero, the reading before this roster. `stands` is the affiliations he stands for: `conviction_stand(p, a) > 0`, an intensity above the scale's midpoint. A reading outside this set is refused where it is read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
           "values": [
             "any",
             "stands"
@@ -10305,7 +10307,9 @@
             "case.opened",
             "challenge.issued",
             "plot.laid",
-            "detention.ended"
+            "detention.ended",
+            "rung.ceded",
+            "succession.claimed"
           ],
           "rows": {
             "army.arrived": {
@@ -10374,6 +10378,21 @@
               "by": "pardon",
               "doer": "actor",
               "touched": "of_subject",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "rung.ceded": {
+              "by": "give",
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "succession.claimed": {
+              "doer": "actor",
+              "touched": "actor",
               "weigh": "none",
               "patient": false,
               "wrong": false
@@ -12433,7 +12452,7 @@
         },
         "crisis_bands": {
           "source": "`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_CHAR_A_a_crisis_of_faith_is_drawn_and_told.md` \"The resolution, decided\" 3 (the four-band table, copied), \"Exact edits, by owner\" (row `rosters.yaml`); workplan v12 B10.13.",
-          "note": "Overwhelming -- FAITH RENEWED, the one outflow the count has: `intensity: 1` (the reader clamps at the ceiling) and `scar: zero` (the count on `x` resets to 0). [ASSUMPTION; Jordan to correct: that renewal gives one step and clears the count -- basis: the source's \"faith renewed\"; no figure beyond +1.] Success -- HE HOLDS: nothing on the intensity, and `scar: threshold_less_one` (the count is set to the threshold less one, so it will take another wound to test him again). [ASSUMPTION; Jordan to correct: that one wound, not two, tests him again -- basis: the source's \"another wound to test him again\".] Partial -- HE WAVERS, recoverable by the Overwhelming band of a later test: `intensity: -1` (a creed at 1 goes to a held rejection, 0). [ASSUMPTION; Jordan to correct: one step down, no change to the count -- basis: the source's \"recoverable\".] Failure -- HE BREAKS, TODAY'S BRANCH: `branch: fold_else_destroy_else_minus_two` (FOLD into the highest-intensity incompatible co-held creed, else DESTROYED where nothing else is held, else -- something compatible is held -- intensity -2 floored at 0). The third arm replaces the unbuilt RESTABILISE branch of `conviction_after_crisis`, so no person in crisis is a no-op; `conviction_map`'s closed spine is kept (integers, clamped), so no rounding rule is needed. [ASSUMPTION; Jordan to correct: the -2 and the floor at 0 -- basis: the source's \"intensity -2 floored at 0\".] The write NAMES (`zero`, `threshold_less_one`, `fold_else_destroy_else_minus_two`) are read by B10.14's reader; a name it does not know is its refusal.",
+          "note": "Overwhelming -- FAITH RENEWED, the one outflow the count has: `intensity: 1` (the reader clamps at the ceiling) and `scar: zero` (the count on `x` resets to 0). [ASSUMPTION; Jordan to correct: that renewal gives one step and clears the count -- basis: the source's \"faith renewed\"; no figure beyond +1.] Success -- HE HOLDS: nothing on the intensity, and `scar: threshold_less_one` (the count is set to the threshold less one, so it will take another wound to test him again). [ASSUMPTION; Jordan to correct: that one wound, not two, tests him again -- basis: the source's \"another wound to test him again\".] Partial -- HE WAVERS, recoverable by the Overwhelming band of a later test: `intensity: -1` (a creed at 1 goes to a held rejection, 0). [ASSUMPTION; Jordan to correct: one step down, no change to the count -- basis: the source's \"recoverable\".] Failure -- HE BREAKS, TODAY'S BRANCH: `branch: fold_else_destroy_else_minus_two` (FOLD into the strongest incompatible creed he stands for, else DESTROYED where nothing else is held, else -- something else is held -- intensity -2 floored at 0). The third arm replaces the unbuilt RESTABILISE branch of `conviction_after_crisis`, so no person in crisis is a no-op; `conviction_map`'s closed spine is kept (integers, clamped), so no rounding rule is needed. [ASSUMPTION; Jordan to correct: the -2 and the floor at 0 -- basis: the source's \"intensity -2 floored at 0\".] The write NAMES (`zero`, `threshold_less_one`, `fold_else_destroy_else_minus_two`) are read by B10.14's reader; a name it does not know is its refusal.",
           "bands": {
             "Overwhelming": [
               {
@@ -23664,11 +23683,11 @@
             "primary": [
               {
                 "conviction": "virtue",
-                "weight": 0.45
+                "weight": 0.1
               },
               {
                 "conviction": "stability",
-                "weight": 0.3
+                "weight": 0.5
               },
               {
                 "conviction": "honour",
@@ -23720,12 +23739,12 @@
               },
               {
                 "conviction": "stewardship",
-                "weight": 0.08
+                "weight": 0.15
               }
             ]
           },
           "goals": [
-            "Keep the order of the realm by never flinching",
+            "Keep the realm whole and the last word in it mine",
             "Keep Torben out of Altonian hands and have him ratified as heir"
           ],
           "beliefs": [
@@ -23751,7 +23770,13 @@
               "to": "NPC-050",
               "ground": "rivalry",
               "valence": -1,
-              "weight": 3
+              "weight": 1
+            },
+            {
+              "to": "NPC-052",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
             }
           ],
           "kin": [
@@ -25234,20 +25259,27 @@
           "beliefs": [
             "Constitutional procedure is justice and justice follows when it is followed",
             "Anyone may commune with Solmund without the Church's mediation",
-            "I hold partial proof that Cardinal Olafsson is compromised"
+            "I hold partial proof that Cardinal Olafsson is compromised",
+            "God chose me to rule"
           ],
           "resonant_style": "Evidence",
           "affiliations": {
-            "solmund_orthodoxy": 2,
+            "solmund_orthodoxy": 3,
             "einhir_restoration": 0,
-            "altonian_civics": 0
+            "altonian_civics": 1
           },
           "relations": [
             {
               "to": "NPC-020",
               "ground": "rivalry",
               "valence": -1,
-              "weight": 3
+              "weight": 1
+            },
+            {
+              "to": "NPC-052",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
             },
             {
               "to": "NPC-038",
@@ -25274,7 +25306,8 @@
           "coherence": null,
           "stats": {
             "charisma": 5,
-            "acuity": 5
+            "acuity": 5,
+            "will": 4
           },
           "capabilities": {
             "inquiry": 3
@@ -25307,7 +25340,7 @@
               },
               {
                 "conviction": "reputation",
-                "weight": 0.08
+                "weight": 0.2
               },
               {
                 "conviction": "scholastics",
@@ -25344,6 +25377,7 @@
             ]
           },
           "goals": [
+            "Take the throne for Varfell",
             "Expel the Church and the Altonian residue from the peninsula",
             "Break the caste between north and south Einhir"
           ],
@@ -25360,15 +25394,22 @@
           },
           "relations": [
             {
+              "to": "NPC-020",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 1
+            },
+            {
               "to": "NPC-050",
               "ground": "rivalry",
               "valence": -1,
-              "weight": 4
+              "weight": 1
             }
           ],
           "manner": {
             "deontological_instrumental": 0.15,
-            "grandiose_humble": -0.1
+            "grandiose_humble": -0.15,
+            "rigid_flexible": -0.15
           },
           "source": "npc_behavior_v30 \u00a72.4, npc_character_analyses_infill \u00a75, faction_canon_v30",
           "notes": "PP-650 STRUCK on Cultural Reformation + VTM associations; character active. Reinhardt von Lohengramm archetype per Jordan."

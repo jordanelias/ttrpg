@@ -153,3 +153,33 @@ def test_a_breach_forgiven_or_provoked_excuses_nothing(realm):
 def test_a_churchman_weighs_helping_the_other_side_as_the_church_would(realm):
     w, by = realm
     assert _pull(w, by["Arnlod Olafsson"], "restore", "s_s_026_harbour") < 0 == _pull(w, by["Lisbeth Ehrenwall"], "restore", "s_s_026_harbour")
+
+
+def test_a_claim_on_the_throne_serves_the_claimants_house_and_land_serves_whoever_it_is_given_to(realm):
+    """ED-FA-0144. A claim is made for whoever makes it: their own house is for it and the others are against it, a duke who had just become king included."""
+    w, by = realm
+    king, duchess, duke, queen = (by[n] for n in ("Almud Almqvist", "Inge Baralta", "Magnus Vaynard", "Lenneth Almqvist"))
+    for claimant in (duchess, duke, queen):
+        assert _pull(w, claimant, "succeed", "off_king") > 0
+    claim = duke.id, "succession.claimed", None
+    assert {p.name: _felt(w, p, *claim) for p in (king, duchess, by["Ingrid Stenskald"])} == {king.name: -1, duchess.name: -1, "Ingrid Stenskald": 1}
+    seated = copy.copy(king)          # the claim and the seat it won reach them together: he is no lord of the Crown's for having won it
+    seated.ledger = [*king.ledger, Claim("c_took", king.id, "off_king", "held_by", duke.id, 5, "firsthand", 100, "own")]
+    with_claim = copy.copy(seated)
+    with_claim.ledger = [*seated.ledger, Claim("c_claimed", king.id, duke.id, "succession.claimed", True, 5, "firsthand", 100, "own")]
+    assert PQ._cause(with_claim, duke.id, w.fixtures) == PQ._cause(seated, duke.id, w.fixtures) - 1
+    assert _pull(w, king, "give", "set_s_007", to=duke.id) < 0 < _pull(w, by["Ingrid Stenskald"], "give", "set_s_007", to=duke.id)
+    assert _pull(w, king, "give", "set_s_007", to=by["Dalla Virke"].id) == 0
+
+
+def test_the_three_rulers_like_each_other_little_and_each_wants_something_of_their_own(realm):
+    """ED-FA-0144: one mild written dislike each way, and none of today's grudges."""
+    w, by = realm
+    three = [by[n] for n in ("Almud Almqvist", "Inge Baralta", "Magnus Vaynard")]
+    for p in three:
+        for x in three:
+            if p is not x:
+                assert [row[1] * row[2] for row in p.stance if row[0] == x.id] == [-1]
+                assert -2 < PQ.regard(p, x.id, w.fixtures) < 0
+    wants = {x.holder: x for x in w.fixtures.get("own_wants") if x.after is None}
+    assert [(wants[p.id].about, wants[p.id].sign, wants[p.id].met) for p in three] == [("r_valoria", 1, None), (three[0].id, -1, "off_king"), (three[0].id, -1, "off_king")]
