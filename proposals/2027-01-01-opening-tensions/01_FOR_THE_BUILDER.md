@@ -20,24 +20,36 @@ The four standing issues have a page and a session of their own; what was measur
 
 **One aim a card, held by whoever was wronged.** The first trial gave both sides an aim. The same people then pledged to both, as they do today with any two opposed aims, and the King's side drew nearly all the pledges. The other side answers what is asked of them.
 
-**What makes a card weigh towards a demand** is strife's rule, unchanged: a wrong done to the house, in two seasons, the first at least a year before. Cards 2, 9 and 15 carry that, **at different ages**, so that not every quarrel is ripe on the first day: 9 at four and two seasons before (a demand may be made in the first season), 15 at three and two (from the second), 2 at three and one (from the second). Card 11 carries one old wrong. Card 7 is close to a court, and not to a demand, since the Church holds no house's quarrel. The others are a memory on both sides and one aim.
+**What makes a card weigh towards a demand** is strife's rule, unchanged: a wrong done to the house, in two seasons, the first at least a year before. Cards 2, 9 and 15 carry that, **at different ages**, so that not every quarrel is ripe on the first day: 9 at four and two seasons before (a demand may be made in the first season), 15 at three and two (from the second), 2 at three and one (from the second). Card 11 carries one old wrong. Card 7 is close to a court, and not to a demand, since the Church holds no house's quarrel; so every deal must hold one of 2, 9 and 15. The others are a memory on both sides and one aim.
 
-**To stand as a trouble on the first day** a card needs a dated event in the log, which the card's form cannot lay down; `harness/corpus_run.py::fold_prehistory` can, and puts the acts through the real rules. Cards that would then meet a strife card's conditions: 6 and 10 (a plea unanswered: *The plea of those held lower*), 9 (a holder dismissed who still lives: *Two claimants*), 11 (*the oath given back*), 12 and 7 (*the Church asks*). The Chronicle session asks for the same event, so that the record has a true "since when". **Recommended, after the trial:** give every card marked *letters sent* one real paper, a plea already put to the other side and unanswered, laid down that way. In the trial such a card, as a memory and an aim alone, mostly lay unused; a plea is something the other must answer, and an unanswered one is a wrong the game already knows.
+**The quiet cards.** As a memory and an aim alone, five cards gave nobody anything to do (section 4). A plea laid down before the first day is **not** the cure, though strife and the Chronicle would like an event there: `fold_prehistory` runs an act at the world's own first tick, so it has no earlier date; `asks.yaml` has no ask for a toll, a book or a town roll; and a refused plea is no harm in strife's reckoning. *Untried, and to be tried on one card before the rest:* the wronged ruler opens the first season with the matter written as an offer (`covenant`), which the other answers yes, no or by another offer, as any offer is. If that does no better, a quiet card stays as talk and argument, and the deal leans on the others.
 
-**Facts taken from what exists:** Lowenskyst is the pass and the garrison; Goldenfurt has the tolled ford; Stillhelm is southern and the Crown's; Gransol has the Duchess's court, harbour and Parliament; Grauwald is the Einhir heritage site where Vedel copies suppressed texts and Askeland teaches; canon has Altonia destroy records, direct trade since 238, a Crown consecrated by the Church and "the Crown is first among equals". **Invented:** each card's event, date and sum; and that the Duchess's courts rest on an Altonian charter.
+**Which cards could lead to war.** Not by themselves: strife's rule wants a demand that stands unmet, and then a fresh grave wrong. 2, 9 and 15 open the way to a demand. 11 is one small wrong short of it. 3, 4 and 6 set the same two against each other and may bring that wrong. 7, 8, 12 and 13 are with the Church, which fights no war. 1, 5, 10 and 14 are talk until somebody acts on them.
+
+**To stand as a trouble on the first day** a card needs a dated event in the log, which neither the card's form nor `fold_prehistory` gives today. The memory itself can carry a true date (`seasons_ago`), and that is what the Chronicle can show as "since when".
+
+**Facts taken from what exists:** Lowenskyst is the pass and the garrison; Goldenfurt has the tolled ford; Stillhelm is southern and the Crown's; Gransol has the Duchess's court, harbour and Parliament; Grauwald is the Einhir heritage site where Vedel copies suppressed texts and Askeland teaches; canon has Altonia destroy records, direct trade since 238, a Crown consecrated by the Church and "the Crown is first among equals". Canon also frees the Church's lands of tax, by the Altonian grant kept at the Settlement, so card 12 is about how far that reaches and not whether it stands; and the cast list has Maret Uln as the Duke's secret agent, so in card 9 the King is right about them. **Invented:** each card's event, date and sum; and that the province's courts rest on an Altonian charter.
 
 **Left out.** Marriage and inheritance, and wrongs done to a person, since canon gives none among the three (`ED-FA-0154`). The death of the first Almqvist, whose author is Jordan's to name (`E-01`).
 
 ## 3. Real cases, read
 
-| card | case | what was read |
-|---|---|---|
-| 4 | Edward I's inquiries into private courts | Statute of *Quo Warranto*, 1290: holders had to show they had used their liberties since before King Richard's time, or be judged by their charters ([text](https://constitution.org/1-History/eng/stat_quo_warranto_1290.html)). So the King's question has an honest answer, and the Duchess has one older than his crown |
-| 7 | Henry II and the clergy | Constitutions of Clarendon, 1164, clause 3: if the clerk is convicted or confesses, "the church ought not to protect him further" ([Avalon, Henderson's translation](https://avalon.law.yale.edu/medieval/constcla.asp)) |
-| 3 | Orkney and Shetland, pledged by Christian I of Denmark and Norway to James III in 1468 and 1469 for a dowry, and annexed in 1472 | B. Smith, [Shetland Museum and Archives](https://shetlandmuseumandarchives.org.uk/blog/550-years-ago-how-shetland-became-part-of-scotland), 2022, part 1 only; not peer-reviewed. He doubts Christian meant to redeem them. From it: a pledge outlives what it was given for |
-| 5 | the Hanse merchants in London | they "elected their own alderman in their own guildhall" ([Map of Early Modern London](https://hcmc.uvic.ca/~london/site/old/6.3/STEE2.htm), a page that calls itself a draft; read in part). *Limit:* an alderman, and no proof here of a court over Englishmen |
+`ED-IN-0610`: a card not written by Jordan must be informed by historical research, else it is not built. **Cards 10 and 14 have none that could be read**, so they wait for Jordan to adopt them as his own. Card 1 follows his scene. None of these is a model for how a card ends.
 
-Card 1 follows Jordan's own scene in its matter. The other ten rest on no case.
+| card | case | what was read, and how far it goes |
+|---|---|---|
+| 2 | Norway, 1280s | the Hanse towns and Denmark kept grain from Norway, and "in the end the Norwegians had to yield" ([University of Oslo](https://www.dokpro.uio.no/umk_eng/myntherr/em.html)). Bread as a hold on a neighbour |
+| 3 | Orkney and Shetland, pledged by Christian I to James III in 1468 and 1469, annexed in 1472 | B. Smith, [Shetland Museum and Archives](https://shetlandmuseumandarchives.org.uk/blog/550-years-ago-how-shetland-became-part-of-scotland), 2022, part 1 only; not peer-reviewed. A pledge outlives what it was given for |
+| 4 | Edward I's inquiries into private courts | Statute of *Quo Warranto*, 1290: holders had to show use since before King Richard's time, or be judged by their charters ([text](https://constitution.org/1-History/eng/stat_quo_warranto_1290.html)) |
+| 5 | Venice in Constantinople, 1198 | D. Penna, "Venetian Judges and their Jurisdiction in Constantinople in the 12th Century", *Subseciva Groningana* 8 (2008), [pp. 137-138](https://ugp.rug.nl/sg/article/view/28759): at the Venetians' request, the emperor let their judge try money cases between his subjects and Venetians, but only where the Venetian was the one accused. Card 5 turns on that limit |
+| 6 | the princes of the Empire, 1231 | "The serfs of princes, nobles, ministerials, and churches shall no[t] be admitted to our cities" ([art. 12, Thatcher and McNeal](https://history.hanover.edu/courses/excerpts/344fii.html)) |
+| 7 | Henry II and the clergy, 1164 | Constitutions of Clarendon, clause 3: a clerk convicted or confessing, "the church ought not to protect him further" ([Avalon, Henderson](https://avalon.law.yale.edu/medieval/constcla.asp)) |
+| 8 | Louis IX and the Talmud, 1240 | the Pope asked, the King ordered the seizure ([History of Information](https://www.historyofinformation.com/detail.php?id=1521), citing Marcus 1999; a reference page) |
+| 9 | Gerald of Wales, passed over for St Davids, 1176 | the King rejected him, "possibly because" of his Welsh blood and kin; Henry is quoted as saying that it would "give strength to the Welsh" ([Wikipedia](https://en.wikipedia.org/wiki/Gerald_of_Wales), hedged there) |
+| 11 | Armagnac and Albret, 1368 | lords of the Black Prince quarrelled with him over a tax, and those who followed them "turned to the French, ultimately appealing to Charles V" ([Gascon Rolls, introduction to C 61/82](https://gasconrolls.org/edition/calendars/C61_82/document.html)) |
+| 12 | *Clericis laicos*, 1296 | Boniface VIII excommunicates lay rulers who "impose, exact or receive" payments from the clergy without leave ([Henderson](https://sourcebooks.web.fordham.edu/source/b8-clericos.asp)) |
+| 13 | Archbishop Arundel's rules, 1407 to 1409 | nobody to preach unexamined; "masters and all who teach boys" to teach nothing contrary ([Marlowe's translation](https://bible-researcher.com/arundel.html)) |
+| 15 | fishermen and the Bergen merchants | producers "risked being caught in a system of credit from which it could be hard to escape" (M. Njåstad, 2022, [abstract only](https://cambridge.org/core/books/food-culture-in-medieval-scandinavia/stockfish-distribution-getting-stockfish-to-the-consumer/038C48C4CE114934320C6B609AEFAE32)) |
 
 ## 4. The trial
 
@@ -51,11 +63,11 @@ On a scratch copy of `claude/strife-decks` (`c953e8be1`), cards written as above
 | **Second deal**, three seasons, as proposed now | 0 | 2, 3, 12, 14 | the Duchess may demand of the King from season 2, and has not |
 | | 1 | 1, 4, 10, 15 | the Duke demands of the Duchess in season 2, and is to carry it to the King |
 | | 2 | 1, 3, 8, 9 | the Duke demands of the King in season 1 |
-| **No cards**, four seasons | 0, 1 | | no demand |
+| **Without the deck** (today's one old grievance stays), four seasons, world 2 three | 0, 1, 2 | | no demand |
 
 No war in any. No card was settled. By the end of the first season the feelings among the three were within a step of the same world without cards.
 
-**Which cards were taken up.** Counted as acts that name a card's aim. Those whose aim is the King's or the Confessor's (4, 11, 12) drew dozens of offers and pledges each, for those two offer much. Of those held by the Duke or the Duchess, the ones with two old wrongs brought demands in five of the six deals. The others (1, 3, 8, 10, 14) were named by nobody, but for 3 in the first deal, where the King had an aim in it too. Hence the papers, above.
+**Which cards were taken up.** Counted as acts that name a card's aim. Those whose aim is the King's or the Confessor's (4, 11, 12) drew dozens of offers and pledges each, for those two offer much. Of those held by the Duke or the Duchess, the ones with two old wrongs brought demands in five of the six deals. The others (1, 3, 8, 10, 14) were named by nobody, but for 3 in the first deal, where the King had an aim in it too. See *The quiet cards*, above.
 
 **Not shown:** what the King answers to a demand; anything past the fourth season; whether a card can be settled. Three worlds a deal is few.
 
@@ -68,3 +80,11 @@ Six worlds, eight seasons.
 3. Any of the six feelings among the three stands below mild dislike on the first day because of a card.
 4. A card says how it ends, or nothing anybody does can end it.
 5. A card not played is spoken of as true.
+
+## Review record
+
+| | run, or not run and why | what came of it |
+|---|---|---|
+| Premise check | the trial, section 4 | the first deal pressed the King twice at once in one world; it was spread and tried again |
+| One Opus critic, one round | on commit `916860aa3` | ten findings, all taken: no real case was cited for ten cards (`ED-IN-0610`); a plea before the first day would not work; the comparison lacked a world; a deal could leave no demand in reach; card 2's dates; cards 4 and 12 against canon; card 9's missing fact; the table |
+| After the critic | the cases read, world 2 played without the deck | not reviewed again |
