@@ -51,6 +51,7 @@ from typing import Any, Optional
 from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports nothing, so `data/` takes no cycle from it
 from . import files
 from .rosters import (
+    EFFECT_NONE,
     AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, ERA_CONDITIONS, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
     PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, RESTRAINT_KINDS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
@@ -517,6 +518,13 @@ def abridged(row: dict) -> dict:
     rite = RITES[row["rite"]]
     moves = {side: (("argue",) if side == rite["bears"] else ()) for side in SIDES}
     return {**row, "turns": (1, 1), "moves": moves, "close": "exchange"}
+
+
+def counted(row: dict) -> dict:
+    """v19 DEBATE (`ED-IN-0625`; pure): A ROW ARGUED BEFORE A COUNT -- a copy closed by `consent`, the one close that draws nothing: the house is spoken to and then votes, and no
+    seat's verdict is drawn. Whoever is there speaks: neither side may `rest` its turn away. [ASSUMPTION; Jordan to correct: nobody present may keep silent] Everything else is the row's own."""
+    moves = {side: tuple(m for m in ms if PROCEEDING_MOVES[m]["effect"] != EFFECT_NONE) for side, ms in RITES[row["rite"]]["moves"].items()}
+    return {**row, "close": "consent", "moves": moves}
 
 
 def in_form(arrangement: dict, form: str) -> dict:

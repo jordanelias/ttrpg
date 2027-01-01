@@ -192,15 +192,6 @@ entries:
     category: clock
     token_class: clock_full
     enforce: warn
-  # Peninsular Strain (ED-744) replaced Public Instability (ED-163); the clock is now Turmoil.
-  # A name, not a mechanism.
-  clock.turmoil:
-    canonical: Turmoil
-    aliases: []
-    legacy: ["Peninsular Strain", "Public Instability", "Political Instability"]
-    category: clock
-    token_class: clock_full
-    enforce: warn
   # Parliament Integrity 0-20 (ED-376), the `PI >= n` rows of the victory tables. A name, not a
   # mechanism.
   clock.parliament_integrity:
@@ -343,7 +334,7 @@ entries:
   world.varfell: {canonical: "Varfell", aliases: [], legacy: [], category: proper_noun, enforce: warn, token_class: faction, patterns: ['\bVarfell\b']}
   # -- subfactions --
   world.lowenritter: {canonical: "Löwenritter", aliases: ["Lions"], legacy: [], category: proper_noun, enforce: warn, token_class: faction, patterns: ['L[oö]wenritter']}
-  world.wardens: {canonical: "Wardens", aliases: ["Warden"], legacy: [], category: proper_noun, enforce: warn}
+  world.wardens: {canonical: "Wardens", aliases: ["Warden", "Southernmost Wardens"], legacy: [], category: proper_noun, enforce: warn, token_class: faction}
   # -- organizations --
   world.restoration_movement: {canonical: "Restoration Movement", aliases: ["Restoration", "Movement", "RM"], legacy: [], category: proper_noun, enforce: warn, token_class: faction, patterns: ['Restoration Movement', '\bRM\b(?![a-z])']}
   # -- realms --
@@ -393,7 +384,6 @@ entries:
   act.establish: {canonical: "establish an office", category: verb, enforce: warn}
   "act.evade / defy": {canonical: "defy a decree", category: verb, enforce: warn}
   act.examine: {canonical: "examine a site", category: verb, enforce: warn}
-  act.exchange: {canonical: "trade stores", category: verb, enforce: warn}
   act.fight: {canonical: "fight someone", category: verb, enforce: warn}
   act.forge: {canonical: "forge a faction sheet", category: verb, enforce: warn}
   act.forgive: {canonical: "forgive someone", category: verb, enforce: warn}
@@ -427,6 +417,8 @@ entries:
   act.revoke: {canonical: "remove from office", category: verb, enforce: warn}
   act.riot: {canonical: "rise against a place", category: verb, enforce: warn}
   act.sabotage: {canonical: "sabotage a site", category: verb, enforce: warn}
+  act.shut: {canonical: "shut a shrine", category: verb, enforce: warn}
+  act.pull_down: {canonical: "pull down a shrine", category: verb, enforce: warn}
   act.seize: {canonical: "seize a record or place", category: verb, enforce: warn}
   act.seize_place: {canonical: "seize a place", category: verb, enforce: warn}
   act.speak: {canonical: "speak at a sitting", category: verb, enforce: warn}
@@ -512,9 +504,7 @@ entries:
   event.peace.accepted: {canonical: "peace accepted", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
   event.compliance.deferred: {canonical: "decree put off", category: event_kind, enforce: warn}
-  event.compliance.failed: {canonical: "obedience botched", category: event_kind, enforce: warn}
   event.compliance.given: {canonical: "decree obeyed", category: event_kind, enforce: warn}
-  event.defiance.failed: {canonical: "defiance that failed", category: event_kind, enforce: warn}
   event.compliance.impossible: {canonical: "no decree to obey or defy", category: event_kind, enforce: warn}
   event.compliance.withheld: {canonical: "decree defied", category: event_kind, enforce: warn}
   event.terms.declined: {canonical: "terms turned down", category: event_kind, enforce: warn}
@@ -585,9 +575,6 @@ entries:
   event.establish.refounding: {canonical: "office already founded", category: event_kind, enforce: warn}
   event.establish.refused: {canonical: "establishing refused", category: event_kind, enforce: warn}
   event.establish.unauthorized: {canonical: "establishing outside authority", category: event_kind, enforce: warn}
-  event.exchange.declined: {canonical: "trade declined", category: event_kind, enforce: warn}
-  event.exchange.made: {canonical: "trade made", category: event_kind, enforce: warn}
-  event.exchange.refused: {canonical: "trade refused", category: event_kind, enforce: warn}
   event.faction.surveyed: {canonical: "faction surveyed", category: event_kind, enforce: warn}
   event.field.drawn: {canonical: "battle drawn", category: event_kind, enforce: warn}
   event.field.lost: {canonical: "battle lost", category: event_kind, enforce: warn}
@@ -640,7 +627,10 @@ entries:
   event.pardon.refused: {canonical: "pardon refused", category: event_kind, enforce: warn}
   event.impeachment.failed: {canonical: "impeachment failed", category: event_kind, enforce: warn}
   event.vote.against: {canonical: "voted against", category: event_kind, enforce: warn}
+  event.vote.deny: {canonical: "voted to refuse leave", category: event_kind, enforce: warn}
   event.vote.for: {canonical: "voted for", category: event_kind, enforce: warn}
+  event.vote.grant: {canonical: "voted to give leave", category: event_kind, enforce: warn}
+  event.vote.uncast: {canonical: "votes not cast", category: event_kind, enforce: warn}
   event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
   event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}
   event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}
@@ -706,6 +696,10 @@ entries:
   event.rung.seized: {canonical: "holding seized", category: event_kind, enforce: warn}
   event.sabotage.refused: {canonical: "sabotage refused", category: event_kind, enforce: warn}
   event.sabotage.seen: {canonical: "sabotage seen", category: event_kind, enforce: warn}
+  event.faith.moved: {canonical: "faith moved", category: event_kind, enforce: warn}
+  event.shrine.pulled_down: {canonical: "shrine pulled down", category: event_kind, enforce: warn}
+  event.shrine.refused: {canonical: "shrine refused", category: event_kind, enforce: warn}
+  event.shrine.shut: {canonical: "shrine shut", category: event_kind, enforce: warn}
   event.scar.healed: {canonical: "scar healed", category: event_kind, enforce: warn}
   event.scar.taken: {canonical: "scar taken", category: event_kind, enforce: warn}
   event.scruple.overridden: {canonical: "scruple overridden", category: event_kind, enforce: warn}
@@ -759,6 +753,7 @@ entries:
   event.travel.turned_back: {canonical: "journey turned back", category: event_kind, enforce: warn}
   event.utter.refused: {canonical: "speaking refused", category: event_kind, enforce: warn}
   event.utterance.empty: {canonical: "nothing to say", category: event_kind, enforce: warn}
+  event.demand.made: {canonical: "demand made", category: event_kind, enforce: warn}
   event.war.declared: {canonical: "war declared", category: event_kind, enforce: warn}
   event.weight.changed: {canonical: "headcount changed", category: event_kind, enforce: warn}
   event.work.failed: {canonical: "labour came to nothing", category: event_kind, enforce: warn}

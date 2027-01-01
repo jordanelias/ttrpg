@@ -169,8 +169,9 @@ def test_cr104_arm_5_the_shipped_realm_reads_head_seats_by_rung_kind():
         checked += 1
     assert checked == len(w.offices) >= len(heads) > 0
     # the crown reads the realm; the Church read the realm until it owned a Site outside it (B11F1.02: Schoenland's chapel), when its places share no
-    # root and it reads `None` ([ASSUMPTION; medium; Jordan to correct]: the structural answer, not a realm clipped to the seat's own root); the two duchies' heads read a duchy
-    assert kinds["realm"] >= 1 and kinds["realm"] + kinds[None] >= 2 and kinds["duchy"] >= 2, kinds
+    # root and it reads `None` ([ASSUMPTION; medium; Jordan to correct]: the structural answer, not a realm clipped to the seat's own root); the two duchies' heads
+    # read a duchy until v19 PARLIAMENT gave each of their houses a post of the realm at the capital (`off_lord_treasurer`, `off_lord_steward`): both read the realm
+    assert kinds["realm"] >= 1 and kinds["realm"] + kinds[None] >= 2 and kinds["realm"] + kinds["duchy"] >= 3, kinds
 
 
 def test_cr104_arm_6_null_every_owner_cell_and_the_reading_falls_back_to_holdings_and_seats(monkeypatch):

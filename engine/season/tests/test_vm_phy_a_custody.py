@@ -426,7 +426,11 @@ def test_a_man_captured_and_detained_musters_nowhere(monkeypatch):
     here = world_q.place_of(w, OFFICER)
     from ..state.carriers import Tenure
     faction = world_q.faction_holding(w, OFFICER)
-    assert faction is not None and world_q.faction_holding(w, PRISONER) is None, "fixture: the realm seats the captive in no faction"
+    for t in w.tenures:                                      # PLANTED: he leaves the Wardens (ED-IN-0611), so that he can belong to one faction alone
+        if t.subject == PRISONER and t.kind == "commit" and t.live:
+            t.until = w.tick
+    w.discard_caches()
+    assert faction is not None and world_q.faction_holding(w, PRISONER) is None, "fixture: the captive is in no faction"
     w.add_tenure(Tenure("t_plant_commit_prisoner", PRISONER, faction, "commit", since=w.tick))      # PLANTED: he belongs to the officer's faction, so there is a muster to leave
     (detain,) = [t for t in w.tenures if t.kind == DETAIN_KIND and t.subject == PRISONER and t.live]
     assert world_q.restrained(w, PRISONER, DETAIN_KIND)

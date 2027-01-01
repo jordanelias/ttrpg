@@ -25,6 +25,7 @@ import pytest
 from ..gaps import InstrumentDefect
 from ..state.carriers import Act, Office
 from ..state.ids import SeatId
+from ._dispatch_realm import mend_order
 from .test_u7_remit import DUKE, SEAT, _fold, _kinds, _world
 
 
@@ -131,10 +132,11 @@ def test_the_two_body_literal_kinds_are_declared_columns_and_in_the_derived_rost
     """F.20b's kinds, as the live fold emits them (`act.ineligible` and `act.refused`; `04` names
     `contest.resolved` for a third, which the live fold never emits, and S27.4's `attempt.refused` lost its
     only emitter at B03.55)."""
-    assert len(FOLD_KIND_KEYS) == 6, FOLD_KINDS
+    assert len(FOLD_KIND_KEYS) == 7, FOLD_KINDS
     assert set(FOLD_KINDS.values()) == {"act.ineligible", "act.refused",
                                         "approach.refused", "approach.deferred", "approach.lapsed",      # v17 M.D3: what became of going to someone, which no verb row can declare
-                                        "motion.lapsed"}      # v19 MOTION: a named day that could not be counted, minted by the calendar
+                                        "motion.lapsed",      # v19 MOTION: a named day that could not be counted, minted by the calendar
+                                        "vote.uncast"}      # v19 PARLIAMENT: a count made without the votes of towns whose holder named nobody, minted there too
     assert set(FOLD_KINDS.values()) <= EVENT_KINDS
     # the roster is DERIVED: every verb-row column and every matrix `emits:` is a member
     for name, row in VERB_TABLE.items():
@@ -269,7 +271,7 @@ def test_inv4_the_fold_earns_the_demanded_kind_at_every_refusal_site_not_only_th
     w, d = _world()
     row = VERB_TABLE["dispatch"]
     assert "person.demanded" in row.emits_on_refusal, "fixture: dispatch declares the kind"
-    nobody = {"subject": "nobody_the_world_holds"}
+    nobody = mend_order(w, DUKE, "nobody_the_world_holds", "S")
     gap = _resolve._refuse_party_gap(d, w, Act(id="pg", actor=DUKE, verb="dispatch", payload=dict(nobody)))
     assert [e.kind for e in gap] == ["dispatch.refused"], [e.kind for e in gap]
     earned = _fold(w, d, Act(id="pc", actor=DUKE, verb="dispatch", payload=dict(nobody), via=SEAT))

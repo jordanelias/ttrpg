@@ -19,7 +19,9 @@ from ..queries import world_q as Q
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Candidate, Person, Proposition, Tenure
 
-pytestmark = pytest.mark.notice_off
+from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
+
+pytestmark = [pytest.mark.notice_off, pytest.mark.usefixtures("war_at_will")]
 
 CROWN, HAF = faction_prop_id("Valorsmark"), faction_prop_id("Hafenmark")
 
@@ -236,7 +238,9 @@ def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     head, nobody = Q.hold_force(w, HEAD_SEAT["Varfell"]).subject, "p_nobody"
     got = lambda subject, to: {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": subject, "to": to}], office)}
-    assert "homage" in got("prop_x", nobody), "control failed -- the seat is offered no covenant form at all"
+    assert "homage" in got(faction_prop_id(seat), nobody), "control failed -- the seat is offered no covenant form at all"
+    assert "homage" not in got("prop_x", nobody), "homage was offered on a matter that is not the maker's house"
+    assert "homage" not in got(faction_prop_id(seat), "cohort_x"), "homage was offered to a company"
     assert ("accord" in got("prop_x", head)) is offered
     assert "accord" not in got("prop_x", nobody), "an accord was offered to a man who heads no faction he knows of"
     assert "accord" not in got(CROWN, head), "an accord was offered on a faction's own creed"

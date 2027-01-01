@@ -767,6 +767,8 @@ class World:
         # 04_CODE_ARCHITECTURE.md:360's NEVER-deletion). Read only for an Event of the removal's own
         # tick, so everything it decides reaches the hashed log as `claim.deposited` that same tick.
         # Unhashed for that reason, not because it is derived (`test_h118`'s underscore exclusion).
+        # v19 HOLY PLACES: `(season, town)` for each town whose faith a sermon moved this season (`effects_information._sermon`); saves fall at a season's end, so nothing is lost.
+        self._faith_moved: set = set()
         self._departed: dict[str, tuple] = {}
         # v17 M.C: `{day: (where everyone stood, who held what and was knotted to whom)}` as that day ended (`{person: rung}`, `queries/cache.py::TenureIndex`), for the days of THIS season
         # on which anyone acted. WITNESS runs once a stretch, after people have moved on, and what happened on a day was seen by who stood there on it. Per-tick scratch, `_departed`'s

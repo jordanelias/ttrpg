@@ -54,7 +54,7 @@ from ..seam.wrappers.mass_battle import field_estimate
 from ..state.carriers import Act, Site, Tenure
 from ..state.gate import MUSTER_ACT, seat_faction
 from ..state.world import World
-from . import military_menu
+from . import military_menu, probes
 from .flat_fold import flat_fold_fixtures
 from .army_presets import _fold, install
 
@@ -216,7 +216,8 @@ def build(seed: int = 0) -> World:
     commander = _army_holder(w, PLAYED)
     seat = next(t.object for t in w.persons[commander].tenures if t.kind == "hold" and t.live and t.object in w.offices
                 and MUSTER_ACT in t.granted_acts and seat_faction(w, t.object) == PLAYED)
-    scenarios.step(w, SeasonDriver(w), Act("a_field_war", commander, "declare", payload={"subject": FOE}, via=seat))
+    with probes.war_at_will():
+        scenarios.step(w, SeasonDriver(w), Act("a_field_war", commander, "declare", payload={"subject": FOE}, via=seat))
     return w
 
 
@@ -404,7 +405,8 @@ def build_squad(seed: int = 0) -> World:
     # B22.29: `march` forms only against a faction its marcher knows he is at war with, so the first leader declares on the foe through the real fold, from the seat that musters (as `build` does).
     seat = next(t.object for t in w.persons[SQUAD_LEADERS[0]].tenures if t.kind == "hold" and t.live and t.object in w.offices
                 and MUSTER_ACT in t.granted_acts and seat_faction(w, t.object) == PLAYED)
-    scenarios.step(w, SeasonDriver(w), Act("a_squad_war", SQUAD_LEADERS[0], "declare", payload={"subject": FOE}, via=seat))
+    with probes.war_at_will():
+        scenarios.step(w, SeasonDriver(w), Act("a_squad_war", SQUAD_LEADERS[0], "declare", payload={"subject": FOE}, via=seat))
     return w
 
 

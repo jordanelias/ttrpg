@@ -120,7 +120,7 @@ def test_s27_4_refuses_on_the_derived_pair_strictly_above_the_multiple():
     sized = lambda routine: (DEFAULT_FIXTURES.sweep("pool_default", 2).sweep("obstacle_ceiling", None)
                              .sweep("ceiling_per_pool", False)  # the fixed arm, as the hand-written dict (no such key) read
                              .sweep("obstacle_refusal_multiple", 2)
-                             .sweep("difficulty_ob", dict(zip(roster("difficulty_levels", ordered=True), (0, routine, 2, 3))))
+                             .sweep("difficulty_ob", dict(zip(roster("difficulty_levels", ordered=True), (routine, routine, 2, 3))))
                              .sweep("opposition_rate", 0.5)
                              .sweep("practice_cap", 0)          # `faculty` reads the practice addend (CP-T01-02), which reads this key
                              .sweep("pool_add", 0).sweep("pool_floor", 0)    # and (B05.09) `pool_of`'s two operands, at control

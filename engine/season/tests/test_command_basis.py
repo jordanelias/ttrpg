@@ -17,6 +17,7 @@ from ..loop import predicates as _preds
 from ..queries import world_q
 from ..state.carriers import Act, Tenure
 from ..state.gate import may_revoke, purview_reaches
+from ._dispatch_realm import mend_order
 from .test_g3_not_yours import _gov_world
 
 DUKE, VIA_D = "p_high", "off_duke"
@@ -90,7 +91,8 @@ def test_dispatch_to_a_stranger_refused():
     """EXPECTED RED UNTIL B21.21: the Duke's `dispatch` to the seated stranger of another chain is refused by
     `_req_dispatch`; to a man sworn to the Duke's seat it is admitted."""
     w, _ = _gov_world()
-    send = lambda to: Act(id=f"d_{to}", actor=DUKE, verb="dispatch", via=VIA_D, payload={"subject": to})
+    dest = w.offices[VIA_D].rung
+    send = lambda to: Act(id=f"d_{to}", actor=DUKE, verb="dispatch", via=VIA_D, payload=mend_order(w, DUKE, to, dest))
     assert _preds._req_dispatch(w, send(STRANGER)) is False
     _swear(w, STRANGER, VIA_D)
     assert _preds._req_dispatch(w, send(STRANGER)) is True

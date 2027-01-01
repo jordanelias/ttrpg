@@ -7,12 +7,107 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4133
+    base: 4087
     warrants:
+      - batch: workplan v19 PLANS (2026-12-30)
+        added: 3
+        behaviour: >-
+          A ruler has a plan drawn for a building their town lacks, one at a time; a town's page says what stands, who holds it and what is missing.
+      - batch: v19 HOLY PLACES with PARISH (2026-12-30)
+        added: 11
+        behaviour: >-
+          shrines stand where the old faith does and priest posts are built empty; the head raises only a local; a sermon moves one crowd one step, never a whole town nor past an open shrine; only the Church tends a town's crowd; whoever holds the ground shuts or pulls down a shrine and its people hold it against him; it is offered only to a holder against that faith; a refused tithe is held back from the Church and the head may petition a seat over the lord; two sermons of one day move one crowd; only the head fills a priest's post; torn ground gives a priest a second question
+      - batch: v19 WAR AND PEACE, war as a last resort (2026-12-30)
+        added: 11
+        behaviour: >-
+          a town demanded may be given up and ends the quarrel; a march on the other's town breaks a peace for whoever saw it; taking the declarer does not end the war; a peace calls an
+          army home, and one still there a season later has broken it; a head does not forget a war and offers its peace to the other side's head alone; nobody is at war with themselves; the town a head asks for is one
+          they have claimed, or where their own people live, or that has the grain they lack, or the nearest, and the demand says which; a head who never swore to the war can accept its peace; a head who holds another power's seat declares through their own; whoever leads each side now can end a war; a town taken and lost again was never the taker's
+      - batch: ED-IN-0606, ED-IN-0611, what a house wants (2026-12-30)
+        added: 11
+        behaviour: >-
+          a king is drawn to forgive a duke and not to march, and to strip or war on a loyal one counts against it, unless they broke faith first and are unforgiven; an aim weighs double on a post-holder and not on another
+          house, nor on one only sworn to it; the three houses resent the Church's power together and each other's crown apart; bread to an Einhir town is no revival; a place to be kept is never finished with; who was king
+          when he was killed is remembered
+      - batch: v19 COURT MENDS (2026-12-30)
+        added: 2
+        behaviour: >-
+          a judge who brought a charge does not judge it where another can; no speech at a court to somebody out of town
+      - batch: workplan v19 ARREST (2026-12-30)
+        added: 10
+        behaviour: >-
+          a warrant is offered only to one who can arrest; the sovereign and the held are not wanted; a prisoner is offered only what custody leaves and does nothing in company they chose before; a deed is confessed only by its doer; an officer who obeys arrests, and one who evades does not;
+          a warrant takes its officer to where its issuer last knew the person to be; an officer learns where the person went only from somebody who knows and does not favour them, and follows them there; the one wanted chooses to go or resist, and only resisting is contested; a telling is said before its hearer goes; a writ answer must be formed on a writ
+      - batch: v19 DEBATE (2026-12-30)
+        added: 2
+        behaviour: >-
+          Parliament's question is argued before it is counted: what is said brings over a voter sworn to the holder and never one the holder has wronged; one side alone still speaks, and where neither can
+          the count is what the voters brought
+        caller: engine/season/tests/test_parliament_members.py
+      - batch: v19 PARLIAMENT (2026-12-30)
+        added: 12
+        behaviour: >-
+          One vote a town of the duchies and nobody else sits; the vote goes with the town, granted, vacated or taken; a head names who votes by one paper, the newest counts and nothing is drawn, and one
+          who names nobody loses the votes and is told; only one with a voice brings a motion; a voter answers by party, then a wrong, then regard, an oath only weighing; the day counts a question without its
+          mover, and only those who heard and are free; a carried count empties a post of the realm, a tie does not, nor does any motion fewer than three people came to; leave to levy another's land is that count and never the asker's paper. The base falls by
+          the fourteen tests of the petition-and-docket road for leave and of the old roll, which went with them.
+      - batch: v19 ORDERS, obeying, mending and lapse (2026-12-30)
+        added: 5
+        behaviour: >-
+          a deed done without a word is obedience; a complied muster is not repeated until men are raised; a giver who holds the town knows a partly mended site is still worn; a refused or lapsed order reports no later deed; a granted petition sends no man against the seat
+      - batch: v19 ORDERS, review faults (2026-12-30)
+        added: 8
+        behaviour: >-
+          an order to mend is caused by the wear and no order by a shortfall; no muster for a man who can raise nobody or whose side is against the seat, a war asked of each seat's house; a partly mended harbour is still known worn; a man who refused is not seen to have held, one who obeyed is not told again; each order is told as what it orders
+      - batch: v19 ORDERS, the cause is asked again (2026-12-30)
+        added: 3
+        behaviour: >-
+          An order is refused once its siege has lifted; a sitting the man cannot reach calls nobody; a holder who heard his harbour was worn hears it was mended.
+      - batch: v19 ORDERS, a holder hears of what he holds (2026-12-30)
+        added: 1
+        behaviour: >-
+          the holder of a harbour's land learns a storm wore it though he is elsewhere, and nobody else absent does
+      - batch: v19 ORDERS (2026-12-29)
+        added: 5
+        behaviour: >-
+          the one who sends a man learns that he came, not only that he said he would; a besieged town calls for the man who holds its army; a sitting heard of calls for a man; a man told to hold a besieged town is seen there a season on
+      - batch: v19 DECREES (2026-12-28)
+        added: 1
+        behaviour: >-
+          a decree is formed only on what ought to be, never on a thing held to be so (a piece of news or an outcome)
       - batch: v19 TRANSFER, returned goods land once (2026-12-30)
         added: 1
         behaviour: >-
           the world's goods are the same after a sending is over, sent back, taken on the road or its sender or receiver dead, and over two later delivery checks
+      - batch: v19 PLEA, an offer answers a road (2026-12-30)
+        added: 9
+        behaviour: >-
+          a lord heard to be held is pleaded past; one offer of peace answers every plea it was made for; a grant that failed leaves the plea open
+      - batch: workplan v19 OFFICE CARDS (2026-12-30)
+        added: 23
+        behaviour: >-
+          each office card is told to the holder of the post now, not to a bystander and not once the post is left, and at least two answers form; an answer is read by what the act was about and is taken once
+      - batch: v19 JOINING (2026-12-28)
+        added: 4
+        behaviour: >-
+          what a person has weighs against another house's offer, and a second post ranks below somebody raised for this one;
+          a house is joined by asking somebody who may admit, and a person raised to an empty post thinks well of whoever raised them; a post left empty is told to whoever may fill it (`tests/test_v19_joining.py`)
+      - batch: v19 JOINING, the premise-check faults (2026-12-30)
+        added: 1
+        behaviour: >-
+          no post is given to one holding a rival house's, and a lord swears to nobody their own seat stands over (`tests/test_v19_joining.py`)
+      - batch: v19 STAND-INS (ED-FA-0126, 2026-12-30)
+        added: 1
+        behaviour: >-
+          a post empty a whole season is held by a stand-in of the place, who is seated over without a right to unseat and then leaves play (`tests/test_v19_joining.py`)
+      - batch: v19 JOINING, what a head pays to leave (2026-12-30)
+        added: 1
+        behaviour: >-
+          a head counts their own house against an offer though sworn elsewhere, and only the oath against a cause (`tests/test_v19_joining.py`)
+      - batch: v19 STAND-INS, the reader's mends (2026-12-30)
+        added: 1
+        behaviour: >-
+          a post emptied by a death waits a season for its stand-in, who has no vote and no great seat and takes no army from the successor (`tests/test_small_offices.py`)
       - batch: workplan v19 DRILL (`ED-IN-0627`, 2026-12-30)
         added: 2
         behaviour: >-

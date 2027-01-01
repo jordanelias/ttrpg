@@ -43,7 +43,7 @@ TASK_DIFFICULTY = {"arrest": DEFAULT_FIXTURES.get("difficulty_ob")[VERB_TABLE["a
 def _stakes(fx) -> float:
     """v16 R04.c3 B98.02: `arrest`'s `stakes` term at the arm `fx` ships -- `stakes_ob` of the kind it opens (`sigma._stakes_kind`, read off the effects:
     `detain`), which the module folds after the opposition. The closed-form folds below read the SHIPPED arm (B05.23's sizes), so they carry it."""
-    return fx.get("stakes_ob")[sigma._stakes_kind(fx, "arrest", None)]
+    return 0.0          # v19 ARREST: an act done by force takes no stake (equal sides come out near even)
 
 
 def _world(*, mid=10, other=3):

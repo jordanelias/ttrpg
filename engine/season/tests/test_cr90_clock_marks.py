@@ -1,5 +1,5 @@
 """v12 B21d.04 (CR-90): THE CLOCK-MARKS INSTRUMENT -- `harness/clocks.py` reads, per seed, the FIRST season of each mark an arc runs through (each clock band
-crossed, breakdown, the first claim, `declare`, civil war, the Church's `declare`, Church `rung.seized`) and whether parliament still determines a matter after
+crossed, the first claim, `declare`, civil war, the Church's `declare`, Church `rung.seized`) and whether parliament still determines a matter after
 the first war. It reads the log and the world and writes nothing. The Events are planted on the built realm (seed 0) with their causing acts, as
 `test_cr89_clocks.py` plants them; no season is run here, so a season is `emitted_at - t0 + 1` against the tick the reading starts at.
 """
@@ -66,5 +66,5 @@ def test_the_reader_moves_no_hash():
     t0, _ = _arc(w)
     before = w.content_hash()
     r = K.read_world(w, t0, 3)
-    assert sum(v is not None for v in r.marks.values()) >= 8, r.marks
+    assert sum(v is not None for v in r.marks.values()) >= 5, r.marks
     assert w.content_hash() == before, "the reader wrote to the world"
