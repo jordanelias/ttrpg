@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ..boot.realm import build_realm
+from ..data.days import REPLY, WROTE
 from ..data.matrix import WriteClass
 from ..decision import opening_set
 from ..loop.driver import SeasonDriver, mint_token
@@ -82,6 +83,8 @@ def test_one_is_sent_asks_and_sends_word():
     ((*_, found),) = world_q.sent_to_see(w, sent)
     assert found == ("c_heard",)
     words = _words(w, man, accused)
+    form = lambda to: world_q.reach_query(w, sent, world_q.letters_sent(w))("tell", {**words[0].operands, "to": to}).form
+    assert (form(LORD), form(KING)) == (REPLY, WROTE), "it answers an order, and is none of the five he may write"
     assert words and {c.operands["said"].predicate for c in words} == {"duty.declined"}, "he tells what he found there, not what he knew before"
     assert not world_q.deed_seen(w, man, rec)
     write = lambda key, to: _run(w, d, Act(id=key, actor=man, verb="tell", payload={**words[0].operands, "to": to}, form="wrote", sent_to=to))

@@ -6420,6 +6420,10 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             towns[x] = gathered(w, place_of(w, x))
         return towns[x]
 
+    @functools.cache
+    def owed_word() -> frozenset:
+        return frozenset((giver, x) for _rid, x, giver, _asked, found in sent_to_see(w, p) if found)
+
     def strands(verb: str, payload: Any, r: Reach) -> bool:
         """Would the road `r` sets them on end too late to be at the day they named?"""
         to = _bound_for(w, p, verb, payload) if r.form == ROAD else r.other if r.marches else None
@@ -6493,7 +6497,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return reach_of(verb, other=other, via=via)
         matter = payload.get("subject") if isinstance(payload, dict) else None
         return reach_of(verb, other=other, via=via, here=False, order=under(w, p.id, via, other),
-                        reply=letters.get((other, p.id, matter), _NO_LETTER)[1] > letters.get((p.id, other, matter), _NO_LETTER)[0])
+                        reply=letters.get((other, p.id, matter), _NO_LETTER)[1] > letters.get((p.id, other, matter), _NO_LETTER)[0]
+                        or verb in OCCASION_ANSWERS["report"]["answered_by"] and (other, matter) in owed_word())      # GO AND SEE: word sent back answers the order
     return reach
 
 
@@ -16710,7 +16715,7 @@ def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
 
 def _who_may_see(w: World, p: Person) -> dict:
     """GO AND SEE: `{whom to ask after: (the town they were last heard of in, [(days of road, man, seat), ...])}` for each person a petition `p` holds complains of, whom he last heard of in a town that is not where `p` stands and that a seat of `p`'s reaches: one of his own may
-    be sent there to ask, whom the seat commands and who is free to go (`_free_to_go`). Never the one complained of, one who complained, or one already told to ask after them; and nobody is sent to ask after one who could order `p`. Nobody is sent while an
+    be sent there to ask, whom the seat commands and who is not held and not on the march (one at long work goes when it is done). Never the one complained of, one who complained, or one already told to ask after them; and nobody is sent to ask after one who could order `p`. Nobody is sent while an
     order about them stands, nor once word has come, until a newer complaint. Resolver-side and read-only. [ASSUMPTION; Jordan to correct: they go to where the lord last heard the person was]"""
     seats = _dispatch_seats(w, p)
     pleas = pleas_held(w, p) if seats else ()
@@ -16736,7 +16741,7 @@ def _who_may_see(w: World, p: Person) -> dict:
         for s in seats:
             if purview_reaches(w, w.offices[s], town):
                 against = _against_of(w, p, s)
-                near += [(days, man, s) for man in men_to_order(w, p, s) if man not in never and not w.persons[man].is_cohort and not against(man) and _free_to_go(w, man)
+                near += [(days, man, s) for man in men_to_order(w, p, s) if man not in never and not w.persons[man].is_cohort and not against(man) and not held_in_place(w, man) and marching(w.persons[man]) is None
                          and (days := road_days(w, place_of(w, man), town)) is not None]
         if near:
             out[x] = town, near
@@ -16752,11 +16757,6 @@ def sees_due(w: World, p: Person) -> tuple:
             told.add(man)
             out.append((man, town, x, s))
     return tuple(out)
-
-
-def _free_to_go(w: World, man: str) -> bool:
-    """NOT HELD, not on the march and not at long work."""
-    return not held_in_place(w, man) and marching(w.persons[man]) is None and at_work(w, w.persons[man]) is None
 
 
 def sent_to_see(w: World, p: Person) -> tuple:
