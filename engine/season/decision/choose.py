@@ -79,7 +79,7 @@ from ..trace_log import TRACE
 from .budget import Allowance, days_taken, first_reply
 from .questions import assemble
 from ..data.verbs import CHOICE_SOURCED
-from ..data.verbs import ASKED_SOURCE, ASKER_CLASS
+from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND
 from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -1084,9 +1084,17 @@ def feeling_toward(p: Person, other: str, fx: "Fixtures") -> float:
 
 
 class FollowUp(NamedTuple):
-    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`."""
+    """FIELDWORK: a question somebody may put next, on what they have just heard: `who` they ask, and what it is `on`. `press`: they were asked it and would not say, and are pressed (once in a visit, ED-FI-0060)."""
     who: str
     on: str
+    press: bool = False
+
+
+def presses(p: Person, other: str, on: str, q: Any, fx: "Fixtures") -> bool:
+    """WHETHER `p`, WHOM `other` WOULD NOT ANSWER ABOUT `on`, HAS IT OUT WITH THEM: where what they want to know is worth more to them than their liking for `other` holds them back.
+    [ASSUMPTION; medium; Jordan to correct]"""
+    c = Candidate(KIND_VERB[ASKED_KIND], other, {TOPIC_OPERAND: on})
+    return score_total(score_terms(p, c, fx, deliberation_memo(p, fx), None, q)) > max(0.0, feeling_toward(p, other, fx))
 
 
 def patience_for(p: Person, asker: str, fx: "Fixtures") -> int:
@@ -1100,11 +1108,12 @@ def named_in(said: Any) -> tuple:
     return tuple(dict.fromkeys(x for x in (hand, said.touched, said.value, *reversed(said.chain)) if isinstance(x, str) and x != said.subject))
 
 
-def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None) -> Any:
+def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick: Optional[Callable] = None, landed: Optional[float] = None) -> Any:
     """FIELDWORK (`proposals/2027-01-01-fieldwork-visit/` section 5): WHAT `p` SAYS, THERE AND THEN, TO `asker` WHO ASKS ABOUT `on`: a Candidate that tells them something or lies to them,
     `REFUSED`, or `UNKNOWN` where they remember nothing of it. Nobody rolls to answer (ED-IN-0615). The Candidates are the ones the question `asked` forms, scored and struck as any choice of
     theirs is; what they feel about the asker counts toward telling them the truth, and liking them against a lie (dislike is no reason for one), and saying nothing is worth nothing. It leans and is not certain, at the temperature of every other choice.
-    `pick(options)`, a played person's own hand, is given the same options and takes one.
+    `pick(options)`, a played person's own hand, is given the same options and takes one. `landed`, on [-1, 1]: how far being pressed on it has brought them round (`loop/resolve.py::_press`):
+    one reason to tell the truth among the rest, worth at its full what `press_weighs` steps of regard are. They choose afresh, so they may refuse again, or lie.
     [ASSUMPTION; medium; Jordan to correct: a refusal stands at 0, as `answer_request`'s no does; "not here" and a part of the truth are not formed yet]"""
     if not any(x.subject == on for x in p.ledger):
         return UNKNOWN
@@ -1115,7 +1124,9 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
         return UNKNOWN                  # what they remember of it is nothing anybody could pass on
     memo = deliberation_memo(p, fx)
     feels = feeling_toward(p, asker, fx)
-    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels) for x in cands}
+    gain, share = stance_scalers(fx)
+    brought = (1.0 + gain) * share * fx.get("press_weighs") * (landed or 0.0)
+    worth = {id(x): score_total(score_terms(p, x, fx, memo, None, q)) + (-max(0.0, feels) if VERB_TABLE[x.verb].false_word else feels + brought) for x in cands}
     cands = strike_scruples(p, cands, fx, draw, lambda x: worth[id(x)])[0]
     options = [*cands, REFUSED]
     if pick is not None and (taken := pick(tuple(options))) is not None:
@@ -1123,7 +1134,7 @@ def what_they_answer(p: Person, asker: str, on: str, fx: "Fixtures", draw, pick:
             raise Forbidden(f"{p.id} was asked about {on} and the answer was {taken!r}, which is none offered", "decision/choose.py::what_they_answer", needs="one of `options`, or `None`", law="FIELDWORK")
         return taken
     tau = fx.get("choice_temperature")
-    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}") if tau else 0.0)
+    lean = lambda n: (worth[id(options[n])] if n < len(cands) else 0.0) + (tau * _gumbel(draw, p.id, f"answers:{asker}:{on}:{n}{'' if landed is None else ':pressed'}") if tau else 0.0)
     return options[max(range(len(options)), key=lambda n: (lean(n), -n))]
 
 
