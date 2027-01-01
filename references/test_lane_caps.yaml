@@ -18,7 +18,7 @@ lanes:
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
       - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
-        added: 6
+        added: 8
         behaviour: >-
           a lesson needs a better teacher and ends at trained; past that a rank comes of good work, one a year; seen work shows its doer's skill; people open the game knowing and misjudging one another's; a judge who knows the law makes more of the proof; every skill is drawn on somewhere
   engine:

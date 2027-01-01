@@ -1877,6 +1877,8 @@ QUANTITY_STEMS = _quantity_stems(VERB_TABLE)
 # `base:` and `opposed_by:` columns, and `VOCATION_ATTRIBUTE` and `VOCATION_OPPOSED_BY` read off them, are deleted.
 VERB_CAPABILITY = {row.verb: row.capability for row in VERB_TABLE.values() if row.capability not in ("", "none")}
 VOCATIONS = frozenset(VERB_CAPABILITY.values())
+#: The verbs that give a verdict: their band says whether the matter carried, never how well it was judged, so every verdict given is practice (ED-FA-0158).
+VERDICT_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.contests == "a verdict")
 
 
 def skills_without_a_verb() -> list:

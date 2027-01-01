@@ -60,6 +60,7 @@ def test_a_first_rank_never_lowers_a_pool():
     default = w.fixtures.get("pool_default")
     before = pool.faculty(w, p, VERB)
     assert KEY not in p.capability and before >= default
+    w.persons[CARIN].capability = {KEY: 3}     # a lesson needs a better teacher (ED-FA-0158)
     first = _kinds(_resolve(w, d, Act(id="tr_first", actor=CARIN, verb="train", payload={"subject": pupil, "kind": KEY})))
     assert first == ["capability.raised"], first                        # (1) the first rank is minted, not refused
     assert p.capability == {KEY: 1}
@@ -150,9 +151,9 @@ def test_the_governing_attribute_is_the_held_one_else_none():
     assert pool.governing_attribute(p, VERB) == 6
     p.attributes = {}
     assert pool.governing_attribute(p, VERB) is None
-    # B05.25: a verb drawing on no skill still names attributes (`conceal`; B24p.99: was `lie`, which proceeds and names none), so it reads the held one; a brute row names none (B12c.12: `give`, `transfer` being drawn now)
-    p.attributes = {VERB_TABLE["conceal"].governing[0]: 5}
-    assert VERB_CAPABILITY.get("conceal") is None and pool.governing_attribute(p, "conceal") == 5
+    # B05.25: a verb drawing on no skill still names attributes (`carry`; B24p.99: was `lie`, which proceeds and names none), so it reads the held one; a brute row names none (B12c.12: `give`, `transfer` being drawn now)
+    p.attributes = {VERB_TABLE["carry"].governing[0]: 5}
+    assert VERB_CAPABILITY.get("carry") is None and pool.governing_attribute(p, "carry") == 5
     assert not VERB_TABLE["release"].governing and pool.governing_attribute(p, "release") is None   # B28.05: `forgive` is drawn now (B28.02: `give`)
 
 

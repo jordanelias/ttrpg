@@ -31,12 +31,12 @@ from ..data.rosters import (
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
-from ..data.rosters import COVERT_KINDS
+from ..data.rosters import CONVICTION_MOVED, COVERT_KINDS
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
 from engine.substrate.descriptors import capability
-from ..data.verbs import VERB_CAPABILITY, VOCATION_SOURCED, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED, CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, SCHEDULED_KIND, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -461,10 +461,13 @@ require_member(HAND_TERM, OBSERVATION_TERMS,
                    "does not carry would mask nothing and show every finder the hand")
 
 
-def _skill_shown(w, a, degree):
-    """WHAT AN ACT SHOWS OF ITS DOER'S SKILL (ED-FA-0158): `(skill, 1)` where it was done very well, `(skill, -1)` where it was done badly, else `None`. A lesson shows its teacher's."""
+def _skill_shown(w, a, degree, kind=None):
+    """WHAT AN ACT SHOWS OF ITS DOER'S SKILL (ED-FA-0158): `(skill, 1)` where it was done very well, `(skill, -1)` where it was done badly, else `None`. A lesson shows its teacher's. A verdict shows none: its
+    band says whether the matter carried, not how well it was judged; nor does a hearer's own crisis (`conviction.moved`), which names the act that moved him."""
+    if a is None or kind == CONVICTION_MOVED or a.verb in VERDICT_VERBS:
+        return None
     step = {"Overwhelming": 1, "Failure": -1}.get(degree)
-    key = None if a is None or step is None or w.fixtures.get("skill_seen") is None else VERB_CAPABILITY.get(a.verb) or (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))
+    key = None if step is None or w.fixtures.get("skill_seen") is None else VERB_CAPABILITY.get(a.verb) or (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))
     return (key, step) if key else None
 
 
@@ -1325,7 +1328,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     hc = _refract(hc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, hc, e)
         # ED-FA-0158: WHOEVER SEES WORK DONE VERY WELL OR BADLY THINKS THE MORE OR THE LESS OF ITS DOER'S SKILL: one claim an act, `capability:<skill>`, one from what they thought before.
-        shown = _skill_shown(w, self.act_of.get(e.id), e.degree) if only is None and hand_seen and actor is not None and actor != pid and not p.is_cohort else None
+        shown = _skill_shown(w, self.act_of.get(e.id), e.degree, e.kind) if only is None and hand_seen and actor is not None and actor != pid and not p.is_cohort else None
         if shown is not None and (pid, actor, self.act_of[e.id].id) not in judged:
             judged.add((pid, actor, self.act_of[e.id].id))
             skill, step = shown

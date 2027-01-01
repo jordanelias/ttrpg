@@ -145,7 +145,7 @@ from ..data import goals as _goals
 from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
-from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
+from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VERDICT_VERBS, VOCATION_SOURCED
 from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
@@ -14404,10 +14404,15 @@ def practice_index(w: World) -> dict:
     return _practice_credits(w) if w._in_parallel_map else w.cache_at_barrier(key, lambda: _practice_credits(w))
 
 
+def done_well(verb: str, degree) -> bool:
+    """IS AN ACT OF `verb` THAT ENDED AT `degree` GOOD PRACTICE: Success or better, and for a verdict any band it was given at (`VERDICT_VERBS`, ED-FA-0158)."""
+    return degree in DEGREE_STEP if verb in VERDICT_VERBS else DEGREE_STEP.get(degree, 0) >= DEGREE_STEP["Success"]
+
+
 def _practice_credits(w: World) -> dict:
     """`{(person, capability key): the ids of the acts `practice` credits him}`, over the closed seasons of the window: `practice`'s one reading of the log, taken once a barrier
     instead of once a question. It reads only seasons before `w.tick`, so nothing a barrier does can change it."""
-    first, good = w.tick - int(w.fixtures.get("practice_window")), DEGREE_STEP["Success"]
+    first = w.tick - int(w.fixtures.get("practice_window"))
     lessons = _LESSON_KINDS                              # B22.13 (14-VM-B Edit 4): the lesson that did not take, read off `train`'s own Partial emit
     out: dict = {}
     for e in (*w.log.graded(), *(x for _, x in w.log.of_kinds(lessons) if x.degree is None)) if w.tick else ():
@@ -14419,10 +14424,8 @@ def _practice_credits(w: World) -> dict:
             if a is not None and (key := (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))):
                 out.setdefault(((a.payload or {}).get("subject"), key), set()).add(a.id)
             continue
-        if DEGREE_STEP.get(e.degree, 0) < good:
-            continue
         a = causing_act(w, e)
-        if a is not None and VERB_CAPABILITY.get(a.verb) and not (a.payload or {}).get("quiet"):      # v19 ARREST: nothing was contested, so nothing was practised
+        if a is not None and done_well(a.verb, e.degree) and VERB_CAPABILITY.get(a.verb) and not (a.payload or {}).get("quiet"):      # v19 ARREST: nothing was contested, so nothing was practised
             out.setdefault((a.actor, VERB_CAPABILITY[a.verb]), set()).add(a.id)
     return out
 

@@ -96,11 +96,12 @@ class CapabilityRow:
     grows_by: Tuple[str, ...]
     trained_at: Tuple[str, ...] = ()      # B22.13: the site or venue kinds a lesson in this skill is taken at; empty where the row names none (the term reads an empty list)
     secret: bool = False                  # ED-FA-0158: nobody is known for it as the world is made
+    resisted: bool = True                 # ED-FA-0158: whoever it is done to resists with their own rank in it; `False`, as anybody would
 
 
 CAPABILITIES: Mapping[str, CapabilityRow] = MappingProxyType({
     name: CapabilityRow(r['kind'], r['gloss'], r['floor'], r['ceiling'],
-                        r['untrained'], tuple(r['grows_by']), tuple(r.get('trained_at', ())), bool(r.get('secret')))
+                        r['untrained'], tuple(r['grows_by']), tuple(r.get('trained_at', ())), bool(r.get('secret')), r.get('resisted', True))
     for name, r in _DATA['capabilities']['rows'].items()})
 
 

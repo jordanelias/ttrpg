@@ -32,7 +32,7 @@ def test_a_lesson_needs_somebody_better_and_goes_no_further_than_lessons_go():
     assert _lesson(5, 3, lesson_ceiling=7)                  # the control: any rank can be taught
 
 
-def _worked(monkeypatch, credits, rank, degree="Success", *, lately=False, **fx):
+def _worked(monkeypatch, credits, rank, degree="Success", *, lately=False, verb="warrant", **fx):
     """The rank in law after one act in it at `degree`, with `credits` good results in the closed year."""
     from ..data.matrix import Step
     from ..loop import resolve as R
@@ -44,7 +44,7 @@ def _worked(monkeypatch, credits, rank, degree="Success", *, lately=False, **fx)
     p.capability = {"law": rank}
     monkeypatch.setattr(world_q, "practice_index", lambda _w: {("p_low", "law"): set(range(credits))})
     monkeypatch.setattr(R, "rose_lately", lambda _w, _p: lately)
-    act = Act("a1", "p_low", "determine", payload={})
+    act = Act("a1", "p_low", verb, payload={})
     w.acts.append(act)
     _learns_by_doing(w, mint_token(w, WriteClass.ACTS), act, degree)
     return p.capability["law"], [e.kind for e in w.log]
@@ -59,6 +59,7 @@ def test_a_rank_comes_of_good_work_and_once_a_year(monkeypatch):
     assert _worked(monkeypatch, 20, 3, lately=True) == (3, [])
     assert _worked(monkeypatch, 20, 7) == (7, [])
     assert _worked(monkeypatch, 20, 3, rise_by_use=0) == (3, [])           # the control
+    assert _worked(monkeypatch, 7, 3, "Failure", verb="determine") == (4, ["capability.raised"])      # a verdict given is practice, whichever way the matter went
 
 
 def test_work_done_very_well_or_badly_shows_the_skill_it_draws_on():
@@ -68,6 +69,50 @@ def test_work_done_very_well_or_badly_shows_the_skill_it_draws_on():
     assert _skill_shown(w, act, "Success") is None and _skill_shown(w, Act("a2", "p_low", "move", payload={}), "Failure") is None
     assert _skill_shown(w, Act("a3", "p_low", "train", payload={"kind": "law"}), "Failure") == ("law", -1)
     assert _skill_shown(_world(skill_seen=None), act, "Failure") is None  # the control
+
+
+def _seen(before, degree, verb="issue"):
+    """What a witness in the room holds of the doer's skill after one act, WITNESS run over its Events."""
+    from ..data.matrix import WriteClass
+    from ..loop import witness as W
+    from ..loop.driver import SeasonDriver, mint_token
+    from ..state.carriers import Event
+    w = _world()
+    doer, onlooker = w.persons["p_low"], w.persons["p_mid"]
+    if before is not None:
+        onlooker.ledger.append(W.Claim("c_b", "p_mid", "p_low", CAPABILITY_CLAIM + "management", before, -1, "told_by", 80, "own", -1))
+    d, act = SeasonDriver(w), Act("a1", doer.id, verb, payload={})
+    w.acts.append(act)
+    kinds = [k for k in VERB_TABLE[verb].emits_at("Success")][:1] * 2
+    events = [Event(f"e{n}", k, [], [act.id], w.tick, degree=degree) for n, k in enumerate(kinds)]
+    for e in events:
+        w.log.append(e)
+        d.act_of[e.id] = act
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    return [c.value for c in onlooker.ledger if c.predicate == CAPABILITY_CLAIM + "management" and c.id != "c_b"], [c for c in doer.ledger if c.predicate.startswith(CAPABILITY_CLAIM)]
+
+
+def test_a_witness_moves_what_they_think_of_the_doer_by_one_and_once_an_act():
+    assert _seen(3, "Overwhelming") == ([4], []) and _seen(3, "Failure") == ([2], [])         # two Events, one act, one claim; the doer learns nothing of themselves
+    assert _seen(None, "Overwhelming") == ([4], []) and _seen(None, "Failure") == ([1], [])   # a stranger
+    assert _seen(7, "Overwhelming") == ([], []) and _seen(3, "Success") == ([], [])
+    assert _skill_shown(_world(), Act("a", "p_low", "determine", payload={}), "Failure") is None      # a matter that fails is no mark against its judge
+
+
+def test_one_rise_a_year_is_read_off_the_log(monkeypatch):
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import mint_token
+    w = _world()
+    w.step, p = Step.RESOLVE, w.persons["p_low"]
+    p.capability, ranks = {"law": 3}, []
+    monkeypatch.setattr(world_q, "practice_index", lambda _w: {("p_low", "law"): set(range(20))})
+    for n, tick in enumerate((0, 1, w.fixtures.get("practice_window"))):
+        w.tick = tick
+        act = Act(f"a{n}", "p_low", "warrant", payload={})
+        w.acts.append(act)
+        _learns_by_doing(w, mint_token(w, WriteClass.ACTS), act, "Success")
+        ranks.append(p.capability["law"])
+    assert ranks == [4, 4, 5]
 
 
 def test_the_world_opens_with_people_knowing_and_misjudging_one_another():

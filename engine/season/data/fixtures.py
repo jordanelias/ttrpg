@@ -932,7 +932,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-2386 -- `site: Fixtures site_news_step`, graded `assumption`; no document sets it, so it is injected and swept 0 / 100 / 200]
     site_news_step=200,                # `H-2386`, swept 0 / 100 / 200 (SHIPPED)
     # ---- what people are good at (ED-FA-0158, `proposals/2027-01-01-skills/`): every number of it is here, and the list of skills is `references/descriptor_registry.yaml: capabilities`.
-    # `lesson_ceiling`: the rank a lesson, or a fight survived, lifts to; above it a rank comes of the work (`resolve._learns_by_doing`). [ASSUMPTION; Jordan to correct; revert: 7]
+    # `lesson_ceiling`: the rank a lesson lifts to; above it a rank comes of the work (`resolve._learns_by_doing`), and of a fight survived once a year. [ASSUMPTION; Jordan to correct; revert: 7]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2431 -- site: Fixtures lesson_ceiling, graded `assumption`; the approved page gives 3 as a guess, swept 2 / 3 / 7]
     lesson_ceiling=3,                  # `H-2431`, swept 2 / 3 (SHIPPED) / 7 (any rank can be taught)
     # `rise_by_use`: good results a year asked for each rank of the rank being reached. 0: nobody learns by doing, the control. [ASSUMPTION; Jordan to correct]

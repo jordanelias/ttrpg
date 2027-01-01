@@ -1168,7 +1168,7 @@ def p_carried(inp, track, board=0.0) -> float:
 
 def view_odds(inp, view) -> float:
     """what a chooser is shown (V2 p2 §E; B05.62): P(carried) before an ordinary bench at the track his believed mood implies, on the board's leverage as the close
-    would read it (`View.lever`, `_lever`: one ladder with `_close` and `_judge_view`, R12); no true attribute and no true start of anyone enters it. A `consent` has no draw, so none."""
+    would read it before a judge who takes proof at its worth (`View.lever`, `_lever` with no judge: what this judge's law makes of it is not his to know, ED-FA-0158); no true attribute and no true start of anyone enters it. A `consent` has no draw, so none."""
     # the mood is signed toward the mover's own side, the track toward `for`: so `_sg(side)` between them (a departure from the running model,
     # sc2/engine.py:899, which reads the mood as the track and so shows an `against` mover the odds of his own defeat)
     return 0.0 if inp.rite.close == "consent" else p_carried(inp, _sg(view.side) * view.mood * inp.dials["mood_scale"], view.lever)

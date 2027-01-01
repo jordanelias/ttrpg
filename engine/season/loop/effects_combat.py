@@ -314,7 +314,7 @@ def raised_capability(p: "Person", key: str) -> "dict | None":
     a key from being minted, `{arms: 1}` replacing `pool_default`, no longer holds. [ASSUMPTION; medium; Jordan
     to correct; revert: restore the never-minted rule, `None` for a key `p` does not hold].
 
-    ED-FA-0158: a lesson or a fight lifts no higher than `Fixtures lesson_ceiling` (their callers' test); above it a rank comes of the work (`resolve._learns_by_doing`).
+    ED-FA-0158: a lesson lifts no higher than `Fixtures lesson_ceiling` (`_eff_train`'s test); above it a rank comes of the work (`resolve._learns_by_doing`), and of a fight survived once a year (`_grown`).
 
     B04.15 -- A RANK NEVER PASSES ITS ROW'S CEILING: `None` where the raised rank would pass
     `descriptors.capability(key).ceiling`, the ceiling of the skill row's `scale` (7 for every row shipped); a rank at its
@@ -1356,8 +1356,7 @@ def _eff_train(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     correct]: it writes `Person.capability` ONLY WHERE A CASE NAMES A VOCATION -- so the key must be a
     `VOCATIONS` member (K-20's range: Thread Sensitivity has no carrier, H-85, P-08) and the SUBJECT
     need not hold it: a non-holder is minted `{key: 1}` (B05.09, `raised_capability`), his opposition and fight score unchanged until the rank
-    passes `pool_default` (`seam/wrappers/pool.py::score`), his social pool one die up (`::faculty`). The ACTOR's own capability is
-    NOT read: capability gates nothing (#353 §9.2), here as at formation. ONE whole point, the unit of a
+    passes `pool_default` (`seam/wrappers/pool.py::score`), his social pool one die up (`::faculty`). ONE whole point, the unit of a
     dice count [ASSUMPTION; medium; Jordan to correct; revert: a swept fixture step].
 
     ED-FA-0158: a lesson is TAUGHT. Nobody learns of a teacher no better than they are, nor of themselves, nor past `Fixtures lesson_ceiling`.

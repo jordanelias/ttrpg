@@ -17113,8 +17113,8 @@
           "contests": "a standing",
           "contests_note": "B28.02 (S1-B edit 3: *`give` and `defy` have a person opposite, `\"a standing\"`*) [ASSUMPTION: the prize per row -- basis: VRES \u00a72's rule, one prize row per (who hears, when fought)]: the receiver may refuse what is tendered, so the hand-over is rolled (save one, narrowed by v19 AGREEMENTS under D5, `ED-SC-0102`: a maker handing a paper of terms they drew to the person it is addressed to passes undrawn, `queries/world_q.py::hands_own_terms`; the refusal is their answer) by the social contest module against `to` (`counterparty: to`, the opponent operand). Pool `pool_default` (no capability, below); obstacle (SC-OB form) `plain` + `regard` (the receiver's stance toward the giver) + `unwelcome` (the receiver's own valuation of the document's terms against his pursuits, the hostile half, read from his side by `seam/wrappers/sigma.py::_unwelcome_of`; `Fixtures.unwelcome_step`, control 0). RANKING is the choice score (`tables.alignment`'s `give` cells and the actor's stance toward the receiver); the addressed paper enters through formation (`rosters.yaml: delivery_sourced`), never a score term (C3-L10). J-10 is unanswered (ED-SC-0055): shipped on the plan's assumption that `give` rolls; the named revert is the brute row.",
           "difficulty": "plain",
-          "capability": "argue",
-          "capability_note": "ED-FA-0158 (`proposals/2027-01-01-skills/02_for_the_builder.md` \u00a73) [ASSUMPTION; Jordan to correct]: the one it is done to, or before, is won over.",
+          "capability": "none",
+          "capability_note": "a hand-over is no skill: `pool_default` (S1-B \u00a71); nor is it practice in argument (ED-FA-0158).",
           "beneficiary_note": "THE RECEIVER, who a gift is for -- the `to` operand, which this row's typed cell BINDS (the loader refuses `beneficiary: to` on a cell that binds none). `subject` is the Record.",
           "requires": "the actor holds the subject, the receiver is present where the actor is, and a rung of a kind `rosters.yaml: consent_acts` lists is ceded only on Parliament's leave",
           "requires_typed": {
@@ -20715,8 +20715,6 @@
           "opposed_note": "B22.13: named because the loader asks it of every row on a `pool` prize (`data/verbs.py::_check_governing_attributes`); nobody stands opposite a lesson (`a task`), so it is read by nothing [ASSUMPTION; medium; Jordan to correct; basis: `move`'s, B22.08].",
           "regard_sign": 1,
           "regard_sign_note": "B22.13 close (`oblige`'s reason, B25 close): the subject of a lesson is the one TAUGHT, not an opponent, so liking the pupil pulls toward teaching him. The loader's default reads `-1` for a row done against its subject (`opposed_to_subject`), and B22.13 made `train` a draw with no counterparty (`contests: a task`), which turned a liked pupil into a push away from his lesson (before the prize the default read `+1`): authored `1`, as `oblige` authors it. [ASSUMPTION; medium; Jordan to correct; revert: delete the cell.]",
-          "subject_may_be_self": true,
-          "subject_may_be_self_note": "B22.13 [ASSUMPTION; medium; Jordan to correct; revert: remove the column]. The row is contested against its `subject` by the loader's test (`contests:` and no `counterparty:`), but the subject of a lesson is the one TAUGHT, not an opponent, and a person may teach himself (`self_taught`, the source's obstacle term): the self-subject decline of `decision/options.py::opening_set` is waived.",
           "writes": {
             "Overwhelming": [
               "Person.capability"
