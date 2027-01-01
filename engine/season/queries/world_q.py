@@ -85,7 +85,7 @@ from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
 from .person_q import own_station
-from .person_q import BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
+from .person_q import _kin, BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
 from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -8220,7 +8220,7 @@ def seats_named(w: World, p: Person, named: Optional[frozenset] = None) -> tuple
 
 
 class Continuation(NamedTuple):
-    """One person who could carry on a seated person's line, and BY WHICH TIE (`rosters.yaml:
+    """One person a player may take up when their character dies, and BY WHICH TIE to the dead (`rosters.yaml:
     continuation_ties`). `continuations` iterates the roster itself, and `check_continuation_ties` closes the roster
     against its readers at import, so a result tagged with an unrostered kind cannot be returned."""
     tie: str
@@ -8247,7 +8247,33 @@ def _sworn_retainers(w: World, p: Person) -> list:
 
 #: One reader per `rosters.yaml: continuation_ties` member: `(w, p) -> [person id]`. The roster fixes WHICH ties
 #: and their ORDER; this fixes only what each one reads. `check_continuation_ties` refuses a mismatch.
-_TIE_READERS = {"sworn": _sworn_retainers, "heir_title": _heir_title_holders}
+def _kin_of(w: World, p: Person) -> list:
+    """`kin`: those `p` is bound to by kinship, by their own edges or by what they hold of their own kin."""
+    return sorted(_kin(p))
+
+
+def _friends_of(w: World, p: Person) -> list:
+    """`friend`: those `p` is tied or knotted to (their own live edges)."""
+    return [t.object for t in p.tenures if t.kind in ("tie", "knot") and t.live]
+
+
+def playable(w: World, p: "Person | None" = None) -> list:
+    """WHO A PLAYER MAY TAKE UP (ED-WR-0137): every living named person of age, by id -- no population row, no child (`Fixtures.majority_years`) and no stand-in, who is shown by a post and not
+    by a name and is gone when it is filled (ED-FA-0126). Also the `anyone` tie's reader, so `p` is unread."""
+    grown = w.fixtures.get("majority_years") * len(SEASONS_OF_YEAR)
+    return sorted(pid for pid, q in w.persons.items() if not q.is_cohort and not is_stand_in(pid) and age_of(w, pid) >= grown)
+
+
+def offer_at_death(w: World, last: Sequence) -> tuple:
+    """WHOM THE PLAYER IS OFFERED when their character has died (ED-WR-0137), as `Continuation(tie, person)`: those of `last` -- `continuations`' reading of the dead while they lived -- who may still
+    be taken up, in its order; then whoever may be and was not in it (come of age since), as `anyone`. `()` only where no named adult lives."""
+    may = playable(w)
+    kept = [c for c in last if c.person in may]
+    seen = {c.person for c in kept}
+    return (*kept, *(Continuation("anyone", x) for x in may if x not in seen))
+
+
+_TIE_READERS = {"sworn": _sworn_retainers, "heir_title": _heir_title_holders, "kin": _kin_of, "friend": _friends_of, "anyone": playable}
 
 
 def check_continuation_ties() -> None:
@@ -8268,21 +8294,17 @@ check_continuation_ties()
 
 
 def continuations(w: World, p: Person) -> tuple:
-    """CP-T02-06 (B10-10; M7 taken (b)): THE LIVING PERSONS WHO WOULD CARRY ON `p`'s LINE, as
-    `Continuation(tie, person)` pairs in the order of `rosters.yaml: continuation_ties` (all `heir_title`
-    before any `sworn`; within a tie, the reader's own order), a person appearing once, at the earlier tie.
-    `()` is the line extinct. `p` himself is never one.
+    """WHOM A PLAYER WOULD BE OFFERED WERE `p` TO DIE NOW (CP-T02-06; ED-WR-0137), as `Continuation(tie, person)` pairs in the order of `rosters.yaml: continuation_ties`, each person once at the
+    earliest tie, and only those who may be taken up (`playable`). `p` is never one.
 
-    A QUERY ON THE LIVING, read each season while `p` lives: the seat-holds and the edges `p` owned leave the
-    owner-first `w.tenures` view when he is popped (`World.remove_person`), so a dead `p` reads `()` and the
-    client keeps its LAST reading (`harness/play_surface.py::carry_on`). Persons only: a retainer or heir is
-    listed only while `w.persons` holds him. Reads `hold`, `oblige` and `successions`; writes nothing, and no
-    draw. Whom the client then seats is its own offer and the player's choice, never this Query's."""
+    A QUERY ON THE LIVING, read each season while `p` lives: the seat-holds and the edges `p` owned leave the owner-first `w.tenures` view when they are popped (`World.remove_person`), so a dead
+    `p` reads no tie and the client keeps its LAST reading (`harness/play_surface.py::carry_on`, `offer_at_death`). Writes nothing, and no draw."""
     TRACE.query("continuations", "resolver")
+    may = set(playable(w))
     out, seen = [], {p.id}
     for tie in CONTINUATION_TIES:
         for who in _TIE_READERS[tie](w, p):
-            if who not in seen and who in w.persons:
+            if who not in seen and who in may:
                 seen.add(who)
                 out.append(Continuation(tie, who))
     return tuple(out)
