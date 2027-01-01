@@ -207,6 +207,15 @@ def test_favour_follows_the_last_thing_done_and_turns_within_a_season(realm):
     forgiven = _heard(duchess, wronged)
     forgiven.stance = [*duchess.stance, (confessor, 0.0, 0.0, 5, 0.0, 0)]
     assert PQ.last_use(forgiven, confessor) == 0
+    thanked = _heard(duchess, wronged, helped)
+    thanked.stance = [*duchess.stance, (confessor, 0.0, 0.0, 9, 0.0, 0)]
+    assert PQ.last_use(thanked, confessor) == 1          # to forgive a wrong is not to forget a help
+    ceded = (duke, "rung.ceded", king.id)
+    town = next(t.places[0] for t in king.tenures if t.kind == "hold" and t.live and t.places)
+    for blow in ((duke, "war.declared", "fac_valorsmark"), (duke, "siege.pressed", town)):
+        assert PQ.last_use(_heard(king, ceded, blow), duke) == -1, blow
+    assert PQ.last_use(_heard(duchess, (duke, "rung.ceded", duchess.id), (duke, "siege.pressed", "set_s_001")), duke) == 1          # the King's town is no concern of her house
+    assert _pull(w, _heard(king, ceded), "give", town, to=duke) == 0          # a rival for the throne is spared and not favoured
     assert not [row for row in duchess.stance if row[0] == confessor]
     assert _pull(w, _heard(king, (duke, "rung.ceded", king.id)), "open_case", duke) < 0
     assert _pull(w, _heard(king, (duke, "case.opened", king.id)), "open_case", duke) == 0 == _pull(w, king, "open_case", duke)

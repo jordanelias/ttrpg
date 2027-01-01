@@ -350,6 +350,8 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return changed[0] if changed else None
     if role == "other_party":                     # the party to a two-party fight who did not yield
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
+    if role == "accused":                         # the one a charge is against, and nobody where the matter was a seat to fill
+        return subject if _named_role(w, e, act, "filer") is not None else None
     if role == "filer":                           # who keeps the case file of the matter, whether or not this sitting wrote a stage on it
         rec = world_q.case_file_for(w, subject)
         # the verdict's own write has cleared the docket by now, so a conviction's file is read off the `case.opened` it cites

@@ -358,7 +358,7 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     seen = functools.cache(lambda: _seen_index(p.ledger))
     total = 0.0
     for c in filed.sentences.get(referent, ()):
-        if c.predicate == DETERMINED_KIND and (c.when, c.lap, c.chain) in filed.given_seats.get(referent, ()):      # a seat a bench GAVE him is no sentence
+        if _given(filed, c, referent):      # a seat a bench GAVE him is no sentence
             continue
         if any((c.subject, st) in seen()[1].get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
             continue                # `referent` was seen DOING it (the judge's or arrester's own claim, deposited on the act's anchor): a sentence is held of the one it was done TO
@@ -580,12 +580,13 @@ def ambition_side(p: Person, goal, kinds: frozenset, doer: str, x: str, fx, befo
 def ambition_pull(p: Person, kinds: frozenset, about, fx) -> float:
     """WHAT THE AMBITIONS OF `p`'S OWN HOUSES ADD TO A DEED THEY WEIGH, in stance steps: the most that any gains by it less the most that any loses, at `Fixtures ambition_steps` for a post-holder of the house
     and `ambition_steps_member` for anybody else in it. A body's or a seat's goal is felt by whoever holds that post alone. What would serve the other side of a quarrel their house has a side in counts
-    against it too, by how strong that side is; what would hurt that side is no aim of theirs, and adds nothing. A post-holder also weighs what whoever it touches last did to their house (`_use_side`). A house chooses nothing: its aim weighs, and a head may act against it."""
+    against it too, by how strong that side is; what would hurt that side is no aim of theirs, and adds nothing. A post-holder also weighs what whoever it touches last did to their house (`_use_side`); toward a rival for the throne that spares a helper and does not favour them,
+    since what raises a rival costs as much. A house chooses nothing: its aim weighs, and a head may act against it."""
     houses, posts = _member_of(p), office_factions(p)
     if not houses:
         return 0.0
     gain = loss = 0.0
-    used = frozenset(h for goal in _goals.world_rows(fx) if goal.deeds and GOAL_DEEDS[goal.deeds].get("follows") and org_faction(goal.org_kind, goal.org) in houses for h in _about(p, goal, fx))
+    used = frozenset(h for goal in (_goals.world_rows(fx) if posts else ()) if goal.deeds and GOAL_DEEDS[goal.deeds].get("follows") and org_faction(goal.org_kind, goal.org) in houses for h in _about(p, goal, fx))
     for x in about if posts else ():
         worth = _use_side(p, kinds, x, used) * fx.get("ambition_steps")
         gain, loss = max(gain, worth), min(loss, worth)
@@ -608,14 +609,30 @@ def ambition_pull(p: Person, kinds: frozenset, about, fx) -> float:
 
 
 def last_use(p: Person, x: str) -> int:
-    """ED-FA-0144: WHAT `x` LAST DID TO `p`, OR TO ANYBODY WHO THEN ACTED FOR A HOUSE OF THEIRS: a help (1), a harm (-1), or neither that `p` knows of (0). The newest deed `p` holds and has not wholly forgiven; of two at
-    one moment, the harm. Their own ledger (AX-2)."""
-    houses, found = _member_of(p), [(-math.inf, -math.inf, 0)]
+    """ED-FA-0144: WHAT `x` LAST DID TO `p`, TO ANYBODY WHO THEN ACTED FOR A HOUSE OF THEIRS, TO THE HOUSE ITSELF OR TO A PLACE IN `p`'S CHARGE: a help (1), a harm (-1), or neither that `p` knows of (0). The newest deed
+    `p` holds; of two at one moment, the harm. A harm wholly forgiven is none, and a help stays one. A bench that gave somebody a seat has passed no sentence on them (`_given`). Their own ledger (AX-2)."""
+    houses, filed, found = _member_of(p), _filed(p.ledger), [(-math.inf, -math.inf, 0)]
+    mine = {(c.when, c.lap, c.chain) for c in filed.sentences.get(p.id, ()) if not _given(filed, c, p.id)}          # the one sentenced sees the judge beside the court's seat, and not beside themself
     for c, left in attributed_deeds(p.ledger, x, forgiven_since(p, x)):
         sign = -1 if c.predicate in USE_HARMS else 1 if c.predicate in USE_HELPS else 0
-        if sign and left and (to := _touched_by(p, c)) is not None and (to == p.id or not houses.isdisjoint(_houses_of(p, to, (c.when, c.lap)))):
+        if not sign or not left and sign < 0 or (to := _touched_by(p, c)) is None:
+            continue
+        if c.predicate in COUNTERPARTY_KINDS:
+            if _given(filed, c, to):
+                continue
+            to = p.id if (c.when, c.lap, c.chain) in mine else to
+        if to == p.id or not houses.isdisjoint(_houses_of(p, to, (c.when, c.lap))) or own_by(p, to, c.when)[0] == "charge":
             found.append((c.when, c.lap, -sign))
+    for c in filed.sentences.get(x, ()):          # sentenced in their absence: they saw nobody's hand, and word of the verdict names two people, themself and the judge
+        at = c.when, c.lap, c.chain
+        if at in mine and not any(y.startswith("p_") and any((d.when, d.lap, d.chain) == at for d in said) for y, said in filed.sentences.items() if y not in (x, p.id)):
+            found.append((c.when, c.lap, 1))
     return -max(found)[2]
+
+
+def _given(filed, c, who: str) -> bool:
+    """Is the verdict `c` a seat given to `who`, and no sentence on them (`given_seats`)?"""
+    return c.predicate == DETERMINED_KIND and (c.when, c.lap, c.chain) in filed.given_seats.get(who, ())
 
 
 def _use_side(p: Person, kinds: frozenset, x: str, used: frozenset) -> int:
@@ -1272,7 +1289,7 @@ DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kin
 DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`)
 DONE_FOR_SELF = frozenset(k for k, row in DEED_TOUCHES.items() if row["touched"] == "actor")          # ED-FA-0144: a claim made on a seat; `epistemic.deed_touch` stamps none of them
 USE_HELPS = frozenset((*GOAL_DEEDS["rule"]["serves"], *roster_list("goal_deeds", "helps"))) - DONE_FOR_SELF          # ED-FA-0144 (`last_use`)
-USE_HARMS = frozenset((*GOAL_DEEDS["rule"]["hurts"], *HARM_GRADES, DETERMINED_KIND))
+USE_HARMS = frozenset((*GOAL_DEEDS["rule"]["hurts"], *HARM_GRADES, *COUNTERPARTY_KINDS, "war.declared"))
 if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
     raise ValueError(f"rosters.yaml: harm_grades names kinds whose claims say nobody was harmed: {sorted(unsaid)}; each needs a `deed_touches` row (ED-IN-0606)")
 WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}
