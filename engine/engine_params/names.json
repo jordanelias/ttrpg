@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 522,
+  "count": 523,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -129,6 +129,7 @@
     "event.army.assigned": "troops assigned",
     "event.army.disbanded": "unit disbanded",
     "event.army.discharged": "troops discharged",
+    "event.army.drilled": "unit drilled",
     "event.army.formed": "unit formed",
     "event.army.ordered": "unit ordered",
     "event.army.recruited": "troops recruited",

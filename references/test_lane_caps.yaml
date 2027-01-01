@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4202
+    base: 4201
     warrants:
       - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
         added: 3
@@ -54,10 +54,18 @@ lanes:
         added: 7
         behaviour: >-
           a paper about a post does not say it is filled; whoever turned a post down is not asked again that year, and two refusals of one day are told apart; a post offered by letter may be declined; emptying one weighs more where nobody is known for it; whoever comes forward has a home, leanings and a creed; somebody sent for before is asked before anybody new is sent for
+      - batch: v19 ORDERS THAT MOVE PEOPLE, the order to drill (`ED-IN-0622`, `ED-IN-0627`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
         added: 10
         behaviour: >-
           no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, and news of the reader says they
+      - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
   engine:
     base: 1017
     warrants: []
