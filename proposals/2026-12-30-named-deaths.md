@@ -1,6 +1,6 @@
 # Named people dying of illness, old age and murder
 
-## Status: PROPOSED. Held for Jordan's word. Lane WR, for ED-WR-0125. Read by one critic; its changes are in.
+## Status: APPROVED by Jordan, 2027-01-01 (`ED-IN-0631`), as amended below for `ED-WR-0137` and `ED-FA-0129`. Lane WR, for `ED-WR-0125`. Not built yet. One critic read it before the amendments, not after.
 
 Jordan, 30 December: named people should die more often, by illness, old age or murder. Nobody named dies in battle
 (ED-898), and that stands.
@@ -24,8 +24,9 @@ Murder exists as an attack out of hatred. In world 0 over two seasons the test f
 
 ## Proposed, in order
 
-1. **JOINING lands first.** Nobody new enters the game until it does, and seats already stand empty. It fills only posts
-   that are appointed, so it does not replace everyone who dies.
+1. **People to fill the gaps come first.** JOINING has landed, but it fills only posts that are appointed, so it does not
+   replace everyone who dies. `ED-FA-0141` and `0142` (emptied posts can be filled, by people generated where needed) are
+   being built, and land before any of this.
 2. **Old age.** `age_step` 0.001 to 0.002, and the stale comment put right.
 3. **Illness.** Not a silent roll on the healthy young. An outbreak in a town should be able to kill: its card now stops one
    point short of the weakness that lets a bout kill (`matter.py`, the sickness card). It lowers a whole household, so what it
@@ -42,9 +43,23 @@ Murder exists as an attack out of hatred. In world 0 over two seasons the test f
   claimant; the cast more than a tenth smaller.
 - Any murder by someone with neither a wrong nor a rivalry, or by someone who does not hate the victim.
 
-## For Jordan
+## The three rulers
 
-When the person you play dies, may their family carry on? The rule today (`rosters.yaml`, `continuation_ties`) lets an heir to
-their seat or a sworn follower carry on; with neither, the game ends. At the start 40 of the 46 have neither (worlds 0 and 1).
-Recommended: yes, near kin of age, after heirs and before followers. Few family ties are written yet (5 of 46 people),
-so it helps little until the plan's CAST card lands.
+Duchess Baralta, Duke Vaynard and King Almqvist are largely safe from death for their first six to eight seasons, and hard
+to kill after that without a coup or a major plot (`ED-FA-0129`). Old age, illness and murder all respect it. It is built
+as one rule about a ruler's safety, not as an exception written into each of the three.
+
+## When the player's character dies
+
+Jordan, 1 January 2027 (`ED-WR-0137`): "world persists, player's place in world depends on character they're inhabiting".
+
+- The world goes on exactly as it is. A death ends neither the game nor the world.
+- The player takes up another living named person of age. Kin, sworn followers and close friends of the dead are shown
+  first; anyone else may be chosen.
+- They take that person as they are: post, home, ties, wants, memory, and what they have heard. What the dead knew goes
+  with them, unless they had told it.
+- This replaces the rule that only an heir or a sworn follower may carry on and that the game otherwise ends
+  (`rosters.yaml`, `continuation_ties`). That list becomes the order in which people are shown, with kin and close friends added.
+
+**It is wrong if** choosing one person or another changes anything in the world before that person next acts; if a game ends
+at a death while any named adult lives; or if the player is shown anything that the new character had not seen or heard.
