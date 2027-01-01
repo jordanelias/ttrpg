@@ -80,7 +80,8 @@ def _assert_acquainted(w) -> int:
     pairs = _expected_pairs(w)
     for a, b in sorted(pairs):
         assert b in known_persons(w.persons[a].ledger, a), (a, b)
-    reached = {a for a, _ in pairs}
+    # WANTS: whoever wants something of a person is made to know them (`_want_acquaintances`), faction or none: NPC-118 of her father (ED-WR-0130)
+    reached = {a for a, _ in pairs} | {p for p, x in w.persons.items() for c in x.ledger if c.id in w._want_acquaintances}
     assert _know_none(w) == len(w.persons) - len(reached) == KNOW_NONE_AT_BUILD, _know_none(w)
     return len(pairs)
 

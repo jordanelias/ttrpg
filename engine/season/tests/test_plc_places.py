@@ -49,7 +49,7 @@ def test_every_settlement_gains_its_own_buildings_and_nobody_moves(built):
                 assert any(s.rung == bid and s.kind == b["site"]["kind"] for s in shipped.sites.values()), bid
     homes = lambda w: {p: sorted(t.object for t in w.tenures if t.subject == p and t.kind == "reside") for p in w.persons}
     # The duke of Varfell, his guard and the people of the four cities (ED-WR-0130) are those the control cannot house where they live: each one's `npcs.yaml` home is a building only the fragment builds.
-    written = {f"p_{realm._slug(r['case'])}": r["home"] for r in realm.npcs()}
+    written = {f"p_{realm._slug(r['case'])}": r["home"] for r in realm._load(realm.ROSTER)["npcs"]}
     new = {p for p, home in written.items() if home in shipped.rungs and home not in control.rungs}
     assert "p_npc_052" in new and all(homes(shipped)[p] == [written[p]] for p in new), "a person does not live where their row says"
     duke = new | {"cohort_guard_off_duke_varfell"}

@@ -150,13 +150,14 @@ def test_falsifier_arms_5_rolls_pool_11_and_is_attacked_at_ob_mu_x_5_through_the
 
 
 def _a_season_of_fights(w, skip=(), rounds: int = 1) -> int:
-    """HAND-BUILT: who fights is chosen here; how each fight goes, and what it writes, is the game's own. In each of three places, in each of the first `rounds`
+    """HAND-BUILT: who fights is chosen here; how each fight goes, and what it writes, is the game's own. In each of three places with people enough that a
+    death in an earlier round leaves two, in each of the first `rounds`
     stretches, the first of the two living people there (by id, one person each, none of `skip`) chooses to `fight` the second. Returns the fights chosen."""
     rooms: dict = {}
     for pid in sorted(w.persons):
         if w.persons[pid].weight == 1 and pid not in skip:
             rooms.setdefault(place_of(w, pid), []).append(pid)
-    three = [ps for place, ps in sorted(rooms.items(), key=lambda x: str(x[0])) if place is not None and len(ps) > 1][:3]
+    three = [ps for place, ps in sorted(rooms.items(), key=lambda x: str(x[0])) if place is not None and len(ps) > rounds][:3]
     assert len(three) == 3
     d, chosen = SeasonDriver(w), {}
 
