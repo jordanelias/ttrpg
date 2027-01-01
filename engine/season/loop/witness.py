@@ -58,6 +58,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
+from ..data.instruments import UNLESS_KEY
 from ..queries.person_q import shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
@@ -1412,7 +1413,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
-                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY) and obs_mode != "total":
+                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED, world_q.PETITION_FILED) and o.predicate not in (world_q.PLEA_PREDICATE, world_q.PLEA_WHY, UNLESS_KEY) and obs_mode != "total":
                     continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat

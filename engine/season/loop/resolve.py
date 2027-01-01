@@ -55,11 +55,12 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
+from ..data.instruments import PROMISES, UNLESS_KEY
 from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import calls_on, CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
+from ..queries.world_q import calls_on, CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, questions_open, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -469,6 +470,8 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
             kinds = STANDING_OCCASION_OPENED_BY["Worn"]
         eids = [e for e in (_last_written_about(w, kinds, x) for x in about) if e is not None]
         return [max(eids, key=w.log.positions.get)] if eids else []
+    if name == "canvass":                                   # ED-FA-0144: word said for a vote is prompted by the question's being brought
+        return [e for did, _d, between in questions_open(w) if thing in between and a.actor in between and (e := w.last_emission_of("date.scheduled", did, written=True)) is not None][:1]
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
@@ -1129,6 +1132,8 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     """v19 PLEA: AN ANSWER TO A PETITION IS OBSERVED ON ITS OWN EVENT, `(petition, "plea", ask id or "refused")`, the one reading of what a lord answered (`world_q.pleas_answered`). A written no is the
     refusing answer's own `terms.declined`; a grant is the named act (`payload`'s `plea` and `ask`) by the man addressed, unless it was tried and lost and wrote nothing, and is a `plea.granted` beside it."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    if d.get(UNLESS_KEY) in PROMISES and declines_offer(w, a):      # ED-FA-0144: a no that says what would make it a yes is told to whoever made the offer
+        out = [replace(e, observed=tuple(e.observed) + (Observation(d.get("subject"), UNLESS_KEY, d[UNLESS_KEY]),)) if e.kind == TERMS_DECLINED else e for e in out]
     rid = d.get("plea")
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):

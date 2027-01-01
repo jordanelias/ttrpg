@@ -9,6 +9,22 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: favour follows use (`ED-FA-0144`, 2027-01-01, #1199)
+        added: 2
+        behaviour: >-
+          a post-holder of a house that uses somebody favours or opposes them by the last thing they did to it, and turns within a season; whoever was tried knows who sentenced them and who let them off
+      - batch: canvassing (`ED-FA-0144`, 2027-01-01, #1204)
+        added: 1
+        behaviour: >-
+          whoever brought a question to Parliament, and whoever it is about once they have heard, tells those who will vote of the people it is between, and nobody else is gone to
+      - batch: the price of a promise (`ED-FA-0144`, 2027-01-01, #1205)
+        added: 6
+        behaviour: >-
+          accepting somebody costs what it does to one's own house; letting an agreement go wrongs whoever still keeps their side, and one whose term has run, or that was refused or never came, is no broken promise
+      - batch: yes, on a condition (`ED-FA-0144`, 2027-01-01, #1207)
+        added: 4
+        behaviour: >-
+          an offer a little short of worth taking is refused unless one thing is promised, asked once and for what the asker now fears or lacks, only of somebody who could do it, and the promise costs whoever makes it
       - batch: troubles counted and compared (ED-FA-0156, 2027-01-01)
         added: 2
         behaviour: >-

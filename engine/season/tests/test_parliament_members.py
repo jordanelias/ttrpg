@@ -4,6 +4,7 @@ GAME-STATE, lane `faction_politics`. The realm is `build_realm(0)`; no chooser r
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 
@@ -14,9 +15,10 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as Q
 from ..state import gate
 from ..state.carriers import Act, Tenure, View
-from ..decision import opening_set
+from ..decision import assemble, opening_set
+from ..decision.choose import occasion_of
 from .test_cp_t02_06_continuations import _kill
-from .test_motion import _fold, _wronged
+from .test_motion import _fold, _saw, _wronged
 
 KING, DUCHESS, DUKE = "p_npc_020", "p_npc_050", "p_npc_052"
 REICHARD, HOLDAR, HELJASON = "p_npc_037", "p_npc_073", "p_npc_071"
@@ -349,3 +351,41 @@ def test_one_side_alone_still_speaks_and_where_neither_can_the_count_is_as_it_wa
     w, date, stood, moved = _debated_count(monkeypatch, held=(HOLDAR, KING))
     assert moved == {} and date["votes"] == {x: s for x, s in stood.items() if s}
     assert all(e.ending == () for e in w.log if e.kind.startswith(("motion.", "vote.")))
+
+
+def test_a_question_sends_whoever_it_touches_to_those_who_will_vote():
+    """ED-FA-0144. The mover from the day it is brought, the holder once they have heard, each with word of the two people it is between; a bystander goes to nobody, nobody is gone to twice with the same word in a
+    season, and after the count there is nobody left to see. What counts is word of those people to a member: to anybody else, or of anybody else, it is ordinary talk."""
+    w = build_realm(0)
+    assert Q.canvassing(w, w.persons[DUKE]) == ()
+    _wronged(w, DUKE, KING)
+    d, did = _moves(w, DUKE, KING)
+    w.discard_caches()
+    voters = set(Q.members_of(w)) - {DUKE, KING}
+    seen = {x: set(ms) for x, ms in Q.canvassing(w, w.persons[DUKE])}
+    assert seen == {DUKE: voters, KING: voters} and len(voters) > 3
+    w.persons[KING].ledger[:] = [c for c in w.persons[KING].ledger if c.subject != did]
+    assert Q.canvassing(w, w.persons[KING]) == (), "they have not heard of it"
+    _everyone_heard(w, did)
+    assert {x: set(ms) for x, ms in Q.canvassing(w, w.persons[KING])} == seen
+    assert Q.canvassing(w, w.persons[DUCHESS]) == ()
+
+    p = w.persons[DUKE]
+    for x in (REICHARD, HOLDAR, DUCHESS):
+        _saw(w, DUKE, x, w.tick)      # beside them: word of mouth goes to whoever is there
+    w.discard_caches()
+    q = Q.questions_for(w, p)[0]
+    q = replace(q, occasions=tuple(o for o in q.occasions if o[1] == "canvass"))      # a private card about the same person is matched first, at the same worth
+    tells = [c for c in opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "tell"]
+    canvassed = {(c.subject, c.operands["to"]) for c in tells if (hit := occasion_of(p, c, q, w.fixtures)) and hit[1] == "canvass"}
+    assert canvassed == {(x, to) for x in (DUKE, KING) for to in (REICHARD, HOLDAR)}
+    assert (KING, DUCHESS) in {(c.subject, c.operands["to"]) for c in tells}, "the same word to one who has no vote is offered, and is not canvassing"
+
+    said = next(c for c in tells if (c.subject, c.operands["to"]) == (KING, REICHARD))
+    act = Act("told", DUKE, "tell", payload=dict(said.operands), day=1)
+    assert R._opening_of(w, act, q, KING, "canvass") == [next(e.id for e in w.log if e.kind == "date.scheduled")]
+    _fold(w, act)
+    w.discard_caches()
+    assert {x: voters - set(ms) for x, ms in Q.canvassing(w, p)} == {DUKE: set(), KING: {REICHARD}}, "told of the King already, and not yet of the Duke"
+    w.dates[did]["votes"] = {}
+    assert Q.canvassing(w, w.persons[DUKE]) == ()
