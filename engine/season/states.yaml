@@ -1,0 +1,29 @@
+# THE LIST OF STATES (the Chronicle, `proposals/2027-01-01-chronicle.md` section 2; ED-WR-0132, ED-IN-0631): every figure the game compares with a line, or that the era, an ending or a deck reads.
+# The one home of each line's value: a setting tests vary takes its number from here (`data/fixtures.py`). Loaded by `data/states.py`, which refuses a row with no reader and a reader with no row
+# (`queries/states_q.py::READERS`). The figures are read once at each season's close and kept with their date (`World.readings`); nothing in play reads what is kept.
+#
+# A row: `level`, whose figure it is; `measures`, what; `lines`, `{name: value}` (a list where the setting is a share, as [1, 2]); `side`, `up` where crossing is reaching the line from below, `down` where
+# it is falling to or under it; `feeds`, the deck, the era's question or the ending that reads it; `then`, what follows a crossing. `lines: {}`: no line is set, and none may be before it is counted over
+# three worlds. The troubles and their lines are `rosters.yaml: trouble_kinds` until the strife decks' work there has landed. What waits for other work is in the design and gets its row with its reader.
+# [ASSUMPTION; Jordan to correct: every value, each as it stood in the settings before it moved here]
+figures:
+  faith_divide_realm: {level: realm, measures: "how divided the realm's townspeople are between the faith's two creeds: 0 agreed, 2 an even split", lines: {}, side: up, feeds: "the era, question 1", then: "the question opens, or closes"}
+  church_influence: {level: realm, measures: "the Church's influence, 0 to 100", lines: {assertive: 40, reach: 55, mass_seizure: 60, dominant: 65, ascendant: 80}, side: up, feeds: "the era, question 6; faith", then: "it reports; from mass_seizure its head is to be allowed to claim land (ED-IN-0343, not built)"}
+  towns_hungry: {level: realm, measures: "the share of peopled towns whose need is not met", lines: {dearth_ends: [1, 4], dearth_begins: [1, 2]}, side: up, feeds: "hunger; the ending", then: "dearth bars the ending"}
+  quiet_seasons: {level: realm, measures: "seasons since the last great trouble ended, 0 while one stands", lines: {settled: 2}, side: up, feeds: "the ending", then: "the ending may be reached"}
+  towns_held: {level: house, measures: "towns held", lines: {}, side: up, feeds: "the era, question 5; the ending", then: "the ending, where every town is one house's and the realm is quiet"}
+  coin: {level: store, measures: "coin in a chest", lines: {}, side: down, feeds: dues, then: "nothing by itself"}
+  unpaid: {level: army, measures: "seasons running a company has gone without pay", lines: {goes_home: 2}, side: up, feeds: soldiers, then: "it goes home"}
+  food_missing: {level: town, measures: "the share of the season's need that reached nobody", lines: {}, side: up, feeds: hunger, then: "above nothing at all, hunger begins"}
+  food_on_hand: {level: town, measures: "seasons of its own need in its own stores", lines: {failed_harvest: 2}, side: down, feeds: hunger, then: "after bad weather, the harvest counts as failed"}
+  people: {level: town, measures: "heads living there", lines: {}, side: down, feeds: hunger, then: "nothing yet"}
+  faith_divide: {level: town, measures: "how divided the town is between the faith's two creeds, 0 to 2", lines: {}, side: up, feeds: "faith; the era, question 1", then: "nothing yet"}
+  holder: {level: town, measures: "the house that holds the town", lines: {}, side: up, feeds: "strangers' rule", then: "a figure of record"}
+  building: {level: building, measures: "the state of a building, 0 to 1000", lines: {}, side: down, feeds: hunger, then: "by its kind's floors (`rosters.yaml: band_floors`), a use is shut until it is mended"}
+  post: {level: post, measures: "who holds the post", lines: {}, side: up, feeds: succession, then: "a figure of record"}
+  case_waiting: {level: court, measures: "seasons a matter has been before a court undecided", lines: {lapses: 4}, side: up, feeds: governance, then: "it lapses"}
+  orders_ignored: {level: person, measures: "orders of a superior's that the superior has heard one officer did not obey", lines: {asked: 3}, side: up, feeds: governance, then: "the superior is asked whether to dismiss them"}
+  health: {level: person, measures: "health, 0 to 1000", lines: {}, side: down, feeds: "succession, for a holder", then: "by the body's floors (`rosters.yaml: band_floors`), one scene fewer at each"}
+  scars: {level: person, measures: "wounds to the belief most wounded", lines: {weakens: 2, crisis: 3}, side: up, feeds: "", then: "the belief weakens; then they must face it"}
+  wrongs: {level: person, measures: "the weight of what the one they hold most against did to them, as it has faded", lines: {complains: 1.0, duty_lifts: 2.0, duty_to_head_lifts: 3.0}, side: up, feeds: governance, then: "they may complain of that person; then no duty keeps them from acting against a fellow officer; then against their own head"}
+  standing: {level: person, measures: "the gap between what others say of them and what they know of themselves, 0 to 1000", lines: {asked: 500}, side: up, feeds: "", then: "they are asked what to do about it"}

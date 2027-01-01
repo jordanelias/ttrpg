@@ -24,6 +24,7 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
 from .geography import area_of, geography, ruins
+from .states import line
 from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, WORKS_NEEDS, roster, roster_list, roster_map, table, territory_rung_id
 
 class Fixtures:
@@ -585,19 +586,19 @@ DEFAULT_FIXTURES = Fixtures(
     # the gap over the claims landed before last season differing from the band over all of them. `()` is
     # the CONTROL: one band, so nothing crosses and no person-keyed question is ever raised.
     # [JUSTIFIED: engine/season/hole_register.yaml H-223 -- `site: Fixtures standing_band_floors`, graded `assumption`; no document gives where the standing gap's bands fall, so it is injected and swept () / (500,) / (250, 500, 750)]
-    standing_band_floors=(500,),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
+    standing_band_floors=(line("standing", "asked"),),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
     # DTH-1 (v17, K02): HOW MANY SEASONS OF ITS OWN NEED A SETTLEMENT MUST HAVE PUT BY for a failed harvest not to be a dearth, read by
     # `world_q.failed_harvest_at` for each grown kind eaten; exactly this many is enough. `0` is the control: nothing is ever a dearth.
     # [ASSUMPTION; Jordan to correct; revert: `0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2276 -- `site: Fixtures dearth_store_seasons`, graded `assumption`; no document gives the number, the card ships 2]
-    dearth_store_seasons=2,            # `H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4
+    dearth_store_seasons=line("food_on_hand", "failed_harvest"),            # `H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4
     # v17 HARDSHIP/1: THE SHARE OF THE REALM'S PEOPLED SETTLEMENTS, as (numerator, denominator), whose hunger makes a dearth and ends one. Read ONLY by
     # `loop/matter.py::_hardship_crossings`: a dearth begins when the hungry towns reach the first and ends when they fall below the second.
     # [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2309 -- `site: Fixtures dearth_opens_share`, graded `assumption`; no document gives how much of a realm must starve for it to be a dearth]
-    dearth_opens_share=(1, 2),         # `H-2309`, swept (1, 4) / (1, 2) (SHIPPED) / (3, 4)
+    dearth_opens_share=line("towns_hungry", "dearth_begins"),         # `H-2309`, swept (1, 4) / (1, 2) (SHIPPED) / (3, 4)
     # [JUSTIFIED: engine/season/hole_register.yaml H-2310 -- `site: Fixtures dearth_closes_share`, graded `assumption`; no document gives how far hunger must recede for a dearth to be over]
-    dearth_closes_share=(1, 4),        # `H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)
+    dearth_closes_share=line("towns_hungry", "dearth_ends"),        # `H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)
     # S12.1 gates verbs on `condition` against per-kind band FLOORS. S22 assigns "band
     # coefficients" and "the obstacle floor" to params; the params document proposes NO
     # VALUES, so these are harness fixtures and A31c sweeps them. S42.2.1 names "three band
@@ -1449,7 +1450,7 @@ DEFAULT_FIXTURES = Fixtures(
     # patient one; `0` is the instrument's (a two-season probe), not a sweep point.
     # [ASSUMPTION; medium; Jordan to correct; revert: never]
     # [JUSTIFIED: engine/season/hole_register.yaml H-356 -- the docket lapse rule; the observable rules THAT a held matter lapses visibly, and no document gives the number of seasons, so it is injected and swept 2 / 4 / 8]
-    docket_lapse=4,                    # `H-356`, swept None (control) / 2 / 4 (SHIPPED) / 8
+    docket_lapse=line("case_waiting", "lapses"),                    # `H-356`, swept None (control) / 2 / 4 (SHIPPED) / 8
     # `H-1159` (v16 B51.05; J-2). HOW MANY SEASONS A STRAND OF THE WORLD READING MAY BE SILENT, HELD BY NO LIVING PERSON AND WITH NO RESTRAINT, WAR OR DOCKETED MATTER AMONG ITS PARTIES LIVE, BEFORE IT
     # LAPSES: `queries/world_q.py::strand_state` reads `lapsed` and `strand_ended` reads it as ended, beside `concluded`. The count runs from the strand's last move (a person's act: a new move resets it).
     # `None` is the CONTROL and the REVERT: no strand lapses. `4` is SHIPPED, `docket_lapse`'s own length. A season count, a number of seasons: no unit is hidden in it.
@@ -1572,7 +1573,7 @@ DEFAULT_FIXTURES = Fixtures(
     # escape is worth two, so the threshold is read as above two.
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`, the occasion off.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-612 -- site: Fixtures recall_suspicion, graded `assumption`; the design names a threshold and gives no number, so it ships at 3 (above its audit escape's two) and is swept 1 / 3 / 5, with None the revert]
-    recall_suspicion=3,                # `H-612`, swept 1 / 3 (SHIPPED) / 5; `None` the revert (the occasion off)
+    recall_suspicion=line("orders_ignored", "asked"),                # `H-612`, swept 1 / 3 (SHIPPED) / 5; `None` the revert (the occasion off)
     # `H-427` (B05.21; T13 edit 1, edit 4, T5). WHETHER THE ARRANGEMENT ROW'S `proofs:` COLUMN FILTERS WHAT A SPEAKER'S PROOFS WEIGH: `off` -- every
     # deed claim counts (`world_q.proofs` as it was); `on` -- under a docketed row only the claims whose kind (`person_q.proof_kind`) the
     # row admits count, the rest weigh 0 (`sigma.py::_read_social_roll` passes the row's `proofs:`; `world_q` reads no arrangement itself).
@@ -2154,7 +2155,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-2395 -- site: Fixtures lord_share_per_mille, graded `assumption`]
     lord_share_per_mille=500,          # `H-2395`
     # [JUSTIFIED: engine/season/hole_register.yaml H-2396 -- site: Fixtures unpaid_seasons_to_leave, graded `assumption`]
-    unpaid_seasons_to_leave=2,         # `H-2396`
+    unpaid_seasons_to_leave=line("unpaid", "goes_home"),         # `H-2396`
     # [JUSTIFIED: engine/season/hole_register.yaml H-2397 -- site: Fixtures coin_per_unit_walked, graded `assumption`]
     coin_per_unit_walked=1,            # `H-2397`
     # B28.06 (S1-D §3, "Exact edits" 3). HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED, in ticks (seasons) after its service (`world_q.served_at`):
@@ -2198,15 +2199,15 @@ DEFAULT_FIXTURES = Fixtures(
     # its clock's range by `rosters.check_clock_bands` from `load()` below. A clock at or above a band is IN it; nothing reads a band at B21d.02 (the
     # triggers are B21d.06's, each shipped off), so these move no run. The archived values, `[ASSUMPTION; medium; Jordan to correct]`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived Church Influence band (ci_political_v30.md §2.1, CI 40 Church Assertive), injected and swept with the clock rows]
-    ci_assertive=40,                  # `H-633`
+    ci_assertive=line("church_influence", "assertive"),                  # `H-633`
     # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (ci_political_v30.md §2.1, CI 55 Institutional Reach)]
-    ci_reach=55,                      # `H-633`
+    ci_reach=line("church_influence", "reach"),                      # `H-633`
     # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (victory_v30.md:678 / ci_political_v30.md §2.1, Mass Seizure available from CI 60)]
-    ci_mass_seizure=60,               # `H-633`
+    ci_mass_seizure=line("church_influence", "mass_seizure"),               # `H-633`
     # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (ci_political_v30.md §2.1, CI 65 Church Dominant)]
-    ci_dominant=65,                   # `H-633`
+    ci_dominant=line("church_influence", "dominant"),                   # `H-633`
     # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (ci_political_v30.md §2.1, CI 80 Church Ascendant)]
-    ci_ascendant=80,                  # `H-633`
+    ci_ascendant=line("church_influence", "ascendant"),                  # `H-633`
     # v12 B21d.05 (CR-88; ED-IN-0335, ED-IN-0347; `proposals/v12_B21d_duty_of_office.md` §2, §4, §6): THE DUTY OF OFFICE. `betrayal_band`: a holder of
     # a seat of faction F forms no opponent-rule verb on a man his own ledger names on a seat of F unless `person_q.grievance_against(p, him).total`
     # exceeds it (`decision/options.py::betrayal_band`, refused below 2.0, the most a build-time grudge and a rival creed can read). `None` is the
@@ -2215,11 +2216,11 @@ DEFAULT_FIXTURES = Fixtures(
     # rank prices `accept` by; refused below 0. `0` is the CONTROL and the REVERT. Shipped by the design's reading rule (§8).
     # [ASSUMPTION; medium; Jordan to correct; revert: betrayal_band None, duty_weight 0.0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the floor of the band, 2.0, is the design's ("more than his build-time state can carry"); injected and swept None / 2.0 / 3.0 / +inf]
-    betrayal_band=2.0,                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
+    betrayal_band=line("wrongs", "duty_lifts"),                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
     # v19 small offices (ED-IN-0335 (2), "still its head"): THE HIGHER BAR FOR ONE'S OWN HEAD. A grievance that lifts the duty toward a fellow officer does not yet lift it toward whoever the holder's ledger names on
     # the faction's head seat. [ASSUMPTION; medium; Jordan to correct; revert: `None`, one bar for every officer.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- a point of that row's sweep of the band]
-    betrayal_band_head=3.0,
+    betrayal_band_head=line("wrongs", "duty_to_head_lifts"),
     # [JUSTIFIED: v19 DUELS, ED-SC-0106 (a duel to blood needs a serious wrong); the line is the coordinator's from a reading in play, Jordan to correct]. Not `betrayal_band`: that is what
     # breaks a duty to one's own side, more than a grudge and a rival creed can carry; this is what a person may be bled for. Read against the single worst unanswered wrong, unfaded (`person_q.serious_wrong`): only a death or a wound to oneself or kin is serious, whatever else weighs as much.
     serious_wrong=1.5,                # [JUSTIFIED: ED-SC-0106 -- the line above, Jordan to correct]
@@ -2240,7 +2241,7 @@ DEFAULT_FIXTURES = Fixtures(
     # SHIPS 1.0 on the v16 R01.motion card's "built on", the unit a deed's step is read on (`MEMBER_BAND`'s), above which the wrong is one the person holds more than a grudge of.
     # [ASSUMPTION; medium; Jordan to correct; shipped 1.0; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1141 -- the bar on a grievance, drafted 1.0 (one stance step of wrongs); injected and swept None (control, revert) / 1.0 (SHIPPED) / 2.0]
-    aggrieved_threshold=1.0,          # `H-1141`, swept None (control; revert) / 1.0 (SHIPPED, B51.04) / 2.0
+    aggrieved_threshold=line("wrongs", "complains"),          # `H-1141`, swept None (control; revert) / 1.0 (SHIPPED, B51.04) / 2.0
     # v14 B51.12 (R-23 part 3): WHETHER A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `True` gives the kinds of `rosters.yaml: strife_kinds.opens` the reach
     # `witness_channels.event_reach: from_strife` names (`settlement`), through the `reach` channel (`epistemic._reach_of`), so the residents hold a claim of a refusal, a damaged site, an
     # arrest; `False` is the CONTROL and the REVERT, those kinds known by presence and telling alone. A switch, not a number. SHIPS ON on the v16 R01.motion card's "built on".
@@ -2288,7 +2289,7 @@ DEFAULT_FIXTURES = Fixtures(
     # v17 SPANS/3 (S4): how long a war must stand to end an era of peace (R29's own two seasons), and how long the realm must be quiet for one to begin.
     # [ASSUMPTION; Jordan to correct] for the second; `queries/world_q.py::_peace_cuts` reads both.
     era_war_seasons=2,                # [JUSTIFIED: Jordan's R29, "a war lasting two seasons ends an era of peace"; hole_register.yaml H-2281]
-    era_quiet_seasons=2,              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
+    era_quiet_seasons=line("quiet_seasons", "settled"),              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
     # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE LORD'S SOLDIERS IN A TOWN WEIGH AGAINST A RIOT IN IT (v19 RISING; walls count for nothing), in obstacle: the term `garrison` is `garrison_step x world_q.soldiers_in` of the
     # subject rung (0 or 1; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a town with
     # soldiers in it adds one unit of obstacle, one without none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
