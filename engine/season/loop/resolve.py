@@ -1200,7 +1200,7 @@ def _lie_called_by(w: "World", a: Act) -> Optional[str]:
     if said is None or hearer not in w.persons:
         return None
     hand = getattr(said.pairing, "who", None)
-    there = dict.fromkeys((hearer, *sorted(world_q.presence(w, getattr(a, "at", None) or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is
+    there = dict.fromkeys((hearer, *sorted(world_q.presence(w, a.at or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is
     return next((x for x in there if x != a.actor and shown_false(w.persons[x], said, hand) and reads_the_lie(w, x, a)), None)
 
 

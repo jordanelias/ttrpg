@@ -956,8 +956,9 @@ sitting:
   matters.post: "It touches their post"
   matters.kin: "It touches their family"
   matters.harmed: "They have been wronged by the one they face"
+  matters.long: "It will not be settled in a word"        # a talk of more than one turn each
   matters.all: "They speak for themselves in every talk"
-  matters.few: "They speak for themselves only where it matters to them"
+  matters.few: "They speak for themselves only where it matters to them, or the talk is a long one"
   for: "for the side that raised it"
   against: "for the side it was raised against"
   leans: "The room leans their way"

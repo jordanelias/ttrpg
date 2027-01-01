@@ -70,7 +70,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, fields, is_dataclass, replace
@@ -90,12 +89,13 @@ from ..decision.choose import TERM_NAMES, _payload_of, spoken_for
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
+from .act_render import SOMEONE, Words, as_they, sentence as _sentence
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
+from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, _seen_index, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, regard_parts, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations, offer_at_death, playable
 from ..state.attribution import actor_of
 from ..state.carriers import EFFORT, interior_of, put_off, subject_of
@@ -736,30 +736,10 @@ def stop_reasons(p: Any, kept: Kept, since: Optional[Kept]) -> tuple:
 #: word away (`PAGE_MORE`). About a dozen lines a page with its head.
 # [JUSTIFIED: how much one printed page shows, a matter of reading and not of the game; nothing in play reads it]
 MATTERS_SHOWN, ASKS_SHOWN, CHOICES_SHOWN = 4, 2, 5
-#: What marks a line of news that leaves out who or what, where it is not about the reader: it waits under `news`, and the page's few go to lines that say something.
-_VAGUE = re.compile(r"\b(?:some(?:body|thing)|someone(?! was dismissed)|another|a paper(?! about| touching)|nobody)\b|had to do with|was in it|had a part|rose or fell|there (?:was|is) (?:news|a proclamation)", re.I)
 #: How many of those who may be taken up after a death are shown before `more`.
 HEIRS_SHOWN = 10
 #: What a player may ask for beyond the page, and what answers it.
 PAGE_MORE = {"more": "choices", "news": "all_news", "known": "all_known", "calendar": "calendar", "towns": "towns", "self": "self_lines", "talks": "talks"}
-#: The stems of claims that say nothing a reader can follow by themselves: who was seen stands beside the deed, and what a paper says is told where the paper is named.
-_UNSAID = (SEEN_PREDICATE, "content", "exists", "self", "with", "present_at", "sitting", "stores.changed", "purse.changed")
-
-
-def _sentence(text: str) -> str:
-    return text[:1].upper() + text[1:] + "."
-
-
-def as_they(text: str, name: str) -> str:
-    """A line of news told to the one it names: `they`, `them` and `their` in place of their name."""
-    me = re.escape(name)
-    text = re.sub(rf"\b{me}'s\b", "their", text, flags=re.I)
-    text = re.sub(rf"(^|\bthat |, and |\bwhen |\bwhere ){me} (was|is|has)\b", lambda m: f"{m[1]}they {dict(was='were', has='have')[m[2]] if m[2] != 'is' else 'are'}", text, flags=re.I)
-    text = re.sub(rf"^(.+?) and {me} (?=became|fought)", r"they and \1 ", text, flags=re.I)
-    text = re.sub(rf"(^|\bthat |, and |\bwhen |\bwhere ){me}\b", r"\1they", text, flags=re.I)
-    return re.sub(rf"\b{me}\b", "them", text, flags=re.I)
-
-
 class NobodyCalled(Forbidden):
     """A name that is nobody's, or more than one person's: the player's slip, which a command line says in one line."""
 
@@ -786,17 +766,17 @@ class Pages:
         from .chronicle import telling                 # lazy: the loader's module reads the whole instrument layer
         self.w, self.t, self.seat = w, telling(), seat        # `seat`: who is played, so a page can say that another now is
         self.names: dict = {}                          # everyone seen alive, so the dead keep their names
-        self.vague: set = set()                        # the lines of news that say too little for the page (`_VAGUE`)
+        self.vague: set = set()                        # the lines of news that say too little for the page (`act_render.Words.vague`)
         self.books: dict = {}                          # person -> their `Kept`
         self.told = {pid: {c.id for c in p.ledger} for pid, p in w.persons.items()}        # the ids of the claims they have been told of: what they knew when the run began is no news
         self.taken_up: set = set()                     # who was taken up when another died: what they know by then is their memory, and no news
         self.every_talk = False                        # whether the player speaks in every talk of theirs, or only in those that matter to them (`talk`)
         self.picked: dict = {}                         # person -> the `plan_key`s they chose by number, and did not leave to themselves
+        self.left = False                              # whether the player has left the rest of this talk to them (`played_host`)
         self.now: Optional[tuple] = None               # the talk being had: `(who of theirs speaks, the other, the matter, the rite, why it was put to the player, whose mind is to be moved)`
         self.meant: dict = {}                          # person -> {plan_key: the phrase it was offered as}
 
     def words_for(self, p: Any) -> Any:
-        from .act_render import Words
         self.names.update({x.id: x.name for x in self.w.persons.values() if x.name})
         return Words(self.w, self.t, self.names, p)
 
@@ -824,26 +804,22 @@ class Pages:
         link, seen, out = world_q.events_by_claim(self.w), _seen_index(p.ledger), {}
         for r in account(p, ()):
             c, stem = r.claim, str(r.claim.predicate).partition(":")[0]
-            if c.id in known or (stem in _UNSAID and not (stem == "exists" and not c.value)) or not (c.predicate in self.t.sentences or stem in self.t.stems) or self.words.name(c.subject) in ("something", "someone"):
+            if c.id in known:
                 continue
             if p.id in (c.subject, str(c.predicate).partition(":")[2], c.value) and ((c.subject, c.predicate) in first_hand if c.teller is not None else c.predicate not in self.t.sentences):
                 continue                               # how things stand with them, and what they are told of themselves and knew at first hand
             if c.predicate not in self.t.sentences and newest[c.subject, stem if stem == HELD_BY_PREDICATE else c.predicate] != c.id:
                 continue                               # how a thing stood, and they have heard since how it stands
-            e = link.get(c.id) if r.own else None
-            act = causing_act(self.w, e) if e is not None and e.kind == c.predicate else None
-            if act is not None and act.actor == p.id and c.predicate not in ("tenure.closed", "tenure.revoked"):      # of whom they stripped, the act asks the world, which forgets the dead
-                wrote = [x.subject for x in e.changes]      # their own deed's claim is about themselves as often as about whom they did it to
-                hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
-                text = self.words.act(act, e.kind, hurt, (hurt,))
-            else:
-                text = self.words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if r.own else ""), c.touched)
+            text = self.words.say(p, r, link, seen)
+            if text is None:
+                continue
+            vague = self.words.vague(text, p)
             if c.teller is not None and c.teller != p.id:
+                vague = vague or self.words.name(c.teller) == SOMEONE
                 text = f"{self.words.name(c.teller)} says that {text}"
-            me = self.words.name(p.id)
-            if _VAGUE.search(text) and me not in text:
+            text = as_they(text, self.words.name(p.id))
+            if vague:
                 self.vague.add(_sentence(text))
-            text = as_they(text, me)
             rank = (not r.own, -self.t.weights.get(c.predicate, 0), -c.when, -c.lap)
             out[text] = min(rank, out.get(text, rank))
         fates_ = [] if everything else [self.t.page["lapsed" if f["fate"] == GONE and "claim" not in f["why"] else f["fate"]].format(what=what) for f in self.books.get(p.id, Kept()).ended if f["fate"] in (REFUSED, GONE)
@@ -1057,9 +1033,10 @@ class Pages:
         return [_sentence(self.t.sitting["matters.all" if self.every_talk else "matters.few"])]
 
     def talk(self, pid: str, inp: Any, act: Any) -> bool:
-        """WHETHER A TALK OF THEIRS IS PUT TO THE PLAYER (`PlayHost.asks`): a sitting always; any other talk where the player chose it by number, or it is about them, or touches an aim, a post or a kinsman
+        """WHETHER A TALK OF THEIRS IS PUT TO THE PLAYER (`PlayHost.asks`): a sitting always, and a talk of more than one turn each; any other where the player chose it by number, or it is about them, or touches an aim, a post or a kinsman
         of theirs, or they face one who has wronged them; and every talk while they have asked for every one (`talks`). Any other they see to themselves, as with no player. Off what is theirs: their own
         ties, aims and ledger. [ASSUMPTION; medium; Jordan to correct: what counts as mattering]"""
+        self.left = False
         w, p = self.w, self.w.persons[pid]
         others = [x.id for x in inp.room if x.side and x.id != pid]
         prop = w.propositions.get(inp.matter)
@@ -1069,7 +1046,7 @@ class Pages:
         key = None if act is None or act.actor != pid else plan_key(act.verb, subject_of(act), act.payload)
         why = ("sitting" if f"talk.{inp.rite.id}.for" not in self.t.sitting else "chosen" if key in self.picked.get(pid, ()) else "self" if pid in named
                else "aim" if inp.matter in world_q.ambitions(w, p) else "post" if {x for x in mine("hold") if x in w.offices or x in w.rungs} & named else "kin" if kin & (named | set(others))
-               else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "all" if self.every_talk else None)
+               else "harmed" if any(o in w.persons and regard_parts(p, o, w.fixtures).harmed < 0 for o in others) else "long" if inp.rite.turns > 1 else "all" if self.every_talk else None)
         # whose mind `View.mood` is: those who only listen, else those who decide, else the other side's (`modules/social_contest/proceeding.py::mood`)
         mind = "" if any(x.side is None for x in inp.room) else "own." if any(x.decides and x.id == pid for x in inp.room) else "talk."
         self.now = None if why in (None, "sitting") else (pid, others[0] if others else None, inp.matter, inp.rite.id, why, mind)
