@@ -35,7 +35,7 @@ from ..data.rosters import OFFERED_ONCE
 from ..queries.person_q import asks_back, offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import ALSO_KEY, ANSWERS_KEY, UNLESS_KEY, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, HOMAGE_FORM, HOMAGE_PREDICATE, UNLESS_KEY, homage_to, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -996,7 +996,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     contradicted = belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades, why=said_no)
                     if contradicted and ruled is not None and said_no[0] is not None:      # no name and no read: no reason to give
                         ruled.append((verb, subject, said_no[0]))
-                if contradicted:
+                if contradicted and not ((subject, st) in hearings and BENCH_STEM in bench_stems and said_no[0] == "party"):      # a judge told the accused is dead still hears the one whose case is before them
                     continue
                 # AN ARMY ORDER IS OFFERED ONLY ON AN ARMY WITH SOMETHING FOR IT TO DO (`rosters.yaml: army_asks`): the commander knows his own men (`world_q.army_needs`), and men still to drill are a thing to do (`ED-IN-0627`).
                 if verb in ARMY_ASKS and (subject, ARMY_ASKS[verb]) not in q.occasions and not (verb == "order_unit" and (subject, "drill") in q.occasions):
@@ -2440,11 +2440,9 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
 
 
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
-    """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction. v19 AGREEMENTS: NOR ON A HOUSE TO SOMEONE THE MAKER'S OWN LEDGER GIVES ANOTHER
-    (`faction_named`: joining takes an admission, which homage is not), and only by one of the house -- without the maker's own word the paper is never in force.
-    HOMAGE IS A PERSON'S, ON THE MAKER'S HOUSE: what a vassal owes and is owed is to it, so no other matter is its terms, and no company swears."""
-    if (subject not in FACTION_BY_PROP or faction_named(o.p.ledger, to) not in (None, subject)
-            or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+    """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction, of whatever house they are: it is done to the maker, and a yes moves nobody from theirs (ED-FA-0144, `instruments.homage_to`).
+    Only by one of the house they speak for, and on no other matter; no company swears."""
+    if (subject not in FACTION_BY_PROP or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
         return False
     if to is not None and to.startswith(COHORT_PREFIX):
         return False
@@ -2455,10 +2453,9 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
 FORM_REASONS = {
     "war_other_side": _war_other_side,
     "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
-    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith(f"{PLOT_PREDICATE}:"),       # on no war, no creed and no plot (`_eff_covenant`)
+    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith((f"{PLOT_PREDICATE}:", f"{HOMAGE_PREDICATE}:")),       # on no war, no creed, no plot and nobody's homage (`_eff_covenant`)
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
-    "leases": lambda o, s, to: FORM_REASONS["holds_land"](o, s, to) and s not in FACTION_BY_PROP and not str(s).startswith(f"{PLOT_PREDICATE}:"),      # ED-FA-0144: a yes to a lease on a house would join them to it
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,
     "church_on_land": lambda o, s, to: s == TITHE_PROP and HEAD_SEAT.get(PARISH["faction"]) in o.seats and to not in o.ours,      # v19 PARISH: who holds land is the fan's (`q.flock`)
@@ -2508,7 +2505,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
                          for a in addressees_of(s))
     return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
             and (b.get("subject") != TITHE_PROP or INSTRUMENTS[f].offered_when == "church_on_land")      # v19 PARISH: the tithe's question is drawn up as a tithe and nothing else
-            and (f, b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
+            and (f, homage_to(p.id, b.get("to")) if f == HOMAGE_FORM and b.get("subject") in FACTION_BY_PROP else b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:
