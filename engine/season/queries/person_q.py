@@ -62,6 +62,7 @@ from ..data.rosters import (
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, FORGED_KEY, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
+from ..data.rosters import APPROACH_REFUSED
 from ..data.rosters import clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
@@ -4202,7 +4203,7 @@ def _kinds_of_tenure(kind: str) -> tuple:
     _OPENERS_FROM_EFFECTS`, the one owner of *which verb opens which kind*), and those of them no verb outside
     the openers emits -- `confer` and `succeed` also emit the closing kind of the incumbent they displace, which
     `release` and `revoke` emit alone, so the closing kind is in the first set and not the second."""
-    openers = frozenset(_verbs._OPENERS_FROM_EFFECTS.get(kind, ()))
+    openers = frozenset(v for v in _verbs._OPENERS_FROM_EFFECTS.get(kind, ()) if kind != "hold" or not _hold_of_own_making(_verbs.VERB_TABLE[v]))
     opened = _emitted_by(openers)
     return opened, opened - _emitted_by(frozenset(_verbs.VERB_TABLE) - openers)
 
@@ -4211,9 +4212,12 @@ def _kinds_of_tenure(kind: str) -> tuple:
 #: `hold` openers' exclusive kinds, and the kinds a `hold` opener emits that a CLOSER also does -- a verb row that writes `Tenure.until` and opens no
 #: tenure kind (`_OPENERS_FROM_EFFECTS`): `confer` and `succeed` emit the closing of the incumbent they displace (`tenure.closed`, which `release`,
 #: `fight` and `accept` emit too). A death is `PERSON_DIED` (`data/rosters.py`). Derived, so a verb that opens a `hold` or closes one joins with no edit here.
+#: A verb that makes a paper or a saying gives its maker the hold of what was MADE, which is news of no seat or rung, so those rows are left out ("plea granted" had come to say a seat was
+#: filled, and who emptied one in answer to a petition never knew it empty); a judgment makes papers too and stays, since it may award a seat (it writes the edge's `Tenure.degree`).
+_hold_of_own_making = lambda row: {"Record.exists", "Proposition.exists"} & set(row.writes) and "Tenure.degree" not in row.writes
 _HOLD_EMITS, _HOLD_EXCLUSIVE = _kinds_of_tenure("hold")
-#: Less the kinds a row emits at a band that writes nothing (`appointment.resisted`, `succession.contested`): the try was lost, and nobody came to hold anything.
-HOLD_OPEN_KINDS = _HOLD_EXCLUSIVE - frozenset(k for r in _verbs.VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks)
+#: Less the kinds a row emits at a band that opens nothing (`appointment.resisted`, `succession.contested`, `matter.dismissed`): the try was lost, and nobody came to hold anything.
+HOLD_OPEN_KINDS = _HOLD_EXCLUSIVE - frozenset(k for r in _verbs.VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if "Tenure.since" not in (r.writes_by_degree.get(d) or ()) for k in ks)
 _OPENS_SOME = frozenset(v for vs in _verbs._OPENERS_FROM_EFFECTS.values() for v in vs)
 HOLD_CLOSE_KINDS = _HOLD_EMITS & _emitted_by(v for v, r in _verbs.VERB_TABLE.items() if "Tenure.until" in r.writes and v not in _OPENS_SOME)
 #: THE KINDS OF A PERSON'S OWN MOVEMENT, derived the same way from the `contain` openers (`move`, `march`, `migrate`, ...).
@@ -4228,11 +4232,24 @@ if not SEAT_FOUNDING_KINDS or not SEAT_FOUNDING_KINDS <= _FOUNDING_EMITS:
     raise SystemExit(f"rosters.yaml: seat_founding_kinds {sorted(SEAT_FOUNDING_KINDS)} is empty or names kinds no verb writing `Office.exists` emits ({sorted(_FOUNDING_EMITS)})")
 
 
+#: The two ways an offer of a post comes to a no: they would not see whoever offered it, or answered the letter so.
+POST_DECLINED_KINDS = frozenset((APPROACH_REFUSED, *_verbs.VERB_TABLE["confer"].refusals_by_clause["declined"]))
+#: And the ways an appointment comes to nothing: a no, or the room that would not have it.
+APPOINTMENT_LOST = POST_DECLINED_KINDS | frozenset(_verbs.VERB_TABLE["confer"].emits_by_degree["Failure"])
+
+
 def _seat_news(ledger, obj) -> list:
     """`[(when, lap, predicate)]` OF EVERY CLAIM IN `ledger` ABOUT `obj` THAT SAYS SOMEBODY CAME TO HOLD IT OR CEASED
     TO, or THAT IT WAS FOUNDED EMPTY (`SEAT_FOUNDING_KINDS`), in ledger order. `vacant_named`'s read; `holders_named` reads its own."""
     return [(c.when, c.lap, c.predicate) for c in ledger
             if c.subject == obj and (c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate in SEAT_FOUNDING_KINDS)]
+
+
+def declined_post(ledger, asker: str, seat: str) -> frozenset:
+    """ED-FA-0141: WHOM `asker`'S OWN LEDGER SAYS TURNED `seat` DOWN WHEN THEY OFFERED IT, face to face or by letter: the claims of one refusal name the post and, on the asker's own, whom it touched."""
+    noes = [c for c in ledger if c.predicate in POST_DECLINED_KINDS and c.doer == asker]
+    when = {(c.when, c.lap) for c in noes if c.subject == seat}
+    return frozenset(c.touched for c in noes if c.touched is not None and (c.when, c.lap) in when)
 
 
 def holders_named(ledger, obj) -> tuple:

@@ -5375,10 +5375,13 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended]
+             confer.declined, approach.refused, army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
+      # ED-FA-0141: who said no to a post, so that somebody else is asked first the next time (`person_q.declined_post`)
+      confer.declined:     {by: confer, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
+      approach.refused:    {by: confer, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       transfer.made:       {by: transfer, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       site.built:          {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}
       site.restored:       {doer: actor, touched: subject, weigh: none, patient: false, wrong: false}

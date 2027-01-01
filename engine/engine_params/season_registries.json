@@ -10296,6 +10296,8 @@
             "requisition.taken",
             "siege.pressed",
             "person.captured",
+            "confer.declined",
+            "approach.refused",
             "army.arrived",
             "transfer.made",
             "site.built",
@@ -10313,6 +10315,22 @@
               "touched": "subject",
               "weigh": "none",
               "patient": false
+            },
+            "confer.declined": {
+              "by": "confer",
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "approach.refused": {
+              "by": "confer",
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
             },
             "transfer.made": {
               "by": "transfer",
@@ -15944,6 +15962,9 @@
               "confer.bad_conferee",
               "person.demanded"
             ],
+            "declined": [
+              "confer.declined"
+            ],
             "banned": [
               "confer.banned"
             ],
@@ -18987,6 +19008,8 @@
         },
         {
           "verb": "revoke",
+          "weighs_gap": true,
+          "weighs_gap_note": "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post.",
           "public": false,
           "stratum": "binding_decision",
           "eligibility": [

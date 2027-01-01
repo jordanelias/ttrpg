@@ -26,8 +26,8 @@ from ..state.gate import CLAIM, CONFERRAL, filled_by
 from ..state.ids import H, ROOT
 from ..queries import world_q
 from ..state.attribution import causing_act
-from ..state.carriers import Person, Rung, Tenure, generated_attributes
-from ..state.containment import ancestry, descendants
+from ..state.carriers import Person, Rung, Tenure, generated_attributes, seed_pursuits
+from ..state.containment import RESIDE_KIND, ancestry, descendants
 from ..state.gate import Token
 from ..state.ids import draw_factory
 from ..state.world import rung_kind_ascends
@@ -38,8 +38,8 @@ from .resolve import PERSON_DEMANDED
 
 
 # -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
-def _heritage_at(w, at: str):
-    """THE HERITAGE OF THE CROWD LIVING WHERE A PERSON IS MINTED, or `None`. A crowd is a `Person` at weight > 1 whose
+def _crowd_at(w, at: str):
+    """THE CROWD LIVING WHERE A PERSON IS MINTED, whose heritage and creed are theirs, or `None`. A crowd is a `Person` at weight > 1 whose
     residence is in the rung or under it. The heaviest wins, then the first by id; a crowd with no heritage (a guard)
     says nothing. Where the rung has none under it, its parents are asked in turn, no higher than the territory, so a
     newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]
@@ -53,7 +53,7 @@ def _heritage_at(w, at: str):
         crowds = [p for pid, home in homes.items()
                   if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
         if crowds:
-            return min(crowds, key=lambda p: (-p.weight, p.id)).heritage
+            return min(crowds, key=lambda p: (-p.weight, p.id))
         if rung == world_q.enclosing_province(w, at):
             break
     return None
@@ -191,7 +191,8 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # assigned after it; it is a function of (seed, id, key) and never of the tick of the mint.
     # NAM-1: the id is kept; only the shown name and the descent are the crowd's. No crowd there, the id is the name.
     # `heritage` is so set here as well as at build (`04` §B writes "at world build only"): a constructor argument, as `attributes` is.
-    heritage = _heritage_at(w, at)
+    crowd = _crowd_at(w, at)
+    heritage = None if crowd is None else crowd.heritage
     name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
     taken, n = {p.name for p in w.persons.values()}, 0
     while name in taken and heritage is not None and n < 8:      # [JUSTIFIED: a bound on tries, not a quantity of the game] no two of one full name, while the lists can tell them apart
@@ -199,8 +200,15 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
         name = _name_of(w.world_seed, f"{pid}#{n}", heritage)
     # a patron: they think well of whoever raised them [ASSUMPTION; Jordan to correct: one stance row at the grudge's weight]
     stance = [] if raiser is None else [(raiser, 1.0, w.fixtures.get("field_grudge_weight"))]
-    w.persons[pid] = Person(pid, name, stance=stance, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
-                            attributes=generated_attributes(w.world_seed, pid,
-                                                            w.fixtures.get("generated_attribute_range")))
+    w.persons[pid] = p = Person(pid, name, stance=stance, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
+                                attributes=generated_attributes(w.world_seed, pid,
+                                                                w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
+    # ED-FA-0141: SOMEBODY WHO COMES FORWARD IS A WHOLE PERSON (a player may one day take them up, ED-WR-0137): they live there, hold the creed of the people they come from, lean as anyone nobody
+    # has written does, and know who rules them. No want is dealt them: a want of a person's own is written, never derived (`data/goals.py::wants_of_rows`).
+    if pid.startswith(NEWCOMER_PREFIX):
+        w.add_tenure(Tenure(f"t_{pid}_home", pid, at, RESIDE_KIND, w.tick))
+        p.pursuits = seed_pursuits(w.world_seed, pid, pid)
+        p.conviction = {} if crowd is None else dict(crowd.conviction)
+        p.ledger.extend(world_q.rulers_known(w, pid, at))

@@ -46,7 +46,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
+from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -13066,6 +13066,14 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         v = deed_valence(axis_w(), held) or paired_deed_term(p, axis_w(), held, seen_of)[1]
         return ((2, -abs(v) - bump(about)) if v else (4, 0.0)) + tie
     return key
+
+
+def rulers_known(w: World, pid: str, home: str) -> list:
+    """WHO RULES EACH PLACE `home` LIES IN, AS SOMEBODY WHO LIVES THERE HAS ALWAYS KNOWN IT: one `held_by` claim for `pid` a rung, dated before anything is news (`boot/realm.py::seed_held_by`, and a
+    person who comes forward in play, `loop/census.py`)."""
+    when, conf = landing_floor(w)[0] - 1, w.fixtures.get("confidence_default")
+    return [Claim(f"c_held_{pid}_{rung}", pid, rung, HELD_BY_PREDICATE, t.subject, when, CHANNEL_CLAIM_SOURCE["reach"], conf, "own")
+            for rung in ancestry(w, home) if (t := governing_hold(w, rung)) is not None and t.subject in w.persons]
 
 
 def landing_floor(w: World, since: Optional[tuple] = None) -> tuple:

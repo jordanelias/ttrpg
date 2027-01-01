@@ -39,7 +39,7 @@ from .carriers import Office, Receipt, Tenure, in_custody
 # import-cycle instrument (`tests/valoria/test_import_cycle_game_state_npe.py`) reads a guarded
 # import as an edge like any other. The functions below take the `World` they are handed and name
 # its type as a string only.
-from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, home_of_one, lives_in, parent_of
+from .containment import RESIDE_KIND, ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, home_of_one, lives_in, parent_of
 
 
 @dataclass(frozen=True)
@@ -1972,8 +1972,9 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # the precondition in a second owner. ⚠ ONE PARENT, CHECKED ON THE WORLD THE WRITE LEAVES: a
     # write that opened two `contain` edges for one newborn sees each beside the other, and both are
     # refused -- the ladder's *one parent* is a property of the store, not of this effect's habit.
-    if (opened and t.kind == "contain" and t.subject in born
-            and not any(o is not t and o.kind == "contain" and o.subject == t.subject and o.live
+    # ED-FA-0141: a person's home opens with them, on the same terms.
+    if (opened and t.kind in ("contain", RESIDE_KIND) and t.subject in born
+            and not any(o is not t and o.kind == t.kind and o.subject == t.subject and o.live
                         for o in w.tenures)):
         return FOUNDING
     # ED-FA-0126: A STAND-IN'S POST. It opens with them (the same licence as their `contain`: the birth), and anyone who may give the post ends it, asking no right to unseat.

@@ -66,6 +66,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
+    APPOINTMENT_LOST, declined_post,
     teller_weight, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
@@ -2618,12 +2619,15 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # nobody is raised to a seat whose holder is nominated first (`state/gate.py::CONFIRMED_BASES`): the resolution names somebody there already
         if subject is not None and (SEAT_ROW_BY_ID.get(subject) or {}).get("conferral") != "nominated":
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
-            while heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
+            noes = declined_post(p.ledger, p.id, subject)
+            while newcomer in noes or heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
                 n += 1
                 newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"
             people, sitters = tuple(dict.fromkeys((*people, newcomer))), sitters | {newcomer}
             # THE APPOINTMENT FOLLOWS THE RAISING: their own ledger holds the asking that called somebody into being for this seat (a refusal deposits its claim about the seat).
-            if any(c.predicate == PERSON_DEMANDED and c.subject == subject and c.doer == p.id and c.when >= tick - 1 for c in p.ledger):
+            # ED-FA-0141: until it has been tried and come to nothing; then whoever else they know is thought of too.
+            sent = max(((c.when, c.lap) for c in p.ledger if c.predicate == PERSON_DEMANDED and c.subject == subject and c.doer == p.id and c.when >= tick - 1), default=None)
+            if sent is not None and not any(c.predicate in APPOINTMENT_LOST and c.subject == subject and c.doer == p.id and (c.when, c.lap) > sent for c in p.ledger):
                 people = (newcomer,)
     out = []
     for who in people:

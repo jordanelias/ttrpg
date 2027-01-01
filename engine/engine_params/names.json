@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 520,
+  "count": 521,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -181,6 +181,7 @@
     "event.confer.bad_conferee": "appointee unfit",
     "event.confer.bad_term": "appointment term invalid",
     "event.confer.banned": "conferral refused: the post is barred to him",
+    "event.confer.declined": "post declined",
     "event.confer.displacement_unauthorized": "unseating the holder not authorised",
     "event.confer.held": "office already held",
     "event.confer.no_basis": "no grounds for appointment",

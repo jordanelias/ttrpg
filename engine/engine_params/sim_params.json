@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 631,
-    "uncited": 509,
+    "total": 632,
+    "uncited": 510,
     "of_which_assumption_grade": 7
   },
-  "count": 631,
+  "count": 632,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 73,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -6733,6 +6733,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1262`, swept 0 (control) / 0.05 / 0.1 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.gap_cost_steps",
+      "name": "gap_cost_steps",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2431`, swept 0 (control) / 1 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
