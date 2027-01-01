@@ -4960,7 +4960,7 @@ def may_take_in_person(w: World, via: str, actor: str, rid: str) -> bool:
 
 
 def place_seizable_by(w: World, via: str, rid: str, side_of: Optional[Callable] = None) -> Optional[str]:
-    """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), ADMITTED (`purview_or_occupation`'s occupation arm) AND RESISTED (its Partial band) ON:
+    """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), AND ADMITTED (`purview_or_occupation`'s occupation arm) ON:
     the occupying faction (`occupying_faction`, `unheld=True` as `_seize_rung` asks it) where the place carries NO hold of its own (a town held through its
     territory: there is no holder's `hold` for the gate's `seizure` to close) or the seat's purview reaches it (`may_seize`'s third conjunct alone; a territory
     always carries a hold). `None` otherwise. IT IS NARROWER THAN SUCCESS: it does not ask `may_seize`'s other conjuncts (the seat's grant carrying
@@ -5419,16 +5419,17 @@ def away(w: World, abroad: Optional[dict] = None) -> dict:
 def army_larder(w: World, treasury: str, left: Optional[dict] = None) -> list:
     """v19 A TOWN CAN FALL: `[(rung, {kind: units}), ...]`, WHAT THE ARMIES ABROAD THAT EAT FROM `treasury` MAY EAT, in the order it is eaten: that store, which goes with them, then, while the road behind them is open
     (`_road_behind`), the town each set out from and the other towns OF THEIR OWN SIDE that it is joined to (`_beyond_towns`: the open roads a hungry town is fed by, nearest first). A town gives only what it holds past
-    its own people's food until the next harvest, and nobody has to send it (ED-SE-0097). `left`, `{rung: {kind: units}}`, is what a barrier's eating has already left. [ASSUMPTION; Jordan to correct]"""
+    its own people's food until the next harvest, and nobody has to send it (ED-SE-0097). `left`, `{rung: {kind: units}}`, is what a barrier's eating has already left. A town that is itself shut sends nothing out.
+    [LIMIT: two hosts that marched through seats of one place share its store and each other's towns.] [ASSUMPTION; Jordan to correct]"""
     line, reach, draw = [treasury], _beyond_towns(w), subsistence_draw(w)
     hosts = {c: read["faction"] for c, (read, at) in _abroad(w).items() if at == treasury}
     hosts.update({b.id: seat_faction(w, b.under_way.act.via) for b in besiegers(w) if seat_treasury(w, b.under_way.act.via) == treasury})
     for leader, mine in hosts.items():
         town = _road_behind(w, leader, mine)
-        line += [r for r in (town, *(reach.get(town) or ())) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND and holder_faction_of(w, r) == mine]
+        line += [r for r in ((town, *reach[town]) if reach.get(town) is not None else ()) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND and holder_faction_of(w, r) == mine]
     out, eaten = [], sorted(field_ration(w))
     year = len(SEASONS_OF_YEAR)
-    to_harvest = next((n for n in range(1, year + 1) if harvest_tick(w, w.tick + n) == w.tick + n), year)       # the seasons its people eat before grain comes in again
+    to_harvest = max(1, next((n for n in range(left is None, year + 1) if harvest_tick(w, w.tick + n) == w.tick + n), year))       # the seasons its people eat before grain comes in again; while a barrier's eating is done (`left`) this season's harvest is still to come. Never less than one, for a harvest may be bad
     for r in dict.fromkeys(line):
         held = {**(w.rungs[r].stores or {}), **(left or {}).get(r, {})}
         kept = demanded(w, r, draw) if r != treasury else {}
@@ -9644,10 +9645,11 @@ def held_by_his_town(w: World, p: Person) -> bool:
 
 
 def way_home(w: World, p: Person) -> tuple:
-    """THE PLACE OF HIS OWN SIDE `p` MAY LEAD HIS MEN BACK TO FROM A TOWN HE HAS WON AND DOES NOT MEAN TO KEEP (`held_by_his_town`): the town he lives in, or a muster seat's own ground, as a one-entry tuple; else `()`."""
-    if not held_by_his_town(w, p):
+    """THE PLACE OF HIS OWN SIDE `p` MAY LEAD HIS MEN BACK TO FROM ANOTHER'S TOWN HIS SIDE'S MARCH BROUGHT HIM INTO (`_marched_in`), whether or not he could still keep it: the town he lives in, or a muster seat's own ground,
+    as a one-entry tuple; else `()`."""
+    at, mine = march_origin(w, p.id), faction_holding(w, p.id)
+    if at is None or mine is None or holder_faction_of(w, at) == mine or _marched_in(w).get(p.id) != (at, mine):
         return ()
-    mine = faction_holding(w, p.id)
     places = (residence_of(w).get(p.id), *(w.offices[v].rung for v in _muster_seats(w, p)))
     towns = [march_place(w, r) for x in places if x in w.rungs for r in (settlement_at(w, x) or x,)]
     return tuple(r for r in towns if is_field_kind(w, r) and holder_faction_of(w, r) == mine)[:1]
@@ -13922,8 +13924,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
     held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
-    held_terms.append(("way_home", tuple((r, FIELD_CLASS) for r in way_home(w, p))))      # v19 A TOWN CAN FALL: out of a won town he will not keep; no occasion answers it, so it weighs as a march and no more
-    held_terms.append(("camp", ((march_place(w, subject_of(p.under_way.act)), FIELD_CLASS),) if held_by_his_siege(w, p) else ()))        # v19 A TOWN CAN FALL: the walls he already sits before, to storm them; as `way_home`, it has no row in `occasion_answers`
+    held_terms.append(("way_home", tuple((r, FIELD_CLASS) for r in way_home(w, p) if not army_at_drill(w, p))))      # v19 A TOWN CAN FALL: out of a won town he will not keep; no occasion answers it, so it weighs as a march and no more
+    held_terms.append(("camp", ((march_place(w, subject_of(p.under_way.act)), FIELD_CLASS),) if sitting and p.under_way.begun[0] < w.tick else ()))        # v19 A TOWN CAN FALL: the walls he has sat before since an earlier season, to storm them; as `way_home`, it has no row in `occasion_answers`
     held_terms.append(("homeward", tuple((r, FIELD_CLASS) for r in homeward(w, p) if not army_at_drill(w, p))))      # v19 WAR AND PEACE
     # B22.30 (`14_VERBS_PHYSICAL_B` B2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `raze`'s `referent_class`]): AND THE TOWNS HIS SEAT OCCUPIES OR TOOK (`towns_occupied`), as `Occupied`, which `raze` alone
     # declares. Empty for a man whose seat grants no muster and for every realm in which no army stands in a town, and then the output is byte-identical.
@@ -13963,7 +13965,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     # v19 WAR AND PEACE: to march on it takes a war they know of, unless it is their own again, nobody's or an outsider's
     open_to = {None, faction_holding(w, p.id), *_wars_known(w, p), *FOREIGN_FACTION_IDS} if lost else ()
-    held_terms.append(("fallen", tuple((r, c) for r in lost for c in ((COMPLAINT_CLASS,) if sitting or army_at_drill(w, p) else (FIELD_CLASS, COMPLAINT_CLASS)) if c != FIELD_CLASS or holder_faction_of(w, r) in open_to)))
+    held_terms.append(("fallen", tuple((r, c) for r in lost for c in ((COMPLAINT_CLASS,) if sitting or held_by_his_town(w, p) or army_at_drill(w, p) else (FIELD_CLASS, COMPLAINT_CLASS)) if c != FIELD_CLASS or holder_faction_of(w, r) in open_to)))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x)))))
     # v19 STRAWS, LAST STRAW: the lord as a matter to petition and a man to plot against, and the town to rise at where `riot` already forms (`riot_place`).
     place = riot_place(w, p)

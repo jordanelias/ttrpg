@@ -195,10 +195,15 @@ def test_a_besieger_is_fed_as_his_town_is_and_goes_home_when_it_has_nothing():
         line = [r for r, _there in world_q.army_larder(w, treasury)]
         assert line[0] == treasury and line[1] == world_q.march_origin(w, KING) and HAF_TOWN not in line
         assert len(line) > 2 and {world_q.holder_faction_of(w, r) for r in line[1:]} == {CROWN}, "its own side's towns alone feed it"
-        until = next(n for n in range(1, 5) if world_q.harvest_tick(w, w.tick + n) == w.tick + n)
-        for town, there in world_q.army_larder(w, treasury)[1:]:                # no town gives its own people's bread before the next harvest
-            held, need = w.rungs[town].stores.get("grain", 0), world_q.demanded(w, town)["grain"]
-            assert there["grain"] == max(0, held - until * need), (town, held, need, until)
+        was = w.tick                                                            # no town gives its own people's bread before the next harvest, which is every fourth season's, from season 2
+        for season, left, until in ((1, None, 1), (2, None, 4), (3, None, 3), (2, {}, 1)):      # the last: the barrier's own eating in autumn, the harvest not yet in
+            w.tick = season
+            w.discard_caches()
+            for town, there in world_q.army_larder(w, treasury, left)[1:]:
+                held, need = w.rungs[town].stores.get("grain", 0), world_q.demanded(w, town)["grain"]
+                assert there["grain"] == max(0, held - until * need), (season, left, town, held, need)
+        w.tick = was
+        w.discard_caches()
         if bare:
             for r in line:
                 w.rungs[r].stores["grain"] = 0
@@ -215,6 +220,8 @@ def test_an_army_with_a_town_taken_behind_it_is_cut_off(monkeypatch):
     _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     assert len(world_q.army_larder(w, treasury)) > 1
     base, real = world_q.march_origin(w, KING), world_q.route
+    with mock.patch.object(world_q, "_beyond_towns", lambda w_: {base: None}):      # his own town shut in turn: nothing comes out of it
+        assert [r for r, _there in world_q.army_larder(w, treasury)] == [treasury]
     monkeypatch.setattr(world_q, "route", lambda w_, a, b, *x, **k: ([a, "set_s_018", b], 2) if (a, b) == (base, HAF_TOWN) else real(w_, a, b, *x, **k))      # FIXTURE EDIT, NAMED: the road goes by a Hafenmark town
     monkeypatch.setattr(world_q, "at_war", lambda w_, a, b: {a, b} == {CROWN, HAFENMARK})
     w.discard_caches()
@@ -229,9 +236,14 @@ def test_a_besieger_may_choose_to_storm_from_his_camp(war_at_will):
     _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     king = w.persons[KING]
     assert world_q.sits_before(w, KING, HAF_TOWN) and world_q.held_by_his_siege(w, king) and HAF_TOWN not in world_q.fields_in_reach(w, king)
-    me = interior_of(king, w.tick, w.fixtures.claim_decay())                     # what the chooser is handed
-    postures = {c.operands.get("posture") for q in world_q.questions_for(w, king) for c in O.opening_set(me, assemble(king, q, 12), q, w.fixtures) if c.verb == "march" and c.subject == HAF_TOWN}
-    assert postures == {"storm"}
+
+    def postures():
+        w.discard_caches()
+        me = interior_of(king, w.tick, w.fixtures.claim_decay())                     # what the chooser is handed
+        return {c.operands.get("posture") for q in world_q.questions_for(w, king) for c in O.opening_set(me, assemble(king, q, 12), q, w.fixtures) if c.verb == "march" and c.subject == HAF_TOWN}
+    assert postures() == {"storm"}
+    w.tick -= 1                                     # still the season he sat down in: he has marched on it once already
+    assert postures() == set()
 
 
 def test_the_townsfolk_beside_an_army_at_home_are_cut_by_their_whole_loss(monkeypatch):

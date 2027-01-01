@@ -114,9 +114,17 @@ def test_the_winner_settles_the_town_before_he_marches_on(monkeypatch):
     assert world_q.held_by_his_town(w, me) and world_q.fields_in_reach(w, me) == ()
     (home,) = world_q.way_home(w, me)
     assert home != TOWN and world_q.holder_faction_of(w, home) == CROWN, "he may lead them home instead"
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "occupying_faction", lambda *_a, **_k: None)          # too few to keep it any longer, and he may still go
+        w.discard_caches()
+        assert not world_q.held_by_his_town(w, me) and world_q.way_home(w, me) == (home,)
+    monkeypatch.setattr(world_q, "towns_lost", lambda w_, p_: ("set_s_018",))   # word that a town of his has fallen sends him nowhere yet
+    monkeypatch.setattr(world_q, "_wars_known", lambda w_, p_: {HAFENMARK})
+    marches = lambda: _formed(w, verb="march") if not w.discard_caches() else None
+    assert marches() == {home}
     assert _drawn(w) == [("rung.seized", None)]
     w.discard_caches()
-    assert not world_q.held_by_his_town(w, me) and "set_s_018" in world_q.fields_in_reach(w, me)
+    assert not world_q.held_by_his_town(w, me) and "set_s_018" in world_q.fields_in_reach(w, me) and "set_s_018" in marches()
 
 
 def test_a_seat_that_occupies_a_town_outside_its_purview_may_seize_it():

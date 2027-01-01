@@ -4342,7 +4342,7 @@ rows:
     tier:      1
     hole:      "WHICH OF THE LARDER'S KINDS AN ARMY ABROAD EATS. The ration is `subsistence_weight` cut to a list of kinds; no source gives the list but the one U5d_SE §4 ships."
     kind:      "PRODUCER"
-    owner:     "`queries/world_q.py::field_ration`, read by `seam/wrappers/mass_battle.py::provision_input` (the standing ration, `loop/matter.py`) and `world_q.unfed` (whether an army comes to the field hungry); the rule is `modules/settlements/provision.py::provision`"
+    owner:     "`queries/world_q.py::field_ration`, read by `world_q.army_larder` and `world_q.provision_input` (the standing ration, `loop/matter.py`, and `world_q.unfed`: whether an army comes to the field hungry); the rule is `modules/settlements/provision.py::provision`"
     grade:     "assumption"
     default:   "`(\"grain\",)` [ASSUMPTION; medium; Jordan to correct]. The store never bounds how many fight (decision A7): the switch that made it do so, `field_provisioning`, is deleted with its debit at the field."
     site:      "Fixtures field_ration_kinds (`data/fixtures.py`)"
