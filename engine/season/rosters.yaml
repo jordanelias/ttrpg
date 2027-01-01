@@ -4923,7 +4923,9 @@ rosters:
       member and its rule.]
       v19 PARLIAMENT (`ED-IN-0612`): `parliament` -- a post of the realm, emptied by Parliament's count alone (`loop/effects_governance.py::_eff_motion`) and stripped by no seat; the four posts
       `offices.yaml` marks declare it. [ASSUMPTION; Jordan to correct; revert: drop the member, the four rows back to `rung_above_same_faction`]
-    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence, holder_of_rung, parliament]
+      `head_of_the_house`: the holder of the head seat of the post's own house (`HEAD_SEAT`), wherever the post stands. The sixteen parish priests' posts declare it, so the Confessor may dismiss a
+      priest whoever named them. [ASSUMPTION; Jordan to correct; revert: drop the member and its rule, the sixteen rows back to null]
+    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence, holder_of_rung, parliament, head_of_the_house]
 
   concurring_bodies:
     source: "v11 CR-37 (B21c.05; `FORK:ce4117176:workplans/valoria_master_workplan_v12_part25.md` B21c.05 step 2): canon's concurring body in a deposition, the Holy See."

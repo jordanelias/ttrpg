@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the Church's head alone dismisses a parish priest, whoever named them, and may write orders to one named in play once they hear who it is; nobody replaces a priest who is in the post
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-

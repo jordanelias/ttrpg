@@ -4854,6 +4854,10 @@ def containing_rung_of(p: Person) -> Optional[str]:
     return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
 
 
+#: `{post: the head seat of its house}` for each post whose row lets that head dismiss its holder (`revocation: head_of_the_house`).
+HEADED_POSTS = {s: HEAD_SEAT[org_faction("seat", s)] for s, r in SEAT_ROW_BY_ID.items() if r.get("revocation") == "head_of_the_house"}
+
+
 def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
     """WHOM `p` CAN READ AS COMMANDED -- the persons a seat of his may order, as his OWN state names them (B21.55, A-22; the
     formation half of `queries/world_q.py::commands`, which decides at the fold). Person-side, `p.tenures` and `p.ledger` only (AX-2).
@@ -4900,6 +4904,8 @@ def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
             out.add(c.subject)
         elif c.predicate == "hold" and c.subject not in seats and isinstance(c.value, str) and through_via(c.subject):
             out.add(c.value)
+    # a post the head of its house may empty, by who they believe holds it now: nobody swears on being named to one, so only word of the naming says who it is
+    out |= {believed_holder(p, s) for s, head in HEADED_POSTS.items() if head in (seats if via is None else seats & {via})} - {None}
     out.discard(p.id)
     return frozenset(out)
 
