@@ -23,6 +23,7 @@ OWED = {'commitment.ended'}                                                  # a
 SAME = {'post': ({'tenure.revoked'}, {'revocation.resisted'}), 'freedom': ({'arrest.made', 'person.captured'}, {'arrest.resisted', 'warrant.ignored'}),
         'town': ({'rung.seized', 'siege.pressed', 'rung.razed'}, {'field.lost'}), 'hand': ({'person.died', 'body.changed', 'person.captured'}, set())}
 GUESS_IN, GUESS_OF, MARK_OF = 1, 4, 2        # fear: 08's 1 in 4, worth four sightings; respect: nothing known, worth two
+TOWN = next((float(a[5:]) for a in sys.argv[1:] if a.startswith('town=')), 7.0)      # what a town one governs is worth: the war session's price (it was 4)
 RUNG_STEP, SHOWN_MAX, MANNER, FEEL_GAIN, PRES_GAIN, BOLD_GAIN = 0.75, 4.0, 1.0, 0.5, 0.75, 4.0
 
 def clip(v, lo=-1.0, hi=1.0): return max(lo, min(hi, v))
@@ -89,7 +90,7 @@ class Mind:
         out, seats = [(0.0, '')], self.seats.get(x, set())
         if seats & self.over_post: out.append((HARM['tenure.revoked'] * SELF, 'post'))
         if seats & self.over_home: out.append((HARM['arrest.made'] * SELF, 'freedom'))
-        if self.governs and x not in self.my_lords and seats & LEADERS: out.append((HARM['rung.seized'] * CHARGE, 'town'))
+        if self.governs and x not in self.my_lords and seats & LEADERS: out.append((TOWN, 'town'))
         out += [(HARM[k] * SELF, 'hand') for k, _ in self.deeds(x) if k in SAME['hand'][0]]
         return max(out, key=lambda z: (z[0], z[1] == 'post'))
 

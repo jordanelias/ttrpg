@@ -11,7 +11,7 @@
 3. **One join in talk:** the conversations session's `feeling_toward` returns three feelings, not one.
 4. What somebody *believes* another feels is one claim that a meeting leaves, read by Attunement.
 
-The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
+The unit is the step of feeling: a post is 10, a town one governs 7 (the war session's price, 1 January 2027: a part of one's rule, where a post is the whole), an oath 3. It belongs in `theirs_worth` (rosters.yaml), beside kin and post.
 
 ## 1. What each feeling is
 
@@ -27,7 +27,7 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 |---|---|---|
 | my post | 10 | they hold a seat that may dismiss me: ask `may_dismiss` (gate:1104) |
 | my freedom | 10 | theirs is the nearest seat over my home that stands above me: a commoner's lord, a lord's duke, a duke's King |
-| a town I govern | 4 | they lead another power |
+| a town I govern | 7 | they lead another power |
 | my body | wound 5, capture 10, death 15 | they are known to have done it to somebody, and not in a duel the hurt person accepted (`_duel_hurt`, pq:404) |
 
 **How likely** = (1 + times done) ÷ (4 + times done + times it came to nothing). This is 08's first guess, 1 in 4, worth four sightings.
@@ -36,7 +36,7 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 
 **My Will**: 1.5 at Will 1, 1 at 4, 0.5 at 7 (`about_mid`). **Their Presence**, once I have met them: from 0.25 at 1, through 1 at 4, to 1.75 at 7.
 
-**The King and the two rulers.** He cannot dismiss either (`may_dismiss` says no in all three worlds; Jordan's ruling of 2026-10-12). He can have them taken: `may_warrant` (gate:1418) says yes in all three. So by the one rule they fear him for their freedom: the Duke 2.5 to 3.8, the Duchess 1.7 to 2.5. 08 calls a duke "very hard to jail in their own seat", and nothing in the game reads that yet. If the rule stopped at one's own land, they would fear him only for a town: 1.0 to 1.5 and 0.7 to 1.0.
+**The King and the two rulers.** He cannot dismiss either (`may_dismiss` says no in all three worlds; Jordan's ruling of 2026-10-12). He can have them taken: `may_warrant` (gate:1418) says yes in all three. So by the one rule they fear him for their freedom: the Duke 2.5 to 3.8, the Duchess 1.7 to 2.5. 08 calls a duke "very hard to jail in their own seat", and nothing in the game reads that yet. If the rule stopped at one's own land, they would fear him only for a town: 1.8 to 2.6 and 1.2 to 1.8.
 
 ### Respect: what is due to their place, and what they have shown
 
@@ -68,9 +68,9 @@ The unit is the step of feeling: a post is 10, a town one governs 4, an oath 3.
 
 | | of the King | of the Duchess | of the Duke | respect for an ordinary lord |
 |---|---|---|---|---|
-| King | | -2.6, 1.0, **2.9** | 0.4, 1.0, **2.9** | 0.97 |
-| Duchess | -3.0, 1.7 to 2.5, **2.2** | | 0.0, 0.7 to 1.0, **1.7** | 0.56 |
-| Duke | 0.0, 2.5 to 3.8, **1.7** | -4.0, 1.0 to 1.5, **1.3** | | 0.44 |
+| King | | -2.6, 1.8, **2.9** | 0.4, 1.8, **2.9** | 0.97 |
+| Duchess | -3.0, 1.7 to 2.5, **2.2** | | 0.0, 1.2 to 1.8, **1.7** | 0.56 |
+| Duke | 0.0, 2.5 to 3.8, **1.7** | -4.0, 1.8 to 2.6, **1.3** | | 0.44 |
 
 Only the Confessor stands level with them. All of it is place: nobody has seen a deed. One bad mark would cost the Duchess 1.9 with the Duke, more than her 0.9 over an ordinary lord, so if the past gives her one, give her a good one too.
 
@@ -159,9 +159,9 @@ The ask stage of `declare`; `wq.war_stage` stays free of feeling. At the strife 
 
 > + what I suppose they fear and respect in me - what I fear and respect in them
 
-"Suppose" is the newest reading from a meeting (section 5), else the first guess: the worst I could do ÷ 4, and my place. On the first day the King leans +1.6 toward asking either; the Duke -1.0 to -2.2 and the Duchess -0.7 to -1.5 toward asking the King; the Duke and Duchess +0.4 to +0.9 toward asking each other.
+"Suppose" is the newest reading from a meeting (section 5), else the first guess: the worst I could do ÷ 4, and my place. On the first day the King leans +0.8 toward asking either; the Duke -0.2 to -1.5 and the Duchess +0.1 to -0.7 toward asking the King; the Duke and Duchess +0.1 to +1.1 toward asking each other.
 
-The one asked weighs it by 3.1, with no middle: they yield or are silent. Asked for a town (-4) on the first day, five of the six pairs stay silent in every world. **The Duke yields one to the King (+1.5 to +2.8).** That comes of an oath of 3 and a town of only 4. Strife sets the price; at 7 nobody yields.
+The one asked weighs it by 3.1, with no middle: they yield or are silent. Asked for a town (-7) on the first day, nobody yields one. The Duke comes nearest, to the King (-1.5 to -0.2): a little more fear, or a favour, would do it.
 
 **A yes must cost something first.** On main an `accord` "reads here as all gift" (`terms_worth`, pq): in one trial the accused accepted all five old quarrels opened against them, though they dislike whoever offered. The rulers session has priced it on `claude/v19-rulers-terms` (not merged, not read here): land made over to the maker, and what that does to the aims of one's house. Join the feelings after that lands. It also makes a broken promise touch whoever it was owed to, which is the `commitment.ended` mark respect counts (section 1).
 
@@ -300,6 +300,8 @@ In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), 
 
 ## 9. Not verified
 
+- **The price of a town went from 4 to 7 after the other tables were made.** Redone by it: the first day, 3.4, and `play/`. It moves only what rulers fear of one another; over the years the count of pairs in fear, the median and who is most feared stay as they were. Case 3's small fear (0.8) would be a little larger.
+
 - The worked choices and the tables are from worlds played before main's mend of the change of faith. `play/` holds the probes, what to run before landing 1, and the same readings on main at e620d18c5: the yearly shape holds, but of 18 real orders fear and respect change 1 as it stands, and case 1 (Stenskald) no longer occurs.
 - Who may dismiss whom was asked of each world's first day and used for all its seasons.
 - I did not check that new marks on a sighting leave `heritage_regard` and `title_ordinal` undisturbed.
@@ -314,4 +316,4 @@ In /tmp/claude-0/s/128510413753/scratchpad: `ask_game.py` (the gate's answers), 
 - *Mended:* "the letter of an order" was no act; it is now putting off. "Cornered" fired for nearly everybody.
 - *Mended:* two marks were counted twice and drained respect; princes outranked dukes; duels counted as harms; Grace and Presence hardly acted; offence was common; six changes to 08 went unlisted.
 - *Mended by removal:* the claim about ruling by fear alone, and the hearing's operands.
-- *Unmended:* respect is still mostly rank; the Duke gives up a town too easily (strife's price); Presence changes few answers, since few have met those they fear.
+- *Unmended:* respect is still mostly rank; Presence changes few answers, since few have met those they fear.
