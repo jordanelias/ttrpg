@@ -2,6 +2,8 @@
 Duchess, whose nearest town he reaches through the Duke's Grauwald, and Halvardshelm through the Duke's capital as well."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..boot.realm import build_realm
 from ..data.instruments import PASSAGE_FORM, passage_of
 from ..decision.choose import occasion_of
@@ -9,6 +11,7 @@ from ..decision.options import opening_set
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries import world_q as W
+from ..queries.person_q import asks_back, offer_weighed
 from ..state.carriers import Act, Tenure, View
 from .test_v19_plea import _run
 
@@ -26,6 +29,10 @@ def _offered(w, who) -> list:
     """`[(question, candidate)]` of everything `who`'s own questions offer them."""
     p = w.persons[who]
     return [(q, c) for q in W.questions_for(w, p) for c in opening_set(p, View(who, [], w.fixtures.get("view_k"), q), q, w.fixtures)]
+
+
+def _crossed(w, town) -> dict:
+    return W.lands_crossed(w, CROWN, W.march_origin(w, KING), town)
 
 
 def _asks(w, who) -> list:
@@ -58,7 +65,7 @@ def test_a_king_at_war_asks_the_ruler_whose_land_he_would_cross_and_nobody_else_
     ((q, c),) = _asks(w, KING)
     assert c.operands["to"] == DUKE and c.subject == CROWN
     assert occasion_of(w.persons[KING], c, q, w.fixtures)[1] == "leave"
-    assert W.lands_crossed(w, KING, NEAR) == {VARFELL: False} and W.lands_crossed(w, KING, FAR) == {VARFELL: True}
+    assert _crossed(w, NEAR) == {VARFELL: False} and _crossed(w, FAR) == {VARFELL: True}
     paper = _letter(w, d)
     assert w.records[paper].subject_matter["terms"] == WITH_LEAVE and not _asks(w, KING), "asked once"
     w.tick += W.INSTRUMENTS[PASSAGE_FORM].term
@@ -69,7 +76,7 @@ def test_crossing_costs_a_march_its_worth_more_through_a_capital_and_leave_gives
     w = build_realm(0)
     d = SeasonDriver(w)
     _war(w, d)
-    free = next(t for t in W.fields_in_reach(w, w.persons[KING]) if W.holder_faction_of(w, t) == HAFENMARK and not W.lands_crossed(w, KING, t))
+    free = next(t for t in W.fields_in_reach(w, w.persons[KING]) if W.holder_faction_of(w, t) == HAFENMARK and not _crossed(w, t))
     whole = _worth(w, free)
     assert whole > _worth(w, NEAR) > 0 > _worth(w, FAR), "a small wrong takes some of it; a grave one outweighs it"
     _yes(w, d, _letter(w, d))
@@ -92,6 +99,27 @@ def test_leave_to_march_is_none_to_an_enemy_and_an_enemy_is_not_asked():
     _war(w, d)
     _yes(w, d, _letter(w, d))
     assert W.field_defender(w, "off_king", "set_s_026") is None, "by leave"
+    assert W.field_defender(w, "off_duke_varfell", "set_s_014") == CROWN, "the Duke's leave to the King opens nothing of the King's"
     _war(w, d, on=VARFELL, key="war2")
     assert W.field_defender(w, "off_king", "set_s_026") == VARFELL
-    assert W.lands_crossed(w, KING, NEAR) == {}
+    assert _crossed(w, NEAR) == {}
+
+
+def test_a_friend_gives_leave_an_enemy_refuses_it_and_one_who_is_cool_sells_it():
+    """The Duke weighs the King's letter by what he thinks of him; cool, and having heard the King has gone to war, he would say yes if the King also swore not to march on him, and that letter may be sent."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    _war(w, d)
+    paper, duke = _letter(w, d), w.persons[DUKE]
+    w.add_tenure(Tenure("t_letter", DUKE, paper, "hold", w.tick))
+    duke.ledger.append(replace(next(c for c in w.persons[KING].ledger if c.subject == paper and c.predicate.startswith("content:")), id="c_read", holder=DUKE))
+    assert any(c.predicate == "war.declared" for c in duke.ledger), "premise: he has heard of the war"
+
+    def thinks(steps) -> tuple:
+        duke.stance[:] = [(KING, steps, 1), *(x for x in duke.stance if x[0] != KING)]
+        w.discard_caches()
+        offer = next(maker for q in W.questions_for(w, duke) for i, maker in q.issuers if i == paper)[:3]
+        return offer_weighed(duke, KING, WITH_LEAVE, offer, w.fixtures) >= 0, asks_back(duke, offer, dict.fromkeys(k for _r, k in W.might_promise(w, duke, [paper])), w.fixtures)
+    assert thinks(1) == (True, None)
+    assert thinks(-3) == (False, None), "no promise would do"
+    assert thinks(-1) == (False, "march.declared")

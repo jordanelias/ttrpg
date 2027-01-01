@@ -189,6 +189,10 @@ def passage_of(asks: str, land: str) -> str:
     return f"{PASSAGE_PREDICATE}:{asks}:{land}"
 
 
+#: How the id of each Proposition begins that is an understanding between its two parties alone: nobody else is offered terms on it.
+BETWEEN_TWO = (f"{HOMAGE_PREDICATE}:", f"{PASSAGE_PREDICATE}:")
+
+
 assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM, PASSAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm`, `homage` or `passage` row"
 
 #: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that

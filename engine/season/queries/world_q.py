@@ -4475,7 +4475,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         terms = w.propositions.get(content.get("terms"))
         if terms is None or not ({terms.subject, terms.value} & named):
             continue
-        if content.get(FORM_KEY) == PASSAGE_FORM and (not in_force(w, rid) or at_war(w, faction, holder_faction)):      # ED-SE-0127: leave to march runs out, and is no leave to an enemy
+        if content.get(FORM_KEY) == PASSAGE_FORM and ((terms.subject, terms.value) != (faction, holder_faction) or not in_force(w, rid) or at_war(w, faction, holder_faction)):      # ED-SE-0127: leave to march is one way, runs out, and is no leave to an enemy
             continue
         maker = _creating_act(w, rid)
         if getattr(maker, "verb", None) != "covenant":
@@ -4493,11 +4493,16 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
 
 # --- ED-SE-0125, 0127, LEAVE TO MARCH: an army that crosses another ruler's land without leave does that ruler a wrong, a small one, or a grave one where it goes through their capital. The King is held to it too.
 
-def lands_crossed(w: World, person: str, target: str) -> dict:
-    """`{power: is its capital on the road}`: WHOSE LAND AN ARMY `person` LEADS TO `target` CROSSES, by the road it takes (`army_roads`), neither end counted: each ruling house's (a cause has no duchy to cross) but his own
-    and that of whoever holds `target`. Nobody asks leave of an enemy: a house his own is at war with is left out."""
-    own, road = faction_holding(w, person), min(army_roads(w, march_origin(w, person), target), default=None)
-    found = route(w, road[1], road[2]) if own is not None and road is not None else None
+def marches_for(w: World, p: Person) -> Optional[str]:
+    """The power whose army `p` would lead: that of the first seat they muster through, which may not be their own house's."""
+    return next((f for v in _muster_seats(w, p) if (f := seat_faction(w, v)) is not None), None)
+
+
+def lands_crossed(w: World, own: Optional[str], origin: Optional[str], target: str) -> dict:
+    """`{power: is its capital on the road}`: WHOSE LAND AN ARMY OF `own` CROSSES FROM `origin` TO `target`, by the road it takes (`army_roads`), neither end counted: each ruling house's (a cause has no duchy to cross) but
+    its own and that of whoever holds `target`. Nobody asks leave of an enemy: a house `own` is at war with is left out."""
+    road = min(army_roads(w, origin, target), default=None) if own is not None else None
+    found = route(w, road[1], road[2]) if road is not None else None
     out: dict = {}
     for town in found[0][1:-1] if found is not None else ():
         power = holder_faction_of(w, town)
@@ -4515,21 +4520,21 @@ def _leave_heard(w: World, p: Person, own: str, power: str) -> bool:
 def reasons_to_march(w: World, p: Person, town: str) -> float:
     """ED-SE-0127: WHAT A MARCH ON `town` IS WORTH TO `p`, in reasons (`Question.pressed` of the occasion `field`): one, less the price of each land its road crosses whose ruler has given no leave they have heard of
     (`rosters.yaml: crossing_price`). It weighs and bars nothing: below nothing, it counts against the march."""
-    own = faction_holding(w, p.id)
-    return 1 - ltr_sum(CROSSING_PRICE["capital" if capital else "land"] for power, capital in sorted(lands_crossed(w, p.id, town).items())
+    own = marches_for(w, p)
+    return 1 - ltr_sum(CROSSING_PRICE["capital" if capital else "land"] for power, capital in sorted(lands_crossed(w, own, march_origin(w, p.id), town).items())
                        if not (_leave_heard(w, p, own, power) and passage_granted(w, own, power, power)))
 
 
 def leave_to_ask(w: World, p: Person, fields: tuple) -> tuple:
     """ED-SE-0127: `((ruler, own house, seat), ...)`: WHOSE LEAVE `p` HAS TO ASK before they march on any of `fields`: the head of each house whose land the road crosses, not asked since a leave would have run out, through the seat of
     `p`'s own that may write terms."""
-    own = faction_holding(w, p.id)
+    own = marches_for(w, p)
     seat = next((t.object for t in w.seat_holds(p.id) if "issue" in t.granted_acts and seat_faction(w, t.object) == own), None)
     if own is None or seat is None:
         return ()
     asked = {(rec.subject_matter.get("terms"), a) for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get(FORM_KEY) == PASSAGE_FORM
              and issuer_of(w, rid) == p.id and w.tick < made_at(w, rid) + INSTRUMENTS[PASSAGE_FORM].term for a in addressees_of(rec.subject_matter)}
-    powers = dict.fromkeys(power for town in fields for power in lands_crossed(w, p.id, town))
+    powers = dict.fromkeys(power for town in fields for power in lands_crossed(w, own, march_origin(w, p.id), town))
     return tuple((ruler, own, seat) for power in powers if (ruler := head(w, power)) not in (None, p.id) and ruler in w.persons and (passage_of(own, power), ruler) not in asked)
 
 
