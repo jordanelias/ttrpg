@@ -17,7 +17,8 @@ from ..data.rosters import APPROACH_REFUSED
 from ..queries import world_q
 from ..queries.person_q import declined_post, holders_named, vacant_named
 from ..state.carriers import Act, Candidate, Claim, Scene
-from .test_fa_office_capabilities import _OFFICE, _conferees, _vacancy_world
+from ..decision import assemble
+from .test_fa_office_capabilities import _OFFICE, _vacancy_world
 
 
 def _hears(p, subject, kind, when, **more):
@@ -41,14 +42,19 @@ def _said_no(w, who, when=0):
     _hears(king, king.id, APPROACH_REFUSED, when, doer=king.id, touched=who)
 
 
-def test_whoever_turned_a_post_down_is_asked_last():
+def test_whoever_turned_a_post_down_is_not_asked_again_that_year():
     w = _vacancy_world()
-    w.persons["p_king"].stance.append(("p_low", 1, 1))
-    assert _conferees(w, 0.5)[:2] == ["p_mid", "p_low"], "control: the better liked is asked first"
+    p = w.persons["p_king"]
     _said_no(w, "p_mid")
-    assert declined_post(w.persons["p_king"].ledger, "p_king", _OFFICE) == {"p_mid"}
-    order = _conferees(w, 0.5)
-    assert order[0] == "p_low" and order[-1] == "p_mid", order
+    assert declined_post(p.ledger, p.id, _OFFICE) == {"p_mid"} and not declined_post(p.ledger, p.id, _OFFICE, 1)
+    q = world_q.questions_for(w, p)[0]
+
+    def asked():
+        ranked = CH.make_ranker(w.fixtures.sweep("choice_temperature", 0.0), verbs=frozenset({"confer"}))(p, assemble(p, q, 12))
+        return [a.payload["to"] for sc in CH.pack_scenes(p, ranked, 5, w.fixtures, lambda *k: ":".join(map(str, k)), q) for a in sc.acts if a.payload["subject"] == _OFFICE]
+    assert asked() and asked() != ["p_mid"]
+    p.ledger = [c for c in p.ledger if c.predicate != APPROACH_REFUSED]
+    assert asked() == ["p_mid"], "control: the better liked is asked"
 
 
 def test_a_post_offered_by_letter_may_be_turned_down():

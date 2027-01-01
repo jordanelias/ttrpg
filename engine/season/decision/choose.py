@@ -67,7 +67,7 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean,
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER
+from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, COHORT_PREFIX, NEWCOMER_PREFIX, STAND_IN_PREFIX, SEASONS_OF_YEAR, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
@@ -532,9 +532,8 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     standing = 0.0 if (memo is not None and memo.get(_ANSWERING)) or _raised_for(to, c.subject) else house_standing(p, to, memo)
     value = weight * (fit + (0 if skill is None else float(skill))) + standing
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
-    # ED-FA-0141: nor does one who has already turned this post down: whoever has not been asked is asked first.
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
-    if answering or not (_turned_down(p, to, c.subject, memo) or (not _raised_for(to, c.subject) and _holds_a_post(p, to, c.subject, memo))):
+    if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
         return value
     return min(value, 0.0) - _BEHIND_A_STRANGER     # below a stranger and no lower, so the post is still offered to them where nobody else takes it
 
@@ -548,20 +547,13 @@ def _raised_for(to: str, seat: str) -> bool:
     return to.split("#")[0] == f"{NEWCOMER_PREFIX}{seat}"
 
 
-def _turned_down(p: Person, who: str, seat: str, memo: Optional[dict]) -> bool:
-    """HAS `who` SAID NO TO `p` OVER `seat`, by `p`'s own ledger (`person_q.declined_post`)? Read once a deliberation for each post."""
-    memo = {} if memo is None else memo
-    if ("declined", seat) not in memo:
-        memo["declined", seat] = declined_post(p.ledger, p.id, seat)
-    return who in memo["declined", seat]
-
-
 def _somebody_for(p: Person, seat: str, memo: dict) -> bool:
     """DOES `p` KNOW OF ANYBODY TO PUT IN `seat`: one of their own house, or somebody they have raised, who holds no post, has not turned this one down and is not its holder? Their own ledger and tenures only (AX-2).
     Somebody could always be sent for, so that is not counted: it is the not knowing whom that makes one think twice."""
     said = believed_holder_claim(p, seat)
     sitting = {*_holders_of(p, seat, memo), *(() if said is None else (said.value,))}
-    return any(who not in sitting and not who.startswith((COHORT_PREFIX, STAND_IN_PREFIX)) and not _turned_down(p, who, seat, memo) and not _holds_a_post(p, who, seat, memo)
+    noes = declined_post(p.ledger, p.id, seat)
+    return any(who not in sitting and who not in noes and not who.startswith((COHORT_PREFIX, STAND_IN_PREFIX)) and not _holds_a_post(p, who, seat, memo)
                and (who.startswith(NEWCOMER_PREFIX) or house_standing(p, who, memo) == 0.0) for who in known_persons(p.ledger, p.id))
 
 
@@ -1837,12 +1829,21 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         return act(Candidate(verb, paper, {"subject": paper, "to": to}), SMALL if drafting else form, None)
 
     # v19 JOINING: SOMEBODY IS RAISED FOR A SEAT OR IT IS OFFERED TO THOSE KNOWN, not both in one stretch, or whoever is here takes it before the one raised for it has arrived.
-    # Which it is, the first offer they have not already made or been refused says; a player's own picks are all theirs.
+    # Which it is, the first offer they have not already made or been refused says, of those they can make at all (ED-FA-0141: one who may not take it, or is beyond the letters they have left,
+    # had kept anybody from being sent for); a player's own picks are all theirs.
     if leans is not None:
         raising = lambda c: _raised_for(str((c.operands or {}).get("to")), c.subject)
+
+        def open_to(c: "Candidate") -> bool:
+            how = (c.verb, _payload_of(c), seat_of(p, c))
+            r = allow.reach(*how)
+            return not r.shut and allow.left().get(spends_form(r.form, c.verb), 1) > 0 and not allow.done(*how)
+        # ED-FA-0141: nobody who has turned a post down this year is offered it again; a player may still ask
+        no_to = functools.cache(lambda seat: declined_post(p.ledger, p.id, seat, fade_of(p)[0] - len(SEASONS_OF_YEAR)))
+        ranked = [c for c in ranked if c.verb != "confer" or (c.operands or {}).get("to") not in no_to(c.subject)]
         first: dict = {}
         for c in ranked:
-            if c.verb == "confer" and not allow.done(c.verb, _payload_of(c), seat_of(p, c)):
+            if c.verb == "confer" and c.subject not in first and open_to(c):
                 first.setdefault(c.subject, raising(c))
         ranked = [c for c in ranked if c.verb != "confer" or raising(c) == first.get(c.subject, raising(c))]
 

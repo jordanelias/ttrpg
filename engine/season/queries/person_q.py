@@ -4245,9 +4245,9 @@ def _seat_news(ledger, obj) -> list:
             if c.subject == obj and (c.predicate in HOLD_OPEN_KINDS or c.predicate in HOLD_CLOSE_KINDS or c.predicate in SEAT_FOUNDING_KINDS)]
 
 
-def declined_post(ledger, asker: str, seat: str) -> frozenset:
-    """ED-FA-0141: WHOM `asker`'S OWN LEDGER SAYS TURNED `seat` DOWN WHEN THEY OFFERED IT, face to face or by letter: the claims of one refusal name the post and, on the asker's own, whom it touched."""
-    noes = [c for c in ledger if c.predicate in POST_DECLINED_KINDS and c.doer == asker]
+def declined_post(ledger, asker: str, seat: str, since: int = 0) -> frozenset:
+    """ED-FA-0141: WHOM `asker`'S OWN LEDGER SAYS TURNED `seat` DOWN WHEN THEY OFFERED IT, at `since` or after: face to face or by letter: the claims of one refusal name the post and, on the asker's own, whom it touched."""
+    noes = [c for c in ledger if c.predicate in POST_DECLINED_KINDS and c.doer == asker and c.when >= since]
     when = {(c.when, c.lap) for c in noes if c.subject == seat}
     return frozenset(c.touched for c in noes if c.touched is not None and (c.when, c.lap) in when)
 
