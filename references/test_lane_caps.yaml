@@ -66,6 +66,10 @@ lanes:
         added: 6
         behaviour: >-
           accepting somebody costs what it does to one's own house; letting an agreement go wrongs whoever still keeps their side, and one whose term has run, or that was refused or never came, is no broken promise
+      - batch: yes, on a condition (`ED-FA-0144`, 2027-01-01, #1207)
+        added: 4
+        behaviour: >-
+          an offer a little short of worth taking is refused unless one thing is promised, asked once and for what the asker now fears or lacks, only of somebody who could do it, and the promise costs whoever makes it
   engine:
     base: 1017
     warrants: []
