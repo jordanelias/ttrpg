@@ -344,6 +344,15 @@ def test_a_promise_costs_what_it_commits_the_giver_to():
     mine[0].until = w.tick          # she has lost one territory, and has that much less to give up
     w.discard_caches()
     assert worth("accord", king) == before + person_q.OWN_WORTH["charge"]
+    lady = w.persons[duchess]          # somebody of her own house holds it, as she has heard: a yes would bind it too. CONTROL: one of his house does
+    for house, more in ((CROWN, 0), (HAF, person_q.OWN_WORTH["charge"])):
+        said = [Claim(f"c_{house}_h", duchess, mine[0].object, person_q.HELD_BY_PREDICATE, f"p_of_{house}", w.tick, "told_by", 60, "own"), Claim(f"c_{house}_f", duchess, f"p_of_{house}", "commitment.made", True, w.tick, "told_by", 60, "own"),
+                Claim(f"c_{house}_w", duchess, house, "commitment.made", True, w.tick, "told_by", 60, "own")]
+        lady.ledger += said
+        w.discard_caches()
+        assert person_q.faction_named(lady.ledger, f"p_of_{house}") == house, "setup"
+        assert worth("accord", king) == before + person_q.OWN_WORTH["charge"] - more, house
+        lady.ledger = lady.ledger[:-len(said)]
 
 
 def _let_go(w, d, who, day):
