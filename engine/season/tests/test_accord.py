@@ -231,7 +231,7 @@ def test_an_army_on_bound_ground_is_there_by_leave():
 
 
 @pytest.mark.parametrize("seat, offered", [("Valorsmark", True), ("Hafenmark", False)])
-def test_the_accord_is_offered_by_the_highest_head_alone_for_their_house_and_once_to_each(monkeypatch, seat, offered):
+def test_the_accord_is_offered_by_the_highest_head_alone_for_their_house(seat, offered):
     """Unfiltered, the form would be fanned on every covenant of every seat that may issue."""
     w = build_realm(0)
     SeasonDriver(w)
@@ -249,9 +249,16 @@ def test_the_accord_is_offered_by_the_highest_head_alone_for_their_house_and_onc
     assert ("accord" in got(mine, head)) is offered
     assert "accord" not in got(mine, nobody), "an accord was offered to a man who heads no faction he knows of"
     assert "accord" not in got("prop_x", head), "an accord was offered on a matter that is not the maker's house"
-    if offered:
-        monkeypatch.setattr(options, "offers_made", lambda p: frozenset({("accord", tie_of("accord", me.id, head), head)}))
-        assert "accord" not in got(mine, head), "a head already asked was asked again"
+
+
+def test_each_head_is_asked_for_an_accord_once(monkeypatch):
+    """ED-FA-0144. CONTROL: another head, not yet asked, still is."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    me, *heads = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Varfell", "Hafenmark"))
+    monkeypatch.setattr(options, "offers_made", lambda p: frozenset({("accord", tie_of("accord", me, heads[0]), heads[0])}))
+    bags = [{"subject": CROWN, "to": to} for to in heads]
+    assert [b["to"] for b in options._form_fan(w.persons[me], VERB_TABLE["covenant"], bags, HEAD_SEAT["Valorsmark"]) if b["form"] == "accord"] == heads[1:]
 
 
 def test_an_accord_read_by_post_binds_as_one_handed_does():
