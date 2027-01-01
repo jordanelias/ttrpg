@@ -2054,7 +2054,7 @@ def _eff_arrest(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     tenure order, then those addressed to him by id) whose issuing seat is readable and could close it.
 
     THE GATE: `warrant` (`state/gate.py`: an opened `detain` whose object is a seat, owned by another
-    person, by a seat granted `WARRANT_ACT` whose purview reaches his home). The kind is a LITERAL so
+    person, by a seat granted `WARRANT_ACT` that reaches his home on a warrant, `warrant_reaches`). The kind is a LITERAL so
     `data/verbs.py::_derive_openers_from_effects` reads `arrest` as a `detain` opener.
     G4 -- WHAT IT NAMES: the edge, which always moves (absent -> present)."""
     prisoner = _operand(a, "subject")

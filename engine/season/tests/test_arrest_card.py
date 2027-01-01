@@ -269,13 +269,16 @@ def test_the_kings_officer_takes_the_wanted_in_another_duchy_and_a_dukes_does_no
     own commander, who acts in all of her land and, even for the King, nowhere else."""
     from ..boot.realm import build_realm
     from ..state.carriers import Act
-    from ..state.gate import may_warrant
+    from ..state.gate import may_warrant, warrant_reaches
     marshal, duchess, post = "p_npc_036", "p_npc_050", "off_royal_marshal"
     w = build_realm(0)
     assert may_warrant(w, marshal, post, duchess, "off_king")
     assert not may_warrant(w, marshal, post, duchess), "CONTROL: no warrant"
     theirs = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_military_commander_hm")
     assert may_warrant(w, theirs.subject, theirs.object, duchess, "off_duchess_hafenmark") and not may_warrant(w, theirs.subject, theirs.object, "p_npc_070", "off_king"), "CONTROL: a duchess's officer"
+    steward = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_lord_steward")
+    w.add_tenure(Tenure("t_oath", steward, "off_duchess_hafenmark", "oblige", since=0))
+    assert warrant_reaches(w, theirs.object, "terr_T17") and not warrant_reaches(w, theirs.object, "terr_T1"), "all of her land, and not where a man sworn to her holds a post"
     w.records["wr"] = Record("wr", w.offices["off_king"].rung, "dispensation", subject_matter={"terms": duchess, "to": [marshal], "at": None, "force": "Success", "warrant": True})
     w.add_tenure(Tenure("t_wr", marshal, "wr", "hold", since=0))
     act = Act(id="a", actor=marshal, verb="arrest", payload={"subject": duchess}, via=post)

@@ -1418,12 +1418,13 @@ def may_elect(w: "World", actor: Optional[str], via: Optional[str], party: Optio
 
 
 def warrant_reaches(w: "World", via: str, place: Optional[str]) -> bool:
-    """WHERE AN OFFICER SEATED IN `via` MAY ACT ON A WARRANT (`ED-SC-0107`): their own post's ground, and all the ground of whoever rules the duchy the post stands in. So the King, whose own duchy his officers' posts
+    """WHERE AN OFFICER SEATED IN `via` MAY ACT ON A WARRANT (`ED-SC-0107`): their own post's ground, and all the ground that whoever rules the duchy the post stands in judges over, and none that is only sworn to them. So the King, whose own duchy his officers' posts
     stand in, has them act in every territory of the realm; a duke's act in the duke's land and no further, whoever's warrant it is. A post in no duchy, as the Church's, reaches its own ground alone."""
     off = w.offices[via]
     duchy = next((r for r in ancestry(w, off.rung) if w.rungs[r].kind == "duchy"), None) if off.rung in w.rungs else None
     ruler = next((t.subject for t in edges_all(w, "hold") if t.live and t.object in w.offices and w.offices[t.object].rung == duchy and "determine" in t.granted_acts), None) if duchy is not None else None
-    return purview_reaches(w, off, place) or ruler is not None and any(purview_reaches(w, w.offices[t.object], place) for t in edges_of(w, "hold", ruler) if t.live and t.object in w.offices)
+    return purview_reaches(w, off, place) or ruler is not None and any(
+        _ground_reaches(w, w.offices[t.object], place) for t in edges_of(w, "hold", ruler) if t.live and t.object in w.offices and "determine" in t.granted_acts)
 
 
 def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
@@ -1439,7 +1440,7 @@ def may_warrant(w: "World", actor: Optional[str], via: Optional[str],
          enforcement seat's act and not a judgment (`sits_over` is the bench's).
     THIS BUILD ADDS ONE K-52 DOES NOT LIST: `prisoner` is a PERSON other than the actor (only a person
     owns a Tenure of this kind, and a man does not arrest himself).
-    `court` is the seat whose warrant is served, where one is: it widens the third conjunct (`warrant_reaches`).
+    `court` is the seat the prisoner would be held for: it widens the third conjunct (`warrant_reaches`). That it issued a warrant is the caller's to have read, as below.
     ⚠ WHAT IT DOES NOT DECIDE (K-52): whether a WARRANT EXISTS and which seat issued it. The warrant
     is a Record the gate never reads, and the edge's object -- the issuing seat -- is `arrest`'s effect
     to read off the warrant's creating Act; both landed with `arrest` (v9 IN-12 step 5,
