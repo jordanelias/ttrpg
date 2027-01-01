@@ -818,7 +818,7 @@ DEFAULT_FIXTURES = Fixtures(
     age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]
     # v19 SUCCESSION: THE AGE OF MAJORITY, in years. Under it a child with a living regent claims no seat, and the regent's claim runs to that day
     # (`state/gate.py::regency_ends`). [ASSUMPTION; Jordan to correct]
-    majority_years=16,                 # [JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]
+    majority_years=state_line("age", "of_age"),                 # [JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]
     newcomers_max=94,                  # [JUSTIFIED: evidence/2026-12-27-v19-basis/decisions/decisions_c.md section 4, A-44's "about 94 generated persons"]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
     # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
@@ -1067,7 +1067,7 @@ DEFAULT_FIXTURES = Fixtures(
     # and decides nothing: whether he marches is his choice, and what the march comes to is the field's. `None` is the control: the reader answers false. SHIPPED ON (v16
     # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; tests run -5.0 (SHIPPED) and the None control only; the -2.0 sweep point is declared, not run]
-    march_grievance_regard=-5.0,       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
+    march_grievance_regard=state_line("ill_will", "ground_to_march"),       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
     # IN-08 H3 (`ED-IN-0261`'s scar model). The scar is a COUNT per pursuit, one per observer per
     # violated pursuit (`loop/resolve.py::_scar_witnesses`), so it has no magnitude to sweep. What IS open is WHETHER THE ACTOR COUNTS AS AN OBSERVER OF
     # HIS OWN ACT, and that is this arm. Injection site: this line, read by `_scar_witnesses`.
@@ -1381,7 +1381,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `oblige` (its row is untyped), so no corpus run mints a
     # term and the shipped value moves no artifact; the falsifiers set it explicitly.
     # [JUSTIFIED: engine/season/hole_register.yaml H-159 -- the term an oblige is declared for; T-n rules THAT the opening act declares it and no document gives the length, so it is injected and swept None / 1 / 4]
-    oblige_term=4,                     # `H-159`, swept None (control) / 1 / 4 (SHIPPED)
+    oblige_term=state_line("oath_age", "lapses"),                     # `H-159`, swept None (control) / 1 / 4 (SHIPPED)
     # `H-158` (`04 §B.7` `Seat := ( …, upkeep, … )`, `F.18`). WHAT A SEAT PAYS
     # EACH PERSON OBLIGED TO IT, PER TERM, WHEN THE SEAT DECLARES NO `upkeep` OF ITS OWN -- which is
     # every seat any builder makes today. Read at ONE place, `queries/world_q.py::upkeep_of`, which
@@ -2223,7 +2223,7 @@ DEFAULT_FIXTURES = Fixtures(
     betrayal_band_head=state_line("wrongs_by_own_side", "duty_to_head_lifts"),
     # [JUSTIFIED: v19 DUELS, ED-SC-0106 (a duel to blood needs a serious wrong); the line is the coordinator's from a reading in play, Jordan to correct]. Not `betrayal_band`: that is what
     # breaks a duty to one's own side, more than a grudge and a rival creed can carry; this is what a person may be bled for. Read against the single worst unanswered wrong, unfaded (`person_q.serious_wrong`): only a death or a wound to oneself or kin is serious, whatever else weighs as much.
-    serious_wrong=1.5,                # [JUSTIFIED: ED-SC-0106 -- the line above, Jordan to correct]
+    serious_wrong=state_line("bodily_wrong", "serious"),                # [JUSTIFIED: ED-SC-0106 -- the line above, Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the weight of the office's binding; no document gives one, so it is injected and swept 0 / 0.5 / 1.0 / 2.0, aim_gain's points]
     duty_weight=1.0,                  # `H-635`, swept 0 (control, revert) / 0.5 / 1.0 (SHIPPED) / 2.0
     # v14 B51.08 (R-4; ED-IN-0408 overwriting ED-IN-0322's stored-confidence reading): A GRIEVANCE FADES THROUGH THE ONE OWNER OF FADING. On, the deed half of
@@ -2261,7 +2261,7 @@ DEFAULT_FIXTURES = Fixtures(
     # at which two seasons, seeds 0-7, form `fight` under `enmity` more than zero and fewer than one time per seed-season, neither season above one (0 then 7; -0.08: 5 then 20).
     # [ASSUMPTION; medium; Jordan to correct; revert: -2.0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1321 -- site: Fixtures enmity_floor, graded `assumption`; no document gives the threshold, so it is read off the realm's own shares inside the band (B98.50)]
-    enmity_floor=-0.16,               # `H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)
+    enmity_floor=state_line("hatred", "may_kill"),               # `H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)
     # v12 B37.13 (`22_HAPPENINGS_C` edit 5). HOW HARD IT IS TO GET PAST A PLACE'S GUARD TO A MAN THERE: a member of `rosters.yaml: difficulty_levels`, sized by
     # `difficulty_ob`, the level of the access draw B37.14 lands (`22_HAPPENINGS_C` "Getting to him is a draw"); nothing reads it before B37.14.
     # [ASSUMPTION; medium; Jordan to correct; revert: `routine`]

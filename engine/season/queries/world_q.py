@@ -52,7 +52,7 @@ from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, 
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
-    CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
+    CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS, REALM_RUNG,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, factions_compatible, SERVES, OCCASION_ANSWERS, STRAWS, COVERT_KINDS,
     task_share, NEWCOMER_PREFIX,
@@ -69,6 +69,7 @@ from ..data.instruments import TITHE_FORM, ACCORD_FORM, INSTRUMENTS, PEACE_FORMS
 from ..data.rosters import CARD_TIES, FORM_KEY, NAMES_VOTE_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
 from ..data import claims_seed
+from ..data.states import state_line      # the Chronicle: a line no setting varies
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
@@ -3003,19 +3004,23 @@ def cut_off_by(w: World, town: str) -> tuple:
     return tuple(dict.fromkeys(out))
 
 
-def short_of_a_years_food(w: World) -> set:
-    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): the grown food held where a town draws (its own stock, the towns
-    and lords' stores `_beyond_towns` reaches for it) is less than a year of what all who eat at those towns ask. A town cut off has only its own."""
+def food_within_reach(w: World) -> dict:
+    """`{town: seasons}` OF GROWN FOOD HELD WHERE A TOWN DRAWS (its own stock, the towns and lords' stores `_beyond_towns` reaches for it), against what all who eat at those towns ask in a season;
+    a town where nobody asks for any is left out. A town cut off has only its own."""
     draw, reach = subsistence_draw(w), _beyond_towns(w)
-    year = {t: len(SEASONS_OF_YEAR) * sum(n for k, n in demanded(w, t, draw).items() if k in GROWN_KINDS) for t in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND)}
-    out = set()
-    for town in year:
+    need = {t: sum(n for k, n in demanded(w, t, draw).items() if k in GROWN_KINDS) for t in (r for r, g in w.rungs.items() if g.kind == HUNGER_KIND)}
+    out = {}
+    for town in need:
         pool = {town, *(reach.get(town, ancestry(w, town)) or ())}
-        under = pool.union(*(descendants(w, r) for r in pool & year.keys()))
-        held = sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS)
-        if held < sum(year[r] for r in pool & year.keys()):
-            out.add(town)
+        under = pool.union(*(descendants(w, r) for r in pool & need.keys()))
+        if asked := sum(need[r] for r in pool & need.keys()):
+            out[town] = Fraction(sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS), asked)
     return out
+
+
+def short_of_a_years_food(w: World) -> set:
+    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): `food_within_reach` below the line the list of states gives it."""
+    return {town for town, seasons in food_within_reach(w).items() if seasons < state_line("food_within_reach", "a_year")}
 
 
 #: Why a town goes hungry, `hunger_cause`'s answers: food war keeps from it, a harbour broken, a harvest that failed, a late ship, hands short at its sites, or more mouths than the land in reach feeds.
@@ -5578,6 +5583,20 @@ def road_cards(w: World, a: Optional[str], b: str, knower: Optional[str] = None,
     return sorted({cid: args for place, _said, cid, args in fallen if place in touched}.items())
 
 
+def _map_days(w: World, a: Optional[str], b: str, kind: str) -> Optional[int]:
+    """`road_days` before any card. A road that crosses the border goes by one of its two passes, whichever is the shorter: a leg to the pass, and the road on from it
+    (going out, the road to it and a leg). The days alone: `route` still names no path across the border, so a card on the pass, or an enemy beside that road, delays nobody on it. A ruined pass town stops nobody."""
+    na, nb = _town(w, a), _town(w, b)
+    per_leg = w.fixtures.get(f"days_per_leg_{kind}")
+    inside = nb if beyond_border(w, a) else na if beyond_border(w, b) else None
+    if inside is not None:
+        gates = [_town(w, town) for town, _land in geo_data.altonian_passes()]
+        ways = [(inside, g) if beyond_border(w, b) else (g, inside) for g in gates]
+        onward = [n for way in ways if (n := geo_data.days_between(*way, kind, fixtures=w.fixtures)) is not None]
+        return per_leg + min(onward) if onward else None
+    return per_leg if na is None or nb is None else geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
+
+
 def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller", knower: Optional[str] = None, tick: Optional[int] = None) -> Optional[int]:
     """v17 M.D1: THE DAYS OF THE ROAD FROM RUNG `a` TO RUNG `b` for `kind` (`data/geography.py::days_between`, between the settlements they are in): 0 inside one settlement and
     `None` where the road is blocked. A rung in no settlement on the map (a territory, a hand-built place), and no place at all, read one leg. A hearth is its settlement.
@@ -5585,9 +5604,8 @@ def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller", knowe
     here, there = settlement_at(w, a), settlement_at(w, b)
     if a == b or (here is not None and here == there):
         return 0
-    na, nb = _town(w, a), _town(w, b)
     per_leg = w.fixtures.get(f"days_per_leg_{kind}")
-    days = per_leg if na is None or nb is None else geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
+    days = _map_days(w, a, b, kind)
     if days is None:
         return None
     cards = [args for _cid, args in road_cards(w, a, b, knower, tick)]
@@ -7551,7 +7569,7 @@ def last_straw(w: World, harms: tuple, asked: Proposition) -> Optional[tuple]:
 
 
 WAR_ASK, WAR_APPEAL, WAR_OPEN = "ask", "appeal", "open"
-WAR_WEARY = 2          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
+WAR_WEARY = state_line("war_standing", "weary")          # the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, "two seasons standing") [ASSUMPTION; Jordan to correct]
 
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
@@ -10883,13 +10901,17 @@ def settlements_named(w: World, p: Person, named: Optional[frozenset] = None) ->
     return tuple(r for r in places_named(w, p, named) if w.rungs[r].kind in SETTLING_KINDS)
 
 
-def havens_among(w: World, stamped: tuple, known: frozenset = frozenset()) -> tuple:
+def havens_among(w: World, p: Person, stamped: tuple, known: frozenset = frozenset()) -> tuple:
     """THE `Rung`-STAMPED PLACES A PERSON MAY BE PLACED AT BY HIS OWN GOING (S-R04.c6.01 part 2, H-1347 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`, `Haven`
     from `rosters.yaml` and `move`'s `referent_class` to `Rung`]), each once, in stamp order: `stamped` (the ids `questions_for`'s splice carries as `Rung`) less every rung of a kind
     `rosters.yaml: arrival_only_kinds` names, which only a march's arrival places a person at (`_eff_move` declines it, ED-IN-0306 phase 5). The filter is HERE, at the stamper that forms the
     class, keyed by the roster and never a verb's name: `Rung` is shared and keeps every place, so `march` (a `Field`), `convene`, `seize` and the rest form as they did. Stamped as `Haven`
-    (`data/verbs.py::HAVEN_CLASS`, no collection): `move` alone declares it. `()` where no `Rung` is stamped."""
-    return tuple(dict.fromkeys(o for o in stamped if _class_as_asker_holds(w, o, known) == "Rung" and not arrival_only(w, o)))
+    (`data/verbs.py::HAVEN_CLASS`, no collection): `move` alone declares it. `()` where no `Rung` is stamped.
+    The realm itself is no place to stand: to one beyond the border who has heard of it, it is the two pass towns, the ways in (`altonian_passes`)
+    [ASSUMPTION; Jordan to correct: whoever knows of the realm from across the border knows its passes]; to anyone else it is nothing."""
+    rungs = [o for o in stamped if _class_as_asker_holds(w, o, known) == "Rung"]
+    ways_in = [town for town, _land in geo_data.altonian_passes() if town in w.rungs] if REALM_RUNG in rungs and beyond_border(w, place_of(w, p.id)) else []
+    return tuple(dict.fromkeys(o for o in rungs + ways_in if o != REALM_RUNG and not arrival_only(w, o)))
 
 
 def home_when_away(w: World, p: Person) -> tuple:
@@ -13834,7 +13856,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
     sitting = held_by_his_siege(w, p)      # v19 SIEGES: a man before the walls is offered no road away from them but a relief (`fields_in_reach`): no going, no march on a lost town
-    held_terms.append(("haven", () if sitting else tuple((r, HAVEN_CLASS) for r in havens_among(w, added, known))))
+    held_terms.append(("haven", () if sitting else tuple((r, HAVEN_CLASS) for r in havens_among(w, p, added, known))))
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
     held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
@@ -14228,6 +14250,8 @@ class WorldReader:
                 return UNKNOWN
             if subject == arg:
                 return False           # a node is not a path to itself
+            if arg != REALM_RUNG and beyond_border(self._w, subject) != beyond_border(self._w, arg):
+                return True            # people cross the border (ED-IN-0609, ED-WR-0079: envoys and trade); which way in is the road's (`road_days`). Schoenland is open to the Empire by this and still shut to the realm [ASSUMPTION; Jordan to correct]
             return bool(set(self._ancestry(subject)) & set(self._ancestry(arg)))
         if stem == "held_by":
             return any(t.kind == "hold" and t.subject == arg and t.object == subject and t.live

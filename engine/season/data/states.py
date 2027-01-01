@@ -8,7 +8,7 @@ from ..gaps import Unspecified
 from . import files
 from .rosters import load_yaml
 
-LEVELS = ("realm", "house", "town", "store", "building", "court", "post", "army", "person")
+LEVELS = ("realm", "war", "house", "town", "store", "building", "court", "post", "army", "person")
 
 
 class Figure(NamedTuple):
