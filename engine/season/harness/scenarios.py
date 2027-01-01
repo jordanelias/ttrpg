@@ -444,7 +444,7 @@ COLD_SEASONS = 4        # [canonical: proposals/2026-11-12-subsystem-audit-suite
 #: `08_FI_07` §2.0's Cut A verb set, with `examine` (B11.72) and `reconstruct` (B11.73) added as their items landed. The chooser draws from it for everyone.
 CUT_A_VERBS = frozenset({"research", "surveil", "petition", "carry", "open_case", "tell", "lie", "give", "survey", "create_record", "forge",
                          "conceal", "utter", "commit", "move", "examine", "reconstruct"})
-INQUIRY_KINDS = {"determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
+INQUIRY_KINDS = {"caught": "lost", "determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
 
 
 def disposed(w: World) -> list:
@@ -466,7 +466,8 @@ def concluded(w: World, investigator: Optional[str]) -> list:
 
 def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
     """THE INQUIRY'S ENDING, the first true of (`08_FI_03` §5; computed, stored nowhere), or `None`:
-      * `determined` -- a live disposal edge on the bench's seat names a person (`disposed`);
+      * `caught`     -- a live disposal edge on the bench's seat names the seated person (a successor may be the forger);
+      * `determined` -- such an edge names anyone else (`disposed`);
       * `fled`       -- the forger's place is outside `world_q.reach` of the investigator (the forger has no place at all once he leaves the world);
       * `rests`      -- the investigator holds a `concluded:` claim. The source's second clause, *"and his season budget is spent"*, is true at every reading
                         the runner takes (it reads an ending between seasons, once the season's budget is gone), so no budget is read here; its
@@ -474,8 +475,9 @@ def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
       * `cold`       -- `COLD_SEASONS` seasons have passed since the case opened (`CASE_OPENS`).
     A dead investigator with nobody to take up (`investigator` is `None`, or no longer in the world) leaves `fled` and `rests` unread, and `cold`
     still reads, so the run ends rather than running to the cap seatless."""
-    if disposed(w):
-        return "determined"
+    ruled = disposed(w)
+    if ruled:
+        return "caught" if investigator in ruled else "determined"
     p = w.persons.get(investigator)
     if p is not None:
         if world_q.home_of(w).get(INQUIRY_FORGER) not in world_q.reach(w, p):
@@ -644,24 +646,33 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
     """THE HOST THAT PLAYS `person` IN A SITTING (`headless --world hearing --play <id>`; `queries/inputs.py::PlayHost`, B24.05): his exchanges are read from `read` -- one line
     each, the index of the `Option` he makes (blank: the first) -- after the board, his hand and his options are printed through `out`. The rest of the world, the season's
     own acts included, is the shipped chooser's: the played form of the sitting is the automatic form with one decider swapped (REM-31's shape: no Event, carrier or id records
-    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a blank is what they think best, and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
+    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a word of the page (`play_surface.PAGE_MORE`) is answered as there, a blank leaves it to their own judgement (`None`: whatever decides for them unplayed), and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
     from ..queries.inputs import Choice, PlayHost
     from ..seam.wrappers.sigma import PROCEEDING_ROLE
 
-    def decide(view) -> Choice:
+    def decide(view) -> Optional[Choice]:
         if pages is not None:
+            if pages().left:
+                return None
             for line in pages().sitting(view):
                 out(line)
-            best = max(range(len(view.options)), key=lambda i: view.options[i].ev)
             while True:
-                text = _typed("They say (a number; blank, what they think best; or more): ", read)
+                text = _typed("They say (a number; blank, their own judgement; leave, the rest of it to them; more; or a word of their page: news, known, self): ", read)
                 if text.strip().casefold() == "more":
                     for line in pages().sitting(view, everything=True):
                         out(line)
                     continue
+                if text.strip().casefold() == "leave":
+                    pages().left = True
+                    return None
+                if (told := pages().ask(text)) is not None:
+                    out("\n".join(told))
+                    continue
                 chosen = picked(text, len(view.options))
-                if chosen is None or (not isinstance(chosen, str) and len(chosen) == 1):
-                    o = view.options[best if chosen is None else chosen[0]]
+                if chosen is None:
+                    return None
+                if not isinstance(chosen, str) and len(chosen) == 1:
+                    o = view.options[chosen[0]]
                     return Choice(o.move, o.ground, o.item, o.relation)
                 out(chosen if isinstance(chosen, str) else "One thing is said at a time.")
         out(f"-- exchange {view.n} · {view.mover} · {view.side} · issue {view.issue} · turns left {view.turns_left}")
@@ -677,7 +688,7 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
             raise SystemExit(f"{at} is not in the options 0..{len(view.options) - 1}")
         o = view.options[at]
         return Choice(o.move, o.ground, o.item, o.relation)
-    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide})
+    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide}, asks=None if pages is None else lambda pid, inp, act: pages().talk(pid, inp, act))
 
 
 def board_lines(w: World, pid: str) -> list:

@@ -14,7 +14,7 @@ from ..harness import populated
 from ..harness import whole_view as V
 from ..loop.driver import mint_token
 from ..loop.matter import _write_body
-from ..queries import world_q
+from ..queries import world_q as Q
 
 
 def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_nothing():
@@ -24,7 +24,7 @@ def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_not
         """ONE TROUBLE BROUGHT ABOUT, NOT WAITED FOR (ED-IN-0635; one stood by chance in 3 of 8 such worlds): a lord is badly hurt as the second season opens."""
         if w.tick == 1:
             step, w.step = w.step, Step.MATTER
-            who = next(h.subject for o in sorted(w.offices) if o.startswith("off_lord_terr_") and (h := world_q.hold_force(w, o)) is not None)
+            who = next(h.subject for o in sorted(w.offices) if o.startswith("off_lord_terr_") and (h := Q.hold_force(w, o)) is not None)
             body = w.persons[who].body_ceiling // 10
             _write_body(w, mint_token(w, WriteClass.MATTER), who, w.persons[who], body, observed=(Observation(who, "body", body),))
             w.step = step
@@ -40,6 +40,16 @@ def test_the_record_holds_every_act_and_every_trouble_that_stood_and_changes_not
     assert {a.id for a in V.CH._act_of(w).values()} <= set(d["acts"]) and len(told) > 5
     assert all(u in d["acts"] for a in d["acts"].values() for u in a["led"])                # every step back leads somewhere
     assert all(0 <= t["opened"] < w.tick for t in d["troubles"])
+    who = next(p for _i, p in sorted(w.persons.items()) if not p.is_cohort and Q.ambitions(w, p))
+    aim = Q.ambitions(w, who)[0]
+    stood = lambda: {r[5] for r in V._aims(w, V.Words(w, V.CH.telling(), {})) if r[:2] == [who.id, aim]}
+    assert stood() == {"held"}
+    edge = next(t for t in who.tenures if t.kind == "commit" and t.object == aim and t.live)
+    edge.until = w.tick - 1                          # given up in the last season played
+    w.discard_caches()
+    assert stood() == {"past"}
+    edge.until = None
+    w.discard_caches()
     shown = {(t["kind"], t["place"], tuple(t["sides"])) for t in d["troubles"]}
     assert shown >= {t[:3] for r in w.readings for t in r["troubles"]}
     assert all(d["troubles"][t["root"]]["root"] == t["root"] for t in d["troubles"]) and shown

@@ -80,10 +80,9 @@ def test_every_witness_holds_a_claim_naming_the_convicted():
 
 
 def test_judge_regard_signed_by_stance_toward_the_convicted():
-    """A verdict earns its judge `lean x bond` from each hearer who SAW it, and no longer a flat credit from every holder of the same pursuits: three hearers of one pursuit see the Duke sentence the party; the one
+    """A verdict earns its judge `lean x bond` from each hearer, and no longer a flat credit from every holder of the same pursuits: three hearers of one pursuit see the Duke sentence the party; the one
     with a stance FOR the party credits his judge least, the one with no stance the credit he had before the edit, the one with a stance AGAINST him the most. Read off `regard_parts(...).judged`, the Duke the
-    referent. CONTROL: with `judged_gain` 0 every hearer reads 0. NOT ASSERTED: the party's own credit. The convict holds the `oblige` to the seat, so `seen_subject` files his sighting on the SEAT, not on himself,
-    and the judge is credited to him as to a stranger (B27.03's receipt names it)."""
+    referent. CONTROL: with `judged_gain` 0 every hearer reads 0. The convict's own is `test_one_judgment_is_one_deed...`'s."""
     gain = DEFAULT_FIXTURES.get("judged_gain")
     assert gain > 0 and LEAN > 0, (gain, LEAN)
     w, d = _sentence("oblige")
@@ -170,6 +169,94 @@ def test_sentence_gain_zero_moves_no_regard():
         assert person_q.regard(w.persons[who], PARTY, off) == pytest.approx(sum(parts)), who
         assert [c for c in person_q.suffered_deeds(w.persons[who].ledger, PARTY) if c.predicate == "matter.determined"], who
         assert _fall(w, who, 1.0) > 0, who
+
+
+# --- ED-SC-0109: THE NEWS OF A SENTENCE SAYS ON WHOM IT WAS PASSED ---------------------------------------------------------------------------------------------------------------
+
+def _sentences_held(w, kind, one, other):
+    """`{person: (the sentences they hold of `one`, and of `other`)}` of everybody who did not see it done, the two themselves aside; at least one hears of it, and holds a claim about each."""
+    out = {}
+    for pid, p in w.persons.items():
+        about = {c.subject for c in p.ledger if c.predicate == kind}
+        if pid in (one, other) or not about or any(c.predicate == "seen" and getattr(c.value, "who", None) == one for c in p.ledger):
+            continue
+        assert {one, other} <= about, pid
+        out[pid] = person_q.sentenced_deeds(p, one), person_q.sentenced_deeds(p, other)
+    assert out, "nobody heard of it from afar"
+    return out
+
+
+def test_whoever_hears_of_a_sentence_holds_it_of_the_sentenced_and_not_of_the_judge():
+    """The Duke sentences the party, and the news reaches people who did not see it: they hold one sentence of the party and none of the Duke; so does whoever one of them tells. He is no threat to himself
+    by it either, only to the one he sentenced. CONTROL: the party, in the same ledgers."""
+    w, d = _sentence("oblige")
+    _witnessed(w, d, _fold(w, d, _determine("dt")))
+    assert set(_sentences_held(w, "matter.determined", DUKE, PARTY).values()) == {(0.0, -1.0)}
+    hearer = next(iter(_sentences_held(w, "matter.determined", DUKE, PARTY)))
+    told = [person_q.said_of(w.persons[hearer].ledger, x, w.fixtures) for x in (DUKE, PARTY)]
+    assert [(c.predicate, c.touched) for c in told] == [("matter.determined", PARTY)] * 2, told
+    against = lambda whom: person_q.deed_doers(w.persons[hearer].ledger, {"against": "goal"}, hearer, against=(whom,))
+    assert (against(DUKE), against(PARTY)) == ((), (DUKE,))
+
+
+def test_whoever_hears_of_an_arrest_holds_it_of_the_prisoner_and_not_of_the_officer():
+    from .test_in12_arrest import JUDGE as SEATED, PRISONER, WATCH, WATCHMAN, _act as act, _warrant_to_watchman, _world as watched
+    w, d = watched(**SEATED)
+    _warrant_to_watchman(w, d)
+    out = _fold(w, d, act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER))
+    assert _kinds(out) == ["arrest.made"], _kinds(out)
+    _witnessed(w, d, out)
+    assert set(_sentences_held(w, "arrest.made", WATCHMAN, PRISONER).values()) == {(0.0, -1.0)}
+
+
+def test_one_judgment_is_one_deed_of_the_judge_to_whoever_saw_it_heard_of_it_or_is_bound_by_it():
+    """The claims about the one judged and the seat he is bound to are the same deed as the judge's own. The convict's sighting is filed on that seat, and he reads the one deed like anyone, done to himself."""
+    w, d = _sentence("oblige")
+    for who in SIGHTED:
+        _seat_in(w, who)
+    _witnessed(w, d, _fold(w, d, _determine("dt")))
+    for p in w.persons.values():
+        mine = [(c.subject, c.touched) for c in person_q.attributed_deeds(p.ledger, DUKE) if c.predicate == "matter.determined"]
+        assert mine == [(DUKE, PARTY)], (p.id, mine)
+        assert not [c for c in person_q.leads_held(p.ledger, p.id) if c.predicate == "matter.determined"], p.id
+
+
+def test_an_arrest_whose_officer_nobody_names_is_still_a_lead_and_word_of_the_hand_settles_it():
+    """A prisoner's claim with no claim of the officer's beside it. CONTROL: the officer's own claim of it, or the word sent that names the hand, and it is his deed and no lead."""
+    from ..state.carriers import Claim
+    def held(*more):
+        w, _ = _world()
+        p = w.persons["p_other"]
+        claim = lambda n, x, k, v, touched=None: Claim(f"c_{n}", p.id, x, k, v, 1, "told_by", 90, "own", 5, touched=touched)
+        p.ledger.extend([claim("prisoner", PARTY, "arrest.made", True, PARTY), *(claim(f"more{n}", *m) for n, m in enumerate(more))])
+        return [c.id for c in person_q.leads_held(p.ledger, p.id)], [c.id for c in person_q.attributed_deeds(p.ledger, DUKE)]
+    assert held() == (["c_prisoner"], [])
+    assert held((DUKE, "arrest.made", True, PARTY)) == ([], ["c_more0"])
+    assert held((PARTY, person_q.HAND_PREDICATE, DUKE)) == ([], ["c_prisoner"])
+
+
+def test_three_condemned_by_one_judge_are_three_wrongs():
+    from ..state.carriers import Claim
+    w, _ = _world()
+    p = w.persons["p_other"]
+    p.pursuits = {"liberty": 1.0}
+    counts = []
+    for n, x in enumerate((PARTY, "p_low", "p_king")):
+        p.ledger.append(Claim(f"c_{n}", p.id, DUKE, "matter.determined", True, n, "told_by", 90, "own", touched=x))
+        counts.append(person_q.grievance_against(p, DUKE, w.fixtures, n).deeds)
+    assert 0 < counts[0] < counts[1] < counts[2], counts
+
+
+def test_many_sentences_of_one_person_count_as_one_and_an_arrest_beside_them_as_another():
+    """ED-IN-0606's rule for every other deed. The gravest stands: one passed by a judge the hearer likes weighs more than one passed by nobody they can name."""
+    from ..state.carriers import Claim
+    w, _ = _world()
+    p = w.persons["p_other"]
+    def hears(kind, n):
+        p.ledger.append(Claim(f"c_{kind}_{n}", p.id, PARTY, kind, True, n, "told_by", 90, "own", touched=PARTY))
+        return person_q.sentenced_deeds(p, PARTY, 0.5)
+    assert [hears("matter.determined", n) for n in range(5)] == [-1.0] * 5
+    assert [hears("arrest.made", n) for n in range(3)] == [-2.0] * 3
 
 
 # --- B27.29: A FAILED IMPEACHMENT COSTS THE IMPEACHER IN THE ROOM (H-672) ------------------------------------------------------------------------------------------------------

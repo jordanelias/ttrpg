@@ -984,7 +984,7 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
               besides: Optional[Tenure] = None) -> bool:
     """THE CLAIM, AS ONE PREDICATE (v10 IN-61, RS-27): may `actor` take `off`?
 
-    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST for a seat that descends by blood (`conferral: inheritance`, ED-FA-0161),
+    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST for a seat that descends by blood (`conferral: inheritance`, ED-FA-0162),
     where `successions` authors no list (the King's is a race, A-19): where its last holder died and left a living kin heir (`heir_of`, `seat_heir_order`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
     holds the title by. Never a child with a living regent, never somebody who has held it and lost or laid it down, and `off` has no live `hold` but
     `besides`. Two readers, `may_fill`'s shape: `_req_succeed` asks it BEFORE the write with the actor's live seat-holds and `besides=None`; the gate asks
@@ -1147,6 +1147,8 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
             return False
     if is_parish(off):
         return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
+    if is_parish(w.offices[via]):      # ED-SE-0120: nor does a priest name a lord, though both posts stand on one town's land: the post grants nothing
+        return False
     return purview_reaches(w, w.offices[via], off.rung)
 
 

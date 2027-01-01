@@ -450,6 +450,12 @@ def test_word_that_found_its_reader_dead_and_that_no_one_wrote_goes_back_to_no_o
     w.log.append(Event("ev", "person.died", [], [ROOT], 0, day=80))
     w.under_way[:] = [Letter("ev", "p_gone", "document_key", (0, 80), (0, 86))]
     assert deliver(d, mint_token(w, WriteClass.INTERIOR), 90).lapsed == [] and w.under_way == []
+    # nor does word of men levied from a town or of a post filled, which has an act behind it and no writer: whoever did it does not learn by it who has died
+    w.acts.append(Act("done", DUKE, "recruit", payload={"subject": "army_x"}, day=80))
+    for kind in ("men.levied", "tenure.opened", "succession.claimed"):
+        w.log.append(Event(f"ev_{kind}", kind, [], ["done"], 0, day=80))
+        w.under_way[:] = [Letter(f"ev_{kind}", "p_gone", "document_key", (0, 80), (0, 86))]
+        assert deliver(d, mint_token(w, WriteClass.INTERIOR), 90).lapsed == [], kind
 
 
 def test_a_town_entered_by_an_enemy_is_told_to_its_lord():

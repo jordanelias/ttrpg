@@ -4,20 +4,28 @@ Falsifiers: a letter answered no lands; the person asked may not admit; a holder
 """
 from __future__ import annotations
 
+from copy import copy
+from dataclasses import replace
 from types import SimpleNamespace
 
 from ..data.rosters import is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
-from ..decision.choose import deliberation_memo, fit_term, leaving_term
+from ..decision.choose import _sender_of, deliberation_memo, fit_term, leaving_term
 from ..epistemic import realm_news, told_of
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import world_q
-from ..state.carriers import Act, Scene
+from ..queries import person_q, world_q
+from ..state.carriers import Act, Scene, Tenure
 
 GUILDS = "fac_guilds"
+
+
+def _told(p, more):
+    q = copy(p)
+    q.ledger = [*p.ledger, *more]
+    return q
 
 
 def _joiner_and_admitter(w, faction):
@@ -77,6 +85,24 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     assert not land(duke) and not {t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live} & set(posts), land(duke)
     assert all(world_q.holder_faction_of(w, r) == "fac_varfell" for r in had), [world_q.holder_faction_of(w, r) for r in had]
 
+    # A HEAD WHO TAKES UP A CAUSE keeps their seat, and the land they hold stays their house's: a king sworn to the Church does not hand it his towns
+    w = build_realm(0)
+    king, church = "p_npc_020", "fac_church_of_solmund"
+    had = land(king)
+    towns = lambda f: sum(world_q.holder_faction_of(w, r) == f for r in w.rungs if w.rungs[r].kind == "territory")
+    before = towns("fac_valorsmark"), towns(church)
+    home, votes = world_q.home_settlement(w, king), world_q.town_votes(w)
+    assert king in world_q.mustered(w, home, "fac_valorsmark"), "premise"
+    assert had and "commitment.made" in _commit(w, king, church, "p_npc_021", 40)
+    assert {t.object for t in w.persons[king].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")} == {church}, "premise: sworn to the Church alone"
+    assert land(king) == had and (towns("fac_valorsmark"), towns(church)) == before, (before, towns("fac_valorsmark"), towns(church))
+    assert world_q.town_votes(w) == votes, "the house's votes went over with the oath"
+    assert king in world_q.mustered(w, home, "fac_valorsmark") and king not in world_q.mustered(w, home, church), "the king is in arms for the Church, or for nobody"
+    assert world_q.sworn_faction(w, king) == church, "and for the law he rules by, he is the Church's"
+    next(t for t in w.persons[king].tenures if t.kind == "commit" and t.live and t.object == church).until = w.tick      # he gives that word up too, and is sworn to nobody
+    w.discard_caches()
+    assert (towns("fac_valorsmark"), towns(church)) == before, "a head sworn to nobody lost their house its land"
+
 
 def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
     """C4: the refusal of a `confer` on someone not yet there calls them into being, at the seat's place, a friend of whoever raised them; then the same `confer` seats them."""
@@ -120,6 +146,12 @@ def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
     assert fills(seat) - {holder} <= told_of(w, left), "whoever may fill it is not owed the news"
     # a death's closure names the seat and not the hold (`state/gate.py`, `Subject.seat`)
     assert fills(seat) - {holder} <= told_of(w, SimpleNamespace(kind="tenure.closed", changes=[SimpleNamespace(subject=seat)])), "a post a death emptied is told to nobody"
+    # and when somebody has the post again, as when another lord filled it while they were away; a post nobody sits in is not "filled"
+    filled = SimpleNamespace(kind="tenure.opened", changes=[SimpleNamespace(subject=seat)])
+    assert not told_of(w, filled), "CONTROL: nobody sits in it"
+    w.add_tenure(Tenure("t_new", next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)), seat, "hold", w.tick))
+    w.discard_caches()
+    assert fills(seat) - {holder} <= told_of(w, filled), "whoever may fill it never hears who has it"
     assert not realm_news("rung.ceded"), "a private gift of land rides to every town"
 
 
@@ -210,3 +242,126 @@ def test_a_head_counts_their_own_house_when_asked_to_leave_it():
             t.until = w.tick
     w.discard_caches()
     assert cost("fac_valorsmark") == house, "a head no longer sworn to their house paid nothing to leave it"
+
+
+def test_a_believer_is_held_back_from_an_enemy_creed_and_one_who_has_turned_is_drawn_to_it():
+    """One measure both ways: what a joining costs is how much further the house joined stands from their faith than the house left. The record says faith where it was faith.
+    FALSIFIERS: the old faith's believer and the same person with no faith at all pay alike; one whose faith has turned from their house is not drawn away by it; a lord who only shares a creed is."""
+    from ..decision.choose import felt_for, leaving_steps
+    w = build_realm(0)
+    church, old = "fac_church_of_solmund", "fac_restoration_movement"
+    joins = lambda to: SimpleNamespace(verb="commit", subject=to, operands={})
+    steps = lambda p, to: leaving_steps(p, joins(to), w.fixtures, {})
+    for house, other, own_faith, their_faith in ((old, church, "einhir_restoration", "solmund_orthodoxy"), (church, old, "solmund_orthodoxy", "einhir_restoration")):
+        p = next(w.persons[x] for x in sorted(world_q.members(w, house)) if not w.persons[x].is_cohort and not any(t.kind == "kin" for t in w.persons[x].tenures))
+        p.conviction = {own_faith: 5}
+        believing = steps(p, other)
+        p.conviction = {}
+        faithless = steps(p, other)
+        assert believing["faith"] < 0 == faithless["faith"] and believing["sworn_lord"] == faithless["sworn_lord"], (house, believing, faithless)
+        p.conviction = {their_faith: 5}
+        assert steps(p, other)["faith"] > 0 and felt_for(p, joins(other), w.fixtures, {}) == "faith", (house, steps(p, other))
+    p.conviction = {"solmund_orthodoxy": 5}      # a churchman still: a house of no creed is a step away from what he believes, and no more than that
+    assert steps(p, old)["faith"] <= steps(p, "fac_guilds")["faith"] < 0
+    duke = w.persons[world_q.hold_force(w, "off_duke_varfell").subject]
+    assert steps(duke, old)["faith"] == 0, "a lord left their own house for a movement because they share its faith"
+
+
+def test_a_letter_gets_no_yes_for_a_house_thought_less_of_than_their_own(monkeypatch):
+    """`joinable`'s rule by the other road: a Cardinal's offer of the Church, put in the hand of a leader of the Restoration, asks him for an answer (he may refuse it) and its terms ask only where he thinks
+    better of the Church than of his own. FALSIFIER: the terms ask one who favours his own house, as they did in season 2 of every world."""
+    from .test_in10_record_operands import _resolve
+    church, who, cardinal = "fac_church_of_solmund", "p_npc_041", "p_npc_013"
+    w = build_realm(1)
+    w.step, w.frozen = Step.RESOLVE, False
+    d, p = SeasonDriver(w), w.persons[who]
+    offer = Act(id="letter", actor=cardinal, verb="covenant", via="off_cardinal_prudence", payload={"subject": church, "to": who, "form": "homage"}, form=WROTE)
+    assert "covenant.offered" in [e.kind for e in _resolve(w, d, offer)]
+    held = next(t for t in w.tenures if t.kind == "hold" and t.object == "rec:letter" and t.live)
+    held.until = w.tick
+    w.add_tenure(type(held)("t_letter", who, "rec:letter", "hold", w.tick))
+    w.discard_caches()
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "covenant.offered"])
+    assert world_q.terms_in_hand(w, p) == ("rec:letter",), "a yes was asked of him"
+    w.add_tenure(type(held)("t_kin", who, cardinal, "kin", w.tick))      # family he knows to be of it: then the yes is open to him, whatever he thinks of the house
+    w.discard_caches()
+    assert world_q.house_named(p.ledger, cardinal) == church and set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}
+    next(t for t in p.tenures if t.id == "t_kin").until = w.tick
+    w.discard_caches()
+    assert world_q.terms_in_hand(w, p) == ("rec:letter",)
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
+    mine = next(t for t in p.tenures if t.kind == "commit" and t.live and t.object == "fac_restoration_movement")
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 0.1)
+    assert church not in world_q.terms_in_hand(w, p), "no better than his own"
+    mine.until = w.tick
+    w.discard_caches()
+    assert church in world_q.terms_in_hand(w, p), "one of no house may say yes to a house they think at all well of"
+    monkeypatch.setattr(world_q, "opinion_of", lambda w_, p_, f: 1.0 if f == church else 0.0)
+    assert set(world_q.terms_in_hand(w, p)) == {church, "rec:letter"}, "control: nobody could ever be won over by letter"
+
+
+def test_whoever_leads_a_house_openly_is_known_for_it_on_the_first_day_and_its_other_people_are_not():
+    """FALSIFIERS: the Confessor, an inquisitor, the head of a house or a neighbour cannot say whose the Restoration's leaders are; the realm at large can, unheard; somebody of the movement who leads nothing is known."""
+    from ..boot.realm import _settlement_of
+    from ..data.rosters import HEAD_SEAT
+    w = build_realm(0)
+    movement, leaders = "fac_restoration_movement", {"p_npc_003", "p_npc_041"}
+    knows = lambda who: {p for p in w.persons if p != who and world_q.house_named(w.persons[p].ledger, who) == movement}
+    homes = world_q.home_of(w)
+    sitting = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in {*HEAD_SEAT.values(), "off_cardinal_justice", "off_senior_inquisitor"}}
+    for who in leaders:
+        town = _settlement_of(w, homes.get(who))
+        neighbours = {p for p in w.persons if _settlement_of(w, homes.get(p)) == town}
+        assert town is not None and len(sitting) >= 8 and sitting | neighbours <= knows(who) | {who}, (who, (sitting | neighbours) - knows(who))
+    assert len(knows("p_npc_041")) < len(w.persons) / 2, "he holds no post, and everybody knew him"
+    quiet = set(world_q.members(w, movement)) - leaders
+    assert quiet and not any(knows(who) for who in quiet), {who: knows(who) for who in quiet}
+
+
+def test_word_of_whose_somebody_is_passes_on_and_the_last_heard_stands_where_no_post_says():
+    """One told of a joining knows the house by it. FALSIFIERS: a telling drops the house; one since heard to leave a house, or to join another, is still taken for its own; a promise to something that is
+    no house reads as one; a lord heard to take up a cause is no longer known for the house whose seat they sit in."""
+    from ..queries.person_q import said_of
+    from ..state.carriers import Event
+    from ..state.ids import H
+    w = build_realm(0)
+    who, church, movement, teller = "p_npc_041", "fac_church_of_solmund", "fac_restoration_movement", "p_npc_020"      # the King, whose town has not heard
+    w.persons[teller].ledger = [c for c in w.persons[teller].ledger if c.subject == who and c.predicate == "commitment.made"]      # all he has to say of him
+    act = Act(id="a_tell", actor=teller, verb="tell", payload={"subject": who, "said": said_of(w.persons[teller].ledger, who, w.fixtures)})
+    w.acts.append(act)
+    ev = Event(H(w.world_seed, w.tick, teller, "ev:news.told:a_tell"), "news.told", [], [act.id], w.tick, "Success", ())
+    w.log.append(ev)
+    d = SeasonDriver(w)
+    d.act_of[ev.id] = act
+    unheard = {p for p in w.persons if world_q.house_named(w.persons[p].ledger, who) is None}
+    d.witness(mint_token(w, WriteClass.INTERIOR), [ev])
+    told = [(p, c) for p in sorted(unheard) for c in w.persons[p].ledger if c.subject == who and c.predicate == "commitment.made" and c.chain == (teller,)]
+    assert told and all(world_q.house_named(w.persons[p].ledger, who) == movement for p, _ in told), told
+
+    hearer, word = told[0]
+    said = lambda kind, house, when, whom=who: replace(word, id=f"c_{kind}_{when}", subject=whom, predicate=kind, touched=house, when=when)
+    read = lambda *claims, whom=who: world_q.house_named([*w.persons[hearer].ledger, *claims], whom)
+    assert read(said("commitment.ended", movement, 2)) is None
+    assert read(said("commitment.made", movement, 2), said("commitment.ended", movement, 2)) is None
+    assert read(said("commitment.ended", movement, 2), said("commitment.made", church, 2)) == church
+    assert read(said("commitment.made", "prop_npc_041", 2)) == movement
+    duke = world_q.hold_force(w, "off_duke_varfell").subject
+    assert read(whom=duke) == read(said("commitment.made", church, 2, duke), whom=duke) == "fac_varfell"
+    # what a ruling says of the one it was given on: the judge's seat is not theirs
+    bench = "off_cardinal_justice"
+    ruled = [replace(word, id=f"c_ruled_{x}", subject=x, predicate="matter.determined", value=True, touched=None, when=3) for x in (bench, who)]
+    assert read(*ruled) == movement and who not in person_q.holders_named([*w.persons[hearer].ledger, *ruled], bench), "the condemned was taken for the judge"
+    judge, closed = "p_npc_038", replace(word, id="c_left", subject=bench, predicate="tenure.closed", value=True, touched=None, when=2)
+    asked = _told(w.persons[hearer], [replace(word, id="c_sits", subject=bench, predicate="held_by", value=judge, touched=None), *ruled])
+    assert _sender_of(asked, bench, w.fixtures, None) == judge, "a ruling was heard as the post changing hands"
+    assert who not in person_q._sat(asked, bench), "the condemned sat in judgment, as others count what was done to whom"
+    assert person_q.vacant_named([closed], bench) and person_q.vacant_named([closed, *ruled], bench), "a ruling from an empty post filled it"
+    seated = [replace(c, predicate="tenure.opened") for c in ruled]
+    assert not person_q.vacant_named([closed, *seated], bench), "control: an appointment does"
+    assert read(*seated) == church, "control: a seat given names its house"
+    # and it is not the first thing forgotten, as the rest of what was known on the first day is
+    q = w.persons[hearer]
+    q.ledger = [*q.ledger, replace(word, id="c_old", predicate="calamity_blamed_on", touched=None, when=-2), replace(word, id="c_first", when=-2)]
+    rank = person_q.held_longer(q, frozenset(), 9)
+    newest = [c for c in q.ledger if c.subject == who and c.predicate == "commitment.made"]
+    assert {c.id: rank(c) for c in newest}[word.id] == 2 > rank(next(c for c in q.ledger if c.id == "c_first")) == rank(next(c for c in q.ledger if c.id == "c_old"))

@@ -155,3 +155,19 @@ def test_an_idle_sight_is_forgotten_before_who_struck_them():
     assert not {"other", "other_killing", *(c.id for c in news)} & left() and kept | {"mate"} <= left(), left()
     witness.forget(w, token, p, len(keeps) + 2, frozenset())                       # then the harm to a housemate, and the idle sights, all but the newest
     assert kept <= left() and "mate" not in left(), left()
+
+
+def test_a_lord_does_not_forget_who_serves_under_him():
+    """ORDERS: gossip past the cap pushes out neither the newest holder of a post he commands, nor that a post stands empty, nor the oaths sworn to him. CONTROL: the word a newer one has replaced goes, and so does gossip of its age."""
+    w = build_realm(SEED)
+    lord, man, post, empty = w.persons["p_npc_020"], "p_npc_070", "off_grand_master", "off_lord_terr_T2"
+    said = lambda cid, subject, predicate, value, when: Claim(cid, lord.id, subject, predicate, value, when, "firsthand", 100, "own")
+    lord.ledger[:] = [said("old", post, "hold", "p_npc_035", 0), said("new", post, "hold", man, 1), said("gone", empty, sorted(person_q.HOLD_CLOSE_KINDS)[0], True, 1),
+                      said("founded", "off_priest_terr_T4", sorted(person_q.SEAT_FOUNDING_KINDS)[0], True, 1), said("oath", "p_npc_006", person_q.DUTY_TAKEN, True, 1), said("talk", "set_s_036", "grain.scarce", True, 1)]
+    lord.ledger += [said(f"g{i}", f"rumour_{i}", "grain.scarce", True, 5) for i in range(50)]
+    w.tick = 6
+    w.step = Step.WITNESS
+    witness.forget(w, mint_token(w, WriteClass.INTERIOR), lord, 20, frozenset())
+    left = {c.id for c in lord.ledger}
+    assert len(left) == 20 and {"new", "gone", "founded", "oath"} <= left and not {"old", "talk"} & left, left
+    assert man in person_q.commanded_read(lord)

@@ -71,7 +71,7 @@ def test_the_four_stems_read_army_state():
     reader = world_q.WorldReader(w, DUKE)
     assert [_state(w, rid)[s] for s in STEMS] == [False] * 4, "an empty army has nothing for the four verbs to do"
     # men put in the trained pool by a spoken command (the doctrine's step forms and assigns its own, v19 ARMIES)
-    assert [e.kind for e in _step(w, rid, "recruit", cohort="cohort_set_s_026", troop_type="levy", count=100)] == ["army.recruited"]
+    assert [e.kind for e in _step(w, rid, "recruit", cohort="cohort_set_s_026", troop_type="levy", count=100)] == ["army.recruited", "men.levied"]
     assert [_state(w, rid)[s] for s in STEMS] == [True, False, False, False]
     assert [e.kind for e in _step(w, rid, "form_unit")] == ["army.formed"]
     assert [_state(w, rid)[s] for s in STEMS] == [False, True, False, False], "the unit is formed with its doctrine role, empty, and the men wait for it (not understrength: the assign step fills it)"
@@ -232,7 +232,7 @@ def test_a_commander_who_fears_a_neighbour_spends_the_season_drilling_a_unit(mon
     march = Act(id="d_march", actor=DUKE, verb="march", payload={"subject": "set_s_016"}, via=DUKE_SEAT)
     assert sides_of(w, march, "set_s_016", "a field")[0], "control: his men can march"
     with undrawn(w):
-        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
+        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.drilled"]
     assert _rec(w, rid)["units"][0].get("drill", 0) == 0 and world_q.armies_to_drill(w, duke) == ()
     assert sides_of(w, march, "set_s_016", "a field")[0] == [], "men at drill do not march"
     assert world_q.fields_in_reach(w, duke) == () and world_q.army_at_drill(w, duke), "and he is offered no march that would be refused"
@@ -250,7 +250,7 @@ def test_an_army_still_on_a_war_footing_is_stood_down_before_anybody_is_drilled(
     with undrawn(w):
         assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
         assert _rec(w, rid)["footing"] == "peace" and _rec(w, rid)["units"][0]["drill"] == -1
-        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _rec(w, rid)["units"][0].get("drill", 0) == 0
+        assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.drilled"] and _rec(w, rid)["units"][0].get("drill", 0) == 0
 
 
 def test_a_commander_before_a_town_drills_nobody_though_his_men_come_from_where_he_lives(monkeypatch):
@@ -300,23 +300,30 @@ def test_one_who_sets_his_army_to_drill_plans_no_march_with_it():
     assert planned([drill, march], ()) == ["order_unit", "march"] == planned([drill, march], due, computed=False)
 
 
-def test_what_a_commander_fears_is_a_power_he_dislikes_beside_his_own_land_or_a_war(monkeypatch):
-    """`unfriendly_near`, unpatched: with no war, a neighbour he thinks well of, or has not heard of, is no reason to drill; one he dislikes is; one he dislikes far off is not; and a war he knows of is, whoever is near."""
+def test_what_a_commander_fears_is_a_neighbour_who_gives_cause_or_a_war(monkeypatch):
+    """`unfriendly_near`, unpatched: with no war, a neighbour whose ruler he dislikes by less than a step is no reason to drill, and one he dislikes by a full step is, but not far off. Nor need he dislike them: a wrong to his
+    house, a demand of it, or men they raise within the year each gives cause, and men raised longer ago does not. A war he knows of is cause, whoever is near."""
     w, _rid = _army()
     duke, crown, other = w.persons[DUKE], "fac_valorsmark", "fac_hafenmark"
     lands = {"set_s_026": crown, "set_s_016": other}
     monkeypatch.setattr(world_q, "holder_faction_of", lambda w_, r: lands.get(r))
     monkeypatch.setattr(world_q, "_wars_known", lambda *_a: ())
-    mind = {"opinion": -1, "heard": {other}, "beside": True}
-    monkeypatch.setattr(world_q, "propositions_heard", lambda *_a: mind["heard"])
-    monkeypatch.setattr(world_q, "opinion_of", lambda *_a: world_q.INDIFFERENCE + mind["opinion"])
     here, there = (world_q.enclosing_territory(w, r) for r in ("set_s_026", "set_s_016"))
+    mind = {"regard": 0.0, "beside": True, "harms": (), "demand": None}
+    monkeypatch.setattr(world_q, "regard", lambda _p, who, _fx: mind["regard"] if who == world_q.head(w, other) else 0.0)
+    monkeypatch.setattr(world_q, "harms_between", lambda _w, _p, _own, target: mind["harms"] if target == other else ())
+    monkeypatch.setattr(world_q, "demand_standing", lambda _w, own, _target: mind["demand"] if own == other else None)
     monkeypatch.setattr(world_q.geo_data, "adjacent_territories", lambda: {here: (there,)} if mind["beside"] else {})
-    assert here != there and world_q.unfriendly_near(w, duke, crown)
-    for change in ({"opinion": 1}, {"heard": set()}, {"beside": False}):
+    duke.ledger[:] = []
+    w.tick = 6
+    step = world_q.MEMBER_BAND
+    for change, feared in (({}, False), ({"regard": step * 0.9}, False), ({"regard": step}, True), ({"regard": step, "beside": False}, False), ({"harms": ((5, 1, "c"),)}, True), ({"demand": "a demand"}, True)):
         was, _ = dict(mind), mind.update(change)
-        assert not world_q.unfriendly_near(w, duke, crown), change
+        assert here != there and world_q.unfriendly_near(w, duke, crown) is feared, change
         mind.update(was)
-    mind["beside"] = False
+    for when, feared in ((6 - len(world_q.SEASONS_OF_YEAR), False), (5, True)):
+        duke.ledger[:] = [Claim("c_stir", DUKE, world_q.head(w, other), "army.recruited", True, when, "told_by", 100, "own")]
+        assert world_q.unfriendly_near(w, duke, crown) is feared, when
+    duke.ledger[:], mind["beside"] = [], False
     monkeypatch.setattr(world_q, "_wars_known", lambda *_a: ("a war",))
     assert world_q.unfriendly_near(w, duke, crown)

@@ -515,7 +515,15 @@ def test_an_order_is_weighed_by_who_he_believes_holds_the_seat_now():
     handed = Seen(stratum="social", who="p_c")      # whoever only handed the paper on is not its giver
     p.ledger[:] = [news(i, *c) for i, c in enumerate([(SEAT, held, "p_a", 0), ("p_a", "exists:Person", 0, 1), ("rec:x", "record.given", True, 1), ("rec:x", "seen", handed, 1),
                                                       ("rec:x", "dispensation.issued", True, 2), ("rec:x", "seen", given, 2)])]
-    assert stance_referent(p, Candidate("comply", "rec:x", {ISSUER_SEAT_KEY: SEAT}), w.fixtures) == "p_a"
+    regarded = lambda: stance_referent(p, Candidate("comply", "rec:x", {ISSUER_SEAT_KEY: SEAT}), w.fixtures)
+    assert regarded() == "p_a"
+    # whom the paper names, where he saw nobody give it: before whoever he believes holds the seat, after whoever he saw, and never himself
+    paper = lambda by: news(9, "rec:x", "content:dispensation", tuple(sorted({"to": (OTHER,), "by": by}.items())), 2)
+    p.ledger.append(paper("p_b"))
+    assert regarded() == "p_a", "the one seen wins"
+    for by, who in (("p_b", "p_b"), (OTHER, "p_c")):
+        p.ledger[:] = [news(0, SEAT, held, "p_c", 0), paper(by)]
+        assert regarded() == who, by
 
 
 def _mature_all(w, d, rec):

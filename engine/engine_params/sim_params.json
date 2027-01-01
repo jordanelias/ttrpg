@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 634,
-    "uncited": 512,
+    "total": 644,
+    "uncited": 522,
     "of_which_assumption_grade": 7
   },
-  "count": 634,
+  "count": 644,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 76,
+    "engine.season": 77,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 338,
     "engine.season.realm": 11
   },
   "params": [
@@ -194,7 +194,7 @@
         ],
         "fac_varfell": [
           "off_duke_varfell",
-          8000,
+          6000,
           null
         ],
         "fac_hafenmark": [
@@ -300,6 +300,17 @@
       "module": "engine.season",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-06`'s value, named once so `wound_step` is derived from the fixture's own scale and not typed beside it",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._DEED_DOERS_SIDE",
+      "name": "_DEED_DOERS_SIDE",
+      "value": -1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/data/goals.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -951,11 +962,11 @@
     {
       "key": "engine.season.SEEN_KEPT_MOST",
       "name": "SEEN_KEPT_MOST",
-      "value": 256,
+      "value": 2048,
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/person_q.py",
-      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]",
+      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons, each with the copy they choose by and the lists they pick what to tell from; no result reads it]",
       "citation": null,
       "citation_grade": null
     },
@@ -1026,6 +1037,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.WAR_MEANS",
+      "name": "WAR_MEANS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "the different soft means a head has tried before war is open to them (`means_tried`) [ASSUMPTION; Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.WAR_STRAW_GRADE",
       "name": "WAR_STRAW_GRADE",
       "value": 1,
@@ -1044,17 +1066,6 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, \"two seasons standing\") [ASSUMPTION; Jordan to correct]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season._DEED_DOERS_SIDE",
-      "name": "_DEED_DOERS_SIDE",
-      "value": -1,
-      "kind": "scalar",
-      "module": "engine.season",
-      "file": "engine/season/queries/world_q.py",
-      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -4221,6 +4232,39 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.ruler_safe_seasons",
+      "name": "ruler_safe_seasons",
+      "value": 8,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, eight seasons]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ruler_plot_seasons",
+      "name": "ruler_plot_seasons",
+      "value": 4,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, a plot laid four seasons before]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ruler_mortal_share",
+      "name": "ruler_mortal_share",
+      "value": 0.01,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: proposals/2027-01-01-three-rulers/01_FOR_THE_BUILDER.md section 4, \"all but never kills\"; the share is an ASSUMPTION for Jordan to correct, 0 the control of absolute immunity]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.majority_years",
       "name": "majority_years",
       "value": 16,
@@ -4466,6 +4510,56 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2386`, swept 0 / 100 / 200 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.lesson_ceiling",
+      "name": "lesson_ceiling",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2431`, swept 2 / 3 (SHIPPED) / 7 (any rank can be taught)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.rise_by_use",
+      "name": "rise_by_use",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2432`, swept 0 (control) / 1 / 2 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.judge_law",
+      "name": "judge_law",
+      "value": [
+        0.7,
+        0.1
+      ],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2433`, swept (1.0, 0.0) (control) / (0.7, 0.1) (SHIPPED) / (0.4, 0.2)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.skill_seen",
+      "name": "skill_seen",
+      "value": [
+        1,
+        4
+      ],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2435`, swept None (control) / (1, 4) (SHIPPED) / (0, 5)",
       "citation": null,
       "citation_grade": null
     },
@@ -6641,6 +6735,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1361`, swept None (control) / minor (SHIPPED) / moderate",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.talk_patience",
+      "name": "talk_patience",
+      "value": 6,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2424`, swept 1 (no second question of the same person) / 3 / 6 (SHIPPED) / 12",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.press_weighs",
+      "name": "press_weighs",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2425`, swept 0 (pressing changes nobody's answer, the control) / 1 (SHIPPED) / 3",
       "citation": null,
       "citation_grade": null
     },

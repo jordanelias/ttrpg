@@ -58,6 +58,10 @@ def _drive(seats, answer):
             msg = json.loads(line)
             if "approach" in msg:                       # v17 M.D3, M.D10: somebody comes to ask for a day: what they would say of themselves
                 reply = {"answer": None}
+            elif "asked" in msg:                        # FIELDWORK: a question put to them: what they would say of themselves
+                reply = {"say": None}
+            elif "follow_up" in msg:
+                reply = {"ask": None}
             elif "deliberation" in msg:                 # `halt`: stopped at every opening, as the in-process run asks at every one
                 asked.append(msg)
                 reply = {"pick": answer(msg), "halt": True}
@@ -130,6 +134,10 @@ def test_a_row_done_or_turned_away_this_season_is_marked_spent():
             msg = json.loads(self.out.getvalue().splitlines()[-1])
             if "approach" in msg:
                 return json.dumps({"answer": None}) + "\n"
+            if "asked" in msg:
+                return json.dumps({"say": None}) + "\n"
+            if "follow_up" in msg:
+                return json.dumps({"ask": None}) + "\n"
             pages.append(msg)
             rows = msg["offer"]["rows"]
             sure = [i for i, r in enumerate(rows) if (r["candidate"]["verb"], r["candidate"]["subject"]) == ("revoke", "off_duchess_hafenmark")]      # first: no king may strip a duchy

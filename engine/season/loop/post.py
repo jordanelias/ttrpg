@@ -186,7 +186,7 @@ def deliver(self, token, last: int) -> Post:
         day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
         if day is None and x.to not in w.persons or x.lost:
             # nobody writes back to say that whoever took it is dead; and nobody WROTE the word of a death or a lost town (AFTERMATH), nor what no act caused
-            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT, SERVICE_RUN_OUT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None and (e.kind != TENURE_CLOSED or x.to == act.sent_to):     # v19 JOINING: whoever gave up a post wrote to nobody who may fill it
+            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT, SERVICE_RUN_OUT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None and (e.kind not in (TENURE_CLOSED, *world_q.SEAT_OPENING_KINDS, world_q.MEN_LEVIED) or x.to == act.sent_to):     # v19 JOINING: whoever gave up a post wrote to nobody who may fill it
                 back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
                 queue.append(Letter(x.event, act.actor, x.channel, x.until, back, about=x.to))
             continue

@@ -234,11 +234,14 @@ def seat(w: World) -> str:
 def field_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:
     """THE SCENARIO'S ENDING, read off the world (`scenarios.Scenario.ending`): `line_extinct` for a seat with no person; `holds_both` when the seat's faction
     holds both settlements, `loses_both` when the other does (by the aggressor's own `seize` after a `Won` on a march into held land, B23, or a `surrender`:
-    both write the `hold`, and a holder is read where `world_q.holder_faction_of` reads it); `time` when no season is left; else `None`."""
+    both write the `hold`, and a holder is read where `world_q.holder_faction_of` reads it); `time` when no season is left; else `None`.
+    A seat of no faction (a successor) reads only `time`."""
     if pid is None or pid not in w.persons:
         return "line_extinct"
     mine = world_q.faction_holding(w, pid)
     held = {world_q.holder_faction_of(w, rung) for rung in (HOME, TARGET)}
+    if mine is None:                                          # a successor of no faction has neither side to win or lose with
+        return "time" if seasons_left <= 0 else None
     if held == {mine}:
         return "holds_both"
     if len(held) == 1 and None not in held:

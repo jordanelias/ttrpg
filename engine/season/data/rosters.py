@@ -1236,7 +1236,7 @@ def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
 
 
 WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(SITE_KINDS), set(MATERIALS))      # `build` alone reads it, and it builds sites
-PLANNABLE = tuple(roster("plannable"))      # v19 PLANS: the buildings a plan may be drawn for in play
+PLANNABLE = tuple(sorted(roster("plannable")))      # v19 PLANS: the buildings a plan may be drawn for in play
 if not set(PLANNABLE) <= set(WORKS_NEEDS):
     raise ValueError(f"`plannable` names {sorted(set(PLANNABLE) - set(WORKS_NEEDS))}, which `works_needs` cannot raise")
 
@@ -1647,6 +1647,7 @@ SUCCESSIONS = {str(k): ((str(v),) if isinstance(v, str) else tuple(str(t) for t 
 # (`rosters.yaml: continuation_ties`, ORDERED). The reader per member is `queries/world_q.py::_TIE_READERS`,
 # cross-checked there at import (`data/` may not import `queries/`, `SUCCESSIONS`' reason).
 CONTINUATION_TIES = roster("continuation_ties", ordered=True)
+SAFE_HOUSES = tuple(sorted(roster("safe_houses")))     # ED-FA-0129: the three houses whose leaders are largely immune to death (`world_q.ruler_spared`)
 # r2 `05` RULED (b), `ARCH F.17`: HOW A SEAT TAKES ON THOSE WHO SERVE IT, the
 # third basis beside the two above and bound the same way. `Office.__post_init__` refuses a value
 # off it; `loop/predicates.py::_req_oblige` admits an `oblige` only to a seat whose `binds` is on it.
@@ -1799,6 +1800,9 @@ PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # tol
 OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the verbs whose offer is not made twice
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
 OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
+PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
+QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
+SOFT_MEANS = {verb: tuple(at) for verb, at in roster_map("soft_means", "values").items()}
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
 GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that serve an ambition or hurt it
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
@@ -2039,7 +2043,7 @@ ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
 SEAT_HEIR_ORDER = roster("seat_heir_order", ordered=True)
 if set(SEAT_HEIR_ORDER) != set(ESTATE_HEIR_ORDER):
     raise Unspecified("`rosters.yaml: seat_heir_order` names other roles than `estate_heir_order`", "rosters.yaml",
-                      needs=f"an order of {sorted(ESTATE_HEIR_ORDER)}", law="ED-FA-0161 -- one family, two orders")
+                      needs=f"an order of {sorted(ESTATE_HEIR_ORDER)}", law="ED-FA-0162 -- one family, two orders")
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
     raise Unspecified(f"`rosters.yaml: estate_heir_order` names {sorted(set(ESTATE_HEIR_ORDER) - KIN_ROLES)!r}, no `kin_roles` member", "rosters.yaml",
                       needs=f"members of {sorted(KIN_ROLES)}", law="B37p.03 -- the heir's precedence is read off a kin edge's role")
@@ -2506,7 +2510,7 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
         law="B12b.19 -- a share is a part of a stock handed over (A-56); a member no arithmetic can apply would be a choice nothing performs")
-# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interview` and `interrogate` carry as a choice.
+# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interrogate` carries as a choice.
 # Ordered, because `choice_sourced` fans the Candidates in this order; exactly `calm` (the default and the control: no level) and `press`. Refused at import for any other roster.
 QUESTIONING_LEVELS = roster("questioning_levels", ordered=True)
 QUESTIONING_KEY = "questioning"
@@ -2735,6 +2739,11 @@ ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
 #: v19 JOINING: the factions that are a cause or a faith, not a house (`rosters.yaml: cause_templates`): a house's head converts to one in their seat.
 #: v19 JOINING: `{house: the house it serves}` (`rosters.yaml: factions.serves`).
 SERVES = roster_map("factions", "serves")
+#: `{house: the cast ids who lead it openly}` (`rosters.yaml: factions.openly_led_by`).
+OPENLY_LED_BY = roster_map("factions", "openly_led_by")
+for _name in OPENLY_LED_BY:
+    require_member(_name, FACTIONS, f"`factions.openly_led_by` names {_name!r}, which is not a faction", "rosters.yaml -- factions",
+                   law="a house somebody leads openly is a faction the roster names", needs="key it by a `token_class: faction` name")
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
 THEIRS_WORTH = roster_map("theirs_worth", "worth")
@@ -3158,6 +3167,7 @@ def check_capability_fixtures(fixtures: dict) -> None:
 # Events of named kinds and never stored. This loader keeps the rows' shape and refuses a bad one; what a row MEANS is the fold's,
 # `queries/clock.py::clock_fold`, and the attribution an Event carries into it is `queries/world_q.py::clock_events`'.
 # ---------------------------------------------------------------------------
+_OTHER_FACTION = "other"     # roster-exempt: this loader's own grammar too, whoever is not of the faction a feeder's other cell names (`queries/clock.py::OTHER`, the same word)
 _ANY_FACTION = "any"     # roster-exempt: this loader's own grammar, the token a feeder writes for "every faction" (no member is spelt here)
 
 
@@ -3204,6 +3214,8 @@ def _load_clocks(rows, kinds, factions) -> dict:
     def _faction(v, where):
         if v == _ANY_FACTION:
             return None
+        if v == _OTHER_FACTION:
+            return v
         if v not in factions:
             bad.append(f"{where}: {v!r} is neither `{_ANY_FACTION}` nor one of `rosters: factions` {sorted(factions)}")
             return None
@@ -3233,6 +3245,8 @@ def _load_clocks(rows, kinds, factions) -> dict:
                 bad.append(f"{where}: sign {f['sign']!r} is not +1 or -1")
             if not is_number(f["weight"]) or f["weight"] < 0:
                 bad.append(f"{where}: weight {f['weight']!r} is no number not below 0")
+            if _OTHER_FACTION in (f["actor_faction"], f["against"]) and {f["actor_faction"], f["against"]} <= {_ANY_FACTION, _OTHER_FACTION}:
+                bad.append(f"{where}: `{_OTHER_FACTION}` beside no faction: other than whom?")
             feeders.append(ClockFeeder(f["kind"], f["sign"], f["weight"], _faction(f["actor_faction"], where), _faction(f["against"], where)))
         bands = []
         for i, b in enumerate(row.get("bands") or ()):
@@ -3356,7 +3370,7 @@ OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() i
 def church_faction() -> Optional[str]:
     """THE CHURCH, structurally (v12 B21d.04's reading, moved here as its one owner at B21d.06): the faction Proposition id the `church_influence` row's
     feeders name as an actor's faction, read from the row and named nowhere in code; `None` where they name none (or several)."""
-    named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None}
+    named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None, _OTHER_FACTION}
     return next(iter(named)) if len(named) == 1 else None
 
 

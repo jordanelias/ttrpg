@@ -64,7 +64,7 @@ def test_a_telling_carries_the_hand():
     """W tells J what he saw: J names K as the doer of V's death, holds the deed as an act of K's, and judges K by the told half."""
     w, tell, claims = _world("on")
     said = tell(W, K)
-    assert said == Said(V, DIED, True, 100, (), SIGHTING), said
+    assert said == Said(V, DIED, True, 100, (), SIGHTING, as_of=(0, 0)), said
     ledger = w.persons[J].ledger
     assert _doers(w, J) == (K,)
     assert [c.chain for c in claims(J, DIED)] == [(W,)] and [c.chain for c in claims(J, SEEN_PREDICATE)] == [(W,)]

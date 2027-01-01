@@ -28,6 +28,7 @@ from engine.season.seam.wrappers import pool, sigma
 from engine.season.state.carriers import Act, Person, Question
 from engine.season.state.gate import WriteClass
 from ..harness.flat_fold import flat_fold
+from ..queries.world_q import presence_map
 from .test_in10_record_operands import _resolve
 
 pytestmark = pytest.mark.flat_fold
@@ -115,7 +116,11 @@ def _world(monkeypatch, planted=True):
 
 
 def _train(w, d, pid, key="inquiry", act_id="tr"):
-    return [e.kind for e in _resolve(w, d, Act(id=f"{act_id}_{pid}", actor=pid, verb="train",
+    """One lesson from somebody better who is there (ED-FA-0158)."""
+    teacher = next(x for who in presence_map(w).values() if pid in who for x in who if x != pid and not w.persons[x].is_cohort)
+    w.persons[teacher].capability = {**w.persons[teacher].capability, key: 7}
+    w.fixtures = w.fixtures.sweep("lesson_ceiling", 7)      # the lifepath's rank is where lessons stop: what is read here is that the key it grants can rise
+    return [e.kind for e in _resolve(w, d, Act(id=f"{act_id}_{pid}", actor=teacher, verb="train",
                                                 payload={"subject": pid, "kind": key}))]
 
 

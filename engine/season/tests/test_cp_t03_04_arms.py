@@ -69,7 +69,7 @@ def test_only_the_authored_capabilities_hold_arms_at_landing_not_the_overlay():
     from ..harness.corpus_run import cast_overlay
     authored = {f"p_{cid.lower().replace('-', '_')}": cast.capabilities_of(r)[KEY]
                 for cid, r in cast.load().items() if KEY in cast.capabilities_of(r)}
-    assert len(authored) == 16, authored        # ED-WR-0130: five more
+    assert len(authored) == 17, authored        # ED-WR-0130: five more
     seen = 0
     for seed in (0, 1, 2):
         got = {}
@@ -189,7 +189,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
-    assert len(authored) == 16 and set(authored.values()) == {3, 4, 5}, authored        # ED-WR-0130: five more, at 3, 4 and 5
+    assert len(authored) == 17 and set(authored.values()) == {3, 4, 5}, authored        # ED-WR-0130: five more, at 3, 4 and 5
     assert _a_season_of_fights(w, skip=authored, rounds=2) == 6          # two rounds, so whoever the first mints a rank rolls again while he holds it
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
@@ -236,9 +236,10 @@ def test_train_raises_a_held_arms_and_mints_a_first_rank():
     holder, other = "p_low", "p_mid"
     w.persons[holder].capability = {KEY: 2}
     w.persons[other].capability = {}
+    w.persons["p_other"].capability = {KEY: 5}        # a lesson needs a better teacher (ED-FA-0158)
     got = {}
     for pid in (holder, other):
-        act = Act(id=f"tr_{pid}", actor=pid, verb="train", payload={"subject": pid, "kind": KEY})
+        act = Act(id=f"tr_{pid}", actor="p_other", verb="train", payload={"subject": pid, "kind": KEY})
         got[pid] = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))]    # B22.13: `train` contests `a task`, so the fold is handed the band the lesson drew
     assert got == {holder: ["capability.raised"], other: ["capability.raised"]}, got
     assert w.persons[holder].capability == {KEY: 3}

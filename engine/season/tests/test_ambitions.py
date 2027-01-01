@@ -55,7 +55,8 @@ def test_an_aim_weighs_double_on_a_post_holder_and_not_on_another_house(realm):
     member = copy.copy(confessor)
     member.tenures = [t for t in confessor.tenures if t.kind != "hold"]
     assert _pull(w, confessor, "arrest", leader) == 2 * _pull(w, member, "arrest", leader) > 0
-    assert _pull(w, by["Uta Falkenrath"], "open_case", confessor.id) > 0 == _pull(w, by["Uta Falkenrath"], "fight", confessor.id)          # to curb a rival is not to strike him
+    wronged = _heard(by["Uta Falkenrath"], (confessor.id, "case.opened", by["Uta Falkenrath"].id))
+    assert _pull(w, wronged, "open_case", confessor.id) > 0 == _pull(w, wronged, "fight", confessor.id)          # to curb a rival is not to strike him
     assert _pull(w, king, "arrest", leader) == _pull(w, outsider, "arrest", leader) == 0
     assert "Valorsmark" not in PQ._member_of(by["Inge Baralta"])          # sworn to the King is not of the King's house: she wants the crown herself
 
@@ -190,3 +191,33 @@ def test_the_three_rulers_like_each_other_little_and_each_wants_something_of_the
                 assert -2 < PQ.regard(p, x.id, w.fixtures) < 0
     wants = {x.holder: x for x in w.fixtures.get("own_wants") if x.after is None}
     assert [(wants[p.id].about, wants[p.id].sign, wants[p.id].met) for p in three] == [("r_valoria", 1, None), (three[0].id, -1, "off_king"), (three[0].id, -1, "off_king")]
+
+
+def test_favour_follows_the_last_thing_done_and_turns_within_a_season(realm):
+    """ED-FA-0144. Toward the Confessor the Duchess has no fixed side: they throw out a case against her and she would rather favour than curb them; they open one and it is the other way about, whichever came first.
+    Anybody in a post goes easier on whoever last helped their house; only whom a goal says is to be used is curbed for a wrong by it."""
+    w, by = realm
+    duchess, king, confessor, duke = by["Inge Baralta"], by["Almud Almqvist"], by["Arne Himlensendt"].id, by["Magnus Vaynard"].id
+    helped, wronged = ((confessor, kind, duchess.id) for kind in ("matter.dismissed", "case.opened"))
+    for deeds, last in (((), 0), ((helped,), 1), ((wronged,), -1), ((wronged, helped), 1), ((helped, wronged), -1)):
+        p = _heard(duchess, *deeds)
+        assert PQ.last_use(p, confessor) == last
+        favour, curb = _pull(w, p, "oblige", "off_confessor"), _pull(w, p, "open_case", confessor)
+        assert (favour > 0) - (favour < 0) == last == (curb < 0) - (curb > 0), deeds
+    forgiven = _heard(duchess, wronged)
+    forgiven.stance = [*duchess.stance, (confessor, 0.0, 0.0, 5, 0.0, 0)]
+    assert PQ.last_use(forgiven, confessor) == 0
+    thanked = _heard(duchess, wronged, helped)
+    thanked.stance = [*duchess.stance, (confessor, 0.0, 0.0, 9, 0.0, 0)]
+    assert PQ.last_use(thanked, confessor) == 1          # to forgive a wrong is not to forget a help
+    ceded = (duke, "rung.ceded", king.id)
+    town = next(t.places[0] for t in king.tenures if t.kind == "hold" and t.live and t.places)
+    for blow in ((duke, "war.declared", "fac_valorsmark"), (duke, "siege.pressed", town)):
+        assert PQ.last_use(_heard(king, ceded, blow), duke) == -1, blow
+    assert PQ.last_use(_heard(duchess, (duke, "rung.ceded", duchess.id), (duke, "siege.pressed", "set_s_001")), duke) == 1          # the King's town is no concern of her house
+    assert _pull(w, _heard(king, ceded), "give", town, to=duke) == 0          # a rival for the throne is spared and not favoured
+    assert not [row for row in duchess.stance if row[0] == confessor]
+    assert _pull(w, _heard(king, (duke, "rung.ceded", king.id)), "open_case", duke) < 0
+    assert _pull(w, _heard(king, (duke, "case.opened", king.id)), "open_case", duke) == 0 == _pull(w, king, "open_case", duke)
+    layman = copy.copy(by["Dalla Virke"])          # who holds no post bargains for no house
+    assert _pull(w, _heard(layman, (duke, "rung.ceded", layman.id)), "open_case", duke) == 0

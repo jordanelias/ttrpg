@@ -79,7 +79,7 @@ def test_a_seat_that_descends_by_blood_goes_to_kin_before_the_officers(roles, he
 def test_a_seat_filled_as_its_row_says_is_not_inherited(seat):
     w, (brother,) = _bereaved(seat, ("sibling",))
     assert not G.may_claim(w, brother, w.offices[seat], set())
-    if seat == VARFELL:         # and the house's officers contest it while the family lives (ED-FA-0161)
+    if seat == VARFELL:         # and the house's officers contest it while the family lives (ED-FA-0162)
         assert any(G.may_claim(w, p, w.offices[seat], {t.object for t in w.seat_holds(p)}) for p in _sitters(w, G.claim_titles(w, seat)))
 
 
