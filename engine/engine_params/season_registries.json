@@ -6659,6 +6659,9 @@
             "person.died",
             "rung.razed"
           ],
+          "slights": [
+            "bond.refused"
+          ],
           "unsent": [
             "plot.laid",
             "record.forged",

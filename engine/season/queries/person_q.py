@@ -52,7 +52,7 @@ from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEE
 from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
+from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, FOREIGN_CAST, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
 from ..data.rosters import ERRAND_SEP, BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, PLOT_PREDICATE, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import PROCLAIMED                       # the verbs that proclaim an order (`ORDER_GIVEN_KINDS`)
@@ -2706,9 +2706,38 @@ def word_against(p: Person, predicate, offer) -> float:
     return max(0.0, -_lean(projected_axes(p), predicate)) if isinstance(predicate, str) else 0.0
 
 
+#: The kinds by which a paper of somebody's own goes out on a cause: an order or an offer (a paper seized is theirs to read and not their word).
+PUT_OUT_KINDS = frozenset(k for v, r in VERB_TABLE.items() if r.weighs_lean and v != "commit" for k in r.emits)
+
+
+def _own_sides(p: Person, fx) -> dict:
+    """THE SIDES `p` HAS THEMSELF TAKEN IN THE REALM'S QUARRELS, `{axis: {side}}`: of each ambition they are pledged to, an offer having pledged its maker to what it was for, until they let the pledge go; and of the
+    newest paper they remember putting out (`PUT_OUT_KINDS`), where it is newer than every pledge of theirs in that quarrel, kept or let go. Somebody who leaves a house is still pledged to the aims they had there. Own state and own ledger only."""
+    axis_of = {g.id: g.axis for g in _goals.world_rows(fx) if g.axis is not None}
+    sides: dict = {}
+    newest: dict = {}
+    for t in p.tenures:
+        if t.kind == "commit" and t.object in axis_of:
+            axis, side = axis_of[t.object]
+            newest[axis] = max(newest.get(axis, -1), t.since if t.live else t.until)
+            if t.live:
+                sides.setdefault(axis, set()).add(side)
+    sent = {c.subject for c in p.ledger if c.doer == p.id and c.predicate in PUT_OUT_KINDS}
+    papers: dict = {}
+    for c in p.ledger:
+        said = content_said(c) if c.subject in sent else None
+        if said is not None and (x := said.get("terms")) in axis_of and c.when > newest.get(axis_of[x][0], -1):
+            papers.setdefault(axis_of[x][0], []).append((c.seen_at, axis_of[x][1]))
+    for axis, put_out in papers.items():
+        sides.setdefault(axis, set()).add(max(put_out)[1])
+    return sides
+
+
 def cause_against(p: Person, terms: Optional[str], fx) -> float:
     """HOW FAR THE CAUSE `terms` GOES AGAINST `p`'S OWN HOUSE AND FAITH, in stance steps: read by every act that puts their name to one, a pledge, an order or an offer (rows that `weighs_lean`), beside `word_against`. An ambition of another
-    house weighs by the side `p`'s own takes in its quarrel (`_stake`) and by how far `p` shares that house's faith (`faith_in`); where `p`'s takes no side in that quarrel, mildly by the worst that house's ambitions are to it, and the house's own creed by that worst itself. A quarrel `p` is `undecided` in gives no side at all, and leaves their faith. Half as much for one who holds no post. `0.0` for
+    house weighs by the side `p`'s own takes in its quarrel (`_stake`) and by how far `p` shares that house's faith (`faith_in`); where `p`'s takes no side in that quarrel, mildly by the worst that house's ambitions are to it, and the house's own creed by that worst itself. A quarrel `p` is `undecided` in gives no side at all, and leaves their faith. WHERE THEIR HOUSE GIVES THEM NO SIDE IN ITS QUARREL, THEIR OWN WORD DOES: one they have given for another side
+    (`_own_sides`) weighs as a strong side; and with no word of their own either, a foreign power's aim to take the realm or part of it weighs mildly against it for everyone of a house of the realm,
+    since to care nothing for a quarrel is no reason to help. Half as much for one who holds no post. `0.0` for
     what they lean to, for their own house's, and for terms that are no cause. A weight: somebody with reason enough still signs. [ASSUMPTION; Jordan to correct: faith counts as much as a strong side]"""
     goal = _goals.goal(terms, fx) if isinstance(terms, str) else None
     house = org_faction(goal.org_kind, goal.org) if goal is not None else FACTION_BY_PROP.get(terms)
@@ -2722,6 +2751,12 @@ def cause_against(p: Person, terms: Optional[str], fx) -> float:
     theirs = min((sign * sides[strength] for g in _goals.world_rows(fx) if org_faction(g.org_kind, g.org) == house and not open_(g) for sign, strength in (_stake(mine, g)[0],)), default=0.0)
     sign, strength = (0, "mild") if goal is None else _stake(mine, goal)[0]
     side = 0.0 if goal is not None and open_(goal) else sign * sides[strength] if sign else theirs if goal is None else min(0.0, theirs) * sides["mild"]
+    if goal is not None and goal.axis is not None and (not sign or open_(goal)):
+        own = once_as_they_stand(p, ("own_sides", fx), lambda: _own_sides(p, fx)).get(goal.axis[0])
+        if own:
+            side = -sides["strong"] if own - {goal.axis[1]} else 0.0
+        elif goal.deeds == "take" and house in FOREIGN_CAST and mine:
+            side = -sides["mild"]
     return max(0.0, -(side + faith_in(p, house, fx))) * fx.get("ambition_steps" if office_factions(p) else "ambition_steps_member")
 
 
