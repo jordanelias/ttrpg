@@ -48,7 +48,7 @@ from ..data import affiliations as _aff
 from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, HOMAGE_PREDICATE
+from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed, is_tie
 from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, BROKEN_OATH
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
@@ -454,8 +454,8 @@ def harms_known(p: Person) -> tuple:
 
 
 def oaths_kept(p: Person) -> frozenset:
-    """ED-FA-0144: what nobody forgets of a homage of theirs that stands: that it was sworn."""
-    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and t.object.startswith(f"{HOMAGE_PREDICATE}:"))
+    """ED-FA-0144: what nobody forgets of a homage or an accord of theirs that stands: that it was sworn."""
+    return frozenset((t.object, "commitment.made") for t in p.tenures if t.kind == "commit" and t.live and is_tie(t.object))
 
 
 def oaths_broken(p: Person, x: str) -> list:

@@ -39,7 +39,7 @@ import dataclasses
 
 import pytest
 
-from ..data.instruments import homage_to
+from ..data.instruments import tie_of
 
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
@@ -390,7 +390,7 @@ def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
 @pytest.mark.parametrize("post", [False, True])
 def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     """ED-FA-0144. The head of a house swears homage to a lord of another, by a paper in hand or by post: both keep their word to it, it binds, and they are of their own house as before. CONTROLS: a second word with no second
-    paper is refused; no lease and no accord is made on a house, a yes to which would be to join it."""
+    paper is refused; no lease is made on a house, a yes to which would be to join it."""
     w, d = _world()
     if post:
         _move(w, OTHER, "R")
@@ -401,10 +401,10 @@ def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     w.add_tenure(Tenure("sworn", OTHER, "prop:own", "commit", since=0))
     w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
     w.tick += 1
-    for form in ("farm", "accord") if post else ():
+    for form in ("farm",) if post else ():
         assert "covenant.offered" not in _draw(w, d, house, form=form, key=f"cv_{form}")
     assert _draw(w, d, house, form="homage") == ["covenant.offered"]
-    tie = homage_to(DUKE, OTHER)
+    tie = tie_of("homage", DUKE, OTHER)
     assert w.records["rec:cv_c"].subject_matter["terms"] == tie and w.propositions[tie].subject == DUKE
     assert not covenant_in_force(w, "rec:cv_c") and _commits_formed(w, tie) and _commits_formed(w, house) == []
     assert _accepts(w, d, tie) == ["commitment.made"]
@@ -416,7 +416,7 @@ def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
     w.discard_caches()
     assert not covenant_in_force(w, "rec:cv_c")
     _resolve(w, d, Act(id="cv_t", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": house, "to": third, "form": "homage"}))
-    assert w.records["rec:cv_t"].subject_matter["terms"] == homage_to(DUKE, third) and not covenant_in_force(w, "rec:cv_c")
+    assert w.records["rec:cv_t"].subject_matter["terms"] == tie_of("homage", DUKE, third) and not covenant_in_force(w, "rec:cv_c")
 
 
 def test_homage_is_offered_to_people_of_any_house_by_one_of_the_house_they_speak_for():
@@ -495,7 +495,7 @@ def test_homage_is_a_promise_and_a_broken_one_a_grave_wrong_either_way():
     w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
     w.tick += 1
     _draw(w, d, house, form="homage")
-    tie, lord, man = homage_to(DUKE, OTHER), w.persons[DUKE], w.persons[OTHER]
+    tie, lord, man = tie_of("homage", DUKE, OTHER), w.persons[DUKE], w.persons[OTHER]
     march = lambda who, by, n: w.persons[who].ledger.append(Claim(f"m{n}", who, by, "march.declared", True, w.tick, "told_by", 100, "own", 50 + n, touched=who))
     third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))
     march(DUKE, OTHER, 0)
