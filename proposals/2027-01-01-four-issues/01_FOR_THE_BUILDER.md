@@ -12,7 +12,7 @@ Rulings answered: `ED-FA-0153`, `ED-FA-0156`; beside them `ED-IN-0607` and `0611
 | **Birth is read from faith** | `person_q.heritage_regard` colours regard for a *southern* Einhir by the observer's stand on `einhir_restoration`, which is about the old faith. Nobody's view of caste is read. By it 36 of the 46 named would think less of any southerner (of the named, only the Duke is written as one today) |
 | **The Church's aim at heretics does nothing** | its two goals carry no `deeds:`, "until there is a deed of heresy" (`rosters.yaml: goal_deeds`). `offences.yaml` has no heresy |
 | **Old rites** | a shrine can be open, shut, pulled down or mended. Nobody does anything *at* one |
-| **Altonia** | the road was shut by two faults, mended in this session's first pull request. The Emperor's letters (`deck/outside.yaml`) have no sender, no addressee, and nothing follows from them |
+| **Altonia** | with the road shut, the three dealt with Princess Elske alone, whose husband is one of them. The road was shut by two faults, mended in this session's first pull request. The Emperor's letters (`deck/outside.yaml`) have no sender, no addressee, and nothing follows from them |
 | **Burial** | nothing. After a death there is an estate and an heir |
 | **Dress, tongue** | nothing, and nothing proposed: no act would read them |
 
@@ -100,7 +100,7 @@ Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHON
 | heresy charged | 0 | 0 | 0 |
 | shrines shut | 0 | 0 | 0 |
 | Church sentences on people outside it: before, after | 8, 0 | 3, 3 | 2, 6 |
-| dealings between the three Altonians and the realm: before, after | 297, 189 | 114, 52 | 623, 126 |
+| dealings between the three Altonians and the realm: road shut, *before*, after | 37, 297, 189 | 16, 114, 52 | 37, 623, 126 |
 
 **Births alone** (two seasons, `heritage_regard` as it ships): birth decided 57 of 108, 42 of 93 and 50 of 124 refusals of southerners. The King refused most in all three (15, 13, 18); southerners refused one another for it. So the reading comes first.
 

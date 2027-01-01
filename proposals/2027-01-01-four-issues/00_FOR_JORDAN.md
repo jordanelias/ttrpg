@@ -60,7 +60,7 @@ Three worlds of four seasons, with and without a rough build of part of this.
 - **Caste showed.** In each world 69 to 78 refusals were decided by southern birth, about a quarter of all that southerners met. In one, the King's two children turned the Duke away 22 times. But two people made more than half of them, and they were mostly refusals to talk or to plot. One in all three worlds was about a post and none about a hearing, so asking for a post is on the list.
 - **Births alone went wrong.** The game now judges a southerner by what one thinks of the *old faith*, and the King, who doubts the caste, refused southerners most. That is mended first.
 - **The rites were kept** 19 or 20 times a world, 4 or 5 of them hidden. Most came at once, in the first season, which needs mending. **Nobody was charged:** no churchman had seen one, and most parishes have no priest yet.
-- **Altonia came alive from mending the road.** <!-- BASE --> Whether it matters that Doukas lives at the pass was not tried by itself.
+- **Altonia came alive from mending the road.** Before, the three Altonians dealt with one person in the realm, Princess Elske, the wife of one of them (16 to 37 times). After, they dealt with many (114 to 623). Whether it matters that Doukas lives at the pass was not tried by itself.
 
 ## For you
 
