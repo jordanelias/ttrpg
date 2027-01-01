@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
-from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, ALSO_KEY, UNLESS_KEY
+from ..data.instruments import ACCORD_FORM, HOMAGE_FORM, TIE_FORMS, is_tie, tie_of, ALSO_KEY, UNLESS_KEY
 from ..data.verbs import counterparty_of
 from engine.substrate.names import CANONICAL
 
@@ -586,8 +586,11 @@ class Words:
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
         said = d.get("said")
         if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
+            if d.get("form") in TIE_FORMS:          # ED-FA-0144: it is drawn up for the maker's house and rests on the two
+                about = tie_of(d["form"], act.actor, d["to"])
+                whom = self.name(about)
             p = self.w.propositions.get(about)
-            said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
+            said_only = p is not None and p.mood != "WAR" and not str(about).startswith("fac_") and not is_tie(about)           # nothing is granted out of a thing merely said
             form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
         if kind == "demand.made" and (asked := self.w.propositions.get(f"demand:{act.id}")) is not None:

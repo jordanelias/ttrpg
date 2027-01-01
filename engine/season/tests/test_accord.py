@@ -9,11 +9,13 @@ import random
 import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.instruments import tie_of
+from ..data.instruments import ALSO_KEY, tie_of
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, faction_prop_id
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH, options
+from ..harness.act_render import Words
+from ..harness.chronicle import telling
 from ..harness.populated import build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..epistemic import deed_touch
@@ -88,7 +90,13 @@ def test_an_accord_is_drawn_for_the_kings_house_and_on_no_other_matter():
     w.propositions["prop_said"] = Proposition("prop_said", "HOLDS", king, "bond.refused", True, 0)
     for on in ("prop_war", "prop_said", CROWN):
         assert draft("accord", on) == (["covenant.offered"] if on == CROWN else ["covenant.refused"]) and draft("tribute", on) == ["covenant.offered"], on
-    assert Q.faction_of(_accord(), other) == HAF
+    w = _accord()
+    assert Q.faction_of(w, other) == HAF
+    d, drawn = SeasonDriver(w), Act("a_again", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": _terms(w), "to": other, "form": "accord", ALSO_KEY: "case.opened"})
+    assert _fold(w, d, drawn) == ["covenant.offered"] and w.records["rec:a_again"].subject_matter["terms"] == _terms(w), "sent again with the one more promise she asked for"
+    for subject in (CROWN, _terms(w)):
+        told = Words(w, telling(), {p.id: p.name for p in w.persons.values()}).act(Act("a_told", king, "covenant", payload={"subject": subject, "to": other, "form": "accord"}), "covenant.offered")
+        assert told == "King Almud Almqvist offered the accord of Duchess Inge Baralta with King Almud Almqvist"
     # FORMS (v19): and what is offered at all -- only for a reason, one way drawn by appeal, whatever order the ways were listed in
     _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates()
     _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing()
@@ -322,7 +330,7 @@ def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothi
 
 def test_a_promise_costs_what_it_commits_the_giver_to():
     """ED-FA-0144. Accepting somebody binds one's land to their house, so the same duchess reads the same paper as dearer from the King, whose house would have the throne hers would, than from one of no house; and it is
-    land made over from anybody. CONTROL: homage, which asks a gift and binds no land, is worth the same to her from either."""
+    land made over from anybody, each territory of it: a head left with little gives up little. CONTROL: homage, which asks a gift and binds no land, is worth the same to her from either."""
     w = build_realm(0)
     king, duchess = (Q.hold_force(w, HEAD_SEAT[h]).subject for h in ("Valorsmark", "Hafenmark"))
     nobody = next(p.id for p in w.persons.values() if not p.is_cohort and not any(p.id in person_q._sat(w.persons[duchess], s) for s in w.offices))
@@ -331,6 +339,11 @@ def test_a_promise_costs_what_it_commits_the_giver_to():
         return terms_worth(w.persons[duchess], {"form": form}, None, maker, w.fixtures)
     assert worth("accord", king) == worth("accord", nobody) - w.fixtures.get("ambition_steps")
     assert worth("homage", king) == worth("homage", nobody)
+    before, mine = worth("accord", king), [t for t in w.persons[duchess].tenures if t.kind == "hold" and t.live and t.object.startswith("terr_")]
+    assert len(mine) == 6
+    mine[0].until = w.tick          # she has lost one territory, and has that much less to give up
+    w.discard_caches()
+    assert worth("accord", king) == before + person_q.OWN_WORTH["charge"]
 
 
 def _let_go(w, d, who, day):
