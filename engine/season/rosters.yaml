@@ -3925,17 +3925,12 @@ rosters:
     source: >-
       v11 CR-27 (B10-13), M9 taken (a) (`workplans/valoria_master_workplan_v11_part6.md` M9): the cell lie.
     note: >-
-      WHICH VERBS SAY A FALSE VALUE OF A CLAIM THE SPEAKER HOLDS -- a list of verbs. Read in
-      `decision/options.py::opening_set`, person-side and World-free (AX-2): a listed row copies
-      `queries/person_q.py::lie_said_of` onto the Act where an unlisted row copies `said_of`, and is formed only
-      while `Fixtures lie_offered` is True. The roster names the verb and the loader VALIDATES it against the row's
-      typed cell: no verb name is spelt in code. ONE LOADER, `data/verbs.py::LIE_VERBS`, refused at import when a
-      member names a verb the table lacks or one whose cell names no `own_ledger` conjunct (a row that carries no
-      `said` has nothing to make false). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and
-      the `lie` row, its alignment cells and `lie_offered`.]
-      B10.61 READING, KEPT: it is a setting, not a decline (it picks the false-value reader and gates `lie` on `lie_offered`).
-      Without it `lie` forms on 2405, 2394 and 2606 more (person, question) pairs at seeds 0-2 and carries the claim as held,
-      not a false value, on 1858, 1828 and 1884 others (191 pairs at lap 0 on each seed).
+      WHICH VERBS SAY WHAT IS FALSE -- a list of verbs. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): a listed row
+      copies one of `queries/person_q.py::lies_worth_telling` onto the Act where an unlisted row copies `said_of`, is formed only where there is one
+      (a lie serves its teller, LIES) and only while `Fixtures lie_offered` is True. No verb name is spelt in code. ONE LOADER,
+      `data/verbs.py::LIE_VERBS`, refused at import when a member names a verb the table lacks or one whose cell names no `own_ledger` conjunct (a row
+      that carries no `said` has nothing to make false). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and the `lie` row, its
+      alignment cells and `lie_offered`.]
     values: [lie]
 
   filing_verbs:
@@ -5353,7 +5348,7 @@ rosters:
       answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
       (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
-    values: ["impeachment.failed", "duty.declined", "plot.declined"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
+    values: ["impeachment.failed", "duty.declined", "plot.declined", "lie.called"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
 
   deed_touches:
     source: >-
@@ -5369,7 +5364,7 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed]
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, lie.called]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5381,6 +5376,7 @@ rosters:
       case.opened:         {doer: actor, touched: subject, weigh: none, patient: false}
       challenge.issued:    {doer: actor, touched: subject, weigh: none, patient: false}
       plot.laid:           {doer: actor, touched: subject, weigh: none, patient: false}
+      lie.called:          {doer: actor, touched: to, weigh: harm, patient: false}       # LIES: a liar caught out wronged whoever they lied to
       detention.ended:     {by: pardon, doer: actor, touched: of_subject, weigh: none, patient: false, wrong: false}
       rung.ceded:          {by: give, doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       succession.claimed:  {doer: actor, touched: actor, weigh: none, patient: false, wrong: false}      # ED-FA-0144: done for whoever claims; no claim is stamped, `ambition_side` reads it
