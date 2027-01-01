@@ -13,7 +13,7 @@ The Chronicle is a part of the game, as fieldwork and the social contest are. No
 
 It makes situations and does not tell stories. Whoever reads it finds the story.
 
-**One choice is yours**, in section 7: whether the Chronicle may set the pace.
+**It never sets the pace** (`ED-WR-0136`, Jordan: "never set the pace, true events only as they happen").
 
 ## 1. The whole view
 
@@ -103,7 +103,7 @@ Accidents (weather, sickness, a letter from abroad) go on being drawn as now, at
 
 **What this amends in the decks.** They already draw in those bound by a tie. This adds the shared wrong and the shared seat as grounds, and the mark on a person's own plea, where today only an office's matters are marked. It also changes the decks' own brake, which narrows the rule if more than one named person in ten is drawn in. Here 25 to 30 in 70 would qualify. I would hold the brake for each strife instead of for the realm: **no strife draws in more than one named person in ten, the closest first.** And their test stands: if people drawn by what they share do no more about a strife than strangers would, drawing together is dropped.
 
-**Pace.** As written, the Chronicle sets none. A card is played when its state crosses the line, never held back or hurried. Section 7 puts that to you.
+**Pace.** The Chronicle sets none (`ED-WR-0136`). A card is played when its state crosses the line, never held back or hurried. Some seasons will be crowded and some empty.
 
 ## 4. Who sees what
 
@@ -150,13 +150,8 @@ STRIFE DECK, DENSITY, GATHERINGS, CLOSINGS, the private and office cards and the
 
 ## 7. For Jordan
 
-**One choice that makes a different game.** May the Chronicle set the pace?
-
-- **No (recommended, and written above).** The world runs on its own causes. Some seasons will be crowded and some empty. What you read is always what happened, when it happened.
-- **Accidents only.** Fewer storms and fevers fall when the realm is full of strife, and the usual number when it is quiet. True events are never touched. The weather would then depend on politics, though nobody in the world could tell.
-- **Everything.** A strife that has come about may be held back or hurried. This is nearest to RimWorld's Cassandra, who alternates stretches with and without great threats. The rhythm is best, and a town that has starved for two seasons may wait its turn to matter.
-
 **Assumed, for you to correct:**
+- Accidents such as weather and sickness go on being drawn as today, whatever strife is open.
 - The whole view stays closed to a player in play, by your ruling of November (A-49).
 - The struggle for the throne and independence from Altonia are shown in the era but do not end one by themselves.
 
