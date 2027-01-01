@@ -20903,7 +20903,7 @@
             "form": "abridged"
           },
           "proceeds_note": "B24p.16 (RD \u00a7D.1, R6): a telling is a passing word put to one man, abridged. Read by the seam (B24p.19), which deleted B05.25's interim `governing:` and `opposed_attribute:` from this row.",
-          "requires": "the teller holds a claim on the subject, and the person told is with the teller",
+          "requires": "the teller holds a claim on the subject, and the person told is with the teller, or is written to",
           "requires_typed": {
             "all": [
               {

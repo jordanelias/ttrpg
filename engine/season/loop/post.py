@@ -18,7 +18,7 @@ from typing import Any, NamedTuple
 
 from ..data.days import FIRST_DAY, LETTERS, day_after
 from ..data.verbs import SCHEDULED_KIND, VERB_TABLE, WRIT_ANSWERS
-from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
+from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS, WRITTEN_TELLINGS
 from ..epistemic import _public_edge_ends, _seat_place, declared_on, realm_news
 from ..queries import world_q
 from ..queries.person_q import addressees_of
@@ -59,7 +59,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
     """`fan` with everything that is still on its way taken out of it and put in `World.under_way`. `papers`: `{Event id: [(document, is it proclaimed)]}`; `channel`: what a letter's reader
     learns of it by where no channel had admitted him. `taken`: `{(who took a letter on the road, Event id): the Record it is}`: it goes to him as it would have gone to whom it was for, and
     of him, `forestalled` (`(person, Event id)`), nothing is on its way."""
-    w, sent, about, relayed = self.w, {}, {}, {}
+    w, sent, about, relayed, told = self.w, {}, {}, {}, set()      # `told`: LETTERS, the Events of what was told by letter
     admitted = {(pid, e.id) for pid, e, _ch in fan}
     for pid, e, _ch in fan:
         if e.id in about:
@@ -79,8 +79,11 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
+        if act.verb in WRITTEN_TELLINGS and act.form in LETTERS:      # LETTERS: what is told in writing is between the writer and its reader, and nothing of it waits on an answer
+            told.add(e.id)
+            realm = False
         # a paper the act made (a writ, a warrant) is made where it is written and is known there
-        if not docs and e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
+        elif not docs and e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
             here_, there, riding = road_of(w, e, act.actor, act.sent_to)
             days = world_q.road_days(w, here_, there, "rider")
             if days or (days == 0 and riding is not None):      # one riding to the very town it is written in reads it when they arrive
@@ -105,14 +108,20 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
     for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
         if about[e.id] is not None:
             _act, to, public, summons, far = about[e.id]
-            fan = fan + [(aid, e, channel) for aid in sorted(to) if (aid, e.id) not in admitted and (public or aid in summons or aid not in w.persons or far)]
+            fan = fan + [(aid, e, channel) for aid in sorted(to) if (aid, e.id) not in admitted and (public or aid in summons or aid not in w.persons or far or e.id in told)]
     here = []
     for pid, e, ch in fan:
         if about[e.id] is None:
             here.append((pid, e, ch))
             continue
         act, to, public, _summons, far = about[e.id]
-        if far is not None and ch in IN_THE_ROOM:           # who saw it written did not see it answered: they hear of it as the writer does, or as their town does
+        if e.id in told:
+            if pid not in to:
+                if pid == act.actor:
+                    here.append((pid, e, ch))      # the writer knows at once that they wrote, and the room nothing
+                continue
+            ch = channel
+        elif far is not None and ch in IN_THE_ROOM:           # who saw it written did not see it answered: they hear of it as the writer does, or as their town does
             if pid not in to and not public:
                 continue
             ch = channel if pid in to else BY_NEWS
