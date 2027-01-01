@@ -48,7 +48,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM, 
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
+from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, cohort_weights, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -148,7 +148,7 @@ from .person_q import _KIND_STRATA, _filed, _named_deeds, _touched, deed_doers, 
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, PASSING_VERBS, VERDICT_VERBS, VOCATION_SOURCED
-from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, STRENGTH_CLAIM, is_dearth_claim, opinion
+from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, STRENGTH_CLAIM, believed_strength, is_dearth_claim, latest_claim, opinion
 from ..state.containment import edge_named
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
@@ -5387,6 +5387,29 @@ def numbers_shown(w: World, rung: Optional[str], side: Optional[str] = None) -> 
     men = host_men(w, defenders(w, town, side) if side is not None else townsfolk(w, town), side)
     step = 10 ** (len(str(men)) - 1)
     return (Observation(town, STRENGTH_CLAIM, (2 * men + step) // (2 * step) * step),)
+
+
+def believed_defenders(w: World, p: Person, town: str) -> float:
+    """ED-SE-0125: HOW MANY MEN `p` BELIEVES WOULD DEFEND `town`: with no word of it, what is common knowledge, the men a town of its size usually has (`rosters.cohort_weights`, its people as the map has them) and a share more for
+    wariness; with word (`STRENGTH_CLAIM`), that number, drifting back to the supposed one as the claim ages. Their own ledger and the map, never who is there now."""
+    usual = sum(n for rung, n in cohort_weights().items() if settlement_at(w, rung) == town) * _module_of_role(ARMY_ORDER).under_arms_cap(1) * roster_map("march_hope", "wary")["more"]
+    at = (w.tick, w.fixtures.claim_decay())
+    said = latest_claim(p, town, STRENGTH_CLAIM, *at)
+    if said is None:
+        return usual
+    sure = min(1.0, present_confidence(said.confidence, said.when, *at) / w.fixtures.get("confidence_default"))
+    return sure * believed_strength(p, town, *at) + (1 - sure) * usual
+
+
+def march_hope(w: World, p: Person, via: Optional[str], target: str) -> Optional[float]:
+    """ED-SE-0125: WHAT SHARE OF THE REASONS FOR A MARCH ON `target` IS LEFT, by the men `p` would set out with against those they believe would defend it (`rosters.yaml: march_hope`). `None` where nothing is to be weighed: nobody
+    would meet it, or it relieves a town of their own side, where the enemy is the army outside and not the town."""
+    mine = seat_faction(w, via) if via else None
+    if mine is None or field_defender(w, via, target) is None or relief_of(w, mine, target) is not None:
+        return None
+    men, foes = host_men(w, marching_host(w, p.id, via), mine), sum(believed_defenders(w, p, town) for town in towns_shut_by(w, target))
+    at, hope = roster_map("march_hope", "at"), roster_map("march_hope", "hope")
+    return hope["many" if men >= at["many"] * foes else "even" if men >= at["even"] * foes else "fewer"]
 
 
 def march_origin(w: World, person: str) -> Optional[str]:

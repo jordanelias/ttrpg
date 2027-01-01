@@ -43,7 +43,7 @@ from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.instruments import ALSO_KEY
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
+from ..data.rosters import INVESTED, AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
@@ -895,6 +895,10 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             chance.append(odds(act, bands))
         return chance[0]
     ask = None if odds is None else once
+    # ED-SE-0125: A MARCH IS WEIGHED BY WHAT ITS COMMANDER BELIEVES OF THE ENEMY'S NUMBERS, in every reason FOR it, hatred included, and in none against it: a hopeless march is no more to be wanted by who is loth to march
+    field = None
+    if ask is not None and INVESTED in (_writing_bands(c) or ()):
+        field, ask = ask, None
     leaning = leans_as(c.verb, c.operands)
     pursuit = ltr_sum(axis_w[ax] * align(leaning, ax) for ax in _AXES)
     # B10.56: the candidate's CHOICE VALUES (`choice_sourced` keys its operands carry), scored by their own alignment cells through the same
@@ -931,7 +935,11 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     fit *= admitted
     aim *= admitted
     duty *= admitted
-    return (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, ask, q))
+    terms = (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, ask, q))
+    if field is None or not any(t > 0 for t in terms):
+        return terms
+    hope = odds_weight(p, c, fx, field)
+    return tuple(t * hope if t > 0 else t for t in terms)
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:

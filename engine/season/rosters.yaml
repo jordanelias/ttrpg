@@ -1526,6 +1526,12 @@ rosters:
       faction loses one of them (the newest). A retreat is written under the gate's `muster` basis, so it reaches only a defender the act's seat may muster. Title never moves here: that is the aggressor's own `seize`.
     values: ["off", withdraw]     # quoted: bare `off` is YAML 1.1 False
 
+  march_hope:
+    source: "ED-SE-0125 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]"
+    at:    {many: 1.5, even: 1}                    # their men to one of those they believe would defend it: so many or more
+    hope:  {many: 0.95, even: 0.5, fewer: 0.05}    # the share of the reasons for marching that is left: never certain, never barred
+    wary:  {more: 1.25}                            # with no word, the men usual in a town of that size, and a quarter more
+
   march_postures:
     source: "CP-T04-06 (B10-12; AM-C-11 REPAIR). How a `march` meets an opposing side: `storm` fights the field; `besiege` shuts the town in and waits."
     note: >-

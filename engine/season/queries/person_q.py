@@ -2746,10 +2746,16 @@ KIT_CLAIM = "kit:"
 BODY_CLAIM = "condition:body"
 
 
-def _latest_claim(p: Person, other: str, predicate: str, tick: int = 0, decay: int = 0):
-    """The value of `p`'s latest claim about `other` at `predicate` (latest by `(when, lap, present confidence)`), else `None`; `p`'s ledger alone."""
+def latest_claim(p: Person, other: str, predicate: str, tick: int = 0, decay: int = 0) -> Optional[Claim]:
+    """`p`'s latest claim about `other` at `predicate` (latest by `(when, lap, present confidence)`), else `None`; `p`'s ledger alone."""
     held = _filed(p.ledger).cell(other, predicate)
-    return max(held, key=lambda c: (c.when, c.lap, present_confidence(c.confidence, c.when, tick, decay))).value if held else None
+    return max(held, key=lambda c: (c.when, c.lap, present_confidence(c.confidence, c.when, tick, decay))) if held else None
+
+
+def _latest_claim(p: Person, other: str, predicate: str, tick: int = 0, decay: int = 0):
+    """The value of `p`'s latest claim about `other` at `predicate` (`latest_claim`), else `None`; `p`'s ledger alone."""
+    held = latest_claim(p, other, predicate, tick, decay)
+    return held.value if held is not None else None
 
 
 def believed_kit(p: Person, other: str, field: str, tick: int = 0, decay: int = 0):

@@ -596,6 +596,15 @@ def cohort_sides() -> dict:
     return {cohort_id(r["rung"], r.get("label")): faction_prop_id(r["side"]) for r in rows if r.get("side")}
 
 
+@_cache
+def cohort_weights() -> dict:
+    """`{rung id: the weight of the people `cohorts.yaml` has there}`: the size a place is commonly known to be, whoever lives there now."""
+    out: dict = {}
+    for r in (load_yaml(files.COHORTS_YAML.read_text(encoding="utf-8")) or {}).get("cohorts") or []:
+        out[r["rung"]] = out.get(r["rung"], 0) + r["weight"]
+    return out
+
+
 def faction_prop_id(name: str) -> str:
     """`'Valorsmark'` -> `'fac_valorsmark'`. THE ONE OWNER OF THE FACTION-ID RELATION.
 
