@@ -2595,6 +2595,11 @@ def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx
 OPINION_MAX = 3  # [JUSTIFIED: `opinion`'s own range, the SUM of `opinion_terms`' three terms each on [-1, +1] (pursuit, affiliation, regard) -- the bound its docstring states, named once for the reader that scales it to a unit (`sigma.py::_opinion_hostility_of`)]
 
 
+def faith_in(p: Person, faction: Optional[str], fx=None) -> float:
+    """HOW FAR `p`'S OWN FAITH STANDS WITH WHAT A HOUSE STANDS FOR, on `[-1, +1]`: `opinion_terms`' affiliation term alone; `0.0` for a house of no creed, and for none."""
+    return opinion_terms(p, {}, _goals.engaged_poles(faction, fx), (), fx)[1] if faction is not None else 0.0
+
+
 def opinion(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx=None) -> float:
     """`p`'s OPINION OF A FACTION, on `[-3, +3]`: the sum of `opinion_terms` (v9 IN-70). `0` is
     indifference -- each term's own midpoint -- so the sign is the side. Computed when asked, never
