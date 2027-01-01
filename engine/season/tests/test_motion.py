@@ -98,7 +98,7 @@ def _bring_motion(w, actor=BRINGER, name="a_motion"):
 def _to_the_count(d, w):
     for _ in range(3):
         d.season(lambda me, v, s, b: [], None)
-        if any(e.kind in ("motion.carried", "motion.failed") for e in w.log):
+        if any(e.kind in ("motion.carried", "motion.failed", "throne.censured") for e in w.log):
             return
     raise AssertionError("the named day never came")
 
@@ -270,9 +270,9 @@ def test_a_wrong_forgiven_lends_no_age_to_a_new_one():
     assert _offered(w, who, king)
 
 
-@pytest.mark.parametrize("before, war, ending", [(False, False, "motion.failed"), (True, False, "motion.carried"), (False, True, "motion.carried")])
+@pytest.mark.parametrize("before, war, ending", [(False, False, "throne.censured"), (True, False, "motion.carried"), (False, True, "motion.carried")])
 def test_the_first_count_against_a_king_unseats_nobody_while_the_houses_are_at_peace(monkeypatch, before, war, ending):
-    """ED-FA-0129, 0130. Every member is for it. With no earlier motion failed it fails; with one, or once two houses are at war, it carries."""
+    """ED-FA-0129, 0130. Every member is for it. With no earlier motion failed he keeps the throne, which everyone hears as that, he knows who voted against him and holds it against them, and a second may unseat him; with one failed already, or once two houses are at war, it carries."""
     w, king, _confessor, members = _reign()
     if before:
         _failed_once(w, king)
@@ -285,7 +285,17 @@ def test_the_first_count_against_a_king_unseats_nobody_while_the_houses_are_at_p
     _to_the_count(d, w)
     date = w.dates[did]
     assert "for" in date["votes"].values() and "against" not in date["votes"].values()
-    assert [e.kind for e in w.log if e.kind.startswith("motion.")] == [ending]
+    assert [e.kind for e in w.log if e.kind in ("motion.carried", "motion.failed", "throne.censured")] == [ending]
+    if ending != "throne.censured":
+        return
+    assert date["failed"] is not None and any(t.object == CROWN for t in w.seat_holds(king))
+    d.season(lambda me, v, s, b: [], None)
+    told = w.persons[king].ledger
+    for who in (x for x, side in date["votes"].items() if side == "for"):
+        assert any(r[0] == who and r[1] < 0 for r in w.persons[king].stance) and any(c.predicate == "vote.for" and c.subject == who for c in told), who
+    assert any(c.predicate == "throne.censured" for c in told)
+    w.dates["d_next"] = {**date, "id": "d_next", "votes": None, "failed": None}
+    assert not Q.throne_held_over(w, "d_next")
 
 
 def test_one_wronged_voter_loses_to_the_kings_side_and_every_free_lord_wronged_carries():

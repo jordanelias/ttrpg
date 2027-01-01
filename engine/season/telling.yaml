@@ -266,6 +266,7 @@ sentences:
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
   motion.carried: "{who} counted the votes on {whom}, and the motion carried"
+  throne.censured: "most of the lords in Parliament voted to unseat the King, and he keeps the throne for now"
   motion.failed: "a motion {who} counted failed, and {whom} is named in it"
   motion.refused: "{who} could not bring a motion about {whom}"
   vote.for: "{who} voted for the motion about {whom}"
@@ -571,6 +572,7 @@ weights:
   war.declared: 90
   demand.made: 70
   person.died: 85
+  throne.censured: 80
   field.won: 80
   field.lost: 80
   place.surrendered: 75
