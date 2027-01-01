@@ -66,6 +66,9 @@ def test_a_king_at_war_asks_the_ruler_whose_land_he_would_cross_and_nobody_else_
     assert c.operands["to"] == DUKE and c.subject == CROWN
     assert occasion_of(w.persons[KING], c, q, w.fixtures)[1] == "leave"
     assert _crossed(w, NEAR) == {VARFELL: False} and _crossed(w, FAR) == {VARFELL: True}
+    captain = w.persons["p_npc_036"]
+    fields = W.fields_in_reach(w, captain)
+    assert W.reasons_to_march(w, captain, NEAR) < 1 and not W.leave_to_ask(w, captain, fields), "the King's captain would cross too, and it is not his to ask"
     paper = _letter(w, d)
     assert w.records[paper].subject_matter["terms"] == WITH_LEAVE and not _asks(w, KING), "asked once"
     w.tick += W.INSTRUMENTS[PASSAGE_FORM].term
@@ -82,6 +85,7 @@ def test_crossing_costs_a_march_its_worth_more_through_a_capital_and_leave_gives
     _yes(w, d, _letter(w, d))
     assert W.passage_granted(w, CROWN, VARFELL, VARFELL)
     assert _worth(w, NEAR) == _worth(w, FAR) == whole, "the Duke's word has come back to him"
+    assert W.reasons_to_march(w, w.persons["p_npc_036"], FAR) == 1, "and his captain marches under his leave"
     king = w.persons[KING]
     told, king.ledger[:] = list(king.ledger), [c for c in king.ledger if c.predicate != "commitment.made"]
     w.discard_caches()

@@ -489,7 +489,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             sworn = Proposition(terms, HOLDS_MOOD, a.actor, HOMAGE_PREDICATE, man, w.tick)
     elif form == PASSAGE_FORM:      # ED-SE-0127: asked for one's own house, of whoever rules the other, and about nothing else
         own, land = terms, next((f for x in addressees_of(_addressed(_content_of(a, "dispensation"))) for f in headed_houses(w, x)), None)
-        if land is None or own != seat_faction(w, a.via) or land == own:
+        if land is None or land == own or own not in headed_houses(w, a.actor):
             return NO_CHANGE
         terms, creed = passage_of(own, land), False
         if terms not in w.propositions:

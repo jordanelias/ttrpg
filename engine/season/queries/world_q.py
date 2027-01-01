@@ -4511,10 +4511,11 @@ def lands_crossed(w: World, own: Optional[str], origin: Optional[str], target: s
     return out
 
 
-def _leave_heard(w: World, p: Person, own: str, power: str) -> bool:
-    """Has `p` heard that `power`'s ruler gave their word to let `own` cross (word of it names the pledge)? A leave nobody has told them of is none to go by."""
-    terms = passage_of(own, power)
-    return any(c.predicate == COMMITMENT_MADE_KIND and (pledge := edge_named(w, c.subject)) is not None and pledge.object == terms and pledge.subject != p.id for c in p.ledger)
+def _leave_heard(w: World, own: str, power: str) -> bool:
+    """Has the head of `own` heard that `power`'s ruler gave their word to let `own` cross (word of it names the pledge)? A leave nobody has told them of is none to go by; one they have heard of goes with every army of theirs.
+    [ASSUMPTION; Jordan to correct: that a captain marches under his lord's leave without being told of it]"""
+    terms, p = passage_of(own, power), w.persons.get(head(w, own))
+    return p is not None and any(c.predicate == COMMITMENT_MADE_KIND and (pledge := edge_named(w, c.subject)) is not None and pledge.object == terms and pledge.subject != p.id for c in p.ledger)
 
 
 def reasons_to_march(w: World, p: Person, town: str) -> float:
@@ -4522,15 +4523,15 @@ def reasons_to_march(w: World, p: Person, town: str) -> float:
     (`rosters.yaml: crossing_price`). It weighs and bars nothing: below nothing, it counts against the march."""
     own = marches_for(w, p)
     return 1 - ltr_sum(CROSSING_PRICE["capital" if capital else "land"] for power, capital in sorted(lands_crossed(w, own, march_origin(w, p.id), town).items())
-                       if not (_leave_heard(w, p, own, power) and passage_granted(w, own, power, power)))
+                       if not (_leave_heard(w, own, power) and passage_granted(w, own, power, power)))
 
 
 def leave_to_ask(w: World, p: Person, fields: tuple) -> tuple:
-    """ED-SE-0127: `((ruler, own house, seat), ...)`: WHOSE LEAVE `p` HAS TO ASK before they march on any of `fields`: the head of each house whose land the road crosses, not asked since a leave would have run out, through the seat of
-    `p`'s own that may write terms."""
+    """ED-SE-0127: `((ruler, own house, seat), ...)`: WHOSE LEAVE `p`, WHO HEADS A HOUSE, HAS TO ASK before they march on any of `fields`: the head of each house whose land the road crosses, not asked since a leave would have run
+    out, through the seat of `p`'s own that may write terms. Leave is given to a house, so its head asks: a captain's letter would be weighed by what is thought of the captain."""
     own = marches_for(w, p)
     seat = next((t.object for t in w.seat_holds(p.id) if "issue" in t.granted_acts and seat_faction(w, t.object) == own), None)
-    if own is None or seat is None:
+    if own is None or seat is None or head(w, own) != p.id:
         return ()
     asked = {(rec.subject_matter.get("terms"), a) for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get(FORM_KEY) == PASSAGE_FORM
              and issuer_of(w, rid) == p.id and w.tick < made_at(w, rid) + INSTRUMENTS[PASSAGE_FORM].term for a in addressees_of(rec.subject_matter)}
