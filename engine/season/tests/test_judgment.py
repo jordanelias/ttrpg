@@ -63,6 +63,12 @@ def test_the_church_judges_one_deed_and_whose_it_was_and_the_realm_hears():
     w.tick += 1
     _heard(w, CONFESSOR, KING, "requisition.taken", town, 9, done=False)
     assert _judgments(w, CONFESSOR) == [], "though he hears of it again, from somebody else, a season on"
+    _heard(w, CONFESSOR, DUKE, "requisition.taken", town, 10, done=False)
+    (_q, lie), = _judgments(w, CONFESSOR)
+    _declares(w, lie, 1)
+    w.tick += 1
+    _heard(w, CONFESSOR, DUKE, "requisition.taken", town, 11, done=False)
+    assert _judgments(w, CONFESSOR) == [], "and a lie told him of the Duke is believed and judged, and once only"
 
 
 def test_the_like_done_again_by_one_who_had_been_told_is_judged_as_that():
