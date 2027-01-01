@@ -654,6 +654,16 @@ def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
     return (1.0 + g) * share * VALENCE_STEP * min(0.0, steps)
 
 
+def settling_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
+    """ED-FA-0127: WHAT IT COSTS WHOEVER MADE A DEMAND TO SETTLE IT (`covenant`, `commit`) OR LET IT DROP (`release`), on stance's ladder: what they asked for, a town's worth (`theirs_worth`) as at a peace, less a step for each
+    season it has stood unmet. Never above `0.0`, and no bar. Who was asked gives up nothing by it but what they promise. [ASSUMPTION; Jordan to correct]"""
+    stood = dict(q.settles).get(c.subject) if q is not None and c.verb in ("covenant", "commit", "release") else None
+    if stood is None:
+        return 0.0
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * min(0.0, stood - THEIRS_WORTH["town"])
+
+
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
     """THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED (B10.30; `H-477`): `aim_gain * Σ_axis to_axes(goal.pursuits)[axis] *
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
@@ -931,7 +941,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q) + settling_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])

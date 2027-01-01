@@ -2426,8 +2426,12 @@ class _Offer:
     """What one person reads to decide whether there is a reason to draw up a form for `to` on `subject`, through the seat whose grant is `granted`."""
 
     def __init__(self, p: Person, granted: frozenset, foes: frozenset = frozenset()):
-        self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
+        self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`), and each demand between it and another (`world_q.unsettled`)
         self.__dict__.update(once_as_they_stand(p, ("offers", thought_to_hold, officers_named, holders_named), lambda: vars(_Standing(p))))      # one reading of themself by these readers, whatever the seat, the matter and the wars
+
+    def demanded(self, subject) -> bool:
+        """Is `subject` a demand between a power they head and another (`world_q.unsettled`)?"""
+        return subject not in self.wars and any(d == subject for d, _foe in self.foes)
 
 
 class _Standing:
@@ -2464,6 +2468,7 @@ FORM_REASONS = {
     "war_other_side": _war_other_side,
     "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
     "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP and not s.startswith(f"{PLOT_PREDICATE}:"),       # on no war, no creed and no plot (`_eff_covenant`)
+    "demand_between": lambda o, s, to: o.demanded(s) and any(d == s and (to, foe) in o.leaders for d, foe in o.foes),      # ED-FA-0127: a demand between their house and another, to that house's head
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
     "leases": lambda o, s, to: FORM_REASONS["holds_land"](o, s, to) and s not in FACTION_BY_PROP and not str(s).startswith(f"{PLOT_PREDICATE}:"),      # ED-FA-0144: a yes to a lease on a house would join them to it
@@ -2516,6 +2521,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
                          for a in addressees_of(s))
     return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
             and (b.get("subject") != TITHE_PROP or INSTRUMENTS[f].offered_when == "church_on_land")      # v19 PARISH: the tithe's question is drawn up as a tithe and nothing else
+            and offer.demanded(b.get("subject")) == (INSTRUMENTS[f].offered_when == "demand_between")      # ED-FA-0127: and over a demand there is nothing to agree on but its settlement
             and (f, b.get("subject"), b.get("to")) not in (lately(b) if f in PEACE_FORMS else made)]
 
 

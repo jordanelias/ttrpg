@@ -23,7 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
-from ..data.instruments import ACCORD_FORM, LEASE_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, LEASE_FORM, SETTLEMENT_FORM, ALSO_KEY, INSTRUMENTS, PEACE_FORMS, PROMISES     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import SHOWN_KEY
 from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -477,6 +477,8 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
         if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
             return NO_CHANGE
+    if form == SETTLEMENT_FORM and not any(d == terms and world_q.head(w, other) in addressees_of(_addressed(_content_of(a, "dispensation"))) for d, other, *_ in world_q.unsettled(w, w.persons[a.actor])):      # ED-FA-0127: a demand is settled between the two heads
+        return NO_CHANGE
     if (form in PEACE_FORMS and not on_a_war) or (form in (ACCORD_FORM, LEASE_FORM) and (on_a_war or creed or terms.startswith(f"{PLOT_PREDICATE}:"))):      # ED-FA-0144: nor is a lease: to take one would be to join that house, or that plot
         return NO_CHANGE
     made = _mint_dispensation(w, a, None)

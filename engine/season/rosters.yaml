@@ -6042,6 +6042,8 @@ rosters:
     war_appeal:  {answered_by: [petition]}
     # ED-FA-0144: the quarrel would allow war but that two soft means have not been tried on that house (`world_q.means_owed`, by its head). [ASSUMPTION; Jordan to correct: at the common worth]
     war_means:   {answered_by: [petition, motion, open_case]}
+    # `unsettled` (`world_q.unsettled`): a demand between their house and another, either's: an agreement on it answers it. What it costs whoever made the demand is `choose.settling_term`'s. [ASSUMPTION; Jordan to correct: at the common worth]
+    unsettled:   {answered_by: [covenant]}
     # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     war_spent:   {answered_by: [covenant], steps: 6}

@@ -4211,6 +4211,30 @@
           "source": "v17 part 2 card ACCORD; 11_time J2's default"
         },
         {
+          "id": "settlement",
+          "made_by": "covenant",
+          "in_person": false,
+          "grantor_act": "issue",
+          "offered_when": "demand_between",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "march.declared",
+              "over": "grantee"
+            },
+            {
+              "by": "grantee",
+              "kind": "march.declared",
+              "over": "grantor"
+            }
+          ],
+          "grade": "assumption",
+          "source": "ED-FA-0127; the coordinator's ruling (2027-01-01): two heads may settle a demand by an agreement that names it"
+        },
+        {
           "id": "tithe",
           "made_by": "covenant",
           "in_person": false,
@@ -11830,6 +11854,11 @@
               "petition",
               "motion",
               "open_case"
+            ]
+          },
+          "unsettled": {
+            "answered_by": [
+              "covenant"
             ]
           },
           "demanded": {

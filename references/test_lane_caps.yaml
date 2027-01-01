@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: a demand may be settled (ED-FA-0127, 2027-01-01)
+        added: 1
+        behaviour: >-
+          two heads settle a demand between them by an agreement both keep, or whoever made it lets it drop, and the quarrel before it is over until one goes back on it
       - batch: one's own word gives one a side (ED-FA-0156, 2027-01-01)
         added: 1
         behaviour: >-
