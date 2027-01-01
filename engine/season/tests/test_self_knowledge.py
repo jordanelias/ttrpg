@@ -102,13 +102,13 @@ def test_a_told_self_claim_is_weighed_by_regard_for_the_teller():
     """A person holding no claim of his own gift is TOLD he has it (`(him, self:<key>, True)`, deposited as any told claim). At a planted `self_told_floor` the
     reader weighs it by his regard for the teller: from one he disregards it leaves his reader at UNKNOWN and he forms no `thread_read`; from one he trusts the
     act forms. At the shipped floor (0, the control) no teller is weighed and the disregarded one is believed, so the floor is what refuses it."""
-    friend, foe = TWIN, "p_high"
+    friend, foe, hated = TWIN, "p_high", "p_king"
 
     def formed_with(teller, floor, shown=False):
         w = P.tiny_world(DEFAULT_FIXTURES.sweep("self_told_floor", floor))
         me = w.persons[ACTOR]
         me.thread_sensitivity = GATE + 10
-        me.stance = [(friend, STANCE_VALENCE_SCALE, STANCE_VALENCE_SCALE), (foe, -STANCE_VALENCE_SCALE, STANCE_VALENCE_SCALE)]
+        me.stance = [(friend, STANCE_VALENCE_SCALE, STANCE_VALENCE_SCALE), (foe, -0.5, 1), (hated, -STANCE_VALENCE_SCALE, STANCE_VALENCE_SCALE)]
         me.ledger.append(Claim("c_told", ACTOR, ACTOR, SELF_STEM + KEY, True, 0, "told_by", 100, "own", chain=(teller,)))
         if shown:       # B10.66: his own act showed it (WITNESS's deposit to him), which no teller's weight can overrule
             me.ledger.append(Claim("c_shown", ACTOR, ACTOR, "skill_shown:" + KEY, True, 1, "firsthand", 50, "own"))
@@ -118,6 +118,7 @@ def test_a_told_self_claim_is_weighed_by_regard_for_the_teller():
     assert formed_with(foe, 0.5) is False, "a claim from a teller he disregards admitted the act"
     assert formed_with(foe, 0.5, shown=True) is True, "a skill shown to him was weighed against the teller he disregards"
     assert formed_with(foe, 0.0) is True, "the shipped floor refused a told claim"
+    assert formed_with(hated, 0.0) is False, "LIES: one he thinks ill of by a whole step is given no credit at any floor"
 
 
 def test_a_mans_own_self_claim_is_never_offered_as_news_about_himself_and_a_told_one_is():

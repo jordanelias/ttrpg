@@ -35,7 +35,7 @@ from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
+                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..decision.choose import occasion_of
 from ..loop.effects import EFFECTS
@@ -50,9 +50,9 @@ from ..data.affiliations import engagement
 from .effects_combat import MARK_ROLE, _stopped
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
-from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
+from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..queries.person_q import (LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -443,8 +443,8 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
     not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The latest Event
     of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
     What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
-    v19 WORDS (WLD-021): TWO OCCASIONS ARE OPENED BY SOMETHING OTHER THAN THE MAN THEY ARE ON, so the occasion's NAME (`name`, else the one on `thing` this verb answers) decides:
-    a `warrant` by the writing of the warrant that names him, an `errand` to mend by the last wear or damage to a producing Site of the place it is for (the other orders' errands cite nothing). Neither falls back to the man's own last change."""
+    v19 WORDS (WLD-021): THREE OCCASIONS ARE OPENED BY SOMETHING OTHER THAN THE MAN THEY ARE ON, so the occasion's NAME (`name`, else the one on `thing` this verb answers) decides:
+    a `warrant` by the writing of the warrant that names him, a `carried` by the motion that carried against his holding, an `errand` to mend by the last wear or damage to a producing Site of the place it is for (the other orders' errands cite nothing). Neither falls back to the man's own last change."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
     # HEAR/2: A RULING ON A MAN HIS QUESTION WAS NOT ABOUT IS PROMPTED BY WHAT PUT THE CHOSEN PAPER BEFORE HIS ROOM: the docketing names the paper and not the man, so no roster row on `Party` could find it.
@@ -452,9 +452,14 @@ def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None)
         docked = docketing_event_of(w, paper)
         return [docked] if docked is not None else []
     name = name or next((n for i, n in occ.occasions if i == thing and a.verb in OCCASION_ANSWERS.get(n, {}).get("answered_by", ())), None)
-    if name in ("warrant", "errand"):
+    if name == "recall" and (thing, "carried") in occ.occasions:
+        name = "carried"                                    # both are answered by the one act, and it is the motion that lets it be done
+    if name in ("warrant", "errand", "carried"):
         if name == "warrant":
             about, kinds = warrants_for(w, a.actor, thing, a.verb), STANDING_OCCASION_OPENED_BY["Record"]
+        elif name == "carried":                             # the motion stands against the holding of the seat the act names
+            about = tuple(world_q.MOTION_RECORD + t.id for t in edges_to(w, "hold", thing))
+            kinds = STANDING_OCCASION_OPENED_BY["Record.resolution"]
         else:                                               # an order to mend names the place (`decision/options.py::_errand_order`): its worn Sites opened the errand
             d = a.payload if isinstance(a.payload, dict) else {}
             about = tuple(s.id for s in w.sites.values() if s.rung == d.get("dest") and SITE_YIELD.get(s.kind)) if d.get("deed") == "mend" else ()
@@ -1063,6 +1068,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
+    _caller = _lie_called_by(w, a) if LIE_CALLED in kinds else None
+    kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     if _lost:                                  # B28.04: a lost draw that wrote is reported as a lost draw, whatever the flat `emits:` earned
@@ -1090,6 +1097,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     for k in kinds:
         riding = [r for r in changed if not earners.get(id(r)) or k in earners[id(r)]]
         extra = tuple(o for r in riding for o in _obs_of.get(id(r), ()))
+        if k == LIE_CALLED:
+            extra = (*extra, Observation(a.actor, LIE_CALLED_BY, _caller))
         for e in ev((k,), list(a.changes) + riding):
             if extra or _ending:
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
@@ -1176,6 +1185,18 @@ def _scruple_overridden(w: "World", a: Act) -> bool:
         return False
     subject = subject_of(a)
     return any(v == a.verb and s == subject and m > 0.0 for v, s, m in sc.forgone)
+
+
+def _lie_called_by(w: "World", a: Act) -> Optional[str]:
+    """LIES: WHO CALLS THIS LIE OUT, BEFORE EVERYBODY THERE, or `None`. Whoever it is said to, then each other person where it is said, in turn: one whose own eyes show it false
+    (`person_q.shown_false`, each of their own ledger) and who reads it as a lie and no mistake (`sigma.reads_the_lie`). Nobody who does not know better can."""
+    pay = a.payload if isinstance(a.payload, dict) else {}
+    said, hearer = pay.get("said"), counterparty_of(a.verb, pay)
+    if said is None or hearer not in w.persons:
+        return None
+    hand = getattr(said.pairing, "who", None)
+    there = dict.fromkeys((hearer, *sorted(world_q.presence(w, getattr(a, "at", None) or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is
+    return next((x for x in there if x != a.actor and shown_false(w.persons[x], said, hand) and reads_the_lie(w, x, a)), None)
 
 
 def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:
@@ -1723,8 +1744,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
       the seam and fold at the degree the subsystem's own result decides, exactly as `resolve()`
       always did.
 
-    `host` (v10 REM-31, IN-46): the PLAYABLE host, passed by ENCOUNTER only (`loop/encounter.py`); RESOLVE's
-    call passes none, so the driver can suspend nowhere but ENCOUNTER. Handed through `contest()` to the
+    `host` (v10 REM-31, IN-46): the PLAYABLE host, passed by ENCOUNTER (`loop/encounter.py`) and, for an act that opens a talk (`VerbRow.proceeds`), by RESOLVE:
+    a played person speaks for themselves wherever they speak, and not in a court alone (workplan v19, THE SEAT IN WORDS). Handed through `contest()` to the
     provider untouched; it enters neither the generator's purpose below nor the fold."""
     prize = _deferred_prize(w, contests)
     if prize is not None:
@@ -1866,7 +1887,7 @@ def _sitting(self, w: "World", a: Act) -> "Resolution | None":
     if not in_the_same_town(w, a.actor, other_party(w, a.verb, a.payload)):
         return None
     held = sit(w, a, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"),
-               topic=topic_of(a, (a.payload or {}).get("subject") if isinstance(a.payload, dict) else None), effort=effort_of(a))
+               topic=topic_of(a, (a.payload or {}).get("subject") if isinstance(a.payload, dict) else None), effort=effort_of(a), host=self._host)
     return None if held is None else Resolution(None, {k: held[k] for k in _SITTING_KEYS})
 
 
@@ -1879,7 +1900,7 @@ def _debated(self, w: "World", a: Act) -> "Resolution | None":
         return None
     parties, speak, hear = world_q.debate_of(w, did)
     held = sit(w, a, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"), topic=a.payload.get("subject"), parties=parties,
-               proceeds=(counted(ARRANGEMENTS["parliamentary_debate"]), world_q.COUNTED_FORM, None, None), house=(speak, hear)) if speak else None
+               proceeds=(counted(ARRANGEMENTS["parliamentary_debate"]), world_q.COUNTED_FORM, None, None), house=(speak, hear), host=self._host) if speak else None
     return None if held is None else Resolution(None, {k: held[k] for k in _SITTING_KEYS})
 
 
@@ -2137,7 +2158,7 @@ def resolve(self, token: Token, acts: list[Act],
             # confirmed above. `_contest` always returns a list -- a depth-capped
             # `ContestError` is folded to the row's refusal inside it, once, so this loop and
             # `loop/encounter.py`'s own do not each carry a second copy of that check.
-            produced = (self._contest(w, token, a, _contests, contest_max_depth) if _contests
+            produced = (self._contest(w, token, a, _contests, contest_max_depth, self._host if getattr(VERB_TABLE.get(a.verb), "proceeds", ()) else None) if _contests
                         else self._grade(w, token, a, _route))
         else:
             # S27.1: CONTENTION IS AN ORDERED FOLD. Each act sees the world its predecessors

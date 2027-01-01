@@ -48,7 +48,7 @@ from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, 
 from ..data.verbs import (
     CHOSEN_ANSWERS,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
+    LIE_VERBS, counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
@@ -57,15 +57,16 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean, first_deed_on,
+from ..queries.person_q import (faith_in, crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
-    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    SEATS_OF_FACTION, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, LIE_AGAINST_KEY, LIE_GAIN_KEY, believed_holder_claim, heard_dead, holders_named, giver_seen,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     DEED_TOUCHES, DONE_FOR_SELF, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
+from ..data.states import state_line
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number, CAUSE_FACTIONS, NEWCOMER_PREFIX, SEAT_ROW_BY_ID, THEIRS_WORTH, factions_compatible, is_faction_proposition, AMBITION_KINDS, DONE_TO_HOLDER, SUCCESSIONS
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
@@ -184,7 +185,7 @@ def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
     return named
 
 
-def _sender_of(p: Person, seat: str, memo: Optional[dict]) -> str:
+def _sender_of(p: Person, seat: str, fx: "Fixtures", memo: Optional[dict]) -> str:
     """WHO `p` BELIEVES HOLDS `seat`, THE SEAT THAT SENT HIM A WRIT (ED-FA-0059), or the seat id where he believes nobody else does. His newest `held_by` claim on it says so (it lands with the news of an
     appointment, and `holders_named` alone names the one who appointed beside the one appointed, in id order), unless he has heard since that the seat changed hands (then
     `holders_named` over that later news alone answers: the older news still names whoever made the last appointment) or that the holder died (then nobody does)."""
@@ -199,7 +200,7 @@ def _sender_of(p: Person, seat: str, memo: Optional[dict]) -> str:
             if any(c.subject == seat and c.predicate in HOLD_NEWS for c in since):
                 held = holders_named(since, seat)
             else:
-                held = () if heard_dead(p.ledger, said.value, key) else (said.value,)
+                held = () if heard_dead(p, said.value, key, fx) else (said.value,)
         sender = next((h for h in held if h not in (None, p.id)), seat)
         if memo is not None:
             memo[("sender", seat)] = sender
@@ -215,6 +216,8 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     row = VERB_TABLE.get(c.verb)
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
+    if c.verb in LIE_VERBS:        # LIES: toward whom it is told against; a lie told against nobody is weighed toward nobody
+        return (getattr(c, "operands", None) or {}).get(LIE_AGAINST_KEY) or ""
     # FORGERY: a drafted paper is made against the person it names (`to`), so he is who it is weighed toward, not the paper copied.
     if row.how == "drafting":
         return (getattr(c, "operands", None) or {}).get(row.counterparty) or own
@@ -226,7 +229,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
             return sent_by[0]
         # whoever they saw give the order gave it, whatever a rumour says since of who holds the post
         giver = giver_seen(p.ledger, own)
-        return giver if giver not in (None, p.id) else _sender_of(p, sent_by, memo)
+        return giver if giver not in (None, p.id) else _sender_of(p, sent_by, fx, memo)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -241,13 +244,13 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
         subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
     # ED-IN-0606: a crowd rises against whoever it believes holds the town, not the town, which is its home; where it has not heard who does, against nobody it can name.
     if row.referent_class == "Restive" and subject == own:
-        lord = _sender_of(p, own, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
+        lord = _sender_of(p, own, fx, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
         subject = "" if lord == own else lord
     # v19 WAR AND PEACE, first part (ED-FA-0121): an act done against a POWER (a war on it) is regarded toward whoever HIS ledger names as holding its head seat, other than himself; a power with no head seat,
     # or one whose holder he has not heard of, reads the power's own id, as before.
     head = HEAD_SEAT.get(FACTION_BY_PROP.get(own))
     if head is not None and row.regard_sign == -1 and subject == own:
-        led_by = _sender_of(p, head, memo)            # his newest word on who holds the head seat, or the seat itself
+        led_by = _sender_of(p, head, fx, memo)            # his newest word on who holds the head seat, or the seat itself
         subject = led_by if led_by != head else subject
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
@@ -314,6 +317,9 @@ def _toward_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         return r
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    if c.verb in LIE_VERBS:
+        # LIES: what it gains him is worth a step, and told against somebody it is wanted by how ill he thinks of them [ASSUMPTION; Jordan to correct: one step]
+        return (VALENCE_STEP if (getattr(c, "operands", None) or {}).get(LIE_GAIN_KEY) else 0.0) - (r if subject else 0.0)
     # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
     if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject, fx.get("estimate_window_seasons")):
         return r
@@ -565,13 +571,14 @@ def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bo
     return bool(memo[_POSTED].get(who, set()) - {besides})
 
 
-def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
-    """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, at `rosters.yaml: theirs_worth` and on stance's ladder (`stance_scalers`): on a `commit` to another house than the one they are sworn to, and on a
-    `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. `0.0` for everybody sworn to
-    no house and for a house the two may both hold (`factions_compatible`). A head's own house counts whether or not they are sworn to it; a head taking up a cause gives up the oath alone. Own tenures and ledger only (AX-2)."""
+def leaving_steps(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> dict:
+    """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, AND FOR IT, in steps of feeling by its name in `rosters.yaml: theirs_worth`: on a `commit` to another house than the one they are sworn to, and on a
+    `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. Empty for everybody sworn to
+    no house and for a house the two may both hold (`factions_compatible`), but for `faith`, which whoever joins a house weighs: how far it stands from their own faith, further than the one they
+    leave, against; and for, how far they share its faith, where the one they leave stands for a creed they no longer hold. A head's own house counts whether or not they are sworn to it; a head taking up a cause gives up the oath alone. Own tenures, faith and ledger only (AX-2)."""
     to = c.subject
     if c.verb not in ("commit", "release") or not to or not is_faction_proposition(to) or memo.get(_ANSWERING):
-        return 0.0
+        return {}
     sworn = [t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)]
     seats = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in SEAT_ROW_BY_ID}
     headed = [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in seats]     # their own house, sworn to it now or not
@@ -579,21 +586,47 @@ def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
         left = [to] if to in sworn else []
     else:
         left = [] if to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
-    steps = 0.0
+    steps = dict.fromkeys(THEIRS_WORTH, 0.0)
     for house in left:
         name = FACTION_BY_PROP[house]
         head = HEAD_SEAT.get(name)
         if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
-            steps -= THEIRS_WORTH["sworn_lord"]
+            steps["sworn_lord"] -= THEIRS_WORTH["sworn_lord"]
         if house in headed and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
             continue                                  # a head taking up a cause gives up the oath and keeps the posts
-        steps -= THEIRS_WORTH["post"] * len(seats & set(SEATS_OF_FACTION.get(name, ())))
+        steps["post"] -= THEIRS_WORTH["post"] * len(seats & set(SEATS_OF_FACTION.get(name, ())))
     if left and c.verb == "commit" and any(house_named(p.ledger, t.object) == to for t in p.tenures if t.kind == "kin" and t.live):
-        steps += THEIRS_WORTH["kin"]
+        steps["kin"] += THEIRS_WORTH["kin"]
+    if c.verb == "commit" and to not in sworn:
+        theirs, old = faith_in(p, FACTION_BY_PROP.get(to), fx), max((faith_in(p, FACTION_BY_PROP[h], fx) for h in left), default=0.0)
+        steps["faith"] += THEIRS_WORTH["faith"] * min(0.0, theirs - max(0.0, old))
+        if theirs > 0 >= old and any(goals_data.engaged_poles(FACTION_BY_PROP[h], fx) for h in left):      # to share a house's faith is no reason to leave one's own, but where one's own stood for another
+            steps["faith"] += THEIRS_WORTH["faith"] * theirs
+    return steps
+
+
+def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
+    """`leaving_steps`' sum, on stance's ladder (`stance_scalers`)."""
+    steps = ltr_sum(leaving_steps(p, c, fx, memo).values())
     if not steps:
         return 0.0
     g, share = stance_scalers(fx)
     return (1.0 + g) * share * VALENCE_STEP * steps
+
+
+def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
+    """v19 WAR AND PEACE: WHAT A PEACE WOULD COST WHOEVER LEADS A SIDE, on stance's ladder, on a yes to it (`commit`, `release` on the war): minus a town's worth (`theirs_worth`) for each place it leaves with the other side, set against
+    what going on costs: a town's worth for each place of theirs besieged, and what ending a war is worth to who would offer peace (`occasion_answers: war_spent`) for every `WAR_WEARY` seasons it has stood and for a ruler held.
+    Those only make up for the towns: never above `0.0`, for what peace is worth in itself is its occasion's. A weight and no bar: the yes is always there to take. [ASSUMPTION; Jordan to correct]"""
+    if q is None or (c.subject, "peace_offered") not in q.occasions or c.verb not in OCCASION_ANSWERS["peace_offered"]["answered_by"]:
+        return 0.0
+    row = next((r for r in q.peaces if r[0] == c.subject), None)
+    if row is None:      # one who leads neither side
+        return 0.0
+    _war, left, risked, stood, held = row
+    steps = THEIRS_WORTH["town"] * (risked - left) + OCCASION_ANSWERS["war_spent"]["steps"] * (stood / state_line("war_standing", "weary") + held)
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * min(0.0, steps)
 
 
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
@@ -871,7 +904,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
     if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
         pursuit += min(0.0, _lean(axis_w, made))
-    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo)      # v19 JOINING: what they would give up is how they feel about going
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo) + peace_term(c, fx, q)      # v19 JOINING: what they would give up is how they feel about going
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
@@ -1434,6 +1467,9 @@ def spoke(terms: tuple) -> list:
 def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """ED-IN-0606: WHAT WAS AT THE BOTTOM OF A FEELING THAT SPOKE FOR `c`: `harmed` where it was what the one concerned had done to `p` or theirs, `own_by`'s name where it was that they are
     `p`'s own, and `""` where it was a plain liking or dislike. The largest addend of `regard_parts` on the side the feeling fell."""
+    drawn = {k: v for k, v in leaving_steps(p, c, fx, {} if memo is None else memo).items() if v > 0}      # a house joined for family's sake, or for what they believe
+    if drawn:
+        return max(sorted(drawn), key=drawn.get)
     if isinstance((c.operands or {}).get(ISSUER_SEAT_KEY), tuple):          # an offer: its terms and the thing offered spoke beside its maker (`_stance_arm`)
         return ""
     parts = regard_parts(p, who := stance_referent(p, c, fx, memo), fx)

@@ -16,7 +16,7 @@ Rulings answered: `ED-FA-0153`, `ED-FA-0156`; beside them `ED-IN-0607` and `0611
 | **Burial** | nothing. After a death there is an estate and an heir |
 | **Dress, tongue** | nothing, and nothing proposed: no act would read them |
 
-**A correction to a count this began from.** The strife session's 37 Church bans were said to fall on its own officers alone. The seven people named are six churchmen and Aldric Hann (`p_npc_041`), a leader of the Restoration; and in this trial's *before* the Church gave 13 sentences on people outside it in three worlds (8, 3, 2), beside 29 on its own (19, 7, 3).
+**A correction to a count this began from.** The strife session's 37 Church bans were said to fall on its own officers alone. The seven people named are six churchmen and Aldric Hann (`p_npc_041`), a leader of the Restoration, who in every world joined the Church in the second season and was very likely its member when it banned him. So the statement stands, and the count of outsiders given here before was wrong. The joining was a fault, mended since: nothing weighed his faith against an offer in the hand. Played again, he stays, and the Church sentences him as the Restoration's man in every world.
 
 ## 2. What is added, in the order of preference given
 
@@ -101,7 +101,6 @@ Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHON
 | keepers' acts: open, hidden | 17, 2 | 13, 4 | 23, 3 |
 | heresy charged | 0 | 0 | 0 |
 | shrines shut | 0 | 0 | 0 |
-| Church sentences on people outside it: before, after | 8, 0 | 3, 5 | 2, 11 |
 | dealings between the three Altonians and the realm: road shut, *before*, after | 37, 297, 274 / 189 | 16, 114, 483 / 52 | 37, 623, 318 / 126 |
 
 **Births alone** (two seasons, `heritage_regard` as it ships): birth decided 57 of 108, 42 of 93 and 50 of 124 refusals of southerners. The King refused most in all three (15, 13, 18); southerners refused one another for it. So the reading comes first.
@@ -110,7 +109,7 @@ Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHON
 1. Most refusals were of an argument, a plot, a gift or news (world 0: 25 arguments, 10 plots, 9 offers of terms, 5 of care). None was of a guild, an oath or a hearing. Five were of a post that a southerner *offered*; none of one a southerner asked for. Hence 7.
 2. In world 0 two people make 59% of them, 21 of the 54 by Frieda Kessler, whom the trial wrote as for the caste. Guild masters should lean so only where the newcomer would be their rival.
 3. No churchman saw a rite, so nobody was charged. Most parishes begin with no priest (filling them is decided, `ED-FA-0141` and `0142`, and not built). **9 is silent until they are filled, and should land after them.** That a case forms from a rite seen was checked only on the charge itself, by hand.
-4. One churchman in each world (Linder, Tormann, Linder) kept the old rite himself: most likely the known fault by which a shaken faith turns a person to what they stood against (not traced here). It was mended on main by pull request 1157 after these runs; see that no churchman does it in the first worlds of the build.
+4. One churchman in each world (Linder, Tormann, Linder) kept the old rite himself: most likely the known fault by which a shaken faith turns a person to what they stood against (not traced here). It was mended on main by pull request 1157 after these runs: in three worlds played since, none of the seven leading churchmen's faiths moved in a year.
 5. A hidden rite in a large household was seen by all nine of it, the King among them.
 6. The witness's claim does not say what the rite was for.
 7. No shrine was shut in any run, so hidden rites were few, and the turn from open to hidden was not seen in play.
@@ -118,10 +117,10 @@ Three worlds (seeds 0, 1, 2), four seasons, `storybar.drive`, arm `off`, `PYTHON
 
 ## 6. For the neighbours
 
-- **Liking, fear and respect:** please take `heritage_regard` off `einhir_restoration` for birth, and read the observer's own side on caste. The trial used -3 stance steps from one who keeps the caste toward a southerner, and 0 from everyone else. What a refusal for birth is worth as a wrong is yours.
+- **Liking, fear and respect:** `heritage_regard` is to come off `einhir_restoration` for birth and read the observer's own side on caste; that session agrees, and leaves the mend to this one, in the same commit as the births. The trial used -3 stance steps from one who keeps the caste toward a southerner, and 0 from everyone else. It belongs in liking alone, and adds nothing to fear or respect. A refusal for birth is worth, to the one refused, what a refused friendship is (0.33 in `harm_grades`), once for each person who refuses; to others against the caste, only what `person_q._cause` already gives [that session's assumptions]. Open, for Jordan: should somebody who cares little for Altonian government dislike Altonians? Today 43 of 46 do, by the same kind of reading.
 - **Strife:** `lower_plea` may read the reason on a refused plea, and no longer infer it. New troubles this makes possible: a refusal for birth unanswered; a family refused burial; a town whose shrine was shut and that still keeps the rites; someone charged and sheltered; a taker of the Empire's money found out.
 - **Chronicle, what it may read:** for each issue the last deed whose *recorded* reason or subject is one of these: `approach.refused`, `terms.declined`, `commitment.refused` with reason birth; posts given to and taken from southerners; `rite.kept`; shrines and schools shut or mended; heresy charged, sentenced, sheltered; burials asked, granted, refused; anything between an Altonian and one of the realm; the Church's acts toward laymen. `rite.kept_hidden` and an accepted payment are **secret**: shown to a player only where they know it. Since when: the first day. Where a season has none, it says so.
-- **The disputed town:** Halvardshelm gets 1, 6, 7, 9 and 12 with nothing of its own. It needs a shrine standing open on the first day, a church whose head is the Duchess's choice, and a holder who has to answer for both.
+- **The disputed town:** Halvardshelm gets 1, 6, 7, 9 and 12 with nothing of its own. That session has it ready: an open shrine, which is the Duchess's to shut; a parish priest in the post on the first day, raised by her, though the Confessor fills it afterwards and the church is not hers.
 
 ## 7. Real cases, read
 

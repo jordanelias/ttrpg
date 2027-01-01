@@ -2,7 +2,7 @@
 
 Everything here is read off that person's own ledger: what they saw, worked out or were told, in the words of it, as they hold it now. What they have forgotten is gone from it. What the world
 holds beyond that is not in the answer and is not hinted at: nothing is counted as missing, and no heading stands empty. Where they have held two accounts of one thing, both are given, and
-neither is called the true one. `known(w, pid, words)` is the reading; `page(data)` shows it. The world's side of it, for when a world is given up or ends, is `beside`, which `whole_view` shows.
+neither is called the true one. `known(w, pid, words)` is the reading; `known.html` shows it. The world's side of it, for when a world is given up or ends, is `beside`, which `whole_view` shows.
 
 `python -m engine.season.harness.known --seed 1 --seasons 4 --person p_npc_032 --out FILE.html`
 """
@@ -15,12 +15,11 @@ from typing import Optional
 from ..data.rosters import PERSON_DIED, SEASONS_OF_YEAR, SEEN_PREDICATE
 from ..queries import world_q
 from ..queries.person_q import HELD_BY_PREDICATE, SOURCE_TAG, _seen_index, account, deed_doer, heard_dead, is_deed
-from ..state.attribution import causing_act
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
-from . import whole_view
-from .act_render import Words
-from .play_surface import _UNSAID, _VAGUE, _sentence, as_they, reveal
+from .act_render import Words, as_they, sentence as _sentence
+from .play_surface import reveal
+from .record_page import page, played
 
 PAGE = Path(__file__).with_suffix(".html")
 
@@ -32,22 +31,9 @@ GONE = "exists:Person"
 
 
 def say(w, p, row, words: Words, link: dict, seen) -> Optional[str]:
-    """One claim of `p`'s in a sentence, `None` where it says nothing a reader could use. `row` is `person_q.account`'s; `link` is `world_q.events_by_claim(w)`; `seen` is `p`'s own sightings
-    (`_seen_index`). A deed of their own is told as they did it; any other as the claim says it, its doer named only where `p`'s own sightings name one."""
-    c, stem = row.claim, str(row.claim.predicate).partition(":")[0]
-    if (stem in _UNSAID and not (stem == "exists" and not c.value)) or not (c.predicate in words.t.sentences or stem in words.t.stems) or words.name(c.subject) in ("something", "someone"):
-        return None
-    e = link.get(c.id) if row.own else None
-    act = causing_act(w, e) if e is not None and e.kind == c.predicate else None
-    if c.predicate == GONE and not c.value:
-        text = f"{words.name(c.subject)} is dead"
-    elif act is not None and act.actor == p.id and c.predicate not in ("tenure.closed", "tenure.revoked"):     # of whom they stripped, the act asks the world, which forgets the dead
-        wrote = [x.subject for x in e.changes]                  # their own deed's claim is about themselves as often as about whom they did it to
-        hurt = c.subject if c.subject in wrote or not wrote else wrote[0]
-        text = words.act(act, e.kind, hurt, (hurt,))
-    else:
-        text = words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or (p.id if row.own else ""), c.touched)
-    return None if _VAGUE.search(text) and words.name(p.id) not in text else text
+    """One claim of `p`'s in a sentence (`act_render.Words.say`, whose arguments these are), `None` where it says nothing a reader could use."""
+    text = words.say(p, row, link, seen)
+    return None if text is None or words.vague(text, p) else text
 
 
 def topic(w, words: Words, x: str) -> Optional[str]:
@@ -60,11 +46,11 @@ def last_seen(p) -> dict:
     return {c.value.who: c for c in sorted(p.ledger, key=lambda c: (c.when, c.lap)) if c.predicate == SEEN_PREDICATE and c.teller is None and getattr(c.value, "who", None)}
 
 
-def thought_dead(p) -> dict:
+def thought_dead(p, fx) -> dict:
     """`{person: the newest claim that they are dead}` of those `p` holds to be dead (`person_q.heard_dead`) and has not seen since."""
     met, said = last_seen(p), {}
     for c in sorted(p.ledger, key=lambda c: (c.when, c.lap)):
-        if c.subject != p.id and ((c.predicate == GONE and not c.value) or c.predicate == PERSON_DIED) and heard_dead([x for x in p.ledger if (x.when, x.lap) == (c.when, c.lap)], c.subject, (c.when, c.lap)):
+        if c.subject != p.id and ((c.predicate == GONE and not c.value) or c.predicate == PERSON_DIED) and heard_dead(p, c.subject, (c.when, c.lap), fx):
             said[c.subject] = c
     return {x: c for x, c in said.items() if x not in met or (met[x].when, met[x].lap) <= (c.when, c.lap)}
 
@@ -79,7 +65,7 @@ def known(w, pid: str, words: Words) -> dict:
     p, me = w.persons[pid], words.name(pid)
     decay, link, seen = w.fixtures.claim_decay(), world_q.events_by_claim(w), _seen_index(p.ledger)
     entries, at, stands, did, ways = [], {}, {}, {}, {}
-    met, dead = last_seen(p), thought_dead(p)
+    met, dead = last_seen(p), thought_dead(p, w.fixtures)
     for row in sorted(account(p, (-1, 0)), key=lambda r: (r.claim.when, r.claim.lap)):
         c = row.claim
         if present_confidence(c.confidence, c.when, w.tick, decay) <= 0 or (said := say(w, p, row, words, link, seen)) is None:
@@ -99,7 +85,7 @@ def known(w, pid: str, words: Words) -> dict:
         if (c.predicate == GONE and not c.value) or (c.predicate == PERSON_DIED and c.teller is not None):
             if c.subject == pid:
                 entries[i]["but"] = {"text": "They live.", "by": None}
-            elif c.subject in met and c.subject not in dead:
+            elif c.subject in met and c.subject not in dead and (met[c.subject].when, met[c.subject].lap) > (c.when, c.lap):
                 entries[i]["but"] = {"text": f"They have seen {words.name(c.subject)} since.", "by": None}
         elif is_deed(c):
             if (who := deed_doer(c, seen)) is not None:
@@ -130,7 +116,7 @@ def beside(w, line: tuple, ending: Optional[str], words: Words) -> list:
         return f"{words.name(h.about)} is held by {words.name(value) if value else 'no one'}"
     claims = {c.id: c for i in line if i in w.persons for c in w.persons[i].ledger}
     rows = [(words.name(h.holder), _sentence(told(h, h.believed)), _sentence(told(h, h.so)), h.agrees) for h in reveal(w, line, ending).held_against_true if h.kind in ("doer", "held_by")]
-    rows += [(words.name(i), f"{words.name(x)} is dead.", f"{words.name(x)} {'lives' if x in w.persons else 'is dead'}.", x not in w.persons) for i in line if i in w.persons for x in thought_dead(w.persons[i])]
+    rows += [(words.name(i), f"{words.name(x)} is dead.", f"{words.name(x)} {'lives' if x in w.persons else 'is dead'}.", x not in w.persons) for i in line if i in w.persons for x in thought_dead(w.persons[i], w.fixtures)]
     return [list(r) for r in dict.fromkeys(rows)]
 
 
@@ -142,10 +128,10 @@ def main(argv=None) -> int:
     ap.add_argument("--cap", type=int, default=None, help="build_realm's cast cap; omitted, the full realm")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    w, names = whole_view.played(args.seed, args.seasons, args.cap)
+    w, names = played(args.seed, args.seasons, args.cap)
     if args.person not in w.persons:
         ap.error(f"{args.person!r} is nobody living in that world")
-    args.out.write_text(whole_view.page(known(w, args.person, Words(w, CH.telling(), names, w.persons[args.person])), PAGE), encoding="utf-8")
+    args.out.write_text(page(known(w, args.person, Words(w, CH.telling(), names, w.persons[args.person])), PAGE), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB")
     return 0
 
