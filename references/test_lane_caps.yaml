@@ -98,6 +98,10 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: storms of towns (`ED-MB-0192`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          13,944 men storm a whole wall held by 4,534 townspeople and carry it, at more than twice what a breach costs them; no man still in the fight stands in an enemy, or in a friend of another unit still in it
       - batch: workplan v19 DRILL (`ED-IN-0627`, 2026-12-30)
         added: 2
         behaviour: >-
