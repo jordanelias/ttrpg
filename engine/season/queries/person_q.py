@@ -1660,6 +1660,14 @@ class _Filed:
         _add_alive(claims, out)
         return out
 
+    @_part(lambda c: c.predicate == LIE_CALLED and c.touched not in (None, c.subject))
+    def accusers(self, claims) -> dict:
+        """`{person: who has called them a liar}` (`lie.called`, the accuser's deed)."""
+        out: dict = {}
+        for c in claims:
+            out.setdefault(c.touched, []).append(c.subject)
+        return out
+
     @_part(lambda c: c.predicate in COUNTERPARTY_KINDS and is_deed(c))
     def sentences(self, claims) -> dict:
         """`{subject: the deed claims of a `COUNTERPARTY_KINDS` kind about them}`: what `sentenced_deeds` weighs."""
@@ -4270,8 +4278,10 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
     return tuple(Said(said.subject, said.predicate, false, said.confidence, (), as_of=said.as_of) for false in out)
 
 
-#: THE KIND A LIE CAUGHT OUT LOUD EMITS (`verb_table.yaml`: `lie`): the liar was called one before everybody there.
+#: THE KIND EMITTED WHEN SOMEBODY IS CALLED A LIAR TO THEIR FACE, before everybody there (`verb_table.yaml`: `tell`, `lie`): the deed of whoever calls it. It says what they believe.
 LIE_CALLED = "lie.called"
+#: The kind of the forging of a paper.
+FORGED_KIND = "record.forged"
 #: And what the liar learns by it: who called it.
 LIE_CALLED_BY = "called_by"
 #: What a lie gains its teller, carried on the act (`LIE_GAIN_KEY`), with whom it is told against (`LIE_AGAINST_KEY`).
@@ -4280,9 +4290,62 @@ HIDES, HARMS, DELAYS = "hides", "harms", "delays"
 
 
 def distrusts(p: Person, teller: Optional[str], fx) -> bool:
-    """WHETHER `p` GIVES `teller`'S WORD NO CREDIT (LIES): they remember them called a liar, or think ill of them by a whole step of regard (`MEMBER_BAND`).
-    [ASSUMPTION; Jordan to correct: one step.]"""
-    return LIE_CALLED in _filed(p.ledger).deeds_of.get(teller, ()) or regard(p, teller, fx) <= MEMBER_BAND
+    """WHETHER `p` GIVES `teller`'S WORD NO CREDIT (LIES): they think ill of them by a whole step of regard (`MEMBER_BAND`), or remember them called a liar by somebody they think no less of,
+    themselves among them. An accusation says what the accuser believes, so it weighs as the accuser does. [ASSUMPTION; Jordan to correct: one step.]"""
+    felt = regard(p, teller, fx)
+    return felt <= MEMBER_BAND or any(x == p.id or regard(p, x, fx) >= felt for x in _filed(p.ledger).accusers.get(teller, ()))
+
+
+def believes_otherwise(p: Person, said, hand: Optional[str], fx, tick: int) -> bool:
+    """DOES `p` FIRMLY BELIEVE `said` IS NOT SO (FORGERIES): their own eyes show it (`shown_false`), or they have been told otherwise of that same day, or of a death before it, and believe it."""
+    if said.as_of is None:
+        return False
+    at, stem = tuple(said.as_of), str(said.predicate).partition(":")[0]
+    if stem in _verbs.QUANTITY_STEMS:      # an amount comes and goes: nobody is firm about one but of a day they looked themselves
+        looks = [c.value for c in _filed(p.ledger).cell(said.subject, said.predicate) if c.firsthand and c.seen_at == at]
+        return bool(looks) and said.value not in looks
+    if is_deed(said) and not any(said.predicate in o.events for o in offences()):      # two may lose an argument in one day: nobody quarrels over who did a thing that wronged nobody
+        return False
+    if shown_false(p, said, hand):
+        return True
+    if not is_cell(said):
+        return False
+    if said.predicate == KNOWN_PERSON_CLAIM.get("predicate"):
+        return bool(said.value) and believed_dead(p, said.subject, fx) and any(not c.value and c.seen_at <= at for c in _filed(p.ledger).cell(said.subject, said.predicate))
+    b = LedgerReader(p.ledger, ledger_weigh(p, fx, tick), tick=tick, decay=fx.claim_decay())._rank(_filed(p.ledger).cell(said.subject, said.predicate))
+    return b is not None and b.value != said.value and b.seen_at == at
+
+
+def words_worth_forging(p: Person, against: str, reader: str, fx, knows: Callable, feels: Callable, *, tick: int = 0) -> tuple:
+    """WHAT A FORGED PAPER WOULD SAY OF `against` TO TURN `reader` FROM THEM, each a `Said`, the first the best (ED-FA-0160): a wrong of the forger's own put on them
+    (`lies_worth_telling`), then, where the two are of one house, a promise to that house broken, then a secret bargain against the reader himself. Of `p`'s own ledger; it need
+    never have happened. Nothing he has forged before of the same person: no second letter of the same bargain, nor of a promise broken to the same house. `knows` is `lies_worth_telling`'s. [ASSUMPTION; Jordan to correct: these, and their order; NOT BUILT: a debt, a claim to land or birth, a troop's place]"""
+    at = max((c.seen_at for c in p.ledger), default=(tick, 0))
+    full = fx.get("confidence_default")
+    out = [s for s, gain, whom in lies_worth_telling(p, against, reader, fx, knows, feels, tick=tick) if gain == HIDES and whom == against]
+    house = faction_named(p.ledger, against)
+    if house is not None and house == faction_named(p.ledger, reader):
+        out.append(Said(against, _WORD_BROKEN, True, full, (), None, house, at))
+    out.append(Said(against, _PLOTTED, True, full, (), None, reader, at))
+    mine = doubted([c for c in p.ledger if c.doer == p.id])
+    told = [word for c in p.ledger if c.subject in mine and (word := paper_word(c)) is not None]
+    return tuple(s for s in out if not any((t.subject, t.predicate, t.touched) == (s.subject, s.predicate, s.touched) for t in told))
+
+
+#: The deed of a secret bargain against somebody, and of a word given to a house and broken: what a forged letter may say was done.
+_PLOTTED, _WORD_BROKEN = "plot.laid", "commitment.ended"
+
+
+def paper_word(c) -> "Said | None":
+    """The `Said` a paper's content claim `c` carries (an account's, a petition's), or `None`."""
+    word = (content_said(c) or {}).get("said")
+    return Said(**dict(word)) if word and isinstance(word, (dict, tuple)) else None
+
+
+def rests_on_paper(c, word) -> bool:
+    """DOES THE CLAIM OR `Said` `c` REST ON WHAT A PAPER SAID (`word`, its `Said`): the same thing, had first from whoever the paper is the word of (`loop/witness.py` deposits a read paper's word
+    with the paper's own chain). Word of it from the same writer by another road is taken for the same, since nothing tells them apart."""
+    return word is not None and (c.subject, c.predicate, c.value, c.touched) == (word.subject, word.predicate, word.value, word.touched) and tuple(c.chain)[:len(word.chain)] == tuple(word.chain)
 
 
 def shown_false(p: Person, said, hand: Optional[str] = None) -> bool:
@@ -4309,10 +4372,11 @@ def shown_false(p: Person, said, hand: Optional[str] = None) -> bool:
         return False
     mine = [c for c in p.ledger if c.predicate == said.predicate and c.firsthand and c.seen_at == at]
     if doer == p.id:
-        return not any(c.doer == p.id for c in mine)
+        # his own deed, of that day or an earlier one: news of it may have been long on the road
+        return not any(c.predicate == said.predicate and c.firsthand and c.touched == said.touched and c.seen_at <= at and (c.doer == p.id or not paired and c.subject == p.id != c.touched) for c in p.ledger)
     seen = _seen_index(p.ledger)
     known = {p.id, *known_persons(p.ledger, p.id)}
-    did = {deed_doer(c, seen) for c in mine if c.subject == said.subject} if paired else {c.subject for c in mine if c.touched == said.touched and c.subject in known}
+    did = {deed_doer(c, seen) for c in mine if c.subject == said.subject} if paired else {c.subject for c in mine if c.touched == said.touched != c.subject and c.subject in known}
     return bool(did - {None}) and doer not in did
 
 
@@ -4381,24 +4445,6 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
     return any(isinstance(c.visibility, tuple) and hearer not in c.visibility
                and (c.subject, c.predicate, c.value, c.chain) == key
                for c in claims)
-
-
-def forgery_spent(p: Person) -> "Callable":
-    """`(paper, to) -> bool`: HAS `p` ALREADY MADE THIS LIE -- does a paper they themselves forged say what `paper` says with `to` in the forged key (`rosters.yaml: forged_key`), by their
-    own ledger alone (AX-2)? A paper they know to be forged is not asked here: it is never stamped `Paper` (`doubted`, `world_q.questions_for`). What they have forgotten binds them no longer."""
-    mine = doubted([c for c in p.ledger if c.doer == p.id])
-    papers = {c.subject: (content_kind(c), content_said(c)) for c in p.ledger if content_kind(c) and c.value is not None}
-
-    def lie(kind, said, to=None):
-        key = FORGED_KEY.get(kind)
-        named = said.get(key) if to is None else to
-        return (kind, tuple(sorted((k, v) for k, v in said.items() if k != key)), tuple(named) if isinstance(named, (list, tuple)) else (named,))
-    made = {lie(*papers[r]) for r in mine if r in papers}
-
-    def spent(paper: str, to) -> bool:
-        held = papers.get(paper) if made else None
-        return held is not None and lie(*held, to) in made
-    return spent
 
 
 def content_said(c) -> "dict | None":
