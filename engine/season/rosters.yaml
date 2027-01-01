@@ -554,6 +554,25 @@ rosters:
       tenure.opened: [succession.claimed, succession.contested]
       transfer.made: [hunger.began, dearth.began, shortfall, army.unpaid]
 
+  quarrel_gains:
+    source: "ED-FA-0144 (three rulers, part C: being gained on)"
+    note: >-
+      THE QUIET WAYS ONE HOUSE LOSES GROUND TO ANOTHER, each at the grade of the least harm: a judgment found against one of theirs, a motion carried against them, a sworn lord won away (`world_q.gains_known`, which
+      says to whom each is laid). They build a quarrel, are never its last straw (`WAR_STRAW_GRADE`), and move no feeling, so they are not in `harm_grades`. One's own refused demand is none (ruled). [ASSUMPTION; Jordan to correct]
+    values: {matter.determined: 0.33, motion.carried: 0.33, duty.taken: 0.33, retain.accepted: 0.33}
+
+  soft_means:
+    source: "ED-FA-0144 (three rulers, where the ladder ends)"
+    note: >-
+      THE MEANS SHORT OF WAR A HEAD MUST HAVE TRIED, two different ones, on a house before war on it is open to them (`world_q.means_tried`). A demand is the last of the soft means and war's own first step, so it is not one of them; nor is ordinary business between houses (word, a paper, a post). [ASSUMPTION; Jordan to correct: the list]
+    values:      # each act, and which of its operands says at whom it is aimed
+      petition: [subject, to]
+      motion: [subject]
+      open_case: [subject]
+      covenant: [to]
+      argue: [to]
+      transfer: [to]
+
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
     note: >-
@@ -1899,6 +1918,7 @@ rosters:
       disband_unit:     {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
       discharge_troops: {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
       order_unit:       {why: "v19 ROLLS (ED-IN-0615): a commander's own men"}
+      seize_place:      {why: "`brute: seat` -- v19 A TOWN CAN FALL (ED-IN-0615): the field was the trial; keeping what one's army stands in is one's own decision"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `destroy_record` left this class at B26.10 (`14_VERBS_MATERIAL_D` §5): whether a burning is seen is drawn (`contests: "a task"`), and a row is exactly one class.
 
@@ -5406,7 +5426,7 @@ rosters:
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, men.levied, siege.pressed, person.captured,
-             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called]
+             army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended, rung.ceded, succession.claimed, matter.dismissed, lie.called, matter.determined, arrest.made]
     rows:
       # ED-IN-0606: these say whom they touched so that an ambition can be seen served or hurt (`goal_deeds`); what was no wrong before is none by it
       army.arrived:        {doer: actor, touched: subject, weigh: none, patient: false}
@@ -5451,6 +5471,8 @@ rosters:
       men.levied:          {doer: actor, touched: places, weigh: none}      # ORDERS: each town men were raised from
       siege.pressed:       {doer: actor, touched: subject, weigh: none}
       person.captured:     {doer: actor, touched: subject, weigh: none}
+      matter.determined:   {doer: actor, touched: subject, weigh: harm}       # ED-SC-0109: the news of a sentence says on whom it was passed, so nobody takes the judge for the one sentenced
+      arrest.made:         {doer: actor, touched: subject, weigh: none}       # and of an arrest, whom it took
 
   contest_marks:
     source: >-
@@ -5473,7 +5495,7 @@ rosters:
   counterparty_kinds:
     source: >-
       B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and
-      whose doer is read off the `seen.who` pairing, as a several-row kind's is.
+      whose doer is read off his own claim, which names whom he did it to (`deed_touches`, ED-SC-0109), else off the `seen.who` pairing, as a several-row kind's is.
     cite: "B27.03"
     note: >-
       `matter.determined` (`determine`) and `arrest.made` (`arrest`) each have one emitting row, so `person_q.PAIRED_KINDS` (the deed kinds no single row emits) did not count them, and
@@ -5996,6 +6018,8 @@ rosters:
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
+    # ED-FA-0144: the quarrel would allow war but that two soft means have not been tried on that house (`world_q.means_owed`, by its head). [ASSUMPTION; Jordan to correct: at the common worth]
+    war_means:   {answered_by: [petition, motion, open_case]}
     # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
     war_spent:   {answered_by: [covenant], steps: 6}

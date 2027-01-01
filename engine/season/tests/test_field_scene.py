@@ -144,16 +144,25 @@ def test_two_policies_end_in_different_bands(monkeypatch):
     def manned(seed=0):            # v19 TOWN WALLS: the holder's own men stand at the target after its duke has marched off, or the march meets nobody
         w = row.build(seed)
         give_men(w, FS._army_holder(w, FS.FOE), "off_skald_chief", at=FS.TARGET)      # sworn to a seat that does not march with the duke
+        staged.append(w)
         return w
+
+    def own() -> str:
+        """What came of the played side's first march on the target, in the world staged last. The duke marches too, on Halvardshelm, and his field may be drawn first (ED-SE-0119)."""
+        w = staged[-1]
+        march = next(a for a in w.acts if a.verb == "march" and a.payload.get("subject") == FS.TARGET and world_q.seat_faction(w, a.via) == FS.PLAYED)
+        return next(e.kind for e in w.log if world_q.causing_act(w, e) is march and e.kind.startswith(("field.", "siege.")))
+    staged: list = []
     monkeypatch.setitem(scenarios.SCENARIOS, "field", replace(row, build=manned))
     storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
     # seed 2 for the pair, one stretch a season (the mark above): the storm of season 0 fights a field and the siege of season 0 fights none, and both runs leave persons hurt. FIXTURE EDIT, NAMED
     # (v19 PROVINCES): it was seed 1, where the army now does not outnumber the walls (the town is defended by its place's people too) and its siege is refused; at seed 2 it does and the siege is pressed.
-    a, b = FS.play(2, storm, seasons=1), FS.play(2, besiege_then_storm, seasons=2)
+    a, mine = FS.play(2, storm, seasons=1), own()
+    b, theirs = FS.play(2, besiege_then_storm, seasons=2), own()
     others = [FS.play(seed, storm, seasons=1) for seed in (0, 1, 3)]      # the same policy over several seeds: two alone may happen to end alike
     assert a.bands and b.bands and all(c.bands for c in others), "each run drew a field or a siege"
-    assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
+    assert mine != theirs, f"season 0 is the policy's alone: storm and besiege drew the same band {mine}"
     assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"
     # B98.53: recuperation ships on, so a field's loss lands on the unit rows of every cohort the army drew from and the SET of persons hurt is the same under both policies (all four); that policies differ is read
     # on the bands above and on the world they leave (the hash), the persons hurt only being asserted to exist

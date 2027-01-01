@@ -2219,7 +2219,7 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
     w = _realm13
     cen = w._office_census
     assert cen["unauthored"] == [], cen["unauthored"]
-    assert len(w.offices) == cen["seated"] + 19 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty; v19 PARISH: and the 16 priest posts
+    assert len(w.offices) == cen["seated"] + 20 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty; v19 PARISH: and the 16 priest posts; ED-SE-0119: and Halvardshelm's lord
     anchored = 0
     for oid, off in w.offices.items():
         if oid in cen["unauthored"]:
@@ -2256,7 +2256,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert off.remit_acts == sorted(row["remit_acts"]), (
             f"{rid}: a minted seat holds nothing before the overlay, so nothing is kept: {off.remit_acts}")
         holds = [t for t in w.tenures if t.kind == "hold" and t.object == rid and t.live]
-        assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
+        assert [t.subject for t in holds] == ([f"p_of_{rid}"] if row.get("raised_by") else [] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold; ED-SE-0119: but one somebody was raised to has
         assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
     assert checked == 43     # v19 PARISH: + the 16 priest posts. ED-IN-0611: the Warden-Chief; v19 PARLIAMENT: + the Lord Treasurer's, whose holder's registry row names another seat; v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
