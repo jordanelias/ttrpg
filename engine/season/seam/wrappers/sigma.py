@@ -67,7 +67,7 @@ from dataclasses import asdict, dataclass, replace
 from types import MappingProxyType, SimpleNamespace
 from typing import Any, Mapping, NamedTuple, Optional
 
-from engine.dice_engine.dice_engine import BAND_FLOORS, DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree
+from engine.dice_engine.dice_engine import BAND_FLOORS, DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree, degree_from_net
 from engine.dice_engine.draw import Draw
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
@@ -95,7 +95,7 @@ from ...gaps import InstrumentDefect, Unspecified
 from ...loop.sides import _contests_of, seat_named_by, sides_of
 from ...data.verbs import CITES_KEY, CONCLUDED_KEY                         # B26.13: the conclusion an act carries and the claims it cites (`proofs` from its roots)
 from ...queries.person_q import cited_roots                               # B26.13: the independent roots among a conclusion's cites
-from ...queries.person_q import (BEARING_PARTS, grievance_fade, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
+from ...queries.person_q import (BEARING_PARTS, regard, grievance_fade, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
 from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
@@ -2471,9 +2471,20 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
     return _reads_sign(w, viewer, f"bench_read:{sitting}:{seat}", sign)
 
 
-def reads_the_lie(w: Any, viewer: str, act: Any) -> bool:
-    """LIES: DOES `viewer`, WHO KNOWS THE WORD IS FALSE, SEE THAT IT IS A LIE and no mistake? A bench's reading of a lean, by the same ladder and one keyed draw of his own."""
-    return _reads_sign(w, viewer, f"lie_read:{act.id}", 1) == 1
+def reads_as_lying(w: Any, viewer: str, act: Any, lying: bool) -> bool:
+    """LIES: DOES `viewer`, WHO BELIEVES OTHERWISE, TAKE THE TELLER FOR A LIAR and not for mistaken? A bench's reading of a lean, by the same ladder and one keyed draw of his own: nearer
+    the truth the better he reads people, and never sure."""
+    return _reads_sign(w, viewer, f"lie_read:{act.id}", 1 if lying else -1) == 1
+
+
+def sees_the_forgery(w: Any, reader: str, record: str, word: Any) -> bool:
+    """FORGERIES: DOES `reader` SEE THAT THE FORGED PAPER `record` IS FALSE AS HE READS IT? One roll on his own stream, with the pool and obstacle `research` of it has, and he must clear the obstacle by a
+    success more for each step of the work's `forgery_quality`, and one more where its word fits an ill thought he already has of somebody. The quality is taken off the roll and not put on the
+    obstacle, whose ceiling would swallow it. [ASSUMPTION; Jordan to correct: a plain success sees through the poorest work]"""
+    inp = contest_input(w, [reader], verb="research", subject=record)
+    m = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(reader, f"reads_paper:{record}"))
+    hidden = w.records[record].forgery_quality + (regard(w.persons[reader], word.subject, w.fixtures) < 0)
+    return degree_from_net(m.net - hidden, m.ob) in (Degree.SUCCESS, Degree.OVERWHELMING)
 
 
 def _reads_sign(w: Any, viewer: str, key: str, sign: int) -> int:

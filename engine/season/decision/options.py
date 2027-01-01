@@ -22,7 +22,7 @@ from ..data.content import gravity, untried
 from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
+from ..data.verbs import AGAIN_KEY, CONDEMNS_KEY, DOCKET_PETITION, NO_DEFIANCE, NOTHING_TO_GIVE, PLEADER_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import PLOT_PREDICATE, seat_admits, seat_opens, HEAD_SEATS, faction_prop_id
@@ -59,11 +59,11 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
-from ..queries.person_q import stores_said
+from ..queries.person_q import paper_word, stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, deed_told, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     APPOINTMENT_LOST, declined_post,
@@ -323,7 +323,6 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if x not in thought:
             thought[x] = regard(p, x, fx)
         return thought[x]
-    spent = None                        # FORGERY: `person_q.forgery_spent`, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `present_persons`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
     held: Optional[frozenset] = None
@@ -962,16 +961,18 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         officers = {believed_holder(p, c.subject) for c in p.ledger if c.predicate == HELD_BY_PREDICATE}
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
-                    other = next((h for h in shown_to if h != against), None)
+                    # FORGERIES: in a hand they know, and never shown to somebody whose own hand it is. A letter they have read says whose it is, whoever gave it them
+                    signed = {word.chain[-1] for c in p.ledger if c.subject == subject and (word := paper_word(c)) is not None and word.chain}
+                    hands = (signed or {getattr(c.value, "who", None) for c in p.ledger if c.subject == subject and c.predicate == SEEN_PREDICATE}) - {None, p.id}
+                    other = next((h for h in shown_to if h != against and h not in hands), None) if hands else None
                     if other is None:
                         continue
                     if feels(against) >= 0:
                         continue
-                    if spent is None:
-                        spent = forgery_spent(p)
-                    if spent(subject, against):      # nor the lie on it they have made already
+                    word = next(iter(words_worth_forging(p, against, other, fx, _believed_known(p, other), feels, tick=tick)), None)
+                    if word is None:                 # nothing left to say against them that he has not written already
                         continue
-                    ops = {**ops, SHOWN_KEY: other}
+                    ops = {**ops, SHOWN_KEY: other, SAID_KEY: word}
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose
                 # counterparty is an operand other than `subject` (`conspire`'s invitee `to`) forms no Candidate binding that operand to the subject's own id: a
                 # plotter is never offered his target as a backer, and the fold's refusal of it (`_eff_conspire`: the plotter, the invitee and the target are three
@@ -1172,6 +1173,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
+    # ED-FA-0144, A JUDGMENT ON A DEED: to say before the people whose it was and that it was wrong, by the claim they hold of it (`world_q.deeds_to_judge`)
+    if "utter" not in withheld and person_side_eligible(p, VERB_TABLE["utter"]):
+        mine = {c.id: c for c in p.ledger}
+        for cid, again, key in (i.split(ERRAND_SEP, 2) for i, name in q.occasions if name == "deed_to_judge_by"):
+            doer = key.split(ERRAND_SEP)[0]
+            if cid in mine:
+                out.append(Candidate("utter", doer, {"subject": doer, "said": deed_told(p, mine[cid], fx, tick), "mood": "HOLDS", CITES_KEY: (cid,), CONDEMNS_KEY: key, **({AGAIN_KEY: True} if again else {})}))
     # ED-FA-0144, A YES ON A CONDITION: an offer of theirs that would be taken with one more promise may be sent once more, with it (`world_q.asked_back`)
     if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
         out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})

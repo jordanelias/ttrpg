@@ -42,10 +42,11 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.instruments import ALSO_KEY
+from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
-from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, seat_capability
+from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, post_skills
 from ..data.verbs import (
     CHOSEN_ANSWERS,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
@@ -521,13 +522,10 @@ def house_standing(p: Person, to: str, memo: Optional[dict] = None) -> float:
 
 
 def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> float:
-    """THE CONFERRER'S VIEW OF A CANDIDATE, at `Fixtures.confer_fit_weight` (B04.22; `H-414`): `weight * (regard(p, to) +
-    the skill his own ledger holds of `to`)`, over a row that SEATS a person -- the row's shape, never a verb name: a
-    `referent_class` of `Office` with a `counterparty` of `to`, the candidate's `subject` being the seat. The skill is the
-    one the SEAT'S ROW names (`offices.yaml`, `capability:`, read through `data.rosters.seat_capability`) as `believed_capability` has
-    it; `None` -- no seat row, no key, or no claim held, which is every case in a built realm -- adds nothing, so the
-    term is regard alone [ASSUMPTION; low; Jordan to correct: regard and skill are summed as they stand, in their own
-    units]. Exactly `0.0` at the weight's `0.0` -- the CONTROL, today's positional order -- and reads no ledger there."""
+    """THE CONFERRER'S VIEW OF A CANDIDATE, at `Fixtures.confer_fit_weight` (B04.22; `H-414`): `weight * regard(p, to) +
+    how good they take `to` to be at the post` (`able_at`), over a row that SEATS a person -- the row's shape, never a verb name: a
+    `referent_class` of `Office` with a `counterparty` of `to`, the candidate's `subject` being the seat. Ability is beside liking and loyalty and not in place of them (ED-FA-0158): a friend with no gift
+    for the post comes before most able strangers, and ability before indifference [ASSUMPTION; Jordan to correct: how much each counts]. Exactly `0.0` at the weight's `0.0` -- the CONTROL, today's positional order -- and reads no ledger there."""
     weight = float(fx.get("confer_fit_weight"))
     if not weight >= 0:                  # `not >=`, so a NaN is refused too
         raise ValueError(f"confer_fit_weight {weight} is not >= 0: a negative weight would seat the conferrer's least "
@@ -540,19 +538,28 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
         return 0.0
     # v17 CHOOSE/1 (verb design change 10): AN ACT ON ONESELF SCORES NO REGARD -- a man seating himself counts no liking of himself here either; the skill he holds of himself still counts.
     fit = 0.0 if to == p.id else regard(p, to, fx)
-    capability = seat_capability(c.subject)
-    skill = believed_capability(p, to, capability, *fade_of(p)) if capability else None
     # Standing ranks the names he would himself put forward; on another's request `to` is the one asking him (`answer_request`), and no house is weighed.
     # v19 JOINING: whoever is raised for the seat will be the raiser's own, so is weighed as no stranger to their house.
     standing = 0.0 if (memo is not None and memo.get(_ANSWERING)) or _raised_for(to, c.subject) else house_standing(p, to, memo)
     if standing == STRANGER_STANDING and to.startswith(NEWCOMER_PREFIX) and not _holds_a_post(p, to, c.subject, memo):
         standing = 0.0      # ED-FA-0141: nor is somebody sent for before, for whatever post, who still has none
-    value = weight * (fit + (0 if skill is None else float(skill))) + standing
+    value = weight * fit + able_at(p, to, c.subject) + standing
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
     if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
         return value
     return min(value, 0.0) - _BEHIND_A_STRANGER     # below a stranger and no lower, so the post is still offered to them where nobody else takes it
+
+
+def able_at(p: Person, to: str, seat: str) -> float:
+    """HOW GOOD `p` TAKES `to` TO BE AT THE POST `seat` (ED-FA-0158), on the scale of ranks: half from the skill its work mostly turns on, half from the mean of the others it asks for (`data/rosters.py::post_skills`);
+    all from the first where it asks for no other, `0.0` where it asks for nothing. Of another it is what `p`'s own ledger holds, right or wrong, and what they have heard nothing of counts for nothing; of themselves, what they have."""
+    asked = post_skills(seat)
+    if not asked:
+        return 0.0
+    rank = (lambda skill: (p.capability or {}).get(skill, 0)) if to == p.id else (lambda skill: believed_capability(p, to, skill, *fade_of(p)) or 0)
+    main, also = asked
+    return float(rank(main)) if not also else (rank(main) + sum(map(rank, also)) / len(also)) / 2
 
 
 #: v19 JOINING: how far behind a stranger somebody with a post stands for a second: enough to order them, too little to stop the offer.
@@ -682,6 +689,8 @@ def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Option
         return 0.0
     if LAND_GIVEN in kinds and not any(t.kind == "hold" and t.live and c.subject in t.places for t in p.tenures):          # `give` gives papers as well, and a paper is no land
         kinds -= {LAND_GIVEN}
+    if (c.operands or {}).get(CONDEMNS_KEY) is None:          # to speak of somebody is no judgment on them (`loop/resolve.py` emits it for a judgment alone)
+        kinds -= {CONDEMNED_KIND}
     if not kinds:
         return 0.0
     about = [p.id] if kinds & DONE_FOR_SELF else sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
@@ -789,7 +798,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
     `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
     and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
     `Fixtures.estimate_window_seasons` that `stability`'s callers read: the claim about the candidate's own referent, never the question's). Returns `(id, name, steps)`,
-    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`; `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
+    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`, as many times over as there are reasons (`Question.pressed`); `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
     common worth are fixtures. Reads the person's own ledger only (AX-2)."""
     if q is None or not q.occasions:
         return None
@@ -809,7 +818,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
                 cl.subject == oid and str(cl.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                 for cl in recent_claims(p.ledger, fx.get("estimate_window_seasons"))):
             continue
-        return oid, name, fx.get("occasion_steps") if row["steps"] is None else row["steps"]
+        return oid, name, (fx.get("occasion_steps") if row["steps"] is None else row["steps"]) * max(0, dict(q.pressed).get((name, oid), 1))
     return None
 
 

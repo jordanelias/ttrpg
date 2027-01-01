@@ -46,7 +46,9 @@ def test_a_reading_says_what_the_game_tests():
         if rid in w.rungs and w.rungs[rid].stores:
             w.rungs[rid].stores = {"salt": 10**6}
     w.discard_caches()
-    assert states_q.READERS["food_on_hand"](w)[town] == 0 and world_q.hunger(w, town)[1] > states.state_line("food_on_hand", "failed_harvest")
+    salt = sum((w.rungs[rid].stores or {}).get("salt", 0) for rid in world_q._subtree(w, town) if rid in w.rungs)
+    assert salt > states.state_line("food_on_hand", "failed_harvest") * sum(world_q.demanded(w, town).values()), "salt enough to pass for food, were it counted"
+    assert states_q.READERS["food_on_hand"](w)[town] == 0 == world_q.hunger(w, town)[1]
     unheard = next(p for _i, p in sorted(w.persons.items()) if not p.is_cohort)
     unheard.ledger.clear()
     assert standing_of(unheard, w.fixtures, w.tick) == w.fixtures.get("condition_scale") and unheard.id not in states_q.READERS["standing"](w)

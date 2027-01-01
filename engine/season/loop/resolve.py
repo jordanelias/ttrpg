@@ -36,7 +36,7 @@ from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (VERB_CAPABILITY, CHOSEN_ANSWERS, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
+                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, LIE_VERBS, counterparty_of, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..state.carriers import interior_of
 from ..decision.questions import assemble
@@ -54,10 +54,11 @@ from ..data.affiliations import engagement
 from .effects_combat import GROWN_KINDS, MARK_ROLE, _stopped, raised_capability, rose_lately
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
-from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_the_lie, topic_of
+from ..seam.wrappers.sigma import arranged_by, precedence_net, reads_as_lying, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..data.instruments import PROMISES, UNLESS_KEY
-from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, shown_false, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
+from ..data.verbs import CONDEMNED_KIND, CONDEMNS_KEY
+from ..queries.person_q import (known_persons, LIE_CALLED, LIE_CALLED_BY, believes_otherwise, COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
@@ -563,7 +564,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None, a.at, world_q.word_for(w, a) if a.form in LETTERS else None), binding_from_act(a))
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None, a.at, reads_it=world_q.word_for(w, a) if a.form in LETTERS else None), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -1081,6 +1082,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     kinds = tuple(k for k in kinds if k != LIE_CALLED or _caller is not None)
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
+    kinds = tuple(k for k in kinds if k != CONDEMNED_KIND or (a.payload or {}).get(CONDEMNS_KEY) is not None)      # ED-FA-0144: only a judgment on a deed is one
     if _lost:                                  # B28.04: a lost draw that wrote is reported as a lost draw, whatever the flat `emits:` earned
         kinds = row.refusal_for(DRAW_CLAUSE)
     # Causes: the act and its occasion, both stamped by `_act_events` (IN-50).
@@ -1201,15 +1203,16 @@ def _scruple_overridden(w: "World", a: Act) -> bool:
 
 
 def _lie_called_by(w: "World", a: Act) -> Optional[str]:
-    """LIES: WHO CALLS THIS LIE OUT, BEFORE EVERYBODY THERE, or `None`. Whoever it is said to, then each other person where it is said, in turn: one whose own eyes show it false
-    (`person_q.shown_false`, each of their own ledger) and who reads it as a lie and no mistake (`sigma.reads_the_lie`). Nobody who does not know better can."""
+    """LIES: WHO CALLS THE TELLER A LIAR, BEFORE EVERYBODY THERE, or `None`. Whoever it is said to, then each other person where it is said, in turn: one who firmly believes otherwise
+    (`person_q.believes_otherwise`, each of their own ledger) and who takes the teller for a liar and not for mistaken (`sigma.reads_as_lying`), which they may do wrongly: an honest teller is
+    sometimes called one, so an accusation is never proof."""
     pay = a.payload if isinstance(a.payload, dict) else {}
     said, hearer = pay.get("said"), counterparty_of(a.verb, pay)
     if said is None or hearer not in w.persons or a.form in LETTERS:      # a letter is read where its writer is not: nobody calls it out to them
         return None
-    hand = getattr(said.pairing, "who", None)
+    hand, lying = getattr(said.pairing, "who", None), a.verb in LIE_VERBS
     there = dict.fromkeys((hearer, *sorted(world_q.presence(w, a.at or world_q.place_of(w, hearer)))))      # where it is said: a visit's place, else where the hearer is
-    return next((x for x in there if x != a.actor and shown_false(w.persons[x], said, hand) and reads_the_lie(w, x, a)), None)
+    return next((x for x in there if x != a.actor and believes_otherwise(w.persons[x], said, hand, w.fixtures, w.tick) and reads_as_lying(w, x, a, lying)), None)
 
 
 def _confidence_broken(w: "World", a: Act, row: "VerbRow") -> bool:
