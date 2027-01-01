@@ -1121,6 +1121,43 @@ def test_a_deed_names_nobody_for_what_they_may_not_have_done_or_suffered():
     assert "not held" in said.claim(f"rec:{SC.FORGE_ID}", f"held_by:{a}", False)
 
 
+def test_what_a_cause_an_answer_and_two_claims_of_one_deed_say():
+    """Whoever begins an argument speaks for its matter, and the choice says so; a plot names whom it is to unseat. What they were told to their face is told back where no claim of theirs holds it, and that it
+    was a lie is not. A deed that reached them as two claims is one line with its doer. CONTROL: with a second deed of that kind that day, nobody is named for either."""
+    from ..harness import play_surface as PS
+    from ..epistemic import Seen
+    from ..queries.person_q import Said
+    from ..state.carriers import Event, Proposition
+    w = build_realm(0)
+    page, me = PS.Pages(w), w.persons[SEATED]
+    a, b = (w.persons[x] for x in sorted(x for x, p in w.persons.items() if x != SEATED and not p.is_cohort)[:2])
+    seats = [x for x in sorted(w.offices) if w.offices[x].rung][:2]
+    plot = f"plot:{b.id}:{seats[0]}:{a.id}"
+    w.propositions[plot] = Proposition(plot, "OUGHT", a.id, f"plot:{seats[0]}", None, 0)
+    words = page.words = page.words_for(me)
+    A, B = words.name(a.id), words.name(b.id)
+    aim = f"a plot to unseat {A} from {words.office(seats[0])}"
+    assert words.choice("argue", plot, {"to": a.id}) == f"try to win {A} over to {aim}"
+    assert words.claim(plot, "plot.laid", True) == f"someone laid {aim}"                 # and not whose it is, though its id holds it
+    heard = lambda n, subject, kind, lap=3: me.ledger.append(Claim(f"c_two{n}", SEATED, subject, kind, True, w.tick, "told_by", 100, "own", lap))
+    heard(0, a.id, "office.established")
+    heard(1, seats[0], "office.established")
+    line = f"{A} set up {words.name(seats[0])}."
+    assert line in page.news(me)
+    heard(2, seats[1], "office.established")
+    assert line not in page.news(me) and not any(A in x and "the office" in x for x in page.news(me)), page.news(me)
+    w.acts.append(Act(id="lied", actor=b.id, verb="lie", payload={"subject": a.id, "to": SEATED, "said": Said(a.id, "person.died", True, 90, ())}))
+    w.log.append(Event("ev_lied", "news.told", [], ["lied"], w.tick))
+    me.ledger.append(Claim("c_lied", SEATED, a.id, "news.told", True, w.tick, "firsthand", 100, "own", 4))
+    assert not any(" told them that " in x for x in page.news(me))                       # they do not hold who it was that spoke
+    me.ledger.append(Claim("c_spoke", SEATED, "r_here", "seen", Seen("social", (), b.id, None), w.tick, "firsthand", 100, "own", 4))
+    w.log.append(Event("ev_lied_dep", PS.DEPOSITED, [P.apparatus_receipt(w, "c_lied", "append", "Claim")], ["ev_lied"], w.tick))
+    told = [x for x in page.news(me) if " told them that " in x]
+    assert words.choice("argue", plot, {"to": b.id}, a.id) == f"try to win {B} over to a plot to unseat them from {words.office(seats[0])}"
+    assert words.vague(f"{B} told {words.name(SEATED)} that someone tried to go unrecognised and failed", me) and not words.vague(f"{B} told {words.name(SEATED)} that {A} died", me)
+    assert len(told) == 1 and told[0].startswith(f"{B} told them that ") and "fals" not in told[0], page.news(me)
+
+
 def test_ones_own_blow_is_told_as_ones_own():
     """The claim of their own deed that is about themselves tells it the right way round. CONTROL: a blow they took in their own fight is told as one they took."""
     from ..harness import play_surface as PS, scenarios as SC
@@ -1174,10 +1211,11 @@ def test_a_sitting_is_argued_in_words_and_every_move_of_it_has_its_own(monkeypat
     assert {*PROCEEDING_MOVES, *(f"ground.{g}" for g in GROUNDS), *(f"issue.{i}" for i in ISSUE_RUNGS)} <= rows
     made, lines, seen, real = [], [], [], G.build_hearing
     monkeypatch.setattr(G, "build_hearing", lambda *a: (made.append(SC.Pages(w := real(*a))), w)[1])
-    replies = iter(["more", "zz", "1 2", "14"])
+    replies = iter(["more", "news", "zz", "1 2", "14"])
     host = SC.played_host(G.ACCUSER, read=lambda prompt: next(replies, ""), out=lines.append, pages=lambda: made[0])
     _sit(2, decide=lambda v: (seen.append((v, c := host.deciders["social_contest.proceeding"](v))), c)[1])
     assert len(seen) == 2 and "In issue: what happened. Turns left to them: 2." in lines and lines.count("They may:") == 2
+    assert "There is nothing to tell." in lines                                            # a word of the page is answered there too
     assert "'zz' is not a choice." in lines and "One thing is said at a time." in lines
     first, second = seen
     assert first[1].move == first[0].options[14].move == "present" and any(x.startswith("   [14] bring out ") for x in lines)
@@ -1215,7 +1253,7 @@ def test_a_talk_of_theirs_is_put_to_the_player_and_left_to_them_is_the_run_unpla
     left, lines, asked = played(lambda v: "")
     silent, _, _ = played(lambda v: str(next(i for i, o in enumerate(v.options) if o.move == "rest")))
     assert asked and left == plain and silent != plain, (len(asked), left, plain, silent)
-    assert any(" argue with " in x or " argues with them over " in x for x in lines), lines[:12]
+    assert any(" try to win " in x or " tries to win them over to " in x or " with them about " in x for x in lines), lines[:12]
     assert not [x for x in lines if CODE.search(x) or "court" in x]
 
 
