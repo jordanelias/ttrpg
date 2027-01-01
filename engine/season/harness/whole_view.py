@@ -161,14 +161,20 @@ def _troubles(w, words: Words, item_of: dict) -> list:
 
 
 def _aims(w, words: Words) -> list:
-    """`[who, the aim, its words, the first season they held it, the last, or None where they hold it still]`, by `world_q.ambitions` as each season stood."""
+    """`[who, the aim, its words, the first season of a stretch in which they were bound to it, the last, how it stands]`, one row a stretch, by `world_q.ambitions` as each season stood. How it stands: `held`
+    where they pursue it now; `rests` where they are bound to it still and it is settled, or waits on another want of theirs; else `past`. The dead's are gone with them."""
     out = []
     for pid, p in sorted(w.persons.items()):
-        held: dict = {}
-        for season in range(w.tick) if not p.is_cohort else ():
+        if p.is_cohort:
+            continue
+        bound, now, runs = {t.object for t in p.tenures if t.kind == "commit" and t.live}, world_q.ambitions(w, p), {}
+        for season in range(w.tick):
             for aim in world_q.ambitions(w, p, at=season):
-                held.setdefault(aim, []).append(season)
-        out += [[pid, aim, words.proposition(aim), at[0], at[-1] if at[-1] < w.tick - 1 else None] for aim, at in held.items()]
+                if runs.setdefault(aim, []) and runs[aim][-1][1] == season - 1:
+                    runs[aim][-1][1] = season
+                else:
+                    runs[aim].append([season, season])
+        out += [[pid, aim, words.proposition(aim), a, b, "past" if b < w.tick - 1 or aim not in bound else "held" if aim in now else "rests"] for aim, rs in runs.items() for a, b in rs]
     return out
 
 

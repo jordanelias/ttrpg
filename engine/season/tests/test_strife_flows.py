@@ -1530,6 +1530,51 @@ def test_the_strands_block_names_each_era_s_rule_holder_conditions_and_turns():
     assert "rule=held holder=p_king conditions=civil_war opened_by=war.declared/" in lines[1] and lines[1].count("closed_by=None") == 1
 
 
+def test_a_regime_is_cut_only_when_another_faction_takes_the_realm_s_highest_office():
+    """S5 (R5, R26): a successor of the same faction cuts none, an empty seat ends none, another faction taking the office cuts one."""
+    w = _crowned()
+    w.add_tenure(Tenure("t_heir_c", "p_low", "fac_valorsmark", "commit", 0))
+    w.add_tenure(Tenure("t_foe_c", "p_mid", "fac_hafenmark", "commit", 0))
+    start = W.regimes(w)
+    assert [f for f, _, _ in start] == ["Valorsmark"]
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=2)                        # the seat stands empty
+    assert W.regimes(w) == start
+    w.add_tenure(Tenure("t_heir", "p_low", _SEAT, "hold", 3))
+    ev(w, "e_open", "tenure.opened", ["t_heir"], tick=3)                      # the same faction
+    assert W.regimes(w) == start
+    w.add_tenure(Tenure("t_usurp", "p_mid", _SEAT, "hold", 4))
+    ev(w, "e_usurp", "tenure.opened", ["t_usurp"], tick=4)
+    assert [(f, pos, season) for f, pos, season in W.regimes(w)] == [start[0], ("Hafenmark", 2, 4)]
+    turned = _crowned()                                                       # the holder changes creed and is then arrested: nobody takes the office
+    next(t for t in turned.tenures if t.id == "t_commit").until = 3
+    turned.add_tenure(Tenure("t_turn", "p_king", "fac_hafenmark", "commit", 3))
+    turned.add_tenure(Tenure("t_cap", "p_king", "off_duke", DETAIN_KIND, 4))
+    ev(turned, "e_taken", "arrest.made", ["t_cap"], tick=4)
+    ev(turned, "e_turn", "commitment.made", ["t_turn"], actor="p_king", verb="commit", tick=4)
+    assert len(W.regimes(turned)) == 1                                        # Hafenmark rules by the crown's own form
+    turned.add_tenure(Tenure("t_foe_c", "p_mid", "fac_hafenmark", "commit", 0))
+    turned.add_tenure(Tenure("t_next", "p_mid", _SEAT, "hold", 5))
+    ev(turned, "e_next", "tenure.opened", ["t_next"], tick=5)
+    assert len(W.regimes(turned)) == 1                                        # and a successor of the faction the last holder had joined takes nothing from it
+    church = _crowned()                                                       # a seated holder who joins the Church: the form of rule changes, though nobody takes the office
+    next(t for t in church.tenures if t.id == "t_commit").until = 3
+    church.add_tenure(Tenure("t_aim", "p_king", "prop_aim", "commit", 3))
+    ev(church, "e_aim", "commitment.made", ["t_aim"], actor="p_king", verb="commit", tick=3)      # an aim taken up earlier that season is no conversion
+    church.add_tenure(Tenure("t_turn", "p_king", "fac_church_of_solmund", "commit", 3))
+    ev(church, "e_turn", "commitment.made", ["t_turn"], actor="p_king", verb="commit", tick=3)
+    assert W.constitution_of("Church of Solmund") != W.constitution_of("Valorsmark") == W.constitution_of("Hafenmark"), "fixture"
+    assert W.regimes(church) == [start[0], ("Church of Solmund", 1, 3)]
+    under = _world()                                                          # a Church person holds the realm rung since the build: the king under them joins the crown's faction, and nothing changes hands
+    under.offices[_SEAT] = Office(_SEAT, "King", "R", ["issue"], faction="Valorsmark")
+    for tid, who, obj, kind, since in (("t_c1", "p_mid", "fac_church_of_solmund", "commit", 0), ("t_r", "p_mid", "R", "hold", 0), ("t_s", "p_king", _SEAT, "hold", 0),
+                                       ("t_c2", "p_king", "fac_valorsmark", "commit", 2)):
+        under.add_tenure(Tenure(tid, who, obj, kind, since))
+    ev(under, "e_join", "commitment.made", ["t_c2"], actor="p_king", verb="commit", tick=2)
+    assert W.regimes(under) == [("Church of Solmund", -1, 0)]
+
+
+# --- B38.58: what a person believes the era to be ---------------------------------------------------------------------
+
 def test_a_man_who_has_not_heard_still_serves_the_dead_king():
     from engine.season.queries import person_q as PQ
     import inspect

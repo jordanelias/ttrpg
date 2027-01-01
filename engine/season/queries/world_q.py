@@ -15406,8 +15406,48 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
     return start, turns
 
 
-# --- B38.59: the era's named conditions, one reader row each ---------------------------------------------------------------------
+def _faction_name_at(w: World, pid: str, season: int) -> Optional[str]:
+    """The faction `pid` was committed to in `season`, by its roster name (`_faction_at` answers its Proposition), or `None`."""
+    prop = _faction_at(w, pid, season, faction_props(w))
+    return FACTION_BY_PROP.get(prop, prop)
 
+
+def regimes(w: World) -> list:
+    """THE REGIMES OF THE REALM (v17 S5; R5, R26): `[(faction, log position, season)]`, the first at the built realm (`-1`, 0). A regime is cut
+    where another faction takes the realm's highest office or the form of rule changes, and nowhere else. The form of rule is the constitution the holder's faction
+    selects (`constitution_of`), so a seated holder's conversion cuts one where it selects another. The first is read off the faction of whoever holds the sovereign faction's head seat,
+    turn by turn (`_rule_replay`), and, where someone holds the realm rung itself, that holder's faction: at the start for a hold the build made, else from
+    the hold's first mention. A
+    successor of the same faction cuts none and an empty seat ends none. STATED LIMITS: a ruler of no one faction cuts nothing until they have one; a
+    dead holder's tenures are gone (that turn is missed); and a realm hold since closed is not read."""
+    realm = next(iter(sorted(r for r, g in w.rungs.items() if g.kind == REALM_KIND)), None)
+    rd = _StrifeReading(w)
+    start, turns = _rule_replay(w, rd, HEAD_SEAT.get(SOVEREIGN_FACTION))
+    hold = governing_hold(w, realm) if realm else None
+    at, opened = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if hold is not None and c.subject == hold.id), (-1, 0))
+    held = _faction_name_at(w, hold.subject, opened) if hold is not None else None
+    faction = (held if at < 0 else None) or (_faction_name_at(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
+    cuts, holder, last, factions = [(faction, -1, 0)], start[1], faction, faction_props(w)
+    taken = {turn.index: turn.after[1] for turn in turns if turn.after[1] != turn.before[1]}      # not a change of standing (an arrest, a release): nobody took the office
+    for i, e in enumerate(w.log):
+        if i in taken:
+            holder = taken[i]
+        elif (at < 0 and hold is not None and hold.subject != holder) or not any(t is not None and t.kind == "commit" and t.subject == holder and t.object in factions
+                                                                               for c in e.changes for t in [rd.tenures.get(c.subject)]):
+            continue                                                  # no conversion of the ruler: another holds the realm rung since the build, or no faction was joined or left
+        f = _faction_name_at(w, holder, e.emitted_at) if holder else None
+        if f is not None:
+            if f != last if i in taken else constitution_of(f) != constitution_of(last):
+                cuts.append((f, i, e.emitted_at))
+            last = f                                                  # the last holder's faction, which a conversion that cuts nothing still moves
+    if held is not None and at >= 0:                              # a realm taken in play outranks the head seat from then on
+        cuts = [c for c in cuts if c[1] < at]
+        if cuts[-1][0] != held:
+            cuts.append((held, at, opened))
+    return cuts
+
+
+# --- B38.59: the era's named conditions, one reader row each ---------------------------------------------------------------------
 WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, ARMY_ARRIVED_KIND, SEIZED_KIND = "war.declared", "commitment.made", "army.arrived", "rung.seized"
 #: A place handed over rather than taken (`give`'s Rung half, `surrender`): it moves the `hold` as `rung.seized` does, so the occupation readers ask it too.
 HANDED_KINDS = ("rung.ceded", "place.surrendered")

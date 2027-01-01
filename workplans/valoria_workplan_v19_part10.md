@@ -182,7 +182,7 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
   has been settled two seasons, and the chronicle says who was shut out. In a short game it may never end.
 - **Run.** By hand: the ruling side changes and holds, one turn; a war of three seasons under an unchanged law, none.
   Today the war cuts one. Control: the old cut on the same worlds.
-- **Owns.** Deleted: `queries/world_q.py::_peace_cuts`, `ERA_WAR`, `ERA_PEACE`, `ERA_CHANGE`; the three
+- **Owns.** Deleted: `queries/world_q.py::_peace_cuts`, `ERA_WAR`, `ERA_PEACE`, `ERA_CHANGE`, `::regimes`; the three
   names in `telling.yaml: era_names`; `era_war_seasons` in `data/fixtures.py`;
   their tests. Edited: `::_eras`; `::presented`, which reads the open era and gets the unfinished matters directly; `harness/chronicle.py`. Kept:
   `era_quiet_seasons`, which GATHERINGS uses, and the replay of who rules.
