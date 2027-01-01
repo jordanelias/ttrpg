@@ -124,7 +124,7 @@ from .person_q import (
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
-from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
+from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import thought_to_hold, stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
@@ -7643,6 +7643,12 @@ def means_tried(w: World, p: Person, target: str, since: int) -> frozenset:
     return frozenset(done)
 
 
+def _struck_first(p: Person, harms: tuple) -> bool:
+    """IS ONE OF `harms` A TOWN OR LAND OF THEIRS BESIEGED OR TAKEN: the two soft means bind whoever opens a war, and not a head answering force."""
+    ids = {i for _when, _grade, i in harms}
+    return any(c.id in ids and c.predicate in WAR_ON_PLACES for c in p.ledger)
+
+
 def means_owed(w: World, p: Person) -> tuple:
     """WHOSE HOUSE `p` COULD GO TO WAR WITH BUT FOR SOFT MEANS NOT YET TRIED (`WAR_MEANS_OWED`), by their heads: the occasion `war_means`, which says so to whoever plays them."""
     return tuple(h for own in declares_for(w, p) for target in sorted(FACTION_BY_PROP) if war_stage(w, p, own, target) == WAR_MEANS_OWED and (h := head(w, target)) is not None)
@@ -7650,7 +7656,7 @@ def means_owed(w: World, p: Person) -> tuple:
 
 def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
     """HOW FAR THE QUARREL OF `own` WITH `target` HAS COME, for its head `p`: `ask`, a demand may be made; `appeal`, it is made and the King is to be asked; `open`, both have stood a season
-    unmet, they have tried two soft means on that house since the first harm (`means_tried`) and a last straw has fallen: war may be declared; `means`, all but the two means; `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
+    unmet, they have tried two soft means on that house since the first harm (`means_tried`), or it has besieged or taken ground of theirs, and a last straw has fallen: war may be declared; `means`, all but the two means; `None`, the quarrel has not built up (`built_up`), there is nothing to ask for, or the answer or the straw is still awaited. A town taken by force is the gravest of harms and no war by itself. No war is had with a power that holds no land,
     nor with or by one from outside the realm (ED-FA-0112, 0113)."""
     if own == target or head(w, target) == p.id or {own, target} & FOREIGN_FACTION_IDS or at_war(w, own, target) or not any(
             holder_faction_of(w, r) == target for r in w.rungs if w.rungs[r].kind in MARCH_TARGET_KINDS):
@@ -7665,7 +7671,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
         return None if _king_asked(w, asked.id, w.tick + 1) else WAR_APPEAL
     if asked.when >= w.tick or last_straw(w, harms, asked) is None:
         return None
-    return WAR_OPEN if len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else WAR_MEANS_OWED
+    return WAR_OPEN if _struck_first(p, harms) or len(means_tried(w, p, target, harms[0][0])) >= WAR_MEANS else WAR_MEANS_OWED
 
 
 def war_straws(w: World, p: Person, targets) -> tuple:

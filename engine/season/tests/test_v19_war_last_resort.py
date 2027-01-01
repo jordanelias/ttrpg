@@ -600,6 +600,10 @@ def test_war_is_open_only_to_a_head_who_has_tried_two_soft_means(monkeypatch):
         _tried(w, DUKE, DUCHESS, verb)
         assert Q.war_stage(w, duke, VAR, HAF) == stage, verb
         assert (DUCHESS in Q.means_owed(w, duke)) == (stage == Q.WAR_MEANS_OWED)
+    for kind, stage in (("requisition.taken", Q.WAR_MEANS_OWED), ("siege.pressed", Q.WAR_OPEN)):      # whoever is attacked first may answer
+        w = build_realm(0)
+        w.persons[DUKE].ledger.append(Claim("c_first", DUKE, DUCHESS, kind, True, 0, "told_by", 100, "own", touched=DUKE))
+        assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == stage, kind
 
 
 def test_a_judgment_is_laid_to_who_brought_it_and_a_lord_won_away_to_the_seat_he_swore_to():
