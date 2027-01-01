@@ -8174,6 +8174,9 @@
             "grain": 50,
             "salt": 0,
             "coin": 0
+          },
+          "want_of": {
+            "salt": 2
           }
         },
         "capacity_floor": {
@@ -13981,7 +13984,7 @@
         },
         "food_missing": {
           "level": "town",
-          "measures": "the share of its next meal that the stores it eats from would leave unfed",
+          "measures": "the share of the bread of its next meal that the stores it eats from would leave wanting",
           "lines": {},
           "side": "up",
           "feeds": "hunger",
@@ -18943,11 +18946,11 @@
           "beneficiary_note": "`seize`'s column, for the same reason mirrored: the place passes to the person who pressed the siege, who is no operand of this act (nothing in the row binds him; he is read off the threat), and the yielder gains no more than the end of the war's cost, which no operand carries.",
           "referent_class": "Rung",
           "referent_class_note": "IT FORMS ONLY ON A TOWN THE `siege` OCCASION NAMES (`rosters.yaml: occasion_answers`, `narrows: true`): hungry and besieged a season. v11 CP-T04-07: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s and `marshal`'s class, so a seat granting `dispatch` is offered the same Rungs for all three and the fold disposes (`surrender.unauthorized`: the exercised seat's purview must reach the place; `surrender.refused`: the effect declines a place that is no settlement, is not held, is under no siege that stands, or is held by a faction other than the seat's). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `cession` and `siege_pressed_by`, and a town changes hands only by blood or by `give`.]",
-          "requires": "the exercised seat's purview reaches the subject, a settlement",
+          "requires": "the exercised seat's purview reaches the subject, a settlement, or its holder stands inside it",
           "requires_typed": {
             "form": "basis",
             "of": "subject",
-            "basis": "purview",
+            "basis": "purview_or_within",
             "conjunct": "authority"
           },
           "requires_typed_note": "v11 CP-T04-07: `marshal`'s, `seize`'s and `requisition`'s ONE CONJUNCT, `authority` -- the exercised seat's purview reaches the subject's place (`state/gate.py::purview_reaches`). NO NEW STEM (AM-C-12): that the seat BELONGS TO `holder_faction_of(subject)` is asked by the EFFECT, through the cession basis's predicate (`state/gate.py::may_cede`, `may_warrant`'s shape), as `_eff_arrest` asks `may_warrant`; `data/requires.py` has no stem for a seat's faction and a typed conjunct for one would add a grammar. THE COST, STATED: Candidates form and are refused for seats of the wrong faction. [ASSUMPTION; medium; Jordan to correct; revert: the home's text, actor any member present.]",

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from typing import Callable, Optional
 
 from ..data.requires import SHORTFALL_PREDICATE, STOCK_PREDICATE
-from ..data.rosters import DECLARED, DRAWN, FACTION_BY_PROP, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
+from ..data.rosters import DECLARED, DRAWN, FACTION_BY_PROP, GROWN_KINDS, HUNGER_ENDED, INVESTED, LOST, SEASONS_OF_YEAR, WON, church_faction
 from ..data.states import TROUBLE_KINDS
 from ..data.tensions import CARD_KINDS, card_of
 from ..data.verbs import DOCKETING_KINDS, DOCKET_PETITION, SCHEDULED_KIND, VERB_TABLE
@@ -21,7 +21,7 @@ from ..state.containment import ancestry
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, claim_titles, held_by_name, seat_faction, under_regency
 from ..state.ids import H
 from ..state.world import World
-from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, REFUSING_ANSWERS, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted
+from .person_q import COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, DETERMINED_KIND, PLEA_GRANTED, REFUSING_ANSWERS, RELEASE_KIND, TERMS_DECLINED, addressees_of, doubted, is_dearth_claim
 from .world_q import (
     CUT_OCCUPIER, CUT_OFF, CUT_SIEGE, DOCKET_VENUE, ERA_CONDITION_READERS, ERA_HUNGER, HUNGER_KIND, JUDGE_ASK, LEVY_TAKEN, PASSED_PLEA, PETITION_FILED,
     PETITION_RECORD_KIND, PLEA_PREDICATE, REFUSED_PLEA, ROSE_PREDICATE, SEAT_OPENING_KINDS, SEIZED_KIND, TOWN_REFUSED, Trouble, _SUCCESSION_REFUSED_KIND, _StrifeReading,
@@ -529,9 +529,9 @@ def _risen_town(w, rd, now, line):
 
 
 def _fed_short_abroad(w, rd, now, line):
-    """A store that feeds an army abroad ran short, this season and each before it back to the first. STATED LIMIT: MATTER writes one shortage a store, so one that already failed its towns reads as failing the army too."""
+    """A store that feeds an army abroad ran short of bread, this season and each before it back to the first. STATED LIMIT: MATTER writes one shortage a store, so one that already failed its towns reads as failing the army too."""
     for store in sorted({s for _units, s in away(w).values()}):
-        short = {e.emitted_at: e for _i, e in w.log.of_kinds(("stores.changed",)) if any(o.subject == store and str(o.predicate).startswith(SHORTFALL_PREDICATE + ":") for o in e.observed)}
+        short = {e.emitted_at: e for _i, e in w.log.of_kinds(("stores.changed",)) if any(o.subject == store and is_dearth_claim(o) for o in e.observed)}
         since = now
         while since in short:
             since -= 1
@@ -705,7 +705,7 @@ def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -
     now, said = w.tick if now is None else now, {}
     for c in p.ledger:
         said.setdefault((c.subject, c.predicate), []).append(c.when)
-    wanting, held = places_wanting(w, p), {t.id: t for t in w.tenures}
+    wanting, held = places_wanting(w, p, hungry=True), {t.id: t for t in w.tenures}
 
     def heard(event_id: str, t: Trouble, opening: bool) -> Optional[int]:
         e, line = w.log.by_id(event_id), TROUBLE_KINDS[t.kind].line
@@ -717,7 +717,7 @@ def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -
         when += [at for o in e.observed for at in said.get((o.subject, o.predicate), ()) if at >= first]
         when += [at for at in said.get((anchor_of(w, e), e.kind), ()) if a is not None and at == e.emitted_at]
         if opening and t.kind in _HUNGERS and t.place in wanting:
-            when += [at for (x, what), ats in said.items() if x == t.place and str(what).partition(":")[0] in (SHORTFALL_PREDICATE, STOCK_PREDICATE) for at in ats if at >= first]
+            when += [at for (x, what), ats in said.items() if x == t.place and str(what).partition(":")[0] in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and str(what).partition(":")[2] in GROWN_KINDS for at in ats if at >= first]
         return sorted(when)[often - 1] if len(when) >= often else None
     out = []
     for t in rows:
