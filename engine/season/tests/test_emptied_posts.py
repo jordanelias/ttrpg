@@ -81,6 +81,8 @@ def test_emptying_a_post_weighs_more_where_nobody_is_known_for_it():
         return CH.score_terms(p, Candidate("revoke", _OFFICE, {}), fx, CH.deliberation_memo(p, fx))[1]
     none = w.fixtures.sweep("gap_cost_steps", 0.0)
     assert stance(w.fixtures) < stance(none), "knowing of nobody cost nothing"
+    p.pursuits = {"honour": 1.0}      # whose nature leans to such an act
+    assert CH.align("revoke", "hierarchical_equal") and CH.score_terms(p, Candidate("revoke", _OFFICE, {}), w.fixtures, CH.deliberation_memo(p, w.fixtures))[0] <= 0.0, "emptied for its own sake"
     _hears(p, f"p_of_{_OFFICE}", "exists:Person", 0)
     assert stance(w.fixtures) == stance(none), "somebody is known for it, and it still cost"
 

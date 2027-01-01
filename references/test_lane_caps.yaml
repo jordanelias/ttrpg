@@ -9,6 +9,14 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: the cardinals name parish priests (`ED-FA-0141`, the PARISH card, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the Church's head alone dismisses a parish priest, whoever named them, and may write orders to one named in play once they hear who it is; nobody replaces a priest who is in the post
+      - batch: LETTERS THAT TELL (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          news and lies go by letter, are read when they come and are held from their writer, with no sight of them; an argument with somebody who is not here is not offered; a letter finds a reader who has just come, and nobody in the room; a prisoner sends none
       - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
         added: 10
         behaviour: >-
@@ -22,6 +30,10 @@ lanes:
         added: 1
         behaviour: >-
           somebody asked which house another is of, who then hears that the other left it, no longer names that house
+      - batch: one's own word gives one a side (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody whose house takes no side in a quarrel, once pledged to one or having put out a paper for it, signs less readily for the other until they let it go; and nobody of the realm helps a foreign conquest for nothing
       - batch: FIELDWORK, who is to be met in a town (2027-01-01)
         added: 9
         behaviour: >-
@@ -34,6 +46,10 @@ lanes:
         added: 1
         behaviour: >-
           nobody orders, offers or pledges for the other side's cause as readily as for their own, and the choice stays there
+      - batch: the faith and the Empire contended (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the realm is at odds over the faith, or over the Empire, where powers on both sides give orders for their own, until one side has given none for four seasons
       - batch: whoever leads a house openly is known for it (2027-01-01)
         added: 2
         behaviour: >-
@@ -50,7 +66,7 @@ lanes:
         added: 3
         behaviour: >-
           an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
-      - batch: v19 who marches, step 2 (`ED-SE-0125`, 2027-01-01)
+      - batch: v19 who marches, step 2 (`ED-SE-0127`, 2027-01-01)
         added: 1
         behaviour: >-
           a commander marches by what they believe of the enemy's numbers, true or not, in three grades; only the reasons for marching are scaled, and a relief is not
@@ -70,6 +86,10 @@ lanes:
         added: 8
         behaviour: >-
           a lesson needs a better teacher and ends at trained; past that a rank comes of good work, one a year; seen work shows its doer's skill; people open the game knowing and misjudging one another's; a judge who knows the law makes more of the proof; every skill is drawn on somewhere
+      - batch: what people are good at, the third part (`ED-FA-0169`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          two debaters with opposite strengths each lead on the ground that suits them; each kind of speech draws on its own skill at the rung argued; whoever is argued with and gives no ground practises answering; whoever is won over outside a sitting resists as in one
       - batch: what people are good at, the second part (`ED-FA-0167`, 2027-01-01)
         added: 5
         behaviour: >-
@@ -174,13 +194,17 @@ lanes:
         behaviour: >-
           a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
       - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 15
+        added: 16
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they; a choice to argue says which side it takes, and an answer given to their face is told back
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they; a choice to argue says which side it takes, an answer given to their face is told back, and a day of calls round a town is asked and answered in words
       - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
         added: 1
         behaviour: >-
           of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
+      - batch: a day somebody has called is a day they keep (2027-01-01)
+        added: 33
+        behaviour: >-
+          long work and journeys planned before the day was named wait where they would keep its caller from it, and those chosen after are weighed against it; agreed meetings move off the day; a caller sets out for their own court in time; a court whose caller is kept away, unseated, dead or may not judge is held by another judge, put off once or dropped, and those called hear of it; a plot's motion is not counted without its mover; the two new kinds of news are in the closed set and have their row
       - batch: the news of a sentence says on whom it was passed (`ED-SC-0109`, 2027-01-01)
         added: 6
         behaviour: >-
@@ -201,10 +225,22 @@ lanes:
         added: 4
         behaviour: >-
           a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: the first strife cards told as news (`ED-WR-0126`, `ED-WR-0136`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          a trouble past its line is told once to the realm and told again when it is over; whoever hears the card knows of the trouble, and takes it to stand until told it does not; the holder of the place and the sides keep it in mind meanwhile; and every card reads as a sentence
+      - batch: no lease is offered (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          while no offer of terms can name a town no lease is offered, so a yes to one takes nobody out of their own house and owes no rent for nothing; and homage ties one person to another and moves nobody from their house
       - batch: no man sent home from an army at its floor (2027-01-01)
         added: 1
         behaviour: >-
           an army at the least it may hold is offered no discharge, and a great one over its target still is
+      - batch: who offers to teach what (`ED-FA-0168`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          nobody offers a skill they have no rank in, nor to a pupil they believe has as much, and whoever knows nothing of the pupil still offers; and the probe that capability gates no other act fails where one does
   engine:
     base: 1017
     warrants: []

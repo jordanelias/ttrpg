@@ -349,6 +349,9 @@ class-shaped gate in the design is Thread Sensitivity. If you find yourself writ
 `if capability < N: return []` inside an option set, you are re-implementing a gate the design
 deleted on purpose.
 
+⚠ AMENDED 2027-01-01 (`ED-FA-0168`): one exception, for teaching alone. Nobody offers to teach a skill they know they have no rank in, nor one
+they believe the pupil has as well as they do (`meta/03_VERBS_AND_LOOPS.md` §A.2).
+
 ### §9.3 The moral layer is not the epistemic layer — T2's collision
 
 | | the claim ledger | convictions / beliefs |

@@ -20,7 +20,7 @@ from typing import Any, Callable, Optional
 from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.days import ROAD, YES, season_days, stretch_days
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, MOTION_LAPSED, VOTE_UNCAST, is_warrant
+from ..data.rosters import APPROACH_KINDS, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, is_warrant
 from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import a_stage_unmatured, causing_act
@@ -664,7 +664,7 @@ class SeasonDriver:
                         _refused_acts.add(a.id)
                         if e.degree is None:
                             _turned.add(a.id)
-                        if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                        if e.degree is None and a.after is None and (e.kind == APPROACH_REFUSED or e.kind not in APPROACH_KINDS):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             if e.kind == FOLD_INELIGIBLE and (a.id in marched_off or a.actor in w.persons and world_q.on_road(w.persons[a.actor], a)):
                                 continue                    # he was marched off before the day came, and nobody refused him
                             _barred_acts.add(a.id)
@@ -708,6 +708,9 @@ class SeasonDriver:
                 self.keep_holders(events)
                 n_acts += len(acts) - len(ended)            # counted on the day it began
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
+            _mark = len(w.log)
+            happened.extend(self.tell_strife(mint_token(w, WriteClass.CALENDAR)))      # the Chronicle: a trouble past its line is made known as the stretch ends
+            self.stamp_day(_mark, self.day)
             _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
             settled_in(w, mint_token(w, WriteClass.INTERIOR), last == season_days(w.fixtures))
@@ -759,6 +762,7 @@ from .encounter import encounter                                         # noqa:
 from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa: E402
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
+from .strife_cards import tell_strife                                     # noqa: E402
 from .witness import keep_holders, settled_in, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
@@ -768,6 +772,7 @@ SeasonDriver.deliberate = deliberate
 SeasonDriver.resolve = resolve
 # `SeasonDriver.encounter` IS `encounter.encounter` after this line, not a delegating stub.
 SeasonDriver.encounter = encounter
+SeasonDriver.tell_strife = tell_strife
 SeasonDriver.witness = witness
 SeasonDriver.keep_holders = keep_holders
 SeasonDriver.census = census

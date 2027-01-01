@@ -6,16 +6,18 @@ from __future__ import annotations
 import re
 
 from ..data.geography import place_names
-from ..data.instruments import ALSO_KEY, UNLESS_KEY
+from ..data.instruments import HOMAGE_PREDICATE, ALSO_KEY, UNLESS_KEY
 from ..data.verbs import counterparty_of
 from engine.substrate.names import CANONICAL
 
 from ..boot.realm import venues
 from ..data import tensions as tensions_data
-from ..data.rosters import MARGIN_ENDING, SEEN_PREDICATE
+from ..data.rosters import MARGIN_ENDING, SEASONS_OF_YEAR, SEEN_PREDICATE
+from ..data.states import TROUBLE_KINDS
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..queries import world_q
 from ..queries.person_q import DEED_TOUCHES, PAIRED_KINDS, deed_doer
+from ..queries.trouble_q import OVER, STANDS, STRIFE_STEM, card_named
 from ..state.attribution import causing_act
 from ..state.carriers import subject_of
 
@@ -215,6 +217,7 @@ VAGUE = re.compile(r"\b(?:some(?:body|thing)|someone(?! was dismissed)|another|a
 
 
 def sentence(text: str) -> str:
+    text = text.replace(" at the country about ", " in the country about ")
     return text[:1].upper() + text[1:] + "."
 
 
@@ -226,6 +229,10 @@ def as_they(text: str, name: str) -> str:
     text = re.sub(rf"^(.+?) and {me} (?=became|fought)", r"they and \1 ", text, flags=re.I)
     text = re.sub(rf"(^|\bthat |, and |\bwhen |\bwhere ){me}\b", r"\1they", text, flags=re.I)
     return re.sub(rf"\b{me}\b", "them", text, flags=re.I)
+
+
+def season_name(tick: int) -> str:
+    return f"{SEASONS_OF_YEAR[tick % len(SEASONS_OF_YEAR)]} of year {tick // len(SEASONS_OF_YEAR)}"
 
 
 class Words:
@@ -303,6 +310,8 @@ class Words:
         if str(pid).startswith("fac_"):                 # a faction's own line: its name is the value or the subject
             faction = p.value if isinstance(p.value, str) else str(p.subject)
             return f"the {faction}" if faction in self.t.with_the else faction
+        if p.predicate == HOMAGE_PREDICATE:
+            return f"the homage of {self.name(p.value)} to {self.name(p.subject)}"
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         if p.mood == world_q.DEMAND_MOOD:
@@ -375,8 +384,8 @@ class Words:
                 return "something"
             return f"{self.name(t.subject)}'s {'hold on' if t.kind == 'hold' else t.kind + ' with'} {self.name(t.object)}"
         at = self.place(x)
-        if at:
-            return at
+        if at:                                          # a town and the land it stands in bear one name, and are two places with stores and lords of their own
+            return f"the country about {at}" if x.startswith("terr_") and any(y.startswith("set_") and named == at for y, named in self.places.items()) else at
         if x.startswith("rec:"):
             return self.record(x)
         if x.startswith(("p_", "cohort_")):
@@ -396,6 +405,19 @@ class Words:
         if template is None:
             return f"something happened to {whom or 'someone'}"
         return template.format(who=who or SOMEONE, whom=whom or "something", to=to or "another")
+
+    def strife(self, place, predicate, told) -> str:
+        """A strife's card in words (`states.yaml: troubles`, `says`): the trouble, since when, who holds the place, and the last season to act in, as it stood when it was told."""
+        kind, sides = card_named(predicate)
+        says, _, with_sides = TROUBLE_KINDS[kind].says.partition("|")
+        text = (says + with_sides * bool(sides)).format(whom=self.name(place), sides=" and ".join(map(self.name, sides)) or SOMEONE)
+        if told.state == OVER:
+            return f"this is over: {text}"
+        if told.state == STANDS:
+            text += f", since {season_name(told.since)}"
+        if told.lord is not None:
+            text += f"; {self.name(told.lord)} holds it and is looked to"
+        return text + (f", before {season_name(told.by)} is out" if told.by is not None else "")
 
     def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
@@ -421,6 +443,8 @@ class Words:
             return self.fact(str(predicate), who, whom, "")
         if stem == "ought" and rest:
             return "it ought to be that " + self.claim(subject, rest, value, doer)
+        if stem == STRIFE_STEM:
+            return self.strife(subject, predicate, value)
         v = self.name(value) if isinstance(value, str) else str(value)
         if isinstance(value, bool) or value is None:                                 # a yes or a no about the one named after the colon
             v = self.name(rest)
@@ -433,8 +457,6 @@ class Words:
             if value is False:
                 return f"{whom} is not held by {self.name(holder)}"
             return f"{whom} is held by {self.name(holder)}" if holder else f"{whom} is held by no one"
-        if stem in _GOODS and str(subject).startswith("terr_") and any(x.startswith("set_") and named == whom for x, named in self.places.items()):
-            whom = f"the country about {whom}"                                          # a town and the land it stands in bear one name and keep stores apart
         if stem == "need" and value == 0:
             return f"{whom} wants for no {rest.replace('_', ' ') or 'goods'}"
         if stem == "stores" and value == 0:

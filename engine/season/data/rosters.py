@@ -1056,6 +1056,19 @@ COHORT_MOVES = roster("cohort_moves")
 PERSON_DEMANDED = "person.demanded"
 ADMIT_ACT = "confer"      # the remit act whose holder names people to posts, and so may admit them to the house (`state/gate.py::may_admit`)
 WORD_KEY = "word"      # ORDERS, GO AND SEE: on a telling, the order to see that it answers (`world_q.word_for`)
+
+
+def seat_opens(sid: Optional[str], act: str, verb: str) -> bool:
+    """DOES THE GRANT OF `act` TO THE SEAT `sid` OPEN `verb` TO ITS HOLDER: always, save that a seat given `ADMIT_ACT` for the naming of priests alone (`offices.yaml: parish.named_by`) may name
+    somebody to a post by it (`state/gate.py::may_fill` says which) and not found a post, proclaim or retain."""
+    return act != ADMIT_ACT or verb == ADMIT_ACT or sid not in PARISH["named_by"]
+
+
+def seat_admits(sid: str) -> bool:
+    """MAY THE HOLDER OF `sid` TAKE SOMEBODY INTO ITS HOUSE: its row grants `ADMIT_ACT`, and for more than the naming of priests (`offices.yaml: parish.named_by`)."""
+    return ADMIT_ACT in (SEAT_ROW_BY_ID.get(sid, {}).get("remit_acts") or ()) and sid not in PARISH["named_by"]
+
+
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
 NEWCOMER_PREFIX = "p_of_"
@@ -1076,7 +1089,7 @@ def is_event_kind(k) -> bool:
 
 _FOLD_KEY_INELIGIBLE = "ineligible"
 _FOLD_KEY_REFUSED = "refused"
-_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast")      # v17 M.D3
+_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast", "sitting_put_off", "sitting_unkept")      # v17 M.D3
 
 
 def check_fold_kinds(mapping: dict) -> dict:
@@ -1106,7 +1119,7 @@ def check_fold_kinds(mapping: dict) -> dict:
 FOLD_KINDS = check_fold_kinds(roster_map("fold_kinds", "values"))
 FOLD_INELIGIBLE = FOLD_KINDS[_FOLD_KEY_INELIGIBLE]
 FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
-APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
+APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST, SITTING_PUT_OFF, SITTING_UNKEPT = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
 
 
 def check_logged_kinds(mapping: dict) -> dict:
@@ -1544,6 +1557,23 @@ GROUNDS = _load_grounds(_roster_rows("grounds"))
 PROCEEDING_ENDS = roster("proceeding_ends", ordered=True)
 ISSUE_RUNGS = _load_issue_rungs(_roster_rows("issue_rungs"), GROUNDS)
 PROCEEDING_MOVES = _load_proceeding_moves(_roster_rows("proceeding_moves"), tuple(ISSUE_RUNGS))     # after the rungs: a `capability:` map is keyed by them (B24.04)
+PLAIN_RUNG = "fact"      # an `ISSUE_RUNGS` member: what a talk with no issue ladder is about: the thing said, and nobody disputes what a word means
+
+
+def _move_skills(moves: dict) -> dict:
+    """WHICH SKILL A SPEECH DRAWS ON (ED-FA-0158): `{what the speaker does: {the rung argued: skill}}`, for the four things that roll; `None` is a sitting with no issue ladder, read at `PLAIN_RUNG`. An argument
+    that answers a point and an answer to an exhibit are one skill, `answer`'s."""
+    out = {}
+    for does, move in (("raises", "argue"), ("answers", "answer"), ("presses", "press"), ("impugns", "impugn")):
+        cell = moves[move]["capability"]
+        by_rung = dict(cell) if isinstance(cell, dict) else dict.fromkeys(ISSUE_RUNGS, cell)
+        out[does] = {**by_rung, None: by_rung[PLAIN_RUNG]}
+    return out
+
+
+MOVE_SKILLS = _move_skills(PROCEEDING_MOVES)
+#: making a case, and meeting one, in plain talk
+ARGUING_SKILL, ANSWERING_SKILL = MOVE_SKILLS["raises"][None], MOVE_SKILLS["answers"][None]
 AUTHORITIES = roster("authorities", ordered=True)
 AUTHORITY_BY_FACTION = _load_authority_by_faction(roster_map("authorities", "by_faction"), AUTHORITIES, roster("factions"),
                                                   roster_map("role_templates", "by_faction"))
@@ -1821,6 +1851,7 @@ OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a pers
 PROMISE_SIGNS = {kind: frozenset(signs) for kind, signs in roster_map("promise_signs", "values").items()}      # ED-FA-0144: the news that makes each promise worth asking for
 QUARREL_GAINS = roster_map("quarrel_gains", "values")      # ED-FA-0144: how far each quiet gain on a house builds a quarrel
 SOFT_MEANS = {verb: tuple(at) for verb, at in roster_map("soft_means", "values").items()}
+BROKEN_OATH = roster_map("harm_grades", "broken_oath")      # ED-FA-0144: how grave a harm a broken oath is, by the form it was sworn in
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
 GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that serve an ambition or hurt it
 AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
@@ -1832,6 +1863,7 @@ for _people, _power in PEOPLE_OF.items():
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
 UNSENT_HARMS = frozenset(roster_list("harm_grades", "unsent"))      # and those no word is sent of to the head of the house (`epistemic._heads_hurt`)
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
+SLIGHT_KINDS = frozenset(roster_list("harm_grades", "slights"))      # the harms that cool liking and build no quarrel between two houses
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
@@ -3370,6 +3402,8 @@ ERRAND_SEP = "|"
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.
 OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
+#: LETTERS: the rows that tell something, true or a lie: what answers a question put to somebody. They may be written (`loop/resolve.py`, `loop/post.py`).
+WRITTEN_TELLINGS = frozenset(OCCASION_ANSWERS["asked"]["answered_by"])
 #: v19 STRAWS: the one list of straws, `{Event kind: how a claim of it touches a lord or town}` (`queries/world_q.py::strawed`, which holds it to the Event kinds).
 STRAWS = {k: frozenset(v) for k, v in roster_map("straws", "kinds").items()}
 #: v14 B49.02: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows (`narrows: true`): the verb forms only on ids his question carries

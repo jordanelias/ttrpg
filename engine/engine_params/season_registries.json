@@ -714,6 +714,12 @@
         {
           "id": "parliamentary_debate",
           "rite": "default",
+          "settings": {
+            "answer_level": "major",
+            "press_ob": 0,
+            "rattle_gain": 6,
+            "contempt_step": 3
+          },
           "turns": [
             2,
             4
@@ -731,6 +737,12 @@
         {
           "id": "council_of_state",
           "rite": "default",
+          "settings": {
+            "answer_level": "major",
+            "press_ob": 0,
+            "rattle_gain": 6,
+            "contempt_step": 3
+          },
           "turns": [
             2,
             4
@@ -922,6 +934,7 @@
         {
           "id": "interrogation",
           "rite": "questioning",
+          "questions": "for",
           "turns": [
             1,
             4
@@ -4073,6 +4086,11 @@
           ],
           "forbears": [
             {
+              "by": "grantee",
+              "kind": "march.declared",
+              "over": "grantor"
+            },
+            {
               "by": "grantor",
               "kind": "tenure.closed",
               "over": "grantee"
@@ -4228,7 +4246,7 @@
           "made_by": "covenant",
           "in_person": false,
           "grantor_act": "issue",
-          "offered_when": "leases",
+          "offered_when": "never",
           "term": 4,
           "lapse": "reverts",
           "due": [
@@ -4573,6 +4591,12 @@
         "shrine": "shrine",
         "post": "Parish Priest",
         "faction": "Church of Solmund",
+        "named_by": [
+          "off_cardinal_fortitude",
+          "off_cardinal_justice",
+          "off_cardinal_prudence",
+          "off_cardinal_temperance"
+        ],
         "questions": {
           "tithe": {
             "id": "church_tithe",
@@ -4643,7 +4667,8 @@
         "judge": {
           "main": "law",
           "also": [
-            "copying"
+            "copying",
+            "rebut"
           ],
           "posts": [
             "Cardinal of Justice",
@@ -4679,7 +4704,9 @@
         },
         "spokesman": {
           "main": "argue",
-          "also": [],
+          "also": [
+            "rebut"
+          ],
           "posts": [
             "Archbishop's Representative",
             "Guild Leader",
@@ -5487,7 +5514,8 @@
           "remit_acts": [
             "issue",
             "convene",
-            "determine"
+            "determine",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5512,7 +5540,8 @@
             "issue",
             "determine",
             "convene",
-            "dispatch"
+            "dispatch",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5532,7 +5561,8 @@
           "faction": null,
           "remit_acts": [
             "issue",
-            "determine"
+            "determine",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5552,7 +5582,8 @@
           "faction": null,
           "remit_acts": [
             "issue",
-            "determine"
+            "determine",
+            "confer"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -5823,7 +5854,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5839,7 +5870,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5855,7 +5886,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5871,7 +5902,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5887,7 +5918,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5903,7 +5934,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5919,7 +5950,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5935,7 +5966,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5951,7 +5982,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5967,7 +5998,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -5983,7 +6014,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "raised_by": "NPC-050",
           "obligees": [],
@@ -6000,7 +6031,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -6016,7 +6047,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -6032,7 +6063,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -6048,7 +6079,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -6064,7 +6095,7 @@
           "faction": "Church of Solmund",
           "remit_acts": [],
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "head_of_the_house",
           "holder": null,
           "obligees": [],
           "source": "ED-IN-0352 ruling 5",
@@ -6490,6 +6521,7 @@
             "duel.yielded": "settlement",
             "duel.fought": "settlement",
             "card.spread": "province",
+            "strife.told": "realm",
             "card.spell": "province",
             "town.refused": "realm",
             "riot.made": "realm",
@@ -6662,6 +6694,12 @@
             "record.forged",
             "lie.called"
           ],
+          "slights": [
+            "bond.refused"
+          ],
+          "broken_oath": {
+            "homage": 2
+          },
           "values": {
             "person.died": 3,
             "rung.razed": 3,
@@ -7227,7 +7265,7 @@
           ]
         },
         "march_hope": {
-          "source": "ED-SE-0125 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]",
+          "source": "ED-SE-0127 (the coordinating session, 2027-01-01): what a march is worth is scaled by what its commander believes of the men it would meet (`queries/world_q.py::march_hope`). [ASSUMPTION; Jordan to correct: every number here]",
           "at": {
             "many": 1.5,
             "even": 1
@@ -7613,7 +7651,8 @@
           "values": [
             "finding.none",
             "inquiry.refused",
-            "interview.refused"
+            "interview.refused",
+            "strife.told"
           ]
         },
         "finding_none_deposit_arms": {
@@ -7635,7 +7674,9 @@
             "approach_deferred": "approach.deferred",
             "approach_lapsed": "approach.lapsed",
             "motion_lapsed": "motion.lapsed",
-            "vote_uncast": "vote.uncast"
+            "vote_uncast": "vote.uncast",
+            "sitting_put_off": "sitting.put_off",
+            "sitting_unkept": "sitting.unkept"
           }
         },
         "logged_kinds": {
@@ -9308,7 +9349,7 @@
         },
         "vocation_sourced": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.4, the `train` row: *\"The capability raised ranges over the capability names `verb_capability` maps verbs to\"* (quoted as written: that roster is deleted; the names are now the verb table's `capability:` column over `descriptors.CAPABILITIES`), and its blocker, *\"a capability-key operand -- the `kind` operand ... [ASSUMPTION]\"*; J-13 answered (iii) as the interim (`workplans/valoria_master_workplan_v9_part5.md` \u00a7J.1, RS-21 item 10, [medium; Jordan to correct]): *\"`train` forms and writes `Person.capability` only where a case names a vocation, and `pool_default` holds everywhere else\"*.",
-          "note": "WHICH VERBS CARRY A VOCATION, AND ON WHICH OPERAND -- `verb: operand`. A VOCATION is a capability key a verb's `capability:` column names (`data/verbs.py::VOCATIONS`, a subset of `descriptors.CAPABILITIES`; `copying`, `argue` and `inquiry`, #453 K-20's range). A verb named here forms ONE Candidate per vocation in that range, the key riding on the named operand (`decision/options.py::opening_set`) -- the `kind` operand #453 \u00a79.4's blocker names, which `_derive_operand` would otherwise answer with a store kind. \u26a0 THE ACTOR'S OWN CAPABILITY IS NOT READ, AND THAT IS THE POINT: capability GATES NOTHING (#353 \u00a79.2; `harness/probes.py` P11 zeroes it and asks that the option set not move), so J-13 (iii)'s *\"`train` forms ... only where a case names a vocation\"* is built as its WRITE half only -- the effect (`loop/effects_combat.py::_eff_train`) raises the key only where the SUBJECT already holds it, and is refused everywhere else. ONE LOADER, `data/verbs.py::VOCATION_SOURCED`, refused at import when a line names a verb the table lacks, a verb that writes no `Person.capability`, or an operand outside `requires_operands`. [ASSUMPTION; medium; Jordan to correct; revert: a formation decline on the actor's own vocations (the plan's *\"forms\"* half), which first needs P11 / #353 \u00a79.2 re-ruled for `train`.]",
+          "note": "WHICH VERBS CARRY A VOCATION, AND ON WHICH OPERAND -- `verb: operand`. A VOCATION is a capability key a verb's `capability:` column names (`data/verbs.py::VOCATIONS`, a subset of `descriptors.CAPABILITIES`; `copying`, `argue` and `inquiry`, #453 K-20's range). A verb named here forms ONE Candidate per vocation in that range, the key riding on the named operand (`decision/options.py::opening_set`) -- the `kind` operand #453 \u00a79.4's blocker names, which `_derive_operand` would otherwise answer with a store kind. \u26a0 THE ACTOR'S OWN CAPABILITY IS READ HERE AND NOWHERE ELSE IN FORMATION (ED-FA-0168): a person offers to teach what they have some rank in, and not to a pupil they believe has as much of it, or as much as lessons teach (`person_q.believed_capability`; one they know nothing of is offered). Capability gates no other verb (#353 \u00a79.2; `harness/probes.py` P11). ONE LOADER, `data/verbs.py::VOCATION_SOURCED`, refused at import when a line names a verb the table lacks, a verb that writes no `Person.capability`, or an operand outside `requires_operands`. [Revert: in `opening_set`, every vocation again, whoever the pupil.]",
           "values": {
             "train": "kind"
           }
@@ -10082,14 +10123,15 @@
         "revocation_bases": {
           "source": "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`).",
           "open": false,
-          "note": "`rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.] v19 PARLIAMENT (`ED-IN-0612`): `parliament` -- a post of the realm, emptied by Parliament's count alone (`loop/effects_governance.py::_eff_motion`) and stripped by no seat; the four posts `offices.yaml` marks declare it. [ASSUMPTION; Jordan to correct; revert: drop the member, the four rows back to `rung_above_same_faction`]",
+          "note": "`rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.] v19 PARLIAMENT (`ED-IN-0612`): `parliament` -- a post of the realm, emptied by Parliament's count alone (`loop/effects_governance.py::_eff_motion`) and stripped by no seat; the four posts `offices.yaml` marks declare it. [ASSUMPTION; Jordan to correct; revert: drop the member, the four rows back to `rung_above_same_faction`] `head_of_the_house`: the holder of the head seat of the post's own house (`HEAD_SEAT`), wherever the post stands. The sixteen parish priests' posts declare it, so the Confessor may dismiss a priest whoever named them. [ASSUMPTION; Jordan to correct; revert: drop the member and its rule, the sixteen rows back to null]",
           "values": [
             "rung_above_same_faction",
             "rung_above_in_holdings",
             "same_rung_same_faction",
             "joint_concurrence",
             "holder_of_rung",
-            "parliament"
+            "parliament",
+            "head_of_the_house"
           ]
         },
         "concurring_bodies": {
@@ -10182,7 +10224,7 @@
         "proceeding_moves": {
           "source": "V2 p2 \u00a7B (a move is read by its `effect`), \u00a7A.1 (`rank`, his rank in the proceeding's skill); V2 p4 \u00a7F 1 (the ploy is carried by `insincerity` on `argue` and `press`; `deceive` and `divert` are not built).",
           "cite": "B24p.01, R4",
-          "note": "THE MOVES A SPEAKER MAY MAKE, ONE ROW EACH, so that no move id is ever compared in code: the module reads `effect` and `draw`. `draw: true` moves roll the speaker's dice; `capability` is the skill whose rank joins them and is refused on a `draw: false` row. Whom a move is resisted by is not a cell: Will is the resisting attribute of every listener (A-137, V2 p4 \u00a7F 26). B24.03 added the hearing's `present`, `answer`, `impugn` and the bench's `rule`, `adjourn` to THIS roster, never a second one; `descends: true` (optional, a bool) says a yield also descends one rung of a type that has an issue ladder (`concede`'s). The sitting reads `descends` and the hearing's five rows; a rite lists the moves it admits, and the `default` and `inquisition` rites name them. `capability` is a skill id, or a map from EACH `issue_rungs` member to one: the rung argued is what is in issue (D-U1-03), so `argue` and `answer` draw on `law` on a rung of procedure or definition and on `argue` on one of fact or justification. A drawing move carries one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A map's rungs are read at the first rung of a rite's `issues` only (`sigma.py`, `rite.issues[0]`); `sigma._rank_key` reads the single-id rows. [ASSUMPTION; Jordan to correct: every drawing move reads one skill at a rung, `press` and `impugn` too -- basis: ED-FA-0158's page (what a law or treaty means suits who knows the law); `Present.rank` is one number a sitting; revert: `argue` on those two rows, and no rite may open on `definition`.]",
+          "note": "THE MOVES A SPEAKER MAY MAKE, ONE ROW EACH, so that no move id is ever compared in code: the module reads `effect` and `draw`. `draw: true` moves roll the speaker's dice; `capability` is the skill whose rank joins them and is refused on a `draw: false` row. Whom a move is resisted by is not a cell: Will is the resisting attribute of every listener (A-137, V2 p4 \u00a7F 26). B24.03 added the hearing's `present`, `answer`, `impugn` and the bench's `rule`, `adjourn` to THIS roster, never a second one; `descends: true` (optional, a bool) says a yield also descends one rung of a type that has an issue ladder (`concede`'s). The sitting reads `descends` and the hearing's five rows; a rite lists the moves it admits, and the `default` and `inquisition` rites name them. `capability` is a skill id, or a map from EACH `issue_rungs` member to one: the rung argued is what is in issue (D-U1-03), so every drawing move draws on `law` on a rung of procedure or definition; on one of fact or justification `argue` draws on `argue`, the rest on `rebut` (ED-FA-0158). A drawing move carries one; a draw-free move none; `rhetoric` is not a skill (the audience reaches the roll as `reception`). A sitting with no issue ladder is read at `fact`. An `argue` that answers the other side's point draws on `answer`'s skill, and one that raises a new point on its own. Whoever a speech is meant to move, and whoever is pressed, stand against it with `answer`'s skill too, and so does whoever an act that draws on `argue` is done to outside any sitting (`sigma._resisting_skill`). The module reads the skill at the rung being argued, by what the speaker does (`proceeding.rank`). [ASSUMPTION; Jordan to correct]",
           "rows": [
             {
               "id": "argue",
@@ -10202,8 +10244,8 @@
               "capability": {
                 "procedure": "law",
                 "definition": "law",
-                "fact": "argue",
-                "justification": "argue"
+                "fact": "rebut",
+                "justification": "rebut"
               }
             },
             {
@@ -10229,8 +10271,8 @@
               "capability": {
                 "procedure": "law",
                 "definition": "law",
-                "fact": "argue",
-                "justification": "argue"
+                "fact": "rebut",
+                "justification": "rebut"
               }
             },
             {
@@ -10240,8 +10282,8 @@
               "capability": {
                 "procedure": "law",
                 "definition": "law",
-                "fact": "argue",
-                "justification": "argue"
+                "fact": "rebut",
+                "justification": "rebut"
               }
             },
             {
@@ -14208,7 +14250,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 0
-          }
+          },
+          "says": "{whom} is going hungry"
         },
         "dearth": {
           "deck": "hunger",
@@ -14233,7 +14276,8 @@
               1
             ],
             "least": 2
-          }
+          },
+          "says": "hunger stands in town after town of {whom}"
         },
         "hungry_realm": {
           "deck": "hunger",
@@ -14249,7 +14293,8 @@
               6
             ],
             "least": 2
-          }
+          },
+          "says": "more than one town in six of {whom} is hungry"
         },
         "lean_harvest": {
           "deck": "hunger",
@@ -14257,7 +14302,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "after the harvest a town of {whom} has less than a year's food within reach"
         },
         "kept_from_food": {
           "deck": "hunger",
@@ -14265,7 +14311,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 1
-          }
+          },
+          "says": "{whom} starves, cut off from food by war|: {sides}"
         },
         "fever": {
           "deck": "hunger",
@@ -14273,7 +14320,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a fever fell on {whom}"
         },
         "fever_carried": {
           "deck": "hunger",
@@ -14281,7 +14329,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a fever was carried into {whom}"
         },
         "failing_holder": {
           "deck": "succession",
@@ -14309,7 +14358,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "a seat is disputed at {whom}|: {sides}"
         },
         "child_in_chair": {
           "deck": "succession",
@@ -14317,7 +14367,8 @@
           "clock": null,
           "line": {
             "stood": 1
-          }
+          },
+          "says": "a child holds a seat at {whom}|: {sides}"
         },
         "seats_unfilled": {
           "deck": "succession",
@@ -14334,7 +14385,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "more than half the seats of {whom} are empty"
         },
         "contested": {
           "deck": "succession",
@@ -14342,7 +14394,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "the seat of {whom} is claimed by more than one|: {sides}"
         },
         "uneven_levy": {
           "deck": "dues",
@@ -14351,7 +14404,8 @@
           "line": {
             "many": 2,
             "within": 4
-          }
+          },
+          "says": "{whom} has been taken from again and again, where another town of the same holder was spared|; last by {sides}"
         },
         "dues_refused": {
           "deck": "dues",
@@ -14359,7 +14413,8 @@
           "clock": null,
           "line": {
             "stood": 1
-          }
+          },
+          "says": "{whom} refuses what it is asked to pay"
         },
         "dues_withheld": {
           "deck": "dues",
@@ -14376,7 +14431,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} refuses what it is asked to pay"
         },
         "plea_unanswered": {
           "deck": "governance",
@@ -14384,7 +14440,8 @@
           "clock": "recall_suspicion",
           "line": {
             "stood": 2
-          }
+          },
+          "says": "a plea from {whom} lies unanswered by {sides}"
         },
         "land_unheard": {
           "deck": "governance",
@@ -14401,7 +14458,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} has asked and had no answer"
         },
         "case_waiting": {
           "deck": "governance",
@@ -14409,7 +14467,8 @@
           "clock": "docket_lapse",
           "line": {
             "stood": 2
-          }
+          },
+          "says": "a case waits to be heard at {whom}|: {sides}"
         },
         "seat_unobeyed": {
           "deck": "governance",
@@ -14418,7 +14477,8 @@
           "line": {
             "within": 4,
             "least": 2
-          }
+          },
+          "says": "at {whom}, more orders are refused than obeyed|: {sides}"
         },
         "oath_given_back": {
           "deck": "governance",
@@ -14426,7 +14486,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "an oath was given back, and the ground kept, at {whom}|: {sides}"
         },
         "blood": {
           "deck": "governance",
@@ -14443,7 +14504,8 @@
           "line": {
             "stood": 0,
             "least": 3
-          }
+          },
+          "says": "three troubles stand at once in {whom}"
         },
         "occupation": {
           "deck": "foreign_rule",
@@ -14451,7 +14513,8 @@
           "clock": 0,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "soldiers of another side stand in {whom}|: {sides}"
         },
         "land_held": {
           "deck": "foreign_rule",
@@ -14468,7 +14531,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "soldiers of another side stand in most of {whom}"
         },
         "not_given_up": {
           "deck": "foreign_rule",
@@ -14476,7 +14540,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "{whom} was taken and has not been given back|: {sides}"
         },
         "fields_lost": {
           "deck": "foreign_rule",
@@ -14525,7 +14590,8 @@
           "clock": null,
           "line": {
             "stood": 0
-          }
+          },
+          "says": "the Church took {whom}"
         },
         "church_asks": {
           "deck": "faith",
@@ -14533,6 +14599,25 @@
           "clock": null,
           "line": {
             "stood": 1
+          },
+          "says": "the Church has asked about {whom} and had no answer from {sides}"
+        },
+        "faith_contended": {
+          "deck": "faith",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "faith",
+            "within": 4
+          }
+        },
+        "empire_contended": {
+          "deck": "foreign_rule",
+          "card": null,
+          "clock": null,
+          "line": {
+            "axis": "empire",
+            "within": 4
           }
         },
         "risen": {
@@ -14558,7 +14643,8 @@
               2
             ],
             "least": 2
-          }
+          },
+          "says": "most of {whom} has risen"
         },
         "lower_plea": {
           "deck": "rank",
@@ -14567,7 +14653,8 @@
           "line": {
             "stood": 2,
             "asker": "southern_einhir"
-          }
+          },
+          "says": "those held lower in {whom} have asked and had no answer from {sides}"
         },
         "fed_short_abroad": {
           "deck": "soldiers",
@@ -14575,7 +14662,8 @@
           "clock": null,
           "line": {
             "stood": 2
-          }
+          },
+          "says": "soldiers fed from {whom} go short abroad|: {sides}"
         },
         "sentenced": {
           "deck": "persecution",
@@ -14584,7 +14672,8 @@
           "line": {
             "many": 3,
             "within": 4
-          }
+          },
+          "says": "one court has sentenced person after person of {whom}|: {sides}"
         }
       }
     },
@@ -17013,6 +17102,7 @@
           "writes": [
             "Record.exists",
             "Record.stages",
+            "Proposition.exists",
             "Tenure.since"
           ],
           "writes_note": "v19 ROLLS (ED-IN-0615): the doer's own decision (or their own men's), so it is done once chosen and no die is thrown. `_eff_covenant` mints the `dispensation` with no `force` (read as `Success`, `world_q.covenant_in_force`) and binds its maker.",
@@ -19963,7 +20053,7 @@
         {
           "verb": "revoke",
           "weighs_gap": true,
-          "weighs_gap_note": "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post.",
+          "weighs_gap_note": "ED-FA-0141: to empty a post and know of nobody to put there weighs against it (`decision/choose.py::_somebody_for`, `Fixtures.gap_cost_steps`); a weight and never a bar, whoever holds the post. And nobody does it for the pleasure of it: the doer's nature may speak against it and never for it.",
           "public": false,
           "stratum": "binding_decision",
           "eligibility": [
@@ -20848,7 +20938,7 @@
             "form": "abridged"
           },
           "proceeds_note": "B24p.16 (RD \u00a7D.1, R6): a telling is a passing word put to one man, abridged. Read by the seam (B24p.19), which deleted B05.25's interim `governing:` and `opposed_attribute:` from this row.",
-          "requires": "the teller holds a claim on the subject, and the person told is with the teller",
+          "requires": "the teller holds a claim on the subject, and the person told is with the teller, or is written to",
           "requires_typed": {
             "all": [
               {
@@ -21555,7 +21645,7 @@
           "eligibility": [
             "own"
           ],
-          "eligibility_note": "v9 IN-12 step 9 (#453 \u00a79.4, the `train` row): `own` -- a person practises or teaches as himself; no office makes it eligible and capability GATES NOTHING here (#353 \u00a79.2): the actor's own capability is read neither at formation nor at the fold.",
+          "eligibility_note": "v9 IN-12 step 9 (#453 \u00a79.4, the `train` row): `own` -- a person practises or teaches as himself; no office makes it eligible and a person offers only what they have some rank in, and not to a pupil they believe their equal in it (ED-FA-0168, the one exception to #353 \u00a79.2); the fold asks for a better teacher (ED-FA-0158).",
           "beneficiary": "subject",
           "governing": [
             "attr.social.attunement"
@@ -21587,7 +21677,7 @@
           },
           "requires_typed_note": "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the `individual` conjunct and its refusal key): a population does not take an individual's acts (A-56), so a cohort forms no `train`; a hand-built cohort act is refused with the row's one kind. v9 IN-12 step 9 -- #453 \u00a79.4's cell, verbatim in shape and `tend`'s: *`existence` of `subject` kind Person \u2227 `relation` of `subject`, `with` (the pupil present, as `tend`'s cell)*. Two existing forms on existing stems (`with` is `ED-IN-0282`'s, world-only, so the person forms the Candidate and the fold refuses an absent pupil). A person stands with himself (`world_q.place_of` answers one place for both sides), so self-practice is admitted by the same cell.",
           "referent_class": "Person",
-          "referent_class_note": "14-VM-B: FORMED ONLY ON A `Person`-CLASSED REFERENT -- the person the question he answers is about, himself included (`queries/world_q.py::own_referents_of_class`). The class removes the 39-of-85 formations on a Record, a place or a Proposition and claims no execution. The teacher's own skill is NOT read here: skill gates nothing (#353 \u00a79.2, probe P11). REVERT: delete this column.",
+          "referent_class_note": "14-VM-B: FORMED ONLY ON A `Person`-CLASSED REFERENT -- the person the question he answers is about, himself included (`queries/world_q.py::own_referents_of_class`). The class removes the 39-of-85 formations on a Record, a place or a Proposition and claims no execution. Which skills are offered is `decision/options.py::opening_set`'s (ED-FA-0168). REVERT: delete this column.",
           "opposed_attribute": "attr.spirit.will",
           "opposed_note": "B22.13: named because the loader asks it of every row on a `pool` prize (`data/verbs.py::_check_governing_attributes`); nobody stands opposite a lesson (`a task`), so it is read by nothing [ASSUMPTION; medium; Jordan to correct; basis: `move`'s, B22.08].",
           "regard_sign": 1,
@@ -21602,7 +21692,7 @@
             "Partial": [],
             "Failure": []
           },
-          "writes_note": "B22.13 (14-VM-B Edit 1; v9 IN-12 step 9's `_eff_train`, #453 \u00a79.4, K-20, K-21, kept): ONE RANK ON THE TWO UPPER BANDS (`raised_capability`, minting per `01_CORE_capability_authoring_surface.md` Edit 9): `loop/effects_combat.py::_eff_train` raises ONE skill of the subject by ONE whole point -- the skill the act carries as `kind` (`rosters.yaml: vocation_sourced`) -- and does not read the actor's own skill (#353 \u00a79.2). Partial writes nothing and emits `training.practised`, a kind `queries/world_q.py::practice` counts as a good result for the LEARNER in the skill carried (CR-18's addend), so a lesson that did not take still leaves him readier. Failure: `training.fruitless`. At the ceiling of the skill's scale the effect declines (`train.refused`, the `write` clause). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "B22.13 (14-VM-B Edit 1; v9 IN-12 step 9's `_eff_train`, #453 \u00a79.4, K-20, K-21, kept): ONE RANK ON THE TWO UPPER BANDS (`raised_capability`, minting per `01_CORE_capability_authoring_surface.md` Edit 9): `loop/effects_combat.py::_eff_train` raises ONE skill of the subject by ONE whole point -- the skill the act carries as `kind` (`rosters.yaml: vocation_sourced`) -- where the actor is the better of the two in it (ED-FA-0158). Partial writes nothing and emits `training.practised`, a kind `queries/world_q.py::practice` counts as a good result for the LEARNER in the skill carried (CR-18's addend), so a lesson that did not take still leaves him readier. Failure: `training.fruitless`. At the ceiling of the skill's scale the effect declines (`train.refused`, the `write` clause). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": {
             "Overwhelming": [
               "capability.raised"
@@ -22748,6 +22838,17 @@
         },
         {
           "kind": "Rung",
+          "field": "strife",
+          "steps": [
+            "CAL"
+          ],
+          "class": "CALENDAR",
+          "social": "false",
+          "by": "the Chronicle; strife decks S3 (ED-WR-0126). A strife's card is told at a place, or told as over. NOTHING IS STORED on the Rung, as with `card`: the write is the record, and `loop/strife_cards.py::tell_strife`, its one writer, reads what has been told off the log. CALENDAR's, as a date's firing is: it comes due as a stretch ends and nobody does it",
+          "emits": "`strife.told`"
+        },
+        {
+          "kind": "Rung",
           "field": "dates",
           "steps": [
             "CAL",
@@ -23558,7 +23659,8 @@
           "capabilities": {
             "inquiry": 5,
             "argue": 3,
-            "law": 3
+            "law": 3,
+            "rebut": 3
           },
           "convictions": {
             "primary": [
@@ -23993,7 +24095,8 @@
           },
           "capabilities": {
             "law": 5,
-            "copying": 3
+            "copying": 3,
+            "rebut": 3
           },
           "convictions": {
             "primary": [
@@ -26488,7 +26591,8 @@
           },
           "capabilities": {
             "law": 5,
-            "argue": 3
+            "argue": 3,
+            "rebut": 3
           },
           "certainty": 5,
           "resonant_style": "Evidence",
@@ -27441,7 +27545,8 @@
           },
           "capabilities": {
             "law": 5,
-            "argue": 5
+            "argue": 3,
+            "rebut": 5
           },
           "resonant_style": "Evidence",
           "convictions": {
