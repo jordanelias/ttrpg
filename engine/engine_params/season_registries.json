@@ -8967,7 +8967,7 @@
         },
         "lie_verbs": {
           "source": "v11 CR-27 (B10-13), M9 taken (a) (`workplans/valoria_master_workplan_v11_part6.md` M9): the cell lie.",
-          "note": "WHICH VERBS SAY A FALSE VALUE OF A CLAIM THE SPEAKER HOLDS -- a list of verbs. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): a listed row copies `queries/person_q.py::lie_said_of` onto the Act where an unlisted row copies `said_of`, and is formed only while `Fixtures lie_offered` is True. The roster names the verb and the loader VALIDATES it against the row's typed cell: no verb name is spelt in code. ONE LOADER, `data/verbs.py::LIE_VERBS`, refused at import when a member names a verb the table lacks or one whose cell names no `own_ledger` conjunct (a row that carries no `said` has nothing to make false). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and the `lie` row, its alignment cells and `lie_offered`.] B10.61 READING, KEPT: it is a setting, not a decline (it picks the false-value reader and gates `lie` on `lie_offered`). Without it `lie` forms on 2405, 2394 and 2606 more (person, question) pairs at seeds 0-2 and carries the claim as held, not a false value, on 1858, 1828 and 1884 others (191 pairs at lap 0 on each seed).",
+          "note": "WHICH VERBS SAY WHAT IS FALSE -- a list of verbs. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): a listed row copies one of `queries/person_q.py::lies_worth_telling` onto the Act where an unlisted row copies `said_of`, is formed only where there is one (a lie serves its teller, LIES) and only while `Fixtures lie_offered` is True. No verb name is spelt in code. ONE LOADER, `data/verbs.py::LIE_VERBS`, refused at import when a member names a verb the table lacks or one whose cell names no `own_ledger` conjunct (a row that carries no `said` has nothing to make false). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and the `lie` row, its alignment cells and `lie_offered`.]",
           "values": [
             "lie"
           ]
@@ -10291,7 +10291,8 @@
           "values": [
             "impeachment.failed",
             "duty.declined",
-            "plot.declined"
+            "plot.declined",
+            "lie.called"
           ]
         },
         "deed_touches": {
@@ -10336,7 +10337,8 @@
             "plot.laid",
             "detention.ended",
             "rung.ceded",
-            "succession.claimed"
+            "succession.claimed",
+            "lie.called"
           ],
           "rows": {
             "army.arrived": {
@@ -10399,6 +10401,12 @@
               "doer": "actor",
               "touched": "subject",
               "weigh": "none",
+              "patient": false
+            },
+            "lie.called": {
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "harm",
               "patient": false
             },
             "detention.ended": {
@@ -17112,7 +17120,7 @@
               }
             ]
           },
-          "requires_typed_note": "`tell`'s cell, unchanged (see `tell`). WHAT IS NOT IN IT: the exclusion of a claim there is no false value for. A deed kind (`(x, <kind>, True)`), a `seen` sighting and a document's `content:` claim are not cells (`data/requires.py: CELL_STEMS`), and a cell whose value has no other member of its closed roster (a number that cannot drift, a value that is neither a number nor a truth value) has nothing to say falsely; `lie_said_of` returns `None` for each and `opening_set` declines the Candidate as it declines a `tell` with nothing to say. The DEED lie (H-198 rule (ii)) is unbuilt: no deposit can hold a deed `False` and no reader pairs one. [ASSUMPTION; medium; Jordan to correct; revert: a different false-value rule.]",
+          "requires_typed_note": "`tell`'s cell, unchanged (see `tell`). WHAT IS NOT IN IT: the exclusion of a claim there is no false value for. A deed kind (`(x, <kind>, True)`), a `seen` sighting and a document's `content:` claim are not cells (`data/requires.py: CELL_STEMS`), and a cell whose value has no other member of its closed roster (a number that cannot drift, a value that is neither a number nor a truth value) has nothing to say falsely; `lie_said_of` returns `()` for each and `opening_set` declines the Candidate as it declines a `tell` with nothing to say. LIES: and the row forms only where a lie would serve its teller (`person_q.lies_worth_telling`); who did a deed is lied about by naming another.",
           "counterparty": "to",
           "counterparty_note": "`tell`'s: the hearer `to` is the contest's opponent, the topic `subject` is what is falsely said.",
           "contests": "a standing",
@@ -17127,24 +17135,28 @@
             "Overwhelming": [
               "news.told",
               "confidence.broken",
+              "lie.called",
               "scruple.overridden"
             ],
             "Success": [
               "news.told",
               "confidence.broken",
+              "lie.called",
               "scruple.overridden"
             ],
             "Partial": [
               "news.told",
               "confidence.broken",
+              "lie.called",
               "scruple.overridden"
             ],
             "Failure": [
               "news.untold",
+              "lie.called",
               "scruple.overridden"
             ]
           },
-          "emits_note": "`tell`'s kinds and no other (CR-27), save `scruple.overridden` (B10.24: kept only where the act crosses a line of its doer's own, `loop/resolve.py::_scruple_overridden`; declared on every row a person's `lines` may name): a hearer's deposit is `loop/witness.py`'s `news.told` branch reading the `said` the act carries, so a false value rides the one channel a true one does. \u26a0 A KIND TWO ROWS EMIT HAS NO `KIND_VERB` (`data/verbs.py::_derive_kind_verb`) AND SO JOINS `PAIRED_KINDS`: `news.told`, `news.untold` and `confidence.broken` are now paired kinds (`tell.refused` is a refusal kind, so no deed). None carries an authored `deed:<kind>` cell, so `_lean` reads 0 for each and no judgement moves under the shipped `declared` alignment; under `uniform`/`sign_only`, and in `attributed_deeds`' membership, the three kinds now count only for a `seen`-paired doer; the pairing's other readers are what the realm hash records.",
+          "emits_note": "`lie.called` (LIES): at any band, where somebody there knows better and says so (`loop/resolve.py::_lie_called_by`). Else `tell`'s kinds and no other (CR-27), save `scruple.overridden` (B10.24: kept only where the act crosses a line of its doer's own, `loop/resolve.py::_scruple_overridden`; declared on every row a person's `lines` may name): a hearer's deposit is `loop/witness.py`'s `news.told` branch reading the `said` the act carries, so a false value rides the one channel a true one does. \u26a0 A KIND TWO ROWS EMIT HAS NO `KIND_VERB` (`data/verbs.py::_derive_kind_verb`) AND SO JOINS `PAIRED_KINDS`: `news.told`, `news.untold` and `confidence.broken` are now paired kinds (`tell.refused` is a refusal kind, so no deed). None carries an authored `deed:<kind>` cell, so `_lean` reads 0 for each and no judgement moves under the shipped `declared` alignment; under `uniform`/`sign_only`, and in `attributed_deeds`' membership, the three kinds now count only for a `seen`-paired doer; the pairing's other readers are what the realm hash records.",
           "emits_on_refusal": {
             "holds": [
               "tell.refused"

@@ -3,11 +3,11 @@
 `lie` is `tell`'s row with a false value: the same cell, the same contest, the same kinds, and a `said` that
 `queries/person_q.py::lie_said_of` has made false at CHOOSE. It is offered while `Fixtures lie_offered` is True
 (SHIPPED), `False` the swept control, and the offer is gated in `decision/options.py::opening_set`, not in
-`loop/driver.py::resolvable_verbs()`. The DEED lie (H-198 rule (ii)) is unbuilt.
+`loop/driver.py::resolvable_verbs()`. What is offered must gain its teller something, and who did a deed is lied about too (LIES, H-198: `test_lies.py`).
 
 FALSIFIER: teller T holds `(Hh, stores:grain, 8)` firsthand, hearer H holds the same firsthand, hearer K holds
 nothing on the cell. At True, T's `lie(Hh, to=K)` deposits a value other than 8 with K, T's cell claim is unchanged,
-every emitted kind is one of `tell`'s, and after `lie(Hh, to=H)` H's `record(H, T)` reads below 1.0 while an honest
+every emitted kind is one of `tell`'s where nobody there knows better, and after `lie(Hh, to=H)` H's `record(H, T)` reads below 1.0 while an honest
 teller's reads 1.0 or more. PLANTED FAILURES (run 2026-11-08, each restored): `lie_said_of` returning `said_of`'s
 true value reddens `test_a_lie_to_a_hearer_who_holds_nothing_...`, `test_a_lie_to_a_hearer_who_holds_the_cell_...`
 and the unit tests; `opening_set`'s gate removed reddens `test_at_the_control_...`.
@@ -57,8 +57,13 @@ def _world(lie_offered=True, record_gain=None):
     if record_gain is not None:
         w.fixtures = w.fixtures.sweep("record_gain", record_gain)
     w.fixtures = w.fixtures.sweep("lie_offered", lie_offered)
-    for pid in (T, HOLDER):
-        w.persons[pid].ledger.append(Claim(f"c_held_{pid}", pid, *CELL, TRUE_VALUE, 0, "firsthand", 80, "own"))
+    for pid in (T, HOLDER):               # each looked on day 1, and T saw neither of the others there then
+        w.persons[pid].ledger.append(Claim(f"c_held_{pid}", pid, *CELL, TRUE_VALUE, 0, "firsthand", 80, "own", 1))
+    # LIES: `Hh` is T's home, and to T's knowledge each hearer holds an office and could ask for what is in it: so a lie that there is less serves T
+    opened = sorted(PQ.HOLD_OPEN_KINDS)[0]
+    for day, (pid, seat) in enumerate(((HOLDER, "off_king"), (KNOWNOT, "off_senior_inquisitor")), 2):
+        for x in (pid, seat):
+            w.persons[T].ledger.append(Claim(f"c_seat_{x}", T, x, opened, True, 0, "firsthand", 80, "own", day))
     assert not [c for c in w.persons[KNOWNOT].ledger if c.subject == "Hh"], "fixture: K must hold nothing on Hh"
     for pid in (HOLDER, KNOWNOT):         # T knows both hearers (`known_persons`) and has seen each since he moved (`present_persons`, the shipped
                                           # `telling_hearers` arm `seen_since_move`), so `opening_set` forms a `to` for each
@@ -98,11 +103,13 @@ def force_sitting(m, net, ob=2):
     m.setattr(composition, "require", forced)
 
 
-def _season(monkeypatch, w, verb, to, net=3, subject="Hh"):
+def _season(monkeypatch, w, verb, to, net=3, subject="Hh", operands=None):
     """One season in which T is handed the ONE act the offered candidate makes (payload as `pack_scenes` builds
     it) and nobody else chooses; the sitting's verdicts are forced to `net` against obstacle 2. Returns the events."""
-    cand = _candidate(w, verb, to, subject)
-    assert cand is not None, f"`{verb}` to {to} was not offered"
+    if operands is None:
+        cand = _candidate(w, verb, to, subject)
+        assert cand is not None, f"`{verb}` to {to} was not offered"
+        operands = cand.operands
     d = SeasonDriver(w)                  # constructed first: the registrar fills the module table
     asked = []
 
@@ -112,7 +119,7 @@ def _season(monkeypatch, w, verb, to, net=3, subject="Hh"):
         asked.append(1)
         aid = H(w.world_seed, w.tick, p.id, f"act:{verb}:{to}")
         return [Scene(H(w.world_seed, w.tick, p.id, "scene:cr27"), p.id,
-                      [Act(aid, p.id, verb, payload={"subject": cand.subject, **cand.operands})])]
+                      [Act(aid, p.id, verb, payload={"subject": subject, **operands})])]
 
     with monkeypatch.context() as m:
         force_sitting(m, net)
@@ -135,16 +142,17 @@ def _teller_cell(w):
 
 def test_a_lie_to_a_hearer_who_holds_nothing_deposits_a_false_value_and_leaves_the_teller(monkeypatch):
     w = _world()
+    w.persons[HOLDER].ledger[:] = [c for c in w.persons[HOLDER].ledger if (c.subject, c.predicate) != CELL]      # nobody there knows better (`test_lies.py` has the one who does)
     before = _teller_cell(w)
     evs = _season(monkeypatch, w, "lie", KNOWNOT)
     told = _told(w, KNOWNOT)
     assert len(told) == 1 and told[0].value != TRUE_VALUE, [(c.value, c.chain) for c in told]
-    assert told[0].value == 12, "ceil(0.5 * 8) = 4 above 8: one whole step of `told_drift_band`'s unit"
+    assert told[0].value == 4, "ceil(0.5 * 8) = 4 below 8: one whole step of `told_drift_band`'s unit, and less, never more: that is what serves T (LIES)"
     assert told[0].chain == (T,), "the liar is the origin of what he says"
     assert _teller_cell(w) == before, "a lie changes nothing the liar holds"
     kinds = {e.kind for e in evs}
     assert "news.told" in kinds and kinds <= TELL_KINDS, kinds
-    assert not any(e.kind.startswith("lie") for e in w.log), "there is no `lie.*` kind"
+    assert not any(e.kind.startswith("lie") for e in w.log), "nobody knew better, so nobody called it"
 
 
 def test_a_lie_to_a_hearer_who_holds_the_cell_firsthand_lowers_the_liars_record_and_an_honest_teller_does_not(
@@ -228,19 +236,19 @@ def test_the_offer_is_gated_in_opening_set_and_not_in_resolvable_verbs():
 # ---- the row ------------------------------------------------------------------------------------
 
 def _less_own_kind(col):
-    """A column less `scruple.overridden` (B10.24): `lie` may be a line of somebody's, so it declares the act's own kind beside `tell`'s."""
+    """A column less `scruple.overridden` (B10.24), since `lie` may be a line of somebody's, and less `lie.called` (LIES), a lie caught out loud: the two kinds of its own."""
     if isinstance(col, dict):
         return {k: _less_own_kind(v) for k, v in col.items()}
-    return type(col)(k for k in col if k != "scruple.overridden") if isinstance(col, (tuple, list)) else col
+    return type(col)(k for k in col if k not in ("scruple.overridden", "lie.called")) if isinstance(col, (tuple, list)) else col
 
 
-def test_the_row_shares_tells_cell_and_kinds_and_mints_no_kind_of_its_own():
+def test_the_row_shares_tells_cell_and_kinds_and_mints_one_kind_of_its_own_for_being_caught():
     lie, tell = VERB_TABLE["lie"], VERB_TABLE["tell"]
     for col in ("eligibility", "beneficiary", "counterparty", "contests", "requires_typed", "emits",
                 "emits_on_refusal", "writes", "emits_by_degree", "refusals_by_clause"):
         assert _less_own_kind(getattr(lie, col)) == getattr(tell, col), col
     assert LIE_VERBS == {"lie"}
-    assert not any(k.startswith("lie") for r in VERB_TABLE.values() for k in (*r.emits, *r.emits_on_refusal))
+    assert {k for r in VERB_TABLE.values() for k in (*r.emits, *r.emits_on_refusal) if k.startswith("lie")} == {"lie.called"}
 
 
 # ---- the false-value rule -----------------------------------------------------------------------
@@ -269,9 +277,9 @@ def test_a_lie_or_a_half_report_about_a_sites_condition_still_drifts_the_number(
     assert any(lossy_copy("condition", 900, fx.get("told_drift_band"), sel) != 900 for sel in range(40))
 
 
-def test_numeric_lie_forms_both_directions_on_a_quantity():
-    """B11.54: a liar of a held amount may say it moved either way -- `lie_said_of` gives one `Said` per direction (the upward whole step, then the downward), `opening_set`
-    forms one `lie` Candidate per `Said`; the control, a `tell` (a row not in `lie_verbs`), forms the one Candidate saying the held value as it holds it. A step that
+def test_a_numeric_lie_has_both_directions_and_the_one_that_serves_is_offered():
+    """B11.54: a liar of a held amount may say it moved either way -- `lie_said_of` gives one `Said` per direction (the upward whole step, then the downward), and since LIES `opening_set`
+    forms the one that serves its teller, that there is less at home than there is; the control, a `tell` (a row not in `lie_verbs`), forms the one Candidate saying the held value as it holds it. A step that
     would reach zero comes back as the upward one, so a held 1 has one false number (2), not two."""
     fx = DEFAULT_FIXTURES                                    # band 0.5
     assert [s.value for s in lie_said_of([_claim("stores:grain", 8)], "S", fx)] == [12, 4]
@@ -282,14 +290,12 @@ def test_numeric_lie_forms_both_directions_on_a_quantity():
         assert said.chain == () and said.confidence == 70 and (said.subject, said.predicate) == ("S", "stores:grain")
     w = _world()
     lies = [c.operands["said"].value for c in _cands(w) if c.verb == "lie" and c.operands.get("to") == KNOWNOT]
-    assert set(lies) == {4, 12} and lies.count(4) == lies.count(12), lies    # the falsifier: one direction only fails here (`in_confidence` fans each said twice)
+    assert set(lies) == {4}, lies
     told = [c.operands["said"] for c in _cands(w) if c.verb == "tell" and c.operands.get("to") == KNOWNOT]
     held = [(c.subject, c.predicate, c.value) for c in w.persons[T].ledger]
     assert told and all((s.subject, s.predicate, s.value) in held for s in told), told         # the control: a row not in `lie_verbs` says only what is held
     tells = [s.value for s in told if (s.subject, s.predicate) == CELL]         # B98.17 (`said_choices` 2): he may also tell a second claim of the subject
     assert tells and set(tells) == {TRUE_VALUE}, tells
-    ranks = [c.operands.get("said_rank") for c in _cands(w) if c.verb == "lie" and c.operands.get("to") == KNOWNOT]
-    assert set(ranks) == {0, 1}, ranks                     # distinct act ids: the rank is what `choice_values` reads
 
 
 def test_a_held_zero_a_band_of_zero_a_non_roster_value_and_a_non_cell_have_nothing_false_to_say():
@@ -390,7 +396,9 @@ def test_a_hand_built_lie_on_a_man_s_existence_declines_the_hearers_challenge_on
         w = _world()
         w.persons[T].ledger[:] = [c for c in w.persons[T].ledger if (c.subject, c.predicate) != ("p_other", "exists:Person")]
         w.persons[T].ledger.append(Claim("c_exists", T, "p_other", "exists:Person", 1, 0, "firsthand", 80, "own"))   # the reading a refused act's observation deposits: 0/1
-        _season(monkeypatch, w, verb, HOLDER, subject="p_other")
+        pick = lie_said_of if verb == "lie" else said_of
+        said = pick([c for c in w.persons[T].ledger if c.id == "c_exists"], "p_other", w.fixtures)
+        _season(monkeypatch, w, verb, HOLDER, subject="p_other", operands={"to": HOLDER, "said": said[0] if verb == "lie" else said})
         told = [c for c in w.persons[HOLDER].ledger if c.source == "told_by" and (c.subject, c.predicate) == ("p_other", "exists:Person")]
         assert len(told) == 1, told
         return told[0].value, PQ.belief_contradicts(w.persons[HOLDER], VERB_TABLE["challenge"], "p_other", {"subject": "p_other"})
@@ -401,15 +409,16 @@ def test_a_hand_built_lie_on_a_man_s_existence_declines_the_hearers_challenge_on
 # ---- a hearer who knows the figure hears it as he holds it (v12 B11.55, `16_PESSIMIST_SC_E` edit 1) ----------------
 
 def test_knower_hears_true_on_a_partial_telling(monkeypatch):
-    """B11.55: a `Partial` telling of an amount (net 2 against obstacle 2) to a hearer who holds that cell FIRSTHAND is heard as he holds it: no copy lands (the told deposit
-    would be his own claim, and the exact-triple guard drops it), and his `record` of the teller does not fall, whether the teller was honest (`tell`: 8) or a liar (`lie`: 12). A hearer
+    """B11.55, AMENDED BY LIES: a `Partial` telling of an amount (net 2 against obstacle 2) to a hearer who holds that cell FIRSTHAND is heard as it was said, never garbled. An honest
+    teller (`tell`: 8) says his own figure, so no copy lands and his `record` does not fall. A liar (`lie`: 4) is heard to say 4, and his record falls: this pinned the opposite until LIES (a
+    half-good lie was heard as the truth, so it was never caught by somebody who had seen it), against the ruling that what one has seen outweighs what one is told. A hearer
     who holds nothing on the cell still receives the drifted copy, so the arm touches the knower and nobody else."""
-    for verb in ("tell", "lie"):
+    for verb, heard in (("tell", []), ("lie", [4])):
         w = _world(record_gain=0.5)
         evs = _season(monkeypatch, w, verb, HOLDER, net=2)
         assert [e.degree for e in evs if e.kind == "news.told"] == ["Partial"], [(e.kind, e.degree) for e in evs]
-        assert _told(w, HOLDER) == [], (verb, [(c.value, c.chain) for c in _told(w, HOLDER)])
-        assert record(w.persons[HOLDER], T, w.fixtures) >= 1.0, verb
+        assert [c.value for c in _told(w, HOLDER)] == heard, (verb, [(c.value, c.chain) for c in _told(w, HOLDER)])
+        assert (record(w.persons[HOLDER], T, w.fixtures) < 1.0) is (verb == "lie"), verb
     for verb in ("tell", "lie"):
         got = []
         for arm in (True, False):
@@ -417,6 +426,4 @@ def test_knower_hears_true_on_a_partial_telling(monkeypatch):
             w.fixtures = w.fixtures.sweep("knower_hears_true", arm)
             _season(monkeypatch, w, verb, KNOWNOT, net=2)
             got.append([c.value for c in _told(w, KNOWNOT)])
-        assert got[0] == got[1] and len(got[0]) == 1 and got[0][0] != (TRUE_VALUE if verb == "tell" else 12), (verb, got)   # the drifted copy, either arm
-
-
+        assert got[0] == got[1] and len(got[0]) == 1 and got[0][0] != (TRUE_VALUE if verb == "tell" else 4), (verb, got)   # the drifted copy, either arm
