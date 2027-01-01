@@ -5284,7 +5284,7 @@ def present_persons(claims, actor) -> tuple:
     """THE PERSONS THIS HOLDER HAS SEEN SINCE HE LAST MOVED -- the subset of `known_persons` of whom he holds a FIRSTHAND `seen` claim
     naming (`Seen.who`) deposited at a `(when, lap)` no older than his own newest claim of a movement kind about himself
     (`MOVE_KINDS`), sorted ids, never `actor` (v12 B11.08, `08_FI_02` edit 5). The one reader of BELIEVED co-location: from his own
-    ledger and nothing else, so a man who walked away this lap is still named and the fold refuses the telling (`tell`'s
+    ledger and nothing else, so a man who walked away this lap is still named, and is told by letter or, of any other word, refused (`tell`'s
     `hearer` conjunct). With no movement claim, every firsthand sighting counts. A told sighting never does: the person who
     was told where somebody is has not seen him.
 
