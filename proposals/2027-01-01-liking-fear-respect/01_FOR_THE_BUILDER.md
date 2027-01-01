@@ -118,6 +118,8 @@ Putting off is in the game: word that the order must wait (`PUT_OFF`, choose:184
 
 A liked lord and an equally respected one get the same yes or no. They differ in how the feeling is won and lost, and in who is believed.
 
+**What an order will say** (agreed with "Orders that move people", not built). Its paper carries `touches`, the ids the deed is done to, the receiver among them where it costs them something of their own, and the person who gives it. An empty list touches nobody; no key means the paper does not say. The deed weighs the gravest grade of the order's verb in `harm_grades` × how dear each id is to the receiver. *Open, for the coordinator:* raising men (`army.recruited`) has no grade, so such an order would weigh nothing; a grade would also make people resent whoever musters their town.
+
 ### 3.2 Changes to 08
 
 1. Somebody moved only by fear puts an order off. 08 had putting off for anybody within half a step of undecided. **The largest change.**
