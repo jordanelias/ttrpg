@@ -1890,6 +1890,10 @@ QUANTITY_STEMS = _quantity_stems(VERB_TABLE)
 # `base:` and `opposed_by:` columns, and `VOCATION_ATTRIBUTE` and `VOCATION_OPPOSED_BY` read off them, are deleted.
 VERB_CAPABILITY = {row.verb: row.capability for row in VERB_TABLE.values() if row.capability not in ("", "none")}
 VOCATIONS = frozenset(VERB_CAPABILITY.values())
+#: The verbs that give a verdict: their band says whether the matter carried, never how well it was judged, so every verdict given is practice (ED-FA-0158).
+VERDICT_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.contests == "a verdict")
+#: The verbs that are only ever a word in passing (every proceeding they open is abridged): no practice in the skill they roll, or whoever talks most would argue best (ED-FA-0158).
+PASSING_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.proceeds and {form for _when, _row, form, *_ in row.proceeds} == {"abridged"})
 
 
 def skills_without_a_verb() -> list:
@@ -2269,7 +2273,7 @@ def _derive_kind_verb() -> tuple:
 
 KIND_VERB, EMITTED_KINDS = _derive_kind_verb()
 SEAT_CONTESTS = frozenset(v for v, row in VERB_TABLE.items() if row.contests == VERB_TABLE["confer"].contests)      # the acts contested for a seat (`pack_scenes`: one a seat a stretch)
-(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND, _) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
+(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND, _, _) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
 VOTE_KINDS = frozenset({VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND})      # v19 MOTION: a vote is owed to the one it is against (`epistemic.py::told_of`)
 check_clock_kinds(EMITTED_KINDS)     # B21d.02: a clock feeder of a kind no verb row emits is refused here, where the kinds are known (`rosters` may not import this module)
 

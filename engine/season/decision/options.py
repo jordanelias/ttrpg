@@ -32,10 +32,10 @@ from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
-from ..queries.person_q import offers_made, turned_down
+from ..queries.person_q import asks_back, offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ALSO_KEY, ANSWERS_KEY, UNLESS_KEY, INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -1100,6 +1100,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # commands (`world_q.commands`), so whoever sent it could order him; an offer names its maker (`(maker, paper, predicate)`, a fourth element where they could)
                         if verb in REFUSING_ANSWERS and isinstance(sent[subject], tuple) and len(sent[subject]) == 3:
                             cand_ops = {**cand_ops, NO_DEFIANCE: True}
+                        # ED-FA-0144: and a no that one more promise would turn to a yes says so
+                        if verb in REFUSING_ANSWERS and isinstance(sent[subject], tuple) and sent[subject][1] == subject and (
+                                wanted := asks_back(p, sent[subject], [k for r, k in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "might_promise") if r == subject], fx)):
+                            cand_ops = {**cand_ops, UNLESS_KEY: wanted}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
@@ -1144,6 +1148,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
+    # ED-FA-0144, A YES ON A CONDITION: an offer of theirs that would be taken with one more promise may be sent once more, with it (`world_q.asked_back`)
+    if not cohort_only and "covenant" not in withheld and person_side_eligible(p, VERB_TABLE["covenant"]):
+        out.extend(Candidate("covenant", terms, {"subject": terms, "to": to, FORM_KEY: form, ALSO_KEY: kind, ANSWERS_KEY: rid, VIA: seat})
+                   for rid, terms, to, form, kind, seat in (i.split(ERRAND_SEP) for i, name in q.occasions if name == "asked_back_with"))
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))

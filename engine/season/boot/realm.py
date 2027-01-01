@@ -21,16 +21,17 @@ from copy import deepcopy
 from functools import cache
 from collections import Counter, defaultdict
 
+from engine.substrate.descriptors import capability
 from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, CAPABILITY_CLAIM, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, townspeople, SITE_WORN_PREDICATE, worn_news, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory,
                                home_of as home_of_q, landing_floor, members, rulers_known, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (GOAL_DEEDS, SHRINE_KIND, HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, REALM_RUNG, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
@@ -852,7 +853,7 @@ def goal_named_seats(w: World) -> dict:
     named: dict = {}
     for g in goals_data.world_rows(w.fixtures):
         prop = w.propositions.get(g.id)
-        if g.object["kind"] == "seat_holders" and prop is not None and g.stance == -1:
+        if g.object["kind"] == "seat_holders" and prop is not None and (g.stance == -1 or GOAL_DEEDS.get(g.deeds, {}).get("follows")):
             for seat in prop.scope or ():
                 named.setdefault(seat, set()).add(g.id)
     return {seat: frozenset(gids) for seat, gids in named.items()}
@@ -1150,6 +1151,31 @@ def seed_command_knowledge(w: World) -> list:
             p.ledger.append(Claim(cid, lord, o.object, o.kind, o.subject, o.since, "firsthand", conf, "own"))
             written.append(cid)
     return written + seed_acquaintances(w, missing)
+
+
+def seed_skill_knowledge(w: World) -> None:
+    """WHAT PEOPLE KNOW OF ONE ANOTHER'S SKILL AS THE WORLD IS MADE (ED-FA-0158): of a housemate (one faction's `commit`, `members`) each skill held, one off either way by
+    `Fixtures skill_known`'s chance; of anybody, a rank as high as its first figure. Each is the holder's own claim `capability:<skill>` (`person_q.believed_capability`), old news as
+    `seed_held_by`'s are, and it may be wrong. A cohort neither holds nor is known for a skill."""
+    arm = w.fixtures.get("skill_known")
+    if arm is None:
+        return
+    famed, chance = arm
+    conf, when, source = w.fixtures.get("confidence_default"), landing_floor(w)[0] - 1, CHANNEL_CLAIM_SOURCE["reach"]
+    draw = draw_factory(w.world_seed, lambda: w.tick)
+    houses = [set(members(w, faction_prop_id(f))) for f in sorted(FACTIONS) if faction_prop_id(f) in w.propositions]
+    people = [p for _, p in sorted(w.persons.items()) if not p.is_cohort]
+    for p in people:
+        for other in people:
+            if other is p:
+                continue
+            near = any(p.id in h and other.id in h for h in houses)
+            for skill, rank in sorted((other.capability or {}).items()):
+                if capability(skill).secret or not near and rank < famed:
+                    continue
+                roll = draw(p.id, f"skill_known:{other.id}:{skill}").random() if near and rank < famed else 1.0
+                said = rank if roll >= chance else max(1, rank - 1) if roll < chance / 2 else rank + 1
+                p.ledger.append(Claim(f"c_skill_{p.id}_{other.id}_{skill}", p.id, other.id, CAPABILITY_CLAIM + skill, said, when, source, conf, "own", -1))
 
 
 def seed_relations(w: World, relations) -> list:
@@ -2524,6 +2550,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
     # acquaintance exists, so only the sworn men he does not already know are made known.
     seed_command_knowledge(w)
+    seed_skill_knowledge(w)
     # B10.65 (`U5a` edit 3): WHAT EACH PERSON BELIEVES OF HIMSELF, once everybody and every acquaintance is seated; a cast row's `unaware:` marks are the claims left out.
     seed_self_knowledge(w, marks)
     # v11 CP-T03-03: THE ARMS A RUNG IS BUILT HOLDING (`rosters.yaml: arms_at_build`), the last-but-one write. The

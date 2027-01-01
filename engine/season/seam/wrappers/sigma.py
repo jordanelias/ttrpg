@@ -123,7 +123,7 @@ from ...state.ledgers import present_confidence
 from ...state.world import canonical
 from ._entry import entry_for, played_by
 from .pool import (POOL_ADDENDS, _capability, faculty, governing_attribute, governing_score, rank, opposing_attribute, pool_pair, register_pool_addend,  # noqa: F401  (moved: see pool.py)
-                   score, untrained)
+                   score, skill_score, untrained)
 from .pool import attribute_midpoint
 
 # The prize rows' `provider:` string (`rosters.yaml` `contest_subsystems`): the module's one identity
@@ -134,6 +134,12 @@ _RESOLVER = "d_sigma"
 
 # `_capability`, `POOL_ADDENDS`, `register_pool_addend`, `governing_attribute` and `faculty` live in `pool.py` (the one pool reader),
 # imported at the top of this module; see its docstring.
+
+
+def _resisting_skill(verb: str) -> Optional[str]:
+    """THE SKILL WHOEVER `verb` IS DONE TO RESISTS WITH: the verb's own, or none (the untrained score) where its row says it is not met in kind (`descriptors.CapabilityRow.resisted`, ED-FA-0158)."""
+    key = VERB_CAPABILITY.get(verb)
+    return key if key and descriptors.capability(key).resisted else None
 
 
 def _opposition_of(w: Any, subject: Optional[str], verb: str) -> Optional[float]:
@@ -149,7 +155,7 @@ def _opposition_of(w: Any, subject: Optional[str], verb: str) -> Optional[float]
     obstacle has a single owner*). What is here is the half only the host can do: reading `World` for the
     score a PERSON subject brings. What the record carries as his `opposition` is this PLUS his opposing attribute (`_opposing`)."""
     if subject and subject in w.persons:
-        opposing = score(w, w.persons[subject], verb)
+        opposing = skill_score(w, w.persons[subject], _resisting_skill(verb))
         return None if opposing is None else float(opposing)
     return None
 
@@ -1684,8 +1690,7 @@ def _frame(fx: Any, pool: float, opposition: Optional[float], forgery_quality: f
 # EXACT ODDS (CP-T01-03): what a roll of this record would deal, read and never rolled.
 # ---------------------------------------------------------------------------------------------
 # The claim a person holds about another's capability, and its one reader (`believed_capability`), are
-# `queries/person_q.py`'s (B04.22: the read the confer term also makes). NOTHING DEPOSITS ONE TODAY, so a believed
-# opposition is `None` for every person in a built realm until a depositor exists; this is the reading, not the writer.
+# `queries/person_q.py`'s (B04.22: the read the confer term also makes): laid down at build, by seen work and by telling (ED-FA-0158). This is the reading, not the writer.
 OBSTACLE_ROLE = "social_contest.obstacle"   # the composition row whose module composes the obstacle
 BENCH_READ_ROLE = "social_contest.bench_read"   # the composition row whose module takes the sign of a lean as a viewer reads it (`proceeding.read_sign`)
 P_CARRIED_ROLE = "social_contest.p_carried"     # the composition row whose module gives P(carried) at a track (`proceeding.p_carried`), the chooser's believed chance
@@ -1771,8 +1776,8 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
     # names one -- and the attribute is a trait of THAT person, never every person's, so with no claim the answer is unknown (`None`),
     # never a figure (B05.14; before it the keyless verb's believed obstacle was known and the dealt one).
     if "opposes" in roles and person_subject and subject != p.id:
-        if key:
-            said = believed_capability(p, subject, key, tick, decay)
+        if resisting := _resisting_skill(verb) if key == VERB_CAPABILITY.get(verb) else key:
+            said = believed_capability(p, subject, resisting, tick, decay)
             if said is None and not ordinary:
                 return None
             skill = float(said) if said is not None else _ordinary_score(fx, verb)
@@ -2171,11 +2176,12 @@ PROCEEDING_SETTINGS = (
     # the host
     "start_step", "presume_step", "power_scale", "strain_fade", "recuse_at",
 )
-#: THE FIVE SETTINGS THE HEARING'S BOARD READS (B24.06, HEAR_B edit 10; `H-216`, `H-663`, `H-664`; B24.19, `H-666`; B24.26, `H-668`), beside the fifty-four: the closing draw's
+#: THE SIX SETTINGS THE HEARING'S BOARD READS (B24.06, HEAR_B edit 10; `H-216`, `H-663`, `H-664`; B24.19, `H-666`; B24.26, `H-668`), beside the fifty-four: the closing draw's
 #: `proof_level` (one per whole unit of net standing weight), an `answer`'s `answer_ob` (its difficulty) and `answer_step`
-#: (the weight term), `evidence_cap` (what corroboration may gain, read by `evidence.standing`) and `first_heard_ob` (what an answer to an item first heard adds).
+#: (the weight term), `evidence_cap` (what corroboration may gain, read by `evidence.standing`) and `first_heard_ob` (what an answer to an item first heard adds), and `judge_law` (what a judge's rank in law makes of the proof, ED-FA-0158).
 #: Not V2's settings, so not in `PROCEEDING_SETTINGS`; `proceeding_dials` names both tuples.
-HEARING_SETTINGS = ("proof_level", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
+JUDGES_SKILL = "law"      # the skill a judge weighs proof by (ED-FA-0158)
+HEARING_SETTINGS = ("judge_law", "proof_level", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
 
 
 def proceeding_dials(fx: Any) -> Any:
@@ -2233,6 +2239,7 @@ class _Sitting(NamedTuple):
     lean: Optional[tuple] = None     # B24.11: `((member, signed live commits on the motion), ...)` of a `declared` sitting (`world_q.declared_votes_by_member`), else `None`
     cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.hearing_terms`), what `cites` reads
     verb: str = ""                   # B24.35: the act's verb, which `_backed` asks `rosters.yaml: backed_verbs`
+    judged: bool = False             # ED-FA-0158: a bench decides: its judge weighs the proof by the law he knows, where a crowd or a voting house takes it at its worth
     speakers: tuple = ()             # v19 DEBATE: who speaks before a whole house: a hearer's ties are read to them alone (a large house, and no hearer's tie to another is asked)
 
 
@@ -2418,6 +2425,7 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
     power, precedence = _power(w, p.id, ctx.regime)
     return Present(id=p.id, weight=int(p.weight), side=side, decides=decides, **attr,
                    rank=float((p.capability or {}).get(ctx.rank_key) or 0) if ctx.rank_key else 0.0,
+                   law=float((p.capability or {}).get(JUDGES_SKILL) or 0) if decides and side is None and ctx.judged else None,
                    care=care, stake=stake, bonds=bonds, start=start, holds=_holds(p, ctx.bears),
                    believes=believes(p, ctx.topic, fx, w.tick) if ctx.topic is not None else 0.0,
                    bias=0.0,                                  # [HOOK: his stable misjudgement has no carrier]
@@ -2427,15 +2435,19 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
                    strain=strain_carried(rattled_since(w, p.id) if w.persons.get(p.id) is p else (), fx))
 
 
+PLAIN_RUNG = "fact"      # an `issue_rungs` member: what a talk with no issue ladder is about
+
+
 def _rank_key(issue: Optional[str] = None) -> Optional[str]:
     """The one skill whose rank joins the dice of a drawing move (`rosters.yaml: proceeding_moves`' `capability`; V2 p2 §A.1: `rank` is one
     number, his rank in the proceeding's skill), read as `pool._capability` reads a verb's skill: off the person's `capability`.
     B24.10 (HEAR_B edit 6; HCAP edit 6): a `capability:` cell is a skill id or a MAP by issue rung (B24.04), read AT `issue`, the rung the sitting opens on
-    (the first of its rite's issues); a sitting with no issue ladder (a speech) has no rung to key a map, so only a single-id cell names its skill.
-    Every drawing move must name the same skill at that rung, since `Present.rank` is one number a sitting: a rung where two moves name two (`argue` on
-    `law` at a definition, `press` on `argue`) is a sitting the module must read `rank` per rung for, which this reader refuses rather than choose."""
+    (the first of its rite's issues); a sitting with no issue ladder (a speech, a talk) is read at `fact`:
+    what is in issue is the thing said, and nobody disputes what a word means (ED-FA-0158).
+    Every drawing move must name the same skill at that rung, since `Present.rank` is one number a sitting: a rung where two moves named two would be
+    a sitting the module must read `rank` per rung for, which this reader refuses rather than choose."""
     keys = {k for m in PROCEEDING_MOVES.values() if m["draw"]
-            for k in ((m["capability"],) if isinstance(m["capability"], str) else (m["capability"].get(issue),)) if k is not None}
+            for k in ((m["capability"],) if isinstance(m["capability"], str) else (m["capability"].get(issue or PLAIN_RUNG),)) if k is not None}
     if len(keys) > 1:
         raise Unspecified(f"the drawing moves name {sorted(keys)} as their skill at {issue or 'a sitting with no issue ladder'}",
                           "rosters.yaml -- proceeding_moves", needs="one skill",
@@ -2622,7 +2634,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
             tilt = rig * max(0.0, fmath.tanh((_power(w, arr, regime)[0] - _power(w, weak, regime)[0]) / fx.get("power_scale")))
     if tilt > 0 and not [x for x, (side, decides) in cells.items() if decides and x not in (fid, aid)]:
         tilt = 0.0                                            # only a party decides (a conversation, a questioning, a negotiation): nothing to tilt
-    ctx = _Sitting(fx=fx, regime=regime, strife=strife, topic=topic, admits=rite.admits, bears=bears, for_id=fid, against_id=aid,
+    ctx = _Sitting(judged=rite.close == "bench", fx=fx, regime=regime, strife=strife, topic=topic, admits=rite.admits, bears=bears, for_id=fid, against_id=aid,
                    room=tuple(cells), factions=factions, presume=fx.get("presume_step") * tilt * SIDE_SIGN[arr_side] if tilt > 0 else 0.0,
                    rank_key=_rank_key(rite.issues[0] if rite.issues else None),
                    lean=public_lean(w, close, topic, row), cited=tuple(cited), verb=verb, speakers=tuple(house[0]) if house else ())
@@ -2908,6 +2920,7 @@ class _Believed:
             shell = copy.copy(self.w.persons[pid])
             shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = held, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
             shell.remembered = {}
+            shell.capability = {k: said for k in descriptors.CAPABILITIES if (said := believed_capability(self.believer, pid, k, self.w.tick, decay)) is not None}      # ED-FA-0158: his skill too is known only as it is believed
             self.shells[pid] = shell
         return self.shells[pid]
 
