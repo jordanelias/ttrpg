@@ -601,8 +601,10 @@ def peace_term(c: Candidate, fx: "Fixtures", q: Optional[Question]) -> float:
     """v19 WAR AND PEACE: WHAT A PEACE WOULD COST WHOEVER LEADS A SIDE, on stance's ladder, on a yes to it (`commit`, `release` on the war): minus a town's worth (`theirs_worth`) for each place it leaves with the other side, set against
     what going on costs: a town's worth for each place of theirs besieged, and what ending a war is worth to who would offer peace (`occasion_answers: war_spent`) for every `WAR_WEARY` seasons it has stood and for a ruler held.
     Those only make up for the towns: never above `0.0`, for what peace is worth in itself is its occasion's. A weight and no bar: the yes is always there to take. [ASSUMPTION; Jordan to correct]"""
-    row = next((r for r in q.peaces if r[0] == c.subject), None) if q is not None and q.peaces and c.verb in OCCASION_ANSWERS["peace_offered"]["answered_by"] else None
-    if row is None:
+    if q is None or (c.subject, "peace_offered") not in q.occasions or c.verb not in OCCASION_ANSWERS["peace_offered"]["answered_by"]:
+        return 0.0
+    row = next((r for r in q.peaces if r[0] == c.subject), None)
+    if row is None:      # one who leads neither side
         return 0.0
     _war, left, risked, stood, held = row
     steps = THEIRS_WORTH["town"] * (risked - left) + OCCASION_ANSWERS["war_spent"]["steps"] * (stood / state_line("war_standing", "weary") + held)
