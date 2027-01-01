@@ -9,6 +9,8 @@ closed to a player in play (A-49). What happened is read off the log and the act
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -185,8 +187,9 @@ def record(w, names: Optional[dict] = None) -> dict:
 
 
 def page(data: dict, shown_by: Path = PAGE) -> str:
-    """The page with `data` in it. A `</` inside the data would close the script that holds it."""
-    return shown_by.read_text(encoding="utf-8").replace(DATA_MARK, json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/"))
+    """The page `shown_by` with `data` packed in it, which the page unpacks as it opens: a record says the same names and reasons thousands of times over, so packed it is about a sixth of the size."""
+    packed = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).encode(), mtime=0)
+    return shown_by.read_text(encoding="utf-8").replace(DATA_MARK, base64.b64encode(packed).decode())
 
 
 def played(seed: int, seasons: int, cap: Optional[int] = None) -> tuple:
