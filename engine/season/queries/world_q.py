@@ -73,7 +73,7 @@ from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_PO
 from ..data import claims_seed
 from ..data.states import state_line      # the Chronicle: a line no setting varies
 from ..data.verbs import ASKED_NO, KIND_VERB, PLEDGE_SOURCED, PRESSED_KIND, TOPIC_OPERAND
-from ..data.rosters import APPROACH_REFUSED, WORTH_A_RIDE, pressed
+from ..data.rosters import APPROACH_REFUSED, COHORT_PREFIX, WORTH_A_RIDE, pressed
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
