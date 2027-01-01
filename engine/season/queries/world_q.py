@@ -163,7 +163,7 @@ from ..state.containment import kept_while_reading
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, town_of
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import held_by_name, is_parish
+from ..state.gate import across_chains, held_by_name, is_parish
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PARLIAMENT_BASES, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, holds_a_town, lord_seat, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
@@ -11201,6 +11201,11 @@ def questions_heard(w: World, p: Person) -> list:
 def motion_record(w: World, seat: str, holder: str) -> Optional[str]:
     """THE ID A CARRIED MOTION'S `resolution` HAS, for the live `hold` of `seat` by `holder`; `None` where he does not hold it. Whether one carried is whether the world holds it."""
     return next((MOTION_RECORD + t.id for t in w.seat_holds(holder) if t.object == seat), None)
+
+
+def fills_an_empty_post(w: World, via: Optional[str], seat: str) -> bool:
+    """IS `seat` A POST OF THE SEAT `via`'S OWN CHAIN THAT NOBODY OF NAME HOLDS, so that giving it is opposed by nobody (`loop/resolve.py`)."""
+    return seat in w.offices and not held_by_name(w, seat) and not across_chains(w, via, seat)
 
 
 def motion_carried(w: World, seat: str) -> bool:

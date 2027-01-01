@@ -183,7 +183,7 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
         checked += 1
     assert checked >= 40, checked
     four = {"Overwhelming", "Success", "Partial", "Failure"}
-    assert set(bands["confer"]) == four and set(bands["succeed"]) == four, bands
+    assert set(bands["confer"]) == {"Success"} and set(bands["succeed"]) == four, bands      # ED-FA-0141: a post nobody holds is given without a die
     assert bands["revoke"].get("Failure", 0) > 0, bands
     # B21 close: the two unseating arms above (the Partial skips the disposal, a Success charges it) each observed something
     assert bands["revoke"].get("Partial", 0) > 0 and bands["revoke"].get("Success", 0) > 0, bands
@@ -250,5 +250,5 @@ def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
                 checked[name] += 1
     assert checked["vacancy"] >= 40 and checked["succession"] >= 40, checked
     four = {"Overwhelming", "Success", "Partial", "Failure"}
-    assert set(bands["vacancy"]) == four and set(bands["succession"]) == four, bands
+    assert set(bands["vacancy"]) == {"Success"} and set(bands["succession"]) == four, bands      # ED-FA-0141: a post nobody holds is given without a die
     assert lapsed >= 8, lapsed

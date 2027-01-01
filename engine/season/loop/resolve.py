@@ -2108,8 +2108,11 @@ def resolve(self, token: Token, acts: list[Act],
         # `off` (the control) folds the act flat below, as before B07.
         _route = None if put_off(a.payload) else graded_route(a.verb, w.fixtures)      # v17 M.D5: there is nothing yet to do well or badly
         # v19 MOTION: A REVOCATION OF A POST A CARRIED MOTION STANDS AGAINST IS NOT DRAWN: it folds at Success.
+        # ED-FA-0141 (`ED-IN-0615`): NOR IS AN APPOINTMENT TO A POST NOBODY HOLDS, within the appointer's own chain of seats: whom they name is their choice, whether it is taken is the other's, and
+        # nobody stands against it. Unseating a holder, and giving out another house's post, are still opposed.
         # v19 PARLIAMENT (`ED-IN-0615`): NOR IS A HEAD'S PAPER NAMING WHO VOTES FOR A TOWN: whom they name is their own choice, and nobody stands against it.
         _carried = bool(_contests) and _row is not None and ("remit:revoke" in _row.eligibility and world_q.motion_carried(w, office_named_by(a))
+                                                             or a.verb == "confer" and world_q.fills_an_empty_post(w, a.via, office_named_by(a))
                                                              or a.verb in world_q.WRIT_MINTING_VERBS and world_q.names_town(w, a.actor, a.payload))
         if _carried:
             _contests = []
