@@ -66,7 +66,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, words_worth_forging, SeatHolders, believed_gone, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lies_worth_telling, LIE_AGAINST_KEY, LIE_GAIN_KEY, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
+    teller_weight, petition_addressee, vacant_named, charge_offence, _filed, _Filed, once_as_they_stand, believed_holder, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -151,16 +151,23 @@ def _known_about(p: Person, hearer: str) -> Callable:
     return lambda c: any(known(c) for known in tests)
 
 
-def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool, subject: str) -> tuple:
+def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool, subject: str, fresh_to: Optional[dict] = None) -> tuple:
     """`said` with what `p` does not believe his hearer has put first: where one of `said` is believed known, the picks `again` finds among the rest lead, and `said` fills up to its
-    own length, so a hearer is never offered fewer choices than another. That somebody exists is no news (`person_q.is_news`) and a sighting alone is none either, so neither leads."""
+    own length, so a hearer is never offered fewer choices than another. That somebody exists is no news (`person_q.is_news`) and a sighting alone is none either, so neither leads.
+    `fresh_to` holds, for each hearer this `pool` was read for, the test and what of the pool is news to them: the caller's, for as long as his ledger stands."""
     if hearer is None:
         return said
-    known = _believed_known(p, hearer)
-    stale = {c.predicate for c in pool if c.subject == subject and known(c)}
+    fresh_to = {} if fresh_to is None else fresh_to
+    if hearer not in fresh_to:
+        fresh_to[hearer] = _believed_known(p, hearer), None
+    known, news = fresh_to[hearer]
+    stale = {c.predicate for c in _filed(pool).about_subject(subject) if known(c)}
     if not any(x.predicate in stale for x in said):
         return said
-    fresh = tuple(x for x in again([c for c in pool if not known(c) and is_news(c)]) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
+    if news is None:
+        news = _Filed((c for c in _filed(pool).news.claims if not known(c)), only_news=True)
+        fresh_to[hearer] = known, news
+    fresh = tuple(x for x in again(news) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
     taken = {x.predicate for x in fresh}
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
 
@@ -302,6 +309,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
+    told_of: dict = {}                  # what he would say about each entity, and to whom, by how the row says it: one ledger and one weighing, so every row that says it alike shares it
+    fresh_to: dict = {}                 # `_told_first`'s reading of his ledger for each hearer
     thought: dict = {}                  # and how well they think of each person a paper or a lie could be about, read once (`feels`)
 
     def feels(x: str) -> float:
@@ -699,7 +708,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
         lie_gains: dict = {}              # LIES: (entity, hearer) -> {false word: (what it gains, against whom)}
-        said_of_entity: dict = {}           # entity -> `said_of` (this row's own-ledger read, per entity)
+        said_of_entity = {} if charges or verb in LIE_VERBS else told_of      # entity -> `said_of`; a row that charges reads the wrongs behind it, and one that lies what serves it, and no row's else
         held_of_entity: dict = {}           # entity -> `held_cites` (the claims he could cite about it, read once for every seat and conclusion that forms on it)
         concluded = None                    # B11.73: `conclusion_cites` of his own ledger, read once per call for a row that reports a conclusion
         # IN-10 (a) (H-203): a row declaring `referent_named` forms only on a classed referent the
@@ -1011,11 +1020,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                 if ledger_of:
                     # `said` depends on the entity, and for a telling on the hearer (`_told_first`), so a subject's
-                    # telling is read once however many hearers it fans to.
+                    # telling is read once however many rows say it and hearers it fans to.
                     entity = ops.get(ledger_of[0])
                     # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A row that addresses nobody chooses as before.
                     hearer = ops.get("to") if _hears_by_presence(row) else None
-                    key = (entity, hearer)
+                    ranges = SAID_KEY in CHOICE_SOURCED.get(verb, ())      # all of the row that what he says turns on
+                    plain, key = (entity, None, ranges), (entity, hearer, ranges)
                     if key not in said_of_entity and verb in LIE_VERBS:
                         # LIES: a row in `lie_verbs` says what is false, and only where it serves him (`lies_worth_telling`): with nothing to gain by it no Candidate is formed
                         gains = lies_worth_telling(p, entity, hearer, fx, _known_about(p, hearer), feels, tick=tick, weigh=weigh) if hearer is not None else ()
@@ -1038,10 +1048,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`); a paper's content pairs a refusal of it with its addressee
                             heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)
                                      or (c.subject == newest.subject and content_kind(c) is not None)] if newest else ()
-                        said_of_entity[key] = _told_first(p, hearer, said_set(
-                            heard, entity, fx, p, pick=said_of, tick=tick, weigh=weigh,
-                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
-                                pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
+                        if plain not in said_of_entity:
+                            said_of_entity[plain] = said_set(heard, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=ranges)
+                        said_of_entity[key] = _told_first(p, hearer, said_of_entity[plain], lambda pool: said_set(
+                            pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=ranges), heard, entity, None if charges else fresh_to)
                     saids = said_of_entity[key]
                     if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
                         saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none
@@ -1885,7 +1895,7 @@ def document_read(p: Person, rid, tick: int = 0, decay: int = 0) -> Optional["Cl
     """`p`'s OWN READING OF DOCUMENT `rid`: the newest `content:<kind>` claim on it in his ledger (`LedgerReader`'s
     comparator, `held_record_claims`' rule), whether he holds the Record or only read it made before him; `None`
     where he holds no reading. Person-side and World-free (AX-2)."""
-    return LedgerReader([c for c in p.ledger if c.subject == rid and content_said(c) is not None
+    return LedgerReader([c for c in _filed(p.ledger).papers.get(rid, ()) if content_said(c) is not None
                          and content_kind(c) in RECORD_SOURCED_OPERANDS], tick=tick, decay=decay).belief_among()
 
 
@@ -1896,7 +1906,7 @@ def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tupl
     test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
     its content to an addressee who witnessed the making or was told. Person-side and World-free (AX-2); in the ledger's order, one per document."""
     out = []
-    rids = dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind)
+    rids = dict.fromkeys(c.subject for c in _filed(p.ledger).contents if content_kind(c) == kind)
     false = doubted(p.ledger) if rids else ()     # a paper he knows is forged names nothing to him (his own forgery too)
     for rid in (r for r in rids if r not in false):
         c = document_read(p, rid, tick, decay)
@@ -2398,6 +2408,13 @@ class _Offer:
 
     def __init__(self, p: Person, granted: frozenset, foes: frozenset = frozenset()):
         self.p, self.granted, self.foes = p, granted, foes      # `foes`: `(war, the other power)` of each war of a power they head (`world_q.war_foes`)
+        self.__dict__.update(once_as_they_stand(p, ("offers", thought_to_hold, officers_named, holders_named), lambda: vars(_Standing(p))))      # one reading of themself by these readers, whatever the seat, the matter and the wars
+
+
+class _Standing:
+    """What a person knows of their own place that the reasons for a form turn on."""
+
+    def __init__(self, p: Person):
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)

@@ -123,7 +123,7 @@ def test_an_enemy_far_off_who_holds_an_office_may_be_said_to_be_dead_and_a_frien
     for feeling, offered in ((-3.0, True), (3.0, False)):
         w = _world()
         t = w.persons[T]
-        opened = sorted(PQ.HOLD_OPEN_KINDS)[0]
+        opened = PQ.TENURE_OPENED
         for x in (KING, "off_guildmaster"):
             _claim(t, x, opened, True, 7)
         _claim(t, KING, ALIVE, 1, 8)
