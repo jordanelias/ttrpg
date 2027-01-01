@@ -378,7 +378,7 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
     space = seat_space(w, seated, verbs)
     auto = chooser(w, verbs=verbs)
     if answer is not None:
-        space.answer = lambda p, v, act: answer(p, v, act) or auto.answer(p, v, act)
+        space.answer = answer
     if reply is not None:
         space.reply = reply
     if follow is not None:
@@ -1033,6 +1033,12 @@ class Pages:
         return [("They follow their own judgement, and mean first to " if own else "They mean to ") + "; then to ".join(few[:3]) + (f"; and {len(few) - 3} things after." if len(few) > 3 else ".")]
 
     # -- a sitting they speak in ------------------------------------------------------------------
+
+    def caller(self, act: Any) -> list:
+        """That somebody has come to them, and for what (`act`, as the one who came would have it); of a word they bring, only what it is about."""
+        words, about = self.words_for(self.w.persons[self.seat]), subject_of(act)
+        row, what = ("caller_word", words.name(about)) if "said" in act.payload else ("caller", words.choice(act.verb, about, {k: x for k, x in act.payload.items() if k != "subject"}, act.actor))
+        return ["", _sentence(as_they(self.t.page[row].format(who=words.name(act.actor), what=what), words.name(self.seat)))]
 
     def talks(self) -> list:
         """The word that turns it round whether they speak in every talk of theirs or only where it matters."""

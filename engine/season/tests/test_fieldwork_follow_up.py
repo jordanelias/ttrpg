@@ -210,3 +210,20 @@ def test_one_of_theirs_hears_whoever_set_out_to_see_them():
     hand, kinds, _ = _court(-25, first=True)
     assert kinds == [("approach.refused", ASKER, ABOVE), ("interview.asked", ASKER, THEIRS), ("news.told", THEIRS, "Hh")]
     assert hand.seen[0][0] == THEIRS and hand.seen[0][1].value == 8
+
+
+@pytest.mark.stretches(5)
+@pytest.mark.parametrize("says, sees", [("no", False), ("", True)])
+def test_whoever_is_played_says_whether_a_caller_is_seen(monkeypatch, capsys, says, sees):
+    """`--play`: who has come and for what, in words; what is no answer is asked again; a blank leaves it to them, who would see this one."""
+    from ..harness import scenarios as SC
+    built, run = [], SC.run
+    monkeypatch.setattr(SC, "run", lambda *a, **k: built.append(run(*a, **k)) or built[0])
+    replies = iter(["perhaps", says])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(replies, "") if "later, another day" in prompt else "")
+    assert SC.main(["season", "--play", "--person", "p_bailiff"]) == 0
+    said = capsys.readouterr().out
+    assert "has come to see them, wishing to give " in said and "'perhaps' is not an answer." in said
+    w = built[0]["world"]
+    turned_away = [a for e in w.log if e.kind == "approach.refused" and (a := w.acts.get(e.causes[0])).payload.get("to") == "p_bailiff"]
+    assert [a.verb for a in turned_away] == ([] if sees else ["give"])

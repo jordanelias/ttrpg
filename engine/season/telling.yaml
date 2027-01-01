@@ -932,6 +932,8 @@ page:
   line: "it crosses a line of theirs"
   shut: "not now"
   court: "only at its court, on its day"
+  caller: "{who} has come to see them, wishing to {what}"       # asked of whoever is played, who may see them or not
+  caller_word: "{who} has come to see them with something to say about {what}"       # what it is, they hear if they see them
   refused: "They were turned away when they went to {what}"
   gone: "They can no longer {what}"
   lapsed: "Nothing came of it when they went to {what}"
