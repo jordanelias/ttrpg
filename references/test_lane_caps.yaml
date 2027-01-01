@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4202
     warrants:
+      - batch: the Empire's people cross the border (`ED-IN-0609`, `ED-WR-0079`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          an Altonian who has heard of the realm is offered the two pass towns, sets out, and may go home; the road across the border runs by a pass and is priced the way it is gone; a ruined pass town stops no traveller
       - batch: a trouble records its end (`ED-IN-0631`, 2027-01-01, landed by #1165)
         added: 4
         behaviour: >-
