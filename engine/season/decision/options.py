@@ -59,7 +59,7 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
-from ..queries.person_q import stores_said
+from ..queries.person_q import paper_word, stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, channel_remove,
@@ -937,8 +937,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         officers = {believed_holder(p, c.subject) for c in p.ledger if c.predicate == HELD_BY_PREDICATE}
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
-                    hands = {getattr(c.value, "who", None) for c in p.ledger if c.subject == subject and c.predicate == SEEN_PREDICATE} - {None, p.id}
-                    # FORGERIES: in a hand they know, and never shown to somebody whose own hand it is
+                    # FORGERIES: in a hand they know, and never shown to somebody whose own hand it is. A letter they have read says whose it is, whoever gave it them
+                    signed = {word.chain[-1] for c in p.ledger if c.subject == subject and (word := paper_word(c)) is not None and word.chain}
+                    hands = (signed or {getattr(c.value, "who", None) for c in p.ledger if c.subject == subject and c.predicate == SEEN_PREDICATE}) - {None, p.id}
                     other = next((h for h in shown_to if h != against and h not in hands), None) if hands else None
                     if other is None:
                         continue

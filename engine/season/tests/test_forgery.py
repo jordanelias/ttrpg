@@ -110,6 +110,20 @@ def test_a_forged_letter_is_believed_in_the_hand_it_copies_and_turns_its_reader(
     assert not [c for c in w.persons[FORGER].ledger if c.predicate == "plot.laid"], "its maker learns nothing by it"
 
 
+def test_a_letter_is_copied_in_its_writers_hand_and_never_for_its_writer(monkeypatch):
+    """Whoever gave them the letter did not write it: the forger goes by the name it is signed with. So a copy may be shown to the one who gave it, and never to the one who signed it."""
+    offered = {}
+    for signed in (WRITER, READER):
+        w = P.tiny_world()
+        rid, _ = _plant_paper(w, "account", named=NAMED)
+        give_a_use(w, FORGER, NAMED, READER, hand=READER if signed == WRITER else WRITER)
+        p = w.persons[FORGER]
+        word = Said("Hh", "stores:grain", 8, 90, chain=(signed,))
+        p.ledger.append(Claim("c_paper", FORGER, rid, "content:account", content_value({"terms": NAMED, "said": word._asdict()}), 0, "firsthand", 90, "own"))
+        offered[signed] = {c.operands["show"] for q in world_q.questions_for(w, p) for c in decision.opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "forge"}
+    assert offered == {WRITER: {READER}, READER: set()}
+
+
 def test_a_reader_who_sees_through_it_believes_nothing_and_blames_whoever_brought_it(monkeypatch):
     w, paper = _read_a_forgery(monkeypatch, sees=True)
     reader, fx = w.persons[READER], w.fixtures
