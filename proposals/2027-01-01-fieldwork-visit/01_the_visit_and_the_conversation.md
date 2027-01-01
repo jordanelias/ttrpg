@@ -1,13 +1,13 @@
 # The visit and the conversation
 
-## Status: PROPOSED 2027-01-01 (FI lane, under `ED-FI-0057`, `ED-FI-0058`, `ED-FI-0059`, `ED-WR-0131`). HELD BACK: merging this page ratifies nothing in it. Nothing is built.
+## Status: APPROVED as to the two choices in section 12 (`ED-FI-0060`, Jordan, 2027-01-01). NOT BUILT; building waits for Jordan's word. It also follows `ED-FI-0057` to `ED-FI-0059` and `ED-WR-0131`. Every line marked (A) is still a guess.
 **(A)** marks a guess of mine for you to correct. Every number is one.
 
 ## 1. In short
 
 A town is a **situation**: people who want things that cannot all be had, facts that are already true, and business that goes on whether or not anyone comes. A visit is how you explore it.
 
-A visit is **one day**, and it costs **one of your five scenes**. You walk the whole town, talk to whomever you can find and will see you, and may stay into the night to watch.
+A visit is **one day**, and it costs **one of your five scenes**. You walk the whole town (walking inside a town already takes no time), talk to whomever you can find and will see you, and may stay into the night to watch.
 
 A conversation is one sitting with many subjects. You take turns, and on a turn you do one thing: **ask, tell, offer, press, or leave.** There are no dice in asking, telling or offering. The other person chooses how to answer, and has matters of their own to raise. Each turn is told in a sentence or two, not written out as dialogue:
 
@@ -108,7 +108,7 @@ What weighs with them: what the truth would cost them or someone they love; what
 You press one matter. It runs on the social contest already in the game, cut down to the two of you with no judge: each argues, pushes, holds back or gives ground, up to six turns a side **(A)**.
 
 - **What lands is weighed with everything else, and then they choose.** If you are the one pressed, you choose.
-- **You can press once in a visit** **(A)**. It is part of the day and costs no second scene. So whom you press, and on what, is the day's one hard decision. When it is over they answer you, and then want to be gone.
+- **You can press once in a visit**, once in all and not once for each person. It is part of the day and costs no second scene. So whom you press, and on what, is the day's one hard decision. When it is over they answer you, and then want to be gone.
 - A refused matter can be pressed once a season, as you have ruled.
 - It cannot argue a person out of a wrong you did them, as you have ruled.
 - They remember being pressed.
@@ -122,7 +122,7 @@ One or two sentences: what was spoken of, how it went, and one detail. At most a
 - **The detail is something the game holds**: who is in the room, what the place sells or stores, what the person turned to next, what stands between you, how tired they are. "The price of rope" is there because she keeps a wharf and rope is what she would sooner discuss.
 - **A refusal shows what stopped them, where you could see it**: he looks across at Strand first.
 - **Or it is a gesture**, from a small written stock: he reads it twice, she wipes the counter. It follows from something real (patience running low, warmth or dislike, a question not welcome) and is never offered as a clue.
-- **A lie and a half-answer are told exactly as the truth is**, from the same stock. No detail gives them away.
+- **A lie and a half-answer are told exactly as the truth is**, from the same stock. No detail gives them away, and nothing tells you that something was left out. Section 12 says how you can notice.
 - **The person's own beliefs are their phrases**: "The river feeds this city and the court only eats from it." One that would give away what they keep is held back with it.
 - **A promise is told plainly**: to whom, and to what.
 - **Nothing is told twice the same way running**, and where nothing changed, less is said, or nothing.
@@ -206,10 +206,19 @@ You have spent your one hard conversation on Brask.
 
 **In another world** the merchant calls in Birgitta's loan before you arrive, and it is he who comes to the palace to be paid.
 
-## 12. Two choices that are yours
+## 12. Two choices, settled
 
-1. **Is pressing covered by the visit, and how often?** You priced having a matter out at a scene. Here the visit's one scene covers it, once. If it cost a second scene, most visits would have none. If it were free with everyone, the best play would be to press everyone, and the hardest talker would open every door. *Recommended: covered, once a visit.*
-2. **Are you told when somebody leaves something out?** Here you see every refusal, and often what caused it, but never an omission or a lie: Emil's first answer looked like any other. Marking omissions would make a town easier to read, and more like a puzzle with visible locks. *Recommended: not told.*
+Jordan, 1 January 2027: "yes and no as per fieldwork questions" (`ED-FI-0060`).
+
+1. **Pressing is part of the visit, once a visit.** It costs nothing beyond the visit's own scene.
+2. **You are not told when somebody leaves something out.** You see every refusal. An omission or a lie is never pointed at.
+
+**So noticing is yours to do, and it must always be possible.** The game keeps four things true:
+
+- **You are told exactly what was said, and how they say they know it, and no more.** An answer that covers less than you asked can be seen to. Emil gives the sum "he was given to add up"; he does not say that it is right.
+- **Your notes keep every account**, so one that does not fit another is there to be found. The maid's carts and Katrin's "there are none" stand one under the other. Nothing marks them.
+- **Things do not lie.** A mark on a crust, a count, a barge without a lamp can be held against what anyone said.
+- **You can ask again elsewhere.** Whatever one person leaves out, somebody else knows, or something shows, when the world begins.
 
 ## 13. How this will be checked
 
