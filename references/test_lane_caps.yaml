@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
       - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
         added: 3
         behaviour: >-
