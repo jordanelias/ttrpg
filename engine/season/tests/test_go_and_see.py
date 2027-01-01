@@ -154,13 +154,15 @@ def test_a_lord_who_sends_to_look_answers_after():
     man, _town, _x, _seat = world_q.sees_due(w, lord)[0]
     look = Candidate("dispatch", man, {"subject": man, "dest": town, "deed": "see", "about": accused, "via": SEAT})
     allow = Allowance(5, wrote=5, day=1, last=18, end=90)
-    plan = lambda *cands: [a.verb for sc in pack_scenes(lord, list(cands), allow, w.fixtures, lambda *a: ":".join(a), q) for a in sc.acts]
+    plan = lambda *cands, allow=allow: [a.verb for sc in pack_scenes(lord, list(cands), allow, w.fixtures, lambda *a: ":".join(a), q) for a in sc.acts]
     assert plan(no) == ["evade / defy"] and plan(no, look) == plan(look, no) == ["dispatch"]
-    answer = lambda: world_q.reach_query(w, lord, {})("evade / defy", dict(no.operands))
-    shut = lambda: answer().shut
-    assert (answer().shut, answer().form) == (False, WROTE), "CONTROL: nobody is sent"
+    other = Candidate("petition", accused, {"subject": accused, "to": KING, "from": town})
+    assert plan(look, other, no) == ["dispatch", "petition"] and plan(other, no, look) == ["petition", "dispatch"], "what he wanted more keeps its place"
+    assert plan(no, look, allow=Allowance(5, wrote=5, day=73, last=90, end=90))[0] == "evade / defy", "the last stretch is the answer's own"
+    shut = lambda: world_q.reach_query(w, lord, {})("evade / defy", dict(no.operands)).shut
+    assert not shut(), "CONTROL: nobody is sent"
     _run(w, d, Act(id="o1", actor=LORD, verb="dispatch", via=SEAT, payload=dict(look.operands), day=2))
-    assert shut() and world_q.answers_waiting(w, lord) == ({"pet"}, {"pet"})
+    assert shut() and world_q.answers_waiting(w, lord) == {"pet"}
     for heard in (Claim("c_word", LORD, accused, "duty.declined", True, w.tick, "told_by", 60, "own", lap=9, chain=(accused, man)),
                   Claim("c_no", LORD, "rec:o1", "compliance.withheld", True, w.tick, "told_by", 100, "own", lap=9, chain=(man,))):
         lord.ledger.append(heard)
@@ -168,7 +170,7 @@ def test_a_lord_who_sends_to_look_answers_after():
         lord.ledger.pop()
     with pytest.MonkeyPatch.context() as m:
         m.setattr(world_q, "opening", lambda _w: (w.tick, stretch_days(w.fixtures, int(w.fixtures.get("season_laps")) - 1)[0]))
-        assert (answer().shut, answer().form) == (False, REPLY), "the last stretch: the answer may be given, word or none, and costs no letter for having waited"
+        assert not shut(), "the last stretch: the answer may be given, word or none"
     shipped, remembered = w.fixtures, list(lord.ledger)
     w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # a full memory
     _run(w, d, Act(id="more", actor=asker, verb="petition", payload={"record": "another", "subject": asker, "to": LORD, "from": world_q.place_of(w, asker)}))
@@ -182,4 +184,4 @@ def test_a_lord_who_sends_to_look_answers_after():
     lord.ledger.append(Claim("c_refused", LORD, "rec:o1", "compliance.withheld", True, w.tick, "told_by", 100, "own", chain=(man,)))
     (again, *_rest), = world_q.sees_due(w, lord)
     _run(w, d, Act(id="o2", actor=LORD, verb="dispatch", via=SEAT, payload={**look.operands, "subject": again}, day=2))
-    assert "rec:o2" in w.records and world_q.answers_waiting(w, lord) == ({"pet", "pet2"}, {"pet2"})
+    assert "rec:o2" in w.records and world_q.answers_waiting(w, lord) == {"pet2"}

@@ -1989,16 +1989,15 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         scenes.insert(at, _Packed([act(later, OWN, None)], [later], 0, c, day if gone is None else gone.at, False))
         packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
 
-    # LOOK FIRST, ANSWER AFTER: whom he would send somebody to ask about is settled just before his first answer to a complaint of them, so that the answer knows whether anybody is sent. If so it waits for
-    # their word (`world_q.answers_waiting`), and else it is given in its own place.
-    asks_after = {c.operands["about"] for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") and (leans is None or leans(c))}
+    # LOOK FIRST, ANSWER AFTER: where he would both answer a complaint and send somebody to ask about it, the sending comes before the answer, which then waits for their word (`world_q.answers_waiting`); where
+    # nobody is sent after all it is given in its own place. Not in the season's last stretch, which is the answer's own.
+    asks_after = {c.operands["about"] for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") and (leans is None or leans(c))} if allow.last < allow.end else ()
     matter_of = {row[0]: row[2] for row in (i.split(ERRAND_SEP) for i, name in occasion.occasions if name == "plea_ask") if row[2] in asks_after} if asks_after and occasion is not None else {}
     answers_to = lambda c: matter_of.get((c.operands or {}).get("plea"))
     for about in dict.fromkeys(filter(None, map(answers_to, ranked))) if matter_of else ():
-        looks = [c for c in ranked if c.verb == "dispatch" and (c.operands or {}).get("about") == about]
-        rest = [c for c in ranked if c not in looks]
-        at = next(n for n, c in enumerate(rest) if answers_to(c) == about)
-        ranked = rest[:at] + looks + rest[at:]
+        at = next(n for n, c in enumerate(ranked) if answers_to(c) == about)
+        late = [c for c in ranked[at:] if c.verb == "dispatch" and (c.operands or {}).get("about") == about]      # one he wanted more than the answer keeps its place
+        ranked = ranked[:at] + late + [c for c in ranked[at:] if c not in late]
 
     for n, c in enumerate(chain(ranked, waiting)):
         # Past what he would do first he does only what he leans to: none of his five is used up for its own sake, and no unwanted thing joins a meeting. Word that an order waits is

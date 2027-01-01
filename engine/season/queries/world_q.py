@@ -37,7 +37,7 @@ from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, FOREIGN_CAST, HEAD_SEATS, JOURNEY_VERBS, PLANNABLE, WORKS_NEEDS, church_faction
 from ..data.rosters import PARISH, SHRINE_KIND, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
-from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, REPLY, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
+from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import LIE_VERBS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
@@ -6523,7 +6523,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return towns[x]
 
     @functools.cache
-    def looked_into() -> tuple:
+    def waiting() -> frozenset:
         return answers_waiting(w, p)
 
     @functools.cache
@@ -6542,10 +6542,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
-        if isinstance(payload, dict) and payload.get("plea") in looked_into()[0]:      # LOOK FIRST, ANSWER AFTER: and an answer that was put off for word costs no letter when it comes
-            r = r._replace(shut=payload["plea"] in looked_into()[1], form=REPLY if r.form == WROTE else r.form)
-            if r.shut:
-                return r
+        if isinstance(payload, dict) and (plea := payload.get("plea")) and plea in waiting():      # LOOK FIRST, ANSWER AFTER
+            return r._replace(shut=True)
         # LETTERS: an argument is two people answering each other, so none is had by letter; and a prisoner speaks to whoever comes, and sends none
         if r.form in LETTERS and (verb == "argue" or verb in WRITTEN_TELLINGS and in_custody(p.tenures)):
             return r._replace(shut=True)
@@ -17171,21 +17169,19 @@ def sees_due(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
-def answers_waiting(w: World, p: Person) -> tuple:
-    """LOOK FIRST, ANSWER AFTER: `(the petitions put to `p` whose matter they sent one of their own to ask about, those of them that wait on word)`. One waits while the one sent this season has neither refused, as far
+def answers_waiting(w: World, p: Person) -> frozenset:
+    """LOOK FIRST, ANSWER AFTER: the petitions put to `p` that wait on word of somebody they sent one of their own to ask about. One waits while the one sent this season has neither refused, as far
     as `p` has heard, nor sent word, for one season and no more: in its last stretch the answer may be given, word or none. Resolver-side and read-only. [ASSUMPTION; Jordan to correct]"""
     sent = {rid: rec for rid, rec in _my_orders(w, p, SEE_ORDER, lambda *_a: True)}
-    if not sent:
-        return frozenset(), frozenset()
+    if not sent or next_opening(w.fixtures, opening(w))[0] != w.tick:
+        return frozenset()
     refused = {c.subject for c in p.ledger if c.predicate == COMPLIANCE_WITHHELD}
-    last = next_opening(w.fixtures, opening(w))[0] != w.tick
-    waits = {rec.subject_matter.get("about") for rid, rec in sent.items() if not last and made_at(w, rid) == w.tick and rid not in refused
+    waits = {rec.subject_matter.get("about") for rid, rec in sent.items() if made_at(w, rid) == w.tick and rid not in refused
              and not any(c.chain and c.subject == rec.subject_matter.get("about") and c.chain[-1] in addressees_of(rec.subject_matter) and (c.when, c.lap) >= (w.tick, _made_day(w, rid)) for c in p.ledger)}
     # asked while everybody chooses, when no kept answer may be made: so of the papers themselves, and not of `pleas_held`
     about = {rid: _petition_terms(rec.subject_matter) for rid, rec in w.records.items() if rec.kind == PETITION_RECORD_KIND and addressed_to(rec.subject_matter, p.id)}
-    looked = {rec.subject_matter.get("about") for rec in sent.values()}
     had = lambda rid, x: any(rec.subject_matter.get("about") == x and (made_at(w, rid) or 0) <= (made_at(w, i) or 0) < w.tick for i, rec in sent.items())      # it has waited its season: a newer complaint of them does not make it wait again
-    return frozenset(rid for rid, x in about.items() if x in looked), frozenset(rid for rid, x in about.items() if x in waits and not had(rid, x))
+    return frozenset(rid for rid, x in about.items() if x in waits and not had(rid, x))
 
 
 def sent_to_see(w: World, p: Person) -> tuple:
