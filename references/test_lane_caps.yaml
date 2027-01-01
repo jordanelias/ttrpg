@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4201
     warrants:
+      - batch: a cause is weighed by whoever signs for it (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          nobody orders, offers or pledges for the other side's cause as readily as for their own, and the choice stays there
       - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
         added: 2
         behaviour: >-
