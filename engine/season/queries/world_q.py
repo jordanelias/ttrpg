@@ -7922,7 +7922,7 @@ def _judged(w: World, a: Act, e: Event, edges: list) -> Optional[str]:
 
 def _edges_of_the_dead(w: World) -> dict:
     """`{tenure id: Tenure}` OF THE PLEDGES, POSTS AND LANDS OF THOSE WHO HAVE DIED, which leave `w.tenures` with them, off `World.estates`: what was done to them or by them does not change when they die."""
-    return {t[4]: Tenure(t[4], who, t[1], t[0], t[2], entry["tick"] if t[3] is None else t[3]) for who, entry in w.estates.items() for t in entry["ties"] if len(t) > 4}
+    return {t[4]: Tenure(t[4], who, t[1], t[0], t[2], entry["tick"] if t[3] is None else t[3]) for who, entry in w.estates.items() for t in entry.get("ties", ()) if len(t) > 4}
 
 
 def clock(w: World, name: str, tick: Optional[int] = None) -> float:
