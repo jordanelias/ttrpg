@@ -1434,7 +1434,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                     continue
                 was = person.body
                 # HALE: at the top floor, or at his own ceiling where a fight's mark has lowered it under the floor (`body_ceiling`): a marked man at his full is not "already weakened".
-                kills = degree == Degree.FAILURE and was < min(top, person.body_ceiling)
+                kills = degree == Degree.FAILURE and was < min(top, person.body_ceiling) and not world_q.ruler_spared(w, pid, False)      # ED-FA-0129: a ruler largely immune is laid low and lives
                 if degree == Degree.FAILURE:
                     after = 0 if kills else min(was, last - 1)
                 else:
