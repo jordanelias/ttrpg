@@ -5487,7 +5487,7 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
 
 
 def enclosing_province(w: World, rung_id: Optional[str]) -> Optional[str]:
-    """v19 PROVINCES: THE PROVINCE `rung_id` LIES IN, its `province` rung (itself included), answering the land's own territory where no province lies over it (Himmelenger) and
+    """v19 PROVINCES: THE PROVINCE `rung_id` LIES IN, its `province` rung (itself included), answering the land's own territory where no province lies over it (Himmelenger, and Halvardshelm, whose land hangs under another duchy than its province's: ED-SE-0120) and
     `None` where there is no land. It is ONE for the season's weather and cards, word of hunger between sister towns and the march limit. `enclosing_territory` is THE TOWN'S OWN
     LAND: what is held, seized, occupied, cut off in war or counted for victory. What an old map area states is read by its code (`geography.area_of`) or its chief land (`area_rung`)."""
     for r in ancestry(w, rung_id) if rung_id else ():
@@ -5713,15 +5713,17 @@ def sovereign_fraction(w: World, rung_id: str) -> tuple[float, int]:
 def provinces_of(w: World, rung_id: str) -> dict:
     """`{faction Proposition id: [province rung ids]}` -- the provinces beneath `rung_id` that one faction holds WHOLE (ED-SE-0112).
 
-    A province is a fixed list of towns (`valoria_geography_v30.yaml: provinces`), built as a `province` rung over their territories. It belongs to a faction only while that
+    A province is a fixed list of towns (`valoria_geography_v30.yaml: provinces`), built as a `province` rung over their territories; a listed town another power held when the game began hangs under that
+    power's duchy and counts all the same (ED-SE-0119; `geography.province_lands`). It belongs to a faction only while that
     faction holds EVERY one of them; lose one and it is nobody's, the others still held. No hold is ever written on the province itself, and nothing is stored (L3): a town
     changing hands breaks it and its return makes it whole. A province rung asked about is not in its own answer."""
     TRACE.query("provinces_of", "resolver")
     out: dict = {}
+    listed = geo_data.province_lands()
     for prov in sorted(r for r in descendants(w, rung_id) if r in w.rungs and w.rungs[r].kind == "province"):
         holders = set()
-        for land in descendants(w, prov):
-            if w.rungs[land].kind == "territory":
+        for land in {*descendants(w, prov), *listed.get(prov, ())}:
+            if land in w.rungs and w.rungs[land].kind == "territory":
                 t = governing_hold(w, land)
                 holders.add(None if t is None else faction_holding(w, t.subject))
         if len(holders) == 1 and (holder := holders.pop()) is not None:

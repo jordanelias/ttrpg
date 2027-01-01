@@ -17,6 +17,10 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
+      - batch: the disputed town (`ED-SE-0120`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          Halvardshelm is held, governed and voted for by Hafenmark with its people and priest as ruled, and the Duke's first province is whole only with it
   engine:
     base: 1017
     warrants: []

@@ -67,10 +67,10 @@ def _everyone_heard(w, did, but=()):
 def test_each_town_of_the_duchies_has_one_vote_and_nobody_else_sits():
     w = build_realm(0)
     votes = Q.town_votes(w)
-    assert Counter(head for head, _v, _n in votes.values()) == {KING: 8, DUCHESS: 5, DUKE: 5}
+    assert Counter(head for head, _v, _n in votes.values()) == {KING: 8, DUCHESS: 6, DUKE: 4}
     assert all(voter is not None and voter != head for head, voter, _n in votes.values())
     held = Q.votes_held(w)
-    assert held == {REICHARD: 4, "p_npc_072": 3, "p_npc_074": 3, **{x: 1 for x in ("p_npc_033", MARSHAL, "p_npc_009", "p_npc_083", HELJASON, "p_npc_081", HOLDAR, "p_npc_082")}}
+    assert held == {REICHARD: 4, "p_npc_072": 4, "p_npc_074": 3, **{x: 1 for x in ("p_npc_033", MARSHAL, "p_npc_009", "p_npc_083", HELJASON, "p_npc_081", HOLDAR)}}
     assert Q.members_of(w) == tuple(sorted(held)) and max(held.values()) * 3 <= sum(held.values())
     seated = {t.object: t.subject for x in w.persons for t in w.seat_holds(x)}
     for post in ("off_king", "off_widow_regent", "off_heir", "off_confessor", "off_cardinal_justice", "off_parliamentary_clerk", "off_guard_captain", "off_guild_leader"):
@@ -163,7 +163,7 @@ def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weig
     assert side(sworn) == "against"
     _wronged(w, sworn, KING)
     assert side(sworn) == "for", "sworn to the King and wronged by him: redress first, whatever they feel for him"
-    other = "p_npc_082"
+    other = HELJASON
     _likes(w, other, HOLDAR, 9.0), _wronged(w, other, HOLDAR)
     assert side(other) == "against", "one only the mover has wronged votes against what they ask"
     monkeypatch.setattr(Q, "wronged_or_unheard", lambda *_a: True)
@@ -240,15 +240,15 @@ def test_a_tie_fails_and_leaves_the_post(monkeypatch):
     w = build_realm(0)
     _wronged(w, HOLDAR, MARSHAL)
     d, did = _moves(w, HOLDAR, MARSHAL)
-    lean = {"p_npc_081": 1.0, "p_npc_082": -1.0}
+    lean = {"p_npc_081": 1.0, HELJASON: -1.0}
     for x in Q.members_of(w):
         if x not in (HOLDAR, MARSHAL):
             _likes(w, x, MARSHAL, 0.0), _likes(w, x, HOLDAR, 0.0)
             _likes(w, x, HOLDAR, Q.regard(w.persons[x], MARSHAL, w.fixtures) - Q.regard(w.persons[x], HOLDAR, w.fixtures) + lean.get(x, 0.0))
     for x in Q.members_of(w):
-        assert Q.motion_side(w, x, did) == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", "p_npc_082": "against"}.get(x), x
+        assert Q.motion_side(w, x, did) == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", HELJASON: "against"}.get(x), x
     _to_the_sitting(w, d, did)
-    assert w.dates[did]["votes"] == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", "p_npc_082": "against"} and w.dates[did].get("failed") is not None
+    assert w.dates[did]["votes"] == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", HELJASON: "against"} and w.dates[did].get("failed") is not None
     assert Q.hold_force(w, MARSHAL_SEAT).subject == MARSHAL
 
 
@@ -290,7 +290,7 @@ def test_a_head_who_names_nobody_loses_the_votes_and_is_told():
     w.discard_caches()
     before = sum(Q.votes_held(w).values())
     _to_the_sitting(w, d, did)
-    assert before == 16
+    assert before == 15      # eighteen, less the three towns she holds herself
     assert any(c.predicate == "vote.uncast" for c in w.persons[DUCHESS].ledger)
     assert not any(c.predicate == "vote.uncast" for x in (KING, DUKE) for c in w.persons[x].ledger), "those who named somebody are told nothing"
 

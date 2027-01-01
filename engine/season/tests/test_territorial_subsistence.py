@@ -158,7 +158,7 @@ def test_24f_the_realm_seats_exactly_the_authored_rows_beside_an_unchanged_cast(
             f"{pid} lives at {lives.get(pid)!r} and stands at {stands.get(pid)!r}, not at its row's "
             f"rung {r['rung']!r}")
     # THE CAST IS THE CORPUS'S, UNCHANGED: one person per NPC case, every one an individual.
-    cast = {pid for pid, p in realm.persons.items() if not p.is_cohort}
+    cast = {pid for pid, p in realm.persons.items() if not p.is_cohort and not pid.startswith("p_of_")}      # and whoever was raised to a post before the game (ED-SE-0119)
     assert len(cast) == len(list(load_cases("NPC"))), (
         "the case-derived cast changed size when the cohorts were seated")
     assert all(realm.persons[pid].weight == 1 for pid in cast)
@@ -282,7 +282,7 @@ def _holder_and_cohort_pairs(w) -> list:
     lives = world_q.residence_of(w)
     cohort_at = {lives[pid]: pid for pid in _cohorts(w)}
     seated = sorted({t.subject for t in w.tenures
-                     if t.kind == "hold" and t.live and t.object in w.offices})
+                     if t.kind == "hold" and t.live and t.object in w.offices and t.subject in lives})
     out = []
     for pid in seated:
         for rung in world_q.ancestry(w, lives[pid]):

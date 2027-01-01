@@ -356,6 +356,14 @@ goals:
       Intent only: `faction_state_authoring_v30` §4 (parliamentary and procedural acts; the most rigid,
       procedural culture of the six); `faction_canon_v30` §7 axis 3 (constitutional monarchy against
       theocratic governance). [ASSUMPTION; medium; Jordan to correct -- the weights.]
+  - id: goal_hafenmark_keeps_halvardshelm
+    org: {faction: Hafenmark}
+    text: Hafenmark keeps Halvardshelm, which Varfell says is wrongly held
+    object: {kind: rung, rung: set_s_028}
+    deeds: keep
+    pursuits: {stewardship: 0.4, honour: 0.3, stability: 0.3}
+    source: >-
+      `ED-SE-0119` (Jordan, 2027-01-01): a town of Hafenmark's whose ownership is disputed. [ASSUMPTION; Jordan to correct: the weights]
   - id: goal_hafenmark_church_influence_suppressed
     org: {faction: Hafenmark}
     text: Hafenmark suppresses the Church's influence -- the Confessor is its rival
@@ -403,6 +411,14 @@ goals:
       Intent only: `valoria_geography_v30.yaml` T13 Oastad ("Varfell southern gate to Askeheim"), the foot of
       the Southernmost dominion. `influences`: the dominion goal still binds the persons who hold the gate.
       [ASSUMPTION; medium; Jordan to correct -- the second referent; the weights.]
+  - id: goal_varfell_halvardshelm_back
+    org: {faction: Varfell}
+    text: Varfell has Halvardshelm back, and with it the whole of Sigurdshelm province
+    object: {kind: rung, rung: terr_T11}
+    deeds: take
+    pursuits: {justice: 0.4, honour: 0.4, stewardship: 0.2}
+    source: >-
+      `ED-SE-0119` (Jordan, 2027-01-01): the dispute over the town, over which there could be war. [ASSUMPTION; Jordan to correct: the weights]
   - id: goal_varfell_takes_the_crown
     org: {faction: Varfell}
     text: Varfell takes the Crown
