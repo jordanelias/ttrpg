@@ -212,6 +212,6 @@ def test_neighbours_know_one_another_and_whoever_comes_later():
     assert len(w.persons[clerk].ledger) == held, "who is known is not learned again"
     for x in (clerk, adviser):                  # whoever keeps a post there is known as the next stretch ends, and no season is waited
         census._individuate(w, f"p_{x}_kin", world_q.place_of(w, clerk))
-    w.add_tenure(Tenure("t_post", f"p_{clerk}_kin", "off_lord_terr_T7", "hold", w.tick))
+    w.add_tenure(Tenure("t_post", f"p_{clerk}_kin", "off_legal_advisor_hm", "hold", w.tick))
     settled_in(w, _interior(w), season_over=False)
     assert knows(adviser, f"p_{clerk}_kin") and knows(f"p_{clerk}_kin", adviser) and not knows(adviser, f"p_{adviser}_kin")
