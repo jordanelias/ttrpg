@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 4197
     warrants:
+      - batch: WHERE THEY WENT (after `ED-IN-0622`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          whoever sees somebody set out or arrive knows where to, and a lord keeps the newest word of whoever they hunt
       - batch: ONE AT A TIME (after `ED-IN-0622`, 2027-01-01)
         added: 1
         behaviour: >-

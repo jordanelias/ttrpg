@@ -49,7 +49,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
     RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (CHANNEL_CLAIM_SOURCE, is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
-    ABSENT_PREDICATE, SEEN_PREDICATE, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
+    ABSENT_PREDICATE, SEEN_PREDICATE, AT_STEM, WHERE_REFUSED, WRITTEN_TELLINGS, WORD_KEY, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
@@ -124,7 +124,7 @@ from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
-from .person_q import _last_moved, hunted, is_news      # ORDERS: what one sent to see has learned since he came
+from .person_q import _last_moved, hunted, is_news, place_told      # ORDERS: what one sent to see has learned since he came
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import WAR_ON_PLACES, forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
@@ -3797,7 +3797,7 @@ def whereabouts_told(w: World, officer: str, wanted: str, town: str) -> Optional
     """v19 ARREST: WHAT AN OFFICER WHO DOES NOT FIND THEM CAN LEARN IN `town`: the place the newest `at` claim about `wanted` gives, held by somebody standing there who does not favour
     them (a friend keeps quiet), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
     def newest(pid):
-        held = [(c.when, c.lap, c.value) for c in w.persons[pid].ledger if c.predicate == AT_STEM and c.subject == wanted and isinstance(c.value, str) and w.class_of(c.value) == "Rung"]
+        held = [(c.when, c.lap, at) for c in w.persons[pid].ledger if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
         return max(held, default=None)
     best = newest(officer)
     for pid in sorted(w.persons):
@@ -11456,10 +11456,6 @@ def home_when_away(w: World, p: Person) -> tuple:
     return (home,)
 
 
-# B22.07: THE PREDICATE OF A CLAIM SAYING WHERE A PERSON IS -- `(mover, AT_STEM, dest)`, which a journey's Event carries (`loop/effects_migration.py::at_observed`) and
-# `whereabouts_named` reads back. One owner, read by both.
-AT_STEM = "at"
-
 # S-R04.c6.01: THE PREDICATES OF THE TWO REASONS A DECLINE GIVES ON ITS REFUSAL EVENT (`state/gate.py::declined`), one owner each for the effect that names it and the test that reads it.
 # `(works, PRICED_STEM, False)`: no `works_cost` row prices the works' plan (`loop/effects_founding.py::_eff_found`). `(rung, LIVED_IN_STEM, False)`: the rung is a kind nobody settles
 # in (`loop/effects_migration.py::_eff_migrate`). `(place, f"{LACKS_STEM}:{material}", True)`: a works there cannot get the material (`_eff_build`, `without_material`).
@@ -11480,10 +11476,10 @@ def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
         return ()
     newest: dict = {}
     for i, c in enumerate(p.ledger):
-        if c.predicate == AT_STEM and c.subject in want:
+        if c.subject in want and (at := place_told(c)) is not None:
             key = (c.when, c.lap, i)
             if c.subject not in newest or key > newest[c.subject][0]:
-                newest[c.subject] = (key, c.value)
+                newest[c.subject] = (key, at)
     stood = [t.object for t in p.tenures if t.kind == "contain" and t.live]
     here = stood[-1] if stood else None
     return tuple(sorted({v for _k, v in newest.values()
@@ -17262,7 +17258,7 @@ def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
     """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
     leaves), else their home."""
     p = w.persons.get(issuer)
-    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+    held = [(c.when, c.lap, i, at) for i, c in enumerate(p.ledger if p is not None else ()) if c.subject == wanted and w.class_of(at := place_told(c)) == "Rung"]
     at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
     town = settlement_at(w, at) if at is not None else None
     if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home

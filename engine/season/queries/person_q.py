@@ -49,7 +49,7 @@ from ..data.content import gravity, offences              # v17 CRT-1: the offen
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import ACCORD_FORM, ALSO_KEY, PEACE_LETTER, PROMISED_DEED, forborne, owed
-from ..data.rosters import GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR
+from ..data.rosters import AT_STEM, GROWN_KINDS, PROMISE_SIGNS, SEASONS_OF_YEAR, WHERE_REFUSED
 from ..data.states import state_line
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import AMBITION_KINDS, AXIS_SIDES, GOAL_DEEDS, REALM_HOUSES, SUCCESSIONS, roster_list, slug          # ED-IN-0606: the deeds that serve an ambition, and who stands where
@@ -164,6 +164,14 @@ def answers_had(p: Person) -> dict:
     return out
 
 
+JOURNEY_KINDS = frozenset(VERB_TABLE["move"].emits) | frozenset(VERB_TABLE["migrate"].emits)      # setting out, arriving, and settling
+
+
+def place_told(c) -> Optional[str]:
+    """WHERE THE CLAIM `c` PUTS WHOEVER IT IS ABOUT, or `None`: a word of where they are, or of their setting out for somewhere or coming there (`deed_touches`: `bound`)."""
+    return c.value if c.predicate in (AT_STEM, WHERE_REFUSED) else c.touched if c.predicate in JOURNEY_KINDS else None
+
+
 def hunted(p: Person, tick: int) -> frozenset:
     """THE PEOPLE `p` HAS SOMEBODY OUT TO ARREST, as `p` remembers: named by a warrant of `p`'s own, of this season or the last, that `p` has not heard was refused, nor heard since of any arrest of them tried."""
     out = {c.subject: (said.get("terms"), (c.when, c.lap)) for c in p.ledger if tick - c.when <= 1 and (said := content_said(c)) and said.get("by") == p.id and said.get("warrant") and addressees_of(said)}
@@ -181,7 +189,7 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
     sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
     known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
-    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order they gave, whether it was obeyed or refused, and the word one sent to see sent back. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    could not offer terms. And 2 for the newest word of each post, of the house each person joined or left, and of each oath seen sworn: a lord does not forget his own officers, nor that a post stands empty, nor for a year who turned one down. And 2, for a year, for an order they gave, whether it was obeyed or refused, and the word one sent to see sent back; and the newest word of where anybody is whom they have sent after or brought a case against. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -220,6 +228,13 @@ def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
             sent.update({(said["about"], who): c for who in addressees_of(said)} if said.get("about") is not None else {})
     served |= {id(c) for c in given.values()} | {id(c) for c in p.ledger if c.subject in given and c.predicate in (COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD)
                                                  or c.chain and (c.subject, c.chain[-1]) in sent and c.when >= sent[c.subject, c.chain[-1]].when}
+
+    after = {said.get("terms") if said.get("warrant") else said.get("about") for c in given.values() if (said := content_said(c))} | {c.touched for c in p.ledger if c.predicate == VERB_TABLE["open_case"].emits[0] and c.doer == p.id and tick - c.when < len(SEASONS_OF_YEAR)}
+    seen_at = {}                          # WHERE THEY WENT: and of each person they have somebody out after, or have brought a case against, the newest word of where they are
+    for c in p.ledger:
+        if c.subject in after - {None} and place_told(c) is not None and (c.subject not in seen_at or (c.when, c.lap) >= (seen_at[c.subject].when, seen_at[c.subject].lap)):
+            seen_at[c.subject] = c
+    served |= {id(c) for c in seen_at.values()}
 
     def rank(c) -> int:
         if id(c) in served:

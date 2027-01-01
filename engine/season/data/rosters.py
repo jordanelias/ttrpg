@@ -763,6 +763,8 @@ for _k, _m in WARRANT_MARK.items():
 AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld complaint gives
 #: The stem a refusal for want of reach leaves its actor: the ground the person it named answers to.
 WHERE_REFUSED = "stands_at"
+#: THE PREDICATE OF A CLAIM SAYING WHERE A PERSON IS -- `(mover, AT_STEM, dest)`, which a journey's Event carries (`loop/effects_migration.py::at_observed`, B22.07).
+AT_STEM = "at"
 #: ARREST: ALL A PRISONER IS STILL OFFERED, AND ALL THEY STILL DO OF WHAT THEY CHOSE BEFORE THE ARREST -- what is said to whoever comes, and what is settled in their own mind. No court, writ, office,
 #: work or road. [ASSUMPTION; Jordan to correct: which acts custody leaves a person]
 CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe", "tend"})      # `tend`: a prisoner may still dress their own hurts
