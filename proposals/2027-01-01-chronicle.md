@@ -26,7 +26,7 @@ The same acts can also be reached by place (realm, duchy, province, town), by po
 | Level | What is entered |
 |---|---|
 | Era | The six questions of `ED-IN-0607`. For each: how divided the towns are, how far apart the powers' rules are, how far rule lies from belief, and which side rules. Never peace or war |
-| Regime of truth | The rules by which things count as true, for people who never agreed to them: what can be true, by what proof, who may say so, which courts and rites apply them, whom they reach, who is shut out |
+| Regime of truth | The rules by which things count as true, for people who never agreed to them: what can be true, by what proof, who may say so, which courts and rites apply them, whom they reach, who is shut out. Two heads of one faith, as the Duchess may bring about (`ED-FA-0137`), are two entries: same teaching, rival voices |
 | Strife | One quarrel under its deck, with every trouble that grew from it. Wars and land taken are here, once |
 | Trouble | Where and when; who; its line and when it was passed; what it follows from; what opened it; what followed; how it ended, or that it stands |
 | Act | Who, when, where; why, as they saw it; what led to it; what it changed; how many know of it; and whether the Chronicle put the matter before them |
