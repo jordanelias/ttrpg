@@ -135,7 +135,7 @@ STRIFE DECK, DENSITY, GATHERINGS, CLOSINGS, the private and office cards and the
 | Crossings | Every figure on one side of its line at one close and the other at the next | the log has no crossing event between the two |
 | The whole view | Ten questions with known answers, five needing two links or more, put to readers new to the world; some get the links shuffled | the shuffled view does as well |
 | Interest | Each reader names a situation they want to follow, and why | most cannot |
-| Drawing together | Three worlds, eight seasons: on; off; and offered to strangers of like rank | strifes with three or more people *who acted in them after being shown them* do not rise by half over off, or strangers do as much; or one strife draws in more than one named person in ten; or the largest strife is the same in all three worlds |
+| Drawing together | Three worlds, eight seasons: on; off; and offered to strangers of like rank | strifes with three or more people *who acted in them after being shown them* do not rise by half over off, or strangers do as much; or one strife draws in more than one named person in ten; or all of them together draw in more than a third in the median season; or the largest strife is the same in all three worlds |
 | Influence shown | Every act done on a matter the Chronicle put forward is marked so | one is found unmarked |
 
 ## 7. For Jordan
