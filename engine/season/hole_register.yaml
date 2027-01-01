@@ -10103,9 +10103,9 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/arrangements.yaml`, the `settings:` of `parliamentary_debate` and `council_of_state`, the one home"
     grade:     "assumption"
-    default:   "answer_level major, press_ob 0, rattle_gain 8 -- SHIPPED [ASSUMPTION; Jordan to correct]; every other sitting reads the Fixtures"
+    default:   "answer_level major, press_ob 0, rattle_gain 6, contempt_step 3 -- SHIPPED [ASSUMPTION; Jordan to correct]; every other sitting reads the Fixtures"
     site:      "`seam/wrappers/sigma.py::proceeding_input`, over the Fixtures of the same names (H-862, H-884, H-888)"
-    sweep:     ["no settings", "rattle_gain 4", "rattle_gain 6", "rattle_gain 8"]
+    sweep:     ["no settings", "rattle_gain 4", "rattle_gain 6, contempt_step 3", "rattle_gain 8"]
     unblocks:  "two debaters with opposite strengths, each on ground that suits them (ED-SC-0108)"
     cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
     source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"

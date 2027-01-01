@@ -89,8 +89,8 @@ _ARRANGEMENT_KEYS = frozenset({
     "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "appeal_to", "disposes", "quorum", "standard", "ballots",
     "disposes_to", "admits_petition", "questions", "settings",
 })
-#: ED-FA-0158: the settings of a sitting a row may set for its own kind (`Fixtures` of the same names hold for every other): how much an answer to a point gains by being one, how hard it is to press somebody, and what it costs them to be rattled.
-_ROW_SETTINGS = ("answer_level", "press_ob", "rattle_gain")
+#: ED-FA-0158: the settings of a sitting a row may set for its own kind (`Fixtures` of the same names hold for every other): how much an answer to a point gains by being one, how hard it is to press somebody, what it costs them to be rattled, and what it costs to leave a point unanswered.
+_ROW_SETTINGS = ("answer_level", "press_ob", "rattle_gain", "contempt_step")
 # roster-exempt: MECHANISM, same reason as the block above -- the values of the row's own `disposes_to:` key (B27.11): who a verdict is FOR, where not the seat that heard it. Absent reads as the seat exercised.
 _DISPOSES_TO_VALUES = frozenset({"petition"})
 _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "issues", "concede", "moves", "faults", "disclosed"})

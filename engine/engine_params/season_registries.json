@@ -690,7 +690,8 @@
           "settings": {
             "answer_level": "major",
             "press_ob": 0,
-            "rattle_gain": 8
+            "rattle_gain": 6,
+            "contempt_step": 3
           },
           "turns": [
             2,
@@ -712,7 +713,8 @@
           "settings": {
             "answer_level": "major",
             "press_ob": 0,
-            "rattle_gain": 8
+            "rattle_gain": 6,
+            "contempt_step": 3
           },
           "turns": [
             2,
