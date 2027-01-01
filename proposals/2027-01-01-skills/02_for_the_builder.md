@@ -93,7 +93,7 @@ Against a questioner with none, 74 to 84. Put the two values on the debating and
 
 ## 5. Posts
 
-`offices.yaml` gains `post_parts:` (the parts, once) and `post_kinds:` (parts and weights). Each seat row names a `post_kind:`. The unused per-row `capability:` key and `seat_capability` go.
+**As built:** `offices.yaml: post_kinds` names, for each kind, the skill its work mostly turns on (`main`), the others it asks for (`also`) and the posts of that kind; a part is its skill, so no list of parts was needed, and no seat row names a kind. The loader refuses a post in no kind or in two. The unused per-row `capability:` key and `seat_capability` are gone. `council` waits for `rebut`. Three posts this table missed: Knight of the Peace (judge), Royal Investigator (finder), Riskbreaker Commander (agent).
 
 | part | attributes | skill | shown by |
 |---|---|---|---|
@@ -124,7 +124,7 @@ By main skill, of 61: `argue` 25, `management` 19, `command` 6, `law` 5, `inquir
 
 ### 5.1 The season's ordinary work
 
-**Keeping.** One draw a season for each town, at MATTER, on the one ladder, keyed by world, tick and town. The roller is whoever holds the lord's seat, or the stand-in (ED-FA-0126), else an untrained nobody. This is the site `settlement_effect` that U1 §3 designed and nothing built. It writes matter's own cells (stores and coin) and no others.
+**Keeping.** One draw a season for each town, at MATTER, on the one ladder, keyed by world, tick and town. The roller is whoever holds the lord's seat, or the stand-in (ED-FA-0126), else an untrained nobody. This is the site U1 §3 called `settlement_effect`, here `keeping`, that it designed and nothing built. It writes matter's own cells (stores and coin) and no others.
 
 | band | grain that rots (per mille, now 50) | the house's dues that arrive |
 |---|---|---|
@@ -133,13 +133,13 @@ By main skill, of 61: `argue` 25, `management` 19, `command` 6, `law` 5, `inquir
 | Partial | 65 | nine tenths |
 | Failure | 100 | three quarters |
 
-At `plain` difficulty the expected rot is 54 for an ordinary lord (3, rank 0) and 28 for an able one (5, rank 5), so over eight seasons an untouched store keeps 64 % against 79 %; of the dues 91 % arrive against 97 %. Dues that do not arrive are **lost**, not left with the town, or a poor lord would enrich it. Agree that with whoever holds MONEY and the DUES card (v19 part 14).
+**As built** (`loop/keeping.py`, `rosters.yaml: keeping_bands`): the draw is at `demanding`, by `management` with Reason and Focus. Expected rot is then 48 in the thousand for an ordinary lord (attributes at the middle, rank 0), 64 for a poor one (a point lower in both) and 18 for the best (a point higher, rank 5). Against the flat 50 an average lord leaves the realm no hungrier; at `plain`, which this page named, the flat rate would have been nearly halved for everybody. The draw is once for each lord's land, which holds one town. Dues that do not arrive are **lost**, not left with the town, or a poor lord would enrich it. Agree that with whoever holds MONEY and the DUES card (v19 part 14).
 
 - **The harvest is not touched**: ED-SE-0106.
 - **No wear.** ED-SE-0111 withdrew the harbour's wear and with it the steward's part, so buildings show a lord only through `build` and through orders.
 - **Granaries.** Part 14's approved granary stops all rot. Jordan ruled that a careless lord loses a little even there (`ED-FA-0158`): Partial 10 and Failure 25 per mille in a granary.
 
-**Watching.** Not at MATTER, which runs before the season's deeds and may write nothing social. After RESOLVE, at the witnessing step, the lord is given the ordinary `notice` draw (`inquiry`, Perception) for each deed done in secret in their own town though they were not in the room, at one level harder; the doer's `deceit` opposes it, which the site does not read today. What they notice they hold as an inference, with its usual doubt.
+**Watching.** Not at MATTER, which runs before the season's deeds and may write nothing social. After RESOLVE, at the witnessing step, the lord is given the ordinary `notice` draw (`inquiry`, Perception) for each deed done in secret in their own town though they were not in the room, one level harder as for anyone not in the room, and one more because it is done in secret; the doer's `deceit` opposes every watcher of a deed in secret. What they notice they hold as an inference, with its usual doubt.
 
 ### 5.2 Choosing somebody
 

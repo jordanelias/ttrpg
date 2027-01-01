@@ -2852,7 +2852,7 @@ rows:
       (`terrain.py::terrain_row_for_territory`'s existing fortification-dominates rule), and its one
       number, defender +3 DR (`terrain.WALLS_DEFENDER_DR`), lands on the engine's own `Unit.dr` in
       `massbattle._run_and_grade`. Binary, as A.9's row is, AT THE SHIPPED `None`: condition gates presence, it does not
-      scale the bonus. [CP-T04-05, B10-12: an int `field_walls_dr` IS graded, `int(field_walls_dr * fort_level)`, so `3` equals `None` only at fort 1.0.] Its other clauses (no flanking; Slow cannot advance) are not applied.
+      scale the bonus. [CP-T04-05, B10-12: an int `field_walls_dr` IS graded, `int(field_walls_dr * fort_level)`, so `3` equals `None` only at fort 1.0.] Of its other clauses, no flanking is applied since `ED-MB-0193`; Slow cannot advance is not.
       ⚠ THE UNIT IS ASSUMED: A.9's +3 is applied 1:1 to `Unit.dr`, which melee subtracts from
       `DAMAGE_BY_DEGREE[deg](power)` and volley from net successes -- neither is canon's \"net hits
       + weapon modifier - DR\". At the season's fixed power 4 and base dr 1, walls take a Success
@@ -3808,15 +3808,15 @@ rows:
 
   - id:        H-198
     tier:      1
-    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of, a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there whose own eyes show it false, where he reads it as a lie"
+    hole:      "WHAT A PERSON LIES ABOUT, AND WHAT A LIE MUST GAIN HIM (telling `G7`; the deed lie, rule (ii), among them). Nobody says falsely what gains him nothing: a wrong put on somebody he thinks ill of, a death said of an office-holder he thinks ill of to one of their own, his own store said to be less to one who could ask for it. And who catches it: one there who firmly believes otherwise, where he reads it as a lie, which he may do of an honest teller too. AND WHAT A FORGED LETTER SAYS (`ED-FA-0160`): the forger's own wrong put on the one it names, a promise broken to the house they share with the reader, a secret bargain against the reader"
     kind:      "RULING"
-    owner:     "`queries/person_q.py::lies_worth_telling`, `::shown_false`, `::distrusts`; `loop/resolve.py::_lie_called_by`"
+    owner:     "`queries/person_q.py::lies_worth_telling`, `::words_worth_forging`, `::believes_otherwise`, `::distrusts`; `loop/resolve.py::_lie_called_by`; `seam/wrappers/sigma.py::sees_the_forgery`"
     grade:     "assumption"
-    default:   "[ASSUMPTION; Jordan to correct]: the three gains and their conditions; each worth one step in the choice; one step of ill regard makes a teller doubted; whoever was heard called a liar is given no credit while it is remembered"
+    default:   "[ASSUMPTION; Jordan to correct]: the three gains and their conditions; each worth one step in the choice; one step of ill regard makes a teller doubted; whoever was heard called a liar by somebody thought no less of is given no credit while it is remembered; a plain success sees through the poorest forgery, one success more for each step of its quality"
     site:      "queries/person_q.py::lies_worth_telling; decision/choose.py::_toward_arm"
     sweep:     []
-    unblocks:  "a lie to win a post or a favour, which is not built"
-    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`. A lie about a deed is that deed told with another hand, not a deed held `False`. LIMITS: an amount that truly changed within the season makes an honest word of it look false to whoever looked that season (`shown_false`), and so does a garbled copy read before the reader looked; who holds a seat is not weighed by trust (`believed_holder_claim`)."
+    unblocks:  "a lie to win a post or a favour (nobody in the game wants a post for themself, and every kindness it records is done to somebody who knows who did it); and a forged debt, order, claim to land or birth, or troop's place: none is built"
+    cite:      "BUILT (LIES, workplan v19 part 4): `engine/season/tests/test_lies.py`, `test_forgery.py`. A lie about a deed is that deed told with another hand, not a deed held `False`. LIMITS: an amount that truly changed within the season makes an honest word of it look false to whoever looked that season (`shown_false`), and so does a garbled copy read before the reader looked; who was told a forged letter's word by its reader keeps it when the paper is found out, never having read it; who holds a seat is not weighed by trust (`believed_holder_claim`)."
     source:    "v9 IN-18 G7 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §5, `ED-IN-0282`, 2026-10-09"
   - id:        H-199
     tier:      1
@@ -5107,18 +5107,6 @@ rows:
     unblocks:  "following a lead to a second finding, or a ruling that a trail is one hop"
     cite:      "MEASURED by the agent (slice S3), not re-run by the author. Neighbours: H-218 and H-45 (the investigation acts' deposits). [T0.03: H-45 left the register as closed; see git history]"
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S3; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
-  - id:        H-316
-    tier:      1
-    hole:      "THE ONLY TRAIL THERE IS CANNOT BE REACHED IN A SEEDED REALM, BECAUSE A FORGED RECORD IS NEVER HANDED ON (premise-check, trail). `trail_of` is read for a person who holds the Record, and a Record reaches another holder only by a separate `give`. In `build_realm` seeds 0 to 3, two seasons each, the forgers made 34, 36, 42 and 26 Records and none was handed on; found-trail deposits were 0 in every seed. In seed 0, 5 of 73 `research` acts targeted a forged Record, all by its own forger, all Failure. NOT OBSERVED, because unreachable by construction and not shown inert."
-    kind:      "WIRING"
-    owner:     "`engine/season/decision/options.py` (where `give` is formed); `engine/season/epistemic.py::trail_of`"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "an investigation that can find a forgery in a played season"
-    cite:      "MEASURED by the agent (slice S3). The author read the agents' realm outputs for seeds 0 to 2 (0 found deposits) and reproduced seed 0's world hash a7cc09abe2 in three independent runs; the counts above were not re-run. Neighbours: H-203 (a writ reaches its addressee only by `give`), H-210 (the plant)."
-    source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S3; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: the seed-0 hash only. Reproduce by the call described, not by any scratch script."
   - id:        H-317
     tier:      1
     hole:      "A FINDING RAISES ITS QUESTION ONLY IN THE DELIBERATION WINDOW RIGHT AFTER IT LANDS, AND AN UNFOLLOWED LEAD LAPSES WITHOUT A MARK (premise-check, finding becomes knowledge). In the tiny-world fixture the investigator holding a found trail deliberated 5 times a season for 4 seasons and 0 times on the trail; the trail question stood at positions 2 and 8 of 13 in round 0 and 3 and 13 of 34 in round 1 and was absent from round 2 on. With pursuits set, 2 of 6 seasons deliberated on it; without, 0 of 6. With the real chooser the lead was taken in 2 of 20 seeded seasons. No Event marks a lead gone cold."
@@ -5361,18 +5349,16 @@ rows:
     source:    "v11 CR-27 (B10-13), `workplans/valoria_master_workplan_v11_part4.md` CR-27; M9 taken (a), `workplans/valoria_master_workplan_v11_part6.md`"
   - id:        H-358
     tier:      1
-    hole:      "HOW FAR WHAT A PERSON BELIEVES OF ANOTHER'S DESCENT, AGAINST HIS OWN CREED, MOVES HIS REGARD FOR THEM (the caste estimate; ED-IN-0301). `heritage_regard` = `heritage_gain` x `STANCE_MAX` x the mean, over the affiliations of the concern the believed heritage engages (`heritage_roster`'s `engages:`), of the hearer's own conviction centred on the scale's midpoint and scaled to [-1, 1]. Nothing gives a magnitude for how far a believed descent moves regard, so the gain is injected. Also assumed with the shape: (a) an absent conviction key reads 0 (never considered, counted in the mean) and a stored 0 is a held rejection and reads -1; (b) the heritage is the one in the hearer's NEWEST own untold `seen` claim naming the other with a heritage in `marks`, never the other's `Person.heritage`; (c) a heritage engaging no concern (northern, central, schoenlander) reads 0"
+    hole:      "HOW FAR WHAT A PERSON BELIEVES OF ANOTHER'S DESCENT MOVES THEIR REGARD FOR THEM, AND WITH WHOM (ED-IN-0301, ED-FA-0156). `heritage_regard` takes up to `heritage_gain` stance steps from somebody believed of a descent the caste holds down (`heritage_roster.held_low`) with members of a house that keeps the caste (`political_axes`), and from somebody of another power's people (`people_of`) with one who has heard of a war between that power and their house within `estimate_window_seasons` (no claim of theirs says a war is over, so an old one fades instead), or whom others of that people have harmed, by no more than the harm. It is never added, and no creed is read: birth is not faith, and a person is not their government (the coordinator, 2027-01-01, subject to Jordan). Nothing gives the size. Also assumed: (a) a member takes their house's side on the caste, until each person holds their own (the four-issues proposal); (b) nobody holds a descent against their own people; (c) the heritage is the one in the hearer's NEWEST own untold `seen` claim naming the other with a heritage in `marks`, never the other's `Person.heritage`"
     kind:      "RULING"
-    owner:     "`queries/person_q.py::heritage_regard` (the term) and `regard` (which adds it); the engaged concern is `references/descriptor_registry.yaml: heritage_roster.engages`"
+    owner:     "`queries/person_q.py::heritage_regard` (the term), `_descent_held_against` (the cause) and `regard` (which adds it); the descents are `references/descriptor_registry.yaml: heritage_roster`"
     grade:     "assumption"
-    default:   "0.5 -- SHIPPED, the shipped value of `judged_gain` and `told_valence_gain` [ASSUMPTION; medium; Jordan to correct; revert: `heritage_gain` 0 (one value)], v11 CR-31. `0` is the CONTROL: `regard` is the tree before the term and reads no ledger for it. A negative or NaN gain raises"
-    site:      "Fixtures heritage_gain, read by `engine/season/queries/person_q.py::heritage_regard`, added by `regard`; the shipped consumers are the `regard` and `declared` arms of `decision/choose.py::stance_term` (the shipped `stance_polarity` is `declared`; `legacy` reads `stance_toward` and not the term) and `decision/options.py::teller_weight`'s relation term; under `declared`, the term is negated where the subject is the act's opponent, and read at `hostile_stance_gain` on violent opponent rows (`decision/choose.py`). `conviction_stand` centres on the scale midpoint, so a mildly held intensity (1 or 2 on the 0-5 scale) reads as standing AGAINST the pole although `descriptor_registry.yaml` says the scale has no against direction; it is also a second ladder for how far a person stands on an affiliation, beside `opinion_terms` and `religious_intensity` (person_q.py), which read a stored 0 and an absent key alike; here a stored 0 is a held rejection and pulls hardest (the plan's rule for CR-31). Unifying them moves values: a ruling, and a declared mover"
-    sweep:     [0, 0.5, 1.0]
-    unblocks:  "a hearer's discount or credit for a teller he believes southern Einhir or Altonian, by his own Einhir-restoration or Altonian-civics conviction; R-07's second route to the `regard` clause, content-gated (only where a heritage is authored and seen)"
-    cite:      "BUILT at CR-31 (B10-13). Refused, not built: caste Ob variants, a Renown halving, any Disposition-floor transcription, appointment gates, the caste-transgressive-person Query. Falsifier and control: `engine/season/tests/test_cr31_heritage_regard.py`"
-    source:    "v11 CR-31 (B10-13), `workplans/valoria_master_workplan_v11_part4.md` CR-31; ED-IN-0301 (the `engages:` cells)"
-
-
+    default:   "3.0 -- SHIPPED [ASSUMPTION; medium; Jordan to correct; agreed with the liking session, 2027-01-01]. `0` is the CONTROL and reads no ledger. A negative or NaN gain raises"
+    site:      "Fixtures heritage_gain, read by `engine/season/queries/person_q.py::heritage_regard`, added by `regard`; the shipped consumers are the `regard` and `declared` arms of `decision/choose.py::stance_term` and `decision/options.py::teller_weight`'s relation term; under `declared` it is negated where the subject is the act's opponent"
+    sweep:     [0, 1.5, 3.0]
+    unblocks:  "a refusal for birth that can be told from any other (the four-issues proposal); content-gated, since only where a heritage is authored and seen is it read"
+    cite:      "BUILT at CR-31 as a reading of the hearer's creed, which set whoever cared little for the old faith against every southerner and whoever cared little for Altonian government against every Altonian (43 of the 46 named); replaced 2027-01-01. Falsifier and control: `engine/season/tests/test_cr31_heritage_regard.py`"
+    source:    "v11 CR-31; ED-FA-0156; `proposals/2027-01-01-four-issues/01_FOR_THE_BUILDER.md` section 6"
   - id:        H-346
     tier:      1
     hole:      "ACTS ARE OFFERED, RELEASED AND PAID FOR THAT THE FOLD REFUSES EVERY TIME (premise-check, decision making). `opening_set` forms a candidate from person-side eligibility alone (AX-2: no World), the chooser ranks it, DELIBERATE releases it and spends the scene, and the fold's `requires:` then fails on resolver-side state the person could not see. In the seeded realm, 2,449 acts were released over three draws of one world (seeds 0, 1, 2); 950 (39%) ended in a refusal-kind event, and twelve verbs were refused on EVERY release: challenge 164, train 126, exchange 67, sabotage 49, comply 44, accept 33, raze 24, covenant 15, construe 13, found 6, establish 5, seize 5. Re-measured with a second test (the verb row's own success event in `emits:`) on five draws, 4,089 releases: challenge 255, train 177, exchange 106, sabotage 74, comply 75, accept 59, raze 38, covenant 28, construe 16 and found 8 had zero successes (establish and seize fell under the n of 5 floor). With every person's pursuits cleared (three draws, 2,110 releases) the same verbs still had none (train 179, challenge 84, exchange 70, sabotage 68), so a person's identity is not the cause. In the three-person headless world, 91 of 91 released `move` acts ended in `travel.blocked`; the sampled payloads all target `hearth_ostvik`, where the build seats the actor (the actor's place at the moment of each move was NOT checked). The fold executes the same verbs when the state is right (`engine/season/tests/test_cp_t03_04_arms.py`: a holder's `train` raises a capability, another person's is refused). `emits_on_refusal` is the scarcity channel (the `verb_table.yaml` header); a verb refused on every release is not scarcity, and to a player it is an option that always fails and still costs a scene. Four of the twelve (train, sabotage, raze, covenant) are declared-uncelled in `engine/season/rosters.yaml`, so no pursuit drives their selection."
@@ -5485,14 +5471,14 @@ rows:
 
   - id:        H-414
     tier:      1
-    hole:      "HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS -- the weight on the `fit` term `decision/choose.py::score_terms` reads over a seating row's `to` operand (B04.22, `06_FA_office_capabilities` edit 4). Whom a conferrer seats was positional (every `confer(seat, to=*)` candidate tied on score and the stable sort seated the lowest-id person he knew, H-207). The term is his regard for the candidate (`queries/person_q.py::regard`) plus, where the seat's row names a skill (`offices.yaml` `capability:`, B04.21), the skill his OWN ledger holds of the candidate (`queries/person_q.py::believed_capability`). The design gives no number for the weight."
+    hole:      "HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS -- the weight on the `fit` term `decision/choose.py::score_terms` reads over a seating row's `to` operand (B04.22, `06_FA_office_capabilities` edit 4). Whom a conferrer seats was positional (every `confer(seat, to=*)` candidate tied on score and the stable sort seated the lowest-id person he knew, H-207). The term is his regard for the candidate (`queries/person_q.py::regard`) at this weight, plus, unweighted, how able at the post they believe the candidate to be (`decision/choose.py::able_at`, over `offices.yaml: post_kinds`; ED-FA-0158). The design gives no number for the weight."
     kind:      "NUMBER"
     owner:     "`engine/season/decision/choose.py::fit_term` -- the one read of the weight; `queries/person_q.py::believed_capability` -- the one read of a held claim of another's skill, shared with `seam/wrappers/sigma.py::believed_input`"
     grade:     "assumption"
-    default:   "0.5 -- SHIPPED by v14 B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0, THE CONTROL]: the conferrer seats the better-regarded of the persons he knows (`EV x1.md`'s `confer_fit_weight` row: it is the one operand reader that breaks same-seat ties, so it ships with the stakes term that makes `confer` chosen). At 0.0 the `fit` term is exactly 0.0 for every candidate and reads no ledger, so the conferrer seats positionally, as before; the believed-skill half of the term reads `None` for everyone until a writer of a claim of another's skill exists (no carrier in the suite), so at any weight today the term is regard alone"
+    default:   "0.5 -- SHIPPED by v14 B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0, THE CONTROL]: the conferrer seats the better-regarded of the persons he knows (`EV x1.md`'s `confer_fit_weight` row: it is the one operand reader that breaks same-seat ties, so it ships with the stakes term that makes `confer` chosen). At 0.0 the `fit` term is exactly 0.0 for every candidate and reads no ledger, so the conferrer seats positionally, as before: 0.0 turns off the whole term, believed ability with it"
     site:      "Fixtures confer_fit_weight, read ONLY by `decision/choose.py::fit_term`, the third term `score_terms` returns"
     sweep:     [0.0, 0.5, 1.0]
-    unblocks:  "whom a conferrer seats depending on the candidate: the higher-regard candidate seated at a non-zero weight; the candidate he believes holds the seat's skill, once a claim of another's skill can be held"
+    unblocks:  "whom a conferrer seats depending on the candidate: the higher-regard candidate seated at a non-zero weight; the candidate believed able at what the post asks for (ED-FA-0158)"
     cite:      "v14 B49.07: ships 0.5; FALSIFIER `engine/season/tests/test_occasion.py::test_the_conferee_is_not_the_alphabet` (WT-9: over twenty keyed draws the better-regarded of two known persons is seated first in at least 90%, swapping the regards swaps the result, and at 0.0 with no draw the lowest id is seated whoever he regards). FALSIFIER `engine/season/tests/test_fa_office_capabilities.py::test_confer_fit_weight_zero_is_positional` (a hand-built vacancy and two known candidates the conferrer regards differently: at 1.0 and 0.5 the higher-regard candidate heads the order, at 0.0 the lowest id he knows does, and removing his stance rows leaves the 0.0 order unchanged). CONTROL, `PYTHONHASHSEED=0`, read on `1d131a7` and on the tree with the term at 0.0: `build_realm(0)`'s build hash bf3064be8fe5830b8cb5e06ef93ee883 and its hash after two seasons 43e357fa5985101a1cd91435443f9d67 are equal before and after."
     source:    "workplan v12 B04.22 (`06_FA_office_capabilities` edit 4; ED-IN-0378: the believed half reads the claim `believed_input` already reads)"
 
@@ -10048,6 +10034,18 @@ rows:
     unblocks:  "a `mend` order: `worn_known` of a seat's holder"
     cite:      "`engine/season/tests/test_vm_mat_a_mending.py` runs the shipped value. No sweep run."
     source:    "workplan v19, ORDERS"
+  - id:        H-2440
+    tier:      1
+    hole:      "HOW MUCH IT WEIGHS AGAINST EMPTYING A POST TO KNOW OF NOBODY TO PUT THERE. `Fixtures.gap_cost_steps`, in steps of stance, off an act whose verb row `weighs_gap` (`revoke`). No document gives a value."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.gap_cost_steps` the one home"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct; revert: 0]: one step, so a mild dislike no longer empties a post and a settled enmity still does"
+    site:      "Fixtures gap_cost_steps, read by `decision/choose.py::score_terms` where `_somebody_for` finds nobody; at 0 nothing is weighed"
+    sweep:     [0, 0.5, 1]
+    unblocks:  "a dismissal that counts what it costs (ED-FA-0141)"
+    cite:      "`engine/season/tests/test_emptied_posts.py` holds 0 against the shipped value."
+    source:    "ED-FA-0141; the coordinating session, 2027-01-01"
 
   - id:        H-2431
     tier:      1
@@ -10113,6 +10111,19 @@ rows:
     unblocks:  "people better and worse at what they do (ED-FA-0143)"
     cite:      "`engine/season/tests/test_skills.py` runs the shipped value. No sweep run."
     source:    "`proposals/2027-01-01-skills/02_for_the_builder.md`"
+
+  - id:        H-2436
+    tier:      1
+    hole:      "HOW HARD A SEASON'S ORDINARY WORK IN A TOWN IS, AND WHAT EACH BAND OF IT IS WORTH. No document gives either; the page Jordan approved (ED-FA-0158) marks the numbers guesses."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.keeping_ob` and `engine/season/rosters.yaml: keeping_bands` the two homes"
+    grade:     "assumption"
+    default:   "demanding -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures keeping_ob, read by `loop/keeping.py::keeping`"
+    sweep:     ["plain", "routine", "demanding", "hard"]
+    unblocks:  "a town kept well or badly by whoever holds it (ED-FA-0143)"
+    cite:      "ED-FA-0158 (Jordan: \"yes, approve the skills page for now\"); ED-FA-0167"
+    source:    "`proposals/2027-01-01-skills/02_for_the_builder.md` 5.1"
 
 discharges:
   D1:   "row:H-01"

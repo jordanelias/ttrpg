@@ -390,14 +390,14 @@ def test_exact_multiple_granary_reports_once():
 
 def test_never_stocked_ladder_reports_once_at_its_first_rung():
     """D-69: a ladder that never held a key for the kind (every rung empty) reports once, at its FIRST rung (the settlement), the gap of both cohorts, in the
-    first season, then nothing. With `body_step` 0 no body is written, so the crossing has no write to ride and is unreported (the control arm's note)."""
+    first season, then nothing. With `body_step` 0 no body is written, so the store's own write carries it (ED-SE-0122)."""
     w = _shared_world({})
     got = _reported(w, 3)
     assert got[0] == [("body.changed", "S", "shortfall:grain", 8), ("body.changed", "S", "shortfall:salt", 4)], got[0]
     assert got[1] == [] and got[2] == [], f"a dearth with no source was reported again: {got[1:]}"
     still = _shared_world({})
     still.fixtures = still.fixtures.sweep("body_step", 0)
-    assert _reported(still, 2) == [[], []]
+    assert _reported(still, 2) == [[("stores.changed", "S", "shortfall:grain", 8), ("stores.changed", "S", "shortfall:salt", 4)], []]
 
 
 # B12b.41 (`16_PESSIMIST_SE_A` edit 3, R3): HUNGER IS A CAUSE. A hunger fall cites the last `stores.changed` at the rung its cohort was short at; the death cites the fall.

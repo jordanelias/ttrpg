@@ -185,25 +185,18 @@ def _attribute_names(reg):
     return dict(sorted(out.items()))
 
 
-def _heritage_roster(reg, concerns):
-    """The descents `Person.heritage` is one of (v10 CR-30, ED-IN-0301). Validated as the rosters above are
-    (`_named_roster`), plus its `engages:` cells: each key a ROSTERED member and each value a `concerns:` key
-    of the affiliation roster (`concerns` is that block's validated mapping), so an engagement can name only a
-    concern the cast is already held to. A member under no key engages none."""
+def _heritage_roster(reg):
+    """The descents `Person.heritage` is one of (v10 CR-30, ED-IN-0301), validated as the rosters above are (`_named_roster`), plus what a descent can count against somebody for:
+    `held_low`, a list of members, and `people_of`, a mapping of members to a faction's name (`data/rosters.py` refuses one that is no faction). A member on neither counts for nothing."""
     block, names = _named_roster(reg, 'heritage_roster',
                                  'It is the single owner of the descents Person.heritage is one of.')
-    engages = block.get('engages') or {}
-    if not isinstance(engages, dict):
-        raise SystemExit('descriptor_registry.yaml: heritage_roster.engages is not a mapping.')
-    for member, concern in engages.items():
+    low, people = block.get('held_low') or [], block.get('people_of') or {}
+    if not isinstance(low, list) or not isinstance(people, dict):
+        raise SystemExit('descriptor_registry.yaml: heritage_roster.held_low is not a list, or people_of is not a mapping.')
+    for member in (*low, *people):
         if member not in names:
-            raise SystemExit(f'descriptor_registry.yaml: heritage_roster.engages names {member!r}, '
-                             f'which is not on heritage_roster.names.')
-        if concern not in concerns:
-            raise SystemExit(f'descriptor_registry.yaml: heritage_roster.engages.{member} is {concern!r}, '
-                             f'which is not a concerns key of affiliation_roster ({sorted(concerns)}).')
-    return {'source': block.get('source'), 'count': len(names), 'names': names,
-            'engages': {str(m): str(c) for m, c in engages.items()}}
+            raise SystemExit(f'descriptor_registry.yaml: heritage_roster.held_low or people_of names {member!r}, which is not on heritage_roster.names.')
+    return {'source': block.get('source'), 'count': len(names), 'names': names, 'held_low': [str(m) for m in low], 'people_of': {str(m): str(f) for m, f in people.items()}}
 
 
 def _gloss(where, row, noun):
@@ -377,8 +370,8 @@ def build():
         'axis_roster': _axis_roster(reg),
         # THE AFFILIATION ROSTER (IN-08 H10): what `Person.conviction` is keyed on, with its scale.
         'affiliation_roster': _affiliation_roster(reg),
-        # THE HERITAGE ROSTER (CR-30): what `Person.heritage` is one of, with the concern each engages.
-        'heritage_roster': _heritage_roster(reg, _affiliation_roster(reg)['concerns']),
+        # THE HERITAGE ROSTER (CR-30): what `Person.heritage` is one of, with what each can count against somebody for.
+        'heritage_roster': _heritage_roster(reg),
         # THE SKILLS (B04.02), defined once: what each is, its attribute, what opposes it, how it grows.
         'capabilities': capabilities,
         # THE TRAITS (B04.07), defined once beside the skills: what a person is moved by; held or not, never dice.

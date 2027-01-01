@@ -297,7 +297,7 @@ def _takings(w, town):
     places = (M.house_rung(w, church_faction()), town, M.house_rung(w, q.holder_faction_of(w, town)))
     before = [(w.rungs[r].stores or {}).get(M.COIN, 0) for r in places]
     rows = SimpleNamespace(draw=SimpleNamespace(rows=(SimpleNamespace(home=town, cells=(("grain", 1000, 1000, town, ((town, 1000),)),)),)))
-    M.money(w, mint_token(w, WriteClass.MATTER), rows)
+    M.money(w, mint_token(w, WriteClass.MATTER), rows, {})
     return [(w.rungs[r].stores or {}).get(M.COIN, 0) - b for r, b in zip(places, before)]
 
 

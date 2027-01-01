@@ -57,12 +57,12 @@ import sys
 from collections import Counter
 
 from ..data.matrix import MATRIX
-from ..data.requires import SHORTFALL_PREDICATE
 from ..data.rosters import (BAN_KIND, DETAIN_KIND, GRADED_TASKS, RUNG_KINDS)
 from ..data.verbs import VERB_TABLE
 from ..decision.sheet import opened_on                  # the kind a strand opened on: the one reading (`decision/sheet.py::opened_on`)
 from ..loop.driver import resolvable_verbs
 from ..queries import faction_q, world_q
+from ..queries.person_q import is_dearth_claim
 from ..state.attribution import causing_act
 from ..state.carriers import Receipt
 from ..state.gate import TENURE_CLOSED
@@ -91,7 +91,7 @@ def route(row: dict, resolvable=None) -> list:
 
 def natural_shocks(w) -> frozenset:
     """B21s.01 (SH, CR-73): THE `(territory, tick)` PAIRS OF `w`'S LOG THAT ARE A NATURAL SHOCK, A LOW DRAW THAT BITES. A pair is one when the larder
-    pass logged a `shortfall:<kind>` Observation (`SHORTFALL_PREDICATE`) at a `settlement` rung of that territory at `tick`, AND the territory's weather
+    pass logged word of a want of bread (`person_q.is_dearth_claim`) at a `settlement` rung of that territory at `tick`, AND the territory's weather
     draw of the last harvest BEFORE it (`world_q.season_band_of` at `world_q.harvest_tick(w, tick - 1)`, recomputed from its key: nothing was recorded during the run) is among
     the lowest bands of `world_q.SEASON_BAND_FACTORS`. THE LAG IS MATTER'S ORDER (`loop/matter.py`, "LARDERS, THEN YIELD"): a season's larder is drawn
     against last season's stores and the yield replenishes afterwards, so a shortfall at `tick` is what the draw of `tick - 1` (and earlier) left, never
@@ -105,7 +105,7 @@ def natural_shocks(w) -> frozenset:
         return frozenset()
     seen = {(world_q.enclosing_province(w, o.subject), e.emitted_at)
             for e in w.log for o in e.observed
-            if str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE
+            if is_dearth_claim(o)
             and o.subject in w.rungs and w.rungs[o.subject].kind == "settlement"}
     return frozenset(p for p in seen if (at := world_q.harvest_tick(w, p[1] - 1)) is not None and world_q.season_band_of(w, p[0], at) in low)
 

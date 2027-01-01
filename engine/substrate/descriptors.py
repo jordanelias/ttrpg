@@ -216,11 +216,11 @@ AFFILIATION_CONCERNS = {c: tuple(ms) for c, ms in _DATA['affiliation_roster']['c
 # HERITAGE -- v10 CR-30 (ED-IN-0301). THE ONLY HERITAGE ROSTER IN THE ENGINE.
 # ---------------------------------------------------------------------------
 #: The descents `Person.heritage` is one of (`None` is unauthored, never a member), in registry order, and
-#: `{member: concern}` -- the affiliation concern each engages (a key of `AFFILIATION_CONCERNS`; the exporter
-#: refuses any other). A member absent from the mapping engages none. `engine/season/data/cast.py::heritage_of`
-#: refuses a cast value that is not a member.
+#: what a descent can count against somebody for: `HELD_LOW`, those the caste holds down, and `PEOPLE_OF`, `{member: the faction whose people it names}`. A member on neither counts for
+#: nothing. `engine/season/data/cast.py::heritage_of` refuses a cast value that is not a member.
 HERITAGES = tuple(_DATA['heritage_roster']['names'])
-HERITAGE_ENGAGES = dict(_DATA['heritage_roster']['engages'])
+HELD_LOW = tuple(_DATA['heritage_roster']['held_low'])
+PEOPLE_OF = dict(_DATA['heritage_roster']['people_of'])
 
 # ⚠ THERE IS NO ALIAS MAP, DELIBERATELY: a `{'Reason': 'Scholastic', 'Autonomy': 'Liberty'}` map
 # would decide a migration TWO AUTHORED SURFACES EXPLICITLY REFUSE:
