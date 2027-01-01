@@ -173,3 +173,10 @@ def test_who_is_liked_is_told_the_truth_and_who_is_not_never_is():
     assert told[25] == ("news.told", "tell")
     assert told[-25] in (("news.told", "lie"), ("interview.declined", "interview"))
     assert VERB_TABLE["lie"].false_word and not VERB_TABLE["tell"].false_word
+
+
+def test_talk_of_somebody_is_not_a_call_on_them():
+    """`utter` names whom it is OF and is said to whoever is by: the speaker does not go to the one spoken of. Control: telling them something is a call on them."""
+    w = P.tiny_world()
+    assert world_q.calls_on(w, "tell", "p_low", "p_high") == "S"
+    assert world_q.calls_on(w, "utter", "p_low", "p_high") is None

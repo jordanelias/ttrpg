@@ -6505,10 +6505,10 @@ def in_the_same_town(w: World, a: str, b: str) -> bool:
 
 def calls_on(w: World, verb: Optional[str], who: str, other: Optional[str], homes: Optional[dict] = None) -> Optional[str]:
     """FIELDWORK (ED-IN-0630: walking inside a town is free): WHERE `who` GOES TO SPEAK TO `other`, AND COMES BACK FROM -- the place `other` is at, elsewhere in the town `who` is in; `None`
-    where the act is not one done with somebody (`how` of `person` or `either`: force needs them in one spot), they are in one place already or in no one town, `who` is a crowd or cannot leave
+    where the act is not one done with somebody (`how` of `person` or `either`: force needs them in one spot; `utter` names whom it is OF and is said to whoever is by), they are in one place already or in no one town, `who` is a crowd or cannot leave
     where they are, or may not enter there. `homes`: where everyone stood on another day. [ASSUMPTION; Jordan to correct: they go back, so a word with somebody moves nobody.]"""
     row = VERB_TABLE.get(verb)
-    if row is None or row.how not in ("person", "either") or who == other or who not in w.persons or other not in w.persons or w.persons[who].is_cohort:
+    if row is None or row.how not in ("person", "either") or not (row.counterparty or row.how == "person") or who == other or who not in w.persons or other not in w.persons or w.persons[who].is_cohort:
         return None
     here, there = place_of(w, who, homes), place_of(w, other, homes)
     if here is None or there is None or here == there or gathered(w, here) != gathered(w, there):
@@ -13333,8 +13333,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v12 B11.78 (`08_FI_03` §4): ITS SIBLING -- A TELLER WHOSE WORD A FRESH FIRSTHAND CELL CONTRADICTS, AND WHOSE RECORD WITH HIM IS UNDER NEUTRAL, IS A QUESTION ABOUT HIM
     # (`contradicted_tellers`). Still `claim_landed`; no source added. REVERT: drop these two lines.
     out.extend(contradicted_tellers(w, p, since))
-    # v12 B25.14 (S2C §3): AND THE QUESTIONS PUT TO HIM, source `asked` (`asked_questions`, read above), each stamped `asked` on its topic (v17 PROMPTS/2). `attention_key` puts
-    # them just below a summons. REVERT: drop this line.
 
     # Q4 -- `need`. A live `commit` Tenure whose object is an OUGHT Proposition is a STANDING
     # question: it recurs every season until the commitment ends, which is what makes an NPC with
@@ -13917,12 +13915,6 @@ def occasioned_by(w: "World", q: Optional["Question"]) -> list:
             if ev is not None and ev.kind == STANDING_CROSSED:
                 return [about]
         return []
-    if q.source == ASKED_SOURCE:
-        # v12 B25.14: an asked question is about the `interview.asked` claim he holds, so its occasion is what caused that claim's deposit (the act that
-        # asked him, through the witnessed Event), as a `claim_landed` question's is the deposit's causes.
-        dep = w.last_emission_of("claim.deposited", about)
-        dep_ev = event_by_id(w, dep) if dep is not None else None
-        return [x for x in (dep_ev.causes or []) if x != ROOT] if dep_ev is not None else []
     # ⚠ NOT A BARE `else`, AND STILL DEFENCE IN DEPTH RATHER THAN THE FIRST GATE. An undeclared
     # source reaching here would otherwise need a branch nobody wrote, which the polarity `ID-5`
     # refuses: zero evidence maps to the verdict AGAINST the thing measured, never to a quiet

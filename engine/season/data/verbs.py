@@ -3481,8 +3481,8 @@ if MATTER_CLASS not in REFERENT_CLASSES:
                     needs="the docketed-matter class in the closed roster",
                     law="v12 B25.03 -- a class stamped by name must be one the roster declares")
 
-# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these, the `asked` source and its loop in
-# `queries/world_q.py::questions_for`]): A PERSON ASKED A QUESTION ATTENDS TO IT. `ASKED_KIND` is the Event kind whose claim, held by the man it is about, raises his
+# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these and the `asked` source]):
+# A PERSON ASKED A QUESTION ANSWERS IT THERE (FIELDWORK, ED-IN-0615). `ASKED_KIND` is the Event kind of a question put, on which `decision/choose.py::what_they_answer` forms the
 # `asked` question (`ASKED_SOURCE`, a `rosters.yaml: question_sources` member); a row that emits it carries the topic it asks about (`TOPIC_OPERAND`, no
 # `requires_operands` member: `decision/options.py::_derive_operand`); the man who asked rides that question as `ASKER_CLASS` (`Governor`'s shape, no collection),
 # over which a row whose `to` must be with him fans (`decision/options.py::operand_bags`). Each is refused at import if the table or a roster lacks it.

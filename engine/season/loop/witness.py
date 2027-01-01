@@ -1338,7 +1338,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10; R-08, suspects react with no player present): THE QUESTIONED LEARN THEY WERE ASKED. An admitted act of a row that
         # carries a `questioning` (`choice_sourced`; read off the row's choices, never a verb name) leaves the man it questioned (the row's `counterparty:` operand) one firsthand claim,
         # `(questioner, questioned_about, <the question's subject>)`, with the act's own `when`, through the observation deposit (`observation_deposit_mode`: `none` deposits nothing, the control).
-        # The topic is the one the act carried (`on`, as `world_q.asked_questions` reads it), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
+        # The topic is the one the act carried (`on`), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
         # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
         # De-duplicated on `(questioner, questioned_about, day)` through `seen_obs`, as every observation is.
         asking = self.act_of.get(e.id)

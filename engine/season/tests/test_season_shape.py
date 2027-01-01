@@ -2088,12 +2088,17 @@ def test_w5_q_has_a_producer_across_both_sources():
             w.propositions[pr.id] = pr
             w.add_tenure(Tenure("t_t", p.id, pr.id, "commit", since=0))
         elif src == "asked":
-            # v12 B25.14 (S2C §3): an `interview` of him by the copyist beside him, folded at a PLANTED Success through the real fold and WITNESS
-            # (`test_vm_s2_b_word._fold_at`), deposits `interview.asked` on him this tick -- the claim his asked question is raised from.
-            from engine.season.loop.driver import SeasonDriver
-            from engine.season.state.carriers import Act
-            from .test_vm_s2_b_word import _fold_at
-            _fold_at(w, SeasonDriver(w), Act("iv_w5", "p_low", "interview", payload={"subject": p.id}), "Success")
+            # FIELDWORK (ED-IN-0615): a question put to somebody is answered in the same sitting, so its producer is the answering and not `questions_for`:
+            # he is offered the rows that answer one, each to the man who asked, and nothing stands over for later.
+            from engine.season.decision.choose import REFUSED, what_they_answer
+            p.ledger.append(Claim("c_t", p.id, "p_king", "seen", "at the gate", 0, "firsthand", 100, "own"))
+            offered: list = []
+            what_they_answer(p, "p_low", "p_king", w.fixtures, lambda *a: 0.5, pick=lambda options: offered.extend(options) or REFUSED)
+            said = [x for x in offered if x is not REFUSED]
+            assert said and {x.operands["to"] for x in said} == {"p_low"} and "tell" in {x.verb for x in said}, offered
+            assert not [q for q in questions_for(w, p) if q.source == src]
+            seen[src] = [src]
+            continue
         else:
             pytest.fail(f"the roster grew a source this test does not exercise: {src!r}")
         qs = questions_for(w, p)
@@ -4397,8 +4402,11 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # more raised no more questions. The cap is 3,200 and nothing is near it (asserted above): the control hears nearly three times as much and asks in proportion. Seed 0, three
     # seasons, `notice_off`, questions over claims held at total / all_five: 830 / 2,717 and 323 / 955 (625 / 2,618 and 371 / 1,379 at d0884b123). A starved arm asks less for what it hears.
     held = {m: sum(got[m][1]) for m in got}
-    assert got["all_five"][2] > 0 and got["all_five"][2] * held["total"] >= got["total"][2] * held["all_five"], (
-        f"the shipped arm raises {got['all_five'][2]} questions from {held['all_five']} claims against `total`'s {got['total'][2]} from {held['total']}: fewer for what it "
+    # ⚠⚠ FIELDWORK: MORE THAN HALF THE CONTROL'S RATE, THE FLOOR'S FIRST BAR, NO LONGER LEVEL WITH IT. The shipped arm did not move: seeds 0 to 8 raise the same questions from the same
+    # deposits as before, each (241 from 676 at seed 0). The control did: its people now find whoever they go to speak to in their town, so the 46 `tell.refused` its questions stood on
+    # at seed 0 are tellings that landed, and news raises more questions than an errand that failed (389 from 1,197 before, 432 from 1,169 now). A starved arm still reads red.
+    assert got["all_five"][2] > 0 and 2 * got["all_five"][2] * held["total"] > got["total"][2] * held["all_five"], (
+        f"the shipped arm raises {got['all_five'][2]} questions from {held['all_five']} claims against `total`'s {got['total'][2]} from {held['total']}: half or less for what it "
         "hears, which is the starvation of link 2 this test exists to exclude")
     assert got["all_five"][2] * 3 > got["total"][2], got        # and a floor on the count: an arm that hears next to nothing asks next to nothing, at any rate per claim
     # ⚠⚠ `>` -> `>=`, POSITION `11a`, 2026-09-29, RECORDED AS THE STATE THE DOCSTRING ALREADY
@@ -4925,7 +4933,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # (`decision/options.py::MOOD_OPERAND`), read by `_eff_utter` alone, bound by no cell, dropped by `binding_of`.
     from ..decision.options import MOOD_OPERAND
     # B25.14 (S2C §3): `on` is the topic an `interview` carries (`data/verbs.py::TOPIC_OPERAND`), derived at CHOOSE from the asker's question's `about` claim and read by the
-    # `asked` question's producer alone (`world_q.asked_questions`), bound by no cell: `said`'s and `mood`'s case again.
+    # answering alone (`loop/resolve.py::_replies`), bound by no cell: `said`'s and `mood`'s case again.
     from ..data.verbs import TOPIC_OPERAND
     # CP-T01-05 (`npc_effort`, shipped on): `effort` is `said`'s case -- a payload key the chooser forms (`choose.settle_efforts`), read by the roll alone
     # (`state/carriers.py::effort_of`), bound by no cell and dropped by `binding_of` (outside `requires_operands`).
@@ -5691,14 +5699,12 @@ def test_h71_others_half_a_witness_learns_who_was_seated_on_what():
                 f"{pid} witnessed nothing about the new holder under fan_out_mode={mode}")
 
     # `presence_only`: `world_q.presence` is direct containment (`tiny_world` seats `p_high` in
-    # the settlement and everyone else in the hearth or the realm), so only the actor is
-    # co-located with the act -- nobody else learns it through THIS channel. Genuinely different
-    # from the loop above (asserting ABSENCE for all but one person), so kept separate.
+    # the settlement, the King in the realm and everyone else in the hearth). FIELDWORK: the duke goes to the clerk he
+    # seats, in the hearth of his town, so those beside the clerk see it; the King, elsewhere, does not.
     w = run("presence_only")
-    assert office_claim in holds(w, "p_high")
-    for pid in w.persons:
-        if pid == "p_high":
-            continue
+    for pid in ("p_high", "p_mid", "p_low", "p_other"):
+        assert office_claim in holds(w, pid), pid
+    for pid in ("p_king",):
         assert not any(c[1] == "tenure.opened" for c in holds(w, pid)), (
             f"{pid} learned of the conferral under presence_only with no co-location channel open")
 
@@ -6506,7 +6512,8 @@ def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told
     # 1 — EVERY ACT THAT CAME THROUGH DELIBERATE NAMES ITS SCENE, and every scene its occasion.
     #     A bare Act built by hand has neither and is not asserted over.
     assert d.resolved, "no acts resolved — the rest of this test would pass vacuously"
-    assert all(a.scene for a in d.resolved), "an act came out of DELIBERATE with no scene"
+    #     (FIELDWORK: an answer given in the sitting came out of no DELIBERATE; it names the act that asked.)
+    assert all(a.scene or w.acts.get(a.prompt) for a in d.resolved), "an act came out of DELIBERATE with no scene"
     assert all(sc.occasion is not None for sc in w.acts.scenes()), "a scene carries no occasion"
 
     # 2 — THE WALK RETURNS AN ANTECEDENT FOR A `claim_landed` QUESTION, and the antecedent is a
@@ -6686,7 +6693,7 @@ def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told
         if act is None:
             continue
         sc = w.acts.scene_of(act.id)
-        allowed = {act.id} | set(occasioned_by(w, getattr(sc, "occasion", None)))
+        allowed = {act.id} | set(occasioned_by(w, getattr(sc, "occasion", None))) | ({act.prompt} if sc is None else set())        # FIELDWORK: an answer given in the sitting cites the act that asked
         # B09.12: an act on a CLASSED referent of its scene's occasion also names the Event that OPENED that standing
         # occasion (`loop/resolve.py::_occasion_ids`): an Event of a kind `rosters.yaml: standing_occasion_opened_by` lists for
         # the class the act's verb forms on (else the first the referent is carried as), whose receipts name the referent or an edge

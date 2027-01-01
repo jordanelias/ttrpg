@@ -715,10 +715,9 @@ rosters:
       q.id)` breaks ties inside a tier, so editing this order changes which question a
       budget-bounded person answers first only among questions of one tier. Within a tier `q.id`
       is still the last tiebreak.
-      `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and
-      `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of
-      himself this tick or the last and not yet answered (`queries/world_q.py::asked_questions`), about the topic the interview carried; `attention_key`
-      puts it just below a summons (v17 PROMPTS/2); the roster's order (after `claim_landed`, before `need`) breaks a tie.
+      `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop the value]):
+      A QUESTION PUT TO SOMEBODY FACE TO FACE, answered in the same sitting (FIELDWORK, ED-IN-0615): `decision/choose.py::what_they_answer` forms it, about
+      the topic the interview carried. `questions_for` raises none, so it never stands over to be answered later.
     values: [claim_landed, asked, need]
 
   utter_mood_by_source:
@@ -5984,7 +5983,7 @@ rosters:
     # he stands is a fall) is answered by `restore`, which forms only on `Worn`, a class `fabric_known` alone stamps. It replaces the `crossed` -> `restore` row, which could
     # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     fabric:      {answered_by: [restore]}
-    # PROMPTS/2 (v17 part 3 §6): A QUESTION PUT TO HIM. `asked` is `world_q.asked_questions`' topic, stamped on the asked question alone; `tell` and `lie` there fan to the
+    # PROMPTS/2 (v17 part 3 §6): A QUESTION PUT TO HIM. `asked` is the question put in an interview (`decision/choose.py::what_they_answer`); `tell` and `lie` there fan to the
     # asker (`decision/options.py::operand_bags`). Silence stays possible: the term adds worth, it forces no act. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     asked:       {answered_by: [tell, lie]}
     # PROMPTS/6 (v17 part 3 §6; V5): A DEFIER PAST THE BAR. `recall` (`world_q.recalls`: a person whose answers his own ledger counts at `recall_suspicion`, and each seat of his
