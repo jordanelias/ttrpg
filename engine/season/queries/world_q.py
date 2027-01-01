@@ -48,7 +48,7 @@ from ..data.requires import (ARMY_STATE_STEMS, SPELL_STEM,
 )
 from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
-    FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+    CAUSE_FACTIONS, FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH, RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS, FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id, territory_rung_id, MOTION_QUORUM, NO_NAMED_VOTE_SEATS, PARLIAMENT_SITTING,
@@ -4269,6 +4269,10 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     TRACE.query("mustered", "resolver")
     here = _subtree(w, rung_id)
     inside = set(members(w, faction))
+    if FACTION_BY_PROP.get(faction) in CAUSE_FACTIONS:      # whoever heads a house stands with it in arms, though sworn to a cause (`faction_holding`), and on one side only
+        inside = {p for p in inside if not headed_houses(w, p)}
+    elif (chief := head(w, faction)) in w.persons and faction_holding(w, chief) == faction:
+        inside.add(chief)
     return sorted(p for p in _present_in(w, here) if p in inside and not held_in_place(w, p))
 
 
@@ -4315,7 +4319,7 @@ def _marched_in(w: World) -> dict:
                 if a is not None and to == subject_of(a):       # only a `march` emits `army.arrived`
                     whose = seat_faction(w, a.via) or faction_of(w, a.actor)     # `_occupation_opens`' own reading of an act that names no seat
                     held_by = next((o.value for o in e.observed if o.subject == to and o.predicate == HELD_BY_PREDICATE), None)
-                    if held_by is None or _faction_at(w, held_by, e.emitted_at, faction_props(w)) != whose:
+                    if held_by is None or whose not in (_faction_at(w, held_by, e.emitted_at, faction_props(w)), faction_holding(w, held_by)):
                         got[who] = (to, whose)
                     else:
                         got.pop(who, None)
@@ -5772,6 +5776,12 @@ def faction_props(w: World) -> frozenset:
     return frozenset(FACTION_BY_PROP).union(pid for pid, q in w.propositions.items() if is_faction_proposition(pid, q))
 
 
+def headed_houses(w: World, pid: str) -> list:
+    """THE HOUSES (not causes, `rosters.yaml: cause_templates`) WHOSE HEAD SEAT `pid` HOLDS, as their Propositions."""
+    mine = {t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live}
+    return [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in mine]
+
+
 def faction_holding(w: World, subject: str) -> "str | None":
     """WHICH FACTION A `hold`'s SUBJECT COHERES UNDER — the faction Proposition id, or `None`.
 
@@ -5799,7 +5809,20 @@ def faction_holding(w: World, subject: str) -> "str | None":
     allegiances, so inventing one here would put a ruling in a Query.
 
     B21b.05 (IN-30): "a faction" is `faction_props`' answer, so a holder committed to an EMERGED creed holds land
-    under it and that land is not `uncontrolled`."""
+    under it and that land is not `uncontrolled`.
+
+    A HEAD SWORN TO A CAUSE (the Church, the Restoration) OR TO NOBODY keeps their seat (`loop/effects_information.py::_eff_commit`), so what they hold is still their house's
+    (ED-FA-0122, ED-FA-0124: land stays with the house): a king who swears to the Church does not hand it his towns. Of two houses headed, the one they were sworn to last. What a person
+    is SWORN to is `sworn_faction`'s: the law a king rules by and a throne's ending read that."""
+    sole = sworn_faction(w, subject)
+    if subject not in w.persons or (FACTION_BY_PROP.get(sole) not in CAUSE_FACTIONS if sole is not None else own_factions(w, w.persons[subject])):
+        return sole
+    sworn = lambda house: max((t.until or 0 for t in w.persons[subject].tenures if t.kind == "commit" and t.object == house), default=-1)
+    return max(headed_houses(w, subject), key=sworn, default=sole)
+
+
+def sworn_faction(w: World, subject: str) -> "str | None":
+    """THE ONE FACTION `subject` IS SWORN TO by a live `commit`, itself where it is a faction, or `None` for none or several."""
     factions = faction_props(w)
     if subject in w.propositions and subject in factions:
         return subject
@@ -6176,12 +6199,17 @@ def _ending_selected(w: World, row) -> list:
                     f"a branch for it, beside `ENDING_SELECTORS`' three")
 
 
+def _under(w: World, place: str, t: Tenure) -> Optional[str]:
+    """WHOSE `place` COUNTS AS for an ending: land its holder's house's, a seat that of the faction its holder is sworn to (a king converted)."""
+    return (faction_holding if place in w.rungs else sworn_faction)(w, t.subject)
+
+
 def _counts_for(w: World, selected: list) -> tuple:
     """`([faction or None, ...], [Tenure, ...])` for `_ending_selected`'s places: the faction each counts for -- its holder's, or, for LAND an accord in force binds to the
     faction in the realm's highest office, that one (R21: treaties count; a seat is never bound) -- and the edges those accords stand on, whose opening is a change of control."""
     top = hold_force(w, seat) if (seat := realm_head_seat(w)) is not None else None
     crown = faction_holding(w, top.subject) if top is not None else None
-    accords, own = accords_in_force(w, crown), [faction_holding(w, t.subject) if t is not None else None for _, t in selected]
+    accords, own = accords_in_force(w, crown), [_under(w, r, t) if t is not None else None for r, t in selected]
     bound = [f in accords and r in w.rungs for (r, _), f in zip(selected, own)]
     return [crown if b else f for b, f in zip(bound, own)], [x for f in sorted({f for b, f in zip(bound, own) if b}) for x in accords[f]]
 
@@ -6201,8 +6229,8 @@ def _ending_edges(w: World, row) -> tuple:
     if None in counted or set(counted) != want:
         return ()
     commits = []
-    for t in holds:
-        own = faction_holding(w, t.subject)     # his own faction, on bound land too: his changing it moves control
+    for place, t in selected:
+        own = _under(w, place, t)     # his own faction, on bound land too: his changing it moves control
         mine = [c for c in (w.persons[t.subject].tenures if t.subject in w.persons else ())
                 if c.kind == "commit" and c.live and c.object == own]
         if len(mine) == 1:                  # the SOLE commit: one the condition fails without
@@ -17019,13 +17047,13 @@ def constitution_of(faction: Optional[str]) -> str:
 def constitution_in_force(w: World) -> str:
     """B51.01 (R-5, R-26): THE CONSTITUTION IN FORCE -- the `arrangements.yaml: context.constitutions` key the proceeding is tried under. A Query
     computed when read: no stored field, no map from a faction to a constitution, no token. In one fixed order: the row the faction the
-    head seat's holder answers to (`realm_head_seat`, `hold_force`, `faction_holding`) selects (`constitution_of`); else, the head seat held by nobody (or the realm having none), `Fixtures default_constitution`, which no held seat reads. A first
+    head seat's holder answers to (`realm_head_seat`, `hold_force`, `sworn_faction`) selects (`constitution_of`); else, the head seat held by nobody (or the realm having none), `Fixtures default_constitution`, which no held seat reads. A first
     branch, a Record that changes the law, is B51.52's to add before these two; nothing is read for it here."""
     seat = realm_head_seat(w)
     t = hold_force(w, seat) if seat is not None else None
     if t is None:
         return w.fixtures.get("default_constitution")
-    return constitution_of(FACTION_BY_PROP.get(faction_holding(w, t.subject)))
+    return constitution_of(FACTION_BY_PROP.get(sworn_faction(w, t.subject)))      # a king who takes up a cause changes the law he rules by
 
 
 def lawful(w: World, row: dict, in_force: Optional[str] = None) -> bool:
