@@ -40,11 +40,12 @@ def _declares(w, cand, n=0):
 
 def test_the_church_judges_one_deed_and_whose_it_was_and_the_realm_hears():
     """The King levies on a town of the Duchess's. The Confessor, who has heard, may judge that deed; everybody else who has heard it may not. Judged, it is not judged again; people who knew nothing of it hear what he did; he
-    himself is told, and his house's people take it as a blow to his place. CONTROL: with no such news there is nothing to judge, and news that he dismissed an officer is nothing to judge either."""
+    himself is told, and his house's people take it as a blow to his place. CONTROL: with no such news there is nothing to judge, and news that he dismissed an officer, or that she left her house, is nothing to judge either."""
     w = build_realm(0)
     town = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == "fac_hafenmark")
     _heard(w, CONFESSOR, KING, "tenure.revoked", DUKE)
-    assert _judgments(w, CONFESSOR) == [], "control, and nobody is judged for dismissing an officer"
+    _heard(w, CONFESSOR, DUCHESS, "commitment.ended", "fac_hafenmark")
+    assert _judgments(w, CONFESSOR) == [], "control, and nobody is judged for dismissing an officer or for leaving a house"
     for who in (CONFESSOR, DUCHESS):
         _heard(w, who, KING, "requisition.taken", town, done=who == CONFESSOR)
     assert _judgments(w, DUCHESS) == []
