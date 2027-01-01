@@ -10,7 +10,7 @@ from ..data.states import FIGURES
 from ..decision.options import hostility, standing_gap
 from ..gaps import Unspecified
 from ..state.world import World
-from . import person_q, world_q
+from . import person_q, trouble_q, world_q
 
 COIN = "coin"
 
@@ -44,11 +44,11 @@ def realm_creed_shares(w: World) -> dict:
 
 
 def _hunger(w: World) -> dict:
-    """`{town: (band, the share of the next meal its stores would leave unfed)}`."""
+    """`{town: (band, the share of the bread of its next meal its stores would leave wanting)}`."""
     draw, out = world_q.subsistence_draw(w), {}
     for t in _towns(w):
         band, _cover, unmet = world_q.hunger(w, t, draw)
-        out[t] = band, unmet / sum(world_q.demanded(w, t, draw).values()) if unmet else 0
+        out[t] = band, unmet / sum(n for k, n in world_q.demanded(w, t, draw).items() if k in world_q.GROWN_KINDS) if unmet else 0
     return out
 
 
@@ -169,4 +169,4 @@ if (_odd := set(READERS) ^ set(FIGURES)):
 def season_reading(w: World) -> dict:
     """EVERY FIGURE AND EVERY TROUBLE THAT STANDS, as the world is now: `{"season", "figures": {state: {whose: value}}, "troubles": [(kind, place, sides, the Event that opened it, its season)]}`. Reads only."""
     return {"season": w.tick, "figures": {name: read(w) for name, read in READERS.items()},
-            "troubles": [(t.kind, t.place, t.sides, t.opened, t.opened_season) for t in world_q.every_trouble(w) if t.closed_season is None]}
+            "troubles": [(t.kind, t.place, t.sides, t.opened, t.opened_season) for t in trouble_q.every_trouble(w) if t.closed_season is None]}

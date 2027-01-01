@@ -15,14 +15,14 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, AMOUNT_SHARE_KEY, MOTION_QUORUM
+from ..data.rosters import SUCCESSIONS, BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, AMOUNT_SHARE_KEY, MOTION_QUORUM
 from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.requires import Observation
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
 from ..queries import world_q
-from .effects_shared import short_of
+from .effects_shared import short_of, signed
 from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
@@ -60,13 +60,15 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     `dispensation` -- `issue`'s one document, through `_mint_document`, the one mint -- drawn up at the seat's rung and held by
     the sender: `terms` the man ordered (the act's `subject`), `to` the same man as its ADDRESSEE, `at` the place he is sent to
     (the act's `dest`, `_req_dispatch`'s Rung inside the seat's purview; `None` for a muster, which names no place), `order` the
-    act's `deed`, the order's kind (`_req_dispatch` refuses an order with none), `force` `None` (an order is not drawn: no contest sits on
+    act's `deed`, the order's kind, `about` whom one sent to see asks after (`_req_dispatch` refuses an order with none), `force` `None` (an order is not drawn: no contest sits on
     `dispatch`, `14_VERBS_BINDING_D` UNDECIDED (U2)). `rosters.yaml: proclaimed` lists `dispatch` beside `issue`, so WITNESS
     deposits its content to whoever learns it was given and the man answers it as he answers a decree: `comply` relocates him
     (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second."""
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed")}, _seat_rung(w, a))
+    # mustering is done to the towns the commander would draw men from; the other deeds are done to nobody
+    towns = sorted({t for c, *_ in world_q.levy_cohorts(w, man) if not world_q.barred_from_raising(w, world_q.faction_holding(w, man), c) and (t := world_q.settlement_at(w, world_q.lives_in(w.persons[c]))) is not None}) if d.get("deed") == "muster" else []
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed"), **signed(w, a), "touches": towns, **({"about": d.get("about")} if d.get("deed") == "see" else {})}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":
@@ -248,6 +250,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                      and t.subject != a.actor and t.subject in w.persons
                      and any(may_claim(w, t.subject, w.offices[s], {t.object}) for s in seats)})     # v19: only a person who could have claimed is beaten (not a warded child, not officers a kin heir shut out)
     grudge = (a.actor, -1.0, w.fixtures.get("field_grudge_weight"))
+    again = any(t.kind == "hold" and t.subject == a.actor and t.object in SUCCESSIONS for t in w.tenures)          # they have won the throne or its duchy before
 
     def perform() -> None:
         for t in held:
@@ -255,7 +258,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         for nt in opened:
             w.add_tenure(nt)
         for pid in rivals:
-            if grudge not in (w.persons[pid].stance or []):          # v19 (CRT-056): one grudge for one winner, however many claims
+            if not again or grudge not in (w.persons[pid].stance or []):          # v19 (CRT-056): one grudge for one winner, however many claims; a dislike they began with may look the same, and is none (ED-FA-0144)
                 w.persons[pid].stance = list(w.persons[pid].stance or []) + [grudge]
     # ⚠ THE RIVALS' STANCE ROWS ARE WRITTEN IN `perform` AND NAMED BY NO SUBJECT. A person named on a Change earns the Event's kind and WITNESS deposits
     # `(person, succession.claimed)` for him under `claim_subject_rule: both`, which `holders_named` reads as his opening the seat (measured: the four beaten
@@ -616,9 +619,9 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
-        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
+        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful, venue)
         if named is not None and due[0] != int(named):
-            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)))
+            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)), venue)
             return short_of(a, TOO_SOON) if own[0] == int(named) else NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
     scheduled, voided = VERB_TABLE[a.verb].emits
@@ -629,6 +632,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
         date["due_at"], date["due_day"] = due
+        date["named_by"], date["named_at"] = a.id, now
         date["caller"], date["called"], date["list"] = a.actor, tuple(dict.fromkeys([a.actor, *called])), listed
         date["convening_attached"] = True
         if rig > 0:
@@ -645,12 +649,13 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     whoever it touches are written to. Any other is named at the post's seat of land, on the earliest day those called can ride in (`earliest_sitting`): the plot's members and those sworn to the post.
     On that day (`loop/calendar.py::fall_due`) this act COUNTS, and nothing is rolled. A plot's is counted by its mover, and coming is the vote; a cohort is one. Parliament's is counted by whoever presides, whether or not
     its mover is there: one vote a town (`votes_held`), by those who have heard of it and are no prisoners (`motion_side`), once it has been argued (`loop/resolve.py::_debated`; `res` is that sitting): what was said
-    may move a voter. More for than against carries, where at least `rosters.yaml: motion_quorum` people voted.
+    may move a voter. More for than against carries, where at least `rosters.yaml: motion_quorum` people voted. The first against a king fails whatever the votes (`world_q.throne_held_over`);
+    where most were against him that is its own news, `throne.censured`, and not a motion lost.
     CARRIED: a post of the realm is empty; on any other post a `resolution` names the post and the holder; leave is a `resolution` in the hand of whoever presides, naming the land and whoever asked (`consented`).
     FAILED: a plot's names go out (`epistemic.py`), and the holder keeps a grudge against its members and whoever voted for. Either way every member's word to the mover's plot ends.
     [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
     subject = _operand(a, "subject")
-    scheduled, carried, failed, for_, against, grant, deny, emptied = VERB_TABLE[a.verb].emits
+    scheduled, carried, failed, for_, against, grant, deny, emptied, censured = VERB_TABLE[a.verb].emits
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
     now = (w.tick, a.day or FIRST_DAY)
     if did is None:
@@ -659,7 +664,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         if opened is None:
             return NO_CHANGE
         seat, plot = opened
-        new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "named_by": a.id, "convening_attached": True}
+        new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "named_by": a.id, "named_at": now, "convening_attached": True}
         if world_q.for_parliament(w, new):
             venue, due = next(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND), world_q.next_sitting(now)
             chair = [t.subject for off in w.offices.values() if off.revocation in CONCURRED_BASES and (t := hold_force(w, off.id)) is not None]
@@ -667,7 +672,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         else:
             venue = w.offices[seat].rung
             called = tuple(dict.fromkeys([a.actor, *world_q.plot_members(w, plot), *world_q.sworn_men(w, seat)]))
-            due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, now, called))      # a day they have free, as a court they call
+            due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, now, called), venue)      # a day they have free, as a court they call
         did = H(w.world_seed, w.tick, a.actor, f"motion:{new['motion']}:{due[0]}.{due[1]}")
 
         def name_day() -> None:
@@ -686,6 +691,8 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     votes = {x: side for x in cast if x in w.persons and world_q.motion_present(w, x, did) and (side := world_q.motion_side(w, x, did, moved.get(x, 0.0)))}
     cast = {x: cast[x] for x in votes}
     passed = len(votes) >= MOTION_QUORUM and sum(n if votes[x] == "for" else -n for x, n in cast.items()) > 0
+    if passed and world_q.throne_held_over(w, did):      # the count went against the King and he keeps the throne: told as that, and no ordinary loss
+        passed, failed = False, censured
     members = world_q.plot_members(w, of) if of in w.propositions else []
     words = [t for x in members for t in w.persons[x].tenures if t.kind == "commit" and t.object == of and t.live]
     record = f"rec:{a.id}" if d.get("leave") else world_q.motion_record(w, seat, holder)

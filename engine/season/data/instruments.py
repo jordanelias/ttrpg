@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from . import files
-from .rosters import REMIT_ACTS, SEASONS_OF_YEAR, load_yaml
+from .rosters import PROMISE_SIGNS, REMIT_ACTS, SEASONS_OF_YEAR, load_yaml
 
 
 INSTRUMENTS_YAML = files.INSTRUMENTS_YAML
@@ -172,7 +172,37 @@ PEACE_LETTER = "peace_letter"                 # the peace that is delivered; `pe
 PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows whose terms are a war: the fold and the chooser ask for them by name
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
-assert ACCORD_FORM in INSTRUMENTS, "instruments.yaml lost its `accord` row"
+LEASE_FORM = "farm"
+HOMAGE_FORM, HOMAGE_PREDICATE = "homage", "homage"
+
+
+def homage_to(lord: str, man: str) -> str:
+    """ED-FA-0144: WHAT HOMAGE RESTS ON, the Proposition that `man` is `lord`'s sworn man: one for each pair, and no house, so a yes ties one person to another, moves nobody from their house, and is nothing to the lord's other men."""
+    return f"{HOMAGE_PREDICATE}:{lord}:{man}"
+
+
+assert {ACCORD_FORM, LEASE_FORM, HOMAGE_FORM} <= set(INSTRUMENTS), "instruments.yaml lost its `accord`, `farm` or `homage` row"
+
+#: ED-FA-0144, A YES ON A CONDITION: `UNLESS_KEY` is what a no says would have made it a yes, one more promise of the maker's, as the deed kind they would swear not to do to the one answering; `ALSO_KEY` is that
+#: promise written into the paper they send again (`rosters.yaml: record_kinds.optional`). Any promise a form here already has a maker make to the one it is made with may be asked.
+UNLESS_KEY, ALSO_KEY, ANSWERS_KEY = "unless", "also", "answers"
+#: `PROMISED_DEED` is the one that is done and not forborne: to send them stores every year.
+PROMISED_DEED, GRANTEE_HOME = "transfer.made", "grantee_home"
+PROMISES = frozenset(c.kind for f in INSTRUMENTS.values() for c in f.forbears if c.by == "grantor" and c.over == "grantee") | {PROMISED_DEED}
+if set(PROMISE_SIGNS) != PROMISES or not all(PROMISE_SIGNS.values()):
+    raise SystemExit(f"rosters.yaml: `promise_signs` names {sorted(PROMISE_SIGNS)}, not each of {sorted(PROMISES)} with the news that would make somebody want it.")
+
+
+def owed(form: Form, content) -> tuple:
+    """EVERY DEED A PAPER OF `form` SAYING `content` BINDS ITS SIDES TO DO: the form's own, and the stores its maker promised besides, where that is what was asked (`ALSO_KEY`)."""
+    also = content.get(ALSO_KEY) if isinstance(content, dict) else None
+    return form.due if also != PROMISED_DEED else (*form.due, Clause("grantor", also, every=len(SEASONS_OF_YEAR), to=GRANTEE_HOME))
+
+
+def forborne(form: Form, content) -> tuple:
+    """EVERY FORBEARANCE A PAPER OF `form` SAYING `content` BINDS ITS SIDES TO: the form's own, and the one promise added at the asking of the one it was made with (`ALSO_KEY`)."""
+    also = content.get(ALSO_KEY) if isinstance(content, dict) else None
+    return form.forbears if also in (None, PROMISED_DEED) else (*form.forbears, Clause("grantor", also, over="grantee"))
 assert TITHE_FORM in INSTRUMENTS, "instruments.yaml lost its `tithe` row"
 
 

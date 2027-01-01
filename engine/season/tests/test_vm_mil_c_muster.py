@@ -113,10 +113,11 @@ def _formed_on(w, who, rid) -> set:
 
 
 @pytest.mark.flat_fold
-def test_a_commander_is_offered_only_the_orders_his_army_has_something_for():
+def test_a_commander_is_offered_only_the_orders_his_army_has_something_for(monkeypatch):
     """A commander knows what men he has: with an empty army he is offered the levy and no other order; with trained men waiting and no unit, forming one; with the unit formed, putting them in it; with an army at
     strength and in order, none, whatever he has read of it. Falsifier: an order offered that the fold then refuses for want of anything to do (forming and assigning were, every season)."""
     w, rid = _duke_with_army()
+    monkeypatch.setattr(world_q, "unfriendly_near", lambda *_a: False)      # he dislikes the Empire, which is beside him: a reason to drill, and its own test's (`test_vm_mil_d_order_of_battle.py`)
     assert _formed_on(w, DUKE, rid) == {"recruit"}
     cohort = _cohort(w)
     _folded(w, Act(id="s1", actor=DUKE, verb="recruit", payload={"subject": rid, "cohort": cohort, "troop_type": "levy", "count": 100}, via=DUKE_SEAT))
@@ -125,7 +126,7 @@ def test_a_commander_is_offered_only_the_orders_his_army_has_something_for():
         assert [e.kind for e in _folded(w, Act(id=verb, actor=DUKE, verb=verb, payload={"subject": rid}, via=None))] == [kind]
     assert _formed_on(w, DUKE, rid) <= {"recruit"}, "no man waits and no unit is wanted"
     w.records[rid].subject_matter = _armyrecord().new(VARFELL)
-    assert [e.kind for e in _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))] == ["army.recruited"]
+    assert [e.kind for e in _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))] == ["army.recruited", "men.levied"]
     assert "recruit" not in _formed_on(w, DUKE, rid), "raised to its strength, though he has read nothing of it"
 
 
@@ -223,3 +224,20 @@ def test_empty_mints_one_empty_army_per_faction_leader():
     assert armies and {r.subject_matter["faction"] for r in armies} <= waging and len(armies) == len({r.subject_matter["faction"] for r in armies}), "one per faction"
     assert all(not r.subject_matter["trained"] and not r.subject_matter["units"] for r in armies)
     assert all(world_q.army_of(w, r.subject_matter["faction"]) == r.id for r in armies), "each is held"
+
+
+def test_an_army_at_the_least_it_may_hold_has_no_man_to_spare_and_none_is_offered():
+    """game-state. The Church's army stands at the floor and over its peace target: it is offered no discharge, and one asked for by hand is refused. CONTROL: a great lord's army, given a thousand men over
+    its target, has men to spare, and they go home."""
+    w = build_realm(0)
+    church, hafenmark = "army_fac_church_of_solmund_0", "army_fac_hafenmark_0"
+    assert world_q.army_men(w.records[church].subject_matter) == world_q.army_floor(), "premise: it stands at the floor"
+    great = w.records[hafenmark]
+    cohort = next(c for sf in great.subject_matter["units"] for c, _n in sf["assigned"])
+    great.subject_matter = {**great.subject_matter, "trained": [*great.subject_matter["trained"], [cohort, "levy", 1000]]}
+    w.discard_caches()
+    for rid, seat, spares in ((church, "off_senior_inquisitor", False), (hafenmark, "off_duchess_hafenmark", True)):
+        holder = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == rid)
+        assert (rid in dict(world_q.army_needs(w, w.persons[holder]))["surplus"]) is spares, rid
+        with undrawn(w):
+            assert _fold(w, Act(f"a_{rid}", holder, "discharge_troops", via=seat, payload={"subject": rid})) == ["army.discharged" if spares else "discharge_troops.refused"], rid

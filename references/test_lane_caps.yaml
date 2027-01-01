@@ -7,8 +7,128 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4205
+    base: 4197
     warrants:
+      - batch: FORGERIES (workplan v19 part 4, 2027-01-01)
+        added: 10
+        behaviour: >-
+          a forged letter says what turns its reader, is believed or seen through as the work and the reader are good, and is given up with its giver blamed when found out; an honest teller may be called a liar by one who
+          believes otherwise, which who saw it so makes nothing of; no word of a secret deed goes to the head of a house
+      - batch: v19 ORDERS THAT MOVE PEOPLE, go and see (`ED-IN-0622`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a lord who holds a complaint sends one of their own to ask about it, who writes back what they found there and nothing they knew before; any answer, a refusal to answer among them, is word; one who refused is not asked again
+      - batch: word of a leaving drops a kept house (2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody asked which house another is of, who then hears that the other left it, no longer names that house
+      - batch: one's own word gives one a side (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          somebody whose house takes no side in a quarrel, once pledged to one or having put out a paper for it, signs less readily for the other until they let it go; and nobody of the realm helps a foreign conquest for nothing
+      - batch: FIELDWORK, who is to be met in a town (2027-01-01)
+        added: 9
+        behaviour: >-
+          people of name who live in one town know one another, and whoever comes to live there later knows them and is known, at once with a post there; somebody above whoever goes round a town may be asked for, and sees them, or one of theirs hears the question, or nobody does, guards notwithstanding, and nobody who has been asked enough; whoever is played in the typed game says whether a caller is seen
+      - batch: a lease joins nobody (ED-FA-0144)
+        added: 1
+        behaviour: >-
+          a lease is offered on no house and on no plot, so a yes to one takes nobody out of their own house
+      - batch: a cause is weighed by whoever signs for it (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          nobody orders, offers or pledges for the other side's cause as readily as for their own, and the choice stays there
+      - batch: the faith and the Empire contended (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          the realm is at odds over the faith, or over the Empire, where powers on both sides give orders for their own, until one side has given none for four seasons
+      - batch: whoever leads a house openly is known for it (2027-01-01)
+        added: 2
+        behaviour: >-
+          a house's open leaders are known for it on the first day by those who would know, and its other people by nobody; word of a joining names the house, and the newest of it stands
+      - batch: FIELDWORK, pressing (`ED-FI-0060`, `ED-IN-0631`, 2027-01-01)
+        added: 13
+        behaviour: >-
+          what somebody would not answer is had out with them once in a visit, in a sitting of up to eight turns a side, and they choose again, with how far it brought them as one reason; a player argues their own side; once a season on one matter; not in an ordinary meeting, nor beside an argument, nor with one who is gone; whoever nobody plays does so where it is worth it to them
+      - batch: a burned plea is not forgotten (ED-FA-0156, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a town's plea whose paper its lord burns keeps its opening and ends with the burning
+      - batch: v19 A TOWN CAN FALL (`ED-SE-0121`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          an army with an enemy's town on the road behind it is fed by its own towns no longer; who wins a town is offered no march elsewhere until it is settled; a besieger is offered the storm of the walls before him and no second siege
+      - batch: v19 a starving town may yield (`ED-SE-0123`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          who commands inside a starving town may yield it, the sooner for each season without bread, its dead and no help coming; a lord's order to hold weighs against it, and is broken by it
+      - batch: v19 hunger is a want of bread (`ED-SE-0122`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          a town with bread and no salt is not hungry and nobody in it is harmed, and its bread spoils up to twice as fast; a town with salt and no bread starves
+      - batch: what people are good at, the first part (`ED-FA-0158`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          a lesson needs a better teacher and ends at trained; past that a rank comes of good work, one a year; seen work shows its doer's skill; people open the game knowing and misjudging one another's; a judge who knows the law makes more of the proof; every skill is drawn on somewhere
+      - batch: what people are good at, the second part (`ED-FA-0167`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          the same town keeps more of its grain under an able lord than a poor one, and what it loses is known there; dues that go astray are lost and not the town's; a deed done in secret is hidden by its doer's deceit and may reach whoever keeps the town; what is reported of a stock is what the season left; no one skill serves every post
+      - batch: v19 ORDERS THAT MOVE PEOPLE, second part (`ED-IN-0622`, `ED-IN-0623`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          gossip pushes out neither who serves under a lord nor that a post stands empty; an order names its giver and whom it touches; a muster is known in each town it drew men from and in no other
+      - batch: how a king is unseated (`ED-FA-0119`, `ED-FA-0144`, 2027-01-01, #1201)
+        added: 5
+        behaviour: >-
+          the King has a season to mend a wrong before it moves anybody against the throne, and one forgiven lends no age to another; the first count against him carries nothing while the houses are at peace, a later one may, and one may in war
+      - batch: favour follows use (`ED-FA-0144`, 2027-01-01, #1199)
+        added: 2
+        behaviour: >-
+          a post-holder of a house that uses somebody favours or opposes them by the last thing they did to it, and turns within a season; whoever was tried knows who sentenced them and who let them off
+      - batch: canvassing (`ED-FA-0144`, 2027-01-01, #1204)
+        added: 1
+        behaviour: >-
+          whoever brought a question to Parliament, and whoever it is about once they have heard, tells those who will vote of the people it is between, and nobody else is gone to
+      - batch: the price of a promise (`ED-FA-0144`, 2027-01-01, #1205)
+        added: 6
+        behaviour: >-
+          accepting somebody costs what it does to one's own house; letting an agreement go wrongs whoever still keeps their side, and one whose term has run, or that was refused or never came, is no broken promise
+      - batch: yes, on a condition (`ED-FA-0144`, 2027-01-01, #1207)
+        added: 4
+        behaviour: >-
+          an offer a little short of worth taking is refused unless one thing is promised, asked once and for what the asker now fears or lacks, only of somebody who could do it, and the promise costs whoever makes it
+      - batch: troubles counted and compared (ED-FA-0156, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a region's rising keeps its end when the towns it counts settle; a plea is of those held lower only where another town was given what they asked, and a lord who tried and was barred is not deaf
+      - batch: v19 rulers' safety (ED-FA-0129, 2027-01-01)
+        added: 5
+        behaviour: >-
+          the three rulers do not die of a dealt blow or an illness while they are largely immune; after eight seasons only an old plot lets a hand take one; what an attacker believes is unchanged; after a successor is taken up, a ruled-against forger has not won the inquiry and a seat of no faction does not lose the field
+      - batch: v19 PEACE, its terms weighed (ED-FA-0121, 2027-01-01)
+        added: 2
+        behaviour: >-
+          a head leans against a peace that leaves a lost town with the enemy, and to it once the war is weary, a ruler is held or a town of theirs is besieged; the player is offered it throughout
+      - batch: LIES (workplan v19 part 4, 2027-01-01)
+        added: 15
+        behaviour: >-
+          a person seen alive is not believed dead, and a look outweighs word of no later time; a lie forms only where it gains its teller something and nobody he takes to know better is by; one
+          who knows better calls it before those there, who remember it; a hated teller is doubted; an honest repeat of old news is no lie; nobody talks to somebody they believe dead
+      - batch: whom a joining asks and what the Church's influence counts (`ED-IN-0343` to `0345`, 2027-01-01)
+        added: 8
+        behaviour: >-
+          a believer is held back from an enemy creed and one who has turned is drawn; a letter gets no yes for a house thought less of than one's own, but where family is; the Church's own business moves nothing and
+          deeds across its edge do, both ways; whose somebody was is read at the moment of the deed, from the world's first day, and after a death; towns yielded count
+      - batch: the three rulers' aims and dislikes (`ED-FA-0144`, 2027-01-01)
+        added: 3
+        behaviour: >-
+          a claim on the empty throne and land given to a house's head serve that house's aim; a deed is credited to the house its doer stood for when they did it; a first-day dislike does not hide a grudge earned in play
+      - batch: v19 WAR BUILDS UP, THEN TIPS (ED-FA-0127, 2027-01-01)
+        added: 7
+        behaviour: >-
+          word of a harm done to one of a house reaches its head and says who did it (a wound, an arrest, a marriage refused, a post taken); a head remembers the harms a quarrel is built on; a harm is laid to the house its
+          doer was of that day; wrongs from before the first day build a quarrel and tip none
       - batch: the Empire's people cross the border (`ED-IN-0609`, `ED-WR-0079`, 2027-01-01)
         added: 3
         behaviour: >-
@@ -25,6 +145,10 @@ lanes:
         added: 2
         behaviour: >-
           every act and every trouble that stood at a season's close is in the record, and reading it changes nothing; a line reached and left is seen, and a death is no recovery
+      - batch: what one person knows (A-49, `ED-WR-0137`, `ED-IN-0631`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          nothing outside a person's own ledger moves what they are shown; what they were told stands beside what they have seen since, and beside what was so once the world is given up
       - batch: v19 player death (ED-WR-0137, 2027-01-01)
         added: 2
         behaviour: >-
@@ -37,10 +161,62 @@ lanes:
         added: 2
         behaviour: >-
           a walk inside one town takes no day, waits until long work is done, and is made once a day; a road taken after it sets out the same day
-      - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
-        added: 8
+      - batch: a post emptied is filled (`ED-FA-0141`, 2027-01-01)
+        added: 7
         behaviour: >-
-          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words
+          a paper about a post does not say it is filled; whoever turned a post down is not asked again that year, and two refusals of one day are told apart; a post offered by letter may be declined; emptying one weighs more where nobody is known for it; whoever comes forward has a home, leanings and a creed; somebody sent for before is asked before anybody new is sent for
+      - batch: the disputed town (`ED-SE-0120`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          Halvardshelm is held, governed and voted for by Hafenmark with its people and priest as ruled, and the Duke's first province is whole only with it
+      - batch: v19 ORDERS THAT MOVE PEOPLE, the order to drill (`ED-IN-0622`, `ED-IN-0627`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          a lord who has forgotten who sits where still orders the commander he knows of, who drills because he was told and is then asked nothing more; five reasons nobody is told; a refusal gives no reason to drill; a town's lord orders who lives there and the crown does not; the Empire is feared where its passes open
+      - batch: the seat in words (`ED-IN-0634`, 2027-01-01)
+        added: 16
+        behaviour: >-
+          no line a player reads at the seat holds an id, a code or a score, and the world is as it would have been unread; a mistyped choice is asked again; a death is told and another taken up by name; a page names nothing its reader could not know, and nobody for a deed they may not have done or suffered; every ending has its words; a sitting is argued in words, a talk of theirs that matters to them is put to the player and is the unplayed run where it is left to them, and news of the reader says they; a choice to argue says which side it takes, an answer given to their face is told back, and a day of calls round a town is asked and answered in words
+      - batch: the Chronicle's drawing together, its planted world (`ED-IN-0631`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          of those who have heard of one of two strifes, only those with a town, kin, a friend, an oath, a wrong or a waiting plea in common share anything with it; one of the same house does not, and one who has not heard is not counted
+      - batch: a day somebody has called is a day they keep (2027-01-01)
+        added: 33
+        behaviour: >-
+          long work and journeys planned before the day was named wait where they would keep its caller from it, and those chosen after are weighed against it; agreed meetings move off the day; a caller sets out for their own court in time; a court whose caller is kept away, unseated, dead or may not judge is held by another judge, put off once or dropped, and those called hear of it; a plot's motion is not counted without its mover; the two new kinds of news are in the closed set and have their row
+      - batch: the news of a sentence says on whom it was passed (`ED-SC-0109`, 2027-01-01)
+        added: 6
+        behaviour: >-
+          whoever only hears of a sentence or an arrest holds it of the one it was done to and not of the judge or the officer; many sentences of one person count as one; one judgment is one deed of the judge; an arrest by nobody known is a lead; three condemned are three wrongs
+      - batch: FIELDWORK, the same day's follow-up (`ED-IN-0631`, 2027-01-01)
+        added: 7
+        behaviour: >-
+          a played person asks again on what an answer named, of whoever it was had from the same day; no question is put twice; one in custody asks nobody; only a player asks on; people tire of it, sooner of what they will not answer; and a player goes round a town for one scene
+      - batch: FIELDWORK, the visit and the answer (`ED-FI-0059`, `ED-FI-0060`, `ED-IN-0615`, 2027-01-01)
+        added: 19
+        behaviour: >-
+          a caller finds whoever they go to speak to in their town, is heard where that person is and comes back, and talk of somebody is not a call on them; a town's round of calls is one day and one scene, with one press in it, and who says another day is met then; whoever is asked a question answers, lies or refuses in the same sitting, and a played person gives their own answer; a matter two people argued out rests for both until there is news of it
+      - batch: the Church judges a deed (ED-FA-0144)
+        added: 5
+        behaviour: >-
+          the head of the Church declares one deed of somebody in office wrong and whose it was, once; everyone hears both; the like done again after that is judged as such; the one judged turns on the Church; a killing is laid at the right hand; and to speak of somebody is no judgment
+      - batch: being gained on (`ED-FA-0144`, 2027-01-01)
+        added: 4
+        behaviour: >-
+          a motion carried, a judgment found and a lord won away build the quarrel of a ruler who has heard, laid to whoever brought them, tip no war and move no feeling; war is open only to a head who has tried two soft means on that house, or whose ground it has attacked
+      - batch: the first strife cards told as news (`ED-WR-0126`, `ED-WR-0136`, 2027-01-01)
+        added: 5
+        behaviour: >-
+          a trouble past its line is told once to the realm and told again when it is over; whoever hears the card knows of the trouble, and takes it to stand until told it does not; the holder of the place and the sides keep it in mind meanwhile; and every card reads as a sentence
+      - batch: no lease is offered (ED-FA-0144)
+        added: 2
+        behaviour: >-
+          while no offer of terms can name a town no lease is offered, so a yes to one takes nobody out of their own house and owes no rent for nothing; and homage ties one person to another and moves nobody from their house
+      - batch: no man sent home from an army at its floor (2027-01-01)
+        added: 1
+        behaviour: >-
+          an army at the least it may hold is offered no discharge, and a great one over its target still is
   engine:
     base: 1017
     warrants: []
@@ -50,6 +226,14 @@ lanes:
   mass_battle:
     base: 433
     warrants:
+      - batch: a storm is no open field (`ED-MB-0193`, 2027-01-01)
+        added: 2
+        behaviour: >-
+          horse neither charge nor flank people who hold a wall, and do once it is lost there; 30,312 men storm 6,057 in waves, the foot in front as wide as the town and each body of levy behind, and through a breach in one row
+      - batch: storms of towns (`ED-MB-0192`, 2027-01-01)
+        added: 1
+        behaviour: >-
+          13,944 men storm a whole wall held by 4,534 townspeople and carry it, at more than twice what a breach costs them; no man still in the fight stands in an enemy, or in a friend of another unit still in it
       - batch: workplan v19 DRILL (`ED-IN-0627`, 2026-12-30)
         added: 2
         behaviour: >-

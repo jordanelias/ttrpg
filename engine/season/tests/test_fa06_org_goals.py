@@ -69,7 +69,7 @@ def test_fa06_the_shipped_file_covers_every_seated_organization(shipped):
     assert all(("faction", f) in have for f in heads) and all(("body", b) in have for b in bodies)
     c = P.census(shipped)
     # ED-IN-0310: (12, 23, 0) -> (14, 24, 0), the two Altonian goal rows (`goal_altonia_conquer_valoria`, `goal_katepano_press_the_capital`) now seated by default.
-    assert (c["goals"], c["goal_orientation"], c["goal_dropped"]) == (27, 16, 0)   # AIM-1: the Praefectures goal; ED-IN-0606: eight that named nothing now name somebody or some place, and four are new
+    assert (c["goals"], c["goal_orientation"], c["goal_dropped"]) == (29, 16, 0)   # ED-SE-0119: Varfell's and Hafenmark's aims about Halvardshelm; AIM-1: the Praefectures goal; ED-IN-0606: eight that named nothing now name somebody or some place, and four are new
 
 
 _CASES_FA06_THE_READING_LISTS_EXACTLY_THE_ORGANIZATION_A_DELETED_ROW_LEAVES_BARE = [
@@ -146,15 +146,13 @@ def test_fa06_an_empty_file_refuses_and_names_every_seated_organization(monkeypa
 
 def test_fa06_rival_goals_carry_stance_minus_one_toward_the_rival_heads_seat(shipped):
     byid = {g.id: g for g in goals.goals()}
-    for gid, seat, org in ((HAFEN_VS_CHURCH, "off_confessor", "Hafenmark"),
-                           (CHURCH_VS_RESTORATION, "off_restoration_leader", "Church of Solmund")):
+    for gid, seat, org, stance in ((HAFEN_VS_CHURCH, "off_confessor", "Hafenmark", None),          # a power to be used, with no written dislike (ED-FA-0144)
+                           (CHURCH_VS_RESTORATION, "off_restoration_leader", "Church of Solmund", -1)):
         g = byid[gid]
-        assert (g.org_kind, g.org, g.stance) == ("faction", org, -1), gid
+        assert (g.org_kind, g.org, g.stance) == ("faction", org, stance), gid
         assert g.object == {"kind": "seat_holders", "seats": [seat]}, gid
-    # a Hafenmark member takes a stance row against the Confessor (p_npc_021) and a Church member one
-    # against the Restoration leader (p_npc_003): the creed's own call, negated
-    assert any(ref == "p_npc_021" for p in shipped.persons.values() for ref, _, _ in p.stance
-               if p.id in _committed(shipped, HAFEN_VS_CHURCH))
+    # a Church member takes a stance row against the Restoration leader (p_npc_003): the creed's own call, negated; a Hafenmark member takes none against the Confessor for the house's sake
+    assert _committed(shipped, HAFEN_VS_CHURCH) and not any(ref == "p_npc_021" for ref, _, _ in shipped.persons["p_npc_050"].stance)
     assert any(ref == "p_npc_003" for p in shipped.persons.values() for ref, _, _ in p.stance
                if p.id in _committed(shipped, CHURCH_VS_RESTORATION))
 

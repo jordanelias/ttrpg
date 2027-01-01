@@ -1,7 +1,6 @@
 # THE NPC ROSTER — who exists, where they live, and whom or what each one wants something of.
 #
-# Bootstrapped by `tools/export_npc_roster.py --build` from `engine/season/cases/NPC*.yaml`, then HAND-EDITED: `--build` keeps every
-# hand-written column (`age_years`, `concerns`, `stance`, `second`, `met`).
+# WRITTEN BY HAND; nothing writes it. `tools/export_npc_roster.py --check` fails where a row names a case, a place or a person that is not there.
 #
 # THE SENTENCE of a want is NOT here: it is the first of the person's `goals:` (else `beliefs:`) in `references/npc_registry.yaml`, and the
 # second want's sentence is the second of its `goals:`. This file says whom or what it is about.
@@ -12,6 +11,7 @@
 #   institution  which body they answer to, or null for an unaffiliated life
 #   age_years    how old they are, in whole years
 #   lines        the acts they will not do (`verb_table.yaml` verbs), from a belief or goal their `references/npc_registry.yaml` row already states; a line holds about nine times in ten (`ED-IN-0606` D). Hand-authored, as `age_years` is; most people have none
+#   undecided    the quarrels of the realm (`rosters.yaml: political_axes`) they have taken no side in, though their house has: from an approved page or a belief their registry row states. Most people have none
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
 #   concerns     whom or what the first want is about: a case id, or a rung id
 #   stance       `for` or `against` that person or place
@@ -21,10 +21,6 @@
 # [ASSUMPTION; Jordan to correct] EVERY `concerns`, `stance`, `second` AND `met` CELL BELOW is a session's reading of the written sentence.
 # Revert: the columns as `git log` holds them.
 
-meta:
-  source: engine/season/cases/NPC*.yaml
-  generator: tools/export_npc_roster.py
-  count: 46
 npcs:
 - case: NPC-088
   name: Carin Vedel
@@ -159,12 +155,13 @@ npcs:
   second: {concerns: NPC-020, stance: for}
 - case: NPC-020
   name: Almud Almqvist
+  undecided: [caste]   # ED-FA-0144, the King's page: "he doubts the caste is just and has never decided"
   age_years: 52   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 58`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:138 gives the King "Early 50s" at game start (245 AG); the role draft read 58, outside canon
   institution: null
   home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_cottage`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
-  concerns: NPC-050
-  stance: against
-  second: {concerns: NPC-031, stance: for}
+  concerns: r_valoria
+  stance: for
+  second: {concerns: NPC-031, stance: for}      # wakes only if the first is given up: a want about a place is never met. Torben is meanwhile their house's aim (`goal_crown_resist_altonia`)
 - case: NPC-021
   name: Arne Himlensendt
   age_years: 66   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Confessor
@@ -181,16 +178,17 @@ npcs:
   home: b_s_018_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_001_court`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   concerns: NPC-020
   stance: against
-  second: {concerns: NPC-021, stance: against}
+  second: {concerns: NPC-021, stance: for}      # served, not judged (ED-FA-0144)
   met: off_king
 - case: NPC-052
   name: Magnus Vaynard
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
   home: b_s_031_jarls_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence) PLC-3: the court is dropped at Sigurdshelm, so the ducal residence is the jarls' hall
-  concerns: NPC-013
+  concerns: NPC-020
   stance: against
-  second: {concerns: NPC-032, stance: for}
+  second: {concerns: NPC-021, stance: against}
+  met: off_king
 - case: NPC-070
   name: Lisbeth Ehrenwall
   age_years: 57   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Grandmaster

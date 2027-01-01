@@ -133,7 +133,7 @@
     }
   },
   "heritage_roster": {
-    "source": "ED-IN-0301 (the five members and their `engages:` cells, confirmed as written); v10 CR-30",
+    "source": "ED-IN-0301 (the five members, confirmed as written); v10 CR-30; ED-FA-0156, the coordinator, 2027-01-01 (`held_low`, `people_of`: birth is not faith, and a person is not their government)",
     "count": 5,
     "names": [
       "northern_einhir",
@@ -142,10 +142,12 @@
       "altonian",
       "schoenlander"
     ],
-    "engages": {
-      "southern_einhir": "einhir",
-      "altonian": "altonia",
-      "schoenlander": "altonia"
+    "held_low": [
+      "southern_einhir"
+    ],
+    "people_of": {
+      "altonian": "Altonia",
+      "schoenlander": "Schoenland"
     }
   },
   "capabilities": {
@@ -169,7 +171,9 @@
       "arms",
       "law",
       "healing",
-      "command"
+      "command",
+      "management",
+      "deceit"
     ],
     "rows": {
       "copying": {
@@ -178,6 +182,8 @@
         "trained_at": [
           "school"
         ],
+        "secret": false,
+        "resisted": true,
         "floor": 0,
         "ceiling": 7,
         "untrained": "default",
@@ -191,6 +197,8 @@
         "kind": "skill",
         "gloss": "Makes a case to someone's face and moves them by it.",
         "trained_at": [],
+        "secret": false,
+        "resisted": true,
         "floor": 0,
         "ceiling": 7,
         "untrained": "default",
@@ -204,6 +212,8 @@
         "kind": "skill",
         "gloss": "Finds things out: from a record, a place or a watched person.",
         "trained_at": [],
+        "secret": false,
+        "resisted": true,
         "floor": 0,
         "ceiling": 7,
         "untrained": "default",
@@ -220,6 +230,8 @@
           "barracks",
           "garrison"
         ],
+        "secret": false,
+        "resisted": true,
         "floor": 0,
         "ceiling": 7,
         "untrained": "default",
@@ -234,6 +246,8 @@
         "kind": "skill",
         "gloss": "Knows and applies the rules of a forum: procedure, definition, precedent.",
         "trained_at": [],
+        "secret": false,
+        "resisted": false,
         "floor": 0,
         "ceiling": 7,
         "untrained": "default",
@@ -247,6 +261,8 @@
         "kind": "skill",
         "gloss": "Tends a wound or a sickness so the body recovers.",
         "trained_at": [],
+        "secret": false,
+        "resisted": true,
         "floor": 0,
         "ceiling": 7,
         "untrained": "default",
@@ -260,6 +276,8 @@
         "kind": "skill",
         "gloss": "Gets a body of armed men to do what was ordered, when it was ordered.",
         "trained_at": [],
+        "secret": false,
+        "resisted": true,
         "floor": 0,
         "ceiling": 7,
         "untrained": "default",
@@ -268,6 +286,36 @@
           "practice"
         ],
         "source": "A-59; Jordan directive 2026-06-02 (Charisma primary, Cognition secondary); 27_MB_A \u00a71"
+      },
+      "management": {
+        "kind": "skill",
+        "gloss": "Runs stores, works, accounts and orders so that little is lost and things get done.",
+        "trained_at": [],
+        "secret": false,
+        "resisted": false,
+        "floor": 0,
+        "ceiling": 7,
+        "untrained": "default",
+        "grows_by": [
+          "train",
+          "practice"
+        ],
+        "source": "ED-FA-0158"
+      },
+      "deceit": {
+        "kind": "skill",
+        "gloss": "Keeps a false thing looking true: a cover, a hidden paper, a lie.",
+        "trained_at": [],
+        "secret": true,
+        "resisted": false,
+        "floor": 0,
+        "ceiling": 7,
+        "untrained": "default",
+        "grows_by": [
+          "train",
+          "practice"
+        ],
+        "source": "ED-FA-0158"
       }
     }
   },

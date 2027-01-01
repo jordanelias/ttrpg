@@ -277,6 +277,8 @@ class VerbRow:
     weighs_wrong: bool = False
     # v19 ROLLS: the actor's lean against the predicate of the Proposition the act names weighs against choosing it (`decision/choose.py::score_terms`).
     weighs_lean: bool = False
+    # ED-FA-0141: that the actor knows of nobody to put in the post the act would empty weighs against choosing it (`decision/choose.py::score_terms`).
+    weighs_gap: bool = False
     # v19 ROLLS: the members of a flat `emits:` that say the act came to nothing -- what a `Failure` band's own kinds say on a rolled row (`failed_kinds`).
     emits_failed: tuple = ()
     # B11.65 (`18_DETERMINISM_notice_is_a_draw` edit 1): IS THE ROW'S DEED DONE TO BE SEEN -- one that those present learn without a draw,
@@ -324,6 +326,16 @@ class VerbRow:
     def failed_kinds(self) -> tuple:
         """THE KINDS OF THIS ROW THAT SAY THE ACT CAME TO NOTHING WITHOUT BEING REFUSED: a degree-keyed row's `Failure` kinds, and a flat row's `emits_failed:`."""
         return (*self.emits_by_degree.get("Failure", ()), *self.emits_failed)
+
+    @property
+    def false_word(self) -> bool:
+        """FIELDWORK: IS WHAT IT SAYS ONE OF THE SPEAKER'S OWN FALSE ITEMS (`proceeds`, `item: false`)?"""
+        return any(item == "false" for *_cells, item in self.proceeds)
+
+    @property
+    def presses(self) -> bool:
+        """FIELDWORK (ED-FI-0060): IS IT A POINT PRESSED ON SOMEBODY -- argued in full, and not a word said in passing?"""
+        return any(form == "full" for _when, _row, form, *_rest in self.proceeds)
 
     def dealt_by_sitting(self) -> bool:
         """B24p.19: THE ACT'S DICE ARE ITS SITTING'S -- the row proceeds. Asked by the pool reader (`seam/wrappers/pool.py::governing_score`), the believed odds
@@ -1165,6 +1177,7 @@ def _load_verb_table() -> dict:
                       regard_sign=r.get("regard_sign"),
                       weighs_wrong=bool(r.get("weighs_wrong")),
                       weighs_lean=bool(r.get("weighs_lean")),
+                      weighs_gap=bool(r.get("weighs_gap")),
                       emits_failed=tuple(r.get("emits_failed") or ()),
                       public=r["public"],
                       borrows=tuple(r.get("borrows") or ()),
@@ -1743,7 +1756,7 @@ def _load_verb_table() -> dict:
     # skip nothing and report the deposit half built.
     # B07.01: the route carries `form:` (one of `ROUTE_FORMS`) and may carry `armed_by:`, a `Fixtures` member shipped
     # `on` or `off` (UNDECIDED (11) (iii)); nothing else.
-    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)}
+    _declared_kinds = {k for v in out.values() for k in (*v.emits, *v.emits_on_refusal)} | {k for r in MATRIX.values() for k in r.emits or ()}
     _bad = sorted(
         [f"route {v!r}: no verb row" for v in GRADED_TASKS if v not in out]
         + [f"route {v!r}: fields {sorted(r) if isinstance(r, dict) else r!r}"
@@ -1755,7 +1768,7 @@ def _load_verb_table() -> dict:
         + [f"route {v!r}: `armed_by: {r['armed_by']!r}` names no `Fixtures` member shipped `on` or `off`"
            for v, r in GRADED_TASKS.items()
            if isinstance(r, dict) and "armed_by" in r and _arm_default(str(r["armed_by"])) not in ("on", "off")]
-        + [f"undeposited kind {k!r}: no verb row declares it"
+        + [f"undeposited kind {k!r}: no verb or matrix row declares it"
            for k in UNDEPOSITED_KINDS if k not in _declared_kinds])
     if _bad:
         raise SystemExit(f"rosters.yaml: `graded_tasks` / `undeposited_kinds`: {_bad}. A route is "
@@ -1877,6 +1890,10 @@ QUANTITY_STEMS = _quantity_stems(VERB_TABLE)
 # `base:` and `opposed_by:` columns, and `VOCATION_ATTRIBUTE` and `VOCATION_OPPOSED_BY` read off them, are deleted.
 VERB_CAPABILITY = {row.verb: row.capability for row in VERB_TABLE.values() if row.capability not in ("", "none")}
 VOCATIONS = frozenset(VERB_CAPABILITY.values())
+#: The verbs that give a verdict: their band says whether the matter carried, never how well it was judged, so every verdict given is practice (ED-FA-0158).
+VERDICT_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.contests == "a verdict")
+#: The verbs that are only ever a word in passing (every proceeding they open is abridged): no practice in the skill they roll, or whoever talks most would argue best (ED-FA-0158).
+PASSING_VERBS = frozenset(row.verb for row in VERB_TABLE.values() if row.proceeds and {form for _when, _row, form, *_ in row.proceeds} == {"abridged"})
 
 
 def skills_without_a_verb() -> list:
@@ -2256,7 +2273,7 @@ def _derive_kind_verb() -> tuple:
 
 KIND_VERB, EMITTED_KINDS = _derive_kind_verb()
 SEAT_CONTESTS = frozenset(v for v, row in VERB_TABLE.items() if row.contests == VERB_TABLE["confer"].contests)      # the acts contested for a seat (`pack_scenes`: one a seat a stretch)
-(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND, _) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
+(_, _, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND, _, _) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
 VOTE_KINDS = frozenset({VOTE_FOR_KIND, VOTE_AGAINST_KIND, GRANT_KIND, DENY_KIND})      # v19 MOTION: a vote is owed to the one it is against (`epistemic.py::told_of`)
 check_clock_kinds(EMITTED_KINDS)     # B21d.02: a clock feeder of a kind no verb row emits is refused here, where the kinds are known (`rosters` may not import this module)
 
@@ -2633,9 +2650,8 @@ NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Person.under_way", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
                   CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists", FORM_KEY: "Record.exists",
-                  # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
-                  # `Record.stages`); `interview.pressed` is no carrier: the Overwhelming band emits it whether the act was calm or pressed
-                  QUESTIONING_KEY: ("Person.stance", "Record.stages")}
+                  # B26.01: a press is carried by what it costs in the questioned man's regard or files on the case (`interrogate`'s `Record.stages`)
+                  QUESTIONING_KEY: "Record.stages"}
 # v12 B11.72 (`08_FI_07` §2 (a)): `SITE_KEY` IS A CHOICE WHOSE RANGE IS THE ACTOR'S OWN LEDGER -- the ids his claims present as a Site
 # (`rosters.yaml: choice_sourced`'s `ledger_ranges`, read by `queries/person_q.py::ledger_range`), so it has no `CHOICE_RANGES` entry (`SAID_KEY`'s
 # shape). The carrier is the kind the look emits (`finding.made`), as a telling's is its deposit.
@@ -3471,8 +3487,8 @@ if MATTER_CLASS not in REFERENT_CLASSES:
                     needs="the docketed-matter class in the closed roster",
                     law="v12 B25.03 -- a class stamped by name must be one the roster declares")
 
-# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these, the `asked` source and its loop in
-# `queries/world_q.py::questions_for`]): A PERSON ASKED A QUESTION ATTENDS TO IT. `ASKED_KIND` is the Event kind whose claim, held by the man it is about, raises his
+# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these and the `asked` source]):
+# A PERSON ASKED A QUESTION ANSWERS IT THERE (FIELDWORK, ED-IN-0615). `ASKED_KIND` is the Event kind of a question put, on which `decision/choose.py::what_they_answer` forms the
 # `asked` question (`ASKED_SOURCE`, a `rosters.yaml: question_sources` member); a row that emits it carries the topic it asks about (`TOPIC_OPERAND`, no
 # `requires_operands` member: `decision/options.py::_derive_operand`); the man who asked rides that question as `ASKER_CLASS` (`Governor`'s shape, no collection),
 # over which a row whose `to` must be with him fans (`decision/options.py::operand_bags`). Each is refused at import if the table or a roster lacks it.
@@ -3749,6 +3765,8 @@ NO_DEFIANCE = "no_defiance"
 PLEADER_KEY = "pleader"
 #: v19 PLEA: the mark on a no from a lord who could form no grant and found nobody above who could; the town is told that reason with the no (`loop/resolve.py::_answers_a_plea`).
 NOTHING_TO_GIVE = "nothing_to_give"
+#: ED-FA-0144: what an utterance that JUDGES A DEED carries: the deed it calls wrong, as `world_q.deed_key` names it, and whether its doer had been told so before and did the like again.
+CONDEMNS_KEY, AGAIN_KEY, CONDEMNED_KIND = "condemns", "again", "deed.condemned"
 
 
 def leans_as(verb: str, operands) -> str:

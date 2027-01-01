@@ -51,6 +51,9 @@ def _towns(w, crowds):
     return [t for t in sorted(w.rungs) if w.rungs[t].kind == "settlement" and q.church_in(w, t) and len(q.townspeople(w, t)) >= crowds]
 
 
+RAISED = "off_priest_terr_T11"      # Halvardshelm's priest, in the post when the game begins (ED-SE-0119)
+
+
 def test_the_build_stands_shrines_where_the_old_faith_stands_and_leaves_the_priest_posts_empty():
     w = build_realm(0)
     shrines = [s for s in w.sites.values() if s.kind == "shrine"]
@@ -64,14 +67,14 @@ def test_the_build_stands_shrines_where_the_old_faith_stands_and_leaves_the_prie
     posts = [o for o in w.offices if o.startswith("off_priest_")]
     seats = {w.offices[o].rung for o in posts}      # one an old map area with a church, seated on its chief town's land (v19 PROVINCES cut the land finer)
     assert seats <= lands and {area_of(r) for r in seats} == {area_of(r) for r in lands} and len(posts) == len(seats) >= 10
-    assert not any(t.kind == "hold" and t.live and t.object in posts for t in w.tenures), "none appears unraised"
+    assert {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in posts} == {RAISED: f"p_of_{RAISED}"}, "none appears unraised, and one was raised before the game (ED-SE-0119)"
 
 
 def test_the_head_raises_only_a_local_to_a_priest_post():
     w, d = _world()
     head = _holder(w, _HEAD)
-    posts = sorted(o for o in w.offices if o.startswith("off_priest_"))
-    assert set(q.vacancies(w, w.persons[head])) >= set(posts)
+    posts = sorted(o for o in w.offices if o.startswith("off_priest_") and o != RAISED)
+    assert RAISED not in q.vacancies(w, w.persons[head]) and set(q.vacancies(w, w.persons[head])) >= set(posts)
     homes = q.residence_of(w)
     post, local = next((p, x) for p in posts for x in sorted(w.persons) if not w.persons[x].is_cohort and x != head
                        and x in homes and q.area_rung(w, homes[x]) == q.area_rung(w, w.offices[p].rung))
@@ -166,7 +169,7 @@ def test_only_the_churchs_head_fills_a_priests_post():
     head = _holder(w, _HEAD)
     king = _holder(w, "off_king")
     posts = {o for o in w.offices if o.startswith("off_priest_")}
-    assert posts <= set(q.vacancies(w, w.persons[head])) and not posts & set(q.vacancies(w, w.persons[king]))
+    assert posts - {RAISED} <= set(q.vacancies(w, w.persons[head])) and not posts & set(q.vacancies(w, w.persons[king]))
     from ..state.gate import may_fill
     assert not any(may_fill(w, king, "off_king", w.offices[p]) for p in posts) and all(may_fill(w, head, _HEAD, w.offices[p]) for p in posts)
 
@@ -294,7 +297,7 @@ def _takings(w, town):
     places = (M.house_rung(w, church_faction()), town, M.house_rung(w, q.holder_faction_of(w, town)))
     before = [(w.rungs[r].stores or {}).get(M.COIN, 0) for r in places]
     rows = SimpleNamespace(draw=SimpleNamespace(rows=(SimpleNamespace(home=town, cells=(("grain", 1000, 1000, town, ((town, 1000),)),)),)))
-    M.money(w, mint_token(w, WriteClass.MATTER), rows)
+    M.money(w, mint_token(w, WriteClass.MATTER), rows, {})
     return [(w.rungs[r].stores or {}).get(M.COIN, 0) - b for r, b in zip(places, before)]
 
 

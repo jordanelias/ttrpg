@@ -403,7 +403,7 @@ def _is_centre(post: dict) -> bool:
     return post['across'] == 'centre'
 
 
-def place_posts(specs: list, posts: list, formation: str, side: str, row: int, anchor_col: float = _ANCHOR_COL) -> dict:
+def place_posts(specs: list, posts: list, formation: str, side: str, row: int, anchor_col: float = _ANCHOR_COL, waves: Optional[list] = None) -> dict:
     """B19.18, THE ONE READER OF A FORMATION ROW (`references/troops.yaml: formations`): `{spec index: (row, col)}` for each spec that names no
     `starting_position`, where `posts[i]` is the name of the post spec `i` stands at and `row` is the row of the first line. THE SEASON'S
     `_place` AND THE HARNESS'S `build_envelopment` / `build_refused_flank` BOTH CALL IT: an army deploys by one rule wherever it is built.
@@ -414,17 +414,21 @@ def place_posts(specs: list, posts: list, formation: str, side: str, row: int, a
     when the row's `frontage` is `whole`), and its side posts stand outside that, clear of it by the post's `gap` or else the deploy gap
     (`left`, `right`) or the wing gap (`wide_*`), each outward from the one before. A line stands one clear row behind the depth of the line
     in front of it (a line's depth is its centre units'; footprints run toward +row, so A's later lines are at larger rows and B's at smaller);
-    a post's `forward` then moves it that many rows toward the enemy (A advances toward -row, B toward +row)."""
+    a post's `forward` then moves it that many rows toward the enemy (A advances toward -row, B toward +row).
+    `waves[i]` above 0 (`_waves`) is the line of the storm unit `i` goes up in: behind the missile troops and ahead of a reserve, with no `forward`."""
     f = _troops.formation(formation)
     frame, whole = f['posts'], f['frontage'] == 'whole'
     adir = _SIDE_DIR[side]
     lines: dict = {}
+    waves = waves or [0] * len(specs)
     for i, name in enumerate(posts):
-        lines.setdefault(frame[name]['rank_line'], []).append(i)
+        lines.setdefault(1 + waves[i] / len(specs) if waves[i] else frame[name]['rank_line'], []).append(i)     # between line 1, the missile troops', and line 2, the reserve's
     rows, prev = {}, None
     for k in sorted(lines):
         if prev is None:
             rows[k] = row
+        elif waves[lines[k][0]]:                      # a later wave stands behind everybody laid so far, a wing held back among them; only A storms, so behind is +row
+            rows[k] = 1 + max(rows[l] - (0 if waves[i] else frame[posts[i]].get('forward', 0)) + _rows_of(specs[i]) for l in rows for i in lines[l])
         else:
             centre = [i for i in lines[k] if _is_centre(frame[posts[i]])] or lines[k]
             pcentre = [i for i in lines[prev] if _is_centre(frame[posts[i]])] or lines[prev]
@@ -442,7 +446,7 @@ def place_posts(specs: list, posts: list, formation: str, side: str, row: int, a
                 sited[i] = specs[i]['starting_position'][1]
             elif _is_centre(post):
                 sited[i] = cols[i]
-                out[i] = (rows[k] + post.get('forward', 0) * adir, cols[i])
+                out[i] = (rows[k] + (0 if waves[i] else post.get('forward', 0)) * adir, cols[i])
         centred = [i for i in lines[k] if _is_centre(frame[posts[i]])]
         if centred:
             extent = (min(sited[i] + _spec_span(specs[i])[0] for i in centred), max(sited[i] + _spec_span(specs[i])[1] for i in centred))
@@ -489,11 +493,32 @@ def _posts_for(classes: list, explicit: list, formation: str) -> list:
     return names
 
 
-def _place(specs: list, classes: list, side: str, explicit: Optional[list] = None, formation: str = 'line', foe: tuple = ()) -> None:
+def line_width(oob: OrderOfBattle) -> int:
+    """How many files an army's first line covers, its units side by side, the horse beside it among them."""
+    frame = _troops.formation(oob.formation)['posts']
+    names = _posts_for([class_of(sf.troop_type) for sf in oob.units], [sf.post for sf in oob.units], oob.formation)
+    return sum(hi - lo + 1 for lo, hi in (_spec_span(_spec_for(sf, oob.strategy)) for sf, name in zip(oob.units, names) if frame[name]['rank_line'] == 0))
+
+
+def _waves(specs: list, first: list, wall: int) -> list:
+    """The line of a storm each unit goes up in, 0 the first. The units of the first line (`first`, in the army's order) are dealt into as many lines as they need, each as near the width of the enemy's own first line (`wall`) as its units allow:
+    nobody can go round a wall, so men who stand past its ends stand idle, and whoever is behind goes up when those before him are spent (the coordinating session, 2027-01-01, `ED-MB-0193`)."""
+    waves, wave, front = [0] * len(specs), 0, 0
+    for i in first:
+        lo, hi = _spec_span(specs[i])
+        width = hi - lo + 1
+        if front and abs(front + width - wall) >= abs(wall - front):
+            wave, front = wave + 1, 0
+        front += width
+        waves[i] = wave
+    return waves
+
+
+def _place(specs: list, classes: list, side: str, explicit: Optional[list] = None, formation: str = 'line', foe: tuple = (), wall: Optional[int] = None) -> None:
     """Write `starting_position` into each spec, in place, by the army's formation row (`place_posts`; the rule in the module docstring is the
     `line` row). Leaves the layout one centred line on the first row (`build_army` places the lot) if it does not fit the field.
     `explicit[i]` is the post unit `i` names, or None for its class's default. `foe` is the troop types of the OTHER army: the approach rule reads
-    the missile arms on either side (`opening_rows: auto`; A's row does not depend on it, so B's call is the one that reads it)."""
+    the missile arms on either side (`opening_rows: auto`; A's row does not depend on it, so B's call is the one that reads it). `wall` is how wide the enemy stands on a wall this army storms (None: it storms none), and deals its first line into `_waves`."""
     names = _posts_for(classes, explicit or [None] * len(specs), formation)
     f = _troops.formation(formation)
     frame = f['posts']
@@ -511,10 +536,10 @@ def _place(specs: list, classes: list, side: str, explicit: Optional[list] = Non
             rearmost = min(r for r, _c in place_posts(specs, names, formation, side, _A_FRONT_ROW - opening - 1 - (depth - 1) - ahead).values())
             opening = max(APPROACH_ROWS, opening - max(0, _MIN_ROW - rearmost))
         row = (_A_FRONT_ROW - opening - 1) - (depth - 1) - ahead
-    pos = place_posts(specs, names, formation, side, row)
+    pos = place_posts(specs, names, formation, side, row, waves=None if wall is None else _waves(specs, first, wall))
     for i, (r, c) in pos.items():
         cmin, cmax = _spec_span(specs[i])
-        if c + cmin < _MIN_COL or c + cmax > _MAX_COL:
+        if c + cmin < _MIN_COL or c + cmax > _MAX_COL or r + _rows_of(specs[i]) > BATTLEFIELD_SIZE:
             # Does not fit the layout: degrade to ONE centred line on the front row (`_centered_line_cols` fits or
             # compresses it to the field), keeping the opening distance, rather than raise.
             pos = {i: (row, c) for i, c in enumerate(_centered_line_cols(specs, _ANCHOR_COL))}
@@ -523,7 +548,7 @@ def _place(specs: list, classes: list, side: str, explicit: Optional[list] = Non
         specs[i]['starting_position'] = p
 
 
-def build_unit(oob: OrderOfBattle, name: str, side: str, *, morale_start: int, foe: Optional[OrderOfBattle] = None):
+def build_unit(oob: OrderOfBattle, name: str, side: str, *, morale_start: int, foe: Optional[OrderOfBattle] = None, wall: Optional[int] = None):
     """The `Army` for `oob` on `side` ('A' attacker, 'B' defender): `armies.build_army` over one spec per
     unit, placed by `_place`. `morale_start` is the side's season morale, applied to every subunit
     (`build_army` gives each its own copy). Army-level power/command/discipline are the season adapter's baseline;
@@ -531,13 +556,13 @@ def build_unit(oob: OrderOfBattle, name: str, side: str, *, morale_start: int, f
     the side's morale is every subunit's start, so a troop type's own morale preset (levy 2, knights 6) does not apply
     -- in the season morale is a fact about the SIDE (stance, loyalty, battle history, `massbattle._morale_start`);
     revert: pass no `morale` here so `Unit.of_type`'s preset applies.] `foe` is the army it will meet (None: one with no missile troops), read
-    only by the approach rule of a formation whose `opening_rows` is `auto`."""
+    only by the approach rule of a formation whose `opening_rows` is `auto`. `wall`: `_place`'s."""
     if side not in _SIDE_DIR:
         raise ValueError(f"side must be 'A' or 'B', got {side!r}")
     validate(oob)
     specs = [_spec_for(sf, oob.strategy) for sf in oob.units]
     classes = [class_of(sf.troop_type) for sf in oob.units]
-    _place(specs, classes, side, [sf.post for sf in oob.units], oob.formation, tuple(u.troop_type for u in foe.units) if foe is not None else ())
+    _place(specs, classes, side, [sf.post for sf in oob.units], oob.formation, tuple(u.troop_type for u in foe.units) if foe is not None else (), wall)
     army = build_army(specs, name, side, power=_UNIT_POWER, command=_UNIT_COMMAND, discipline=_UNIT_DISCIPLINE,
                       morale=morale_start, morale_start=morale_start,
                       commander=oob.commander, commander_post=oob.commander_post)

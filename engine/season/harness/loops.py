@@ -138,6 +138,7 @@ STEM_READS = {
     # Events (`entry_reading`, `_march_acts_lately`'s won field) through their causing acts
     "purview_or_occupation": (("Office.exists", "?"), ("Rung.exists", "?"), (EVENT, "?")) + _TENURE,
     "scope":        (("Office.exists", "?"),) + _TENURE,   # B24a.04: `sits_over`, the bench's ground, over the matter's place
+    "purview_or_within": (("Office.exists", "?"), ("Rung.exists", "?")) + _TENURE,
     "command":      (("Office.exists", "?"),) + _TENURE,   # B21.20: `world_q.commands`, over oaths, seat holds and place
     "bench":        (("Office.exists", "?"),) + _TENURE,
     "bench.size":   _TENURE,
@@ -170,7 +171,7 @@ STEM_READS = {
 #: point read the sources as ONE union, as `CHANNEL_READS` does, and list them among the blind spots.
 QUESTION_SOURCE_READS = {
     "claim_landed": (("Person.claim_ledger", "+"),) + _TENURE,   # the landing, filtered by reach
-    "asked":        (("Person.claim_ledger", "+"),),              # v12 B25.14: his own `interview.asked` claim of this tick or the last, unanswered (`world_q.asked_questions`)
+    "asked":        (("Person.claim_ledger", "+"),),              # v12 B25.14: what he remembers of the topic he was asked about (`decision/choose.py::what_they_answer`)
     "need":         _TENURE + (("Proposition.exists", "?"),),    # a live `commit` to an OUGHT
 }
 

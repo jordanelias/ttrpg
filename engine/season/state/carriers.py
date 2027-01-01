@@ -30,14 +30,14 @@ from ..data.days import DRAFT, MET, TALK, WROTE
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED, spends_form
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
-from ..data.rosters import (SHOWN_KEY, 
+from ..data.rosters import (SHOWN_KEY, PURSUITS,
     BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KIND_OPTIONAL, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
 )
 from ..gaps import Forbidden, Unowned, Unspecified
 from ...substrate.descriptors import ATTRIBUTE_CEILING, ATTRIBUTE_FLOOR, ATTRIBUTES
-from .ids import SeatId, draw_factory
+from .ids import H, SeatId, draw_factory
 
 
 @dataclass(frozen=True)
@@ -429,6 +429,14 @@ class Claim:
     # someone; `None` otherwise. `subject` is whoever DID it, except where `touched == subject`: the claim then says it was done TO him and is nobody's deed of
     # his. A claim of predicate `bested` (`contest_marks`) is the loser's own: `subject` won, `touched` lost. Stamped by WITNESS, carried by a telling. KEYWORD-ONLY.
     touched: Optional[str] = field(default=None, kw_only=True)
+    # `as_of` (LIES, KNOW-032) -- WHEN WHAT IS CLAIMED WAS SEEN TO BE SO, `(season, day)`, where that is not when this claim landed: a telling carries the time of the look it reports
+    # through every retelling. `None` on a claim nobody told. Read through `seen_at`. KEYWORD-ONLY.
+    as_of: Optional[tuple] = field(default=None, kw_only=True)
+
+    @property
+    def seen_at(self) -> tuple:
+        """The `(season, day)` this claim speaks of: its `as_of`, else when it landed."""
+        return (self.when, self.lap) if self.as_of is None else tuple(self.as_of)
 
     @property
     def teller(self) -> Optional[str]:
@@ -472,6 +480,7 @@ class Said(NamedTuple):
     chain: tuple = ()
     pairing: Any = None
     touched: Any = None      # v19 OWN DEED: `Claim.touched`, passed on with the deed it belongs to
+    as_of: Any = None        # LIES: `Claim.seen_at`, when the teller's word is of
 
 
 
@@ -629,20 +638,23 @@ class Question:
     plans: tuple = ()      # v19 PLANS: `((town, site kind), ...)`, the buildings the person may have a plan drawn for (`world_q.plans_open`); never hashed
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
-    card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
-    told_to: tuple = field(default=(), metadata={"unhashed": True})      # and whom the card's row says is told: a `to_named` verb answers it only said to one of them
+    card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on, and the people a vote in Parliament is between (`world_q.canvassing`); a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
+    told_to: tuple = field(default=(), metadata={"unhashed": True})      # `(((occasion, id), persons), ...)`: whom a `to_named` verb must be said to, to answer that occasion on that id
     card_done: tuple = field(default=(), metadata={"unhashed": True})      # and `(verb, id)` of what they have already done about it this season: a `once` row asks none of them again
+    pressed: tuple = field(default=(), metadata={"unhashed": True})      # ED-SE-0123: `(((occasion, id), reasons), ...)`: how many times over an occasion is worth answering (`world_q.reasons_to_yield`); once where it is not here
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
     flock: tuple = field(default=(), metadata={"unhashed": True})      # v19 HOLY PLACES: `((question, persons, spoken), ...)`, whom he may address on each (`world_q.pulpit`)
+    words: tuple = field(default=(), metadata={"unhashed": True})      # ORDERS, GO AND SEE: `((whom he was sent to ask after, who wants word, the claims he found, the order), ...)` (`world_q.sent_to_see`)
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     sworn: tuple = field(default=(), metadata={"unhashed": True})      # v19 ROLLS: `((Proposition id, predicate), ...)` of its referents, what each word would be given to
+    peaces: tuple = field(default=(), metadata={"unhashed": True})      # v19 WAR AND PEACE: of each peace offered to the head of a side, what it would cost them and what going on does (`world_q.peace_terms`)
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
         declaring no class) and then `card`'s, else the ids carried in `classes` as exactly `cls`, in their order."""
         if cls is None:
-            return tuple(dict.fromkeys(self.referents + self.card)) if self.card else self.referents
+            return tuple(dict.fromkeys((*self.referents, *self.card, *(x for x, *_ in self.words)))) if self.card or self.words else self.referents
         return tuple(r for r, c in self.classes if c == cls)
 
     def asked_about(self) -> tuple:
@@ -758,6 +770,8 @@ class Scene:
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what the person's own lines struck that he ranked above his lead act, and any it crosses; the docstring names it
+    visit: bool = False    # ED-FI-0059: a day about a whole town, with as many people as he would speak to, for one of his five
+    noes: dict = field(default_factory=dict)       # of a visit: `{who would not see him that day: their `Asked`}`, a no or another day, settled as `asked` is
 
     @property
     def slots(self) -> int:
@@ -784,7 +798,7 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(spends_form(a.form, a.verb) == MET for a in self.acts))
+        return int(self.visit or any(spends_form(a.form, a.verb) == MET for a in self.acts))
 
     @property
     def talk(self) -> int:
@@ -853,6 +867,9 @@ class Act:
     form: str = field(default="", kw_only=True)
     # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it as the stretch opened (`queries/world_q.py::other_party`). `None` for any other act.
     sent_to: Optional[str] = field(default=None, kw_only=True)
+    # FIELDWORK: WHERE IT WAS SAID, for an act done with somebody its doer went to in their town (`queries/world_q.py::calls_on`), settled as it is folded, since either may be elsewhere,
+    # held or dead by the time it is witnessed; `None`, where its doer stood. Out of equality, as `prompt` is. KEYWORD-ONLY.
+    at: Optional[str] = field(default=None, compare=False, kw_only=True, metadata={"unhashed": True})
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,
@@ -945,6 +962,56 @@ def generated_attributes(world_seed: int, pid: str, span: Any) -> dict:
     lo, hi = span
     draw = draw_factory(world_seed, lambda: 0)
     return {key: draw(pid, f"attr.generated:{key}").die(lo, hi) for key in ATTRIBUTES}
+
+
+def seed_pursuits(seed: int, case_id: str, pid: str) -> dict:
+    """WHAT ONE PERSON BELIEVES, DRAWN FROM THE CASE ID. `{conviction: weight}`, 1-3 entries.
+
+    ⚠ **THE SINGLE OWNER OF THIS DRAW (`CLAUDE.md` §8).** `stance` is empty in these worlds, so
+    this draw ALONE orders every candidate: a second copy of the formula would give two instruments
+    two different populations while both reported on "the corpus".
+
+    ⚠ THE PURPOSE STRING STAYS `axis:` THOUGH IT PICKS A CONVICTION. Changing it would re-draw
+    every person in the corpus and move every golden for a rename, not a behaviour --
+    `04 PART D row 35` cares about purpose UNIQUENESS, not spelling.
+
+    ⚠⚠ **ONE TO THREE CONVICTIONS, NOT ONE; #353 §14 IS WHERE THE RANGE COMES FROM:**
+    *"`convictions` | weights over the closed 13 | **1-3 primary + distributed**"*. With one, the
+    count of distinct axis directions is capped at the size of the roster, and 9 of the 13
+    convictions point within 60° of a common direction (`traditional+ sacred+ hierarchical+
+    instrumental-`), so a single-conviction person is one of about five characters. Two or three
+    COMBINE into vectors that are genuinely apart.
+
+    ⚠ THE COUNT ITSELF IS DRAWN, so cases differ in how many things their people care about.
+    Weights descend 0.9 / 0.5 / 0.3: "primary" is §14's own word for the first, and the rest are
+    the "distributed" remainder.
+
+    ⚠ THE WEIGHTS ARE OVER THE PURSUIT ROSTER, NOT OVER THE AXES. Seeding from `PURSUIT_AXES`
+    would hand every person a weight on `hierarchical_equal`, which is a basis vector and not
+    something anybody believes.
+    """
+    pursuits = sorted(PURSUITS)
+    # [JUSTIFIED: `16` is `int()`'s RADIX for H()'s blake2b hexdigest -- same as combat_seam.py:153. The `3` is #353 §14's own upper bound: "1-3 primary + distributed"]
+    n_conv = 1 + int(H(seed, 0, case_id, f"axis:{pid}:n"), 16) % 3
+    # [JUSTIFIED: a DESCENDING ladder, not three chosen magnitudes -- #353 §14 distinguishes the "primary" conviction from the "distributed" remainder and supplies no numbers. What the corpus needs is that the first outweighs the rest; 0.9 matches the single-conviction weight this replaced, so a 1-conviction case is unchanged by the ladder]
+    chosen, weights = {}, (0.9, 0.5, 0.3)
+    for k in range(n_conv):
+        purpose = f"axis:{pid}" if k == 0 else f"axis:{pid}:{k}"
+        # [JUSTIFIED: `16` is `int()`'s RADIX for H()'s hex digest -- same as combat_seam.py:153]
+        # ⚠⚠ A REPEATED PICK SILENTLY SHORTENS THE DRAW, AND THE FIX IS DELIBERATELY NOT APPLIED.
+        # `setdefault` is a no-op when the hash lands on a conviction already held, so an intended
+        # 3 becomes a 2 or a 1 and slot `k`'s weight is discarded.
+        #
+        # The fix (re-salt the purpose until the pick is not already held, bounded by the roster
+        # size) would MOVE THE WORLD: `build_realm(0).content_hash()` changes, since `build_realm`
+        # reaches this draw, and the creed-sweep table was measured under the current draw.
+        #
+        # RULED by Jordan, 2026-09-16: *"Conviction will be getting overhauled."* The overhaul is
+        # where this belongs -- it re-records whatever it moves, which this change on its own does
+        # not. Take it THEN, not before, and re-run the creed sweep when you do.
+        pick = int(H(seed, 0, case_id, purpose), 16) % len(pursuits)  # [JUSTIFIED: 16 is int()'s RADIX for H()'s blake2b hexdigest, stated in full above -- unchanged by this rename]
+        chosen.setdefault(pursuits[pick], weights[k])
+    return chosen
 
 
 def in_custody(tenures) -> bool:
@@ -1092,6 +1159,8 @@ class Person:
     # `ED-IN-0606` D: WHAT THIS PERSON WILL NOT DO, the verbs of their `npcs.yaml` row's `lines:`. Filled ONCE at world build (`boot/realm.py::_authored_lines`) and written nowhere in
     # play (`write_matrix.yaml`'s row has no step); empty for most. Read by `decision/choose.py::strike_scruples` and shown on the player's sheet.
     lines: tuple = ()
+    # THE QUARRELS OF THE REALM THEY HAVE NOT TAKEN A SIDE IN (`rosters.yaml: political_axes`), whatever their house's: their `npcs.yaml` row's `undecided:`, filled at world build as `lines` is. Read by `person_q.cause_against`.
+    undecided: tuple = ()
     # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None
@@ -1169,6 +1238,7 @@ class PersonInterior:
     claim_decay: int = 0
     remembered: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.remembered`, read-only (`kept_opinion`)
     lines: tuple = ()     # `Person.lines`
+    undecided: tuple = ()     # `Person.undecided`
 
     @property
     def is_cohort(self) -> bool:
@@ -1189,7 +1259,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
         p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
-        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines)
+        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines, p.undecided)
 
 
 def fade_of(p) -> tuple:

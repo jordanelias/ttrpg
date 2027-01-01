@@ -141,6 +141,24 @@ parish:
     tithe: {id: church_tithe, predicate: "is owed a tithe of the land", value: true}
     torn:  {id: church_torn, predicate: "reads the torn ground as a judgment", value: true}
 
+# WHAT EACH POST ASKS FOR (ED-FA-0158; Jordan's "aptitudes for different aspects of their post", ED-FA-0143): the skill its work mostly turns on (`main`) and those it also calls for (`also`), by the post's
+# name (a seat's `post:`). Whoever fills a post weighs what they believe a candidate can do at it, half from `main` and half from the mean of `also` (`decision/choose.py::fit_term`), and a newcomer is good at
+# a part or two of the post they stand behind (`loop/census.py`). `unasked` names the posts that ask for nothing in particular: birth fills them, or their work is no skill of this list (the Warden's).
+# Every post of a seat below is in one kind or in `unasked`. [ASSUMPTION; Jordan to correct: every row]
+post_kinds:
+  town_lord:  {main: management, also: [law, command, argue, inquiry], posts: [Lord]}
+  ruler:      {main: argue, also: [management, law, command], posts: [King, Duke, Duchess, Confessor]}
+  keeper:     {main: management, also: [law], posts: [Lord Treasurer, Lord Steward, Guild Comptroller, Kommerkiarios, Cardinal of Prudence]}
+  commander:  {main: command, also: [management], posts: [Royal Marshal, Grand Master, Military Jarl, Military Commander, Cardinal of Fortitude, Katepano]}
+  judge:      {main: law, also: [copying], posts: [Cardinal of Justice, Chief Parliamentary Clerk, Legal Advisor to Baralta, Senior Jarl of the Western Highlands, Skald-Chief, Knight of the Peace]}
+  finder:     {main: inquiry, also: [deceit, law], posts: ["Crown's Spymaster", Senior Inquisitor, Royal Investigator]}
+  agent:      {main: deceit, also: [arms, inquiry], posts: [Riskbreaker, Riskbreaker Commander]}
+  spokesman:  {main: argue, also: [], posts: ["Archbishop's Representative", Guild Leader, Commune Representative (Banneret), Leader]}
+  priest:     {main: argue, also: [healing], posts: [Parish Priest]}
+  guard:      {main: arms, also: [command], posts: [Royal Guard Captain]}
+  archivist:  {main: copying, also: [law], posts: [Cardinal of Temperance]}
+unasked: [Queen, Prince (Heir Apparent), Princess, Warden-Chief]
+
 meta:
   source: "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH)."
   derivation: "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md §A.13-§A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)"
@@ -428,12 +446,12 @@ seats:
     post:       "Lord"
     rung:       {territory: "T11"}
     body:       null
-    faction:    "Varfell"
+    faction:    "Hafenmark"
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-082"
+    holder:     null      # ED-SE-0119: the Duchess governs it herself until she gives it to somebody (after a season an acting lord keeps the post, as any empty one's); Njal Torberg held it while it was Varfell's
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
     note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
@@ -792,7 +810,7 @@ seats:
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  elected
     revocation: rung_above_same_faction
-    scope:      {duchy: "Varfell"}   # B24a.04: Jordan's ruling (2026-12-17, H-1601): one jarl may prosecute across the whole of the Western Highlands. [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- the Highlands read as Varfell, the duchy the jarls' territories (T4, T11, T12, T13) hang off]
+    scope:      {duchy: "Varfell"}   # B24a.04: Jordan's ruling (2026-12-17, H-1601): one jarl may prosecute across the whole of the Western Highlands. [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- the Highlands read as Varfell, the duchy the jarls' territories (T4, T12, T13) hang off; T11 is Hafenmark's (ED-SE-0119)]
     holder:     "NPC-073"
     obligees:   []
     source:     "faction_politics_v30.md; ED-637 rename to Björn Holdar"
@@ -892,7 +910,8 @@ seats:
     source:     "systems/world/reference/worldbuilding_v30.md §8 (\"informal\")"
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
-# v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised. The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
+# v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised, save where a row's
+# `raised_by:` names who had somebody of the place put in it before the game began (`boot/realm.py::seat_the_raised`; ED-SE-0119). The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
 # area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). No `revocation:` -- the head's
 # power to strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
   - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
@@ -905,7 +924,7 @@ seats:
   - {id: off_priest_terr_T8, post: "Parish Priest", rung: {territory: "T8"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T9, post: "Parish Priest", rung: {territory: "T9"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T10, post: "Parish Priest", rung: {territory: "T10"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
-  - {id: off_priest_terr_T11, post: "Parish Priest", rung: {territory: "T11"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - {id: off_priest_terr_T11, post: "Parish Priest", rung: {territory: "T11"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, raised_by: "NPC-050", obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH. ED-SE-0119: the Duchess had the Church installed here."}
   - {id: off_priest_terr_T12, post: "Parish Priest", rung: {territory: "T12"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T13, post: "Parish Priest", rung: {territory: "T13"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T14, post: "Parish Priest", rung: {territory: "T14"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}

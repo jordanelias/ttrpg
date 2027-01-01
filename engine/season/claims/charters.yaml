@@ -49,6 +49,10 @@ claims:
     holders: [NPC-050]
     record: {kind: dispensation, content: {terms: set_s_020, to: [p_npc_072], at: null, force: null, names_vote: true}}
     source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612. [ASSUMPTION; Jordan to correct: the person]"
+  - id: voter_028
+    holders: [NPC-050]
+    record: {kind: dispensation, content: {terms: set_s_028, to: [p_npc_072], at: null, force: null, names_vote: true}}
+    source: "Whoever this names casts the town's vote in Parliament. ED-IN-0612, ED-SE-0119. [ASSUMPTION; Jordan to correct: the person]"
   - id: voter_031
     holders: [NPC-052]
     record: {kind: dispensation, content: {terms: set_s_031, to: [p_npc_074], at: null, force: null, names_vote: true}}

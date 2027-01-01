@@ -95,11 +95,13 @@ class CapabilityRow:
     untrained: str
     grows_by: Tuple[str, ...]
     trained_at: Tuple[str, ...] = ()      # B22.13: the site or venue kinds a lesson in this skill is taken at; empty where the row names none (the term reads an empty list)
+    secret: bool = False                  # ED-FA-0158: nobody is known for it as the world is made
+    resisted: bool = True                 # ED-FA-0158: whoever it is done to resists with their own rank in it; `False`, as anybody would
 
 
 CAPABILITIES: Mapping[str, CapabilityRow] = MappingProxyType({
     name: CapabilityRow(r['kind'], r['gloss'], r['floor'], r['ceiling'],
-                        r['untrained'], tuple(r['grows_by']), tuple(r.get('trained_at', ())))
+                        r['untrained'], tuple(r['grows_by']), tuple(r.get('trained_at', ())), bool(r.get('secret')), r.get('resisted', True))
     for name, r in _DATA['capabilities']['rows'].items()})
 
 
@@ -214,11 +216,11 @@ AFFILIATION_CONCERNS = {c: tuple(ms) for c, ms in _DATA['affiliation_roster']['c
 # HERITAGE -- v10 CR-30 (ED-IN-0301). THE ONLY HERITAGE ROSTER IN THE ENGINE.
 # ---------------------------------------------------------------------------
 #: The descents `Person.heritage` is one of (`None` is unauthored, never a member), in registry order, and
-#: `{member: concern}` -- the affiliation concern each engages (a key of `AFFILIATION_CONCERNS`; the exporter
-#: refuses any other). A member absent from the mapping engages none. `engine/season/data/cast.py::heritage_of`
-#: refuses a cast value that is not a member.
+#: what a descent can count against somebody for: `HELD_LOW`, those the caste holds down, and `PEOPLE_OF`, `{member: the faction whose people it names}`. A member on neither counts for
+#: nothing. `engine/season/data/cast.py::heritage_of` refuses a cast value that is not a member.
 HERITAGES = tuple(_DATA['heritage_roster']['names'])
-HERITAGE_ENGAGES = dict(_DATA['heritage_roster']['engages'])
+HELD_LOW = tuple(_DATA['heritage_roster']['held_low'])
+PEOPLE_OF = dict(_DATA['heritage_roster']['people_of'])
 
 # ⚠ THERE IS NO ALIAS MAP, DELIBERATELY: a `{'Reason': 'Scholastic', 'Autonomy': 'Liberty'}` map
 # would decide a migration TWO AUTHORED SURFACES EXPLICITLY REFUSE:

@@ -48,7 +48,7 @@ optional argument) and `CombatRoundView` (what its per-round decider reads, hand
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
-from typing import Any, Callable, Mapping, NamedTuple, Optional
+from typing import Any, Callable, Mapping, NamedTuple, Optional, Sequence
 
 # THE MATTER'S TWO SIDES, signed toward `for` (the sign every `stake` and `believes` is read in), and the flip to the other: the one owner
 # the proceeding module, its host adapter, the person reads and the rite loader share.
@@ -217,7 +217,7 @@ class Present:
       * `side`         -- `"for"` | `"against"` | `None`   } the role is these two cells;
       * `decides`      -- he ADJUDICATES                    }
       * `focus`, `reason`, `attunement`, `presence`, `grace`, `will` -- his six attributes;
-      * `rank`         -- his rank in the proceeding's skill;
+      * `rank`         -- his rank in the proceeding's skill;  `law` -- his rank in law where he decides (ED-FA-0158), `None` unread;
       * `care`         -- `(want, hold, bond)` in 0..1: how much each kind of thing moves him (0.5 where none);
       * `stake`        -- `(want, hold, bond)` in -1..1: how THIS matter bears on him, toward `for`;
       * `bonds`        -- `((other person, -1..1), ...)`;
@@ -253,6 +253,7 @@ class Present:
     items: tuple = ()
     strain: float = 0.0
     backed: Optional[tuple] = None
+    law: Optional[float] = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1002,7 +1003,7 @@ DECIDE_ROLE = "combat.fight"
 @dataclass(frozen=True)
 class PlayHost:
     """THE HOST'S ONE OPTIONAL ARGUMENT for PLAYABLE (v10 REM-31, IN-46; A-25's *"a `game/` scene for which
-    the driver suspends"*). `SeasonDriver.season(..., host=)` threads it to ENCOUNTER alone, through
+    the driver suspends"*). `SeasonDriver.season(..., host=)` threads it to ENCOUNTER, and to RESOLVE for an act that opens a talk, through
     `_contest` and `seam/contest.py::contest` to the provider, the path `contest_max_depth` already takes.
       * `persons`  -- the ids the host plays. The mode is a PARTY TEST (`seam/wrappers/_entry.py::played_by`, where a played party's decider is chosen; `seam/wrappers/sigma.py` pre-filters its own speakers by `host.persons` first): a
                       scene either of whose parties is in this set is PLAYABLE for a role the host has a decider for; every other
@@ -1020,6 +1021,9 @@ class PlayHost:
     Nothing records the mode: no Event, id purpose, carrier or `RESOLVED` field names it."""
     persons: frozenset
     deciders: Mapping[str, Callable] = field(default_factory=dict)
+    asks: Optional[Callable[[str, Any, Any], bool]] = None      # `(person, Input, act) -> bool`: whether this talk is put to the player at all; where it is not, the person speaks for themselves, as with no host. `None`: always
+
+    ended: Optional[Callable[[Any, Sequence], None]] = None      # `(act, its Events)`: told what came of every act as it is folded, so a client can say how a talk went; a reader, and nothing is done with what it returns
 
     def decider_for(self, role: str) -> Optional[Callable]:
         """The host's decider for `role`, or `None` (the role is AUTOMATED for this host)."""
@@ -1473,6 +1477,7 @@ class SubsistInput:
     per_head: bool = False
     short_before: tuple = ()
     once_held: tuple = ()
+    hungers: Optional[tuple] = None     # ED-SE-0122: the kinds whose want harms a body (bread, never salt); None is every kind
 
 
 @dataclass(frozen=True)

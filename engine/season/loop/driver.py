@@ -12,18 +12,20 @@ binds the seven steps onto `SeasonDriver` and owns `resolvable_verbs`.
 """
 from __future__ import annotations
 
+import gc
+from contextlib import contextmanager
 from copy import deepcopy
 from typing import Any, Callable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.days import ROAD, YES, season_days, stretch_days
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, MOTION_LAPSED, VOTE_UNCAST, is_warrant
+from ..data.rosters import APPROACH_KINDS, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, is_warrant
 from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import a_stage_unmatured, causing_act
 from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
-from ..state.containment import home_map
+from ..state.containment import file_edges, home_map
 from ..state.gate import WARRANT_ACT, Token, may_warrant, purview_reaches
 from ..state.world import World
 from ..queries import cache, world_q
@@ -35,7 +37,7 @@ from ..queries.world_q import held_in_place, questions_for, restrained
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
 from ..loop.effects import EFFECTS
 from ..loop import effects_combat
-from ..loop.effects_information import last_known
+from ..queries.world_q import last_known
 from ..loop.effects_migration import MOVED
 from ..loop.predicates import REQUIRES_PREDICATES
 from .. import seam  # noqa: F401  -- registers the providers: importing `seam.wrappers` is what does it
@@ -165,12 +167,28 @@ def _may_recur(w: World, a) -> bool:
     return row is not None and (world_q.SITS in row.writes or (row.how == "sitting" and bool(world_q.docketed(w, subject_of(a)))))
 
 
+@contextmanager
+def _unswept():
+    """A stretch in which Python does not go looking for dead loops of objects. Each sweep reads over everything the world holds and a season sets off thousands, while nearly all it lets go is freed
+    without one. Nothing in the game reads when memory is freed."""
+    was = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was:
+            gc.enable()
+
+
 class SeasonDriver:
     """S23. Six steps, four barriers. DELIBERATE is a MAP, not a barrier; CENSUS SHARES
     WITNESS'S JOIN. S40.3/S44.3: NO RUNG GETS A CLOCK -- there is exactly one `season()`."""
 
     def __init__(self, w: World):
         self._served_once: set = set()          # v19 ARREST: what an officer has already met in serving a warrant
+        self._reply: Optional[Callable] = None    # FIELDWORK: how a played person answers a question put to them, this season's
+        self._minds: dict = {}
+        self._follow: Optional[Callable] = None   # FIELDWORK: a played person's own hand for what they ask next, by person id, this season's
         self._answer: Optional[Callable] = None   # the chooser's second entry, this season's
         self.w = w
         # THE `data/` LOADERS BEHIND ONE ENTRY (`04:131`, *"the ONE loader"*). Every run constructs
@@ -272,6 +290,7 @@ class SeasonDriver:
         self._holders: dict = {}
         # v17 M.C: `{person: {day, ...}}`, the days of this season each has something on (v17 M.D3: a day given to somebody who came to them among them).
         self._busy: dict = {}
+        self._host: Optional[Any] = None        # who plays whom, this season's
         # v17 M.D4: `{(person, day): how many callers they hear on it}`, of the days of this season in `_busy` they have given to others: such a day may still have room for another.
         self._heard: dict = {}
         # v17 M.D8: `{person: days}` he gives to others from the day being folded: what long work begun today is lengthened by (`loop/resolve.py::_hold_to`).
@@ -475,11 +494,14 @@ class SeasonDriver:
         DELIBERATE passed when it made this call itself."""
         w = self.w
         world_q.practice_index(w)       # built here, before the choosing: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.sat_through(w)          # likewise
+        file_edges(w)                   # likewise
         with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
             return {p.id: questions_for(w, p, self._deliberated_at.get(p.id))
                     for p in w.persons.values()}
 
     # -- one season --------------------------------------------------------
+    @_unswept()
     def season(self, choose, question,
                actorless: Optional[list[Event]] = None,
                contest_max_depth: Optional[int] = None,
@@ -503,8 +525,8 @@ class SeasonDriver:
         ⚠ **THE CONTROL IS `season_laps` 1**: one stretch of the whole season.
 
         ⚠ `host` (v10 REM-31, IN-46: the grid mode's suspension) IS THE PLAYABLE MODE'S ONE ARGUMENT
-        (`queries/inputs.py::PlayHost`), and it reaches ENCOUNTER ALONE: RESOLVE is called without it, so
-        the season can suspend at one step only, inside one provider call for one deferred act. `None` is
+        (`queries/inputs.py::PlayHost`). It reaches ENCOUNTER, and RESOLVE where an act opens a talk
+        (`loop/resolve.py::_contest`, `_sitting`, `_debated`, off `_host`), each inside one provider call for one act. `None` is
         AUTOMATED, every fight engine-decided. The suspension is a CALL-OUT: the lap's `acts`, `events`
         and `pending_matter` stay in this frame, and ENCOUNTER's token is minted ONCE, in the argument
         expression below, never kept, never re-minted on resume -- there is no resume but the decider's
@@ -513,6 +535,9 @@ class SeasonDriver:
         DELIBERATE's per-person map, which must not depend on the order it visits persons
         (`loop/deliberate.py::deliberation_order`)."""
         self._answer = getattr(choose, "answer", None)
+        self._reply = getattr(choose, "reply", None)
+        self._follow = getattr(choose, "follow", None)
+        self._host = host
         w = self.w
         # ⚠⚠ **THE DEPTH CAP IS THE CALLER'S AND THE DRIVER MUST NOT FILL IT IN.** `H-87`'s
         # `owner:` is *"the harness (the caller of `resolve`), per S39.3"* and its `site:` is
@@ -612,7 +637,7 @@ class SeasonDriver:
                 # `events` list, before the bookkeeping below, so a field battle's own outcome
                 # counts toward `_realised` and reaches the log/WITNESS fan-out exactly as any other
                 # verb's events do -- ENCOUNTER is not a second, parallel accounting.
-                # v10 REM-31: the host rides THIS call only -- the one step a PLAYABLE fight suspends at.
+                # v10 REM-31: the one step a PLAYABLE fight suspends at.
                 events = fallen + events + self.encounter(mint_token(w, WriteClass.ACTS), events,
                                                           contest_max_depth, host)
                 # ⚠⚠ **WHAT WAS REALISED, AS OPPOSED TO WHAT WAS ATTEMPTED -- KNOWABLE ONLY HERE,
@@ -639,7 +664,7 @@ class SeasonDriver:
                         _refused_acts.add(a.id)
                         if e.degree is None:
                             _turned.add(a.id)
-                        if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                        if e.degree is None and a.after is None and (e.kind == APPROACH_REFUSED or e.kind not in APPROACH_KINDS):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             if e.kind == FOLD_INELIGIBLE and (a.id in marched_off or a.actor in w.persons and world_q.on_road(w.persons[a.actor], a)):
                                 continue                    # he was marched off before the day came, and nobody refused him
                             _barred_acts.add(a.id)
@@ -647,12 +672,17 @@ class SeasonDriver:
                                 _no.add(a.id)
                     else:
                         _acted.add(a.id)
-                for a in acts:
+                ids = {a.id for a in acts}
+                for a in (*acts, *(x for sc in todays.values() for x in sc.acts if x.id in _no and x.id not in ids)):      # those asked on the way round a town, too
                     if a.id in _acted and a.id not in _refused_acts and not put_off(a.payload) and not _may_recur(w, a):       # v17 M.D5: an order put off is still to be answered
                         done = w.acts.get(a.id) or a      # ED-IN-0609: a march from beyond the border is stored as the march on the pass, so the town aimed at is still to be marched on
                         _key = opportunity_key(done.verb, subject_of(done), done.payload)
                         if _key is not None:        # an act that names nothing is never recorded
                             self._realised.setdefault(a.actor, set()).add(_key)
+                        # FIELDWORK: WHAT TWO PEOPLE HAVE ARGUED OUT RESTS, for the one argued with as for the one who argued, until they hear something new of it (`_closed_by_refusal`).
+                        _row, _with = VERB_TABLE[a.verb], _other_of(a)
+                        if _row.presses and a.via is None and _with in w.persons and not w.persons[_with].is_cohort:
+                            self._refused.setdefault(_with, {})[refusal_key(a.verb, subject_of(a), {_row.counterparty: a.actor}, None)] = (subject_of(a), None, w.tick, a.day, first, False, True)
                     elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
                         self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first,
                                                                           a.actor in w.persons and any(t.kind == DETAIN_KIND and t.until in (None, w.tick) for t in w.persons[a.actor].tenures), a.id in _no)
@@ -679,7 +709,11 @@ class SeasonDriver:
                 n_acts += len(acts) - len(ended)            # counted on the day it began
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
             _mark = len(w.log)
+            happened.extend(self.tell_strife(mint_token(w, WriteClass.CALENDAR)))      # the Chronicle: a trouble past its line is made known as the stretch ends
+            self.stamp_day(_mark, self.day)
+            _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
+            settled_in(w, mint_token(w, WriteClass.INTERIOR), last == season_days(w.fixtures))
             self.stamp_day(_mark, last)             # what WITNESS logged (its deposits), at the stretch's end
             pending_matter = []
             n_events += len(happened)
@@ -699,7 +733,7 @@ class SeasonDriver:
         # SEASON-LEVEL FIGURE and no Event carries a lap (`D-21`: the lap index is a driver
         # local; `Claim.lap` is the one carrier field, because `questions_for`'s `since` reads it).
         return dict(acts=n_acts, events=n_events, rounds=laps,
-                    deposits=deposits, hash=w.content_hash(), endings=endings, near=near)
+                    deposits=deposits, endings=endings, near=near)
 
 # ---------------------------------------------------------------------------
 # THE SEVEN STEPS, BOUND BACK ONTO THE CLASS (unit L5, ED-IN-0206; the seventh, `encounter`,
@@ -728,7 +762,8 @@ from .encounter import encounter                                         # noqa:
 from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa: E402
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
-from .witness import keep_holders, witness                                              # noqa: E402
+from .strife_cards import tell_strife                                     # noqa: E402
+from .witness import keep_holders, settled_in, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
 SeasonDriver.arrivals, SeasonDriver.fall_due = arrivals, fall_due
@@ -737,6 +772,7 @@ SeasonDriver.deliberate = deliberate
 SeasonDriver.resolve = resolve
 # `SeasonDriver.encounter` IS `encounter.encounter` after this line, not a delegating stub.
 SeasonDriver.encounter = encounter
+SeasonDriver.tell_strife = tell_strife
 SeasonDriver.witness = witness
 SeasonDriver.keep_holders = keep_holders
 SeasonDriver.census = census

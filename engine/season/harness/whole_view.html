@@ -24,10 +24,11 @@ input{font:inherit;width:100%;max-width:520px;padding:10px 12px;border:1.5px sol
 @media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
 </style></head><body>
 <header><h1>The whole record</h1><p id="sub"></p><nav id="nav" aria-label="Parts of the record"></nav></header>
-<main><div id="trail"></div><div id="view"></div></main>
-<script id="data" type="application/json">__DATA__</script>
-<script>{
-const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
+<main><div id="trail"></div><div id="view"><p>Opening the record. If this stays, the browser is too old to open it; use a current one.</p></div></main>
+<script id="data" type="text/plain">__DATA__</script>
+<script type="module">
+const packed = Uint8Array.from(atob(document.getElementById('data').textContent), c => c.charCodeAt(0));
+const D = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json(), $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '', words = s => s.replace(/_/g, ' ');
 const CREED = {solmund_orthodoxy: 'Solmund', einhir_restoration: 'The old faith'};
@@ -75,6 +76,7 @@ const title = t => {
 };
 const lineOf = l => {
   const parts = [];
+  if (l.axis) return `powers on both sides of it ordering for their own within ${l.within} seasons`;
   if (l.within && !l.many) return `more refused than obeyed in ${l.within} seasons, and at least ${l.least}`;
   if (l.least && !l.of) return `${l.least} kinds of trouble at once`;
   if (l.of) parts.push(`${words(l.of)}, in ${l.share[0] ? `more than ${l.share[0]} in ${l.share[1]}` : 'any'} of the places it can stand in one ${l.over.join(' or ')}, and at least ${l.least}`);
@@ -86,7 +88,7 @@ const lineOf = l => {
 };
 const ends = list => [Math.min(...list.map(t => t.opened)), list.some(t => t.closed == null) ? null : Math.max(...list.map(t => t.closed))];
 const larger = (a, b) => within(b).length - within(a).length || (a.closed != null) - (b.closed != null) || b.opened - a.opened;
-const strifeRow = r => { const all = within(r); return row(`<b>${link('strife', r.i, title(r))}</b>`, span(...ends(all)), `${esc(nameOf(r.place))}. ${all.length > 1 ? `${all.length} troubles in it` : esc(cap(words(r.kind)))}`); };
+const strifeRow = r => { const all = within(r); return row(`<b>${link('strife', r.i, title(r))}</b>`, span(...ends(all)), `${esc(r.place ? nameOf(r.place) : 'The realm')}. ${all.length > 1 ? `${all.length} troubles in it` : esc(cap(words(r.kind)))}`); };
 const troubleRow = t => row(`<b>${link('strife', t.root, title(t))}</b>`, span(t.opened, t.closed));
 
 // -- figures
@@ -158,6 +160,8 @@ const PARTS = {
     + `<h3>Troubles</h3>` + table(['Trouble', 'Strife', 'Its line', 'Card it plays', 'In this world'], Object.entries(D.trouble_kinds).map(([k, r]) => {
       const seen = troubles.filter(t => t.kind === k); return [`<b>${esc(cap(words(k)))}</b>`, DECK[r.deck], esc(lineOf(r.line)), esc(r.card || 'none'), seen.length ? `${seen.length}, ${seen.filter(t => t.past).length} past the line` : '<span class="dim">none</span>'];
     }))],
+  believed: ['What they believed', () => `<h2>What they believed, beside what was so</h2><p>Of who did a thing, who holds a post or a place, and who is dead. What did not agree comes first.</p>`
+    + table(['Whose belief', 'What they held', 'What was so'], [...D.believed].sort((a, b) => a[3] - b[3]).map(([who, held, so, agrees]) => [esc(who), agrees ? esc(held) : `<span class="hit">${esc(held)}</span>`, esc(so)]))],
   acts: ['Every act', () => `<h2>Every act</h2><p>${keys.length.toLocaleString('en-CA')} acts and happenings.</p><input id="find" aria-label="Search the acts" placeholder="Search by person, place or deed"><div id="found"></div>`],
 };
 
@@ -165,13 +169,14 @@ const PARTS = {
 const ONE = {
   strife(id) {
     const r = troubles[id], all = r && within(r).sort((a, b) => a.opened - b.opened);
-    return r && ['strife', `<h2>${esc(title(r))}</h2><p>${DECK[r.deck]}. ${esc(nameOf(r.place))}. ${span(...ends(all))}.</p>` + all.map(t => {
+    return r && ['strife', `<h2>${esc(title(r))}</h2><p>${DECK[r.deck]}. ${esc(r.place ? nameOf(r.place) : 'The realm')}. ${span(...ends(all))}.</p>` + all.map(t => {
       const a = D.acts[t.opener], next = followed[t.opener] || [];
-      const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : t.closer === t.opener ? 'By the same act that opened it' : act(t.closer);
-      return `<h3>${esc(title(t))}</h3><dl><dt>Where and when</dt><dd>${thing(t.place)}; ${span(t.opened, t.closed)}</dd><dt>Who</dt><dd>${t.sides.map(thing).join('; ') || 'nobody'}</dd>
+      const end = t.closed == null ? 'Still open' : t.lost ? `It last stood at the close of ${esc(season(t.closed))}. The record after that does not say how it ended.` : D.acts[t.closer]?.season < t.closed ? `Time ended it. The last of it: ${act(t.closer)}` : t.closer === t.opener ? 'By the same act that opened it' : act(t.closer);
+      return `<h3>${esc(title(t))}</h3><dl><dt>Where and when</dt><dd>${t.place ? thing(t.place) : 'The realm'}; ${span(t.opened, t.closed)}</dd><dt>Who</dt><dd>${t.sides.map(thing).join('; ') || 'nobody'}</dd>
         <dt>Its line</dt><dd>${esc(lineOf(D.trouble_kinds[t.kind].line))}${t.past ? `: <span class="hit">passed${t.line_season == null ? '' : ', ' + esc(season(t.line_season))}</span>; plays <i>${esc(t.card || 'no card')}</i>` : t.past === false ? ': not passed' : ''}${t.closed == null && t.deadline != null ? `. Time runs out: ${esc(season(t.deadline))}` : ''}</dd>
+        ${t.told?.length ? `<dt>Made known</dt><dd>${t.told.map(u => `<div>${act(u)}</div>`).join('')}</dd>` : ''}
         <dt>Following from</dt><dd>${(a?.led || []).slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${more(a?.led || [], 6)}</dd>
-        <dt>What opened it</dt><dd>${act(t.opener)}${a?.why.length ? `<div class="dim">${esc(cap(a.why.join('; ')))}</div>` : ''}</dd>
+        <dt>What opened it</dt><dd>${act(t.opener)}${t.why ? `: ${esc(t.why)}` : ''}${a?.why.length ? `<div class="dim">${esc(cap(a.why.join('; ')))}</div>` : ''}</dd>
         <dt>What followed</dt><dd>${next.slice(0, 6).map(u => `<div>${act(u)}</div>`).join('') || '<span class="dim">nothing recorded</span>'}${next.length > 6 ? `<div>${link('act', t.opener, `and ${next.length - 6} more`)}</div>` : ''}</dd>
         <dt>How it ended</dt><dd>${end}</dd></dl>`;
     }).join('')];
@@ -188,6 +193,11 @@ const ONE = {
   person(id) {
     const p = D.people[id], posts = Object.entries(D.courses.post).filter(([, c]) => c.some(v => v?.[0] === id));
     return p && ['people', `<h2>${esc(nameOf(id))}</h2><p>${p.alive ? p.house ? `Of ${esc(nameOf(p.house))}.` : '' : '<span class="hit">Dead.</span>'} ${posts.map(([k, c]) => esc(cap(nameOf(k))) + (c.at(-1)?.[0] === id ? '' : p.alive ? ', no longer' : ', formerly')).join('; ')}</p>${figuresOf(id)}
+      ${D.aims.some(a => a[0] === id) ? `<h3>What they were after</h3>${D.aims.filter(a => a[0] === id).sort((a, b) => a[3] - b[3]).map(([, aim, text, from, to, stands]) => {
+        const done = keys.filter(k => D.acts[k].who === id && D.acts[k].aim === aim && D.acts[k].season >= from && D.acts[k].season <= to);
+        return row(esc(cap(text)), esc(stands === 'past' ? `${season(from)} to ${season(to)}` : `since ${season(from)}`),
+          (stands === 'rests' ? 'Still bound to it, but it is settled or waits on another. ' : '') + (done.length ? `${done.length} act${done.length > 1 ? 's' : ''} aimed straight at it: ${done.slice(-3).map(act).join('; ')}${done.length > 3 ? '; and earlier ones' : ''}` : 'No act is recorded as aimed straight at it.'));
+      }).join('')}` : ''}
       <h3>Troubles they are in</h3>${none(troubles.filter(t => t.sides.includes(id)).map(troubleRow))}<h3>What they did</h3>${largest(keys.filter(k => D.acts[k].who === id))}`];
   },
   act(id) {
@@ -215,8 +225,8 @@ function find() {
   $('found').innerHTML = `<p class="dim">${hits.length.toLocaleString('en-CA')} found</p>${largest(hits, 60)}`;
 }
 function go() {
-  const [part, id] = location.hash.slice(1).split('/').map(decodeURIComponent), one = id != null && ONE[part]?.(id), top = one ? one[0] : PARTS[part] ? part : 'era';
-  $('nav').innerHTML = Object.entries(PARTS).map(([k, [n]]) => `<a href="#${k}" ${k === top ? 'aria-current="page"' : ''}>${n}</a>`).join('');
+  const [part, id] = location.hash.slice(1).split('/').map(decodeURIComponent), one = id != null && ONE[part]?.(id), top = one ? one[0] : PARTS[part] && (part !== 'believed' || D.believed) ? part : 'era';
+  $('nav').innerHTML = Object.entries(PARTS).filter(([k]) => k !== 'believed' || D.believed).map(([k, [n]]) => `<a href="#${k}" ${k === top ? 'aria-current="page"' : ''}>${n}</a>`).join('');
   $('trail').innerHTML = one ? `${link('era', null, 'Era')} › ${link(top, null, PARTS[top][0])}` : '';
   $('view').innerHTML = one ? one[1] : PARTS[top][1]();
   if (!one && top === 'acts') { $('find').oninput = find; find(); }
@@ -224,4 +234,4 @@ function go() {
 }
 $('sub').textContent = `World ${D.seed}, after ${D.played} season${D.played > 1 ? 's' : ''}: ${D.counts.acts.toLocaleString('en-CA')} acts. Everything here is so in that world, whoever knows it.`;
 addEventListener('hashchange', go); go();
-}</script></body></html>
+</script></body></html>

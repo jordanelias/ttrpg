@@ -28,9 +28,12 @@ def _argue(w, i, label="persuasion"):
                                  proceeds=(ROWS["conversation"], "full", None, None), topic="m1")
 
 
-def _sentenced_world(sentences: int, fx=DEFAULT_FIXTURES):
+WEIGHTY = DEFAULT_FIXTURES.sweep("sentence_gain", 25.0)      # one sentence worth the whole scale: a kind counts once however many are held (ED-SC-0109)
+
+
+def _sentenced_world(sentences: int, fx=WEIGHTY):
     """`p_mid` holds `sentences` told sentences of `p_low` (`matter.determined` deed claims, no sighting, so no judge is paired) and no stance
-    toward him: his stored regard for `p_low` is 0 and his computed regard is `-sentence_gain x sentences` (`person_q.sentenced_deeds`)."""
+    toward him: his stored regard for `p_low` is 0 and his computed regard is `-sentence_gain` for any number of them (`person_q.sentenced_deeds`)."""
     w = PR.tiny_world(fx)
     for i in range(sentences):
         w.persons["p_mid"].ledger.append(Claim(f"c_sent{i}", "p_mid", "p_low", "matter.determined", True, 0, "told_by", 3, "own"))
@@ -44,24 +47,24 @@ def _hearer(w):
 
 def test_a_hearers_regard_beyond_his_stance_moves_his_tie_his_start_and_the_argument():
     """Jordan's *opinion of the teller* (B28.34): the hearer's tie to the arguer reads his REGARD (`person_q.regard`), not his stance alone. Two
-    hearers with the same stance (none), one holding 25 sentences of the arguer: at the shipped `sentence_gain` his `bonds` and his stake's
+    hearers with the same stance (none), one holding a sentence of the arguer, worth 25 steps: his `bonds` and his stake's
     `bond` read -1 against the other's 0 and -0.6 (the party's floor), his start is lower, and over 40 paired keyed draws the argument is carried
     less often and its margins sum lower. CONTROL: at `sentence_gain` 0 the same ledger gives the plain hearer's stake, bonds, start and bands."""
-    plain, sentenced = _hearer(_sentenced_world(0)), _hearer(_sentenced_world(25))
-    assert person_q.stance_toward(_sentenced_world(25).persons["p_mid"], "p_low") == 0.0
+    plain, sentenced = _hearer(_sentenced_world(0)), _hearer(_sentenced_world(1))
+    assert person_q.stance_toward(_sentenced_world(1).persons["p_mid"], "p_low") == 0.0
     assert dict(sentenced.bonds)["p_low"] == -1.0 and "p_low" not in dict(plain.bonds)
     assert (plain.stake[2], sentenced.stake[2]) == (-3 * person_q.PARTY_STAKE, -1.0)
     assert plain.stake[:2] == sentenced.stake[:2] and sentenced.start < plain.start
     off = DEFAULT_FIXTURES.sweep("sentence_gain", 0.0)
-    control = _hearer(_sentenced_world(25, off))
+    control = _hearer(_sentenced_world(1, off))
     assert (control.stake, control.bonds, control.start) == (plain.stake, plain.bonds, plain.start)
 
-    def read(sentences, fx=DEFAULT_FIXTURES):
+    def read(sentences, fx=WEIGHTY):
         outs = [_argue(_sentenced_world(sentences, fx), i) for i in range(40)]
         return collections.Counter(str(degree_of(o)) for o in outs), sum(o["settled_margin"] for o in outs)
-    (bands0, m0), (bands25, m25), (bands_off, m_off) = read(0), read(25), read(25, off)
-    assert sum(bands25[b] for b in CARRIED) < sum(bands0[b] for b in CARRIED), (bands0, bands25)
-    assert m25 < m0
+    (bands0, m0), (bands1, m1), (bands_off, m_off) = read(0), read(1), read(1, off)
+    assert sum(bands1[b] for b in CARRIED) < sum(bands0[b] for b in CARRIED), (bands0, bands1)
+    assert m1 < m0
     assert (bands_off, m_off) == (bands0, m0)
 
 

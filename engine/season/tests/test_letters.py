@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import pytest
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+
 from ..data.days import REPLY, WROTE
 from ..data.matrix import Step, WriteClass
 from ..harness.flat_fold import flat_fold
@@ -156,6 +158,13 @@ def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     w.under_way.clear()
     send(d, token, [(WHO, e, "document_key")], {}, "document_key")
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 13))]
+    # and one riding to the very town it is written in reads it on arriving
+    w.under_way.clear()
+    p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 30), to=HOME, by=(HOME,))
+    d.act_of["ev2"] = w.acts.append(Act("word", DUKE, "tell", payload={"subject": WHO, "to": WHO}, day=10, form="reply", sent_to=WHO))
+    told = Event("ev2", "news.told", [], ["word"], 0, degree=DEGREE_LABEL[Degree.SUCCESS], day=10)
+    send(d, token, [(DUKE, told, "co_located")], {}, "document_key")
+    assert (WHO, (0, 30)) in [(x.to, x.until) for x in w.under_way]
 
 
 def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_nobody_it_was_for():
@@ -448,6 +457,12 @@ def test_word_that_found_its_reader_dead_and_that_no_one_wrote_goes_back_to_no_o
     w.log.append(Event("ev", "person.died", [], [ROOT], 0, day=80))
     w.under_way[:] = [Letter("ev", "p_gone", "document_key", (0, 80), (0, 86))]
     assert deliver(d, mint_token(w, WriteClass.INTERIOR), 90).lapsed == [] and w.under_way == []
+    # nor does word of men levied from a town or of a post filled, which has an act behind it and no writer: whoever did it does not learn by it who has died
+    w.acts.append(Act("done", DUKE, "recruit", payload={"subject": "army_x"}, day=80))
+    for kind in ("men.levied", "tenure.opened", "succession.claimed"):
+        w.log.append(Event(f"ev_{kind}", kind, [], ["done"], 0, day=80))
+        w.under_way[:] = [Letter(f"ev_{kind}", "p_gone", "document_key", (0, 80), (0, 86))]
+        assert deliver(d, mint_token(w, WriteClass.INTERIOR), 90).lapsed == [], kind
 
 
 def test_a_town_entered_by_an_enemy_is_told_to_its_lord():

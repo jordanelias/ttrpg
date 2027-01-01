@@ -2,31 +2,29 @@
 
 A reader over a finished World. It changes nothing in it, no choice consults it, and it knows everything that is so, whoever knows it in the world: it is for the director and for development, and is
 closed to a player in play (A-49). What happened is read off the log and the act store; how things stood at each season's close is read off the dated readings (`World.readings`), never worked out again.
-`record(w, names)` gives it as plain data, and `page(data)` as one page that needs nothing else (`whole_view.html`, which holds every word that is the page's own).
+`record(w, names)` gives it as plain data, and `record_page.page` makes one page of it that needs nothing else (`whole_view.html`, which holds every word that is the page's own).
 
 `python -m engine.season.harness.whole_view --seed 1 --seasons 4 --out FILE.html`
 """
 from __future__ import annotations
 
 import argparse
-import json
 from collections import defaultdict
 from pathlib import Path
 from typing import Optional
 
-from ..boot.realm import build_realm
 from ..data import tensions
-from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR, TROUBLE_KINDS
-from ..data.states import FIGURES
-from ..queries import states_q, world_q
+from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR
+from ..data.states import FIGURES, TROUBLE_KINDS
+from ..queries import states_q, trouble_q, world_q
 from ..state.carriers import subject_of
 from ..state.ledgers import present_confidence
 from . import chronicle as CH
-from . import storybar as SB
 from .act_render import Words
+from .known import beside
+from .record_page import page, played
 
 PAGE = Path(__file__).with_suffix(".html")
-DATA_MARK = "__DATA__"
 
 #: The figure a write moves, by the field written: what lets a crossing name the act that made it. A figure worked out from many things at once has none.
 MOVED_BY = {"body": "health", "scar": "scars", "condition": "building"}
@@ -115,6 +113,8 @@ def _acts(w, words: Words) -> tuple:
         e = max(events, key=lambda e: size.get(e.kind, 0))
         if e.kind == "card.drawn" and e.observed:
             text = f"At {words.name(e.observed[0].subject)}, {cards.get(str(e.observed[0].predicate).partition(':')[2], 'something befell the place')}"
+        elif e.kind == trouble_q.STRIFE_TOLD:
+            text = f"Word went out to the realm: {words.strife(e.observed[0].subject, e.observed[0].predicate, e.observed[0].value)}"
         elif a is not None:
             text = words.act(a, e.kind, e.changes[0].subject if e.changes else None, tuple(c.subject for c in e.changes))
         elif e.kind == "body.changed" and (health := next((o for o in e.observed if o.predicate == "body"), None)) is not None:
@@ -123,14 +123,16 @@ def _acts(w, words: Words) -> tuple:
             text = words.fact(e.kind, "", words.name(CH._about_of(e)) if CH._about_of(e) else "", "")
         why = [f"because {said}" for said in words.because(a.decided.split("+"))] if a is not None and a.decided else []
         asked = getattr(w.acts.scene_of(a.id), "occasion", None) if a is not None else None
+        aim = None
         if asked is not None and asked.source == "need" and asked.about in w.propositions and subject_of(a) in asked.asked_about():     # else the aim is not what this act was about
-            why.insert(0, f"in pursuit of {words.proposition(asked.about)}")
+            aim = asked.about
+            why.insert(0, f"in pursuit of {words.proposition(aim)}")
         if a is not None and a.prompt:
             led = [a.prompt]
         else:                      # what befalls by the season (a card, a wearing away, a term's end) cites its own last time, which did not cause it
             led = [c for c in events[0].causes if a is not None or kind_of.get(c) != events[0].kind]
         rows[k] = {"text": text[:1].upper() + text[1:], "season": events[0].emitted_at, "who": a.actor if a is not None else None,
-                   "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)),
+                   "place": words.where(a.actor, events[0].emitted_at) if a is not None else words.place(CH._about_of(e) or ""), "why": list(dict.fromkeys(why)), "aim": aim,
                    "led": [u for u in dict.fromkeys(item_of.get(c, c) for c in led) if u in items and u != k],
                    "changed": [[words.name(c.subject), _field(c, x.emitted_at, words.tenures), *_from_to(c)] for x in events for c in x.changes],
                    "know": len(know[k]), "size": max(size.get(x.kind, 0) for x in events), "kinds": sorted({x.kind for x in events} & set(JUDGED))}
@@ -139,15 +141,20 @@ def _acts(w, words: Words) -> tuple:
 
 def _troubles(w, words: Words, item_of: dict) -> list:
     """Every trouble the record holds, each with the one it grew from (`root`), and any that stood at a season's close and that the record no longer shows, marked `lost` with the last season it stood."""
-    rows = world_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
+    why = {e.id: o.value for e in w.log for o in e.observed if o.predicate == world_q.HUNGER_CAUSE}
+    rows = trouble_q.every_trouble(w, w.tick - 1)          # as of the last season played: read a season later, a harvest not yet taken would count
     key = lambda t: (t.kind, t.place, t.sides, t.opened)
     at = {key(t): i for i, t in enumerate(rows)}
+    told: dict = {}                                         # (place, the card's predicate) -> the items that told of it, or that it was over
+    for _i, e in w.log.of_kinds((trouble_q.STRIFE_TOLD,)):
+        told.setdefault((e.observed[0].subject, e.observed[0].predicate), []).append((e.emitted_at, item_of[e.id]))
     out = []
     for t in rows:
-        row, over = TROUBLE_KINDS[t.kind], world_q.trouble_over(w, t, rows)
+        row, over = TROUBLE_KINDS[t.kind], trouble_q.trouble_over(w, t, rows)
         out.append({"kind": t.kind, "deck": row.deck, "card": row.card, "place": t.place, "sides": list(t.sides), "opened": t.opened_season, "closed": t.closed_season,
-                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "past": world_q.past_line(t, w.tick - 1), "line_season": world_q.line_season(t),
-                    "deadline": world_q.deadline_of(w, t), "root": at[key(world_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
+                    "opener": item_of.get(t.opened), "closer": item_of.get(t.closed), "why": why.get(t.opened), "past": trouble_q.past_line(t, w.tick - 1), "line_season": trouble_q.line_season(t),
+                    "deadline": trouble_q.deadline_of(w, t),
+                    "told": [i for season, i in told.get((t.place, trouble_q.card_predicate(t)), ()) if season >= t.opened_season and (t.closed_season is None or season <= t.closed_season + 1)], "root": at[key(trouble_q.strife_of(w, t, rows))], "over": None if over is None else at.get(key(over))})
     last: dict = {}
     for r in w.readings:
         for kind, place, sides, opened, season in r["troubles"]:
@@ -155,7 +162,25 @@ def _troubles(w, words: Words, item_of: dict) -> list:
                 last[kind, place, sides, opened] = season, r["season"]
     for (kind, place, sides, opened), (began, stood) in last.items():
         out.append({"kind": kind, "deck": TROUBLE_KINDS[kind].deck, "card": TROUBLE_KINDS[kind].card, "place": place, "sides": list(sides), "opened": began, "closed": stood, "opener": item_of.get(opened),
-                    "closer": None, "past": None, "line_season": None, "deadline": None, "root": len(out), "over": None, "lost": True})
+                    "closer": None, "why": why.get(opened), "past": None, "line_season": None, "deadline": None, "root": len(out), "over": None, "lost": True})
+    return out
+
+
+def _aims(w, words: Words) -> list:
+    """`[who, the aim, its words, the first season of a stretch in which they were bound to it, the last, how it stands]`, one row a stretch, by `world_q.ambitions` as each season stood. How it stands: `held`
+    where they pursue it now; `rests` where they are bound to it still and it is settled, or waits on another want of theirs; else `past`. The dead's are gone with them."""
+    out = []
+    for pid, p in sorted(w.persons.items()):
+        if p.is_cohort:
+            continue
+        bound, now, runs = {t.object for t in p.tenures if t.kind == "commit" and t.live}, world_q.ambitions(w, p), {}
+        for season in range(w.tick):
+            for aim in world_q.ambitions(w, p, at=season):
+                if runs.setdefault(aim, []) and runs[aim][-1][1] == season - 1:
+                    runs[aim][-1][1] = season
+                else:
+                    runs[aim].append([season, season])
+        out += [[pid, aim, words.proposition(aim), a, b, "past" if b < w.tick - 1 or aim not in bound else "held" if aim in now else "rests"] for aim, rs in runs.items() for a, b in rs]
     return out
 
 
@@ -178,14 +203,9 @@ def record(w, names: Optional[dict] = None) -> dict:
             "counts": {"events": len(w.log), "acts": sum(a["who"] is not None for a in acts.values())},
             "figures": {k: {**f._asdict(), "lines": {n: v[0] / v[1] if isinstance(v, tuple) else v for n, v in f.lines.items()}} for k, f in FIGURES.items()},
             "courses": courses, "crossings": crossings(w, moved), "creeds": {k: _num(v) for k, v in states_q.realm_creed_shares(w).items()},
-            "trouble_kinds": {k: {"deck": r.deck, "card": r.card, "line": r.line} for k, r in TROUBLE_KINDS.items()}, "troubles": troubles, "acts": acts,
+            "trouble_kinds": {k: {"deck": r.deck, "card": r.card, "line": r.line} for k, r in TROUBLE_KINDS.items()}, "troubles": troubles, "acts": acts, "aims": _aims(w, words),
             "judges": {a.id: (world_q.seat_faction(w, a.via) if a.via else world_q.faction_holding(w, a.actor)) or "" for a in w.acts if a.id in acts and acts[a.id]["kinds"]},
             "places": {r: {"kind": g.kind, "above": above[r]} for r, g in w.rungs.items()}, "people": people, "names": {x: words.name(x) for x in sorted(map(str, shown))}}
-
-
-def page(data: dict) -> str:
-    """The page with `data` in it. A `</` inside the data would close the script that holds it."""
-    return PAGE.read_text(encoding="utf-8").replace(DATA_MARK, json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/"))
 
 
 def main(argv=None) -> int:
@@ -193,16 +213,14 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--seasons", type=int, required=True)
     ap.add_argument("--cap", type=int, default=None, help="build_realm's cast cap; omitted, the full realm")
+    ap.add_argument("--lived", nargs="+", metavar="PERSON", help="whom a player has been in it: the world is taken as given up, and what they believed is set beside what was so")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    w = build_realm(args.seed, args.cap)
-    names: dict = {}
-
-    def seen(world, *_):
-        names.update({pid: p.name for pid, p in world.persons.items() if p.name})
-    seen(w)
-    SB.drive(args.seed, args.seasons, "off", on_season=seen, world=w)
-    args.out.write_text(page(record(w, names)), encoding="utf-8")
+    w, names = played(args.seed, args.seasons, args.cap)
+    data = record(w, names)
+    if args.lived:
+        data["believed"] = beside(w, tuple(args.lived), "given up", Words(w, CH.telling(), names))
+    args.out.write_text(page(data, PAGE), encoding="utf-8")
     print(f"{args.out}: {args.out.stat().st_size // 1024} KB")
     return 0
 

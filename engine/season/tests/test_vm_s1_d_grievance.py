@@ -56,6 +56,7 @@ import pytest
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ._every_reason import every_reason
+from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS, ENDING_UNDECIDED
 from ..data.verbs import VERB_TABLE
@@ -191,6 +192,71 @@ def test_a_word_against_his_own_lean_is_chosen_the_less():
         return CH.score_terms(p, c, w.fixtures, CH.deliberation_memo(p, w.fixtures), None, q)[1]
     assert stance("plot.laid") < stance("keeps the peace")
     assert stance("plot.laid", 0.0) == stance("keeps the peace", 0.0)
+
+
+def test_nobody_signs_as_readily_for_the_other_side_s_cause(monkeypatch):
+    """A pledge, an order and an offer are each weighed by what they are for, by one reading (`person_q.cause_against`): the Confessor's for the Restoration's revival score below the same for the Church's own aim. The order
+    stays there to give. CONTROLS: with the causes weighing nothing, the other side's scores higher and their own the same; joining the other side's house is `leaving_term`'s, and is not weighed here too."""
+    w = build_realm(0)
+    confessor = w.persons["p_npc_021"]
+    theirs, own = "goal_restoration_einhir_revival", "goal_church_suppress_restoration"
+    against = person_q.cause_against
+    assert against(confessor, theirs, w.fixtures) > against(confessor, "goal_restoration_caste_ended", w.fixtures) > against(confessor, own, w.fixtures) == 0.0
+    assert against(w.persons["p_npc_003"], own, w.fixtures) > 1.0 and against(confessor, "set_s_001", w.fixtures) == 0.0
+    king = w.persons["p_npc_020"]
+    assert king.undecided == ("caste",) and against(king, "goal_restoration_caste_ended", w.fixtures) == 0.0 < against(king, theirs, w.fixtures), "he has never decided on the caste, and his house's side is not his"
+    assert against(king, "goal_varfell_caste_overturned", w.fixtures) == 0.0, "nor does whose aim it is, a rival's for the throne, bring his house's side back"
+    king.undecided = ()
+    assert against(king, "goal_restoration_caste_ended", w.fixtures) > 0.0 and against(king, "goal_varfell_caste_overturned", w.fixtures) > 0.0
+    q = Question("q:x", "need", (theirs, own), theirs)
+
+    def stances(verb):
+        return [CH.score_terms(confessor, Candidate(verb, x, {"subject": x}), w.fixtures, CH.deliberation_memo(confessor, w.fixtures), None, q)[1] for x in (theirs, own)]
+    weighed = {verb: stances(verb) for verb in ("commit", "issue", "covenant")}
+    monkeypatch.setattr(CH, "cause_against", lambda *_: 0.0)
+    for verb, (other, mine) in weighed.items():
+        plain = stances(verb)
+        assert other < plain[0] and mine == plain[1], verb
+    joining = lambda: CH.score_terms(confessor, Candidate("commit", "fac_restoration_movement", {"subject": "fac_restoration_movement"}), w.fixtures, CH.deliberation_memo(confessor, w.fixtures), None, q)[1]
+    weightless = joining()
+    monkeypatch.setattr(CH, "cause_against", against)
+    assert joining() == weightless
+
+
+def test_whoever_s_house_takes_no_side_is_held_by_their_own_word():
+    """The Church has no side between Valoria and Altonia. Its Confessor puts their name to the King's stand against the Empire for nothing, and less readily to the Empire's conquest, though no more than mildly so. Once they
+    have given their own word for one side, by a pledge or a remembered order, the other's goes against them as their house's would; a word let go is gone. CONTROLS: a duke's house has a side, and their word moves nothing; the Empire's own are not against it."""
+    w = build_realm(0)
+    confessor, duke, empress = w.persons["p_npc_021"], w.persons["p_npc_052"], w.persons["p_npc_089"]
+    conquest, stand = "goal_altonia_conquer_valoria", "goal_crown_resist_altonia"
+
+    def against(who):
+        return tuple(round(person_q.cause_against(who, x, w.fixtures), 6) for x in (conquest, stand))
+    conquered, stood = against(confessor)
+    strong = against(duke)
+    assert conquered > stood == 0.0 and strong[0] > conquered and against(empress)[0] == 0.0
+
+    def word(who, terms, until=None):
+        who.tenures.append(Tenure(f"t_word_{terms}_{who.id}", who.id, terms, "commit", 0, until))
+    word(confessor, conquest)
+    pledged = against(confessor)
+    assert pledged[1] > conquered and pledged[0] == 0.0, "sworn to the conquest, they are against the stand"
+    word(duke, conquest)
+    assert against(duke) == strong
+    confessor.tenures[-1] = dataclasses.replace(confessor.tenures[-1], until=1)
+    assert against(confessor) == (conquered, stood), "let go, it holds them to nothing"
+
+    def paper(rid, terms, when, kind):
+        for predicate, value in (("content:dispensation", (("terms", terms),)), (kind, True)):
+            confessor.ledger.append(Claim(f"c_{predicate}_{rid}", confessor.id, rid, predicate, value, when, "firsthand", 100, "own", doer=confessor.id))
+    paper("rec:seized", conquest, 2, "record.seized")
+    assert against(confessor) == (conquered, stood), "a paper they seized is not their word"
+    paper("rec:order", conquest, 2, "dispensation.issued")
+    assert against(confessor) == pledged, "an order they remember giving since is"
+    paper("rec:later", stand, 3, "dispensation.issued")
+    assert against(confessor)[0] == pledged[1] and against(confessor)[1] == 0.0, "and the newest says where they stand now"
+    word(confessor, conquest)
+    assert against(confessor) == (pledged[1], pledged[1]), "pledged to one and since ordering for the other, each goes against them until one is let go"
 
 
 def test_a_call_out_laughed_off_is_no_news_of_his_own():

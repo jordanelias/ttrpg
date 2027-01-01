@@ -45,14 +45,14 @@ from typing import Callable, Mapping, Optional
 
 from ...substrate import composition
 from ..data import goals as goals_data
-from ..data.days import season_days
+from ..data.days import LATER, NO, YES, season_days
 from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
 from ..data.verbs import CONCLUDED_STEM
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..seam import Resolution
-from ..decision.sheet import DevelopmentSheet, creation_sheet, development_space, seat as bind_seat, take_ranked
+from ..decision.sheet import DevelopmentSheet, Picks, creation_sheet, development_space, seat as bind_seat, take_ranked
 from ..boot.chooser import chooser
 from ..boot.realm import build_realm, place_person, seed_goals
 from ..gaps import Forbidden
@@ -129,12 +129,12 @@ SCENARIOS: dict[str, Scenario] = {
 
 def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None,
         host=None, person: Optional[str] = None, on_build: Optional[Callable[[World], None]] = None,
-        tie: Optional[Callable[[tuple], object]] = None, ask: Optional[Callable[[object], int]] = None) -> dict:
+        tie: Optional[Callable[[tuple], object]] = None, ask: Optional[Callable[[object], int]] = None, hands: Mapping[str, Callable] = {}) -> dict:
     """Play `SCENARIOS[name]` at `seed` for at most `seasons` seasons and stop at the first season whose end `ending`
     names one. `pick(sheet) -> indices` decides for the seated person (`person`, else the row's `seat`); `None` takes the
     shipped ranking whole. `ask(situation) -> int` is his pick of one of the questions asked of him (`development_space`'s, B34.16); `None` is the first.
     `tie(offer) -> Continuation` is whom the player takes up, between seasons, when their character has died
-    (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
+    (`play_surface.carry_on`, ED-WR-0137); `None` takes the first offered. `hands` are what the seat says for itself, by name (`own_hands`; `boot/chooser.py::dispatching_chooser` reads them): `answer` to whoever comes to them, `reply` to a question, `follow` with the next; one that is missing, or gives `None`, leaves it to their own judgement. No one is asked after the last season. `host` is `SeasonDriver.season`'s own (`queries/inputs.py::PlayHost`). `on_build(w)` is called once with
     the built world before any season: a client that prints beside `pick` (the command line's board) keeps it; it is handed the
     world itself and is a reader by agreement, as `pick` is.
 
@@ -152,17 +152,17 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     w = row.build(seed)
     if on_build is not None:
         on_build(w)
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    return _play(name, row, w, seasons, pick, host, person, tie, ask, hands)
 
 
 def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None, host=None,
            person: Optional[str] = None, tie: Optional[Callable[[tuple], object]] = None,
-           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None) -> "dict | SnapshotRefused":
+           ask: Optional[Callable[[object], int]] = None, fixtures: Optional[Fixtures] = None, hands: Mapping[str, Callable] = {}) -> "dict | SnapshotRefused":
     """Continue a saved run for at most `seasons` more (`IS-B3-GO-03`): `state.world.decode` the `snapshot`, look the name it holds up in `SCENARIOS`, and play `run`'s loop
     (`_play`) from the decoded world, with no `build`. A snapshot `decode` refuses comes back as `decode`'s own `SnapshotRefused`; a snapshot whose name is not a key of
     `SCENARIOS` (a world no scenario built holds `None`) comes back as `SnapshotRefused("scenario", ...)`: by value, as `decode`'s refusals are, since the port loads saves.
     The seat is not saved: it is the row's `seat` of the decoded world, or `person`, the client's own choice (`run`'s; a row with no `seat` refuses a call with no `person`).
-    `tie` and `ask` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
+    `tie`, `ask` and `hands` are `run`'s, forwarded to `_play` as `run` forwards them (by default the first continuation, the first question and their own judgement).
     The returned dict is `run`'s; its `premise` is the acts the snapshot held, so the run's own are the others, and `seasons` counts those played since the resume.
     `fixtures` is forwarded to `decode`: the fixtures the saved world was built under, which the snapshot holds only as a digest. Left `None`, `DEFAULT_FIXTURES` (every
     hand-built row) is tried, then the fixtures of the realm the snapshot's `world_seed` builds (`life`: `build_realm(seed)`, uncapped), so a client need not know which
@@ -184,10 +184,10 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::resume",
                         needs="`person`: a `CreationRow.id` of the saved world", law="IS-B3-GO-03 -- the seat is not saved")
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    return _play(name, row, w, seasons, pick, host, person, tie, ask, hands)
 
 
-def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask) -> dict:
+def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask, hands: Mapping[str, Callable] = {}) -> dict:
     """`run`'s loop over a built or decoded world `w` (`run`'s body after `build`; `resume`'s too): the one place a scenario's seasons are played."""
     from . import aperture                                     # lazy: aperture imports harness modules a row may import in turn
     premise = frozenset(a.id for a in w.acts)
@@ -201,6 +201,8 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
         asked["n"] += 1
         return (take_ranked if pick is None else pick)(sheet)
     space = development_space(w.fixtures, mint, counted, verbs=verbs, draw=draw, ask=ask)
+    for entry, hand in hands.items():
+        setattr(space, entry, hand)
     overrides = bind_seat(creation_sheet(w.persons.values()), pid, space)
     choose = dispatching_chooser(chooser(w, verbs=verbs), overrides)
     d = SeasonDriver(w)
@@ -208,7 +210,7 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
     passed = [pid]
     take = (lambda offer: offer[0]) if tie is None else tie
 
-    sits = {"host": host}
+    sits = {"host": host(pid) if callable(host) else host}        # a host made for whoever is played, once that is known
     already: dict = {}      # a person taken up mid-run -> the ambitions they had met by then, which are none of the player's winning (ED-WR-0137)
 
     def loop() -> Optional[str]:
@@ -444,7 +446,7 @@ COLD_SEASONS = 4        # [canonical: proposals/2026-11-12-subsystem-audit-suite
 #: `08_FI_07` §2.0's Cut A verb set, with `examine` (B11.72) and `reconstruct` (B11.73) added as their items landed. The chooser draws from it for everyone.
 CUT_A_VERBS = frozenset({"research", "surveil", "petition", "carry", "open_case", "tell", "lie", "give", "survey", "create_record", "forge",
                          "conceal", "utter", "commit", "move", "examine", "reconstruct"})
-INQUIRY_KINDS = {"determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
+INQUIRY_KINDS = {"caught": "lost", "determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
 
 
 def disposed(w: World) -> list:
@@ -466,7 +468,8 @@ def concluded(w: World, investigator: Optional[str]) -> list:
 
 def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
     """THE INQUIRY'S ENDING, the first true of (`08_FI_03` §5; computed, stored nowhere), or `None`:
-      * `determined` -- a live disposal edge on the bench's seat names a person (`disposed`);
+      * `caught`     -- a live disposal edge on the bench's seat names the seated person (a successor may be the forger);
+      * `determined` -- such an edge names anyone else (`disposed`);
       * `fled`       -- the forger's place is outside `world_q.reach` of the investigator (the forger has no place at all once he leaves the world);
       * `rests`      -- the investigator holds a `concluded:` claim. The source's second clause, *"and his season budget is spent"*, is true at every reading
                         the runner takes (it reads an ending between seasons, once the season's budget is gone), so no budget is read here; its
@@ -474,8 +477,9 @@ def inquiry_ending(w: World, investigator: Optional[str]) -> Optional[str]:
       * `cold`       -- `COLD_SEASONS` seasons have passed since the case opened (`CASE_OPENS`).
     A dead investigator with nobody to take up (`investigator` is `None`, or no longer in the world) leaves `fled` and `rests` unread, and `cold`
     still reads, so the run ends rather than running to the cap seatless."""
-    if disposed(w):
-        return "determined"
+    ruled = disposed(w)
+    if ruled:
+        return "caught" if investigator in ruled else "determined"
     p = w.persons.get(investigator)
     if p is not None:
         if world_q.home_of(w).get(INQUIRY_FORGER) not in world_q.reach(w, p):
@@ -632,15 +636,47 @@ SCENARIOS["valley"] = Scenario(build=valley.build, seat=lambda w: valley.STEWARD
                                kinds=valley.KINDS, unreached=valley.UNREACHED)
 
 
-def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print):
+def _typed(prompt: str, read: Optional[Callable[[str], str]] = None) -> str:
+    """One line from a player; the input's end is the run's, said in one line."""
+    try:
+        return (input if read is None else read)(prompt)
+    except EOFError:
+        raise SystemExit("the input ended, and the run with it") from None
+
+
+def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print, pages: Optional[Callable[[], Pages]] = None):
     """THE HOST THAT PLAYS `person` IN A SITTING (`headless --world hearing --play <id>`; `queries/inputs.py::PlayHost`, B24.05): his exchanges are read from `read` -- one line
     each, the index of the `Option` he makes (blank: the first) -- after the board, his hand and his options are printed through `out`. The rest of the world, the season's
     own acts included, is the shipped chooser's: the played form of the sitting is the automatic form with one decider swapped (REM-31's shape: no Event, carrier or id records
-    which). The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
+    which). With `pages` (the run's `Pages`) the turn is read in words (`Pages.sitting`), `more` shows all that may be said, a word of the page (`play_surface.PAGE_MORE`) is answered as there, a blank leaves it to their own judgement (`None`: whatever decides for them unplayed), and a slip is asked again. The decider draws nothing, holds no token and writes nothing; it is handed no `World`."""
     from ..queries.inputs import Choice, PlayHost
     from ..seam.wrappers.sigma import PROCEEDING_ROLE
 
-    def decide(view) -> Choice:
+    def decide(view) -> Optional[Choice]:
+        if pages is not None:
+            if pages().left:
+                return None
+            for line in pages().sitting(view):
+                out(line)
+            while True:
+                text = _typed("They say (a number; blank, their own judgement; leave, the rest of it to them; more; or a word of their page: news, known, self): ", read)
+                if text.strip().casefold() == "more":
+                    for line in pages().sitting(view, everything=True):
+                        out(line)
+                    continue
+                if text.strip().casefold() == "leave":
+                    pages().left = True
+                    return None
+                if (told := pages().ask(text)) is not None:
+                    out("\n".join(told))
+                    continue
+                chosen = picked(text, len(view.options))
+                if chosen is None:
+                    return None
+                if not isinstance(chosen, str) and len(chosen) == 1:
+                    o = view.options[chosen[0]]
+                    return Choice(o.move, o.ground, o.item, o.relation)
+                out(chosen if isinstance(chosen, str) else "One thing is said at a time.")
         out(f"-- exchange {view.n} · {view.mover} · {view.side} · issue {view.issue} · turns left {view.turns_left}")
         for item, state in view.board:
             out(f"   board · {state} · {item.id} · {item.kind} · weight {item.weight:g} · side {item.side}")
@@ -654,7 +690,37 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
             raise SystemExit(f"{at} is not in the options 0..{len(view.options) - 1}")
         o = view.options[at]
         return Choice(o.move, o.ground, o.item, o.relation)
-    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide})
+    return PlayHost(frozenset({person}), deciders={PROCEEDING_ROLE: decide}, asks=None if pages is None else lambda pid, inp, act: pages().talk(pid, inp, act),
+                    ended=None if pages is None else lambda act, events: [out(line) for line in pages().ended(act, events)])
+
+
+def own_hands(pages: Callable[[], Pages], read: Optional[Callable[[str], str]] = None, out: Callable[[str], None] = print) -> dict:
+    """WHAT THE PLAYER SAYS FOR THEMSELVES OUTSIDE A TALK (`boot/chooser.py::dispatching_chooser`): `answer`, whether they see whoever has come to them (v17 M.D3), or go with an officer who has a warrant; `follow`, what
+    they ask next on what they have just heard, and `reply`, what they say to whoever asks them (FIELDWORK). Each is put in words with its numbers, `more` shows the rest and a slip is asked again. A blank asks nothing more, or leaves the answer to their own judgement: what an unplayed person does."""
+    def one(show: Callable[[bool], list], prompt: str, options: tuple) -> Any:
+        out("\n".join(show(False)))
+        while True:
+            text = _typed(prompt, read)
+            if text.strip().casefold() == "more":
+                out("\n".join(show(True)))
+                continue
+            chosen = picked(text, len(options))
+            if not chosen:
+                return None
+            if not isinstance(chosen, str) and len(chosen) == 1:
+                return options[chosen[0]]
+            out(chosen if isinstance(chosen, str) else "One at a time.")
+
+    def answer(p, _v, act) -> Optional[str]:
+        for line in pages().caller(p.id, act):
+            out(line)
+        taken = act.verb == "arrest"
+        while (text := _typed(f"They say ({'yes, and go with them; no, and resist' if taken else 'yes; no; later, another day'}; blank, their own judgement): ", read).strip().casefold()) not in (YES, NO, "", *(() if taken else (LATER,))):
+            out(f"{text!r} is not an answer.")
+        return text or None
+    return {"answer": answer,
+            "follow": lambda p, asked, heard, options: one(lambda every: pages().answered(p, asked, heard, options, every), "They ask next (a number; blank, no more; or more): ", options),
+            "reply": lambda p, act, options: one(lambda every: pages().asked_about(p, act, options, every), "They answer (a number; blank, their own judgement; or more): ", options)}
 
 
 def board_lines(w: World, pid: str) -> list:
@@ -726,10 +792,7 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         """One reply that is a choice (`picked`) among `n`; a word `more` answers is answered, and asked past."""
         while True:
             if a.play:
-                try:
-                    text = input(prompt)
-                except EOFError:
-                    raise SystemExit("the input ended, and the run with it") from None
+                text = _typed(prompt)
             else:
                 state["read"] += 1
                 text = lines[state["read"] - 1] if state["read"] <= len(lines) else ""
@@ -767,8 +830,9 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
             print()
             for line in pick.pages.open(sheet):
                 print(line)
-            chosen = reply("They will (numbers in order; blank, their own judgement; none; or " + ", ".join(PAGE_MORE) + "): ", len(sheet.candidates), pick.pages.ask)
-            chosen = list(take_ranked(sheet)) if chosen is None else chosen
+            chosen = reply("They will (numbers in order; blank, their own judgement; none; or visit, " + ", ".join(PAGE_MORE) + "): ", len(sheet.candidates), lambda word: pick.pages.visit(word) or pick.pages.ask(word))
+            chosen = Picks(take_ranked(sheet) if chosen is None else chosen)
+            chosen.calls = pick.pages.call
             for line in pick.pages.chose(chosen):
                 print(line)
             return chosen
@@ -811,7 +875,8 @@ def main(argv=None) -> int:
         built.append(w)
         pick.pages = Pages(w, person_called(w, a.person) if a.person is not None else row.seat(w)) if playing else None
     try:
-        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie)
+        r = run(a.name, a.seed, a.seasons, pick=pick, person=a.person, on_build=on_build, tie=pick.tie, hands=own_hands(lambda: pick.pages) if playing else {},
+                host=(lambda pid: played_host(pid, pages=lambda: pick.pages)) if playing else None)      # and speaks for themselves in a sitting
     except NobodyCalled as e:
         raise SystemExit(str(e)) from None
     w, seat = r["world"], r["seat"]

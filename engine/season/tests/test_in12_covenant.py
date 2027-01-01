@@ -39,6 +39,8 @@ import dataclasses
 
 import pytest
 
+from ..data.instruments import homage_to
+
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, HEAD_SEATS, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
@@ -105,7 +107,7 @@ def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_has_align
     assert row.eligibility == ("remit:issue",), "an `own` alternative would let anyone mint a treaty (K-14)"
     assert row.beneficiary == "to" and row.counterparty == "to"
     assert row.stratum == "social", "a `binding_decision` row's kinds are chronicled by kind"
-    assert row.writes == ("Record.exists", "Record.stages", "Tenure.since")
+    assert row.writes == ("Record.exists", "Record.stages", "Proposition.exists", "Tenure.since")
     assert row.emits == ("covenant.offered",)
     assert "covenant" in resolvable_verbs()
     assert "covenant" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
@@ -385,50 +387,52 @@ def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
     assert breaches(w2, w2.persons[DUKE]) == (OTHER,), "the maker reads the rent unpaid, which he can only do knowing the terms"
 
 
-def test_a_sworn_mans_renewed_word_on_his_houses_homage_binds():
-    """game-state. He swore to the house a season ago: handed homage on it, he is offered `commit` again, and the renewed word puts it in force. CONTROL: with no paper in his hand a second word is refused."""
+@pytest.mark.parametrize("post", [False, True])
+def test_homage_ties_one_to_another_and_moves_nobody_from_their_house(post):
+    """ED-FA-0144. The head of a house swears homage to a lord of another, by a paper in hand or by post: both keep their word to it, it binds, and they are of their own house as before. CONTROLS: a second word with no second
+    paper is refused; no lease and no accord is made on a house, a yes to which would be to join it."""
     w, d = _world()
-    pid = _utter(w, d)
-    w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
-    w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
-    w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))      # a creed's homage is drawn by one of its own: his membership is his word
+    if post:
+        _move(w, OTHER, "R")
+    house = _utter(w, d)
+    w.propositions[house] = dataclasses.replace(w.propositions[house], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
+    own = dataclasses.replace(w.propositions[house], id="prop:own", subject=OTHER)
+    w.propositions["prop:own"] = own
+    w.add_tenure(Tenure("sworn", OTHER, "prop:own", "commit", since=0))
+    w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
     w.tick += 1
-    assert _accepts(w, d, pid) == ["commitment.refused"]
-    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
-    assert covenant_in_force(w, "rec:cv_c") == 0.0, "the older word is no answer to the paper"
-    assert _commits_formed(w, pid), "the renewed word is not offered him"
-    assert _accepts(w, d, pid) == ["commitment.made"]
-    assert covenant_in_force(w, "rec:cv_c") > 0 and _live(w, OTHER, pid).count("commit") == 1
-
-    w, d = _world()          # v19 DELIVERED: the same where the paper came to him by post
-    _move(w, OTHER, "R")
-    pid = _utter(w, d)
-    w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
-    w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
-    w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))
-    w.tick += 1
-    assert _draw(w, d, pid, form="farm") == ["covenant.offered"]
-    assert hold_force(w, "rec:cv_c").subject == DUKE
-    assert _commits_formed(w, pid), "the renewed word is not offered him"
-    assert _accepts(w, d, pid) == ["commitment.made"]
-    assert covenant_in_force(w, "rec:cv_c") > 0 and _live(w, OTHER, pid).count("commit") == 1
+    for form in ("farm", "accord") if post else ():
+        assert "covenant.offered" not in _draw(w, d, house, form=form, key=f"cv_{form}")
+    assert _draw(w, d, house, form="homage") == ["covenant.offered"]
+    tie = homage_to(DUKE, OTHER)
+    assert w.records["rec:cv_c"].subject_matter["terms"] == tie and w.propositions[tie].subject == DUKE
+    assert not covenant_in_force(w, "rec:cv_c") and _commits_formed(w, tie) and _commits_formed(w, house) == []
+    assert _accepts(w, d, tie) == ["commitment.made"]
+    assert covenant_in_force(w, "rec:cv_c")
+    assert _live(w, OTHER, "prop:own").count("commit") == 1 and "commit" not in _live(w, OTHER, house)
+    assert _accepts(w, d, tie) == ["commitment.refused"]
+    third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))          # the lord lets him go, and takes another: nobody else's oath is touched, and his does not come back
+    next(t for t in w.persons[DUKE].tenures if t.kind == "commit" and t.object == tie and t.live).until = w.tick
+    w.discard_caches()
+    assert not covenant_in_force(w, "rec:cv_c")
+    _resolve(w, d, Act(id="cv_t", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": house, "to": third, "form": "homage"}))
+    assert w.records["rec:cv_t"].subject_matter["terms"] == homage_to(DUKE, third) and not covenant_in_force(w, "rec:cv_c")
 
 
-def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
-    """game-state. Joining a house needs an admission, which homage is not. CONTROL: a man of the house, or one of no known house, is offered it."""
+def test_homage_is_offered_to_people_of_any_house_by_one_of_the_house_they_speak_for():
+    """ED-FA-0144. CONTROL: a maker who is not of the house offers none on it."""
     mine, other = sorted(FACTION_BY_PROP)[:2]
-    row = VERB_TABLE["covenant"]
     joined = sorted(_COMMIT_OPEN_KINDS)[0]
-    for their, offered in ((other, False), (mine, True), (None, True)):
+    for their in (other, mine, None):
         w, _d = _world()
         duke = w.persons[DUKE]
-        duke.tenures.append(Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0))      # v19 FORMS: homage goes to a man who stands lower, so the maker stands high
-        if their is not None:          # what he witnessed: OTHER giving his word, to that house
+        duke.tenures.append(Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0))
+        if their is not None:
             duke.ledger += [Claim("k", DUKE, OTHER, joined, True, 0, "firsthand", 100, "own"), Claim("k2", DUKE, their, joined, True, 0, "firsthand", 100, "own")]
-        assert "homage" not in [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)], "a maker outside the house offers it none"
+        forms = lambda: [b.get("form") for b in _form_fan(duke, VERB_TABLE["covenant"], [{"subject": mine, "to": OTHER}], SEAT)]
+        assert "homage" not in forms()
         duke.tenures.append(Tenure("own", DUKE, mine, "commit", since=0))
-        forms = [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)]
-        assert ("homage" in forms) is offered, (their, forms)
+        assert "homage" in forms(), their
 
 
 def test_an_offer_already_made_is_not_made_again_to_the_same_person():
@@ -480,3 +484,28 @@ def test_a_full_meeting_still_hands_the_paper_over_and_no_other_give_is_free():
     assert [a.verb for a in sc.acts] == ["tie", "covenant", "argue", "give"] and sc.slots == DEFAULT_FIXTURES.get("interactions_per_scene")
     sc.acts[-1] = dataclasses.replace(sc.acts[-1], payload={"subject": "rec:another", "to": OTHER})
     assert sc.slots == DEFAULT_FIXTURES.get("interactions_per_scene") + 1
+
+
+def test_homage_is_a_promise_and_a_broken_one_a_grave_wrong_either_way():
+    """ED-FA-0144. Nothing stops the sworn man marching on his lord, or the lord stripping him; each is held against whoever did it as gravely as a post taken. CONTROLS: the same march by one who has sworn nothing, and one before the yes."""
+    from ..queries.person_q import _harms, oaths_broken
+    w, d = _world()
+    house = _utter(w, d)
+    w.propositions[house] = dataclasses.replace(w.propositions[house], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
+    w.add_tenure(Tenure("sworn_maker", DUKE, house, "commit", since=0))
+    w.tick += 1
+    _draw(w, d, house, form="homage")
+    tie, lord, man = homage_to(DUKE, OTHER), w.persons[DUKE], w.persons[OTHER]
+    march = lambda who, by, n: w.persons[who].ledger.append(Claim(f"m{n}", who, by, "march.declared", True, w.tick, "told_by", 100, "own", 50 + n, touched=who))
+    third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))
+    march(DUKE, OTHER, 0)
+    assert oaths_broken(lord, OTHER) == [], "before the yes"
+    assert _accepts(w, d, tie) == ["commitment.made"]
+    lord.ledger += [Claim("y1", DUKE, tie, "commitment.made", True, w.tick, "told_by", 100, "own", 60)]
+    march(DUKE, third, 20)
+    assert sum(_harms(lord, OTHER)) == sum(_harms(lord, third)) == 0.0
+    march(DUKE, OTHER, 21)
+    march(OTHER, DUKE, 22)
+    assert sum(_harms(lord, OTHER)) == -10.0 and oaths_broken(man, DUKE) == [], "a lord swore not to strip him or levy on him, and not that he would not march"
+    man.ledger += [Claim("y3", OTHER, tie, "commitment.made", True, w.tick, "firsthand", 100, "own", 5), Claim("l", OTHER, DUKE, "requisition.taken", True, w.tick, "told_by", 100, "own", 70, touched=OTHER)]
+    assert sum(_harms(man, DUKE)) == -10.0

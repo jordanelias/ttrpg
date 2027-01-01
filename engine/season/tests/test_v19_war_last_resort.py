@@ -3,14 +3,16 @@ powers of the realm, after the King was asked too; and a peace between the two h
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
 from ..boot.realm import build_realm
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..data.verbs import VERB_TABLE
-from ..decision import assemble, options
+from ..decision import assemble, choose, options
+from ..decision.sheet import development_space
 from ..epistemic import Seen
 from ..harness import chronicle as CH
 from ..harness.probes import apparatus_receipt
@@ -18,8 +20,9 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
 from ..queries.person_q import held_longer, stands_for, thought_to_hold
-from ..state.carriers import Act, Claim, Event, Proposition, Tenure, interior_of
+from ..state.carriers import Act, Claim, Event, Proposition, Record, Tenure, Term, interior_of
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from .test_command_basis import _move
 from .test_cp_t09_declare import _fold
 from .test_cr91_claim_to_territory import CROWN, DUCHESS, DUCHY_SEAT, HAF, OTHER, TOWN, VAR, _seized
 from .test_in10_record_operands import _content_claim, _formed, _hold_document
@@ -37,19 +40,70 @@ def _hates(w, who, whom):
     w.persons[who].stance = [*(w.persons[who].stance or []), (whom, -1.0, 6)]
 
 
+def _harmed(w, who, whom, kind, when, touched=None, by=None):
+    """`who` has heard that someone of `whom`'s house (`whom`) did `kind` to one of their own people."""
+    mine = touched or next(x for x in sorted(w.persons) if x != who and Q.faction_holding(w, x) == Q.faction_holding(w, who))
+    c = Claim(f"c_harm_{kind}_{when}_{len(w.persons[who].ledger)}", who, by or whom, kind, True, when, "told_by", 100, "own", touched=mine)
+    w.persons[who].ledger.append(c)
+    return c.id
+
+
+def _wronged(w, who, whom):
+    """A quarrel that has built up: small harms heard in two seasons, the first a year ago."""
+    first = [_harmed(w, who, whom, "commitment.ended", w.tick + n) for n in range(2)][0]
+    w.tick += Q.WAR_BUILD
+    _tried(w, who, whom)
+    return first
+
+
+def _tried(w, who, whom, *verbs, kind=0):
+    """`who` has himself used each of `verbs` toward `whom`, to the effect its row's `kind`-th kind names (`world_q.means_tried`)."""
+    for verb in verbs or ("petition", "motion"):
+        n = len(w.log)
+        w.acts.append(act := Act(f"a_soft{n}", who, verb, payload={"subject": whom, "to": whom}, day=1))
+        w.log.append(Event(f"ev_soft{n}", kind or VERB_TABLE[verb].emits[0], [], [act.id], w.tick, day=1))
+    w.discard_caches()
+
+
+def _go_to_war(w, who, own, target):
+    """The whole road, where no King stands apart: a quarrel, a demand, a season unmet, a last straw."""
+    whom = Q.head(w, target)
+    _wronged(w, who, whom)
+    assert _declare(w, who, own, target, "ask") == ["demand.made"]
+    w.tick += 1
+    _harmed(w, who, whom, "tenure.revoked", w.tick)
+    assert _declare(w, who, own, target) == ["war.declared"]
+
+
 def _wars(w):
     return [p for p in w.propositions.values() if p.mood == Q.WAR_MOOD]
 
 
 def test_nobody_goes_to_war_at_the_start_for_a_dislike_alone():
-    """The Duke bears the Duchess a grudge from the start: it is no reason. Made serious, it finds one in a town on the border, and what he may do about it is ask."""
+    """The Duke bears the Duchess a grudge from the start, and made serious it is still no reason. Harms to his people, over a year, are, and what he may do about them is ask. CONTROLS: one season's harms; a quarrel not a
+    year old; harms done by another house; harms he has forgiven."""
     w = build_realm(0)
     for who, own in ((KING, CROWN), (DUKE, VAR), (DUCHESS, HAF)):
         assert Q.quarrels(w, w.persons[who]) == ((), (), ()), who
         assert not [c for q in Q.questions_for(w, w.persons[who]) for c in _formed(w, who, q) if c.verb == "declare"], who
     assert _declare(w, DUKE, VAR, HAF) == ["declare.refused"] and not _wars(w)
+    duke = w.persons[DUKE]
     _hates(w, DUKE, DUCHESS)
-    assert Q.quarrels(w, w.persons[DUKE])[0] == (HAF,) and Q.holder_faction_of(w, Q.war_aim(w, w.persons[DUKE], VAR, HAF)) == HAF
+    for n in range(Q.WAR_BUILD):
+        _harmed(w, DUKE, DUCHESS, "bond.refused", w.tick + n)
+    w.tick += Q.WAR_BUILD
+    assert Q.quarrels(w, duke) == ((), (), ()) and Q.harms_between(w, duke, VAR, HAF) == (), "ill will alone, or friendship refused every season of a year"
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick)
+    w.tick += Q.WAR_BUILD - 1
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick), _harmed(w, DUKE, KING, "tenure.revoked", w.tick - Q.WAR_BUILD + 1)
+    assert Q.quarrels(w, duke)[0] == (), "not a year old"
+    w.tick += 1
+    assert Q.quarrels(w, duke)[0] == (HAF,), "the King's harms all came in one season"
+    kept = duke.stance
+    duke.stance = [*kept, (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
+    assert Q.quarrels(w, duke)[0] == (), "forgiven"
+    duke.stance = kept
+    assert Q.holder_faction_of(w, Q.war_aim(w, w.persons[DUKE], VAR, HAF)) == HAF
     assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == Q.WAR_ASK
     katepano, abroad = "p_npc_089", "fac_altonia"          # ED-FA-0113: nobody from outside the realm brings a war into it, and nobody in it declares one on them
     _hates(w, katepano, KING), _hates(w, KING, katepano)
@@ -59,7 +113,7 @@ def test_nobody_goes_to_war_at_the_start_for_a_dislike_alone():
 def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answering():
     w = build_realm(0)
     duke = w.persons[DUKE]
-    _hates(w, DUKE, DUCHESS)
+    first = _wronged(w, DUKE, DUCHESS)
     assert _declare(w, DUKE, VAR, HAF) == ["demand.made"] and not _wars(w), "the first word is a demand, never a war"
     demand = Q.demand_standing(w, VAR, HAF)
     assert demand.value in w.rungs and _declare(w, DUKE, VAR, HAF, 1) == ["declare.refused"]
@@ -78,6 +132,13 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
     assert any(c.verb == "evade / defy" and c.subject == plea for q in Q.questions_for(w, w.persons[KING]) for c in _formed(w, KING, q)), "the King cannot say no"
     assert _declare(w, DUKE, VAR, HAF, 1) == ["declare.refused"], "the King was given no season to answer"
     w.tick += 1
+    _harmed(w, DUKE, DUCHESS, "commitment.ended", w.tick)
+    assert _declare(w, DUKE, VAR, HAF, 2) == ["declare.refused"] and Q.quarrels(w, duke)[0] == (), "a slight tipped it, or the refusals did"
+    straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
+    w.tick += 2
+    assert _declare(w, DUKE, VAR, HAF, 3) == ["declare.refused"], "a straw two seasons old still tipped it"
+    w.tick -= 2
+    assert {t for q in Q.questions_for(w, duke) for t in q.straws if t[0] == HAF} == {(HAF, straw, first)}, "the telling has no straw to name"
     assert _declare(w, DUKE, VAR, HAF) == ["war.declared"]
     (war,) = _wars(w)
     assert (war.subject, war.value, war.scope) == (VAR, HAF, demand.value) and Q.at_war(w, VAR, HAF)
@@ -90,15 +151,19 @@ def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answeri
 
 
 @pytest.mark.usefixtures("before_the_walls")
-def test_a_house_whose_town_was_taken_needs_ask_nobody_until_it_makes_peace():
-    """ED-SE-0114: the Crown has taken two Hafenmark towns. Title is still the Duchess's house's, so she may declare at once; and once she has made peace, she asks first like anyone."""
+def test_a_town_taken_by_force_is_no_war_by_itself(monkeypatch):
+    """ED-FA-0127: the Crown has taken two Hafenmark towns. That begins a quarrel and opens no war. Once the harms have built up over a year the Duchess may ask for a town back, and what tips it is a fresh one."""
     w = _seized()
-    assert _declare(w, DUCHESS, HAF, CROWN) == ["war.declared"]
+    assert _declare(w, DUCHESS, HAF, CROWN) == ["declare.refused"] and Q.quarrels(w, w.persons[DUCHESS])[0] == ()
+    _go_to_war(w, DUCHESS, HAF, CROWN)
     (war,) = _wars(w)
-    assert war.scope in (TOWN, OTHER) and Q.war_fields(w, w.persons[DUCHESS]) == (war.scope,)
+    with monkeypatch.context() as m:
+        m.setattr(Q, "_taken_from", lambda w_, o, t: "set_s_001")
+        assert Q.war_ground(w, w.persons[DUCHESS], HAF, CROWN)[0] == Q.demand_standing(w, HAF, CROWN).value, "a war for a town that was never asked for"
+    assert war.scope in (TOWN, OTHER) and Q.war_fields(w, w.persons[DUCHESS]) == (war.scope,) and Q.demand_standing(w, HAF, CROWN).predicate == "taken"
     _peace(w, war.id, DUCHESS, KING, HAF)
     assert not Q.at_war(w, HAF, CROWN)
-    assert Q.war_stage(w, w.persons[DUCHESS], HAF, CROWN) == Q.WAR_ASK
+    assert Q.war_stage(w, w.persons[DUCHESS], HAF, CROWN) is None, "after a peace the quarrel begins again"
 
 
 def _peace(w, war, maker, to, own, form="peace"):
@@ -118,7 +183,7 @@ def test_either_heads_peace_ends_the_war_for_both_and_nobody_elses_does():
     """The King never pledged himself to the war declared on him. Whoever offers, the other's acceptance ends it. CONTROLS: a peace to a head's own officer, or to one who heads nothing."""
     for maker, to, own in ((DUCHESS, KING, HAF), (KING, DUCHESS, CROWN)):
         w = _seized()
-        _declare(w, DUCHESS, HAF, CROWN)
+        _go_to_war(w, DUCHESS, HAF, CROWN)
         (war,) = _wars(w)
         assert [t.kind for t in Q.troubles(w) if t.kind == "civil_war" and t.closed is None] == ["civil_war"]
         assert _peace(w, war.id, maker, "p_npc_033", own)[0] == ["covenant.refused"] and Q.at_war(w, HAF, CROWN)
@@ -128,7 +193,7 @@ def test_either_heads_peace_ends_the_war_for_both_and_nobody_elses_does():
 
 def test_a_town_demanded_may_be_given_up_and_then_there_is_nothing_to_fight_over():
     w = build_realm(0)
-    _hates(w, DUKE, DUCHESS)
+    _wronged(w, DUKE, DUCHESS)
     _declare(w, DUKE, VAR, HAF)
     town = Q.demand_standing(w, VAR, HAF).value
     assert [e.kind for e in _fold(w, SeasonDriver(w), Act("a_other", DUCHESS, "surrender", payload={"subject": next(r for r in Q._borders(w, VAR, HAF) if r != town)}, via=DUCHY_SEAT))] == ["surrender.refused"], "control: a town nobody asked for"
@@ -159,11 +224,12 @@ def test_a_march_on_the_others_town_breaks_the_peace_for_whoever_saw_it():
 def test_a_war_whose_aim_is_had_marches_nowhere_and_asks_for_its_end():
     w = build_realm(0)
     duke = w.persons[DUKE]
-    _hates(w, DUKE, DUCHESS)
+    _wronged(w, DUKE, DUCHESS)
     _declare(w, DUKE, VAR, HAF)
     demand = Q.demand_standing(w, VAR, HAF)
     _fold(w, SeasonDriver(w), Act("a_plea", DUKE, "petition", payload={"subject": demand.id, "to": KING, "from": Q.place_of(w, DUKE)}))
     w.tick += 1
+    _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
     assert _declare(w, DUKE, VAR, HAF) == ["war.declared"]
     (war,) = _wars(w)
     assert Q.quarrels(w, duke)[2] == () and Q.war_fields(w, duke) == (demand.value,), "control: the town is still to be had"
@@ -179,7 +245,7 @@ def test_a_war_whose_aim_is_had_marches_nowhere_and_asks_for_its_end():
 def test_taking_the_declarer_does_not_end_the_war():
     """The Duchess declared, and is taken. The war stands, both sides now have reason to end it, and she may still accept a peace for her house."""
     w = _seized()
-    _declare(w, DUCHESS, HAF, CROWN)
+    _go_to_war(w, DUCHESS, HAF, CROWN)
     (war,) = _wars(w)
     assert not Q.quarrels(w, w.persons[KING])[2], "control: nothing asks for an end yet"
     w.add_tenure(Tenure("t_taken", DUCHESS, SEATS[VAR], "detain", since=w.tick))
@@ -198,7 +264,7 @@ def test_a_peace_calls_the_army_home_and_staying_a_season_breaks_it():
         if t.kind == "hold" and t.object == OTHER and t.live and t.id != "t_back":
             t.until = w.tick
     assert Q.holder_faction_of(w, OTHER) == HAF and Q.occupies(w, OTHER, CROWN), "premise: Crown soldiers stand in her town"
-    _declare(w, DUCHESS, HAF, CROWN)
+    _go_to_war(w, DUCHESS, HAF, CROWN)
     (war,) = _wars(w)
     assert Q.homeward(w, marshal) == (), "control: at war, nothing calls them home"
     assert _peace(w, war.id, DUCHESS, KING, HAF)[1] == ["peace.accepted"]
@@ -222,7 +288,7 @@ def test_a_head_does_not_forget_a_war_until_its_peace_and_offers_nothing_else():
     w = _seized()
     king = w.persons[KING]
     d = SeasonDriver(w)
-    _fold(w, d, Act("a_decl", DUCHESS, "declare", payload={"subject": CROWN}, via=SEATS[HAF]))
+    _go_to_war(w, DUCHESS, HAF, CROWN)
     (war,) = _wars(w)
     d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
     assert any(c.subject == war.id and c.predicate == "war.declared" for c in king.ledger), "premise: he heard it"
@@ -254,7 +320,7 @@ def test_a_head_does_not_forget_a_war_until_its_peace_and_offers_nothing_else():
 @pytest.mark.usefixtures("before_the_walls")
 def test_whoever_comes_to_head_both_sides_is_at_war_with_neither():
     w = _seized()
-    _declare(w, DUCHESS, HAF, CROWN)
+    _go_to_war(w, DUCHESS, HAF, CROWN)
     assert Q.at_war(w, HAF, CROWN)
     for t in w.tenures:
         if t.kind == "hold" and t.object == SEATS[CROWN] and t.live:
@@ -271,22 +337,23 @@ def test_the_town_a_head_asks_for_says_why_they_want_it():
     duke, crown = w.persons[DUKE], Q._borders(w, VAR, CROWN)
     towns = Q._borders(w, VAR, HAF)
     assert len(towns) > 1 and len(crown) > 1, "premise: there is a choice to make"
+    assert Q._town_wanted(w, duke, VAR, HAF) == ("set_s_028", "people"), "Halvardshelm, whose people are mostly of his faith (ED-SE-0119)"
+    for c in Q.townspeople(w, "set_s_028"):      # and with them of the ruler's faith, the other reasons are heard
+        c.conviction = {"solmund_orthodoxy": 4}
     near, why = Q._town_wanted(w, duke, VAR, HAF)
     seat = w.offices[SEATS[VAR]].rung
-    assert why == "near" and Q.road_days(w, seat, near) == min(Q.road_days(w, seat, t) for t in towns)
+    assert why == "redress" and Q.road_days(w, seat, near) == min(Q.road_days(w, seat, t) for t in towns)
     rich, home = next(t for t in towns if t != near), next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == VAR)
     duke.ledger.append(Claim("c_rich", DUKE, rich, "stores:grain", 400, w.tick, "told_by", 100, "own"))
-    assert Q._town_wanted(w, duke, VAR, HAF)[1] == "near", "control: nobody at home goes without"
+    assert Q._town_wanted(w, duke, VAR, HAF)[1] == "redress", "control: nobody at home goes without"
     duke.ledger.append(Claim("c_want", DUKE, home, "shortfall:grain", 5, w.tick, "told_by", 100, "own"))
     assert Q._town_wanted(w, duke, VAR, HAF) == (rich, "grain")
     town, why = Q._town_wanted(w, duke, VAR, CROWN)
     assert why == "people" and any("einhir_restoration" in stands_for(c, "stands") for c in Q.townspeople(w, town))
     other = next(t for t in crown if t != town)
     w.propositions["claim:x"] = Proposition("claim:x", Q.CLAIM_MOOD, VAR, "claims", other, w.tick)
-    assert Q.war_ground(w, duke, VAR, CROWN) == (other, "claim"), "a claim is a reason whatever they feel of the King"
-    del w.propositions["claim:x"]
-    assert Q.war_ground(w, duke, VAR, CROWN) is None, "control: no claim and no ill will, no reason"
-    _hates(w, DUKE, DUCHESS)
+    assert Q.war_ground(w, duke, VAR, CROWN) == (other, "claim"), "a claim comes before a town wanted for its people"
+    _wronged(w, DUKE, DUCHESS)
     act = Act("a_ask", DUKE, "declare", payload={"subject": HAF}, via=SEATS[VAR])
     assert [e.kind for e in _fold(w, SeasonDriver(w), act)] == ["demand.made"]
     demand = Q.demand_standing(w, VAR, HAF)
@@ -301,7 +368,7 @@ def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
     w = _seized()
     king = w.persons[KING]
     d = SeasonDriver(w)
-    _fold(w, d, Act("a_decl", DUCHESS, "declare", payload={"subject": CROWN}, via=SEATS[HAF]))
+    _go_to_war(w, DUCHESS, HAF, CROWN)
     (war,) = _wars(w)
     d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
     asked = lambda: {name for q in Q.questions_for(w, king) for i, name in q.occasions if i == war.id and name == "peace_offered"
@@ -323,12 +390,78 @@ def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
     assert not asked()
 
 
+@pytest.mark.usefixtures("before_the_walls")
+def test_a_head_weighs_what_a_peace_would_cost_them(monkeypatch):
+    """The Duchess went to war for a town the Crown took, and the Crown holds it still. She leans against a peace offered at once, and a player in her place is offered it all the same. She leans to it once the war is weary, or a
+    ruler is held, or, on the first day, while the enemy sits before a town of hers. CONTROLS: the King, whom it costs nothing; a second town lost, which takes longer to bear; a besieger of another house."""
+    w = _seized()
+    d = SeasonDriver(w)
+    _go_to_war(w, DUCHESS, HAF, CROWN)
+    (war,) = _wars(w)
+    d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
+    for who, to, own in ((KING, DUCHESS, CROWN), (DUCHESS, KING, HAF)):
+        (paper,) = _fold(w, d, Act(f"a_letter_{to}", who, "covenant", payload={"subject": war.id, "to": to, "form": "peace_letter"}, via=SEATS[own]))
+        rid = next(c.subject for c in paper.changes if c.subject in w.records)
+        w.persons[to].ledger.append(_content_claim(f"c_letter_{to}", to, rid, "dispensation", {"terms": war.id, "to": [to], "at": None, "force": None, "form": "peace_letter"}))
+
+    def asked(who):
+        return next(q for q in Q.questions_for(w, w.persons[who]) if (war.id, "peace_offered") in q.occasions)
+
+    def lean(who, verb="commit"):
+        """What a yes is worth to them, all told: above nothing they lean to it, below they do not (`answer_request`'s line)."""
+        p, q = w.persons[who], asked(who)
+        yes = next(c for c in _formed(w, who, q) if (c.verb, c.subject) == (verb, war.id))
+        return choose.score_total(choose.score_terms(p, yes, w.fixtures, choose.deliberation_memo(p, w.fixtures), None, q))
+
+    (both,) = asked(DUCHESS).peaces
+    assert both == (war.id, 2, 0, 0, False) and asked(KING).peaces == ((war.id, 0, 0, 0, False),)
+    two = lean(DUCHESS)
+    real = Q._all_taken
+    monkeypatch.setattr(Q, "_all_taken", lambda *a: [t for t in real(*a) if t != OTHER])      # the town she went to war for, alone
+    assert two < lean(DUCHESS) < 0 < lean(KING)
+    with monkeypatch.context() as mp:
+        cost = lambda: choose.peace_term(SimpleNamespace(verb="release", subject=war.id), w.fixtures, asked(DUCHESS))
+        one = cost()
+        mp.setattr(Q, "_all_taken", lambda *a: [])
+        assert asked(DUCHESS).peaces[0][1] == 1 and cost() == one < 0, "what the war was for counts though it was never theirs, and leaving the war by the other door costs the same"
+        mp.setitem(w.propositions, war.id, replace(war, scope=None))
+        assert asked(DUCHESS).peaces[0][1] == 0 and cost() == 0
+    sheets: list = []
+    development_space(w.fixtures.sweep("choice_temperature", 0), lambda *a: ":".join(a), lambda sheet: (sheets.append(sheet), [])[1])(w.persons[DUCHESS], assemble(w.persons[DUCHESS], asked(DUCHESS), 12), None, lambda: 5)
+    assert ("commit", war.id) in {(c.verb, c.subject) for c in sheets[0].candidates}, "the player may take a bad peace on the first day"
+    held = Tenure("t_held", KING, TOWN, "detain", since=w.tick)
+    w.add_tenure(held)
+    assert lean(DUCHESS) > 0
+    held.until = w.tick
+    assert lean(DUCHESS) < 0
+    mine = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == HAF)
+    for own, yes in ((CROWN, True), (VAR, False)):
+        monkeypatch.setattr(Q, "sieges_known", lambda _w, _p: [(SimpleNamespace(under_way=SimpleNamespace(begun=(w.tick, 1), act=SimpleNamespace(via=SEATS[own]))), (mine,))])
+        assert (lean(DUCHESS) > 0) is yes, own
+    w.tick += Q.WAR_WEARY
+    assert lean(DUCHESS) > 0
+    monkeypatch.setattr(Q, "_all_taken", real)
+    assert lean(DUCHESS) < 0
+    w.tick += Q.WAR_WEARY
+    assert lean(DUCHESS) > 0
+
+
+def test_somebody_is_not_of_the_house_whose_ground_they_stand_on():
+    """Whoever did a wrong can be had of their own house wherever they are, and of nobody once jailed."""
+    w = build_realm(0)
+    far = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == HAF)
+    _move(w, DUKE, far)
+    assert Q.holder_faction_of(w, DUKE) == HAF and Q._still_theirs(w, DUKE, VAR) and not Q._still_theirs(w, DUKE, HAF)
+    w.add_tenure(Tenure("t_jail", DUKE, far, "detain", since=w.tick))
+    assert not Q._still_theirs(w, DUKE, VAR)
+
+
 def test_a_head_who_holds_another_powers_seat_declares_through_their_own():
     """The Duke also commands the Riskbreakers, who are the Loewenritter's: the demand goes out through a seat of Varfell's, or it is refused. CONTROL: for giving orders to soldiers both seats serve."""
     w = build_realm(0)
     duke, other = w.persons[DUKE], "off_riskbreaker_commander"
     w.add_tenure(Tenure("t_other", DUKE, other, "hold", since=w.tick))
-    _hates(w, DUKE, DUCHESS)
+    _wronged(w, DUKE, DUCHESS)
     assert {SEATS[VAR], other} <= set(options.exercisable_seats(duke, VERB_TABLE["march"]))
     made = {options.seat_of(duke, c) for q in Q.questions_for(w, duke) for c in _formed(w, DUKE, q) if c.verb == "declare" and c.subject == HAF}
     assert made == {SEATS[VAR]}
@@ -340,7 +473,7 @@ def test_a_war_can_be_ended_by_whoever_leads_each_side_now():
     w = _seized()
     heir = "p_npc_033"
     d = SeasonDriver(w)
-    _declare(w, DUCHESS, HAF, CROWN)
+    _go_to_war(w, DUCHESS, HAF, CROWN)
     (war,) = _wars(w)
     d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
     for t in w.tenures:
@@ -369,3 +502,225 @@ def test_a_town_taken_and_lost_again_was_never_the_takers():
         w.log.append(Event(f"ev_back_{town}", "rung.seized", [apparatus_receipt(w, mine.id, "write", "planted", "until"), apparatus_receipt(w, back.id, "set", "planted", "exists")], [a.id], w.tick))
         assert Q.holder_faction_of(w, town) == HAF and Q._seized_from_faction(w, "", CROWN, town), "premise"
     assert Q._taken_from(w, CROWN, HAF) is None and Q._taken_from(w, HAF, CROWN) is None
+
+
+@pytest.mark.parametrize("kind, verb", [("body.changed", "fight"), ("arrest.made", "arrest"), ("bond.refused", "tie"), ("tenure.revoked", "revoke")])
+def test_a_harm_to_one_of_a_house_reaches_its_head_and_says_who_did_it(kind, verb):
+    """ED-FA-0127: one of the King's men harms one of the Duchess's, far from her. Word comes to her, and it is a harm of the Crown's in her quarrel with it, all but friendship refused, which is no wrong. CONTROLS: the same between two of her own; done under a cover, which
+    she hears of and can lay to nobody."""
+    for case in ("other house", "own house", "covered", "her own town"):
+        w = build_realm(0)
+        if case == "her own town":
+            for who in [x for x in w.persons if x != DUCHESS and not w.persons[x].is_cohort and Q.faction_holding(w, x) in (HAF, CROWN) and x != KING]:
+                for t in w.persons[who].tenures:
+                    if t.kind == "contain" and t.live:
+                        t.object = Q.settlement_at(w, Q.place_of(w, DUCHESS))      # in the town, not in the room
+            w.discard_caches()
+        away = [x for x in sorted(w.persons) if x not in (DUCHESS, KING) and not w.persons[x].is_cohort and Q.place_of(w, x) not in (None, Q.place_of(w, DUCHESS))]
+        hers = [x for x in away if Q.faction_holding(w, x) == HAF]
+        hurt, by = hers[0], hers[1] if case == "own house" else next(x for x in away if Q.faction_holding(w, x) == CROWN)
+        if kind == "tenure.revoked":
+            hurt = next(x for x in hers if x != by and any(t.kind == "hold" and t.live and t.object in w.offices for t in w.persons[x].tenures))
+        if case == "covered":
+            _hold_document(w, w.persons[by], "cover", {"terms": by, "as": "someone"}, rec_id="rec_cover")
+            w.records["rec_cover"].stages = [(w.tick + 3, "fades")]
+        d = SeasonDriver(w)
+        if kind in ("bond.refused", "tenure.revoked") and case == "covered":
+            continue      # neither is done in disguise
+        act = w.acts.append(Act("a_harm", by, verb, payload={"subject": hurt if kind != "tenure.revoked" else next(t.object for t in w.persons[hurt].tenures if t.kind == "hold" and t.live and t.object in w.offices), "to": hurt}) if kind != "bond.refused" else Act("a_harm", hurt, verb, payload={"subject": by, "to": by}))
+        touched = hurt
+        if kind == "tenure.revoked":      # the post it took is what the Event names
+            post = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == act.payload["subject"])
+            post.until, touched = w.tick, post.id
+        e = Event("ev_harm", kind, [apparatus_receipt(w, touched, "write", "planted", "body")], [act.id], w.tick, day=1)
+        w.log.append(e)
+        d.act_of[e.id] = act
+        d.lap = 0
+        d.witness(mint_token(w, WriteClass.INTERIOR), [e])
+        for lap in range(1, 6):
+            d.lap = lap
+            d.witness(mint_token(w, WriteClass.INTERIOR), [])
+        heard = [c for c in w.persons[DUCHESS].ledger if c.predicate == kind and c.subject == (by if kind in ("bond.refused", "tenure.revoked") or kind == "arrest.made" and case != "covered" else hurt)]      # the doer's own claim, where it names whom they did it to
+        assert bool(heard) == (case != "own house") or (case, kind) == ("own house", "tenure.revoked"), (case, "the head was not told")      # a post emptied is told to whoever may fill it
+        assert [i for _when, grade, i in Q.harms_between(w, w.persons[DUCHESS], HAF, CROWN)] == ([heard[0].id] if case in ("other house", "her own town") and kind != "bond.refused" else []), case
+
+
+def test_a_head_remembers_what_a_quarrel_is_built_on():
+    """A flood of small news fills the Duke's memory: the harms his quarrel rests on stay, and nobody else's do. CONTROL: once forgiven they may go like any old news."""
+    for forgiven in (False, True):
+        w = build_realm(0)
+        duke = w.persons[DUKE]
+        _wronged(w, DUKE, DUCHESS)
+        held = {i for _when, _grade, i in Q.harms_between(w, duke, VAR, HAF)}
+        assert Q.harms_kept(w, duke) == held and len(held) == 2 and Q.harms_kept(w, w.persons["p_npc_033"]) == frozenset()
+        if forgiven:
+            duke.stance = [*(duke.stance or []), (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
+        duke.ledger.extend(Claim(f"c_{n}", DUKE, f"nobody_{n}", "news.told", True, w.tick, "told_by", 100, "own") for n in range(300))
+        w.step = Step.WITNESS
+        forget(w, mint_token(w, WriteClass.INTERIOR), duke, 300, frozenset())
+        assert len(duke.ledger) == 300 and (held <= {c.id for c in duke.ledger}) == (not forgiven), forgiven
+
+
+def test_a_harm_is_laid_to_the_house_its_doer_was_of_that_day():
+    """One of the Duchess's men strips one of the Duke's of a post, then goes over to the Crown: it stays Hafenmark's wrong and becomes none of the Crown's. CONTROLS: a head sworn elsewhere still acts for the power they head;
+    a dead man was of the house he was sworn to, so his own lord's dismissal of him is no other house's wrong."""
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    by = next(x for x in sorted(w.persons) if x != DUCHESS and Q.faction_holding(w, x) == HAF)
+    w.tick = 2
+    kept = _harmed(w, DUKE, DUCHESS, "tenure.revoked", 2, by=by)
+    w.tick = 4
+    for who in (by, DUCHESS):
+        for t in w.persons[who].tenures:
+            if t.kind == "commit" and t.object == HAF and t.live:
+                t.until = 3
+        w.add_tenure(Tenure(f"t_over_{who}", who, CROWN, "commit", since=3))
+    hers = _harmed(w, DUKE, DUCHESS, "tenure.revoked", 4)
+    w.discard_caches()
+    assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == [kept, hers] and Q.harms_between(w, duke, VAR, CROWN) == ()
+    gone = next(x for x in sorted(w.persons) if x not in (KING, DUKE, DUCHESS) and Q.faction_holding(w, x) == CROWN and x != by)
+    _harmed(w, DUKE, KING, "tenure.revoked", 4, touched=gone)
+    w.estates[gone] = {"tick": 4, "objects": (), "bound": (SEATS[VAR],), "quarrel": None, "ties": (("commit", HAF, 0, 2), ("commit", CROWN, 2, None))}
+    del w.persons[gone]
+    assert Q.harms_between(w, duke, VAR, CROWN) == ()
+    assert (Q.house_then(w, gone, 1), Q.house_then(w, gone, 5)) == (HAF, CROWN), "the dead are read season by season"
+    lost = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == VAR)
+    for n, (at, place) in enumerate(((2, lost), (6, lost), (6, "town_razed"))):      # a levy on his town; the same once another has held it; word that a town since razed was taken
+        duke.ledger.append(Claim(f"c_town{n}", DUKE, DUCHESS if n < 2 else place, "requisition.taken" if n < 2 else "town.taken", True if n < 2 else DUCHESS, at, "told_by", 100, "own", touched=place if n < 2 else None))
+    for t in w.tenures:
+        if t.kind == "hold" and t.live and t.object in (lost, *Q.ancestry(w, lost)):
+            t.until = 4
+    w.add_tenure(Tenure("t_lost", KING, Q.hold_rung(w, lost), "hold", since=4))
+    w.tick = 7
+    w.discard_caches()
+    assert {i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)} == {kept, hers, "c_town0", "c_town2"}
+
+
+def test_wrongs_from_before_the_first_day_build_a_quarrel_and_tip_none():
+    """ED-FA-0151: two small wrongs laid down before the world began, a year and half a year back, are a quarrel built up on the first day: a demand may be made. They are no last straw; a fresh grave one is. CONTROL: a single old wrong."""
+    for before in ((-4, -2), (-4,)):
+        w = build_realm(0)
+        duke, year = w.persons[DUKE], Q.WAR_BUILD
+        for when in before:
+            _harmed(w, DUKE, DUCHESS, "tenure.revoked", when * year // 4)
+        assert Q.quarrels(w, duke)[0] == ((HAF,) if len(before) == 2 else ()), before
+        if len(before) == 1:
+            continue
+        assert _declare(w, DUKE, VAR, HAF) == ["demand.made"]
+        demand = Q.demand_standing(w, VAR, HAF)
+        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None
+        _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
+        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand) is None, "a harm of the demand's own season tipped it"
+        w.tick += 1
+        straw = _harmed(w, DUKE, DUCHESS, "tenure.revoked", w.tick)
+        assert Q.last_straw(w, Q.harms_between(w, duke, VAR, HAF), demand)[0] == straw
+    w = build_realm(0)      # a town lost before the first day, which no seizure in the log records: the Duke's own word that it was taken says it was his
+    duke, kept = w.persons[DUKE], len(Q.harms_between(w, w.persons[DUKE], VAR, HAF))
+    assert Q.holder_faction_of(w, TOWN) == HAF and kept == 0
+    duke.ledger.append(Claim("c_lost", DUKE, TOWN, "town.taken", DUCHESS, -Q.WAR_BUILD, "told_by", 100, "own"))
+    w.propositions["claim:t"] = Proposition("claim:t", Q.CLAIM_MOOD, VAR, "claims", TOWN, 0)
+    assert Q.war_ground(w, duke, VAR, HAF) == (TOWN, "claim"), "the town lost is not the one asked for"
+    duke.ledger.append(Claim("c_later", DUKE, TOWN, "town.taken", DUCHESS, 0, "told_by", 100, "own"))      # CONTROL: in play the log says whose it was, and this was never his
+    assert [i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)] == ["c_lost"]
+
+
+def _heard(w, who, act, kind, subject, changes, n, causes=()):
+    """`act` is done, an Event of `kind` comes of it, and `who` is told by somebody: the claim rests on the telling and not on the Event."""
+    w.acts.append(act)
+    w.log.append(Event(f"ev_{n}", kind, [apparatus_receipt(w, x, "write", "planted", "body") for x in changes], [act.id, *causes], w.tick, day=1))
+    w.persons[who].ledger.append(Claim(f"c_{n}", who, subject, kind, True, w.tick, "told_by", 100, "own"))
+    w.discard_caches()
+
+
+@pytest.mark.parametrize("forgiven", [False, True])
+def test_ground_lost_quietly_is_laid_to_whoever_brought_it_and_is_no_last_straw(forgiven):
+    """ED-FA-0144, being gained on. A motion carried against the Duke, moved by the Duchess and counted by the King's man, builds his quarrel with her once he is told, and not with the King, at the least grade: it tips no war and
+    lowers what he feels for nobody. CONTROL: wholly forgiven, it builds nothing."""
+    w = build_realm(0)
+    duke, chair = w.persons[DUKE], "p_npc_037"
+    w.dates["d_m"] = {"id": "d_m", "holder": None, "caller": DUCHESS, "motion": "off_lord_treasurer", "seat": "off_lord_treasurer", "leave": None, "against": DUKE, "named_by": "a_x", "convening_attached": True,
+                      "venue": next(r for r, g in w.rungs.items() if g.kind == "realm"), "due_at": w.tick, "due_day": 1, "called": (DUKE, DUCHESS), "votes": {}, "cast": {}, "carried": w.tick}
+    felt = {x: Q.regard(duke, x, w.fixtures) for x in (DUCHESS, chair)}
+    act = Act("a_count", chair, "motion", payload={"subject": DUKE, Q.MOTION_KEY: "d_m"}, day=1)
+    w.acts.append(act)
+    w.log.append(Event("ev_carried", "motion.carried", [apparatus_receipt(w, "d_m", "write", "planted", "body")], [act.id], w.tick, day=1))
+    w.discard_caches()
+    assert Q.harms_between(w, duke, VAR, HAF) == (), "control: he has not heard"
+    duke.ledger.append(Claim("c_carried", DUKE, "d_m", "motion.carried", True, w.tick, "told_by", 100, "own"))
+    if forgiven:
+        duke.stance = [*(duke.stance or []), (DUCHESS, 0.0, 0.0, w.tick, 0.0, 99)]
+    w.discard_caches()
+    got = Q.harms_between(w, duke, VAR, HAF)
+    assert [(g, i) for _when, g, i in got] == ([] if forgiven else [(0.33, "c_carried")]) and Q.harms_between(w, duke, VAR, CROWN) == ()
+    assert all(g < Q.WAR_STRAW_GRADE for _when, g, _i in got)
+    if not forgiven:
+        assert {x: Q.regard(duke, x, w.fixtures) for x in felt} == felt
+
+
+def test_war_is_open_only_to_a_head_who_has_tried_two_soft_means(monkeypatch):
+    """ED-FA-0144, where the ladder ends. The quarrel built up, the demand stood and the straw fallen: still no war until the Duke has himself tried two different means on the Duchess's house. CONTROLS: three tried on the King are none on her, a motion refused is none, and one means twice is one. Until then the want of them is said (`means_owed`)."""
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    monkeypatch.setattr(Q, "harms_between", lambda *a: ((0, 1, "c_first"),))
+    monkeypatch.setattr(Q, "built_up", lambda *a: True)
+    monkeypatch.setattr(Q, "war_aim", lambda *a: "a_town")
+    monkeypatch.setattr(Q, "demand_standing", lambda *a: SimpleNamespace(id="prop_d", when=w.tick - 1))
+    monkeypatch.setattr(Q, "_king_apart", lambda *a: None)
+    monkeypatch.setattr(Q, "last_straw", lambda *a: ("c_straw", "c_first"))
+    _tried(w, DUKE, KING, "petition", "argue", "open_case")
+    _tried(w, DUKE, DUCHESS, "motion", kind="motion.refused")
+    for verb, stage in (("petition", Q.WAR_MEANS_OWED), ("petition", Q.WAR_MEANS_OWED), ("argue", Q.WAR_OPEN)):
+        _tried(w, DUKE, DUCHESS, verb)
+        assert Q.war_stage(w, duke, VAR, HAF) == stage, verb
+        assert (DUCHESS in Q.means_owed(w, duke)) == (stage == Q.WAR_MEANS_OWED)
+    for kind, stage in (("requisition.taken", Q.WAR_MEANS_OWED), ("siege.pressed", Q.WAR_OPEN)):      # whoever is attacked first may answer
+        w = build_realm(0)
+        w.persons[DUKE].ledger.append(Claim("c_first", DUKE, DUCHESS, kind, True, 0, "told_by", 100, "own", touched=DUKE))
+        assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == stage, kind
+
+
+def test_a_judgment_is_laid_to_who_brought_it_and_a_lord_won_away_to_the_seat_he_swore_to():
+    """ED-FA-0144. The Duchess petitions against two of the Duke's people: on one the bench rules straight off the docket, on the other the judge opens the case her paper asked for. CONTROLS: a judge's own case, over an old one
+    another opened; a matter judged that binds nobody; an oath let run out; a lord still sworn to the Duke elsewhere."""
+    w = build_realm(0)
+    duke, judge, seat = w.persons[DUKE], "p_npc_021", SEATS[VAR]
+    men = [x for x in sorted(w.persons) if x != DUKE and Q.house_then(w, x, 0) == VAR and not w.persons[x].is_cohort][:4]
+    petition = lambda n, man: _filed(w, n, DUCHESS, man, judge)
+    for n, (man, how) in enumerate(zip(men, ("docketed", "asked for", "own case", "binds nobody"))):
+        rid = petition(n, man) if how != "own case" else None
+        if how == "own case":      # an old case of the Duchess's making, and nothing to do with this one
+            petition(n, man)
+        kind = "matter.docketed" if how in ("docketed", "binds nobody") else "case.opened"
+        opener = [] if kind == "matter.docketed" else [f"a_open{n}"]
+        if opener:
+            w.acts.append(Act(opener[0], judge, "open_case", payload={"subject": man, **({Q.DOCKET_PETITION: rid} if rid else {})}, day=1))
+        w.log.append(Event(f"ev_open{n}", kind, [apparatus_receipt(w, rid, "write", "planted", "body")] if rid else [], opener or [f"ev_pet{n}"], w.tick, day=1))
+        if how != "binds nobody":
+            w.add_tenure(Tenure(f"t_bound{n}", man, "off_confessor", "detain", since=w.tick))
+        _heard(w, DUKE, Act(f"a_judge{n}", judge, "determine", payload={"subject": man}, day=1), "matter.determined", man, [man] if how == "binds nobody" else [f"t_bound{n}"], f"judged{n}", causes=[f"ev_open{n}"])
+    assert [(by, kind, x) for by, kind, x, _c in Q.gains_known(w, duke)] == [(DUCHESS, "matter.determined", men[0]), (DUCHESS, "matter.determined", men[1])]
+
+    w = build_realm(0)
+    duke = w.persons[DUKE]
+    w.tick = 2
+    for n, (man, how) in enumerate(zip(men, ("leaves", "ran out", "still sworn", "offered"))):
+        for t in w.persons[man].tenures:
+            if t.live and (t.kind == "commit" or t.kind == "oblige" and Q.seat_faction(w, t.object) == VAR):
+                t.until = 0
+        w.add_tenure(Tenure(f"t_was{n}", man, seat, "oblige", since=0, until=2, term=Term(2, "a_x") if how == "ran out" else None))
+        if how == "still sworn":
+            w.add_tenure(Tenure("t_else", man, "off_senior_jarl_west", "oblige", since=0))
+        w.add_tenure(Tenure(f"t_new{n}", man, SEATS[HAF], "oblige", since=2))
+        act = Act(f"a_swear{n}", DUCHESS, "retain", payload={"to": man}, via=SEATS[HAF], day=1) if how == "offered" else Act(f"a_swear{n}", man, "oblige", payload={"subject": SEATS[HAF]}, day=1)
+        _heard(w, DUKE, act, "retain.accepted" if how == "offered" else "duty.taken", man, [f"t_new{n}"], f"sworn{n}")
+    assert {(by, kind, x, c.id) for by, kind, x, c in Q.gains_known(w, duke)} == {(DUCHESS, "duty.taken", VAR, "c_sworn0"), (DUCHESS, "retain.accepted", VAR, "c_sworn3")}
+    assert {i for _w, _g, i in Q.harms_between(w, duke, VAR, HAF)} == {"c_sworn0", "c_sworn3"}
+
+
+def _filed(w, n, who, man, to):
+    """A petition of `who`'s about `man`, and the act and Event that made it; its id."""
+    rid = f"rec:a_pet{n}"
+    w.records[rid] = Record(rid, next(r for r, g in w.rungs.items() if g.kind == "settlement"), "petition", subject_matter={"terms": man, "to": [to], "from": None})
+    w.acts.append(Act(f"a_pet{n}", who, "petition", payload={"subject": man, "to": to}, day=1))
+    w.log.append(Event(f"ev_pet{n}", "petition.filed", [apparatus_receipt(w, rid, "write", "planted", "body")], [f"a_pet{n}"], w.tick, day=1))
+    return rid

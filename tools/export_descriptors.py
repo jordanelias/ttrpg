@@ -185,25 +185,18 @@ def _attribute_names(reg):
     return dict(sorted(out.items()))
 
 
-def _heritage_roster(reg, concerns):
-    """The descents `Person.heritage` is one of (v10 CR-30, ED-IN-0301). Validated as the rosters above are
-    (`_named_roster`), plus its `engages:` cells: each key a ROSTERED member and each value a `concerns:` key
-    of the affiliation roster (`concerns` is that block's validated mapping), so an engagement can name only a
-    concern the cast is already held to. A member under no key engages none."""
+def _heritage_roster(reg):
+    """The descents `Person.heritage` is one of (v10 CR-30, ED-IN-0301), validated as the rosters above are (`_named_roster`), plus what a descent can count against somebody for:
+    `held_low`, a list of members, and `people_of`, a mapping of members to a faction's name (`data/rosters.py` refuses one that is no faction). A member on neither counts for nothing."""
     block, names = _named_roster(reg, 'heritage_roster',
                                  'It is the single owner of the descents Person.heritage is one of.')
-    engages = block.get('engages') or {}
-    if not isinstance(engages, dict):
-        raise SystemExit('descriptor_registry.yaml: heritage_roster.engages is not a mapping.')
-    for member, concern in engages.items():
+    low, people = block.get('held_low') or [], block.get('people_of') or {}
+    if not isinstance(low, list) or not isinstance(people, dict):
+        raise SystemExit('descriptor_registry.yaml: heritage_roster.held_low is not a list, or people_of is not a mapping.')
+    for member in (*low, *people):
         if member not in names:
-            raise SystemExit(f'descriptor_registry.yaml: heritage_roster.engages names {member!r}, '
-                             f'which is not on heritage_roster.names.')
-        if concern not in concerns:
-            raise SystemExit(f'descriptor_registry.yaml: heritage_roster.engages.{member} is {concern!r}, '
-                             f'which is not a concerns key of affiliation_roster ({sorted(concerns)}).')
-    return {'source': block.get('source'), 'count': len(names), 'names': names,
-            'engages': {str(m): str(c) for m, c in engages.items()}}
+            raise SystemExit(f'descriptor_registry.yaml: heritage_roster.held_low or people_of names {member!r}, which is not on heritage_roster.names.')
+    return {'source': block.get('source'), 'count': len(names), 'names': names, 'held_low': [str(m) for m in low], 'people_of': {str(m): str(f) for m, f in people.items()}}
 
 
 def _gloss(where, row, noun):
@@ -225,7 +218,7 @@ def _attribute_glosses(reg):
 #: The row grammar of each defined roster: the keys a row may carry, no others. A stray key (a typo, or a column a producer
 #: dropped, as `lapses_by:`) is refused by name, since the leaf reads only the keys the exporter cooks and a key it does not
 #: would sit in the registry and do nothing.
-CAPABILITY_ROW_KEYS = ('kind', 'gloss', 'untrained', 'grows_by', 'scale', 'trained_at', 'source')
+CAPABILITY_ROW_KEYS = ('kind', 'gloss', 'untrained', 'grows_by', 'scale', 'trained_at', 'secret', 'resisted', 'source')
 TRAIT_ROW_KEYS = ('gloss', 'seated_by')
 
 
@@ -278,7 +271,11 @@ def _capability_roster(reg):
         at = r.get('trained_at', [])         # B22.13 (14-VM-B Edit 2): OPTIONAL, the site or venue kinds a lesson in this skill is taken at; `[]` where the row names none
         if not isinstance(at, list) or any(not isinstance(k, str) or not k for k in at) or len(set(at)) != len(at):
             raise SystemExit(f'{where}: trained_at {at!r} is not a repeat-free list of site or venue kinds.')
-        rows[str(name)] = {'kind': 'skill', 'gloss': gloss, 'trained_at': list(at),
+        # ED-FA-0158, both OPTIONAL: `secret`, nobody is known for it as the world is made; `resisted`, whoever it is done to resists with their own rank in it (`false`: as anybody would)
+        flags = {k: r.get(k, d) for k, d in (('secret', False), ('resisted', True))}
+        if any(not isinstance(v, bool) for v in flags.values()):
+            raise SystemExit(f'{where}: {flags!r} are not true or false.')
+        rows[str(name)] = {'kind': 'skill', 'gloss': gloss, 'trained_at': list(at), **flags,
                            'floor': sc[0], 'ceiling': sc[1],
                            'untrained': r['untrained'], 'grows_by': list(grows), 'source': r.get('source')}
     # `names` is DERIVED from the rows, never authored, so `rosters.yaml: capabilities: {from_descriptor: capabilities}`
@@ -373,8 +370,8 @@ def build():
         'axis_roster': _axis_roster(reg),
         # THE AFFILIATION ROSTER (IN-08 H10): what `Person.conviction` is keyed on, with its scale.
         'affiliation_roster': _affiliation_roster(reg),
-        # THE HERITAGE ROSTER (CR-30): what `Person.heritage` is one of, with the concern each engages.
-        'heritage_roster': _heritage_roster(reg, _affiliation_roster(reg)['concerns']),
+        # THE HERITAGE ROSTER (CR-30): what `Person.heritage` is one of, with what each can count against somebody for.
+        'heritage_roster': _heritage_roster(reg),
         # THE SKILLS (B04.02), defined once: what each is, its attribute, what opposes it, how it grows.
         'capabilities': capabilities,
         # THE TRAITS (B04.07), defined once beside the skills: what a person is moved by; held or not, never dice.

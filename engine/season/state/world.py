@@ -31,7 +31,7 @@ import struct
 from contextlib import contextmanager
 from dataclasses import dataclass as _dataclass, fields as _dc_fields
 from enum import Enum
-from itertools import compress as _compress, count as _count, repeat as _repeat
+from itertools import chain as _chain, compress as _compress, count as _count, repeat as _repeat
 from operator import attrgetter as _attrgetter, is_ as _is, is_not as _is_not, ne as _ne
 from typing import Any, Callable, NamedTuple, Optional
 
@@ -40,6 +40,7 @@ from ..data.matrix import Step, WriteClass, matrix_row, partition_lookup
 from ..data.requires import UNKNOWN, Observation
 from ..data.verbs import EVENT_KINDS
 from ..data.rosters import (
+    FACTION_BY_PROP, TITHE_PROP,
     COVERT_KINDS, ESTATE_OBJECT_KINDS, HOLD_OBJECT_KINDS, HOLD_SUBJECT_KINDS, RUNG_KINDS, TENURE_KINDS, ladder_stamp)
 from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, Unspecified
 from ..trace_log import TRACE
@@ -368,6 +369,16 @@ def _entity_values(item: Any) -> Any:
         names = tuple(sorted(item._DECLARED)) if isinstance(item, Rung) else tuple(n for n, _ in _object_head(cls)[1])
         _FIELD_NAMES[cls] = names, _attrgetter(*names)
     return _FIELD_NAMES[cls][1](item)
+
+
+def _values_of(items: Any) -> list:
+    """`_entity_values` of each of `items`, a collection's, read in one go where all are of one class."""
+    kinds = set(map(type, items))
+    if len(kinds) == 1 and dict not in kinds:
+        first = next(iter(items))
+        _entity_values(first)                  # enters the class's getter
+        return list(map(_FIELD_NAMES[type(first)][1], items))
+    return list(map(_entity_values, items))
 
 
 def _entity_moved(item: Any, was: Any) -> bool:
@@ -758,6 +769,7 @@ class World:
         self.step: Optional[Step] = None
         self.frozen = False
         self._barrier_cache: dict = {}
+        self._ties_stood: Optional[tuple] = None      # how the ties stood when the cache was last dropped (`discard_caches`)
         self._in_parallel_map = False
         self.writes: list[tuple] = []
         # `W4`. The Events `write()` emitted during the current barrier, so a caller that needs an
@@ -1081,7 +1093,7 @@ class World:
         """H-137: `collection -> (members, values)` for each of `_STATE_COLLECTIONS`: `members` the
         collection's own `id -> item` mapping COPIED (its order, so a restore keeps it), `values`
         `id -> _entity_values(item)`. SHALLOW: no field value is copied."""
-        return {name: (dict(coll), {k: _entity_values(v) for k, v in coll.items()})
+        return {name: (dict(coll), dict(zip(coll, _values_of(coll.values()))))
                 for name in self._STATE_COLLECTIONS
                 for coll in (getattr(self, name),)}
 
@@ -1091,6 +1103,9 @@ class World:
         out = []
         for name, (members, values) in snap.items():
             coll = getattr(self, name)
+            if len(coll) == len(members) and all(map(_is, coll, members)) and all(map(_is, coll.values(), members.values())) and not any(type(v) is dict for v in members.values()) \
+                    and all(map(_is, _chain.from_iterable(_values_of(members.values())), _chain.from_iterable(values.values()))):
+                continue                # the same entities, each holding the very objects it held
             out.extend((name, k) for k, item in members.items()
                        if coll.get(k) is not item or _entity_moved(item, values[k]))
             out.extend((name, k) for k in coll if k not in members)
@@ -1430,8 +1445,10 @@ class World:
         if quarrel is not None:
             heir = _gate.quarrel_heir_of(self, who, quarrel[0], tuple(o for o in estate if o in self.offices))
             quarrel = None if heir is None else (heir, quarrel[1])
-        if (estate or bound or quarrel) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
-            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel}
+        ties = tuple((t.kind, t.object, t.since, t.until, t.id) for t in self.persons[who].tenures      # v19 WAR AND PEACE: and whose they were, season by season (`world_q.house_then`; `_sides` by the edge's id)
+                     if t.kind == "commit" and (t.object in FACTION_BY_PROP or t.object == TITHE_PROP) or t.kind == "hold" and (t.object in self.offices or t.object in self.rungs))
+        if (estate or bound or quarrel or ties) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
+            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel, "ties": ties}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:
@@ -1956,12 +1973,13 @@ class World:
     @contextmanager
     def reading(self):
         """v19 PAGE: a stretch in which the caller only reads. Repeated readings are answered once (`containment.kept_while_reading`) and ties are read from the
-        barrier's view; both end with it, so nothing kept here can outlive a write."""
-        self.kept = {}
+        barrier's view; both end with it, so nothing kept here can outlive a write. A reading opened inside another is part of it."""
+        outer = self.kept
+        self.kept = {} if outer is None else outer
         try:
             yield
         finally:
-            self.kept = None
+            self.kept = outer
 
     # -- S4: a Query MAY be cached. Built AT a barrier, read-only until the next, DISCARDED there.
     def cache_at_barrier(self, key: str, build: Callable[[], Any]) -> Any:
@@ -2045,9 +2063,22 @@ class World:
             self._last_by_subject[(e.kind, subj)] = e.id
             self._first_by_subject.setdefault(subj, e)
 
-    def discard_caches(self) -> None:
+    #: The barrier's indexes that rest on who is tied to what and on nothing else (`queries/cache.py`, `containment._view`).
+    _OF_TIES = ("presence", "homes", "tenures", "live_edges")
+    #: The first of the name of those that rest on the log alone, which is only added to, and bring themselves up to it (`queries/world_q.py::sat_through`).
+    _OF_LOG = ("sat_through:",)
+
+    def discard_caches(self, unless_ties_stand: bool = False) -> None:
+        """Every index of the barrier, dropped. `unless_ties_stand`: but for what rests on the log alone (`_OF_LOG`), and for those `_OF_TIES` where no tie has been added, removed or edited since this was
+        last called: for a caller inside a step, whose ties are written by the store's own writers alone (`Tenure._v`, `tenure_extent`)."""
+        stand = self.tenure_extent(), len(self.rungs), sum(map(_VERSION_OF, self._tenure_walk()))
+        stands = stand == self._ties_stood
+        kept = {k: v for k, v in self._barrier_cache.items() if k.startswith(self._OF_LOG) or stands and k in self._OF_TIES} if unless_ties_stand else {}
+        self._ties_stood = stand
         self._barrier_cache.clear()
-        self._verify_tenure_shadow()
+        self._barrier_cache.update(kept)
+        if not unless_ties_stand:                  # a barrier's check, and a caller inside a step is at none
+            self._verify_tenure_shadow()
 
     # -- S33/S45.2/S66: THE ARTIFACT IS A CONTENT HASH OVER THE LOG. It is
     # the one execution artifact the architecture names as its done-condition.

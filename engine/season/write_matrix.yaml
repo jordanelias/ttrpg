@@ -300,6 +300,13 @@ rows:
     by:      "`ED-IN-0606` D: a tuple of `verb_table.yaml` verbs the person will not do, seated at world build from their `npcs.yaml` row's `lines:` (`boot/realm.py::_authored_lines`) and written NOWHERE in play: no step, so the gate refuses any write (`traits`' shape). Empty where unauthored. Read by `decision/choose.py::strike_scruples`"
     emits:   "—"
   - kind:    "Person"
+    field:   "undecided"
+    steps:   []
+    class:   "—"
+    social:  "n/a"
+    by:      "ED-FA-0144: the quarrels of the realm (`rosters.yaml: political_axes`) the person has taken no side in, seated at world build from their `npcs.yaml` row's `undecided:` (`boot/realm.py::_authored_undecided`) and written NOWHERE in play, as `lines` is. Empty where unauthored. Read by `person_q.cause_against`."
+    emits:   "—"
+  - kind:    "Person"
     field:   "conviction"
     steps:   [RES, ENC]
     class:   "ACTS"
@@ -351,7 +358,7 @@ rows:
     # What a person is in the middle of (`state/carriers.py::Underway`). v17 M.D8: long work, which emits nothing: it is known by what it makes, on its last day, and one that ends early by what ended it.
     # M.D1: a journey, written at RESOLVE by the act that begins it, and by `loop/calendar.py::arrivals` on the day it ends, in RESOLVE's class: the end of that act.
     # M.D7: `ENC`: an army sets out, stands on its field and sits down before a place at ENCOUNTER (`loop/encounter.py`), where its march is fought.
-    # `MAT`: a besieger whose march's treasury cannot feed him goes home (`loop/matter.py::_standing_ration`).
+    # `MAT`: a besieger who cannot be fed goes home (`loop/matter.py::_standing_ration`).
     steps:   [MAT, RES, ENC]
     class:   "MATTER/ACTS"
     social:  "false"
@@ -432,7 +439,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_unit` (`loop/effects_army.py`) replace an `army` Record's content with the one `modules/mass_battle/armyrecord.py` returns for that command, so the row that said `subject_matter` is written once, inside `(Record, exists)`'s gate, no longer holds for this kind. Every other kind stays write-once: each effect declines a Record that is not an `army`. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the four verbs, and mint an army afresh for every change.]"
-    emits:   "`army.recruited` · `army.formed` · `army.assigned` · `army.ordered` · `army.disbanded` · `army.discharged`"
+    emits:   "`army.recruited` · `men.levied` · `army.formed` · `army.assigned` · `army.ordered` · `army.drilled` · `army.disbanded` · `army.discharged`"
   - kind:    "Rung"
     field:   "card"
     steps:   [MAT]
@@ -440,6 +447,13 @@ rows:
     social:  "false"
     by:      "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)"
     emits:   "`card.drawn` · `card.spread` · `card.spell`"
+  - kind:    "Rung"
+    field:   "strife"
+    steps:   [CAL]
+    class:   "CALENDAR"
+    social:  "false"
+    by:      "the Chronicle; strife decks S3 (ED-WR-0126). A strife's card is told at a place, or told as over. NOTHING IS STORED on the Rung, as with `card`: the write is the record, and `loop/strife_cards.py::tell_strife`, its one writer, reads what has been told off the log. CALENDAR's, as a date's firing is: it comes due as a stretch ends and nobody does it"
+    emits:   "`strife.told`"
   - kind:    "Rung"
     field:   "dates"
     steps:   [CAL, RES]

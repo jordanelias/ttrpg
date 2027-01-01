@@ -1893,13 +1893,15 @@ def test_a_long_march_tires_an_army_until_it_has_rested_a_day_and_marching_is_no
 
 
 def test_an_army_its_lord_cannot_feed_comes_to_the_field_hungry_and_rest_does_not_mend_it(monkeypatch):
-    """v19 TIRED AND HUNGRY (decision A7: the store never says how many fight): an army standing abroad whose store holds less than its ration enters at 85 of 100 on every day, and at full once it holds it. Fixture edit, named: the army's store and ground are planted on `world_q._abroad`, whose rule `test_standing_ration.py` reads."""
+    """v19 TIRED AND HUNGRY (decision A7: the store never says how many fight): an army standing abroad that neither its store nor its side's towns can feed enters at 85 of 100 on every day, and at full once it holds it. Fixture edit, named: the army's store and ground are planted on `world_q._abroad`, whose rule `test_standing_ration.py` reads."""
     _arms(monkeypatch)
     w = _army_world()
     rest_away(w, _CA)
     lead = world_q.army_commander(w, _AA, world_q.mustered(w, _AORIGIN, _AA))[1]
     monkeypatch.setattr(world_q, "_abroad", lambda w_: {lead: (w.records["army_a"].subject_matter, "terr_T1")})
-    w.rungs["terr_T1"].stores = {}
+    for r in w.rungs.values():                      # nothing anywhere its side could send (v19 A TOWN CAN FALL, `world_q.army_larder`)
+        r.stores = {**(r.stores or {}), "grain": 0}
+    w.discard_caches()
     assert [_entered(w, day)[0] for day in (2, 30)] == [0.85, 0.85] and _entered(w, 2)[1] == 1.0
     w.rungs["terr_T1"].stores = dict(world_q.field_ration(w))
     assert _entered(w, 2)[0] == 1.0

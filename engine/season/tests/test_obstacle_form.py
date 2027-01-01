@@ -73,7 +73,6 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "give",                                                                                                                 # B28.02: drawn (`contests: "a standing"`)
           "covenant",                                                                                                             # v19 ROLLS: the negotiation it opens (no prize)
           "riot",                                                                                                                 # B38.84: the prize `a task`
-          "seize_place",                                                                                                          # B23.04: the prize `a task`
           "warrant")                                                                                                              # S-R04.c3.02: drawn (`contests: "a standing"`)
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
@@ -524,7 +523,7 @@ def test_a_docketed_matter_before_a_bench_reads_its_rows_standard_and_the_shippe
     nine shipped rows carry T2's first values (commit 2, B05.23; `test_sc_tuning_tables.T2_FIRST_VALUES`). FALSIFIER: a non-`plain` row whose
     term list lacks `standard`, or a `plain` one that lists it."""
     from .test_sc_tuning_tables import CR35_STANDARDS, T2_FIRST_VALUES
-    assert len(ARR.ARRANGEMENTS) == 15 and {k: r["standard"] for k, r in ARR.ARRANGEMENTS.items()} == {**{k: "plain" for k in ARR.ARRANGEMENTS}, **T2_FIRST_VALUES, **CR35_STANDARDS}   # B24p.03: four new rows, each `plain`; B21c.02: two `routine`
+    assert len(ARR.ARRANGEMENTS) == 16 and {k: r["standard"] for k, r in ARR.ARRANGEMENTS.items()} == {**{k: "plain" for k in ARR.ARRANGEMENTS}, **T2_FIRST_VALUES, **CR35_STANDARDS}   # B24p.03: four new rows, each `plain`; B21c.02: two `routine`
     sizes = DEFAULT_FIXTURES.get("difficulty_ob")
     assert "standard" not in _speak_terms(R._judging_world()[0])                                # nothing docketed
     row = "arbitration"

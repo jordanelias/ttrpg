@@ -152,7 +152,7 @@ def main(argv):
         try:
             # A battle is fought to a result now (it broke at the first touch), so a mode takes about three times what it did. The modes
             # run side by side, so the job takes as long as its longest.
-            r = subprocess.run(['python3', BAT, '--check'], cwd=REPO, env=env,
+            r = subprocess.run([sys.executable, BAT, '--check'], cwd=REPO, env=env,
                                capture_output=True, text=True, timeout=600)
         except subprocess.TimeoutExpired:
             print(f"[FAIL] {mode}: timed out after 600s — treat as a gate failure, not a flake")

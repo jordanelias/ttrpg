@@ -82,7 +82,8 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         # a paper the act made (a writ, a warrant) is made where it is written and is known there
         if not docs and e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
             here_, there, riding = road_of(w, e, act.actor, act.sent_to)
-            if (days := world_q.road_days(w, here_, there, "rider")):
+            days = world_q.road_days(w, here_, there, "rider")
+            if days or (days == 0 and riding is not None):      # one riding to the very town it is written in reads it when they arrive
                 read_on = day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
                 to |= {act.actor}
@@ -186,7 +187,7 @@ def deliver(self, token, last: int) -> Post:
         day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
         if day is None and x.to not in w.persons or x.lost:
             # nobody writes back to say that whoever took it is dead; and nobody WROTE the word of a death or a lost town (AFTERMATH), nor what no act caused
-            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None and (e.kind != TENURE_CLOSED or x.to == act.sent_to):     # v19 JOINING: whoever gave up a post wrote to nobody who may fill it
+            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None and (e.kind not in (TENURE_CLOSED, *world_q.SEAT_OPENING_KINDS, world_q.MEN_LEVIED) or x.to == act.sent_to):     # v19 JOINING: whoever gave up a post wrote to nobody who may fill it
                 back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
                 queue.append(Letter(x.event, act.actor, x.channel, x.until, back, about=x.to))
             continue

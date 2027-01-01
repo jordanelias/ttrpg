@@ -2157,6 +2157,20 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             return 0.0
         return sum(men for men, held in files.values() if not held) / tot
 
+    def wall_carried(self, cells):
+        """WHETHER THE WALL IS CARRIED WHERE `cells` OF THIS UNIT STAND: the unit has broken, or their own file (a cell across, six metres) or one next to it has no steady man left. Those who storm it there are over
+        and in among its men: no cover for them, both hands for the others (`contact_draw._side_rolls`). Everywhere else along it the wall is still a wall. [ASSUMPTION; Jordan to correct: a gap serves the file beside it and no
+        further; revert: False, and a wall covers its men to the end of the battle]"""
+        if self.routed:
+            return True
+        gone = {c[1] for c, men in self.cell_start_troops.items() if men > 0} - {c[1] for c in self.standing_cells()}
+        return any(c[1] + d in gone for c in cells for d in (-1, 0, 1))
+
+    def behind_wall(self, foe, cells):
+        """Whether `cells` of this unit stand on a wall that still holds against `foe`, who is storming it. Whoever comes up it comes up before the man there: nobody takes him in the flank or the rear
+        [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL MODIFIERS -- "Walls / fortifications | ... no flanking"]."""
+        return getattr(foe._unit, 'climbing', False) and not self.wall_carried(cells)
+
     def unit_gone(self):
         """A unit is gone when it has no men left, or all its columns are (no cell with men still stands)."""
         if self.troop_total() <= 0:
@@ -2288,11 +2302,17 @@ _CHANGES_OF_STEP = 12   # [JUSTIFIED: a bound on the work of a tick, fitted to n
 _CLOSING = 1e-6   # [JUSTIFIED: a float guard: two men closing by less than this in a tick are walking together, not into each other]
 
 
+def _slips(a, b):
+    """Whether the men of `a` and `b`, two units of one side, pass between each other: one of the two is running away."""
+    return a is not b and a._unit is b._unit and (a.routed or b.routed)
+
+
 def _meet(cells_a, cells_b):
     """From every wanted path together: each cell travels until its own first collision, settled in order of TIME alone. Two enemies that
     meet both stop (a contact). Two friends who shoulder together, each walking into the other, lose the part of their step that goes into each other and keep the rest (hemmed in by two at once, they stop); where only one
     walks into the other he keeps his own path at the pace the other leaves him, and waits where the other stands. One whose step has been changed `_CHANGES_OF_STEP` times in the tick stands. A cell stopped stays stopped for the tick, and is then
-    an obstacle to whoever is still walking (the chain). All collisions of one instant are judged on the velocities before that instant."""
+    an obstacle to whoever is still walking (the chain). A man of a broken unit gives way to friends (v19 part 11, GROUND): he slips back between the files of his own side's other units, and neither stops the other;
+    until he did, a few of them caught between the enemy and their own second line held it where it stood for the rest of the battle. All collisions of one instant are judged on the velocities before that instant."""
     cells = cells_a + cells_b
     n_a, D, eps = len(cells_a), 2.0 * CELL_RADIUS, 1e-7   # [canonical: epsilon: float guard on a time and a squared gap]
     s = [(e.sr, e.sc) for e in cells]
@@ -2301,7 +2321,7 @@ def _meet(cells_a, cells_b):
     going = [w != (0.0, 0.0) for w in v]
     top = max((fmath.hypot(*w) for w in v), default=0.0)
     pairs = [(i, j, D - (_SAME_UNIT_SLACK if cells[i].atom is cells[j].atom else 0.0), (i < n_a) != (j < n_a))
-             for i, j in _pairs_within(s, D + 2.0 * top + eps) if going[i] or going[j]]
+             for i, j in _pairs_within(s, D + 2.0 * top + eps) if (going[i] or going[j]) and not _slips(cells[i].atom, cells[j].atom)]
 
     def at(k, t):
         t = min(t, stop[k])
@@ -2402,7 +2422,7 @@ def separate_all_bodies(unit_a, unit_b):
         for _ in range(_SEPARATE_ROUNDS):
             # Every pair within two pitches is a candidate, not only the pairs overlapping now: pushing one body
             # apart carries it toward its other neighbours, and the pairs are rebuilt each round for the same reason.
-            near = [(i, j, D - _BODY_TOL) for i, j in _pairs_within(pos, 2.0 * D) if mv[i] or mv[j]]
+            near = [(i, j, D - _BODY_TOL) for i, j in _pairs_within(pos, 2.0 * D) if (mv[i] or mv[j]) and not _slips(items[i][0], items[j][0])]
             if not any(fmath.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]) < f - _BODY_TOL for i, j, f in near):
                 break
             _relax_bodies(pos, near, mv, _SEPARATE_PASSES, apart=came_from)
@@ -2640,7 +2660,7 @@ class Army:
     # by the contact draw, `core/contact_draw.py::resolve_melee_pair`). Set by `massbattle._run_and_grade` on a WALLS field from
     # `troops.yaml: contact.exposure.cover.walls`. 1.0 -> no cover.
     cover: float = 1.0
-    # The army is storming a wall that still covers the men on it: each of its men has one hand for his weapon (`contact_draw.hand_and_weapon`). Set by `massbattle._run_and_grade`.
+    # The army is storming a wall that still covers the men on it: each of its men has one hand for his weapon (`contact_draw.hand_and_weapon`) until the wall is carried where he storms it (`Unit.wall_carried`). Set by `massbattle._run_and_grade`.
     climbing: bool = False
     # [27A-3, B19.04] The army's commander as a typed record (`queries/inputs.py::CommandRecord`) and the NAME of the unit he
     # rides with (`commander_post`; None is the army's rear centre). Both None -> no record, which reads as it does today.

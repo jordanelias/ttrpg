@@ -55,7 +55,7 @@ FALLBACK_ARM = 'arming'   # [ASSUMPTION: a body whose troop row names no arm (th
 def _momentum_speed(atom, contact_cells):
     """F-ii: mean cell_last_speed over the contact cells (ids), read off each cell's own record.
     [canonical: Jordan handoff §(2)]"""
-    if not contact_cells: return 0.0
+    if not contact_cells or getattr(getattr(atom, '_unit', None), 'climbing', False): return 0.0   # nobody gallops up a ladder: against a standing wall there is no charge and no weight of one
     speeds = [atom.cell_last_speed.get(c, 0) for c in contact_cells]
     return sum(speeds) / len(speeds)
 
@@ -96,13 +96,13 @@ def _accum_cell_damage(store, atom, weights, dmg):
         acc.setdefault(cell, []).append(dmg * (w / tot))
 
 
-def hand_and_weapon(atom, side_on=False):
+def hand_and_weapon(atom, side_on=False, over=False):
     """`(hand, duel weapon)` the men of `atom` strike with: `hand` the column whose class sets how far the ranks behind reach, the weapon the measured table's key. That of the arm in hand (`Unit.in_hand`;
-    `contact_table.duel_arm`: its `duel_key`, or a missile arm's `sidearm`), but for the men of an army `climbing` a wall (`Army.climbing`), who have one hand for it (`table.climbing_arm_of`), and for men struck on the flank or rear (`side_on`), who cannot
+    `contact_table.duel_arm`: its `duel_key`, or a missile arm's `sidearm`), but for the men of an army `climbing` a wall (`Army.climbing`), who have one hand for it (`table.climbing_arm_of`) until they are `over` (`Unit.wall_carried`), and for men struck on the flank or rear (`side_on`), who cannot
     use an arm that serves only to the front (`table.side_arm_of`): these fight with the other arm they carry, or with their `sidearm`, while the unit keeps the first in hand.
     A body whose row names no kit (the unmustered `infantry`) fights with `FALLBACK_ARM`."""
     troop_type, in_hand = getattr(atom, 'troop_type', None), getattr(atom, 'in_hand', 'primary')
-    freed = climbing_arm_of(troop_type, in_hand) if getattr(getattr(atom, '_unit', None), 'climbing', False) else None
+    freed = climbing_arm_of(troop_type, in_hand) if getattr(getattr(atom, '_unit', None), 'climbing', False) and not over else None
     if freed is not None:
         return freed
     side = side_arm_of(troop_type, in_hand) if side_on else None
@@ -111,7 +111,7 @@ def hand_and_weapon(atom, side_on=False):
     return in_hand, contact_table.duel_arm(loadout_for_names(troop_type, in_hand)[0] or FALLBACK_ARM)
 
 
-def fighter(atom, side_on=False):
+def fighter(atom, side_on=False, over=False):
     """`(arm, armour, skill)` of the men of `atom` as the measured table keys them (MBA §1.1): the duel weapon they strike with (`hand_and_weapon`), the row's armour tier, and the men's martial
     skill (`eff_power`, the troop row's `skill` through the loader's alias until MBA-04 step 8) clipped to the table's grid [1, 5].
     A body whose row names no kit has the catalogue tier its own `dr` reads on the catalogue's DR scale (`equipment/armour.py::dr_vs_piercing`: none 0, light 1, medium 2, heavy 3).
@@ -121,7 +121,7 @@ def fighter(atom, side_on=False):
     if armour is None:
         dr = atom.eff_dr
         armour = next((t for t in _ARMOUR_TIERS if dr_vs_piercing(t) >= dr), _ARMOUR_TIERS[-1])
-    return hand_and_weapon(atom, side_on)[1], armour, min(max(float(atom.eff_power), 1.0), 5.0)
+    return hand_and_weapon(atom, side_on, over)[1], armour, min(max(float(atom.eff_power), 1.0), 5.0)
 
 
 def fights(unit, atom):
@@ -190,10 +190,10 @@ def cell_felled(vec, table, rng):
 
 
 def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a,
-                   exposure_d, levels_d, side_on_d=False, side_on_a=False, support_a=1.0, points_a=False):
+                   exposure_d, levels_d, side_on_d=False, side_on_a=False, support_a=1.0, points_a=False, over=False):
     """The matchup vector of receiving side `d` of one contact (MBA §1.1; the builder MBA-04 step 2 names, "which state is which
     field"):
-      `arm_a`, `armour_d`, `skill_a`, `skill_d`, `arm_d`, `armour_a` -- `fighter` of the two bodies, each told whether this contact is on its own flank or rear (`side_on_*`);
+      `arm_a`, `armour_d`, `skill_a`, `skill_d`, `arm_d`, `armour_a` -- `fighter` of the two bodies, each told whether this contact is on its own flank or rear (`side_on_*`) and whether the wall is carried here (`over`);
           a pole arm or pike set to receive them (`points_a`) strikes a mounted body's horses, not its riders (`MOUNT_ARMOUR`);
       `rounds_d` -- `1 + (K - 1) x (1 - s)`, `s` the column stamina share of d's contact files (`percell.column_stamina_share`, the one
           ledger), `K` the table's last round: a fresh front fights its first round, a spent one its K-th;
@@ -208,8 +208,8 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
           own (the OBB overlap is per side), and the smaller of the two would spare it the blows of the front that faces it; measured
           on the flank row's own field, the defender's losses FELL when a flanker joined. Reversible: this line];
       `men_d` -- d's men in its contact cells at the same shares, the draw's upper clip."""
-    arm_a, armour_a, skill_a = fighter(atom_a, side_on_a)
-    arm_d, armour_d, skill_d = fighter(atom_d, side_on_d)
+    arm_a, armour_a, skill_a = fighter(atom_a, side_on_a, over)
+    arm_d, armour_d, skill_d = fighter(atom_d, side_on_d, over)
     if points_a and is_mounted(atom_d.troop_type) and not side_on_a:
         armour_d = MOUNT_ARMOUR
     k = contact_table.rounds_k()
@@ -247,11 +247,13 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
         side_on_a, side_on_d = a_mods.get(c, 0.0) <= -0.5, mean_mod <= -0.5   # struck nearer the flank than the front: the other arm
         if not fight_a:
             continue
-        hand = hand_and_weapon(atk, side_on_a)[0]   # the arm it uses sets how far the ranks behind reach
+        # a wall: where it is carried, the men who held it have no cover and the men who stormed it have both hands, for the blows of both
+        over = dfd.wall_carried(targets) if unit_atk.climbing else unit_d.climbing and atk.wall_carried([c])
+        hand = hand_and_weapon(atk, side_on_a, over)[0]   # the arm it uses sets how far the ranks behind reach
         support = 1.0 + sum(m * _support_at(depth, atk.troop_type, hand) for depth, m in behind.get(c, ())) / troops[c]
         vec = contact_vector(dfd, unit_d, targets, d_share, atk, unit_atk, [c],
                              None if a_widths is None else a_widths.get(c, 0.0), a_share, fight_a,
-                             exposure_base * arc, levels_d, side_on_d, side_on_a, support_a=support, points_a=points)
+                             exposure_base * arc * (1.0 if over else unit_d.cover), levels_d, side_on_d, side_on_a, support_a=support, points_a=points, over=over)
         felled = cell_felled(vec, contact_table, contact_key(bout, t, striker, slot_d, c))
         total += felled
         if store is not None:
@@ -290,7 +292,7 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     THE EXPOSURE (MBA §1.4): `EXPOSURE_BASE x posture x arc_d x crowding_d x cover_d`; `posture = 1 + POSTURE_K x (cA + cB)` floored at
     `POSTURE_FLOOR`; `arc_d` the octagon multiplier of d's contact cells (front 1.0, flank 1.5, rear 2.0, the mean arc as the retired
     damage multiplier read it); `crowding_d = 1 + MULTI_SIDE_SHOCK x (sides - 1)` on the faces d is struck on; `cover_d` the army's
-    `cover` (walls, `massbattle._run_and_grade`). Under MB_OCTAGON_DMG off the arc is 1 and the legacy angle and encirclement penalties
+    `cover` (walls, `massbattle._run_and_grade`) where the wall is not carried (`_side_rolls`). Under MB_OCTAGON_DMG off the arc is 1 and the legacy angle and encirclement penalties
     are levels (one step a die), as they were dice."""
     shocked_a = shocked_b = False
     on_a, on_b = [], []          # levels in skill steps on A's felling chance (B's offence terms) and on B's (A's offence terms)
@@ -374,8 +376,8 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
         if _na >= 2: crowd_a = 1.0 + MULTI_SIDE_SHOCK * (_na - 1)
         if _nb >= 2: crowd_b = 1.0 + MULTI_SIDE_SHOCK * (_nb - 1)
     posture = max(POSTURE_FLOOR, 1.0 + POSTURE_K * (c_a + c_b))
-    base_a = EXPOSURE_BASE * posture * crowd_a * getattr(unit_a, 'cover', 1.0)   # without the arc: each struck cell's own
-    base_b = EXPOSURE_BASE * posture * crowd_b * getattr(unit_b, 'cover', 1.0)
+    base_a = EXPOSURE_BASE * posture * crowd_a   # without the arc and the cover: each struck cell's own
+    base_b = EXPOSURE_BASE * posture * crowd_b
     # [B19.13, MBA-04 step 6] The pair carries each side's exposure on the contact, as a multiple of the base, to the column ledger
     # (`percell.update_stamina` scales the tick's drain by it, MBA §1.4): a man in a hot contact tires faster. At `EXPOSURE_BASE = 0`
     # (the plant) the ratio is 1 `[ASSUMPTION: no division by the planted zero -- the plant empties the draw, not the ledger]`.
@@ -391,7 +393,7 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
             base_b, base_a = base_b * _m_c, base_a * _m_d
         if _l_c: _c_on.append(_l_c)
         if _l_d: _d_on.append(_l_d)
-    exp_a, exp_b = base_a * arc_a, base_b * arc_b   # the pair's mean, for the column ledger and the report
+    exp_a, exp_b = base_a * arc_a * unit_a.cover, base_b * arc_b * unit_b.cover   # the pair's mean, for the column ledger and the report
     p["stamina_scale_a"] = exp_a / EXPOSURE_BASE if EXPOSURE_BASE else 1.0
     p["stamina_scale_b"] = exp_b / EXPOSURE_BASE if EXPOSURE_BASE else 1.0
     a_share, b_share = p.get("a_share"), p.get("b_share")
@@ -449,7 +451,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
         return 0.0
     target = max(live, key=lambda a: a.cur_troops)   # `max` keeps the first of equals
     levels = [-REARGUARD_PENALTY] * ((not is_mounted(pursuer_atom.troop_type)) + bool(rearguard))
-    exposure = EXPOSURE_BASE * OCTAGON_DMG_MULT["RED"] * getattr(routing_unit, 'cover', 1.0)
+    exposure = EXPOSURE_BASE * OCTAGON_DMG_MULT["RED"]   # a man in flight has left his wall, and his chaser is over it
     row = matchup_row(WILDCARD, WILDCARD, PURSUIT)   # B19.64: the `pursuit` row, read on every tick of a chase; none = the plain contact draw
     if row is not None:
         exposure *= row['first_tick']['exposure_d']
@@ -457,7 +459,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
             levels.append(row['first_tick']['levels_d'])
     mine, his = touching or (pursuer_atom.cell_ids(), target.cell_ids())
     vec = contact_vector(target, routing_unit, his, None, pursuer_atom, pursuer_unit, mine, None, None,
-                         True, exposure, levels, side_on_d=True)
+                         True, exposure, levels, side_on_d=True, over=True)
     if touching is None:
         vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)

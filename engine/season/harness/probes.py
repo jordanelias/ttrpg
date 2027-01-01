@@ -1930,10 +1930,9 @@ def a4():
         w = tiny_world()
         def choose(p, v, s, ask_budget):
             return [Act_(w, p, "do")] if p.id in ("p_low", "p_mid") else []
-        r = None
         for _ in range(3):
-            r = _run(w, choose)
-        return r["hash"], [(e.id, e.kind, tuple(e.causes)) for e in w.log]
+            _run(w, choose)
+        return w.content_hash(), [(e.id, e.kind, tuple(e.causes)) for e in w.log]
     (h1, l1), (h2, l2) = run(), run()
     assert h1 == h2 and l1 == l2 and l1
     return (f"PASS: {len(l1)} events, BIT-IDENTICAL across two runs, and the CONTENT HASH OVER THE "
@@ -1985,13 +1984,13 @@ def a5():
                     for d in order}
         driver = SeasonDriver(w)
         driver.deliberate = lambda *_: scenes(w.persons["p_low"]) if driver.lap == 0 else {}
-        r = driver.season(NOCHOOSE, question=None)
+        driver.season(NOCHOOSE, question=None)
         # ⚠ THE FALSIFIER THE ID FIX NEEDED AND DID NOT HAVE. Two of the five deltas were both
         # `3`, so two acts shared `H(seed, tick, actor, "act:work:3")` and minted Events with one
         # id — a five-way collision reduced to a two-way collision is not "fixed", and nothing
         # here could see it because the assertions were only on the condition and the hash.
         assert len({e.id for e in w.log}) == len(w.log), "Event ids collided in the fold"
-        return w.sites[site.id].condition, r["hash"]
+        return w.sites[site.id].condition, w.content_hash()
 
     (ca, ha), (cb, hb) = run_fold(False), run_fold(True)
 
@@ -2915,7 +2914,7 @@ def p42():
 @contextmanager
 def war_at_will():
     """A WAR WITH NO ROAD TO IT, for a scene or a probe whose question is the war itself: inside, every declaration `gate.may_declare` admits opens a war, for nothing named. In play a head needs a
-    reason, a demand and the King first (`world_q.war_stage`, v19 WAR AND PEACE)."""
+    quarrel of a year, a demand, the King and a last straw first (`world_q.war_stage`, v19 WAR AND PEACE)."""
     was = world_q.war_stage, world_q.war_ground
     world_q.war_stage = lambda w, p, own, target: None if own == target or world_q.at_war(w, own, target) else world_q.WAR_OPEN
     world_q.war_ground = lambda w, p, own, target: (None, None)
